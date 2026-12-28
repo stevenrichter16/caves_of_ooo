@@ -17,6 +17,9 @@ namespace CavesOfOoo.Core
             if (gather && actor?.GetPart<InventoryPart>() == null) return false;
             var source = new Source(crop, zone, actor, seedsOnly);
             if (!source.Current() || !source.ValidRecipe()) return Reject(crop, actor, "invalid-source-or-yield");
+            // The plant is gone after a successful automatic yield. Check
+            // disclosure now, then check the visible result after commit.
+            bool witnessed = actor == null && crop.VisibleHere();
             var workAudio = WorldAudioWork.Crop(actor, crop, zone);
             var gathering = LocalGatheringClaims.CaptureHarvest(actor, source.Owner, zone);
             var factory = CropSystem.Factory;
@@ -104,11 +107,13 @@ namespace CavesOfOoo.Core
                 ZoneRenderHooks.MarkCellDirty(source.Cell.X, source.Cell.Y, actor == null ? "CropMatured" : "CropHarvested");
                 transaction.AfterCommit(() =>
                 {
-                    MessageLog.Add(actor == null
-                        ? "The " + source.Owner.GetDisplayName() + " is ready — its harvest lies on the ground."
-                        : gather ? "You gather " + source.Owner.GetDisplayName() + ": " + packed + " packed, " + (products.Count - packed) + " left here."
+                    if (actor != null)
+                        MessageLog.Add(gather ? "You gather " + source.Owner.GetDisplayName() + ": " + packed + " packed, " + (products.Count - packed) + " left here."
                         : seedsOnly ? "You harvest " + source.Owner.GetDisplayName() + " for seed. No produce is gathered."
                         : "You harvest " + source.Owner.GetDisplayName() + ". The produce and saved seed lie here to pick up.");
+                    else if (witnessed && zone == SettlementRuntime.ActiveZone && CellStatusReadout.IsDisclosedCell(zone, source.Cell)
+                        && products.Exists(item => WorldResourceActions.DisclosedGroundOccupant(item, zone, source.Cell)))
+                        MessageLog.Add("The " + source.Owner.GetDisplayName() + " is ready — its harvest lies on the ground.");
                     if (Diag.IsChannelEnabled("crop")) Diag.Record("crop", actor == null ? "CropMatured" : "CropHarvested",
                         actor: actor, target: source.Owner, payload: new { yieldBlueprint = source.YieldBlueprint,
                             yieldCount = source.YieldCount, seedBlueprint = source.SeedBlueprint, seedCount = source.SeedCount,

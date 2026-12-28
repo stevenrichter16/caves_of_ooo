@@ -134,6 +134,57 @@ namespace CavesOfOoo.Core
             recipient.AddPart(new RegionalRequestPart { DefinitionId=d.Id,InstanceId=InstanceId(d,manager.WorldSeed),RecipientId=recipient.ID });
             anchor.Properties[RecipientPrefix+d.Id]=recipient.ID;
             authority.GetOrCreateValue(zone).Recipients[d.Id]=recipient;
+            if (d.Id == "gantry-grain") PlantExchangeBed(zone, manager.Factory, recipient, d);
+        }
+
+        // One ordinary standing sprout on the grass outside the open exchange.
+        // The two ripe rows north of town and goods from elsewhere still count.
+        // BindRecipient runs only on fresh generation, never to refill a bed.
+        internal const string ExchangeBed = "Gantry.ExchangeBed";
+        private static void PlantExchangeBed(Zone zone, EntityFactory factory, Entity merchant, RegionalSituationDefinition job)
+        {
+            var at = zone.GetEntityCell(merchant);
+            if (at == null || !at.IsInterior || zone.ZoneID != GantryCompositionPlan.ZoneID) return;
+            var plant = Create(factory, "EmberwheatCrop");
+            const int roundsLeft = 15; // A passing shower helps but needn't finish the crop.
+            if (plant?.BlueprintName != "EmberwheatCrop" || plant.SpatialZone != null || !plant.HasTag("Crop")
+                || plant.GetPart<PhysicsPart>() is not { Solid: false, Takeable: false }
+                || plant.GetPart<RenderPart>() is not { Visible: true } render
+                || plant.GetPart<CropPart>() is not { HarvestAtMaturity: false, MoistureTicks: 0 } crop
+                || crop.YieldBlueprint != job.ItemBlueprint || crop.YieldCount != job.ItemCount
+                || crop.TicksPerStage <= roundsLeft || crop.GlyphForStage(1) == '\0') return;
+
+            // Both orientations of the exchange face the crossing. Stay off
+            // its road, reserved frontage and stairs. Never clear an owner.
+            int towardsSquare = at.Y < Zone.Height / 2 ? 1 : -1;
+            var reachable = Flood(zone);
+            for (int row = 1; row <= 6; row++)
+            for (int offset = 0; offset <= 10; offset++)
+            {
+                int y = at.Y + row * towardsSquare;
+                int x = at.X + (offset % 2 == 0 ? offset / 2 : -(offset + 1) / 2);
+                if (!DrySeat(zone, x, y, reachable)) continue;
+                var cell = zone.GetCell(x, y);
+                if (cell.Objects.Count != 1 || BarrenGroundRules.IsBarren(cell)
+                    || cell.Objects[0] is not { BlueprintName: "Grass" } soil
+                    || !soil.HasTag("Plantable") || soil.HasPart<CultivatedSoilPart>()) continue;
+                crop.GrowthStage = 1;
+                crop.TicksInStage = crop.TicksPerStage - roundsLeft;
+                plant.SetIntProperty(CropPart.PublicCrop, 1);
+                render.RenderString = crop.GlyphForStage(1).ToString();
+                render.ColorString = crop.ColorForStage(1);
+                if (!zone.AddEntity(plant, x, y)) return;
+                soil.AddPart(new CultivatedSoilPart());
+                merchant.Properties[ExchangeBed] = $"[{x},{y}]";
+                // One ordinary, empty skin for sale at the exchange. The
+                // market doesn't replace it on reading or accepting a job.
+                var shelf = merchant.GetPart<InventoryPart>();
+                if (shelf != null && !System.Linq.Enumerable.Any(shelf.Objects, e => e.HasPart<WaterskinPart>())
+                    && CreateItem(factory, "Waterskin") is { } skin
+                    && skin.GetPart<WaterskinPart>() is { Charges: 0, Capacity: > 0 })
+                    shelf.AddObject(skin);
+                return;
+            }
         }
         /// <summary>O(1) after first restored-zone lookup. The saved binding is
         /// independent of mutable Part fields; a cloned/transplanted Part cannot

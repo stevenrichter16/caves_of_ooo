@@ -184,11 +184,19 @@ namespace CavesOfOoo.Core
             if (action != "read")
             {
                 string key = RegionalSituationNotes.MeetingKey(expectedInstance);
+                string plot = action == "accept" && definition.Id == "gantry-grain"
+                    ? recipient.GetProperty(RegionalSituations.ExchangeBed) : null;
                 int sector = action == "accept" ? RegionalSituationNotes.MeetingSector(zone.GetEntityCell(actor)) : 0;
                 transaction.AfterCommit(() =>
                 {
                     if (sector > 0) actor.IntProperties[key] = sector;
                     else actor.IntProperties.Remove(key);
+                    if (definition.Id == "gantry-grain")
+                    {
+                        string plotKey = RegionalSituationNotes.PlotKey(expectedInstance);
+                        if (plot != null) actor.Properties[plotKey] = plot;
+                        else actor.Properties.Remove(plotKey);
+                    }
                 });
             }
             // ES.2: an accepted request is an undertaken act on the closure-ledger;
@@ -272,6 +280,8 @@ namespace CavesOfOoo.Core
                 : (available == false ? "The nearby supply is gone." : $"You might try {at}.") + " Goods from elsewhere are welcome.";
             if (d.SourceBiome == BiomeType.Grovelands && available != false)
                 route += " Digging there costs standing with the Choir.";
+            if (d.Id == "gantry-grain" && !DeliveryReady(actor, out _))
+                route += RegionalSituationNotes.ExchangeOffer(d, ParentEntity);
             string pack = parcel ? RecoveryPackText(actor) : SupplyInPack(actor, factory);
             return $"We need {need}. {route}\n{RewardText(factory)}{d.BankBonusText}\n{pack}";
         }

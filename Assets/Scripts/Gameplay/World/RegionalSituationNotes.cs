@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
         private const string Prefix="RegionalSituationNote:";
         internal static string NoteKey(string instance)=>Prefix+instance;
         internal static string CompletionKey(string instance)=>"RegionalSituationComplete:"+instance;
+        internal static string PlotKey(string instance) => "RegionalPlot:" + instance;
         internal static string MeetingKey(string instance) => "RegionalMeeting:" + instance;
 
         // The player's own position when they agreed. Older notes have no
@@ -56,6 +57,16 @@ namespace CavesOfOoo.Core
         // instead of creating throwaway items or printing internal blueprint IDs.
         internal static string ItemName(EntityFactory factory,string blueprint)
             => factory?.GetBlueprintDisplayName(blueprint) ?? "requested goods";
+
+        // The merchant remembers sowing this plot, even after harvest. Never
+        // look through fog to predict whether the crop is still there or dry.
+        internal static string ExchangeOffer(RegionalSituationDefinition d, Entity recipient)
+        {
+            if (d.Id != "gantry-grain" || recipient?.GetProperty(RegionalSituations.ExchangeBed) is not { Length: > 0 } spot)
+                return "";
+            return $" I sowed the public plot outside the exchange {spot}. The grain stops filling when the roots dry.";
+        }
+
         internal static string Describe(RegionalSituationDefinition d,string state,Entity recipient,
             EntityFactory factory,bool localSupplyAvailable)
         {
@@ -98,7 +109,7 @@ namespace CavesOfOoo.Core
                 : (parcel ? "Original parcel missing." : "Source exhausted. Other supplies count.");
             return new AnnouncementDocument(d.Title, accepted ? "ACTIVE DELIVERY" : "REGIONAL REQUEST", new[]
             {
-                new AnnouncementSection("The job", need + "\n" + reward + d.BankBonusText + "\n" + next),
+                new AnnouncementSection("The job", need + ExchangeOffer(d, recipient) + "\n" + reward + d.BankBonusText + "\n" + next),
                 new AnnouncementSection("The journey", route + "\n" + status + Caution(d, available)),
                 new AnnouncementSection("Your pack", pack)
             });
@@ -125,7 +136,7 @@ namespace CavesOfOoo.Core
                     :" The marked consignment is unavailable. It cannot be accepted unless the original cargo becomes available again.";
             string warning = Caution(d, available) + d.BankBonusText;
             return "Source ("+d.SourceX+","+d.SourceY+"); return to "+who+" in "+d.RecipientName
-                +" ("+d.RecipientX+","+d.RecipientY+"). "+request+availability+warning
+                +" ("+d.RecipientX+","+d.RecipientY+"). "+request+ExchangeOffer(d, recipient)+availability+warning
                 +" Payment: "+d.RewardDrams+" drams and one "+ItemName(factory,d.RewardBlueprint)+".";
         }
         // The instance itself starts with "regional:". Keep the original ledger
@@ -144,7 +155,7 @@ namespace CavesOfOoo.Core
             internal readonly string Title, Pack, Return, Pay;
             internal readonly bool Ready;
             internal Progress(RegionalSituationDefinition d, EntityFactory factory, string giver, bool ready, int carried,
-                string bearing, int meeting)
+                string bearing, int meeting, string plot = null)
             {
                 Title = d.Title;
                 Ready = ready;
@@ -155,6 +166,7 @@ namespace CavesOfOoo.Core
                 else
                     Pack = $"{ItemName(factory, d.ItemBlueprint)} in pack · {carried}/{d.ItemCount}"
                         + (ready ? "" : $". Any source counts.\nOriginal site · {source}");
+                if (!ready && !string.IsNullOrEmpty(plot)) Pack += $"\nPublic plot · Gantry {plot}";
                 Return = $"Deliver to {giver} in {d.RecipientName} ({d.RecipientX},{d.RecipientY})";
                 if (bearing.Length > 0) Return += $"\nNow in sight · {bearing}";
                 else if (meeting > 0 && meeting < MeetingAreas.Length)
@@ -184,6 +196,9 @@ namespace CavesOfOoo.Core
                 if (!player.Properties.TryGetValue(NoteKey(instance), out var note) || string.IsNullOrWhiteSpace(note)
                     || player.GetIntProperty(CompletionKey(instance)) != 0) return false;
                 string bearing = "";
+                // The accepted address is player knowledge. Never read the
+                // current state of an offscreen bed from the journal.
+                string plot = d.Id == "gantry-grain" ? player.GetProperty(PlotKey(instance)) : null;
                 if (manager.CachedZones.TryGetValue(entry.Where, out var town))
                 {
                     var giver = RegionalSituations.FindOwner(town, entry.GiverId);
@@ -194,7 +209,7 @@ namespace CavesOfOoo.Core
                 }
                 bool ready = RegionalRequestPart.HasGoods(player, d, instance, out int carried);
                 int meeting = ready && here == town ? player.GetIntProperty(MeetingKey(instance)) : 0;
-                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried, bearing, meeting);
+                progress = new Progress(d, manager.Factory, entry.GiverName, ready, carried, bearing, meeting, plot);
                 return true;
             }
             return false;

@@ -37,6 +37,12 @@ namespace CavesOfOoo.Core
         /// glyph after the renderer's automatic background darkening.</summary>
         public const string WET_SOIL_BG = "^w";
 
+        // A village can put a crop out for anyone to tend. This belongs
+        // to the original plant, never to later sowings on the same soil.
+        internal const string PublicCrop = "Crop.Public";
+        private bool PublicSprout => GrowthStage == 1 && !HarvestAtMaturity
+            && ParentEntity?.GetIntProperty(PublicCrop) == 1;
+
         /// <summary>0 = seed, 1 = sprout. Completing stage 1 converts
         /// the crop into produce, or enters standing ripe stage 2 when
         /// HarvestAtMaturity is enabled (handled by CropSystem).</summary>
@@ -209,6 +215,23 @@ namespace CavesOfOoo.Core
 
             if (Diag.IsChannelEnabled("crop"))
                 Diag.Record("crop", "SoilDried", target: ParentEntity);
+
+            // The last wet round can also be the harvest. Announce only a
+            // visible interruption, never a pause on an already ripe crop.
+            if (PublicSprout && TicksInStage < TicksPerStage && VisibleHere())
+            {
+                int left = TicksPerStage - TicksInStage;
+                MessageLog.Add($"The {ParentEntity.GetDisplayName()} stops growing as the bed dries. "
+                    + $"{left} more moist {(left == 1 ? "round" : "rounds")} to harvest.");
+            }
+        }
+
+        internal bool VisibleHere()
+        {
+            var zone = ParentEntity?.SpatialZone;
+            var cell = zone?.GetEntityCell(ParentEntity);
+            return zone == SettlementRuntime.ActiveZone && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
         }
 
         /// <summary>Glyph for a given stage from the CSV, or '\0' when
@@ -267,6 +290,15 @@ namespace CavesOfOoo.Core
             var (remaining, moisture, stage) = CropTime.WaterUntilHarvest(this);
             if (remaining == 0) return "Growth: ready to mature. No more water needed.";
             string rounds = remaining == 1 ? "round" : "rounds";
+            if (PublicSprout && CultivatedSoilPart.ExactBed(zone, cell) != null)
+            {
+                string progress = moisture >= remaining ? $"Enough water to reach harvest in {remaining} growing {rounds}."
+                    : moisture > 0 ? $"Soil water covers {moisture} of {remaining} remaining growing {rounds}."
+                    : $"Dry roots. Growth is paused. Needs {remaining} moist {rounds}.";
+                return "Public bed. " + progress + CropRain.Examine(this, zone, cell, moisture)
+                    + (moisture < remaining ? " You can water it from a vessel." : "")
+                    + $" At maturity, pick up {HarvestContents()} here.";
+            }
             string water = moisture == 0
                 ? $" Needs {remaining} moist {rounds}. Even spray from a water spell helps."
                 : moisture >= remaining
