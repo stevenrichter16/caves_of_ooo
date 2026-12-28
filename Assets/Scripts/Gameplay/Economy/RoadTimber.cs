@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
 
@@ -91,30 +92,82 @@ namespace CavesOfOoo.Core
             });
         }
 
+        // Describe the published crossings, never a worker's live itinerary.
+        // Read both walks from Sill so an arrival names the edge it comes through.
+        static string Crossing(IReadOnlyList<TravelPoint> walk, bool home)
+        {
+            int step = home ? -1 : 1, i = home ? walk.Count - 1 : 0;
+            int end = home ? 0 : walk.Count - 1;
+            if (walk.Count < 2 || walk[i].ZoneID != TradeFounding.Sill || walk[end].ZoneID != TradeFounding.Quillhold)
+                return null;
+            while (walk[i + step].ZoneID == TradeFounding.Sill) i += step;
+            var at = walk[i];
+            // A corner tile can lead out in either of two directions.
+            if (!TravelPlanner.TryDirection(at, walk[i + step], out var edge)) return null;
+            bool across = edge is GroundExits.North or GroundExits.South;
+            int position = across ? at.X : at.Y, length = across ? Zone.Width : Zone.Height;
+            int offset = position - length / 2;
+            string side = edge.ToString().ToLowerInvariant() + " edge";
+            if (offset == 0) return "middle of the " + side;
+            string toward = across ? (offset < 0 ? "west" : "east") : (offset < 0 ? "north" : "south");
+            int corner = System.Math.Min(position, length - 1 - position);
+            if (corner == 0) return $"{side}, at its {toward} end";
+            int steps = System.Math.Min(corner, System.Math.Abs(offset));
+            string count = steps == 1 ? "one step" : steps + " steps";
+            return steps == corner ? $"{side}, {count} from its {toward} end" : $"{side}, {count} {toward} of center";
+        }
+
+        internal static string Directions(EstablishedRoad road)
+        {
+            string outward = Crossing(road.Outward, false), home = Crossing(road.Home, true);
+            if (outward == null || home == null) return null;
+            return outward == home
+                ? $"Our Quillhold porter usually crosses both ways at the {outward}."
+                : $"We usually leave for Quillhold by the {outward}. Back by the {home}.";
+        }
+
         internal static string AtCounter(Entity shop)
         {
             if (shop?.SpatialZone?.ZoneID != TradeFounding.Sill || shop.BlueprintName != "Provisioner") return null;
-            var line = TurnManager.World?.Parts.OfType<TradeServicePart>().FirstOrDefault(p =>
+            var world = TurnManager.World;
+            var line = world?.Parts.OfType<TradeServicePart>().FirstOrDefault(p =>
                 p.Home == shop && p.ServiceID == TradeFounding.FirstRoad && p.AllowDiversion);
-            if (line?.Worker == null) return "I haven't a porter on the Quillhold road.";
-            int tick = shop.GetIntProperty(Last, -1);
-            string receipt = tick >= 0 && tick <= WorldClock.CurrentTick
+            if (line?.Worker == null)
+                return world?.GetProperty("RoadHold:" + TradeFounding.FirstRoad) == nameof(RoadHold.Danger)
+                    ? "We couldn't find a safe way to Quillhold. I have no porter on that road."
+                    : "I haven't a porter on the Quillhold road.";
+
+            int now = WorldClock.CurrentTick, tick = shop.GetIntProperty(Last, -1);
+            string receipt = tick >= 0 && tick <= now
                 ? $"{RoadReadout.ReceiptTime(tick, TradeFounding.Sill)}. I bought two lengths from a roadside box on the Quillhold run. " : "";
-            if (line.Paused || line.NextTick < 0)
-                return receipt + "That run's on hold.";
+            if (line.Paused || line.NextTick < 0 || line.Interval <= 0
+                || world.GetPart<JourneySchedulePart>() is not { StopNewDepartures: false }
+                || line.RoadID != TradeFounding.FirstRoad || world.GetPart<EstablishedRoadPart>() is not { } roads
+                || !roads.TryGet(line.RoadID, out var road) || road.WorldSeed != WorldLocationContext.For(shop.SpatialZone)?.WorldSeed
+                || road.PolicyVersion != WalkPlan.PolicyVersion || Directions(road) is not { } directions)
+                return receipt + "The Quillhold run's on hold.";
+            if (line.Hold != ServiceHold.None)
+                return receipt + (line.Hold is ServiceHold.Passage or ServiceHold.MissingRoad
+                    ? "We couldn't find a way through to Quillhold last time. Best wait for word."
+                    : "We missed the last Quillhold run. I can't promise a porter.");
             if (shop.GetPart<InventoryPart>().Objects.Any(i => i.BlueprintName == Timber))
                 return receipt + "I've wood on hand. I'll ask for more when it's gone.";
             if (WorkEscrowPart.Spendable(shop) < CounterPrice)
                 return receipt + "I'm short of coin. I can't pay for timber today.";
-            if (shop.GetIntProperty(Asked, -1) == 2 && tick < line.LastTick)
-                return receipt + "The porter already had wood last time. I didn't ask for more.";
-            string request = shop.GetIntProperty(Asked, -1) switch
+
+            bool booked = line.LastTick >= 0 && line.LastTick <= now && !string.IsNullOrEmpty(line.LastOrderID);
+            int asked = booked && tick < line.LastTick ? shop.GetIntProperty(Asked, -1) : -1;
+            if (asked == 2) return receipt + "The porter already had wood last time. I didn't ask for more.";
+            string request = asked switch
             {
-                1 when tick < line.LastTick && line.Hold == ServiceHold.None => "I asked for two sound lengths of timber on the last run.",
-                0 when line.Hold == ServiceHold.None => "I didn't ask for timber last time. I'll ask for two lengths if I'm still short.",
+                1 => $"{RoadReadout.ReceiptTime(line.LastTick, TradeFounding.Sill)}. I asked for two sound lengths of timber on that run.",
+                0 => "I didn't ask for timber last time. I'll ask for two lengths if I'm still short.",
                 _ => "When I'm short, I ask for two sound lengths of timber on the next run."
             };
-            return receipt + request + " Look for boot marks east toward Quillhold.";
+            if (booked && line.NextTick > now)
+                request += $" Next chance to leave is {RoadReadout.ReceiptTime(line.NextTick, TradeFounding.Sill)}.";
+            if (world.GetPart<RoadWearPart>() is { Disabled: false }) directions += " Look for boot marks.";
+            return receipt + request + "\n" + directions;
         }
     }
 }

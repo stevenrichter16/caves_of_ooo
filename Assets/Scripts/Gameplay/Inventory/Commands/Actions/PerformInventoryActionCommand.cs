@@ -12,6 +12,9 @@ namespace CavesOfOoo.Core.Inventory.Commands
         // Optional reader for an explicit world-menu read. The owning part
         // supplies a snapshot only after the command has committed.
         internal System.Action<AnnouncementDocument> OnReading { get; set; }
+        // "Craft with" can select a second physical copy, or a secondary
+        // ingredient rather than the item that supplied the menu row.
+        internal Entity SelectedGearIngredient { get; set; }
         private readonly string _actionCommand;
         private readonly CarriedConsumableUse _storedConsumable;
 
@@ -138,7 +141,7 @@ namespace CavesOfOoo.Core.Inventory.Commands
             if (_storedConsumable != null)
                 handled = _storedConsumable.TryStage(context, transaction);
             else if (nativeUtility)
-                handled = CombatUtilityActions.TryAct(actor, _item, zone, _actionCommand, transaction);
+                handled = CombatUtilityActions.TryAct(actor, _item, zone, _actionCommand, transaction, SelectedGearIngredient);
             else
             {
                 // Fire InventoryAction on the item.

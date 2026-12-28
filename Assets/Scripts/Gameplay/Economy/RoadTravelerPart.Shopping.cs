@@ -35,7 +35,7 @@ namespace CavesOfOoo.Core
         // they would pay a shop, up to their own uncommitted purse.
         internal int BidForOne(Entity item)
         {
-            if (!Suitable(item) || HasGoods()) return 0;
+            if (!NeedsPanel || !Suitable(item) || HasGoods()) return 0;
             return System.Math.Min(CommercialExchange.Price(ParentEntity, item, 1), WorkEscrowPart.Spendable(ParentEntity));
         }
 

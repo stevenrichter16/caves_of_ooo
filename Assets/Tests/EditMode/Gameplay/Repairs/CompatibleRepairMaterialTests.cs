@@ -653,6 +653,34 @@ namespace CavesOfOoo.Tests
             if (origin != null) Assert.That(origin.Units, Is.EqualTo(3));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BinderyRollbackCannotDuplicateThePanelOrRepairTheRoof(bool death)
+        {
+            var awning = BinderyAwningPart.Create(Factory);
+            Assert.True(Zone.AddEntity(awning, 11, 10));
+            var panel = Carry("TimberWallPanel");
+            var drop = Zone.GetEntityCell(Actor);
+            var alias = Factory.CreateEntity(panel.BlueprintName);
+            alias.ID = panel.ID;
+            Actor.AddPart(new AfterAction(() =>
+            {
+                if (death) CombatSystem.HandleDeath(Actor, null, Zone);
+                else Pack.AddObject(alias);
+            }));
+            var fault = awning.GetPart<RepairablePart>();
+            Assert.False(fault.TryRepair(Actor, Zone));
+            Assert.False(fault.Repaired);
+            Assert.IsNull(fault.RepairedBy);
+            if (death)
+            {
+                Assert.True(CombatSystem.IsDeathHandled(Actor));
+                Assert.AreSame(panel, drop.Objects.Single(e => e.ID == panel.ID));
+                Assert.False(Pack.Objects.Contains(panel));
+            }
+            else Assert.AreSame(alias, Pack.Objects.Single(e => e.ID == panel.ID));
+        }
+
         private sealed class AfterAction : Part
         {
             private readonly Action callback;

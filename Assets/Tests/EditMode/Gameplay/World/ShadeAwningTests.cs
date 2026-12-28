@@ -86,6 +86,18 @@ namespace CavesOfOoo.Tests
             return wet;
         }
 
+        [Test]
+        public void TornClothStillShadesButCannotDryGearInRain()
+        {
+            WaitForWeather(true);
+            var awning = InstallAwning();
+            WetTorch(out _);
+            Assert.IsNotEmpty(DryingRows(awning));
+            awning.AddPart(new RepairablePart());
+            Assert.True(awning.GetPart<ShadePart>().Shading);
+            Assert.IsEmpty(DryingRows(awning));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void AStandingAwningAirsTheSameTorchInAShower(bool handedOver)

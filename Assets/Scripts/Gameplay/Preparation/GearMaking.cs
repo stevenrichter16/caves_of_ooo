@@ -39,8 +39,12 @@ namespace CavesOfOoo.Core
             && !item.HasTag("NoTrade") && !item.HasTag("Rentable") && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item)
             && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item)
             && !item.HasEffect<BrokenEffect>() && item.GetIntProperty("ModificationCount") == 0
-            // A bone or serrated dagger is not the plain one a recipe asks for.
-            && !item.Properties.ContainsKey(GearPlan.MadeWith);
+            // Automatic payments must never empty a vessel or discard work
+            // applied outside the tinkering menu.
+            && (!item.HasPart<LiquidVesselPart>() || BrewingService.EmptyVessel(item))
+            && !item.Properties.ContainsKey(GearPlan.MadeWith) && !item.HasPart<IItemEnhancement>()
+            && item.GetPart<WeaponTemperPart>() is not { TemperCount: > 0 }
+            && item.GetPart<DippedWeaponPart>() is not { Hits: > 0 };
 
         internal static int Count(Entity actor, string blueprint)
         {
@@ -98,8 +102,12 @@ namespace CavesOfOoo.Core
             Fire => "Lit fire nearby", _ => null
         };
 
+        internal static string MaterialName(EntityFactory factory, string blueprint)
+            => (factory?.Blueprints.TryGetValue(blueprint, out var found) == true && found.Parts.ContainsKey("LiquidVessel")
+                ? "empty " : "") + MaterialProcessActions.Label(factory, blueprint);
+
         internal static string MaterialText(EntityFactory factory, IReadOnlyList<(string Blueprint, int Count)> needs) => string.Join(", ",
-            needs.Select(need => need.Count + " × " + MaterialProcessActions.Label(factory, need.Blueprint)));
+            needs.Select(need => need.Count + " × " + MaterialName(factory, need.Blueprint)));
 
         internal static string Title(EntityFactory factory, TinkerRecipe recipe)
         {
@@ -186,7 +194,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>Whether this row would also spend <paramref name="item"/>, for the list of things it can be crafted with.</summary>
         internal static bool Spends(string command, Entity item) => TryRead(command, out var plan)
-            && plan.Needs.Any(need => need.Blueprint == item?.BlueprintName);
+            && plan.Needs.Any(need => need.Blueprint == item?.BlueprintName) && PlainStock(item);
 
         // "MakeGear|recipe" for the usual materials, "MakeGear|recipe|main material|binding" for a choice of either.
         static bool TryRead(string command, out GearPlan plan)
@@ -201,7 +209,8 @@ namespace CavesOfOoo.Core
             return plan != null;
         }
 
-        internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction tx)
+        internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction tx,
+            Entity selectedIngredient = null)
         {
             var factory = ForgePart.Factory;
             bool Reject(string reason) => PreparationActions.Reject(actor, item, command, reason);
@@ -224,8 +233,9 @@ namespace CavesOfOoo.Core
             foreach (var need in plan.Needs)
             {
                 int left = need.Count;
-                // The stack the row belongs to pays first.
-                foreach (var source in pack.Objects.OrderBy(e => e == item ? 0 : 1).ToArray())
+                // An explicit choice takes precedence over the representative
+                // stack that generated this recipe row.
+                foreach (var source in pack.Objects.OrderBy(e => e == selectedIngredient ? 0 : e == item ? 1 : 2))
                 {
                     if (left == 0) break;
                     if (source.BlueprintName != need.Blueprint || !Usable(actor, source)) continue;
@@ -238,6 +248,9 @@ namespace CavesOfOoo.Core
                 }
                 if (left > 0) return Reject("not_enough_material");
             }
+
+            if (selectedIngredient != null && !takes.Any(t => t.Item == selectedIngredient))
+                return Reject("wrong_item");
 
             var products = new Entity[build ? recipe.NumberMade : 0];
             for (int i = 0; i < products.Length; i++)

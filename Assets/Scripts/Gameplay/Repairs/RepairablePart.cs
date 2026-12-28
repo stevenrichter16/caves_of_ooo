@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// <summary>One authored structural fault. Repair spends carried materials and
     /// saves a restored-function flag in the same command receipt. It does not heal
     /// combat HP, resurrect destroyed structures, or change settlement quest stages.</summary>
-    public sealed class RepairablePart : Part, IDescribeState, IInventoryActionReceiptOwner
+    public sealed class RepairablePart : Part, IDescribeState, IInventoryActionReceiptOwner, IMenuStatus
     {
         // ── reader contract (Docs/MACHINE-READERS.md) ──
         public ReaderScope Scope => ReaderScope.Both;
@@ -41,7 +41,12 @@ namespace CavesOfOoo.Core
 
         public bool OwnsInventoryReceipt(string command) => command == RepairCommand
             && ParentEntity?.GetPart<RepairablePart>() == this
-            && UsesCompatibleMaterials(RepairRecipeRegistry.Get(RecipeId));
+            && ProtectPayment(RepairRecipeRegistry.Get(RecipeId));
+
+        // A complete panel has an identity to preserve just like a graded
+        // material. The bill is exact, but custody lasts through late callbacks.
+        private bool ProtectPayment(RepairRecipe recipe) =>
+            UsesCompatibleMaterials(recipe) || recipe?.Id == BinderyAwningPart.Recipe;
 
         internal string Bill(RepairRecipe recipe) => FormatBill(recipe, PortableEquipment);
 
@@ -137,7 +142,7 @@ namespace CavesOfOoo.Core
             if(!Apply(actor,zone,tx))return true;
             e.Handled=true;return false;
         }
-        private string Context(Entity actor,Zone zone,RepairRecipe recipe,bool acceptingCommittedFlag=false)
+        private string Context(Entity actor,Zone zone,RepairRecipe recipe,bool acceptingCommittedFlag=false, RoadTravelerPart worker=null)
         {
             var owner=ParentEntity;
             if(actor==null || zone==null || owner==null || owner.GetPart<RepairablePart>()!=this)return "missing-context";
@@ -146,7 +151,9 @@ namespace CavesOfOoo.Core
             if(faultCount!=1 || compositionCount!=1)return "ambiguous-structure";
             if(!PortableEquipment && Repaired && !acceptingCommittedFlag)return "already-repaired";
             if(recipe==null || RepairRecipeRegistry.Get(RecipeId)!=recipe)return "unknown-recipe";
-            if(!actor.HasTag("Player") || actor.GetStatValue("Hitpoints",0)<=0 || CombatSystem.IsDeathHandled(actor)
+            if (worker != null && (actor.GetPart<RoadTravelerPart>() != worker || PortableEquipment
+                || recipe.Id != BinderyAwningPart.Recipe || !worker.CanMend(owner, zone))) return "wrong-worksite";
+            if(worker == null && !actor.HasTag("Player") || actor.GetStatValue("Hitpoints",0)<=0 || CombatSystem.IsDeathHandled(actor)
                 || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked()==true)return "actor-unavailable";
             var inventory=actor.GetPart<InventoryPart>();
             if(inventory?.ParentEntity!=actor)return "missing-inventory";
@@ -213,8 +220,36 @@ namespace CavesOfOoo.Core
             return inline ? string.Join(" and ", materials) : "- " + string.Join("\n- ", materials);
         }
 
+        // A sold measure is still in the buyer's custody. Keep the handoff
+        // separate from the count of materials already available for repair.
+        internal string HandoffHint(Entity viewer, Zone zone, Cell cell)
+        {
+            if (Repaired || PortableEquipment || viewer == null || zone == null) return null;
+            if (RecipeId == "clay-well-lining")
+                return GleanersClayBuyerPart.HandoffAt(ParentEntity, viewer, zone, cell);
+            if (RecipeId == FieldWorkRigRules.Recipe && PeatWorksClayOrderPart.At(zone) is { } order
+                && order.Rig == ParentEntity && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)
+                && WorldResourceActions.Nearby(viewer, ParentEntity, zone))
+                return order.HandoffHint(viewer, zone);
+            return null;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (context.Owner == ParentEntity && HandoffHint(context.Viewer, context.Zone, context.Cell) is string hint
+                && ReadyMaterialSummary(context.Viewer, context.Zone, RepairRecipeRegistry.Get(RecipeId)) == null)
+                lines.Add(hint);
+        }
+
         private static string StockCount(int payable, RepairRecipe recipe)
             => $"{payable} of {recipe.Quantity} compatible measures in pack.";
+
+        private string MissingStock(int payable, RepairRecipe recipe, Entity viewer, Zone zone)
+        {
+            string count = StockCount(payable, recipe);
+            return HandoffHint(viewer, zone, zone.GetEntityCell(ParentEntity)) is string hint ? count + " " + hint : count;
+        }
 
         private string ExactStockCount(int payable, RepairRecipe recipe)
             => $"Your pack can supply {payable} of {Bill(recipe)}.";
@@ -266,6 +301,7 @@ namespace CavesOfOoo.Core
         {
             state = null;
             if (item == null || !Carried(item, actor, inventory, item.BlueprintName)) return false;
+            if (recipe.Id == BinderyAwningPart.Recipe && !inventory.CanConsumeOne(item)) return false;
             if ((compatible || IsFixedStructure) && (string.IsNullOrEmpty(item.ID) ||
                 inventory.Objects.Count(other => other?.ID == item.ID) != 1
                 || LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item))) return false;
@@ -332,31 +368,37 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private bool Apply(Entity actor,Zone zone,InventoryTransaction tx)
+        // Work reviews own an action lease and a transaction. Public inventory
+        // commands remain player-only, even for another resident at this stall.
+        internal bool MendAtWork(RoadTravelerPart worker, Zone zone, InventoryTransaction tx) =>
+            worker != null && Apply(worker.ParentEntity, zone, tx, worker);
+
+        private bool Apply(Entity actor,Zone zone,InventoryTransaction tx, RoadTravelerPart worker=null)
         {
-            var recipe=RepairRecipeRegistry.Get(RecipeId); string reason=Context(actor,zone,recipe);
+            var recipe=RepairRecipeRegistry.Get(RecipeId); string reason=Context(actor,zone,recipe,worker:worker);
             if(reason!=null)return Reject(actor,reason);
             if(FieldWorkRigRules.IsRig(ParentEntity) && !FieldWorkRigRules.BeginChange(actor,ParentEntity,zone,tx,false))return Reject(actor,"rig-unavailable");
-            var workAudio=WorldAudioWork.Repair(actor,this,zone,recipe);
+            var workAudio=worker == null ? WorldAudioWork.Repair(actor,this,zone,recipe) : null;
             var rigCell = ParentEntity.BlueprintName == FieldWorkRigRules.Blueprint ? zone.GetEntityCell(ParentEntity) : null;
             if(!tx.TryClaim(ParentEntity,actor,RepairCommand) || !tx.TryClaim(actor,actor,RepairCommand))return Reject(actor,"owner-busy");
             var inventory = actor.GetPart<InventoryPart>();
             bool compatible = UsesCompatibleMaterials(recipe);
+            bool guarded = ProtectPayment(recipe);
             var bill = SelectPayment(actor, zone, inventory, recipe, compatible).ToArray();
             int payable = bill.Sum(p => p.Units);
             if (payable != recipe.Quantity)
                 return Reject(actor, "missing-materials", !string.IsNullOrEmpty(recipe.MaterialGrade)
-                    ? StockCount(payable, recipe) : IsFixedStructure && !compatible ? ExactStockCount(payable, recipe) : null);
+                    ? MissingStock(payable, recipe, actor, zone) : IsFixedStructure && !compatible ? ExactStockCount(payable, recipe) : null);
             foreach (var payment in bill)
                 if (!tx.TryClaim(payment.Item, actor, RepairCommand)
-                    || compatible && !MaterialProcessService.ReserveInput(payment.Item, tx))
+                    || guarded && !MaterialProcessService.ReserveInput(payment.Item, tx))
                     return Reject(actor, "material-busy");
             var receipt = InventoryTransferSnapshot.Capture(inventory);
             var paymentCell = zone.GetEntityCell(actor);
             ConnectedClayProvenance.Snapshot[] paidProvenance = null;
             tx.Do(null, () =>
             {
-                if (!compatible) { receipt.Restore(); return; }
+                if (!guarded) { receipt.Restore(); return; }
                 var excluded = new HashSet<Entity>();
                 int limited = 0;
                 bool died = CombatSystem.IsDeathHandled(actor);
@@ -390,15 +432,15 @@ namespace CavesOfOoo.Core
                 foreach (var payment in bill)
                     for (int n = 0; n < payment.Units; n++)
                         if (!payment.Current || !Carried(payment.Item, actor, inventory, payment.Blueprint)
-                            || !(compatible ? inventory.TryConsumeMaterialProcessUnit(payment.Item, tx)
+                            || !(guarded ? inventory.TryConsumeMaterialProcessUnit(payment.Item, tx)
                                             : inventory.TryConsumeOne(payment.Item))) return false;
                 return true;
             });
-            if (compatible && applied)
+            if (guarded && applied)
                 paidProvenance = bill.Select(p => new ConnectedClayProvenance.Snapshot(p.Item)).ToArray();
             // Claims protect native command re-entry; recheck the saved owner and
             // selected recipe after payment before granting the structural benefit.
-            if(!applied || !receipt.ClaimChanges(tx,actor,RepairCommand) || Context(actor,zone,recipe)!=null
+            if(!applied || !receipt.ClaimChanges(tx,actor,RepairCommand) || Context(actor,zone,recipe,worker:worker)!=null
                 || actor.GetPart<InventoryPart>()!=inventory)return Reject(actor,"state-changed");
             if (PortableEquipment) RemoveBrokenWithUndo(tx);
             else tx.Do(()=>Repaired=true,()=>Repaired=false);
@@ -408,24 +450,28 @@ namespace CavesOfOoo.Core
                 RepairedBy=actor;RepairCauseID=Guid.NewGuid().ToString("N");RepairedZoneID=zone.ZoneID;
                 RepairWorldKey=WorldLocationContext.For(zone)?.Exploration?.WorldKey;
             },()=>{RepairedBy=priorAuthor;RepairCauseID=priorCause;RepairedZoneID=priorZone;RepairWorldKey=priorWorld;});
-            if (!PortableEquipment) ConnectedSpreadProgress.RecordRepair(actor,ParentEntity,zone,tx);
-            if (compatible)
+            if (!PortableEquipment && worker == null) ConnectedSpreadProgress.RecordRepair(actor,ParentEntity,zone,tx);
+            if (guarded)
             {
                 string cause = RepairCauseID;
                 var actorCell = zone.GetEntityCell(actor);
                 var targetCell = zone.GetEntityCell(ParentEntity);
                 tx.BeforeCommit(() => (PortableEquipment || Repaired) && RepairedBy == actor && RepairCauseID == cause
                     && zone.GetEntityCell(actor) == actorCell && zone.GetEntityCell(ParentEntity) == targetCell
-                    && actor.GetPart<InventoryPart>() == inventory && Context(actor, zone, recipe, true) == null
+                    && actor.GetPart<InventoryPart>() == inventory && Context(actor, zone, recipe, true, worker) == null
                     && bill.Select((p, i) => PaymentCommitted(actor, inventory, p)
                         && !paidProvenance[i].Changed(p.Item)).All(current => current));
             }
             tx.AfterCommit(()=>
             {
-                MessageLog.Add(recipe.RepairedText);
+                bool visible = worker == null || WorldLocationContext.For(zone)?.ActiveZone == zone
+                    && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, zone.GetEntityCell(ParentEntity));
+                if (worker == null || visible && WorldResourceActions.DisclosedGroundOccupant(actor, zone, zone.GetEntityCell(actor)))
+                    MessageLog.Add(worker == null ? recipe.RepairedText
+                    : "Dessa fits a timber panel into the side of the stall. The awning pulls taut.");
                 Diag.Record("furniture","ObjectRepaired",actor,ParentEntity,new{recipeId=recipe.Id,material=recipe.MaterialBlueprint,quantity=recipe.Quantity,zoneId=zone.ZoneID,
                     actualPayment=bill.Select(p=>new{blueprint=p.Blueprint,id=p.ID,units=p.Units}).ToArray()});
-                var cell=zone.GetEntityCell(ParentEntity); if(cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"Repair.Completed");
+                var cell=zone.GetEntityCell(ParentEntity); if(visible && cell!=null)ZoneRenderHooks.MarkCellDirty(cell.X,cell.Y,"Repair.Completed");
                 if (rigCell != null && rigCell == cell)
                     EntityVisualHooks.EmitTool(actor, zone, rigCell, ToolGesture.PatchRig, recipe.MaterialBlueprint);
                 workAudio?.Publish();

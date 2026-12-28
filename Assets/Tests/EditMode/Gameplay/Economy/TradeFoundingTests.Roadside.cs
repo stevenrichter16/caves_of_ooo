@@ -140,6 +140,8 @@ namespace CavesOfOoo.Tests
             for (int n = 0; n < 1200 && Steps() >= 0 && TradeSystem.GetDrams(player) == purse; ++n) clock.AdvanceClock(10);
             Assert.AreEqual(purse + 2, TradeSystem.GetDrams(player), Report());
             Assert.That(RoadTimber.OnRoad(carrier, carrier.GetPart<FreightStopsPart>()), Does.Contain("Hauling"));
+            Assert.That(RoadTimber.AtCounter(service.Home), Does.Contain("I asked for two").And.Not.Contain("I bought"),
+                "The provisioner hasn't heard about the roadside sale.");
             var lot = carrier.GetPart<InventoryPart>().Objects.Single(i => i.BlueprintName == "SalvagedTimber").ID;
             Assert.IsNull(CommercialStock.Read(service.Home, "SalvagedTimber").FindLot(1));
             var tick = clock.TickCount;

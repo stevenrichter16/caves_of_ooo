@@ -1,6 +1,16 @@
 {
   "Recipes": [
     {
+      "Id": "bindery-awning",
+      "Composition": "Wood",
+      "MaterialBlueprint": "TimberWallPanel",
+      "MaterialName": "new, unused timber wall panel",
+      "Quantity": 1,
+      "Diagnosis": "The side of the book stall has split. The cloth sags and lets rain through.",
+      "ActionText": "brace the binder’s awning",
+      "RepairedText": "A timber wall panel holds the cloth taut over the books."
+    },
+    {
       "Id": "field-case-catch",
       "Composition": "Metal",
       "MaterialBlueprint": "IronSpikeComponent",

@@ -87,7 +87,7 @@ namespace CavesOfOoo.Core
         public static DestroyVerdict Damage(Entity target, int amount, Entity source, Zone zone)
             => ApplyStructuralDamage(target, amount, source, zone, narrateStrike: true);
 
-        static DestroyVerdict ApplyStructuralDamage(Entity target, int amount, Entity source, Zone zone, bool narrateStrike, int guard = 0)
+        static DestroyVerdict ApplyStructuralDamage(Entity target, int amount, Entity source, Zone zone, bool narrateStrike, int guard = 0, bool deliberateBreak = false)
         {
             if (target == null) return DestroyVerdict.NoTarget;
             if (target.HasTag("Creature")) return DestroyVerdict.Living;
@@ -107,6 +107,10 @@ namespace CavesOfOoo.Core
             int applied = amount - part.Hardness - guard;
             if (applied < 1) applied = 1;
 
+            // Read the alternative before the lethal hit depletes the source.
+            // Only Break and bump swings opt in, never spells or ongoing damage.
+            string feedback = deliberateBreak && applied >= part.HP && source?.HasTag("Player") == true
+                && WorldResourceActions.Nearby(source, target, zone) ? part.BreakFeedback(source).Result : null;
             part.HP -= applied;
             if (CombatHistory.Seen(target))
             {
@@ -179,7 +183,7 @@ namespace CavesOfOoo.Core
                 return DestroyVerdict.Damaged;
             }
 
-            return Destroy(target, source, zone, "damage");
+            return DestroyCore(target, source, zone, "damage", feedback);
         }
 
         /// <summary>
@@ -187,6 +191,9 @@ namespace CavesOfOoo.Core
         /// <c>Destroy()</c> primitive.
         /// </summary>
         public static DestroyVerdict Destroy(Entity target, Entity source, Zone zone, string cause)
+            => DestroyCore(target, source, zone, cause, null);
+
+        private static DestroyVerdict DestroyCore(Entity target, Entity source, Zone zone, string cause, string feedback)
         {
             if (target == null) return DestroyVerdict.NoTarget;
             if (target.HasTag("Creature")) return DestroyVerdict.Living;
@@ -263,7 +270,12 @@ namespace CavesOfOoo.Core
             if (x >= 0 && y >= 0)
                 ZoneRenderHooks.MarkCellDirty(x, y, "Destruction");
 
-            if (observed) MessageLog.Add(stranded ? "The wreck still holds some goods." : $"{name} is destroyed.");
+            if (observed)
+            {
+                // A spill already describes what the player recovered.
+                string note = spilled == 0 && string.IsNullOrEmpty(wreckage) && feedback != null ? " " + feedback : "";
+                MessageLog.Add(stranded ? "The wreck still holds some goods." : $"{name} is destroyed.{note}");
+            }
             Record("Destroyed", target, source,
                 new { blueprintName = target.BlueprintName, cause, spilled, wreckage });
 
@@ -288,7 +300,7 @@ namespace CavesOfOoo.Core
             => RouteDamage(target, damage, source, zone, narrateStrike: true);
 
         internal static int RouteDamage(Entity target, Damage damage, Entity source, Zone zone, bool narrateStrike,
-            CombatSystem.DamageLossText lossText = default)
+            CombatSystem.DamageLossText lossText = default, bool deliberateBreak = false)
         {
             if (target == null || damage == null || damage.Amount <= 0) return 0;
 
@@ -318,7 +330,7 @@ namespace CavesOfOoo.Core
 
                     int before = part.HP;
                     SpellFxCapture.Target(zone, target);
-                    var verdict = ApplyStructuralDamage(target, amount, source, zone, narrateStrike, CargoProtectionRules.Cover(target, damage));
+                    var verdict = ApplyStructuralDamage(target, amount, source, zone, narrateStrike, CargoProtectionRules.Cover(target, damage), deliberateBreak);
                     SpellFxCapture.RecordDamage(zone, target, System.Math.Max(0, before - part.HP),
                         resisted: verdict != DestroyVerdict.Damaged && verdict != DestroyVerdict.Destroyed);
                     return System.Math.Max(0, before - part.HP);
@@ -365,7 +377,7 @@ namespace CavesOfOoo.Core
             else
                 foreach (string attribute in naturalWeapon.Attributes.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
                     blow.AddAttribute(attribute);
-            RouteDamage(target, blow, striker, zone);
+            RouteDamage(target, blow, striker, zone, narrateStrike: true, deliberateBreak: true);
         }
 
         /// <summary>What a bare fist swings for when nothing better is to hand.</summary>

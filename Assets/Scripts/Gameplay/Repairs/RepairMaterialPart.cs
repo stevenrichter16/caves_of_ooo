@@ -22,7 +22,9 @@ namespace CavesOfOoo.Core
         {
             alternate = null;
             if (item == null || recipe == null) return false;
-            if (item.BlueprintName == recipe.MaterialBlueprint) return true;
+            if (item.BlueprintName == recipe.MaterialBlueprint)
+                return recipe.Id != BinderyAwningPart.Recipe
+                    || MerchantStockService.ValidFreshPayload(item) && LooseStock.IsFree(item) && !CommercialLotPart.Held(item);
             if (string.IsNullOrEmpty(recipe.SubstituteBlueprint))
                 alternate = Read(factory, item, recipe.MaterialGrade);
             else if (item.BlueprintName == recipe.SubstituteBlueprint

@@ -109,7 +109,7 @@ namespace CavesOfOoo.Rendering
                             int index = i;
                             AddLedgerCommand("Preview " + choices[i].Name, () => ChooseMaterial(index));
                         }
-                    AddLedgerCommand(_craftWithItem != null || SelectedPackRecipe.Materials != null
+                    AddLedgerCommand(_craftWithItem != null || SelectedPackRecipe.Materials != null || SelectedPackRecipe.Recovery != null
                         ? PackRecipeCommitLabel : "Make selected recipe", () => ExecuteCraft(false));
                 }
                 else

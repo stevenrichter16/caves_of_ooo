@@ -21,7 +21,8 @@ namespace CavesOfOoo.Core
             bool there = trip?.PendingVisit >= 0;
             bool outwards = trip != null && Result == VisitResult.Outward;
             string back = trip != null && !there && !outwards ? $" I'm heading home to {home}." : "";
-            if (trip == null && HasGoods()) return $"I've got {ItemName} for the gap in my wall. Time to get those books dry.";
+            if (trip == null && !NeedsPanel) return AtStall() ? StallNews() : "I need to get back to my stall.";
+            if (trip == null && HasGoods()) return $"I've got {ItemName} for my stall. Time to get those books dry.";
             if (outwards && HasGoods()) return $"I found {ItemName} on the way. I'll finish my walk.";
             if (outwards)
                 return actor.SpatialZone?.ZoneID == Destination

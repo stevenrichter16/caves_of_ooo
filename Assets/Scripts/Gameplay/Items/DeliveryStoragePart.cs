@@ -7,7 +7,7 @@ using CavesOfOoo.Diagnostics;
 namespace CavesOfOoo.Core
 {
     /// <summary>Admits suitable clay to a parcel, a handover shelf, or public loose storage.</summary>
-    public sealed class DeliveryStoragePart : Part, IPostCommitInventoryActionNotification
+    public sealed class DeliveryStoragePart : Part, IPostCommitInventoryActionNotification, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "DeliveryStorage";
         public bool ReceivesParcels;
@@ -20,6 +20,17 @@ namespace CavesOfOoo.Core
         private const string PackOnePrefix = "PackOneClay|";
         private bool IsFixed => ReceivesParcels || AcceptsLooseStock;
         private bool SingleMeasureParcel => !IsFixed && MeasureCapacity == 1;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 25;
+
+        public string DescribeState(DescribeContext context) => IsFixed && context?.Owner == ParentEntity
+            ? GleanersClayBuyerPart.HandoffAt(ParentEntity, context.Viewer, context.Zone, context.Cell) : null;
+
+        public void AppendMenuStatus(DescribeContext context, System.Collections.Generic.List<string> lines)
+        {
+            if (DescribeState(context) is string hint) lines.Add(hint);
+        }
 
         public bool OwnsInventoryReceipt(string command) => AcceptsLooseStock && command?.StartsWith(TakeOnePrefix, StringComparison.Ordinal) == true
             || SingleMeasureParcel && command?.StartsWith(PackOnePrefix, StringComparison.Ordinal) == true;

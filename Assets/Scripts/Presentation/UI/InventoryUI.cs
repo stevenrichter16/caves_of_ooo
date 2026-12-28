@@ -362,6 +362,7 @@ namespace CavesOfOoo.Rendering
         {
             public string Label;
             public string Command;
+            public ReclamationPreview Recovery;
             public Entity Container;
             public PendingPourRequest Pour;
             public EmergencyDousingActions.DrenchIntent Drench;
@@ -1393,7 +1394,13 @@ namespace CavesOfOoo.Rendering
                         pour.Add(a);
                         continue;
                     }
-                    actions.Add(ItemAction.FromInventoryAction(a, item));
+                    var choice = ItemAction.FromInventoryAction(a, item);
+                    if (a.RecipeCategory == PackRecipeCategory.Reclamation)
+                    {
+                        choice.Recovery = new ReclamationPreview(this, item, a);
+                        choice.Hint = choice.Recovery.Details;
+                    }
+                    actions.Add(choice);
                 }
             }
             if (CanCraftWith(item) && (directRecipe || IngredientRecipes(item).Any()))
@@ -1577,6 +1584,17 @@ namespace CavesOfOoo.Rendering
             var action = _itemActionPopup.Actions[index];
             var item = _itemActionPopup.Item;
             if (ShowDisabledItemAction(action, item, index)) return;
+            if (action.Recovery != null)
+            {
+                var popup = _itemActionPopup;
+                ReviewReclamation(action.Recovery, () => _itemActionPopup == popup && popup.Item == item
+                    && index < popup.Actions.Count && popup.Actions[index].Recovery == action.Recovery, () =>
+                {
+                    var proof = SelfConsumptionTurnProof.Capture(PlayerEntity, item, action.Command);
+                    FinishItemAction(action, item, proof, TryPerformActionViaCommand(item, action.Command), activationKey);
+                });
+                return;
+            }
             if (action.Drench is { } soak && (soak.Item != item || soak.Command != action.Command
                 || !soak.IsCurrent(PlayerEntity, CurrentZone)))
             {
@@ -1918,7 +1936,11 @@ namespace CavesOfOoo.Rendering
             }
 
             var result = InventorySystem.ExecuteCommand(
-                new PerformInventoryActionCommand(item, actionCommand),
+                new PerformInventoryActionCommand(item, actionCommand)
+                {
+                    SelectedGearIngredient = GearMaking.IsCommand(actionCommand) && _craftWithItem != item
+                        ? _craftWithItem : null
+                },
                 PlayerEntity,
                 CurrentZone);
 

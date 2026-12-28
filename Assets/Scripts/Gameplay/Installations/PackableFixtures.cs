@@ -408,7 +408,8 @@ namespace CavesOfOoo.Core
             bool Ready() => owner.GetPart<PackableFixturePart>() == this && SupportsShelteredDrying
                 && installation is { State: InstallablePart.Installed, Mode: InstallablePart.Portable }
                 && installation.ParentEntity == owner && owner.GetPart<InstallablePart>() == installation
-                && shade?.ParentEntity == owner && owner.GetPart<ShadePart>() == shade && shade.Radius >= 1 && shade.Shading
+                && shade?.ParentEntity == owner && owner.GetPart<ShadePart>() == shade && shade.Radius >= 1
+                && shade.Shading && shade.IntactCanopy()
                 && render is { Visible: true } && render.ParentEntity == owner && owner.GetPart<RenderPart>() == render
                 && installedAt >= 0 && SetTick == installedAt && PlacementSerial == placement
                 && WorldResourceActions.Ground(owner, zone) && owner.GetPart<PhysicsPart>()?.Takeable == false

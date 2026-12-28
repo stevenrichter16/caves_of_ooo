@@ -31,6 +31,7 @@ namespace CavesOfOoo.Core
             string text = recipe.Diagnosis + "\n\nMaterials needed\n- " + repair.Bill(recipe);
             string ready = repair.ReadyMaterialSummary(viewer, zone ?? viewer?.SpatialZone, recipe);
             if (!string.IsNullOrEmpty(ready)) text += "\n\nReady from your pack\n" + ready;
+            else if (repair.HandoffHint(viewer, zone, zone?.GetEntityCell(owner)) is string hint) text += "\n" + hint;
             text += "\n\n" + NoTools;
             if (repair.PortableEquipment)
                 text += "\n\nRepair one item from your pack. Unequip it first if worn or wielded.";

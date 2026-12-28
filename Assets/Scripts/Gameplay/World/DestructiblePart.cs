@@ -86,20 +86,32 @@ namespace CavesOfOoo.Core
         /// <summary>The world-action command this Part's menu row fires.</summary>
         public const string BreakCommand = "Break";
 
-        private string BreakHint(Entity actor)
+        // Both readings use the intact, visible source. Never inspect a
+        // container's contents or roll a harvest to predict the outcome.
+        internal (string Hint, string Result) BreakFeedback(Entity actor)
         {
-            // Destruction spills containers even when locked. Never inspect the
-            // contents or roll a blow to predict how many turns it will take.
             if (ParentEntity?.HasPart<ContainerPart>() == true)
-                return "Strike once per turn. If it breaks, anything inside falls to the ground.";
-            var warning = ParentEntity?.GetPart<HarvestablePart>()?.BreakHint(actor);
-            if (warning != null) return warning;
+            {
+                var zone = actor?.SpatialZone;
+                var cell = zone?.GetEntityCell(ParentEntity);
+                if (string.IsNullOrEmpty(WreckageBlueprint) && ParentEntity.GetPart<MaterialPart>()?.MaterialID == "Wood"
+                    && CellStatusReadout.IsDisclosedCell(zone, cell)
+                    && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell))
+                    return ("Strike once per turn. Contents fall to the ground. The wood yields no timber.",
+                        "The wood splinters. No usable timber remains.");
+                return ("Strike once per turn. If it breaks, anything inside falls to the ground.", null);
+            }
+            if (ParentEntity?.GetPart<HarvestablePart>() is { } source)
+            {
+                var warning = source.BreakFeedback(actor);
+                if (warning.Hint != null) return warning;
+            }
             if (DestructionSystem.NeedsIntentionalBreak(ParentEntity))
-                return "Strike the canvas. Each hit takes one turn.";
+                return ("Strike the canvas. Each hit takes one turn.", null);
             if (ParentEntity?.HasTag("Wall") == true && ParentEntity.GetPart<PhysicsPart>()?.Solid == true
                 && !ParentEntity.HasPart<DoorPart>() && !HeldFixtureActions.IsPlayerHeld(ParentEntity))
-                return "Walk into the wall to strike it. Each hit takes one turn.";
-            return "Strike once per turn. It may take several hits to break.";
+                return ("Walk into the wall to strike it. Each hit takes one turn.", null);
+            return ("Strike once per turn. It may take several hits to break.", null);
         }
 
         public override bool HandleEvent(GameEvent e)
@@ -117,7 +129,7 @@ namespace CavesOfOoo.Core
                 // when opening it is an option. Above Examine (0), because
                 // it is at least an action.
                 e.GetParameter<InventoryActionList>("Actions")
-                    ?.AddActionWithHint("Break", "break", BreakCommand, BreakHint(e.GetParameter<Entity>("Actor")), 'k', 5);
+                    ?.AddActionWithHint("Break", "break", BreakCommand, BreakFeedback(e.GetParameter<Entity>("Actor")).Hint, 'k', 5);
             }
             return true;
         }

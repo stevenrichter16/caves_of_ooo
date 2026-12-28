@@ -94,7 +94,7 @@ namespace CavesOfOoo.Core
                     lines.Add(ExactCarried(Buyer, Cargo) ? "Ressa has the clay and is returning to the rig." : "Ressa is missing the clay.");
                     break;
                 case PeatClayOrderPhase.Delivered:
-                    lines.Add("Ressa has two measures for the rig.");
+                    lines.Add(HandoffHint(context.Viewer, zone) ?? "Ressa brought the clay back to the rig.");
                     break;
                 case PeatClayOrderPhase.HandedOver:
                     lines.Add(Rig?.GetPart<RepairablePart>()?.Repaired == true
@@ -389,8 +389,14 @@ namespace CavesOfOoo.Core
                     rows?.AddActionWithHint("CollectPeatClay", $"collect clay payment ({Price} drams)", Key(PayoutPrefix),
                         "Take the money Ressa set aside at pickup.", '\0', 57, time: ActionTime.Free);
                 if (atBuyer && AtRepairHandoff(zone))
-                    rows?.AddActionWithHint("TakePeatWorkClay", "take two measures for the rig", Key(HandoverPrefix),
-                        "Use Repair on the rig with these two measures.", 'v', 55, time: ActionTime.OneAction);
+                {
+                    if (LoadRefusal(actor) is string refusal)
+                        rows?.AddDisabled("TakePeatWorkClay", "take two measures for the rig", "rig-clay-load",
+                            refusal, 'v', 55);
+                    else
+                        rows?.AddActionWithHint("TakePeatWorkClay", "take two measures for the rig", Key(HandoverPrefix),
+                            "Use Repair on the rig with these two measures.", 'v', 55, time: ActionTime.OneAction);
+                }
                 return true;
             }
             string command = e.GetStringParameter("Command");
@@ -409,7 +415,11 @@ namespace CavesOfOoo.Core
             tx.Do(() => Payout = 0, () => Payout = Price);
             tx.DeferCurrencyCredit(actor, Price);
             tx.BeforeCommit(() => CurrentAccount(zone) && Seller == actor && nearby());
-            tx.AfterCommit(() => MessageLog.Add($"You collect {Price} drams for the clay."));
+            tx.AfterCommit(() =>
+            {
+                string hint = HandoffHint(actor, zone);
+                MessageLog.Add($"You collect {Price} drams for the clay." + (hint == null ? "" : " " + hint));
+            });
             return true;
         }
 
@@ -527,7 +537,8 @@ namespace CavesOfOoo.Core
             {
                 Phase = PeatWorksCutterSite.DamagedRig(Rig, zone) ? PeatClayOrderPhase.Delivered : PeatClayOrderPhase.KeptAfterRepair;
                 if (here.IsVisible) MessageLog.Add(Phase == PeatClayOrderPhase.Delivered
-                    ? "Ressa brings the clay back to the rig." : "Ressa returns and keeps the clay she bought.");
+                    ? HandoffHint(Seller, zone) ?? "Ressa brings the clay back to the rig."
+                    : "Ressa returns and keeps the clay she bought.");
                 return true;
             }
             var inward = RouteHome(Buyer, zone);
@@ -594,12 +605,27 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        internal string HandoffHint(Entity actor, Zone zone)
+        {
+            if (actor != Seller || !LocalGatheringClaims.PlayerAvailable(actor, zone) || !CurrentAccount(zone)
+                || Buyer?.GetPart<PeatWorksCutterPart>()?.Rig != Rig || FactionManager.IsHostile(Buyer, actor)) return null;
+            if (Phase == PeatClayOrderPhase.Returning && CarryingBoth() && PeatWorksCutterSite.DamagedRig(Rig, zone))
+                return "Take both measures when Ressa returns to the rig.";
+            return AtRepairHandoff(zone) ? LoadRefusal(actor) ?? "Take both measures from Ressa by the rig." : null;
+        }
+
+        private string LoadRefusal(Entity actor)
+        {
+            long weight = (long)InventoryPart.GetItemWeight(Cargo) + InventoryPart.GetItemWeight(Stock);
+            return CarriedStorage.FitsCombinedLoad(actor.GetPart<InventoryPart>(), weight)
+                ? null : $"Make room for Ressa's clay ({weight} lb).";
+        }
+
         private bool Handover(Entity actor, Zone zone, InventoryTransaction tx)
         {
             var pack = actor.GetPart<InventoryPart>();
             var source = Buyer.GetPart<InventoryPart>();
-            if (!AtRepairHandoff(zone) || !CarriedStorage.FitsCombinedLoad(pack, (long)InventoryPart.GetItemWeight(Cargo)
-                + InventoryPart.GetItemWeight(Stock)) || !ClaimParticipants(actor, tx)) return false;
+            if (!AtRepairHandoff(zone) || LoadRefusal(actor) != null || !ClaimParticipants(actor, tx)) return false;
             var withdraw = InventoryTransferSnapshot.Capture(source);
             var receive = InventoryTransferSnapshot.Capture(pack, Cargo, Stock);
             tx.Do(null, withdraw.Restore);
@@ -610,7 +636,7 @@ namespace CavesOfOoo.Core
             tx.BeforeCommit(() => CurrentAccount(zone) && Seller == actor && AtCutter(actor, Buyer, zone)
                 && PeatWorksCutterSite.DamagedRig(Rig, zone) && zone.GetEntityCell(Buyer) == Home(zone)
                 && ExactCarried(actor, Cargo) && ExactCarried(actor, Stock));
-            tx.AfterCommit(() => MessageLog.Add("Ressa hands you both clay measures for the rig."));
+            tx.AfterCommit(() => MessageLog.Add("Ressa hands you both measures. Choose Repair at the rig."));
             return true;
         }
 

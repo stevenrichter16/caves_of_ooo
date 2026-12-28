@@ -63,7 +63,8 @@ namespace CavesOfOoo.Core
 
         /// <summary>Joins the native command transaction. False preserves all
         /// supplies; only commit publishes the success receipt and tile reactions.</summary>
-        internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction transaction)
+        internal static bool TryAct(Entity actor, Entity item, Zone zone, string command, InventoryTransaction transaction,
+            Entity selectedGearIngredient = null)
         {
             if (PortableKindling.IsCommand(command)) return PortableKindling.TryAct(actor, item, zone, command, transaction);
             if (RopeShortcutPart.IsCordCommand(command)) return RopeShortcutPart.RigFromCord(actor, item, zone, command, transaction);
@@ -76,7 +77,7 @@ namespace CavesOfOoo.Core
             if (AcidRinseActions.IsCommand(command)) return AcidRinseActions.TryAct(actor, item, zone, command, transaction);
             if (FishBladeActions.IsCommand(command)) return FishBladeActions.TryAct(actor, item, zone, command, transaction);
             if (BoneDipping.IsCommand(command)) return BoneDipping.TryAct(actor, item, zone, command, transaction);
-            if (GearMaking.IsCommand(command)) return GearMaking.TryAct(actor, item, zone, command, transaction);
+            if (GearMaking.IsCommand(command)) return GearMaking.TryAct(actor, item, zone, command, transaction, selectedGearIngredient);
             if (GearDismantling.IsCommand(command)) return GearDismantling.TryAct(actor, item, zone, command, transaction);
             if (!IsCommand(command)) return false;
             string invalid = Validate(actor, item, zone, out bool grease);

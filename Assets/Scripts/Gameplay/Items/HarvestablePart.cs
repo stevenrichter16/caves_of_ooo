@@ -263,17 +263,22 @@ namespace CavesOfOoo.Core
         // for old saves. A changed or hidden product is never a discovery hint.
         // Only warn about a visible alternative. A hidden search, depleted
         // source or unknown product must not become discoverable through Break.
-        internal string BreakHint(Entity viewer)
+        internal (string Hint, string Result) BreakFeedback(Entity viewer)
         {
             var zone = viewer?.SpatialZone;
             var cell = zone?.GetEntityCell(ParentEntity);
             if (Harvested || YieldChance <= 0 || !CellStatusReadout.IsDisclosedCell(zone, cell)
-                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return null;
+                || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)) return default;
             if (IsTimberChop && TimberBlocker() == null)
-                return "Strike once per turn. Breaking it gives no timber.";
+                return ("Strike once per turn. Breaking it gives no timber.",
+                    ParentEntity.BlueprintName == "OverturnedCart"
+                        ? "No usable timber. Dismantle carts with a hatchet to save the boards."
+                        : "No usable timber. Chop trees with a hatchet to save the wood.");
             if (IsBrush ? ReachableBrush(viewer, zone, cell) : VisibleForageNoun(viewer, zone, cell) != null)
-                return "Strike once per turn. Breaking it ruins the harvest.";
-            return null;
+                return ("Strike once per turn. Breaking it ruins the harvest.",
+                    IsBrush ? "The brush scatters. Gather dry brush for kindling."
+                        : "The blow crushes the crop. Use Harvest on an intact plant.");
+            return default;
         }
 
         private string ForageHint(Entity viewer, Zone zone, Cell cell)

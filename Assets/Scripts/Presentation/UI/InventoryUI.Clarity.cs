@@ -164,7 +164,10 @@ namespace CavesOfOoo.Rendering
             }
             if (_panel == PANEL_CRAFTING)
             {
-                // Current selection is re-read through the existing pure previews.
+                // Keep the exact input and quote on the recipe sheet, even if a
+                // changed pack would now put a different source under the cursor.
+                if (_craftingMode == CraftingMode.Recipes && SelectedPackRecipe.Recovery is { } recovery)
+                    return recovery.Current(this) ? SelectedPackRecipeDetails() : ReclamationChanged;
                 BuildCraftingRows();
                 if (_craftingMode == CraftingMode.Recipes) return SelectedPackRecipeDetails();
                 string text = _craftingMode == CraftingMode.Forge ? InventoryDecisionDetails.Forge(_forgePreview) : InventoryDecisionDetails.Brew(_brewPreview);

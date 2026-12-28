@@ -58,6 +58,7 @@ namespace CavesOfOoo.Rendering
             public PackRecipeCategory RecipeSection;
             public int? RecipeWeight;
             public int RecipeStack;
+            public ReclamationPreview Recovery;
             public string OtherRecipe;
             public MaterialChoice[] Materials;
         }

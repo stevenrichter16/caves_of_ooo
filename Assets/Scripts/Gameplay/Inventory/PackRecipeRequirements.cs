@@ -67,6 +67,8 @@ namespace CavesOfOoo.Core
             string id = action.RecipeId;
             string output = PreparationRecipeService.Recipes.FirstOrDefault(recipe => recipe.Id == id)?.Output;
             if (output != null) return UnitWeight(output);
+            if (id == GearDismantling.Command && GearDismantling.TryYield(source, factory, out var recovery))
+                return UnitWeight(recovery.Output) * recovery.Count;
             if (FindProcess(factory, id) is { } process)
             {
                 long total = 0;
@@ -217,6 +219,11 @@ namespace CavesOfOoo.Core
                     if (action.Command.StartsWith(prefix, StringComparison.Ordinal)) Item(action.Command.Substring(prefix.Length));
                     else Match("Fire moss, frost lichen, or spark root",
                         item => item.BlueprintName is "FireMoss" or "FrostLichen" or "SparkRoot");
+                    break;
+                case GearDismantling.Command:
+                    if (GearDismantling.TryYield(_source, _factory, out var recovery))
+                        Tools.Add(recovery.Metal ? "Working forge nearby" : recovery.Timber
+                            ? "Knife, hatchet or assembled wood axe" : "Usable cutting tool");
                     break;
                 case "field-binding":
                     Component("Replacement binding", part => WeaponForgingService.IsBindingSlot(part.Slot));
@@ -382,7 +389,7 @@ namespace CavesOfOoo.Core
             }
             if (_probe != null) _matches |= GearPlan.Uses(_factory, recipe, _probe.BlueprintName) && GearMaking.PlainStock(_probe);
             else foreach (var need in plan?.Needs ?? recipe.Needs)
-                Add(Name(need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
+                Add(GearMaking.MaterialName(_factory, need.Blueprint), need.Count, _actor == null ? 0 : GearMaking.Count(_actor, need.Blueprint));
         }
 
         private void ReadStill(string id)

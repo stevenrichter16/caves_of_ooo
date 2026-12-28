@@ -9,7 +9,7 @@ namespace CavesOfOoo.Core
     public enum GleanersClayPurchasePhase { Open, Collecting, Carrying, Delivered, Released, Failed, Stored }
 
     /// <summary>A single purchase against an existing well's shortage, on a separate saved work account.</summary>
-    public sealed class GleanersClayBuyerPart : Part, IInventoryActionReceiptOwner, IDescribeState, IMenuStatus
+    public sealed class GleanersClayBuyerPart : Part, IInventoryActionReceiptOwner, IDescribeQuickWorldState, IMenuStatus
     {
         public const string BookPrefix = "GleanersClayBook:";
         public const string PayoutPrefix = "GleanersClayPayout:";
@@ -33,14 +33,17 @@ namespace CavesOfOoo.Core
 
         public string DescribeState(DescribeContext context)
         {
-            string status = Phase switch
+            string hint = (context.Owner == ParentEntity || context.Owner == Buyer)
+                && WorldResourceActions.DisclosedGroundOccupant(context.Owner, context.Zone, context.Cell)
+                ? HandoffHint(context.Viewer, context.Zone) : null;
+            string status = hint ?? Phase switch
             {
                 GleanersClayPurchasePhase.Collecting when PickupCell(context.Zone) is { } stance
                     && context.Zone.GetEntityCell(ParentEntity) is { } post
                     => $"The well steward will collect the clay {PickupBearing(post, stance)} of the post.",
                 GleanersClayPurchasePhase.Collecting => "The well steward is coming to collect the clay.",
                 GleanersClayPurchasePhase.Carrying => "The steward is carrying the purchased clay back to the well.",
-                GleanersClayPurchasePhase.Delivered => "The steward has both measures for the well.",
+                GleanersClayPurchasePhase.Delivered => "The steward brought the clay back to the well.",
                 GleanersClayPurchasePhase.Released => "The two measures went to the traveler for the repair.",
                 GleanersClayPurchasePhase.Stored => "The steward delivered both measures and kept them for the next repair.",
                 GleanersClayPurchasePhase.Failed => "The steward's trip ended before the clay reached the well.",
@@ -100,9 +103,13 @@ namespace CavesOfOoo.Core
             if (!AtDelivery(actor, zone)) return true;
             if (e.ID == "GetInventoryActions")
             {
-                e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint("Take two measures for the well",
-                    "take two measures for the well", Key(ReleasePrefix, actor),
-                    "Carry both measures to the well and use Repair.", 'v', 55, time: ActionTime.OneAction);
+                var actions = e.GetParameter<InventoryActionList>("Actions");
+                if (LoadRefusal(actor) is string refusal)
+                    actions?.AddDisabled("Take two measures for the well", "take two measures for the well",
+                        "well-clay-load", refusal, 'v', 55);
+                else
+                    actions?.AddActionWithHint("Take two measures for the well", "take two measures for the well",
+                        Key(ReleasePrefix, actor), "Carry both measures to the well and use Repair.", 'v', 55, time: ActionTime.OneAction);
                 return true;
             }
             string command = e.GetStringParameter("Command");
@@ -177,7 +184,11 @@ namespace CavesOfOoo.Core
             tx.Do(() => Payout = 0, () => Payout = Price);
             tx.DeferCurrencyCredit(actor, Price);
             tx.BeforeCommit(() => AtPost(actor, zone) && Seller == actor);
-            tx.AfterCommit(() => MessageLog.Add($"You collect {Price} drams from the steward's payment."));
+            tx.AfterCommit(() =>
+            {
+                string hint = HandoffHint(actor, zone);
+                MessageLog.Add($"You collect {Price} drams at the post." + (hint == null ? "" : " " + hint));
+            });
             return true;
         }
 
@@ -207,7 +218,9 @@ namespace CavesOfOoo.Core
                     Phase = GleanersClayPurchasePhase.Delivered;
                     Note = null;
                     if (!WellCurrent(zone)) Execute(KeepForLater);
-                    if (here.IsVisible) MessageLog.Add("The steward brings the clay back to the well.");
+                    if (here.IsVisible) MessageLog.Add(HandoffHint(Seller, zone) is string hint
+                        ? "The steward adds a measure to yours. " + hint
+                        : "The steward brings the clay back to the well.");
                     return true;
                 }
                 if (!Fits(zone, alreadyCarried: true)) return Pause("The purchased box is too heavy.");
@@ -263,12 +276,19 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        private string LoadRefusal(Entity actor)
+        {
+            if (!HandlingService.CanLift(actor, Stock, out string reason) || !HandlingService.CanLift(actor, Cargo, out reason))
+                return reason;
+            int weight = HandlingService.GetWeight(Stock) + HandlingService.GetWeight(Cargo);
+            return LocalPorterPart.FitsWeight(actor, Stock, weight, alreadyCarried: false, out _)
+                ? null : $"Make room for the steward's clay ({weight} lb).";
+        }
+
         private bool HandOver(Entity actor, Zone zone, InventoryTransaction tx)
         {
             if (!AtDelivery(actor, zone) || !Claim(tx, actor) || !tx.TryClaim(Stock, actor, ReleasePrefix)
-                || !LocalPorterPart.FitsWeight(actor, Stock, HandlingService.GetWeight(Stock) + HandlingService.GetWeight(Cargo),
-                    alreadyCarried: false, out _) || !HandlingService.CanLift(actor, Cargo, out _))
-                return false;
+                || LoadRefusal(actor) != null) return false;
             var buyerPack = Buyer.GetPart<InventoryPart>();
             var pack = actor.GetPart<InventoryPart>();
             var box = Box.GetPart<ContainerPart>();
@@ -289,7 +309,7 @@ namespace CavesOfOoo.Core
                 && DeliveryStoragePart.ReadMeasure(Stock, zone) == 1 && DeliveryStoragePart.ReadMeasure(Cargo, zone) == 1
                 && box.Contents.Count == 0 && actor.GetPart<InventoryPart>() == pack
                 && LocalPorterPart.FitsWeight(actor, Stock, 1, alreadyCarried: true, out _));
-            tx.AfterCommit(() => MessageLog.Add("The steward hands you both measures for the well."));
+            tx.AfterCommit(() => MessageLog.Add("The steward hands you both measures. Choose Repair at the well."));
             return true;
         }
 
@@ -405,10 +425,42 @@ namespace CavesOfOoo.Core
             && WorldResourceActions.Nearby(actor, ParentEntity, zone) && Exact(actor, zone)
             && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
 
-        private bool AtDelivery(Entity actor, Zone zone) => actor != null && actor == Seller && Phase == GleanersClayPurchasePhase.Delivered
-            && SiteCurrent(zone) && WellNeedsClay(zone) && Carrying(zone) && AtHome(zone.GetEntityCell(Buyer))
-            && WorldResourceActions.Nearby(actor, Buyer, zone) && Exact(actor, zone)
-            && actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true;
+        // The buyer holds the clay separately from public storage. Recheck the
+        // same physical order for every reminder, even before the next AI turn.
+        private bool HoldsBothFor(Entity actor, Zone zone) => actor != null && actor == Seller
+            && Phase is GleanersClayPurchasePhase.Carrying or GleanersClayPurchasePhase.Delivered
+            && SiteCurrent(zone) && LocalGatheringClaims.PlayerAvailable(actor, zone) && Exact(actor, zone)
+            && WellNeedsClay(zone) && Carrying(zone);
+
+        private bool AtDelivery(Entity actor, Zone zone) => Phase == GleanersClayPurchasePhase.Delivered
+            && HoldsBothFor(actor, zone) && AtHome(zone.GetEntityCell(Buyer)) && WorldResourceActions.Nearby(actor, Buyer, zone);
+
+        private string HandoffHint(Entity actor, Zone zone, bool compact = false)
+        {
+            if (!HoldsBothFor(actor, zone)) return null;
+            if (Phase == GleanersClayPurchasePhase.Carrying || !AtHome(zone.GetEntityCell(Buyer)))
+                return compact ? "The steward still holds both measures."
+                    : "The steward has a second measure. Take both from the steward once back at the well.";
+            string refusal = LoadRefusal(actor);
+            if (compact) return refusal ?? "Take both measures from the well steward.";
+            string side = SoundingRodPart.Bearing(HomeX - GleanersBuyerSite.WellX, HomeY - GleanersBuyerSite.WellY);
+            return refusal != null ? $"The steward {side} of the well has both measures. " + refusal
+                : $"Take both measures from the steward {side} of the well. Then choose Repair.";
+        }
+
+        internal static string HandoffAt(Entity target, Entity actor, Zone zone, Cell cell)
+        {
+            if (zone?.ZoneID != GleanersDistrict.SurfaceID || !CellStatusReadout.IsDisclosedCell(zone, cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(target, zone, cell)
+                || !WorldResourceActions.Nearby(actor, target, zone)) return null;
+            var posts = zone.GetReadOnlyEntitiesWithPart<GleanersClayBuyerPart>();
+            if (posts.Count != 1 || posts[0].GetPart<GleanersClayBuyerPart>() is not { } order) return null;
+            if (target != order.Well && target != posts[0].GetPart<LocalPorterLedgerPart>()?.Shelf
+                && !(target.BlueprintName == GleanersReceivingSite.TrayBlueprint
+                    && target.GetPart<DeliveryStoragePart>()?.AcceptsLooseStock == true
+                    && SpatialQuery.Distance(zone, target, order.Well) <= 1)) return null;
+            return order.HandoffHint(actor, zone, compact: true);
+        }
 
         private bool BoxAtPost(Zone zone) => Exact(Box, zone)
             && zone.GetEntityCell(Box) == zone.GetEntityCell(ParentEntity);
@@ -481,7 +533,7 @@ namespace CavesOfOoo.Core
         internal static bool Is(string command, string prefix) => command?.StartsWith(prefix, StringComparison.Ordinal) == true;
     }
 
-    public sealed class GleanersClayBuyerRolePart : Part, IPostCommitInventoryActionNotification, IDescribeState
+    public sealed class GleanersClayBuyerRolePart : Part, IPostCommitInventoryActionNotification, IDescribeQuickWorldState
     {
         public override string Name => "GleanersClayBuyerRole";
         public Entity Post;

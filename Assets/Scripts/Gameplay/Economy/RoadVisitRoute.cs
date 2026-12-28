@@ -38,13 +38,36 @@ namespace CavesOfOoo.Core
             return plan.Success && plan.ExposedVisits == 0 ? plan : null;
         }
 
+        static readonly (int x, int y)[] Sides = { (0,-1), (-1,0), (1,0), (0,1) };
+
         internal static TravelPoint? Home(OverworldZoneManager map, Entity actor, Entity origin,
-            IReadOnlyList<TravelPoint> route, HashSet<TravelPoint> lanes)
+            IReadOnlyList<TravelPoint> route, HashSet<TravelPoint> lanes, out Cell stall)
         {
+            stall = null;
             var zone = route[0].ZoneID;
             var edge = route.TakeWhile(p => p.ZoneID == zone).Last();
-            var plan = Local(map, actor, zone, Rooms(actor, origin, lanes, 4, 8), new[] { edge });
-            return plan?.Steps[0];
+            var town = origin.SpatialZone;
+            var sites = new Dictionary<TravelPoint, Cell>();
+            foreach (var p in Rooms(actor, origin, lanes, 4, 8))
+            {
+                if (ShadePart.CoversFromAbove(town, town.GetCell(p.X, p.Y))) continue;
+                foreach (var (dx, dy) in Sides)
+                {
+                    var c = town.GetCell(p.X + dx, p.Y + dy);
+                    if (c == null || c.X < 1 || c.X >= Zone.Width-1 || c.Y < 1 || c.Y >= Zone.Height-1
+                        || c.IsFoundation || c.IsInterior || c.Objects.Count != 1 || c.Objects[0].BlueprintName != "Floor"
+                        || lanes.Contains(CargoRoutePlanner.Point(c)) || ShadePart.CoversFromAbove(town, c)) continue;
+                    // Drying needs a cardinal approach even with the binder at work.
+                    if (!Sides.Any(d => (c.X + d.x != p.X || c.Y + d.y != p.Y)
+                        && LocalPorterPart.ClearStep(actor, town, town.GetCell(c.X + d.x, c.Y + d.y)))) continue;
+                    sites.Add(p, c);
+                    break;
+                }
+            }
+            if (sites.Count == 0 || Local(map, actor, zone, sites.Keys, new[] { edge }) is not { } plan) return null;
+            var home = plan.Steps[0];
+            stall = sites[home];
+            return home;
         }
 
         // Between town boundaries both legs follow the actual published

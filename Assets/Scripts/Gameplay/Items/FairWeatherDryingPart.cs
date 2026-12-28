@@ -86,6 +86,7 @@ namespace CavesOfOoo.Core
                     if (Math.Abs(dx) + Math.Abs(dy) != 1) continue;
                     var choices = surface.GetPart<FairWeatherDryingPart>()?.Choices(actor, zone, item)
                         ?? surface.GetPart<RestoredPlaceRestPart>()?.DryingChoices(actor, zone, item)
+                        ?? surface.GetPart<BinderyAwningPart>()?.DryingChoices(actor, zone, item)
                         ?? surface.GetPart<PackableFixturePart>()?.DryingChoices(actor, zone, item);
                     if (choices == null) continue;
                     foreach (var choice in choices) yield return choice;

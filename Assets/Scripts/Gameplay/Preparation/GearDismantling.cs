@@ -48,7 +48,7 @@ namespace CavesOfOoo.Core
         internal static bool TryYield(Entity item, EntityFactory factory, out Yield yield)
         {
             yield = default;
-            if (item == null || factory == null) return false;
+            if (item == null || factory == null || item.GetPart<ContainerPart>()?.Contents.Count > 0) return false;
             if (!(item.HasPart<MeleeWeaponPart>() || item.HasPart<ArmorPart>())) return TryMadeYield(item, factory, out yield);
             string kind = Material(item, factory);
             int weight = item.GetPart<PhysicsPart>()?.Weight ?? 0, worth = item.GetPart<CommercePart>()?.Value ?? 0;
@@ -88,8 +88,7 @@ namespace CavesOfOoo.Core
             yield = default;
             if (!TinkerRecipeRegistry.TryGetBuildRecipeForBlueprint(item.BlueprintName, out var recipe) || recipe.Needs.Count == 0
                 || GearMaking.Section(recipe) == PackRecipeCategory.Materials
-                || recipe.Work != GearMaking.Forge && recipe.Work != GearMaking.Cutting
-                || item.GetPart<ContainerPart>()?.Contents.Count > 0) return false;
+                || recipe.Work != GearMaking.Forge && recipe.Work != GearMaking.Cutting) return false;
             var main = recipe.Needs[0];
             int each = main.Count / Math.Max(1, recipe.NumberMade), worth = Number(factory, main.Blueprint, "Commerce", "Value");
             if (each < 1 || worth > (item.GetPart<CommercePart>()?.Value ?? 0)) return false;
@@ -106,7 +105,7 @@ namespace CavesOfOoo.Core
             && PreparationActions.Carried(actor, item) && !item.HasTag("NoTrade") && !item.HasTag("QuestItem")
             && !item.HasPart<RentalPart>() && !CompanionLoans.Borrowed(item) && !item.HasPart<WeaponAssemblyPart>();
 
-        static string Describe(EntityFactory factory, Yield yield)
+        internal static string Describe(EntityFactory factory, Yield yield)
         {
             string name = MaterialProcessActions.Label(factory, yield.Output);
             return yield.Count == 1 ? name : yield.Count.ToString(CultureInfo.InvariantCulture) + " x " + name;

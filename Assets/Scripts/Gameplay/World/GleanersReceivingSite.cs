@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     {
         internal const string ParcelBlueprint = "LiningClayParcel";
         internal const string ShelfBlueprint = "LiningClayReceivingShelf";
-        private const string TrayBlueprint = "LiningClaySupplyTray";
+        internal const string TrayBlueprint = "LiningClaySupplyTray";
 
         internal static bool TryInstallLooseStorage(Zone zone, OverworldZoneManager manager)
         {

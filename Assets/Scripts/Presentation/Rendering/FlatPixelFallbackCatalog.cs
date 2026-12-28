@@ -33,6 +33,7 @@ namespace CavesOfOoo.Rendering
                 SeasonalHarvestPart stand when owner.BlueprintName == SeasonalSeedSite.Stand => stand.KnotflaxAppearance(zone),
                 SeasonalHarvestPart stand when owner.BlueprintName == BiomeCropPlacement.EarlyPitchpod => stand.EarlyPitchpodAppearance(zone),
                 SeasonalHarvestPart when IsDormantNorthLichen(zone, owner) => ("_", "&c"),
+                _ when owner.HasPart<BinderyAwningPart>() && RepairablePart.BlocksFunction(owner) => ("v", "&w"),
                 _ when owner.BlueprintName == "CampAwning" && collector?.ParentEntity == owner => collector.PublicClothAppearance(zone),
                 _ when owner.BlueprintName == "CampSettlingTray" && owner.GetPart<SettlingTrayPart>() is { } tray => tray.Appearance(zone),
                 _ when owner.BlueprintName == BrineRimStockPart.Ground && owner.GetPart<BrineRimStockPart>() is { } rim => rim.Appearance(zone),

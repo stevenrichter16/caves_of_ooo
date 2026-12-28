@@ -225,6 +225,20 @@ namespace CavesOfOoo.Rendering
             const int left = 748, right = 1236, bottom = 645;
             var requirements = SelectedPackRecipeRequirements();
             float y = 243;
+            if (SelectedPackRecipe.Recovery is { } recovery)
+            {
+                void Consequence(string text, Color color)
+                {
+                    const int glyph = 18, line = glyph + 4;
+                    string fitted = SkillScreenText.Fit(text, (right - left) / (glyph / 2), 3);
+                    int height = line * fitted.Split('\n').Length;
+                    LLabel(new Rect(left, y, right - left, height - 4), fitted, color, glyph);
+                    y += height;
+                }
+                Consequence("LOSE   " + recovery.Source, recovery.Confirm ? LRed : LGold);
+                Consequence("RECOVER   " + recovery.Result, LGreen);
+                y += 12;
+            }
             if (_storedCraft != null)
             {
                 LLabel(new Rect(left, y, right - left, 20), "STORED INGREDIENT", LGold, 18);

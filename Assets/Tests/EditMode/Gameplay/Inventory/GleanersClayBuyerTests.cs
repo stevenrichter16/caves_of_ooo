@@ -108,6 +108,7 @@ namespace CavesOfOoo.Tests
 
             var payout = Row(marker, Payout);
             Assert.That(Choose(marker, payout), Is.True);
+            Assert.That(MessageLog.GetLast(), Does.Contain("second measure").And.Contain("Take both from the steward"));
             Assert.That(Choose(marker, payout), Is.False);
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(StartingDrams + Price));
             Assert.That(State<int>("Payout"), Is.Zero);
@@ -143,6 +144,85 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Objects.Contains(stock), Is.False);
             Assert.That(Pack.Objects.Contains(cargo), Is.False);
             Assert.That(TradeSystem.GetDrams(Actor), Is.EqualTo(StartingDrams + Price));
+        }
+
+        private string MenuStatus(Entity target, Entity viewer = null)
+            => string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(target,
+                Zone.GetEntityCell(target), Zone, viewer ?? Actor, summarizeCell: false));
+
+        private void DeliverAndApproach()
+        {
+            Assert.True(Choose(marker, PackOneMeasureAndReadBooking()));
+            StartClock();
+            for (int turn = 0; turn < 80 && State<object>("Phase").ToString() != "Delivered"; turn++) WorkTurn();
+            Assert.That(State<object>("Phase").ToString(), Is.EqualTo("Delivered"), PickupFailure());
+            var near = OpenNeighbor(home, Zone.GetEntityCell(well));
+            Assert.True(Zone.MoveEntity(Actor, near.X, near.Y));
+            var cell = Zone.GetEntityCell(well);
+            cell.IsVisible = cell.Explored = home.IsVisible = home.Explored = true;
+        }
+
+        [Test]
+        public void SellerCanFindBothMeasuresFromTheWellAndPublicStorageUntilHandover()
+        {
+            DeliverAndApproach();
+            const string reminder = "Take both measures from the well steward.";
+            var wellCell = Zone.GetEntityCell(well);
+            Assert.That(MenuStatus(well), Does.Contain(reminder));
+            Assert.That(well.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, wellCell, Actor), Does.Contain(reminder));
+            var repair = Row(well, RepairablePart.RepairCommand);
+            Assert.That(repair.Hint, Does.Contain("0 of 2 compatible measures in pack."));
+            Assert.False(Choose(well, repair));
+            Assert.That(MessageLog.GetLast(), Does.Contain(reminder));
+            var here = Zone.GetEntityCell(Actor);
+            var tray = Zone.GetReadOnlyEntities().Single(item => item.BlueprintName == "LiningClaySupplyTray");
+            var shelf = marker.GetPart<LocalPorterLedgerPart>().Shelf;
+            foreach (var storage in new[] { tray, shelf })
+            {
+                var cell = Zone.GetEntityCell(storage);
+                var near = OpenNeighbor(cell);
+                Assert.True(Zone.MoveEntity(Actor, near.X, near.Y));
+                cell.IsVisible = cell.Explored = true;
+                Assert.That(MenuStatus(storage), Does.Contain(reminder));
+                Assert.That(storage.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, cell, Actor), Does.Contain(reminder));
+                Assert.That(storage.GetPart<ContainerPart>().Contents, Is.Empty);
+                cell.IsVisible = false;
+                Assert.That(MenuStatus(storage), Does.Not.Contain(reminder));
+                cell.IsVisible = true;
+            }
+            Assert.True(Zone.MoveEntity(Actor, here.X, here.Y));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Assert.True(Choose(steward, Row(steward, Release)));
+            Assert.That(MessageLog.GetLast(), Does.Contain("Repair"));
+            Assert.That(MenuStatus(well), Does.Not.Contain(reminder));
+            Assert.That(Row(well, RepairablePart.RepairCommand).Hint, Does.Contain("2 of 2 compatible measures in pack."));
+            Assert.That(State<int>("Payout"), Is.EqualTo(Price));
+            var besideTray = OpenNeighbor(Zone.GetEntityCell(tray));
+            Assert.True(Zone.MoveEntity(Actor, besideTray.X, besideTray.Y));
+            Assert.That(MenuStatus(tray), Does.Not.Contain(reminder));
+        }
+
+        [Test]
+        public void ReadyHandoffChecksSellerCapacityAndBothActualMeasuresBeforeTheNextTurn()
+        {
+            DeliverAndApproach();
+            var stranger = content.Factory.CreateEntity("Player");
+            var near = OpenNeighbor(Zone.GetEntityCell(well));
+            Assert.True(Zone.AddEntity(stranger, near.X, near.Y));
+            Assert.That(MenuStatus(well, stranger), Does.Not.Contain("Take both"));
+            var release = Row(steward, Release);
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 1;
+            var blocked = WorldInteractionSystem.GatherCellActions(steward, home, Actor)
+                .Single(row => row.DisabledCode == "well-clay-load");
+            Assert.That(blocked.DisabledReason, Does.Contain("2 lb"));
+            Assert.That(MenuStatus(well), Does.Contain("2 lb").And.Not.Contain("Take both"));
+            Assert.False(Choose(steward, release));
+            Assert.That(box.GetPart<ContainerPart>().Contents.Single(), Is.SameAs(cargo));
+            Pack.MaxWeight = 200;
+            Assert.That(MenuStatus(well), Does.Contain("Take both"));
+            Assert.True(steward.GetPart<InventoryPart>().RemoveObject(State<Entity>("Stock")));
+            Assert.That(MenuStatus(well), Does.Not.Contain("Take both"));
+            Assert.That(Rows(steward, Release), Is.Empty);
         }
 
         [Test]

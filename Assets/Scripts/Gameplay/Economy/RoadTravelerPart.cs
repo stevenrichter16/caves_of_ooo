@@ -52,7 +52,7 @@ namespace CavesOfOoo.Core
                 || SpreadActorContext.Nearest(actor, zone, Math.Min(8, brain.SightRadius),
                     other => FactionManager.IsHostile(other, actor)) != null
                 || actor.Parts.Count(p => p is IJourneyVisit) != 1 || actor.Parts.Count(p => p is IJourneyCompletion) != 1
-                || HasGoods() || OfferedAtHome() || WorkEscrowPart.Spendable(actor) < 1
+                || !NeedsPanel || HasGoods() || OfferedAtHome() || WorkEscrowPart.Spendable(actor) < 1
                 || WorldLocationContext.For(zone) is not { } map) return;
 
             var home = CargoRoutePlanner.Point(at);

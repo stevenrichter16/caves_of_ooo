@@ -941,6 +941,36 @@ namespace CavesOfOoo.Tests
             return works.GetReadOnlyEntitiesWithPart<PeatWorksClayOrderPart>().Single().GetPart<PeatWorksClayOrderPart>();
         }
 
+        [Test]
+        public void RigAndCutterShowWhereToTakeBothMeasuresAndRespectTheSellersLoad()
+        {
+            var (cutter, _, _, cargo) = PrepareClaySale();
+            var order = BookPickupForBox();
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 80 && order.Phase != PeatClayOrderPhase.Delivered; i++) AIBoredEvent.Check(cutter);
+            Assert.AreEqual(PeatClayOrderPhase.Delivered, order.Phase);
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var rig = order.Rig;
+            string Status() => string.Join(" ", WorldActionMenuUI.BuildStatusLinesFor(rig, works.GetEntityCell(rig),
+                works, player, summarizeCell: false));
+            const string reminder = "Take both measures from Ressa";
+            Assert.That(Status(), Does.Contain(reminder));
+            Assert.False(InventorySystem.PerformAction(player, rig, RepairablePart.RepairCommand, works));
+            Assert.That(MessageLog.GetLast(), Does.Contain(reminder));
+            var take = Menu(cutter).Single(row => row.Name == "TakePeatWorkClay");
+            Pack.MaxWeight = Pack.GetCarriedWeight() + 1;
+            var blocked = Menu(cutter).Single(row => row.Name == "TakePeatWorkClay");
+            Assert.True(blocked.IsDisabled);
+            Assert.That(blocked.DisabledReason, Does.Contain("2 lb"));
+            Assert.That(Status(), Does.Contain("2 lb").And.Not.Contain(reminder));
+            Assert.False(InventorySystem.PerformAction(player, cutter, take.Command, works));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(cutter));
+            Pack.MaxWeight = 200;
+            Assert.True(InventorySystem.PerformAction(player, cutter, take.Command, works));
+            Assert.That(Status(), Does.Not.Contain(reminder));
+            Assert.That(order.Payout, Is.EqualTo(16));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void SellerCanCollectTheSingleEarnedPaymentAtTheSourceBox(bool legacySave)

@@ -81,18 +81,67 @@ namespace CavesOfOoo.Core
                     return "coat with "+brew.EffectsRaw;
                 return null;
             }
+            return FrameOption(stock.BlueprintName);
+        }
+
+        // A recipe can ask the same fitting questions as a real attachment
+        // without creating one, consuming an ID or opening an action menu.
+        static string LauncherFamily(string product)
+        {
+            if(product?.StartsWith("SlingFork",StringComparison.Ordinal)!=true) return null;
+            string family=product.Substring("SlingFork".Length);
+            return Enum.TryParse<CombatMomentum.Family>(family,out var key) && key.ToString()==family
+                && key>=CombatMomentum.Family.ShortBlades && key<=CombatMomentum.Family.Improvised ? family : null;
+        }
+
+        string FrameOption(string product)
+        {
             if(!Frame) return null;
-            if(!Braced && stock.BlueprintName=="SlingBrace") return "brace frame for a second launcher";
-            if(!stock.BlueprintName.StartsWith("SlingFork",StringComparison.Ordinal)) return null;
-            string family=stock.BlueprintName.Substring("SlingFork".Length);
-            if(!Enum.TryParse<CombatMomentum.Family>(family,out var key) || key.ToString()!=family
-                || key<CombatMomentum.Family.ShortBlades
-                || key>CombatMomentum.Family.Improvised || family==First || family==Second) return null;
+            if(!Braced && product=="SlingBrace") return "brace frame for a second launcher";
+            string family=LauncherFamily(product);
+            if(family==null || family==First || family==Second) return null;
             return "fit "+Label(family)+" launcher";
         }
-        string LockReason(Entity actor,Entity stock)
+
+        internal static string ProductUse(string product)
         {
-            if(!Frame || stock.BlueprintName=="SlingBrace" || First=="") return null;
+            if(product=="SlingBall") return "Reusable slingshot ammunition. A plain frame can fire it.";
+            if(product=="Slingshot") return "Equip it in a hand to fire ammunition. Fit launchers from your pack to fire weapons.";
+            if(product=="SlingBrace") return "Fit to a slingshot in your pack to open a second launcher socket. "
+                +"A second, different launcher needs Strength "+SecondStrength+".";
+            string family=LauncherFamily(product);
+            if(family==null) return null;
+            string ammo=Label(family)+(family is "Cutting" or "Improvised" ? " weapons" : "");
+            return "Slingshot attachment. Fires "+ammo+". "
+                +"The first socket needs no brace. A second, different launcher needs a frame brace and Strength "+SecondStrength+".";
+        }
+
+        internal static string RecipeFit(Entity actor,string product)
+        {
+            bool brace=product=="SlingBrace";
+            if(!brace && LauncherFamily(product)==null || actor?.GetPart<InventoryPart>() is not { } pack) return null;
+            string blocked=null;
+            bool duplicate=false;
+            foreach(var item in pack.Objects)
+            {
+                if(item?.GetPart<SlingGearPart>() is not { Frame:true } gear
+                    || !PreparationRecipeService.UsableStock(actor,item)) continue;
+                if(gear.FrameOption(product)==null) { duplicate=true; continue; }
+                string reason=gear.LockReason(actor,product);
+                if(reason!=null) { blocked??=reason; continue; }
+                return brace ? "Fits a slingshot in your pack."
+                    : "Fits the "+(gear.First==""?"first":"second")+" socket of a slingshot in your pack.";
+            }
+            if(blocked!=null) return "Cannot fit yet. "+blocked;
+            if(duplicate) return brace ? "Already braced." : "This launcher is already fitted.";
+            if(pack.EquippedItems.Values.Any(item=>item?.GetPart<SlingGearPart>() is { Frame:true }))
+                return "Unequip your slingshot to fit attachments.";
+            return "No usable slingshot in your pack. Crafting for trade needs no frame.";
+        }
+
+        string LockReason(Entity actor,string product)
+        {
+            if(!Frame || product=="SlingBrace" || First=="") return null;
             if(!Braced) return "Fit a frame brace first.";
             if(Second!="") return "Both launchers are fitted.";
             return actor.GetStatValue("Strength",0)<SecondStrength?"Second launcher requires Strength "+SecondStrength+".":null;
@@ -113,7 +162,7 @@ namespace CavesOfOoo.Core
                 {
                     var option=Option(actor,item);
                     if(option==null) continue;
-                    var reason=LockReason(actor,item);
+                    var reason=LockReason(actor,item.BlueprintName);
                     if(reason!=null) rows.AddDisabled("FitSling",option,"socket",reason,'\0',22);
                     else rows.AddAction("FitSling",option,Command(item),'\0',22);
                 }
@@ -122,7 +171,7 @@ namespace CavesOfOoo.Core
             var command=e.GetStringParameter("Command");
             if(!OwnsInventoryReceipt(command)) return true;
             var stock=pack.Objects.FirstOrDefault(x=>x!=null && Command(x)==command);
-            if(stock==null || Option(actor,stock)==null || LockReason(actor,stock)!=null) return true;
+            if(stock==null || Option(actor,stock)==null || LockReason(actor,stock.BlueprintName)!=null) return true;
             var tx=e.GetParameter<InventoryTransaction>("InventoryTransaction");
             var zone=PreparationActions.ZoneFor(e,actor);
             if(!PreparationActions.Begin(actor,ParentEntity,zone,tx,command) || !tx.TryClaim(stock,actor,command)) return true;
@@ -143,7 +192,7 @@ namespace CavesOfOoo.Core
                 if(!payment.Apply(()=>pack.TryConsumeOne(stock)) || !payment.ClaimChanges(tx,actor,command)) return true;
             }
             tx.BeforeCommit(()=>PreparationActions.Carried(actor,ParentEntity) && ParentEntity.GetPart<SlingGearPart>()==this
-                && actor.SpatialZone==zone && ToolMenuState()==state && LockReason(actor,stock)==null
+                && actor.SpatialZone==zone && ToolMenuState()==state && LockReason(actor,stock.BlueprintName)==null
                 && (vessel==null || PreparationActions.Carried(actor,stock) && stock.GetPart<LiquidVesselPart>()==vessel
                     && vessel.Volume==quantity-1 && vessel.LiquidId==(quantity==1?"":liquid)));
             var old=(Braced,Spiked,First,Second,Liquid,Brew);

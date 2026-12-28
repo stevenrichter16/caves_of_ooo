@@ -925,7 +925,7 @@ namespace CavesOfOoo.Core
                 : press?.ReedfrogShift() != null
                 ? "At Dusk, watch for our strainer walking to the reedfrog pen. If we’re short, we may press at the end of Dark."
                 : "Bottles change hands. I can’t swear who pressed each one.";
-            return shelf + "\n" + source + "\nQuillhold’s east and a little north. Ask the scribe if the copy lamps need three measures.";
+            return shelf + "\n" + source + "\nOn the map, Quillhold lies four stretches east and one north of Sill. Ask the scribe if the copy lamps need three measures.";
         }
 
         public static string Describe(Entity merchant)

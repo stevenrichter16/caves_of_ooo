@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -42,15 +44,26 @@ namespace CavesOfOoo.Tests
             var seller = person.Host;
             var offered = TradeSystem.GetTraderStock(seller).Where(i => i.BlueprintName == person.Goods).Select(i => i.ID).ToArray();
             Assert.IsNotEmpty(offered);
-            clock.AdvanceClock(service.NextTick);
+            var shift = service.NextTick;
+            Assert.False(ShadePart.CanopyFromAbove(worker.SpatialZone, worker.SpatialZone.GetEntityCell(worker)));
+            // Catch the actual bought lot on the way home before the binder uses it.
+            clock.AdvanceClock(Departure(worker));
+            while (person.Bought == 0 && clock.TickCount < shift) clock.AdvanceClock(10);
             Assert.AreEqual(VisitResult.Bought, person.Result, DescribeVisit(worker));
-            Assert.AreEqual(1, person.Returned);
             var panel = worker.GetPart<InventoryPart>().Objects.Single(i => i.BlueprintName == person.Goods);
             Assert.Contains(panel.ID, offered);
             Assert.False(TradeSystem.GetTraderStock(seller).Contains(panel));
             Assert.AreEqual(1, person.Bought);
             Assert.Greater(person.Spent, 0);
             Assert.AreEqual(budget - person.Spent, TradeSystem.GetDrams(worker));
+            Assert.False(person.Awning.GetPart<RepairablePart>().Repaired);
+            clock.AdvanceClock(shift - clock.TickCount);
+            Assert.AreEqual(1, person.Returned);
+            Assert.IsNull(panel.GetPart<PhysicsPart>().InInventory);
+            Assert.False(worker.GetPart<InventoryPart>().Objects.Contains(panel));
+            Assert.AreSame(worker, person.Awning.GetPart<RepairablePart>().RepairedBy);
+            Assert.True(ShadePart.CanopyFromAbove(worker.SpatialZone, worker.SpatialZone.GetEntityCell(worker)));
+            Assert.IsFalse(MessageLog.GetMessages().Any(m => m.Contains("Dessa fits a timber panel")));
             Assert.AreEqual(2, service.Departures, Report());
             Assert.AreEqual(person.Home, worker.SpatialZone.ZoneID);
             Assert.That(RoadReadout.Inspect(player, worker, Meet(worker)), Does.Contain("books"));
@@ -180,10 +193,100 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, errand.Returned);
             Assert.AreEqual(0, errand.Spent);
             Assert.AreEqual(left, TradeSystem.GetDrams(traveler));
-            Assert.AreEqual(panel.ID, traveler.GetPart<InventoryPart>().Objects.Single(i => i.BlueprintName == errand.Goods).ID);
+            Assert.AreSame(traveler, errand.Awning.GetPart<RepairablePart>().RepairedBy);
+            Assert.False(traveler.GetPart<InventoryPart>().Objects.Any(i => i.BlueprintName == errand.Goods));
+            Reload();
+            errand = Caller(TradeFounding.FirstRoad);
+            Assert.AreSame(errand.ParentEntity, errand.Awning.GetPart<RepairablePart>().RepairedBy);
+            Assert.True(errand.Awning.GetPart<ShadePart>().IntactCanopy());
+            Assert.Zero(errand.BidForOne(spare));
             clock.AdvanceClock(16000);
             Assert.AreEqual(1, errand.Started);
             Assert.AreEqual(1, Callers().Distinct().Count());
+        }
+
+        [Test]
+        public void BinderUsesOnlyHerOwnPanelInSightAndWaitsIfBusy()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var binder = Caller(TradeFounding.FirstRoad);
+            var worker = binder.ParentEntity;
+            var roof = binder.Awning;
+            var zone = worker.SpatialZone;
+            Meet(worker);
+            var at = zone.GetEntityCell(roof);
+            at.Explored = at.IsVisible = true;
+            var panel = scope.Factory.CreateEntity(binder.Goods);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(panel));
+            Assert.True(TradeSystem.SellToTrader(player, worker, panel));
+            var fault = roof.GetPart<RepairablePart>();
+            Assert.False(fault.TryRepair(worker, zone), "The public command is player-only");
+            worker.GetPart<BrainPart>().InConversation = true;
+            clock.AdvanceClock(RoadVisitSchedulePart.WorkInterval);
+            Assert.False(fault.Repaired);
+            Assert.True(worker.GetPart<InventoryPart>().Objects.Contains(panel));
+            worker.GetPart<BrainPart>().InConversation = false;
+            clock.AdvanceClock(RoadVisitSchedulePart.WorkInterval);
+            Assert.True(fault.Repaired);
+            Assert.AreSame(worker, fault.RepairedBy);
+            Assert.False(worker.GetPart<InventoryPart>().Objects.Contains(panel));
+            Assert.True(MessageLog.GetMessages().Any(m => m.Contains("Dessa fits a timber panel")));
+            var side = TradePosts.Stances(worker).First(p => LocalPorterPart.ClearStep(worker, zone, zone.GetCell(p.X, p.Y)));
+            Assert.True(zone.MoveEntity(worker, side.X, side.Y));
+            Assert.Zero(binder.BidForOne(scope.Factory.CreateEntity(binder.Goods)));
+        }
+
+        [Test]
+        public void BinderPlayerRepairKeepsRainOffAndLetsAWetItemDry()
+        {
+            Open(64, true, 50, true, renewable: true);
+            var binder = Caller(TradeFounding.FirstRoad);
+            var roof = binder.Awning;
+            var zone = roof.SpatialZone;
+            var at = zone.GetEntityCell(roof);
+            int rain = RegionalWeather.NextRainWindow(map.WorldSeed, map.WorldMap.GetBiome(14,9), 0);
+            Assert.GreaterOrEqual(rain, 0);
+            clock.AdvanceClock(rain * RegionalWeather.WindowTicks);
+            var spot = TradePosts.Stances(roof).First(s => System.Math.Abs(s.X-at.X) + System.Math.Abs(s.Y-at.Y) == 1
+                && LocalPorterPart.ClearStep(player, zone, zone.GetCell(s.X, s.Y)));
+            Meet(roof, spot);
+            var pack = player.GetPart<InventoryPart>();
+            var used = scope.Factory.CreateEntity(binder.Goods);
+            used.GetPart<PackableFixturePart>().PlacementSerial++;
+            var torch = scope.Factory.CreateEntity("Torch");
+            Assert.True(pack.AddObject(used) && pack.AddObject(torch));
+            var wet = new WetEffect(.72f);
+            Assert.True(torch.ApplyEffect(wet));
+            wet.Moisture = .72f;
+            string Read() => roof.GetPart<BinderyAwningPart>().DescribeState(new DescribeContext { Owner = roof });
+            InventoryAction[] Dry() => WorldInteractionSystem.GatherCellActions(roof, at, player)
+                .Where(r => r.Command.StartsWith(FairWeatherDryingPart.AwningPrefix)).ToArray();
+            Assert.That(Read(), Does.Contain("spatter"));
+            Assert.True(Rendering.FieldOpportunityAppearance.TryGet(zone, roof, out char sag, out _));
+            Assert.AreEqual('v', sag);
+            at.IsVisible = false;
+            Assert.False(Rendering.FieldOpportunityAppearance.TryGet(zone, roof, out _, out _));
+            at.IsVisible = true;
+            Assert.IsEmpty(Dry());
+            var fault = roof.GetPart<RepairablePart>();
+            Assert.False(RepairMaterialPart.ReadPayment(scope.Factory, used, RepairRecipeRegistry.Get(fault.RecipeId), out _));
+            Assert.False(fault.TryRepair(player, zone));
+            var panel = scope.Factory.CreateEntity(binder.Goods);
+            Assert.True(pack.AddObject(panel));
+            Assert.True(fault.TryRepair(player, zone));
+            Assert.AreSame(player, fault.RepairedBy);
+            Assert.True(pack.Objects.Contains(used));
+            Assert.False(pack.Objects.Contains(panel));
+            Assert.That(Read(), Does.Contain("Rain beads"));
+            Assert.False(Rendering.FieldOpportunityAppearance.TryGet(zone, roof, out _, out _));
+            Assert.True(ShadePart.CanopyFromAbove(zone, at));
+            Assert.IsTrue(FairWeatherDryingPart.FromPack(torch, player, zone).Any(q => q.Cell == at));
+            var action = Dry().Single();
+            Assert.True(InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(roof, action.Command), player, zone).Success);
+            Assert.AreEqual(.57f, wet.Moisture, .0001f);
+            Assert.Zero(binder.BidForOne(scope.Factory.CreateEntity(binder.Goods)));
+            clock.AdvanceClock(Departure(binder.ParentEntity) + 1 - clock.TickCount);
+            Assert.Zero(binder.Started, "Already repaired at home");
         }
 
     }

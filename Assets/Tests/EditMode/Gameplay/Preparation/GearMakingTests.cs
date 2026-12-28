@@ -91,6 +91,39 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("BurnSalve")] [TestCase("Antidote")]
+        public void MedicalRecipesSpendOnlyEmptyFlasksEvenWhenAnotherIsListedFirst(string product)
+        {
+            var full = Carry("TonicFlask");
+            var contents = full.GetPart<LiquidVesselPart>();
+            contents.Volume = contents.Capacity;
+            contents.LiquidId = "water";
+            var recipe = Making(product);
+            Supply(recipe);
+            var empty = Pack.Objects.Single(item => item.BlueprintName == "TonicFlask" && item != full);
+            var source = Main(recipe);
+            var row = Row(source, recipe);
+            Assert.NotNull(row);
+            var needs = PackRecipeRequirements.Read(Factory, Actor, row, source);
+            CollectionAssert.Contains(needs.Ingredients, ("empty tonic flask", 1, 1));
+            Assert.False(GearMaking.Spends(row.Command, full));
+            Assert.True(GearMaking.Spends(row.Command, empty));
+
+            var spare = empty.GetPart<LiquidVesselPart>();
+            spare.Volume = 1;
+            spare.LiquidId = "water";
+            Assert.False(Act(source, row.Command), "A newly filled flask is no longer a valid payment.");
+            Assert.AreEqual(0, GearMaking.Count(Actor, "TonicFlask"));
+            spare.Volume = 0;
+            spare.LiquidId = "";
+            Assert.True(Act(source, row.Command));
+            Assert.True(Pack.Contains(full));
+            Assert.False(Pack.Contains(empty));
+            Assert.AreEqual(contents.Capacity, contents.Volume);
+            Assert.AreEqual("water", contents.LiquidId);
+            Assert.AreEqual(1, PackCount(product));
+        }
+
         [Test] public void NothingMadeIsWorthMoreThanWhatWentIn()
         {
             foreach (var recipe in Builds)

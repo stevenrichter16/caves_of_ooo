@@ -150,6 +150,8 @@ namespace CavesOfOoo.Rendering
                         Text = CapitalizeRecipeText(action.RecipeTitle),
                         Item = item.Item,
                         Count = item.StackCount,
+                        Recovery = action.RecipeCategory == PackRecipeCategory.Reclamation
+                            ? new ReclamationPreview(this, item.Item, action) : null,
                         IsSelectable = true,
                         RecipeAction = action
                     });
@@ -175,6 +177,13 @@ namespace CavesOfOoo.Rendering
                 if (category != 0) return category;
                 int name = string.Compare(a.Text, b.Text, StringComparison.OrdinalIgnoreCase);
                 if (name != 0) return name;
+                if (a.RecipeAction.RecipeCategory == PackRecipeCategory.Reclamation)
+                {
+                    int ready = a.RecipeAction.IsDisabled.CompareTo(b.RecipeAction.IsDisabled);
+                    if (ready != 0) return ready;
+                    int risk = (a.Recovery?.Confirm ?? true).CompareTo(b.Recovery?.Confirm ?? true);
+                    if (risk != 0) return risk;
+                }
                 int binding = string.CompareOrdinal(a.RecipeAction.GearPlan?.Binding, b.RecipeAction.GearPlan?.Binding);
                 if (binding != 0) return binding;
                 int source = string.CompareOrdinal(a.Item?.ID, b.Item?.ID);
@@ -215,6 +224,28 @@ namespace CavesOfOoo.Rendering
                 previous = category;
             }
             NumberRecipeStacks();
+            // Two separate pieces can have the same name and contents, even
+            // when neither stacks. Give collisions in the narrow list a number.
+            var recoveries = Enumerable.Range(0, _craftRows.Count).Where(i => _craftRows[i].Recovery != null)
+                .GroupBy(i => RecoveryLabel(_craftRows[i], 32));
+            foreach (var group in recoveries.Where(group => group.Count() > 1))
+            {
+                int number = 0;
+                foreach (int i in group)
+                {
+                    var row = _craftRows[i];
+                    row.RecipeStack = ++number;
+                    _craftRows[i] = row;
+                }
+            }
+        }
+
+        private static string RecoveryLabel(CraftRow row, int columns)
+        {
+            string number = row.RecipeStack > 0 ? " #" + row.RecipeStack : "";
+            const string arrow = " <- ";
+            string source = Truncate(row.Recovery.Source, columns - arrow.Length - number.Length - 6);
+            return Truncate(row.Text, columns - arrow.Length - source.Length - number.Length) + arrow + source + number;
         }
 
         // A recipe can spend one particular stack. Preserve the original commands
@@ -224,7 +255,7 @@ namespace CavesOfOoo.Rendering
             var stacks = Enumerable.Range(0, _craftRows.Count).Where(i =>
             {
                 var row = _craftRows[i];
-                return row.RecipeAction is { GearPlan: null } action && string.IsNullOrEmpty(action.RecipeVariant)
+                return row.Recovery == null && row.RecipeAction is { GearPlan: null } action && string.IsNullOrEmpty(action.RecipeVariant)
                     && row.Item?.HasPart<StackerPart>() == true;
             }).GroupBy(i => (_craftRows[i].RecipeAction.RecipeId, _craftRows[i].Item.BlueprintName));
             foreach (var group in stacks)
@@ -283,6 +314,7 @@ namespace CavesOfOoo.Rendering
             int nameGlyph = 1, int highlightGlyph = 1)
         {
             int columns = width / nameGlyph;
+            if (row.Recovery != null) return (RecoveryLabel(row, columns), "");
             if (row.Materials != null)
             {
                 string product = CapitalizeRecipeText(row.RecipeAction.RecipeResult);
@@ -362,6 +394,7 @@ namespace CavesOfOoo.Rendering
         private string PackRecipeCommitLabel => DifferentIngredient ? "Preview only"
             : _storedCraft != null ? $"Take {_storedCraft.Count} to pack and review"
             : SelectedPackRecipe.Materials != null && !PackRecipeReady ? "Unavailable"
+            : SelectedPackRecipe.Recovery is { } recovery ? recovery.Confirm ? "Review loss" : "Take apart"
             : IngredientPicker == CraftingMode.Forge ? "Choose weapon parts"
             : IngredientPicker == CraftingMode.Brew ? "Choose reagents" : PackRecipeAtBox ? "Show directions"
             : SelectedPackRecipe.RecipeAction?.RecipeId?.StartsWith("cook:", StringComparison.Ordinal) == true
@@ -387,7 +420,8 @@ namespace CavesOfOoo.Rendering
             string nearby = requirements.Nearby.Count == 0 ? "" : "Nearby supplies\n"
                 + string.Join("\n\n", requirements.Nearby.Select(h => h.Place + "\n" + h.Contents + "\n" + NearbyStep(h))) + "\n\n";
             string stored = _storedCraft == null ? "" : "Stored here\n" + _storedCraft.Description + "\n\n";
-            return MaterialDetails(SelectedPackRecipe) + stored + tools + ingredients + nearby
+            string loss = SelectedPackRecipe.Recovery is { } recovery ? recovery.Details + "\n\n" : "";
+            return MaterialDetails(SelectedPackRecipe) + loss + stored + tools + ingredients + nearby
                 + PackRecipeDescription(showInput: true, nearby: nearby.Length > 0);
         }
 
@@ -398,11 +432,15 @@ namespace CavesOfOoo.Rendering
             var row = SelectedPackRecipe;
             var action = row.RecipeAction;
             if (action == null) return PackRecipeSelectionText;
+            if (row.Recovery != null && action.Name == GearDismantling.Command)
+                return action.IsDisabled ? action.DisabledReason : action.Hint;
 
             string purpose = string.IsNullOrEmpty(action.RecipePurpose) ? "" : action.RecipePurpose + "\n\n";
             string effects = string.IsNullOrEmpty(action.RecipeEffects) ? "" : action.RecipeEffects + "\n\n";
             string result = string.IsNullOrEmpty(action.RecipeResult) || action.RecipeResult == action.RecipeTitle
                 ? "" : "Makes " + action.RecipeResult + "\n\n";
+            if (SlingGearPart.RecipeFit(PlayerEntity, PackRecipeRequirements.BuildProduct(action.RecipeId)) is string fit)
+                purpose += fit + "\n\n";
             if (row.OtherRecipe != null) purpose += row.OtherRecipe + "\n\n";
             if (nearby && !showInput) return (purpose + effects + result).TrimEnd();
             string note = action.IsDisabled ? action.DisabledReason : action.Hint;
@@ -411,7 +449,7 @@ namespace CavesOfOoo.Rendering
             if (string.Equals(instruction, note, StringComparison.OrdinalIgnoreCase)
                 || string.Equals(action.RecipeEffects, note, StringComparison.OrdinalIgnoreCase)) note = "";
             if (!string.IsNullOrEmpty(instruction)) instruction = CapitalizeRecipeText(instruction) + "\n\n";
-            string input = !showInput || row.Item == null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
+            string input = !showInput || row.Item == null || row.Recovery != null ? "" : "Carried input: " + row.Item.GetDisplayName() + "\n\n";
             return (purpose + effects + result + instruction + input + note).TrimEnd();
         }
 
@@ -487,7 +525,17 @@ namespace CavesOfOoo.Rendering
                 action.DisabledReason = hint.Place + " · " + NearbyStep(hint);
             }
             if (ShowDisabledItemAction(action, row.Item)) return;
+            if (row.Recovery != null)
+            {
+                ReviewReclamation(row.Recovery, () => _panel == PANEL_CRAFTING && _craftingMode == CraftingMode.Recipes
+                    && SelectedPackRecipe.Recovery == row.Recovery, () => CommitPackRecipe(row, action, activationKey));
+                return;
+            }
+            CommitPackRecipe(row, action, activationKey);
+        }
 
+        private void CommitPackRecipe(CraftRow row, ItemAction action, KeyCode activationKey)
+        {
             // The row keeps the original pack action and any quoted tool or station.
             var pack = PlayerEntity?.GetPart<InventoryPart>();
             Dictionary<Entity, int> before = null;
@@ -550,6 +598,14 @@ namespace CavesOfOoo.Rendering
                         && row.RecipeAction.Display == previous.RecipeAction.Display);
                 if (matching < 0)
                     matching = _craftRows.FindIndex(row => ReadyRecipe(row) && row.Item == previous.Item);
+                // A repeated Enter must never take apart a different piece.
+                if (matching < 0 && previous.Recovery != null)
+                {
+                    _craftCursorIndex = Math.Max(0, _craftRows.FindIndex(r => r.RecipeSection == PackRecipeCategory.Reclamation));
+                    ClampCraftCursor();
+                    Render();
+                    return;
+                }
                 if (matching < 0)
                     matching = _craftRows.FindIndex(ReadyRecipe);
                 if (matching < 0)
