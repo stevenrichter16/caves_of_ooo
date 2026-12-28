@@ -321,7 +321,11 @@ namespace CavesOfOoo.Core
         {
             if (pipeline != null && WaysitePlan.IsEligible(this, zoneID))
             {
-                pipeline.AddBuilder(new WaysiteBuilder(biome, tier, WorldSeed));
+                var sites = new WaysiteBuilder(biome, tier, WorldSeed);
+                pipeline.AddBuilder(sites);
+                if (biome == BiomeType.Sodden)
+                    foreach (var builder in pipeline.Builders)
+                        if (builder is PopulationBuilder population) population.Waysites = sites;
                 if (biome == BiomeType.Sodden || biome == BiomeType.Stump)
                     pipeline.AddBuilder(new IronSeepBuilder(WorldSeed, percent: 60, byWater: biome == BiomeType.Sodden));
             }

@@ -40,6 +40,7 @@ namespace CavesOfOoo.Core
         /// animal with no eligible unoccupied cell is skipped and diagnosed.</summary>
         public System.Func<string, Cell, bool> HabitatFilter;
         internal System.Action<Zone, Entity, int, int> RecordNativePlacement;
+        internal WaysiteBuilder Waysites;
 
         public PopulationBuilder(PopulationTable table)
         {
@@ -138,6 +139,8 @@ namespace CavesOfOoo.Core
             int forageExpected = toSpawn.Count(forage.Contains);
             int looseExpected = toSpawn.Count(loose.Contains), ambientExpected = toSpawn.Count(ambient.Contains);
 
+            // Hold one native roll until every other animal has its usual square.
+            Entity campFrog = null;
             // Place each entity in a random open cell
             for (int spawnIndex = 0; spawnIndex < toSpawn.Count; spawnIndex++)
             {
@@ -198,7 +201,8 @@ namespace CavesOfOoo.Core
 
                 if (spawned != null && spawned.BlueprintName == blueprintName && zone.GetEntityCell(spawned) != null)
                 {
-                    RecordNativePlacement?.Invoke(zone, spawned, x, y);
+                    if (Waysites != null && campFrog == null && blueprintName == "Reedfrog") campFrog = spawned;
+                    else RecordNativePlacement?.Invoke(zone, spawned, x, y);
                     if (loose.Contains(blueprintName)) looseOwners?.Add(spawned);
                     if (ambient.Contains(blueprintName)) ambientOwners?.Add(spawned);
                     if (spawnIndex == replacementIndex) replacementOwners?.Add(spawned);
@@ -207,6 +211,13 @@ namespace CavesOfOoo.Core
 
                 // Remove used cell to prevent double-placement of solid entities
                 openCells.RemoveAt(idx);
+            }
+
+            if (campFrog != null)
+            {
+                Waysites.SettleAtHummock(zone, campFrog, HabitatFilter);
+                var cell = zone.GetEntityCell(campFrog);
+                RecordNativePlacement?.Invoke(zone, campFrog, cell.X, cell.Y);
             }
 
             if (receiptOwners != null && CaptureSourceReceipts && revision == sourceRevision)

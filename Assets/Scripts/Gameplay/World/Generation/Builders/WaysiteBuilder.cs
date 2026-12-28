@@ -32,6 +32,7 @@ namespace CavesOfOoo.Core
         readonly int tier, worldSeed;
         readonly IReadOnlyList<WaysiteKind> kinds;
         readonly int budgetOverride;
+        Entity hummockFire;
 
         /// <summary>The kinds placed by the last <see cref="BuildZone"/>, in order.</summary>
         public readonly List<string> Placed = new List<string>();
@@ -46,6 +47,7 @@ namespace CavesOfOoo.Core
         public bool BuildZone(Zone zone, EntityFactory factory, Random rng)
         {
             Placed.Clear();
+            hummockFire = null;
             if (zone == null || factory == null || kinds == null || kinds.Count == 0) return true;
             int budget = budgetOverride >= 0 ? budgetOverride : WaysiteCatalog.Budget(biome, WaysitePlan.Rank(worldSeed, zone.ZoneID, "budget"));
             if (budget <= 0) return true;
@@ -104,12 +106,53 @@ namespace CavesOfOoo.Core
                 var (after, partsAfter) = Reach(zone);
                 if (after < before - closed || partsAfter > partsBefore) { Undo(zone, record); reason = "cuts-route"; continue; }
                 if (kindId == "FallenCart") CartHarnessPart.Install(zone, factory, record.Created);
+                if (biome == BiomeType.Sodden && kindId == "DryHummockCamp")
+                    hummockFire = record.Created.Find(e => e.BlueprintName == "Campfire");
                 if (Diag.IsChannelEnabled("worldgen"))
                     Diag.Record("worldgen", "WaysitePlaced", payload: new { zone = zone.ZoneID, kind = kindId, ax, ay, owners = record.Created.Count });
                 return true;
             }
             Refuse(zone, kindId, reason);
             return false;
+        }
+
+        // A dry bank where insects gather at the edge of the firelight. Leave a clear
+        // hop in both directions. Only a later, witnessed change of course can teach.
+        internal void SettleAtHummock(Zone zone, Entity frog, Func<string, Cell, bool> habitat)
+        {
+            if (hummockFire == null || zone.GetEntityCell(hummockFire) is not Cell fire || !IgnitionSources.Hot(hummockFire)
+                || !FireShy.Shuns(frog) || FireShy.Hurt(frog) || frog.GetPart<BrainPart>() is not { Passive: true, WandersRandomly: true }) return;
+
+            bool Bank(int x, int y)
+            {
+                var at = zone.GetCell(x, y);
+                return x > 0 && y > 0 && x < Zone.Width - 1 && y < Zone.Height - 1 && !zone.GenReservedCells.Contains((x, y))
+                    && at.Objects.Count == 1 && at.Objects[0].HasTag("Terrain") && !PlacementCheck.Hazard(zone, at)
+                    && zone.CanPlaceFootprint(frog, x, y) && (habitat == null || habitat(frog.BlueprintName, at));
+            }
+
+            // Prefer the side on which it rolled. No extra draw, even if no bank suits.
+            const int edge = FireShy.Clearance + 1;
+            var origin = zone.GetEntityCell(frog);
+            // Keep a frog on its own patch of marsh. Distant camps should
+            // not lure the first animal rolled across an entire district.
+            if (origin == null || AIHelpers.ChebyshevDistance(origin.X, origin.Y, fire.X, fire.Y) > 12) return;
+            Cell best = null;
+            int nearest = int.MaxValue;
+            for (int axis = 0; axis < 2; axis++)
+                for (int sign = -1; sign <= 1; sign += 2)
+                    for (int offset = -1; offset <= 1; offset++)
+                    {
+                        int dx = axis == 0 ? sign : 0, dy = axis == 1 ? sign : 0;
+                        int x = fire.X + dx * edge + dy * offset, y = fire.Y + dy * edge + dx * offset;
+                        int distance = AIHelpers.ChebyshevDistance(origin.X, origin.Y, x, y);
+                        if (distance >= nearest || !Bank(x, y) || !Bank(x - dx, y - dy) || !Bank(x + dx, y + dy)
+                            || OpenFlame.Near(zone, x, y, edge, frog, out var source) == OpenFlame.None || source != hummockFire
+                            || OpenFlame.Near(zone, x + dx, y + dy, FireShy.Clearance, frog) != OpenFlame.None) continue;
+                        best = zone.GetCell(x, y);
+                        nearest = distance;
+                    }
+            if (best != null) zone.MoveEntity(frog, best.X, best.Y);
         }
 
         /// <summary>Every footprint cell holds its ground and nothing else. Passability alone let a trough

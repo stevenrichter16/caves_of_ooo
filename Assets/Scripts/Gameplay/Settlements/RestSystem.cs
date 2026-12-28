@@ -182,8 +182,13 @@ namespace CavesOfOoo.Core
             for (int i = 0; i < entities.Count; i++)
             {
                 var other = entities[i];
-                if (other == actor || other.GetPart<BrainPart>() == null) continue;
+                if (other == actor || other.GetPart<BrainPart>() is not BrainPart brain) continue;
                 if (!FactionManager.IsHostile(other, actor)) continue;
+                // The Beasts reputation also covers harmless wandering frogs. As in
+                // travel, a passive animal won't initiate. Keep actual fights and guards.
+                if (brain.Passive && brain.WandersRandomly && other.GetTag("Faction") == "Beasts"
+                    && !brain.IsPersonallyHostileTo(actor) && brain.Target == null
+                    && !brain.HasGoal<KillGoal>() && !other.HasPart<SpreadTerritoryPart>()) continue;
 
                 var cell = zone.GetEntityCell(other);
                 if (cell == null) continue;
