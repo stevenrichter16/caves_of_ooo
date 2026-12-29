@@ -251,3 +251,28 @@ The reviewers separately inspected the 50 main performances, variants and field 
 5. **W05.** The bright spot immediately beneath the nose suggested a beak. Remove only the top point of the folded bib. One reviewer read a low braced rub. Another saw a shiver, with no clear reaction against the ground. Compare the cheek slide, flank and roll with sleep and the rear kick.
 
 The broad suite passed 1,948 of 1,952 cases. One was skipped, three allocation checks were inconclusive and none failed. All 95 checks in the separate warmed run passed. A door elsewhere in the world caused an extra full repaint on two paid turns. Test a renderer guard separately against a fresh draw on the same frame. Do not change those turns.
+
+## Ninth review and approach trials
+
+**Scope.** The ninth player, `9302ffc25`, was an engineering checkpoint. The 50-action films on either side of this pass give the continuous visual record. The recognition panels here are design studies over captured ground. No user verdict was requested or inferred.
+
+[Approaches in actual play](Studies/ApproachTrial.png) · [Side by side](Studies/README.md#the-reachable-square) · [Reeds and sand](Studies/README.md#above-the-reeds) · [The redesign](Studies/README.md#a-fox-in-the-furrows)
+
+### Movement and contact
+
+- An animator checked the eighth player's arrival sequences. An open gesture could put the cricket, beetle or gnat about ten pixels away from its previous position as soon as the player stepped in. A hunter's brush and a warden's plates also overlapped an animal *behind* the hunt. Reproduce with the player above the landing at sample 14 and a paid move down. Keep the clock running from 3610 to 3620.
+- Nine approach cases failed on the earlier selection rule. A trial on the ninth build passed all 76 checks. It also passed 38 paid steps from above and below, including the four diagonals on the keypad. The six approaches for each of six reaches and two for the calf supplied 2,736 ordered frames. The direct approach from behind the gecko still switched strips on the step. A new test caught that case. The correction at `07cf4c3ff` passed all 317 selected tests. Recheck those approaches in the final player.
+- A sudden arrival at a previously empty square still takes priority. On an already visible lure, end the performance. On a jump, preserve the descent. The most difficult interruption, a new and unexpected occupant on pose 19, can move the hunter's eye eight pixels sideways. Moving to the landing pose early made the drop more abrupt.
+- In a control route the player stepped into bog mire at (31,6) beside the warden. Mire damage continued after the map change. Reversing the order kept the dry player at 40 HP and both grazers at 10 HP. The red 1 in the wet sequence belongs to the traveler. No animal acquired a target.
+
+### First looks
+
+![A source study at gameplay size](Studies/NinthLine.png)
+
+A fresh viewer called the center drawing a small fox facing right and saw the ear, pale muzzle, raised tail and dark feet. The large tail still suggested a squirrel. In the [unlabeled six](Studies/NinthOrder.png) the viewer chose the third silhouette, then the fourth. The order was B2, D, F11, A, C2, E. The viewer could not tell if the insect escaped and lost the chin at the crouch. Keep the brush, separate the chin on both jumps and preserve the insect gap at 20. The revised F12 drawing and movements are at `6a76579f7`. A fresh export matched all 23 textures across 5,400 regular and 360 compact poses.
+
+### Drawing and timing
+
+Two unrelated gate closures prompted additional full paints during dagger thrusts. One gate was in 7.8.0 and one in 10.10.0, with the fight in 6.5.0. The local door state had not changed. Both order tests failed before `96624c177`. All 98 focused checks passed after it. Ten direct combat comparisons covered 380,000 tilemap cells. Two more checked 72,000 cells plus visibility and color. All matched their full paints. The 68 standard checks on `9302ffc25` matched across 2,476,000 tilemap cells. These comparisons include forced repaint work and are excluded from pacing.
+
+The wider run passed 2,063 of 2,067 cases with zero failures, one skip and three inconclusive allocation checks. All 95 warmed checks passed. The first cross-version save comparison revealed fresh identities on five animals' natural weapons. The original loader generates those when it reads an empty ID. Compare the missing fields against the original bytes on **both** loads, then demand identical bytes across the next save and reload.

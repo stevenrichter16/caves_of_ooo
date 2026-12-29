@@ -141,3 +141,41 @@ The pale line of the upper jaw joined the gold of the eye. At greatest depth the
 Removing just the highest yellow dot in the fifth row separates the warm bib from the mouth. The dimmest versions lose its triangular edge and suggest an open slit. Keep the original expanded fan and the glint of the distant elbow.
 
 The second plate shows the old rub, a cheek slide, a flank drag, a shoulder roll, the refined cheek slide and sleep. The upright flank still shakes in place. Turning onto the shoulder hides the contact behind the tail. Row five folds the front leg, draws the cheek three pixels forward, releases pressure, then draws it two more from the reset. Two short ridges of moving grains keep the action distinct from the peeling ribbon and the rear foot's three straw kicks.
+
+## The reachable square
+
+[Paid steps in Unity](ApproachTrial.png) · [An unexpected neighbor](Surprise.png) · [The gnat leaves](LoosedInsect.png) · [Room behind the hunter](HunterClearance.png) · [Room behind the warden](WardenClearance.png)
+
+At 1× the player must be able to walk up to an animal without becoming the target of a cosmetic attack. Let the large motion play when the track is clear. The first two plates come from live play. The last three compare drawings.
+
+**A step within sight.** In the eighth cut the open cricket could change sides in one repaint. The Field grazer went from pose 13 to a broken stalk on pose 20. The Riverwarden lost the fish. On the new pass, look at the lower strip of each pair. The animal starts the short reach if a visible player can step into the working space from an adjoining row. A stationary onlooker in the same place also sees the short reach. Keep the long greeting when the calf still has a clear spot. In that row the adult is already braced for the departure.
+
+**An arrival without warning.** The flying lure gnat appears on frame 2. Moving it over the head during a late arrival could take it ten pixels in one redraw. Let it go and end the gesture. Compare the first two rows of the insect study. Cutting the hunter to its landing this way would drop a whole animal out of the air. Retain the descent, even though this can require a visible lateral adjustment. The newly occupied cell must be clear immediately.
+
+**The rear neighbor.** The fourth brush and second warden studies clear a neighbor at the other end of the action. The highest brush tip pulled attention back to the wrong end. The warden’s recoil can keep the same brace until the catch. Folding the tail made it pop out on frame 12.
+
+## Above the reeds
+
+[Earlier cast at 1×](WhatMoved.png) · [Mixed stills](Wrists.png) · [Motion samples](WristMotion.png)
+
+These are recognition studies over captured scenery. A fresh reviewer saw a russet insect facing left, a small purple dinosaur running right, a frontal frog, a spiny animal or dog and a fish or caiman near the reeds. The warden's leftward bite and the lizard's rightward lunge resolved the facing. The warden's rest was still weak. Keep the frog, test the shore animals and reopen the hunter.
+
+**Riverwarden** · [Six outlines](Poolback.png) · [Development](PoolDevelop.png) · [Values](PoolTone.png) · [A second pass](LowerProfile.png) · [Habitat strips](LowerProfileField.png)
+
+The tall hook looked like a second head. Dragging the tail took weight off the hip. The exposed snag looked like a tusk. In the mixed stills a reviewer preferred the brighter eye in column four to column two at close range. Carry that accent into a new version with the lower crest. Compare column three of the second pass with the first two. Keep the low silhouette, the gap between the jaws and the bright eye. Check again on the wet bank.
+
+**Pricklebrow** · [Six contours](Spines.png) · [Wrist and skull](WristShapes.png) · [Development](GeckoDevelop.png) · [Local edits](GeckoDetails.png)
+
+In the mixed stills the broad nose with the original wrist won over the lowered wrist in column three. At close range the lowered wrist looked disconnected. The narrow head in column five still looked like a beak. The differences at native zoom were subtle. Keep the seven changed pixels of the upper snout only. Recheck the curl, cheek rub and moving head in the player.
+
+## A fox in the furrows
+
+[Unlabeled lineup](NinthLine.png) · [Four grounds](NinthOrder.png) · [Black shapes](NinthMask.png) · [Two jumping studies in motion](ChinMotion.png)
+
+The old brush ran straight into the back. It could look like a pointed head facing left. Give the head a bright jaw, leave a notch between staggered ears and set the brush at an angle behind the hip. The images in this section are drawing studies on previously recorded ground.
+
+1. [Six new silhouettes](RaisedTrials.png) and [their field test](RaisedGround.png). The control is followed by a squared tail, a running lean, high ear, squirrel curl, trailing tip and raised diagonal.
+2. [Three developments](RaisedPass.png) with [open](RaisedLeap.png) and [short](RaisedCrowd.png) jumps. B2 lost its face in the crouch. C2's tip looked like an ear. F2 had the best ear and tail separation, but the nose touched a cricket that should escape.
+3. [The raised brush](RaisedBrush.png). Pull back the nose, join the near hock and let the warm cheek lead. Use a cooler color on the tail. The nap starts with the hip folding under the body. In the dust bath the tip folds when the spine rolls over.
+4. [Chin comparison at 1×](Crouch.png) and [wrist at 4×](ChinDetail.png). Each pair shows the first raised brush above the correction. A long lip suggested a beak. A slim edge of ivory stays just beyond the forefoot at the bottom of the crouch. At pose 20 it gives up a dark outer pixel for the passing cricket. Check this against straw.
+5. [All eleven strips](ChinAll.png) and [396 silhouettes](ChinMask.png). The ten original actions precede the short pounce. The eye stays at (11,8) at rest. The 22 endpoints, planted toes, forefoot landing on 20 and rear landing on 21 survive. The second revision affected nine open poses and six compact poses.
