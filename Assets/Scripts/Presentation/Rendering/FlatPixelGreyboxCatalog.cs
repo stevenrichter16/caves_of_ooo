@@ -496,12 +496,26 @@ namespace CavesOfOoo.Rendering
             observation.Presentation = presentation;
         }
 
+        internal void ReconcileLanternVisits(Zone zone, Action<int,int,string> dirty, double? now=null)
+        {
+            _grovelandsMaterialsArt?.ReconcileVisits(zone,dirty,now);
+            _grovelandsSiteArt?.ReconcileVisits(zone,dirty,now);
+        }
+
+        internal void CancelLanternVisits()
+        {
+            _grovelandsMaterialsArt?.CancelVisits();
+            _grovelandsSiteArt?.CancelVisits();
+        }
+
         /// <summary>Only previously painted exact owners are revisited. World
         /// membership and visibility precede the local medicine query. Invalid
         /// semantic parts remain observed so repairing ownership can recover art.
         /// Covered owners retain no supply signature and do not query inventory.</summary>
         internal void ReconcileObservedOwners(Zone zone, Action<int, int, string> dirty)
         {
+            // The Grovelands are outside the opening regions admitted below.
+            if (!_disposed) ReconcileLanternVisits(zone, dirty);
             if (_disposed || !IsAdmitted(zone) || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)) { ClearObservedOwners(); return; }
             ReconcileReserveBeds(zone, dirty);
             ReconcileServiceOwners(zone, dirty);

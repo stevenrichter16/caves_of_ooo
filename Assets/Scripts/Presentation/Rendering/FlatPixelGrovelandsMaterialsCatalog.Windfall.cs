@@ -48,7 +48,7 @@ namespace CavesOfOoo.Rendering
             var juice=apple.GetPart<WindfallJuicePart>();
             if (juice==null) return restingFruit;
             if (juice.Sipped && juice.OnGround(to.ParentZone))
-                return Visiting(apple,false) ? wingTiles[Dust] : dustyFruit;
+                return VisitRow(apple)==Dust ? wingTiles[Dust] : dustyFruit;
             if (!juice.Fresh(to.ParentZone)) return restingFruit;
             if (falling == null || Time.realtimeSinceStartupAsDouble > expires ||
                 !falling.TryGetTarget(out var target) || target != apple ||

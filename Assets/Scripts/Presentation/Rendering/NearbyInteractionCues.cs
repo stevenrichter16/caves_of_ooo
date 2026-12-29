@@ -58,6 +58,7 @@ namespace CavesOfOoo.Rendering
                 || !FlatPixelFallbackCatalog.CurrentOwner(zone,origin,player,out _))
             { Clear(); return; }
 
+            if (scenery) scenery.PrepareNearbyBodies(zone);
             int next=0;
             for(int y=origin.Y-Radius;y<=origin.Y+Radius;y++)
             for(int x=origin.X-Radius;x<=origin.X+Radius;x++)

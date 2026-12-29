@@ -161,6 +161,7 @@ namespace CavesOfOoo.Rendering
 
         void ClearWildlife()
         {
+            _flatPixelGreybox?.CancelLanternVisits();
             responses.Clear();
             fieldArt?.Clear();
             wildlifeTime = 0;

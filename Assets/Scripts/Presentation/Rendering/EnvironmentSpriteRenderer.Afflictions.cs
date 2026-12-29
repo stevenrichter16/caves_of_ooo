@@ -202,6 +202,10 @@ namespace CavesOfOoo.Rendering
                 // Start lazily, even on the first paint to encounter wildlife.
                 fieldArt.BeginStep();
             }
+            // A real sip fits inside Watch's 12-step tolerance for repaints.
+            // Do not resume the interrupted idle halfway through its action.
+            else if (owner.BlueprintName == "GroveLanternMoth" && tile is SeasonalStandTile { once: true })
+                fieldArt?.Observe(owner).Break();
             body.Lids = lidHere;
             _staticAfflictionBodies[pos] = body;
             // Full or incremental paint may replace a previously deformed tile.
@@ -239,8 +243,23 @@ namespace CavesOfOoo.Rendering
             return CellStride.Snap(offset) + rotation * (half * scale.y) - half;
         }
 
-        private void LateUpdate()
+        // ZoneRenderer may refresh interaction rims before this LateUpdate.
+        // Whichever runs first submits the same body pass. Charge reaction
+        // time and finish strides only once per display frame.
+        private int _bodyFrame = -1;
+        private void LateUpdate() => SubmitBodyFrame();
+
+        internal void PrepareNearbyBodies(Zone zone)
         {
+            if (zone == foliageZone && enabled && RenderingEnabled && FlatPixelGreyboxEnabled)
+                SubmitBodyFrame();
+        }
+
+        private void SubmitBodyFrame()
+        {
+            int frame = Time.frameCount;
+            if (_bodyFrame == frame) return;
+            _bodyFrame = frame;
             int step = AfflictionPose.ClockStep;
             if (AdvanceWildlife(CellStride.FrameDelta)) _lastAfflictionStep = -1;
             bool refreshAll = _lastAfflictionStep != step;

@@ -11,28 +11,81 @@ namespace CavesOfOoo.Rendering
         SeasonalStandTile[] wingTiles;
         Texture2D wingSheet;
         Tile dustyFruit;
-        System.WeakReference<Entity> visitor, visited;
-        double finish;
-        int direction;
         const int Hover=4, Dust=9;
-        void Feeding(Entity animal,Entity fruit)
+        // A second sip must not strand an earlier pair on its last frame.
+        // Keep the original cells' coordinates without retaining a zone.
+        readonly struct Visit
         {
-            var from=animal.SpatialZone.GetEntityCell(animal);
-            var to=animal.SpatialZone.GetEntityCell(fruit);
-            direction=(from.Y-to.Y+1)*3+to.X-from.X+1;
-            visitor=new System.WeakReference<Entity>(animal);
-            visited=new System.WeakReference<Entity>(fruit);
-            finish=Time.realtimeSinceStartupAsDouble+.85;
+            readonly System.WeakReference<Entity> visitor, visited;
+            internal readonly Vector2Int From, To;
+            internal readonly double Finish;
+            internal int Direction => (From.y-To.y+1)*3+To.x-From.x+1;
+
+            internal Visit(Entity animal, Entity fruit)
+            {
+                var zone=animal.SpatialZone;
+                var from=zone.GetEntityCell(animal);
+                var to=zone.GetEntityCell(fruit);
+                From=new Vector2Int(from.X,from.Y);
+                To=new Vector2Int(to.X,to.Y);
+                visitor=new System.WeakReference<Entity>(animal);
+                visited=new System.WeakReference<Entity>(fruit);
+                Finish=Time.realtimeSinceStartupAsDouble+.85;
+            }
+
+            internal bool Visible(Zone zone, bool animal, out Entity owner)
+            {
+                var at=animal ? From : To;
+                var cell=zone.GetCell(at.x,at.y);
+                return (animal ? visitor : visited).TryGetTarget(out owner)
+                    && WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell)
+                    && zone.GetEntityCell(owner)==cell && cell.GetTopVisibleObject()==owner;
+            }
         }
 
-        bool Visiting(Entity subject,bool animal)
+        System.Collections.Generic.List<Visit> visits;
+        void Feeding(Entity animal,Entity fruit)
         {
-            if(Time.realtimeSinceStartupAsDouble>=finish || visited==null ||
-                !visitor.TryGetTarget(out var moth) || !visited.TryGetTarget(out var fruit) ||
-                subject!=(animal ? moth : fruit) || moth.SpatialZone is not { } zone ||
-                fruit.SpatialZone!=zone || SpatialQuery.Distance(zone,moth,fruit)!=1) return false;
-            return WorldResourceActions.DisclosedGroundOccupant(moth,zone,zone.GetEntityCell(moth))
-                && WorldResourceActions.DisclosedGroundOccupant(fruit,zone,zone.GetEntityCell(fruit));
+            if(admits(animal.SpatialZone)) visits.Add(new Visit(animal,fruit));
+        }
+
+        int VisitRow(Entity subject)
+        {
+            for(int i=visits.Count-1;i>=0;--i)
+            {
+                var v=visits[i];
+                if(Time.realtimeSinceStartupAsDouble>=v.Finish ||
+                    !v.Visible(subject.SpatialZone,true,out var moth) ||
+                    !v.Visible(subject.SpatialZone,false,out var fruit)) continue;
+                if(subject==moth) return v.Direction;
+                if(subject==fruit) return Dust;
+            }
+            return Hover;
+        }
+
+        internal void CancelVisits() => visits?.Clear();
+
+        // LoopOnce holds its last pose. Retire it even between turns using
+        // the owning renderer's incremental path, never an overlay write.
+        internal void ReconcileVisits(Zone zone, System.Action<int,int,string> dirty, double? now)
+        {
+            if(visits==null || visits.Count==0) return;
+            if(zone==null || WorldLocationContext.For(zone)?.ActiveZone!=zone ||
+                !FlatPixelFallbackCatalog.IsCurrentGraph(zone))
+            {
+                visits.Clear();
+                return;
+            }
+            double time=now ?? Time.realtimeSinceStartupAsDouble;
+            for(int i=visits.Count-1;i>=0;--i)
+            {
+                var v=visits[i];
+                bool moth=v.Visible(zone,true,out _), fruit=v.Visible(zone,false,out _);
+                if(moth && fruit && time<v.Finish) continue;
+                visits.RemoveAt(i);
+                if(moth) dirty(v.From.x,v.From.y,"Lantern-moth hover");
+                if(fruit) dirty(v.To.x,v.To.y,"Settled wing dust");
+            }
         }
 
         bool Lantern(Entity owner,out Tile tile)
@@ -43,7 +96,7 @@ namespace CavesOfOoo.Rendering
                 !string.IsNullOrEmpty(art.VisualID) || !string.IsNullOrEmpty(art.VisualVariant)) return false;
             PrepareVisit();
             if(wingSheet==null) PaintWings();
-            int row=Visiting(owner,true) ? direction : Hover;
+            int row=VisitRow(owner);
             if(wingTiles[row]==null)
             {
                 var poses=new Sprite[12];
@@ -115,6 +168,7 @@ namespace CavesOfOoo.Rendering
         {
             if(wingTiles!=null) return;
             wingTiles=new SeasonalStandTile[Dust+1];
+            visits=new System.Collections.Generic.List<Visit>(1);
             WindfallJuicePart.Fed+=Feeding;
         }
 
