@@ -1292,6 +1292,39 @@ namespace CavesOfOoo.Tests
 
         // Existing KitchenBrine submitted-paint pattern, kept local and small.
         // No alternative renderer, synthetic native selector or new test framework.
+        [Test] public void FullPaintReleasesTheSameForegroundAsDirectCellPainting()
+        {
+            zone = Attach(SoddenDistrictPlan.WorksZoneID);
+            Add("Duckboard");
+            Add("Dagger", X + 1);
+            Add("DeadTree", X + 2);
+            Add("Grass", X + 3);
+            Add("Duckboard", X + 4);
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer, "_envSpriteRenderer");
+            var main = (Tilemap)Read(paint.Renderer, "_tilemap");
+            zone.GetCell(X + 2, Y).IsVisible = false;
+            zone.GetCell(X + 4, Y).IsVisible = zone.GetCell(X + 4, Y).Explored = false;
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            var start = new Vector3Int(X, Zone.Height - 1 - Y, 0);
+            Assert.False(main.HasTile(start));
+            env.ReleaseAllClaims();
+            Assert.True(main.HasTile(start));
+            Assert.False(main.HasTile(start + Vector3Int.right * 4));
+            for (int i = 0; i < 5; i++)
+            {
+                var pos = start + Vector3Int.right * i;
+                var restored = main.GetTile(pos);
+                var tint = main.GetColor(pos);
+                main.SetTile(pos, null);
+                paint.Renderer.RefreshCell(X + i, Y);
+                Assert.AreSame(main.GetTile(pos), restored, $"Foreground at {pos}");
+                if (restored) Assert.AreEqual(main.GetColor(pos), tint, $"Tint at {pos}");
+            }
+        }
+
         sealed class Paint : IDisposable
         {
             readonly HotbarSaveFixture saved;

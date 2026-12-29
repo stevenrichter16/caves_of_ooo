@@ -1110,7 +1110,59 @@ namespace CavesOfOoo.Rendering
         /// exact local art/ground stays local, while the four motion identities
         /// may carry their native idle art into other current world graphs.</summary>
         public bool TryResolvePresentation(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
+            => TryResolvePaint(zone, x, y, default, out result);
+
+        // A single synchronous terrain paint uses one set of eligible catalogs.
+        // Null is a useful answer here. A Grove does not have to reject every
+        // cave and settlement kit again for each visible square. The catalogs
+        // still validate the cell, its contents, its neighbors and its memory.
+        internal readonly struct PaintArt
         {
+            internal readonly Zone Zone;
+            internal readonly FlatPixelSpreadEnvironmentCatalog SpreadEnvironment;
+            internal readonly FlatPixelSillEnvelopeCatalog SillEnvelope;
+            internal readonly FlatPixelSillRiverCatalog SillRiver;
+            internal readonly FlatPixelSoddenTravelCatalog SoddenTravel;
+            internal readonly FlatPixelFloodWaterCatalog FloodWater;
+            internal readonly FlatPixelSettlementGroundCatalog SettlementGround;
+            internal readonly FlatPixelBeatingMaterialsCatalog BeatingMaterials;
+            internal readonly FlatPixelGrovelandsMaterialsCatalog GrovelandsMaterials;
+            internal readonly FlatPixelOverwritMaterialsCatalog OverwritMaterials;
+            internal readonly FlatPixelShallowCavesCatalog ShallowCaves;
+            internal readonly FlatPixelLimestoneCavesCatalog LimestoneCaves;
+            internal readonly FlatPixelShaleCavesCatalog ShaleCaves;
+            internal readonly FlatPixelSlateCavesCatalog SlateCaves;
+            internal readonly FlatPixelQuartziteCavesCatalog QuartziteCaves;
+            internal readonly FlatPixelObsidianCavesCatalog ObsidianCaves;
+            internal readonly FlatPixelStumpMaterialsCatalog StumpMaterials;
+            internal readonly FlatPixelFrostVentCatalog FrostVent;
+
+            internal PaintArt(FlatPixelGreyboxCatalog catalog, Zone zone)
+            {
+                Zone = zone;
+                SpreadEnvironment = catalog.SpreadEnvironmentArtFor(zone);
+                SillEnvelope = catalog.SillEnvelopeArtFor(zone);
+                SillRiver = catalog.SillRiverArtFor(zone);
+                SoddenTravel = catalog.SoddenTravelArtFor(zone);
+                FloodWater = catalog.FloodWaterArtFor(zone);
+                SettlementGround = catalog.SettlementGroundArtFor(zone);
+                BeatingMaterials = catalog.BeatingMaterialsArtFor(zone);
+                GrovelandsMaterials = catalog.GrovelandsMaterialsArtFor(zone);
+                OverwritMaterials = catalog.OverwritMaterialsArtFor(zone);
+                ShallowCaves = catalog.ShallowCavesArtFor(zone);
+                LimestoneCaves = catalog.LimestoneCavesArtFor(zone);
+                ShaleCaves = catalog.ShaleCavesArtFor(zone);
+                SlateCaves = catalog.SlateCavesArtFor(zone);
+                QuartziteCaves = catalog.QuartziteCavesArtFor(zone);
+                ObsidianCaves = catalog.ObsidianCavesArtFor(zone);
+                StumpMaterials = catalog.StumpMaterialsArtFor(zone);
+                FrostVent = catalog.FrostVentArtFor(zone);
+            }
+        }
+
+        internal bool TryResolvePaint(Zone zone, int x, int y, in PaintArt catalogs, out FlatPixelGreyboxCell result)
+        {
+            bool paired = zone != null && catalogs.Zone == zone;
             result = default;
             if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
             bool local = IsAdmitted(zone);
@@ -1138,7 +1190,7 @@ namespace CavesOfOoo.Rendering
                     groundColor = groundTint;
                 }
             }
-            var spread = SpreadEnvironmentArtFor(zone);
+            var spread = (paired ? catalogs.SpreadEnvironment : SpreadEnvironmentArtFor(zone));
             Tile spreadGroundTile = null;
             Entity spreadFloor = null;
             bool spreadGround = !fallback.Remembered && spread != null
@@ -1164,7 +1216,7 @@ namespace CavesOfOoo.Rendering
                 ground = FlatPixelGreyboxGround.StoneFloor;
                 if (owner == courtFloor) kind = FlatPixelGreyboxKind.Ground;
             }
-            var sill = !fallback.Remembered ? SillEnvelopeArtFor(zone) : null;
+            var sill = !fallback.Remembered ? (paired ? catalogs.SillEnvelope : SillEnvelopeArtFor(zone)) : null;
             Tile sillGroundTile = null;
             Entity sillFloor = null;
             bool sillGround = sill != null && sill.TryResolveGround(zone, x, y, out sillGroundTile, out sillFloor);
@@ -1174,7 +1226,7 @@ namespace CavesOfOoo.Rendering
                 ground = sillFloor.BlueprintName == "StoneFloor" ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
                 if (owner == sillFloor) kind = FlatPixelGreyboxKind.Ground;
             }
-            var sillRiver = !fallback.Remembered ? SillRiverArtFor(zone) : null;
+            var sillRiver = !fallback.Remembered ? (paired ? catalogs.SillRiver : SillRiverArtFor(zone)) : null;
             Tile sillWaterTile = null; Entity sillWaterSource = null;
             bool sillWater = sillRiver != null
                 && sillRiver.TryResolveWaterGround(zone, x, y, out sillWaterTile, out sillWaterSource);
@@ -1184,7 +1236,7 @@ namespace CavesOfOoo.Rendering
                 ground = FlatPixelGreyboxGround.Water;
                 if (owner == sillWaterSource) kind = FlatPixelGreyboxKind.Ground;
             }
-            var sodden = !fallback.Remembered ? SoddenTravelArtFor(zone) : null;
+            var sodden = !fallback.Remembered ? (paired ? catalogs.SoddenTravel : SoddenTravelArtFor(zone)) : null;
             Tile soddenGroundTile = null;
             Entity soddenFloor = null;
             bool soddenGround = sodden != null && sodden.TryResolveGround(zone, x, y, out soddenGroundTile, out soddenFloor);
@@ -1205,7 +1257,7 @@ namespace CavesOfOoo.Rendering
                 groundTile = coveredMire; groundColor = Color.white;
                 ground = FlatPixelGreyboxGround.Water;
             }
-            var beating = !fallback.Remembered ? BeatingMaterialsArtFor(zone) : null;
+            var beating = !fallback.Remembered ? (paired ? catalogs.BeatingMaterials : BeatingMaterialsArtFor(zone)) : null;
             Tile beatingGroundTile = null;
             Entity beatingFloor = null;
             bool beatingGround = beating != null && beating.TryResolveGround(zone, x, y, out beatingGroundTile, out beatingFloor);
@@ -1218,7 +1270,7 @@ namespace CavesOfOoo.Rendering
                 ground = beatingFloor.BlueprintName == "SandstoneFloor" ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
                 if (beatingGroundOwner) kind = FlatPixelGreyboxKind.Ground;
             }
-            var grovelands = !fallback.Remembered ? GrovelandsMaterialsArtFor(zone) : null;
+            var grovelands = !fallback.Remembered ? (paired ? catalogs.GrovelandsMaterials : GrovelandsMaterialsArtFor(zone)) : null;
             Tile grovelandsGroundTile = null;
             Entity grovelandsFloor = null;
             bool grovelandsGround = grovelands != null && grovelands.TryResolveGround(zone, x, y, out grovelandsGroundTile, out grovelandsFloor);
@@ -1239,7 +1291,7 @@ namespace CavesOfOoo.Rendering
                 ground = FlatPixelGreyboxGround.Water;
                 if (grovelandsWaterGrass != null && owner == grovelandsWaterGrass) kind = FlatPixelGreyboxKind.Ground;
             }
-            var overwrit = !fallback.Remembered ? OverwritMaterialsArtFor(zone) : null;
+            var overwrit = !fallback.Remembered ? (paired ? catalogs.OverwritMaterials : OverwritMaterialsArtFor(zone)) : null;
             Tile overwritGroundTile = null;
             Entity overwritFloor = null;
             bool overwritGround = overwrit != null && overwrit.TryResolveGround(zone, x, y, out overwritGroundTile, out overwritFloor);
@@ -1249,7 +1301,7 @@ namespace CavesOfOoo.Rendering
                 ground = FlatPixelGreyboxGround.Ground;
                 if (owner == overwritFloor) kind = FlatPixelGreyboxKind.Ground;
             }
-            var stump = !fallback.Remembered ? StumpMaterialsArtFor(zone) : null;
+            var stump = !fallback.Remembered ? (paired ? catalogs.StumpMaterials : StumpMaterialsArtFor(zone)) : null;
             Tile stumpGroundTile = null; Entity stumpFloor = null;
             bool stumpGround = stump != null && stump.TryResolveGround(zone, x, y, out stumpGroundTile, out stumpFloor);
             if (stumpGround)
@@ -1266,7 +1318,7 @@ namespace CavesOfOoo.Rendering
             }
             // Ordinary authored settlements (2026-10-29): approved biome ground for
             // their own Grass, StoneFloor, Sand and RoadStone.
-            var settlement = !fallback.Remembered ? SettlementGroundArtFor(zone) : null;
+            var settlement = !fallback.Remembered ? (paired ? catalogs.SettlementGround : SettlementGroundArtFor(zone)) : null;
             Tile settlementGroundTile = null; Entity settlementFloor = null;
             bool settlementGround = settlement != null && settlement.TryResolveGround(zone, x, y, out settlementGroundTile, out settlementFloor);
             if (settlementGround)
@@ -1283,7 +1335,7 @@ namespace CavesOfOoo.Rendering
                 if (owner == settlementWaterSource) kind = FlatPixelGreyboxKind.Ground;
             }
             // Spread and Sodden flood water: the Grovelands Fen-water rule with the same approved views.
-            var flood = !fallback.Remembered ? FloodWaterArtFor(zone) : null;
+            var flood = !fallback.Remembered ? (paired ? catalogs.FloodWater : FloodWaterArtFor(zone)) : null;
             Tile floodWaterTile = null; Entity floodWaterGrass = null;
             bool floodWater = flood != null && flood.TryResolveWaterGround(zone, x, y, out floodWaterTile, out floodWaterGrass);
             if (floodWater)
@@ -1291,7 +1343,7 @@ namespace CavesOfOoo.Rendering
                 groundTile = floodWaterTile; groundColor = Color.white; ground = FlatPixelGreyboxGround.Water;
                 if (floodWaterGrass != null && owner == floodWaterGrass) kind = FlatPixelGreyboxKind.Ground;
             }
-            var caves = !fallback.Remembered ? ShallowCavesArtFor(zone) : null;
+            var caves = !fallback.Remembered ? (paired ? catalogs.ShallowCaves : ShallowCavesArtFor(zone)) : null;
             Tile caveGroundTile = null; Entity caveFloor = null;
             bool caveGround = caves != null && caves.TryResolveGround(zone, x, y, out caveGroundTile, out caveFloor);
             if (caveGround)
@@ -1306,7 +1358,7 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = caveBackdropTile; groundColor = caveBackdropColor;
             }
-            var limestone = !fallback.Remembered ? LimestoneCavesArtFor(zone) : null;
+            var limestone = !fallback.Remembered ? (paired ? catalogs.LimestoneCaves : LimestoneCavesArtFor(zone)) : null;
             Tile limestoneGroundTile = null; Entity limestoneFloor = null;
             bool limestoneGround = limestone != null
                 && limestone.TryResolveGround(zone, x, y, out limestoneGroundTile, out limestoneFloor);
@@ -1322,7 +1374,7 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = limestoneBackdropTile; groundColor = limestoneBackdropColor;
             }
-            var shale = !fallback.Remembered ? ShaleCavesArtFor(zone) : null;
+            var shale = !fallback.Remembered ? (paired ? catalogs.ShaleCaves : ShaleCavesArtFor(zone)) : null;
             Tile shaleGroundTile = null; Entity shaleFloor = null;
             bool shaleGround = shale != null
                 && shale.TryResolveGround(zone, x, y, out shaleGroundTile, out shaleFloor);
@@ -1338,7 +1390,7 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = shaleBackdropTile; groundColor = shaleBackdropColor;
             }
-            var slate = !fallback.Remembered ? SlateCavesArtFor(zone) : null;
+            var slate = !fallback.Remembered ? (paired ? catalogs.SlateCaves : SlateCavesArtFor(zone)) : null;
             Tile slateGroundTile = null; Entity slateFloor = null;
             bool slateGround = slate != null
                 && slate.TryResolveGround(zone, x, y, out slateGroundTile, out slateFloor);
@@ -1354,7 +1406,7 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = slateBackdropTile; groundColor = slateBackdropColor;
             }
-            var quartzite = !fallback.Remembered ? QuartziteCavesArtFor(zone) : null;
+            var quartzite = !fallback.Remembered ? (paired ? catalogs.QuartziteCaves : QuartziteCavesArtFor(zone)) : null;
             Tile quartziteGroundTile = null; Entity quartziteFloor = null;
             bool quartziteGround = quartzite != null
                 && quartzite.TryResolveGround(zone, x, y, out quartziteGroundTile, out quartziteFloor);
@@ -1370,7 +1422,7 @@ namespace CavesOfOoo.Rendering
             {
                 groundTile = quartziteBackdropTile; groundColor = quartziteBackdropColor;
             }
-            var obsidian = !fallback.Remembered ? ObsidianCavesArtFor(zone) : null;
+            var obsidian = !fallback.Remembered ? (paired ? catalogs.ObsidianCaves : ObsidianCavesArtFor(zone)) : null;
             Tile obsidianGroundTile = null; Entity obsidianFloor = null;
             bool obsidianGround = obsidian != null
                 && obsidian.TryResolveGround(zone, x, y, out obsidianGroundTile, out obsidianFloor);
@@ -1619,7 +1671,7 @@ namespace CavesOfOoo.Rendering
             bool portableEquipmentKnown = FlatPixelIncidentalEquipmentCatalog.IsSidearm(owner) || owner?.BlueprintName == "Buckler";
             if (portableEquipmentKnown) art = equipmentArt;
             if (farmerKnown) art = incidentalArt;
-            var frost = !fallback.Remembered ? FrostVentArtFor(zone) : null;
+            var frost = !fallback.Remembered ? (paired ? catalogs.FrostVent : FrostVentArtFor(zone)) : null;
             Tile frostTile = null;
             bool frostNative = owner?.BlueprintName == "FrostVent" && frost != null && frost.TryResolve(zone, x, y, owner, out frostTile);
             if (frostNative) art = frostTile;
@@ -1693,7 +1745,7 @@ namespace CavesOfOoo.Rendering
                     foreground = marbleTile; foregroundColor = new Color(.35f, .35f, .35f, 1f);
                     kind = FlatPixelGreyboxKind.Wall; native = true;
                 }
-                var memory = SillEnvelopeArtFor(zone);
+                var memory = (paired ? catalogs.SillEnvelope : SillEnvelopeArtFor(zone));
                 if (memory != null && memory.TryResolveRemembered(zone, x, y, owner,
                     out var memoryGround, out var memoryWall))
                 {
@@ -1712,7 +1764,7 @@ namespace CavesOfOoo.Rendering
                     }
                 }
                 // Ordinary settlements keep the same static memory policy (2026-10-30).
-                var settlementMemory = memory == null ? SettlementGroundArtFor(zone) : null;
+                var settlementMemory = memory == null ? (paired ? catalogs.SettlementGround : SettlementGroundArtFor(zone)) : null;
                 if (settlementMemory != null && settlementMemory.TryResolveRemembered(zone, x, y, owner,
                     out var settledGround, out var settledWall))
                 {
@@ -1731,7 +1783,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone))
                 {
-                    var groveMemory = GrovelandsMaterialsArtFor(zone);
+                    var groveMemory = (paired ? catalogs.GrovelandsMaterials : GrovelandsMaterialsArtFor(zone));
                     if (groveMemory != null && groveMemory.TryResolveRemembered(zone, x, y, owner,
                         out var groveGround, out var groveWall))
                     {
@@ -1751,7 +1803,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID)
                 {
-                    var peatMemory = SoddenTravelArtFor(zone);
+                    var peatMemory = (paired ? catalogs.SoddenTravel : SoddenTravelArtFor(zone));
                     if (peatMemory != null && peatMemory.TryResolveRemembered(zone, x, y, owner,
                         out var peatGround, out var peatWall))
                     {
@@ -1774,7 +1826,7 @@ namespace CavesOfOoo.Rendering
                 // biome/site adapters remain outside this bounded memory policy.
                 if (FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone))
                 {
-                    var beatingMemory = BeatingMaterialsArtFor(zone);
+                    var beatingMemory = (paired ? catalogs.BeatingMaterials : BeatingMaterialsArtFor(zone));
                     if (beatingMemory != null && beatingMemory.TryResolveRemembered(zone, x, y, owner,
                         out var rememberedGround, out var rememberedWall))
                     {

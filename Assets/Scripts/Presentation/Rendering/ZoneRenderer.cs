@@ -672,6 +672,9 @@ namespace CavesOfOoo.Rendering
             _catchClothPaintWindow = -1;
             _creelMarks.Clear();
             _nextCreelMarks.Clear();
+            _walkOrigin = null;
+            _walkLayout = null;
+            if (_walkPaint != null) Array.Clear(_walkPaint, 0, _walkPaint.Length);
             _fishMarks.Clear();
             _nextFishMarks.Clear();
             _fishPaintTick = int.MinValue;
@@ -837,7 +840,7 @@ namespace CavesOfOoo.Rendering
                         && source != "World.Harvest")
                         _groundResetRequired = true;
                 }
-                _sidebarRenderer?.Invalidate();
+                _sidebarRenderer?.InvalidateContent();
             }
         }
 
@@ -859,7 +862,7 @@ namespace CavesOfOoo.Rendering
             using (PerformanceMarkers.Zone.MarkDirty.Auto())
             {
                 PerformanceDiagnostics.RecordMarkDirty(source);
-                _sidebarRenderer?.Invalidate();
+                _sidebarRenderer?.InvalidateContent();
                 if (CurrentZone == null) return;
                 if (x < 0 || y < 0 || x >= Zone.Width || y >= Zone.Height) return;
                 // A targeted reader can still depend on a coating's exact
@@ -1254,6 +1257,8 @@ namespace CavesOfOoo.Rendering
                     && CurrentZone.GetEntityCell(PlayerEntity) != null)
                     MarkDirty("Wall.Layout");
 
+                bool walking = _fullDirty && TryPrepareFlatStep();
+                if (walking) _fullDirty = false;
                 if (!_fullDirty) RefreshFishMarks(fullRedraw: false);
                 RefreshLoadingVergeMark();
 
@@ -1261,7 +1266,7 @@ namespace CavesOfOoo.Rendering
                 // Retain this trigger before the world pass consumes its dirty set.
                 // The actual query follows FOV recomputation and visible-world painting.
                 bool refreshLookAfterWorldPaint = _worldCursorState != null
-                    && (_fullDirty || _dirtyCells.Contains(EncodeCellKey(
+                    && (walking || _fullDirty || _dirtyCells.Contains(EncodeCellKey(
                         _worldCursorState.X, _worldCursorState.Y)));
 
                 if (CurrentZone != null)
@@ -1290,7 +1295,7 @@ namespace CavesOfOoo.Rendering
                             // A widespread change can redraw hundreds of wet cells.
                             // Avoid a second catalog search for the same submissions.
                             // For small changes leave the full scratch page untouched.
-                            using var worksPass = _dirtyCells.Count >= 32 && _envSpriteRenderer != null && FlatPixelModeActive
+                            using var worksPass = (walking || _dirtyCells.Count >= 32) && _envSpriteRenderer != null && FlatPixelModeActive
                                 ? _envSpriteRenderer.ShareWorksPaint(CurrentZone) : default;
                             RenderDirtyCells();
                             // Pass 13 + ROUND 4: the sprite pass runs on the
@@ -1301,6 +1306,7 @@ namespace CavesOfOoo.Rendering
                             // per NPC step. Clear AFTER the sprite pass.
                             if (_envSpriteRenderer != null)
                                 _envSpriteRenderer.PostRender(CurrentZone, Zone.Width, Zone.Height, _dirtyCells);
+                            if (walking) RefreshWorldLights();
                             if (FlatPixelModeActive) _entityVisualRenderer?.CompleteFlatCellPass();
                             else _entityVisualRenderer?.SyncZone(CurrentZone);
                         }
@@ -1366,25 +1372,11 @@ namespace CavesOfOoo.Rendering
                     PerformanceDiagnostics.RecordTilemapClear();
                 }
 
-                // Compute field of view from the player's position
-                if (PlayerEntity != null)
-                {
-                    var playerCell = CurrentZone.GetEntityCell(PlayerEntity);
-                    if (playerCell != null)
-                    {
-                        using (PerformanceMarkers.Zone.ComputeFov.Auto())
-                            FieldOfView.Compute(CurrentZone, playerCell.X, playerCell.Y, FovRadius);
-                        _renderedWallLayoutVersion = CurrentZone.WallLayoutVersion;
-                    }
-                }
-
+                RefreshSightAndLight();
                 RefreshFishMarks(fullRedraw: true);
-
-                // Compute lighting from all light sources
-                if (_lightMap == null)
-                    _lightMap = new LightMap();
-                using (PerformanceMarkers.Zone.ComputeLightMap.Auto())
-                    _lightMap.Compute(CurrentZone);
+                _walkOrigin = CanTrackFlatSteps() ? CurrentZone.GetEntityCell(PlayerEntity) : null;
+                _walkLayout = _walkOrigin != null ? CurrentZone.UpperLayout : null;
+                if (_walkOrigin != null) _walkPaint ??= new WalkPaint[Zone.Width * Zone.Height];
 
                 SyncVillagePresentation(!Paused && _envSpriteRenderer != null && _envSpriteRenderer.RenderingEnabled);
                 _village3DPresenter?.Refresh(_lightMap);
@@ -1392,7 +1384,7 @@ namespace CavesOfOoo.Rendering
                 _nativeGeometryFullDirty = false;
 
                 using var worksPass = _envSpriteRenderer != null && FlatPixelModeActive
-                    ? _envSpriteRenderer.ShareWorksPaint(CurrentZone) : default;
+                    ? _envSpriteRenderer.ShareWorksPaint(CurrentZone, _tilemap) : default;
                 int cellsRendered = Zone.Width * Zone.Height;
                 PerformanceDiagnostics.RecordZoneRedraw(cellsRendered);
                 using (PerformanceMarkers.Zone.RenderCells.Auto())
@@ -1432,18 +1424,36 @@ namespace CavesOfOoo.Rendering
                 if (FlatPixelModeActive) _entityVisualRenderer?.CompleteFlatCellPass();
                 else _entityVisualRenderer?.SyncZone(CurrentZone);
 
-                // Pass 8 §8E.1: scan the env sprite overlay for
-                // campfire/shrine tiles and attach Light2D point lights.
-                // Also dims the global light when in a dungeon zone.
-                if (_lightSourceHook != null)
+                RefreshWorldLights();
+            }
+        }
+
+        private void RefreshSightAndLight()
+        {
+            // Compute field of view from the player's position
+            if (PlayerEntity != null)
+            {
+                var playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+                if (playerCell != null)
                 {
-                    bool isDungeon = ZoneIsDungeon(CurrentZone);
-                    // Pass 9 §9B: push player + zone so the player-held
-                    // torch can reposition to the player's current cell.
-                    _lightSourceHook.SetPlayerContext(PlayerEntity, CurrentZone);
-                    _lightSourceHook.PostRender(Zone.Width, Zone.Height, isDungeon);
+                    using (PerformanceMarkers.Zone.ComputeFov.Auto())
+                        FieldOfView.Compute(CurrentZone, playerCell.X, playerCell.Y, FovRadius);
+                    _renderedWallLayoutVersion = CurrentZone.WallLayoutVersion;
                 }
             }
+
+            // Compute lighting from all light sources
+            if (_lightMap == null)
+                _lightMap = new LightMap();
+            using (PerformanceMarkers.Zone.ComputeLightMap.Auto())
+                _lightMap.Compute(CurrentZone);
+        }
+
+        private void RefreshWorldLights()
+        {
+            if (_lightSourceHook == null) return;
+            _lightSourceHook.SetPlayerContext(PlayerEntity, CurrentZone);
+            _lightSourceHook.PostRender(Zone.Width, Zone.Height, ZoneIsDungeon(CurrentZone));
         }
 
         /// <summary>
@@ -1453,16 +1463,9 @@ namespace CavesOfOoo.Rendering
         /// "this cell is now empty" by writing the empty-glyph tile, so
         /// stale tiles don't accumulate.
         ///
-        /// <para><b>FOV / lightmap skipped.</b> Non-player entity moves do
-        /// not change visibility (FOV is anchored at the player) and rarely
-        /// change lighting (light sources are usually static torches /
-        /// campfires, not carried). Skipping the recompute on the
-        /// dirty-cell path saves a zone scan each per turn. Player
-        /// movement / zone load go through the full <see cref="_fullDirty"/>
-        /// path which still recomputes both. If a future feature adds
-        /// "carried torch" or another moving light source, add a
-        /// <c>_lightMapDirty</c> flag set when LightSourcePart owners
-        /// move, and recompute conditionally below.</para>
+        /// <para>Ordinary cell edits reuse the current FOV and light map.
+        /// A tracked player step has already refreshed both and added
+        /// any changed cells to the dirty set.</para>
         ///
         /// <para><b>Caller invariant:</b> <see cref="_dirtyCells"/> is
         /// cleared by the LateUpdate caller after this returns.</para>
@@ -1934,6 +1937,8 @@ namespace CavesOfOoo.Rendering
             if (FlatPixelModeActive)
             {
                 RenderFlatCellCore(x, y, tilePos, cell);
+                if (_walkOrigin != null)
+                    _walkPaint[EncodeCellKey(x,y)] = new WalkPaint(cell, _lightMap);
                 return;
             }
 
@@ -2402,13 +2407,13 @@ namespace CavesOfOoo.Rendering
         public void SetLookSnapshot(LookSnapshot snapshot)
         {
             _currentLookSnapshot = snapshot;
-            _sidebarRenderer?.Invalidate();
+            _sidebarRenderer?.InvalidateContent();
         }
 
         public void ClearLookSnapshot()
         {
             _currentLookSnapshot = null;
-            _sidebarRenderer?.Invalidate();
+            _sidebarRenderer?.InvalidateContent();
         }
 
         public void SetSidebarCamera(Camera sidebarCamera)

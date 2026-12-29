@@ -30,27 +30,15 @@ namespace CavesOfOoo.Rendering
         private int _maxLogScrollOffsetRows;
         private int _lastLogViewportHeight = -1;
 
-        // === Per-frame redraw gate (perf hot fix) ====================
-        // Profiler showed SidebarRender averaging 220ms/frame even when
-        // nothing changed — the entire sidebar was being cleared and
-        // re-tiled (background block + dividers + text + log entries +
-        // focus + vitals) every LateUpdate. With the play tilemap costing
-        // 0ms (per-cell dirty tracking) the sidebar dominated frame time.
-        //
-        // The fix: track whether any input (snapshot fingerprint, scroll
-        // offset, camera, flash state) has changed since the last render.
-        // If not, return early. Invalidate() forces a redraw next call.
-        // Caller (ZoneRenderer.MarkDirty / MarkCellDirty) already calls
-        // Invalidate on world changes, so combat / movement / damage
-        // already trigger sidebar redraws naturally.
+        // Text, the solid rectangle and its flash tint change independently.
+        // A zero-sized rectangle forces a full rebuild after Clear or Invalidate.
+        private RectInt _backgroundBounds;
+        private Color _backgroundTint;
+        private float _lastScale;
         private bool _needsRedraw = true;
         private int _lastSnapshotFingerprint;
-        private float _lastCameraAspect = -1f;
-        private float _lastCameraSize = -1f;
         private bool _lastFlashActive;
-        private float _lastFlashT;
         private bool _lastShowedThoughts;
-        private int _lastSidebarWidthChars = -1;
         private int _lastScrollOffset = -1;
 
         public GameplaySidebarRenderer(Tilemap tilemap, Tilemap backgroundTilemap, Transform gridTransform, float referenceZoom)
@@ -64,8 +52,13 @@ namespace CavesOfOoo.Rendering
         public bool IsVisible { get; private set; }
         public int LogScrollOffsetRows => _logScrollOffsetRows;
 
+        // World changes can affect any glyph. The backing tiles and the
+        // wrapped log (checked against its entries and width) remain valid.
+        internal void InvalidateContent() => _needsRedraw = true;
+
         public void Invalidate()
         {
+            _backgroundBounds = default;
             _cachedLogWidth = -1;
             _cachedLogCount = -1;
             _cachedNewestSerial = -1;
@@ -81,6 +74,7 @@ namespace CavesOfOoo.Rendering
         public void Clear()
         {
             IsVisible = false;
+            _backgroundBounds = default;
             _needsRedraw = true;
             if (_tilemap != null)
             {
@@ -135,31 +129,40 @@ namespace CavesOfOoo.Rendering
                 if (_tilemap == null || _backgroundTilemap == null || _gridTransform == null || camera == null || sidebarWidthChars <= 0)
                     return;
 
-                // Per-frame skip: fast path for the common case where
-                // nothing about the sidebar's input changed since last
-                // frame. Saves ~220ms / frame in the steady state because
-                // the full re-tile-the-whole-sidebar pass below is the
-                // single most expensive thing in LateUpdate.
+                SidebarCameraMetrics metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, _referenceZoom, sidebarWidthChars);
+                var bounds = new RectInt(metrics.StartCharX, metrics.BottomTextY - 1, sidebarWidthChars, metrics.VisibleRowCount + 2);
+                bool rebuild = !bounds.Equals(_backgroundBounds);
+                Color tint = flashActive
+                    ? Color.Lerp(SidebarBgColor, QudColorParser.DarkRed, Mathf.Clamp01(flashT))
+                    : SidebarBgColor;
+
+                // A zoom can change the grid scale without moving a single glyph.
+                if (rebuild || metrics.Scale != _lastScale)
+                {
+                    _gridTransform.localScale = new Vector3(metrics.Scale, metrics.Scale, 1f);
+                    _lastScale = metrics.Scale;
+                }
+
                 int fingerprint = unchecked(ComputeSnapshotFingerprint(snapshot) * 31 + (actionHint?.GetHashCode() ?? 0));
-                bool inputsUnchanged = !_needsRedraw
+                bool textUnchanged = !_needsRedraw && !rebuild
                     && fingerprint == _lastSnapshotFingerprint
                     && (snapshot?.ThoughtEntries != null || LogEntriesEqual(snapshot?.LogEntriesNewestFirst))
-                    && Mathf.Approximately(camera.aspect, _lastCameraAspect)
-                    && Mathf.Approximately(camera.orthographicSize, _lastCameraSize)
                     && flashActive == _lastFlashActive
-                    && Mathf.Approximately(flashT, _lastFlashT)
                     && (snapshot?.ThoughtEntries != null) == _lastShowedThoughts
-                    && sidebarWidthChars == _lastSidebarWidthChars
                     && _logScrollOffsetRows == _lastScrollOffset;
 
-                if (inputsUnchanged)
-                    return; // tiles already on the tilemap from a previous frame
+                bool updateBackground = rebuild || tint != _backgroundTint;
+                if (textUnchanged && !updateBackground)
+                    return;
 
                 PerformanceDiagnostics.RecordSidebarRender();
-                Clear();
+                if (updateBackground)
+                    DrawBackground(bounds, tint, rebuild);
+                if (textUnchanged)
+                    return;
 
-                SidebarCameraMetrics metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, _referenceZoom, sidebarWidthChars);
-                _gridTransform.localScale = new Vector3(metrics.Scale, metrics.Scale, 1f);
+                _tilemap.ClearAllTiles();
+                PerformanceDiagnostics.RecordTilemapClear();
 
             int startX = metrics.StartCharX;
             int width = sidebarWidthChars;
@@ -170,7 +173,6 @@ namespace CavesOfOoo.Rendering
             int contentWidth = Mathf.Max(1, width - 3);
 
             // Background/divider still reach the screen edges; only text uses safe rows.
-            DrawBackground(startX, bottomY - 1, width, rows + 2, flashActive, flashT);
             DrawDivider(startX, bottomY - 1, rows + 2);
 
             int y = topY;
@@ -251,12 +253,8 @@ namespace CavesOfOoo.Rendering
                 IsVisible = true;
                 _needsRedraw = false;
                 _lastSnapshotFingerprint = fingerprint;
-                _lastCameraAspect = camera.aspect;
-                _lastCameraSize = camera.orthographicSize;
                 _lastFlashActive = flashActive;
-                _lastFlashT = flashT;
                 _lastShowedThoughts = snapshot?.ThoughtEntries != null;
-                _lastSidebarWidthChars = sidebarWidthChars;
                 _lastScrollOffset = _logScrollOffsetRows;
             }
         }
@@ -275,7 +273,7 @@ namespace CavesOfOoo.Rendering
         /// <para>Not perfectly collision-free; collisions cause skipped
         /// renders which look like "stale sidebar". The default-FNV-style
         /// hash mixes well enough that real collisions are rare. Worst
-        /// case: user hits any key (which calls MarkDirty → Invalidate)
+        /// case: user hits any key (which calls MarkDirty → InvalidateContent)
         /// to force a refresh.</para>
         /// </summary>
         private static int ComputeSnapshotFingerprint(SidebarSnapshot snapshot)
@@ -577,27 +575,36 @@ namespace CavesOfOoo.Rendering
             return "LOG";
         }
 
-        private void DrawBackground(int startX, int bottomY, int width, int rows, bool flashActive, float flashT)
+        private void DrawBackground(RectInt bounds, Color tint, bool rebuild)
         {
-            Tile blockTile = HudPixelFont.GetTile(CP437TilesetGenerator.SolidBlock);
-            if (blockTile == null)
-                return;
-
-            Color bgColor = flashActive
-                ? Color.Lerp(SidebarBgColor, QudColorParser.DarkRed, Mathf.Clamp01(flashT))
-                : SidebarBgColor;
-
-            for (int y = 0; y < rows; y++)
+            Tile blockTile = null;
+            if (rebuild)
             {
-                int rowY = bottomY + y;
-                for (int x = 0; x < width; x++)
+                _backgroundTilemap.ClearAllTiles();
+                PerformanceDiagnostics.RecordTilemapClear();
+                blockTile = HudPixelFont.GetTile(CP437TilesetGenerator.SolidBlock);
+                if (blockTile == null)
                 {
-                    Vector3Int pos = new Vector3Int(startX + x, rowY, 0);
-                    _backgroundTilemap.SetTile(pos, blockTile);
-                    _backgroundTilemap.SetTileFlags(pos, TileFlags.None);
-                    _backgroundTilemap.SetColor(pos, bgColor);
+                    _backgroundBounds = default;
+                    return;
                 }
             }
+
+            for (int y = bounds.yMin; y < bounds.yMax; y++)
+            {
+                for (int x = bounds.xMin; x < bounds.xMax; x++)
+                {
+                    var pos = new Vector3Int(x, y, 0);
+                    if (rebuild)
+                    {
+                        _backgroundTilemap.SetTile(pos, blockTile);
+                        _backgroundTilemap.SetTileFlags(pos, TileFlags.None);
+                    }
+                    _backgroundTilemap.SetColor(pos, tint);
+                }
+            }
+            _backgroundBounds = bounds;
+            _backgroundTint = tint;
         }
 
         private void DrawDivider(int dividerX, int bottomY, int rows)

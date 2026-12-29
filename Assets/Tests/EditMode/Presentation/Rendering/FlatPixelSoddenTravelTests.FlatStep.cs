@@ -1,0 +1,137 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine.Tilemaps;
+using UnityEngine;
+using Perf = CavesOfOoo.Rendering.EnvironmentSpriteRenderer.Perf;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepMatchesFullPaintAcrossBothSightEdgesAndKeepsQueuedHazard(bool queriedSight)
+        {
+            zone = Attach("Overworld.0.8.0");
+            foreach (var cell in zone.Cells) cell.IsVisible = cell.Explored = false;
+            var player = Add("Player");
+            const int radius = 7, behind = X - radius, ahead = X + radius + 1;
+            zone.TileState.AddHeat(behind, Y, 25);
+            zone.TileState.AddHeat(ahead, Y, 25);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Renderer.FovRadius = radius;
+            paint.Step();
+            Assert.NotNull(paint.MarkAt(behind, Y));
+            Assert.False(zone.GetCell(ahead, Y).Explored);
+            Assert.IsNull(paint.MarkAt(ahead, Y));
+
+            long full = Perf.FullPasses, incremental = Perf.IncrementalPasses;
+            zone.TileState.AddHeat(X, Y + 4, 25);
+            paint.Dirty(X, Y + 4);
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            // A gameplay query can refresh sight before the canvas catches up.
+            if (queriedSight) FieldOfView.Compute(zone, X + 1, Y, radius);
+            paint.Step();
+            Assert.AreEqual(full, Perf.FullPasses);
+            Assert.AreEqual(incremental + 1, Perf.IncrementalPasses);
+            Assert.True(zone.GetCell(behind, Y).Explored);
+            Assert.False(zone.GetCell(behind, Y).IsVisible);
+            Assert.IsNull(paint.MarkAt(behind, Y));
+            Assert.True(zone.GetCell(ahead, Y).IsVisible);
+            Assert.NotNull(paint.MarkAt(ahead, Y));
+            Assert.NotNull(paint.MarkAt(X, Y + 4));
+
+            object Sample(int x, int y) => (paint.GroundAt(x, y), paint.At(x, y), paint.MarkAt(x, y),
+                paint.Renderer.BgTilemap.GetColor(new Vector3Int(x, Zone.Height - 1 - y, 0)));
+            object[] Snapshot() => new[] { Sample(behind, Y), Sample(ahead, Y), Sample(X, Y),
+                Sample(X + 1, Y), Sample(X, Y + 4) };
+            var stepped = Snapshot();
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(full + 1, Perf.FullPasses);
+            CollectionAssert.AreEqual(stepped, Snapshot());
+        }
+
+        [Test]
+        public void FlatStepReleaseDoesNotRestoreTheVacatedPlayerOrAnOldItem()
+        {
+            zone = Attach("Overworld.0.8.0");
+            var player = Add("Player");
+            var item = Add("Dagger", X - 4);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Renderer.FovRadius = 4;
+            paint.Step();
+            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer, "_envSpriteRenderer");
+            var main = (Tilemap)Read(paint.Renderer, "_tilemap");
+            Assert.NotNull(paint.At(X - 4, Y));
+
+            zone.RemoveEntity(item);
+            paint.Dirty(X - 4, Y);
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            paint.Step();
+            Assert.False(zone.GetCell(X - 4, Y).IsVisible);
+            env.ReleaseAllClaims();
+            foreach (var x in new[] { X - 4, X, X + 1 })
+            {
+                var pos = new Vector3Int(x, Zone.Height - 1 - Y, 0);
+                var actual = main.GetTile(pos);
+                main.SetTile(pos, null);
+                paint.Renderer.RefreshCell(x, Y);
+                Assert.AreSame(main.GetTile(pos), actual, $"Released foreground at {x}");
+            }
+        }
+
+        sealed class PaintCountPart : Part
+        {
+            internal int Count;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "Render") Count++;
+                return true;
+            }
+        }
+
+        [Test]
+        public void FlatStepMovingLightRepaintsStationaryOwnersBeyondTheStep()
+        {
+            zone = Attach("Overworld.6.5.0");
+            var player = Add("Player");
+            player.AddPart(new LightSourcePart { Radius = 5, LightColor = "&R", Intensity = 1f });
+            var lit = new PaintCountPart();
+            var unlit = new PaintCountPart();
+            Add("Dagger", X + 4).AddPart(lit);
+            Add("Dagger", X + 9).AddPart(unlit);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Step();
+            Assert.Positive(lit.Count);
+            Assert.Positive(unlit.Count);
+            lit.Count = unlit.Count = 0;
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            paint.Step();
+            Assert.AreEqual(1, lit.Count);
+            Assert.Zero(unlit.Count);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void FlatStepNeverDowngradesUnrelatedFullRequest(bool fullFirst)
+        {
+            zone = Attach("Overworld.0.8.0");
+            var player = Add("Player");
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Step();
+            long full = Perf.FullPasses, incremental = Perf.IncrementalPasses;
+            if (fullFirst) paint.Renderer.MarkDirty("World.DeclaredAction");
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            if (!fullFirst) paint.Renderer.MarkDirty("World.DeclaredAction");
+            paint.Step();
+            Assert.AreEqual(full + 1, Perf.FullPasses);
+            Assert.AreEqual(incremental, Perf.IncrementalPasses);
+        }
+    }
+}

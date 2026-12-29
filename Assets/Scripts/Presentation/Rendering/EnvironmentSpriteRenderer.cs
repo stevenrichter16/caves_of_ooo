@@ -326,6 +326,10 @@ namespace CavesOfOoo.Rendering
         // independently, even when their old receipt described an empty cell.
         private FlatPixelGreyboxCell[] _worksPaint;
         private Zone _collectWorks;
+        private FlatPixelGreyboxCatalog.PaintArt _paintArt;
+        private bool _deferMain;
+        internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
+
         internal readonly struct WorksPaintScope : IDisposable
         {
             private readonly EnvironmentSpriteRenderer renderer;
@@ -333,12 +337,15 @@ namespace CavesOfOoo.Rendering
             public void Dispose() => renderer?.EndWorksPaint();
         }
 
-        internal WorksPaintScope ShareWorksPaint(Zone zone)
+        internal WorksPaintScope ShareWorksPaint(Zone zone, Tilemap clearedMain = null)
         {
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled
                 || !(PeatWorksRelief.Supports(zone) || BeatingRelief.Supports(zone) || SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None)) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
+            // Only RenderZoneCore supplies the freshly cleared canvas. Every
+            // flat cell will be claimed before this synchronous scope ends.
+            _deferMain = IsInitialized && clearedMain != null && clearedMain == _mainTilemap && _claims.Count == 0;
             return new WorksPaintScope(this);
         }
 
@@ -363,7 +370,9 @@ namespace CavesOfOoo.Rendering
         private void EndWorksPaint()
         {
             if (_collectWorks == null) return;
+            _deferMain = false;
             _collectWorks = null;
+            _paintArt = default;
             Array.Clear(_worksPaint, 0, _worksPaint.Length);
         }
 
@@ -389,7 +398,10 @@ namespace CavesOfOoo.Rendering
         private bool ResolveMaterial(Zone zone,int x,int y,out FlatPixelGreyboxCell flat,out string pool)
         {
             pool=null;
-            if (!_flatPixelGreybox.TryResolvePresentation(zone,x,y,out flat)) return false;
+            if (zone != null && _collectWorks == zone && _paintArt.Zone == null &&
+                zone.GetCell(x, y) is { IsVisible: true, Explored: true })
+                _paintArt = new FlatPixelGreyboxCatalog.PaintArt(_flatPixelGreybox, zone);
+            if (!_flatPixelGreybox.TryResolvePaint(zone, x, y, _paintArt, out flat)) return false;
             if (!flat.Remembered && ZoneRenderer.PouredAt(zone.GetCell(x,y),flat.Owner) is { } poured)
                 pool=poured.LiquidId;
             else if (SandstoneRelief.TryBasin(zone,x,y,flat,out var basin))
@@ -435,7 +447,7 @@ namespace CavesOfOoo.Rendering
         private struct FlatPaintReceipt
         {
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
-            internal Color Tint, NativeColorCue;
+            internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
@@ -496,7 +508,8 @@ namespace CavesOfOoo.Rendering
                 FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
 
-        internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result, Color tint, Color nativeColorCue, string pool)
+        internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result,
+            Color tint, Color nativeColorCue, Color mainColor, string pool)
         {
             if (_collectWorks == zone) _worksPaint[y * Zone.Width + x] = result;
             bool brine=(result.RepresentedBrine || pool=="brine") && !result.Remembered
@@ -505,7 +518,7 @@ namespace CavesOfOoo.Rendering
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
-                Tint = tint, NativeColorCue = nativeColorCue, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
+                Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
         }
 
         private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool replacedGlyph)
@@ -1476,7 +1489,11 @@ namespace CavesOfOoo.Rendering
                 {
                     _staticAfflictionBodies.Remove(pos);
                     ClearFlatWallShadow(pos);
-                    if (_mainTilemap.HasTile(pos)) _claims.Remove(pos);
+                    // A paired base cell supersedes its old snapshot even when
+                    // a newly hidden or vacated cell submitted an empty tile.
+                    // Expanded neighbors retain their original displaced glyph.
+                    if ((_collectWorks == zone && dirtyKeys.Contains(key)) || _mainTilemap.HasTile(pos))
+                        _claims.Remove(pos);
                     if (_bgTilemap != null && _bgClaims.TryGetValue(pos, out var previous)
                         && _bgTilemap.GetTile(pos) != previous.Written) _bgClaims.Remove(pos);
                 }
@@ -2026,10 +2043,24 @@ namespace CavesOfOoo.Rendering
             ReleaseClaims();
         }
 
+        // Capture the original foreground, before relief replacements,
+        // injury frames or actor handoff. Rejected cells have no receipt.
+        private void ClaimStagedMain(Vector3Int pos)
+        {
+            int index = (Zone.Height - 1 - pos.y) * Zone.Width + pos.x;
+            Tile tile = _worksPaint[index].ForegroundTile;
+            _claims.TryAdd(pos, new Claim
+            {
+                Pos = pos, MainTile = tile,
+                MainColor = tile ? _flatPaintReceipts[index].MainColor : Color.white,
+            });
+        }
+
         private void ClaimCell(Vector3Int pos, Tile target, Color color)
         {
             Perf.ClaimsMade++;
-            if (!_claims.ContainsKey(pos))
+            if (_deferMain) ClaimStagedMain(pos);
+            else if (!_claims.ContainsKey(pos))
             {
                 _claims[pos] = new Claim
                 {
@@ -2041,7 +2072,7 @@ namespace CavesOfOoo.Rendering
             // else: re-claim without release (defensive) — keep the
             // ORIGINAL displaced snapshot; the main cell is null.
             PaintSurfaceLayer(_overlayTilemap, pos, target, color);
-            if (!_reuseSurfaceLayers || _mainTilemap.HasTile(pos))
+            if (!_deferMain && (!_reuseSurfaceLayers || _mainTilemap.HasTile(pos)))
             {
                 _mainTilemap.SetTile(pos, null);
                 Perf.TilemapWrites++;
@@ -2072,8 +2103,9 @@ namespace CavesOfOoo.Rendering
         private void ClaimMainCellWithoutOverlay(Vector3Int pos)
         {
             Perf.ClaimsMade++;
-            var main = _mainTilemap.GetTile(pos);
-            if (!_claims.ContainsKey(pos))
+            var main = _deferMain ? null : _mainTilemap.GetTile(pos);
+            if (_deferMain) ClaimStagedMain(pos);
+            else if (!_claims.ContainsKey(pos))
             {
                 _claims[pos] = new Claim
                 {

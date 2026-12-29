@@ -66,7 +66,14 @@ namespace CavesOfOoo.Core
             float newStart = startSlope;
             int radiusSq = radius * radius;
 
-            for (int j = row; j <= radius; j++)
+            // One coordinate is constant across each row (dy = -j). Once it
+            // passes the far edge of this octant, all later rows miss the zone.
+            // Keep the original radius for the circular distance check.
+            int edge = dxy != 0
+                ? (dxy > 0 ? cx : Zone.Width - 1 - cx)
+                : (dyy > 0 ? cy : Zone.Height - 1 - cy);
+            int lastRow = System.Math.Min(radius, edge);
+            for (int j = row; j <= lastRow; j++)
             {
                 int dx = -j - 1;
                 int dy = -j;

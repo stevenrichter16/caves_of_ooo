@@ -84,6 +84,7 @@ namespace CavesOfOoo.Rendering
             bool current = active && FlatPixelFallbackCatalog.IsCurrentGraph(CurrentZone);
             if (_flatGraphZone != CurrentZone || _flatGraphCurrent != current)
             {
+                _walkOrigin = null;
                 _flatGraphZone = CurrentZone; _flatGraphCurrent = current;
                 _envSpriteRenderer?.ClearFlatPaintReceipts();
                 _fullDirty = true;
@@ -119,6 +120,7 @@ namespace CavesOfOoo.Rendering
 
         private void ResetProjectedViews()
         {
+            _walkOrigin = null;
             _entityVisualRenderer?.ClearViews();
             _worldCursorRenderer?.Clear();
             _worldFxCoordinator?.CancelAll();

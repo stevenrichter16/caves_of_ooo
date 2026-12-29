@@ -117,6 +117,105 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void Sidebar_WorldUpdatesRetainBackground_ExplicitInvalidationRestoresIt()
+        {
+            Camera camera = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer zone);
+            var renderer = GetSidebarRenderer(zone);
+            var metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, 34);
+            var corner = new Vector3Int(metrics.StartCharX, metrics.BottomTextY - 1, 0);
+            renderer.Render(null, camera, 34, false, 0f);
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner));
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(corner));
+
+            // Holes make accidental clearing and retiling observable on each layer.
+            zone.SidebarBgTilemap.SetTile(corner, null);
+            zone.SidebarTilemap.SetTile(corner, null);
+            renderer.Render(null, camera, 34, false, 1f);
+            Assert.IsFalse(zone.SidebarTilemap.HasTile(corner), "An inactive flash has no visible progress.");
+            zone.MarkDirty("Move.Player");
+            renderer.Render(null, camera, 34, false, 0f);
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(corner));
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(corner));
+
+            zone.MarkCellDirty(0, 0, "TileState");
+            renderer.Render(new SidebarSnapshot(new[] { "HP 12" }, "-", null, null), camera, 34, false, 0f);
+            Assert.IsTrue(TilemapContainsText(zone.SidebarTilemap, "HP 12"));
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(corner));
+
+            renderer.Invalidate();
+            renderer.Render(null, camera, 34, false, 0f);
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner));
+            renderer.Clear();
+            Assert.IsFalse(renderer.IsVisible);
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(corner));
+            Assert.IsFalse(zone.SidebarTilemap.HasTile(corner));
+            renderer.Render(null, camera, 34, false, 0f);
+            Assert.IsTrue(renderer.IsVisible);
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner));
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(corner));
+        }
+
+        [Test]
+        public void Sidebar_FlashProgressChangesOnlyTint_AndRestoresLogColorAtEnd()
+        {
+            Camera camera = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer zone);
+            var renderer = GetSidebarRenderer(zone);
+            var snapshot = new SidebarSnapshot(null, "-", null, new[] { new SidebarLogEntry("Flare", 1, 1) });
+            var metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, 34);
+            var log = new Vector3Int(metrics.StartCharX + 2, metrics.BottomTextY, 0);
+            var corner = new Vector3Int(metrics.StartCharX, metrics.BottomTextY - 1, 0);
+            renderer.Render(snapshot, camera, 34, false, 0f);
+            Color initial = zone.SidebarBgTilemap.GetColor(log);
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(log));
+
+            renderer.Render(snapshot, camera, 34, true, 1f);
+            Assert.AreEqual(QudColorParser.DarkRed.r, zone.SidebarBgTilemap.GetColor(log).r, .005f);
+            Assert.AreEqual(QudColorParser.BrightYellow.b, zone.SidebarTilemap.GetColor(log).b, .005f);
+            zone.SidebarTilemap.SetTile(corner, null);
+            zone.SidebarBgTilemap.SetTile(corner, null);
+            renderer.Render(snapshot, camera, 34, true, .5f);
+            Assert.AreEqual((initial.r + QudColorParser.DarkRed.r) / 2, zone.SidebarBgTilemap.GetColor(log).r, .005f);
+            Assert.IsFalse(zone.SidebarTilemap.HasTile(corner));
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(corner));
+
+            renderer.Render(snapshot, camera, 34, false, 0f);
+            Assert.AreEqual(initial, zone.SidebarBgTilemap.GetColor(log));
+            Assert.AreEqual(QudColorParser.White.b, zone.SidebarTilemap.GetColor(log).b, .005f);
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(corner));
+        }
+
+        [Test]
+        public void Sidebar_WidthAndCameraChangesReplaceOldBounds()
+        {
+            Camera camera = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer zone);
+            var renderer = GetSidebarRenderer(zone);
+            var metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, 34);
+            var corner = new Vector3Int(metrics.StartCharX, metrics.BottomTextY - 1, 0);
+            var right = corner + new Vector3Int(33, 0, 0);
+            renderer.Render(null, camera, 34, false, 0f);
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(right));
+            renderer.Render(null, camera, 28, false, 0f);
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(right));
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner));
+
+            camera.transform.position += Vector3.up * metrics.Scale;
+            renderer.Render(null, camera, 28, false, 0f);
+            Assert.IsFalse(zone.SidebarBgTilemap.HasTile(corner));
+            Assert.IsFalse(zone.SidebarTilemap.HasTile(corner));
+            Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner + Vector3Int.up));
+            Assert.IsTrue(zone.SidebarTilemap.HasTile(corner + Vector3Int.up));
+        }
+
+        private static GameplaySidebarRenderer GetSidebarRenderer(ZoneRenderer zone)
+        {
+            return (GameplaySidebarRenderer)typeof(ZoneRenderer)
+                .GetField("_sidebarRenderer", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(zone);
+        }
+
+        [Test]
         public void ZoneRenderer_SidebarTilemaps_UseUnlitUiMaterial()
         {
             CreateZoneTilemap(out ZoneRenderer zoneRenderer);
@@ -361,7 +460,7 @@ namespace CavesOfOoo.Tests
             tilemapGo.AddComponent<Tilemap>();
             tilemapGo.AddComponent<TilemapRenderer>();
             zoneRenderer = tilemapGo.AddComponent<ZoneRenderer>();
-            if (typeof(ZoneRenderer).GetField("_sidebarRenderer", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(zoneRenderer) == null)
+            if (GetSidebarRenderer(zoneRenderer) == null)
                 InvokeNonPublic(zoneRenderer, "Awake");
         }
 

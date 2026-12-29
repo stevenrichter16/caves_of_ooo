@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
             if (!_envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out var flat, out var pool))
             {
                 _envSpriteRenderer.ClearFlatPaintReceipt(x, y);
-                _tilemap.SetTile(position, null);
+                if (!_envSpriteRenderer.DefersMain(CurrentZone)) _tilemap.SetTile(position, null);
                 _tileStateTilemap?.SetTile(position, null);
                 if (_bgTilemap != null)
                 {
@@ -63,12 +63,16 @@ namespace CavesOfOoo.Rendering
                 ? ResolveRenderColor(flat.Owner, flat.Owner.GetPart<RenderPart>(), x, y, out nativeColorCue, flat.PreserveAuthoredNativeColor,
                     flat.NativeForeground && flat.ForegroundTile is SeasonalStandTile)
                 : ApplyFlatLighting(flat.ForegroundColor, x, y);
-            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, pool);
-            _tilemap.SetTile(position, flat.ForegroundTile);
-            _tilemap.SetTileFlags(position, TileFlags.None);
             var foreground = flat.NativeForeground ? (flat.PreserveRenderColorCue ? nativeColorCue : flat.ForegroundColor) : tint;
-            _tilemap.SetColor(position, FixedLampTint(CurrentZone, flat, foreground));
-            _tilemap.SetTransformMatrix(position, Matrix4x4.identity);
+            var mainColor = FixedLampTint(CurrentZone, flat, foreground);
+            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, mainColor, pool);
+            if (!_envSpriteRenderer.DefersMain(CurrentZone))
+            {
+                _tilemap.SetTile(position, flat.ForegroundTile);
+                _tilemap.SetTileFlags(position, TileFlags.None);
+                _tilemap.SetColor(position, mainColor);
+                _tilemap.SetTransformMatrix(position, Matrix4x4.identity);
+            }
             if (_bgTilemap != null)
             {
                 var baseColor = ResolveFlatGroundColor(flat.GroundColor, x, y,
