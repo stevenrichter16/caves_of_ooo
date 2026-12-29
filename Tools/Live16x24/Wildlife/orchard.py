@@ -163,14 +163,16 @@ def wheel(f):
         (20, 2, 2, 1), (23, 2, 2, 0), (25, 2, 2, 0),
         (27, 1, 2, 0), (31, 1, 0, -1), (34, 0, 0, 0),
     )
+    # Settle into the six planted legs as the far rim lifts.
+    y += path(f, (6, 0), (11, 1), (29, 1), (31, 0))[0]
     legs = {}
     root = (7 + x + h, y + 1)
-    hub = (7, 0)
-    rim = ((7, 4), (2, 4), (0, 0), (4, -4), (11, -3), (15, 1), (12, 4), (7, 4))
+    hub = (6, 0)
+    rim = ((7, 5), (2, 4), (0, -1), (5, -4), (11, -4), (15, 1), (12, 5), (7, 5))
     inner = ((7, 2), (4, 2), (3, 0), (5, -2), (9, -1), (11, 0), (10, 2), (7, 2))
 
     def close(p):
-        t = min(1, (f - 3) / 6, (33 - f) / 7)
+        t = min(1, (f - 3) / 6, (33 - f) / 6)
         return tuple(round(mix(v, u, max(0, t))) for u, v in zip(p, root))
 
     outer = [close(p) for p in rim]
@@ -183,30 +185,37 @@ def wheel(f):
              (17, *small[6]), (19, *small[5]), (22, *small[6]), (25, *small[0]),
              (28, 11, 5), (32, 15, 6), (34, 15, 5))
     if 4 <= f <= 31:
-        u = min(1, (f - 3) / 3, (32 - f) / 3)
+        u = min(1, (f - 3) / 3, (32 - f) / 5)
         bridge = fade(TWIST, u)
         white = fade(ICE, u)
         complete = min(5, max(0, (f - 4) // 2))
-        # Spokes go down first, then the closer winding comes back.
+        # A thin inner return recedes before the rim folds in.
+        thread = fade(WISP, min(u, max(0, (28 - f) / 3)))
         for j in range(1, complete + 1):
-            line(im, bridge if j % 2 else white, outer[j], q)
-        if f >= 8:
+            if j % 2 or f < 28:
+                line(im, bridge if j % 2 else fade(ICE, min(u, (28 - f) / 3)), outer[j], q)
+        if 8 <= f < 28:
             line(im, bridge, outer[6], q)
         if f >= 9:
             line(im, bridge, *outer[:complete + 1])
         if f >= 12:
             line(im, bridge, *outer[4 : min(8, 6 + (f - 12) // 2)])
-        if f >= 17:
-            line(im, bridge, *small[max(0, 5 - (f - 17) // 2):])
+        if 17 <= f < 28:
+            for j in range(5 - (f - 17) // 2, 6, 2):
+                line(im, thread, small[j], small[j + 1])
         line(im, white, q, root)
-        line(im, white, a, q)
-        line(im, bridge, b, q)
+        if f < 16:
+            line(im, white, a, q)
+        if f < 12:
+            line(im, bridge, b, q)
     leg(legs, -1, 0, (3, max(1, a[1] + 3)), a)
     leg(legs, 1, 0, (13, max(1, b[1] + 2)), b)
     body(im, x, y, h, legs)
     for s, j in legs:
         k, p = legs[s, j]
         line(im, "m", k, ((k[0] + p[0]) / 2, (k[1] + p[1]) / 2))
+        if 7 <= f <= 28:
+            dot(im, (p[0], p[1] + 1), "k")
         dot(im, p, "f")
     return im
 
@@ -362,7 +371,7 @@ def pluck(f):
 
 
 def bundle(f):
-    # Intercept the fly over the left shoulder. Roll it between the hind
+    # The warm fly arcs from left to right. Roll it between the hind
     # feet, crimp one end and pull the parcel behind the abdomen.
     im = sheet()
     if f < 2 or f > 32:
@@ -371,26 +380,27 @@ def bundle(f):
         f,
         (1, 0, 0),
         (7, 0, 1),
-        (12, 1, 2),
-        (19, 1, 2),
-        (23, 1, 1),
+        (12, 1, 3),
+        (19, 1, 3),
+        (23, 1, 3),
         (26, 1, 2),
         (30, 0, 1),
         (34, 0, 0),
     )
     q, h = path(
         f,
-        (2, 2, 4),
-        (4, 2, -1),
-        (7, 5, -2),
-        (10, 7, -1),
-        (12, 8, 1),
+        (2, 2, 2),
+        (5, 3, -2),
+        (7, 6, -1),
+        (9, 10, -2),
+        (11, 9, -1),
+        (12, 8, 0),
         (15, 6, 0),
         (17, 8, -1),
         (19, 6, 0),
         (21, 8, -1),
-        (23, 6, 1),
-        (26, 7, 0),
+        (23, 6, 0),
+        (27, 7, 0),
         (29, 9, 3),
         (31, 8, 7),
     )
@@ -408,34 +418,42 @@ def bundle(f):
 
     def fly():
         if f < 19:
-            line(im, "k", (q - 1, h), (q + 1, h))
-            dot(im, (q, h + 1), GOLD)
+            block(im, q - 1, h - 1, (".u.", "kek", "kkk", ".k."))
             # A dark, warm prey body and paired membranous wings remain
             # distinct from the cold band of silk that follows them.
             flap = f % 2
-            dot(im, (q, h - 1), "r")
+            dot(im, (q, h + 1), GOLD)
             for side in (-1, 1):
                 line(im, ICE, (q + side, h - 1), (q + 2 * side, h - 1 - flap))
+                dot(im, (q + 2 * side, h - flap), "s")
+                if 6 <= f <= 15:
+                    dot(im, (q + 3 * side, h - 1 - flap), "f")
         else:
-            block(im, q - 1, h - 2, (".k.", "kkk", "kkk", "kkk", ".k."))
-        for m in range(0, min(5, (f - 11) // 2)):
+            block(im, q - 2, h - 3, ("..k..", ".kkk.", "kkbkk", "kkbkk", "kkbkk", ".kkk.", "..k.."))
+        for m in range(min(5, (f - 10) // 2)):
             v = (0, 1, -1, 2, -2)[m]
             u = 1 if abs(v) < 2 else 0
             line(
                 im,
-                TWIST if m % 2 else ICE,
+                (175, 203, 201, 255) if m % 2 else "f",
                 (q - u, h + v),
                 (q + u, h + v - int(m == 1)),
             )
-            dot(im, (q, h + v), "f" if v == -1 else (183, 201, 188))
+            dot(im, (q, h + v), "f" if v in (-1, 0) else (158, 186, 191))
+        if f >= 19:
+            line(im, "f", (q - 1, h + 1), (q + 1, h))
+            dot(im, (q - 1, h - 1), "f")
         if 12 <= f < 28:
             line(im, TWIST, legs[-1 if f // 2 % 2 else 1, 0][1], (q, h))
 
-    if 26 <= f <= 31:
+    if 28 <= f <= 31:
         fly()
     body(im, x, y, legs=legs)
-    if f < 26:
+    if f < 28:
         fly()
+    if 8 <= f < 29:
+        for _, tip in legs.values():
+            dot(im, tip, "m")
     return im
 
 

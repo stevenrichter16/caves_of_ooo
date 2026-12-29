@@ -288,13 +288,13 @@ def seed(c, x, y, age, fade):
     elif fade == 3:
         shape = ("ld", "nn")
     elif age < 1:
-        shape = ("hn", "hl", "nn")
+        shape = ("hn", "hj", "nn")
     elif age <= 2:
         shape = ("hh", "nl", ".n")
     elif age == 3:
-        shape = (".h", "hl", "nn")
+        shape = (".h", "hj", "nn")
     else:
-        shape = ("hl", "nn")
+        shape = ("hh", "nj", ".n")
     stamp(c, x - 1, y, shape)
 
 
@@ -313,8 +313,8 @@ def scatter(c, f):
     lip = pose(c, eye=(x, y), pitch=pitch, jaw=jaw, wing=wing,
                keel=TUCKED_KEEL if loading else KEEL)
     for release, land, end, path in (
-        (7, (2, 14), 34, ((4, 7), (3, 7), (2, 8), (2, 9), (2, 11), (2, 14), (2, 13))),
-        (21, (5, 17), 35, ((4, 7), (4, 8), (4, 10), (5, 13), (5, 16))),
+        (7, (1, 12), 34, ((4, 7), (3, 6), (2, 6), (1, 7), (1, 9), (1, 12), (1, 11))),
+        (21, (2, 17), 35, ((4, 7), (4, 8), (4, 10), (4, 12), (3, 16), (2, 17), (2, 16))),
     ):
         age = f - release
         if age < -2 or f >= end:

@@ -239,7 +239,9 @@ def moth(index, t, body):
         for s in (-1, 1):
             if feel > 0.15:
                 end = (7.5 + s * (3 + feel * 1.6), y + 1 - (4 - curl) * feel)
-                scene.line(INK, (7.5 + s, y + 2), end)
+                # The regional spread-wing head starts one pixel lower.
+                # Tuck the stem under it before painting the wing plane.
+                scene.line(INK, (7.5 + s, y + 3), (7.5 + s, y + 2), end)
                 scene.glint(*end, max(0.35, 0.65 + sin(3 * wave) * 0.35))
     elif index == 1:  # Dust falls in discrete showers after each shake.
         shake = hold(t, 0.08, 0.17, 0.46, 0.59)
