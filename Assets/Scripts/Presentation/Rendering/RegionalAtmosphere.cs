@@ -151,6 +151,7 @@ namespace CavesOfOoo.Rendering
             if (outside) RegionalRain.ProjectShelter(current, shelter, true);
             bool hasDecks = current.UpperLayout != null;
             bool fen = region == BiomeType.Sodden;
+            bool summit = mountain == StumpBand.Summit;
             bool surfaces = fen && vegetation;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
@@ -165,9 +166,9 @@ namespace CavesOfOoo.Rendering
                 var deck = open && hasDecks ? current.GetCell(x, y, WalkLevel.Upper) : null;
                 if (outside && deck != null) open = Exposed(current, deck, false);
                 ref var sample = ref exposure[slot];
-                // Refresh all three fen channels even on a closed cell. A
-                // previous grove's column must never become a patch of water.
-                Color32 next = fen ? default : sample;
+                // Clear old channels even under cover. A former column of
+                // grove light cannot become water or a break in the cloud.
+                Color32 next = fen || summit ? default : sample;
                 next.a = open ? (byte)255 : (byte)0;
                 if (open)
                 {
@@ -180,7 +181,14 @@ namespace CavesOfOoo.Rendering
                         reed = vegetation.CoveredReed(current, slot);
                     }
                     var surface = deck ?? cell;
-                    ObserveSource(surface, reed ?? surface.GetTopVisibleObject(), key, ref next);
+                    var owner = reed ?? surface.GetTopVisibleObject();
+                    // An exposed, visible flyer can cross the bright upper bank.
+                    // Reuse the sky sample. A wingbeat never dirties this mask.
+                    if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat")
+                        && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
+                        && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
+                        next.b = 255;
+                    ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
                 sample = next;
