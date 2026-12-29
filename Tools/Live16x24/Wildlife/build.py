@@ -6,6 +6,7 @@ from functools import partial
 from pathlib import Path
 
 import bodies
+import close
 import grazer
 import marsh
 import pack
@@ -72,12 +73,39 @@ def sheets():
             yield species + "-Grove", partial(kit.draw, species, body=local)
 
 
+def close_quarters(folder):
+    # Keep these in the same order as FieldBehaviorArt.Watch.CloseRow.
+    context = folder / "Context"
+    context.mkdir(exist_ok=True)
+    strips = (close.pounce, close.lure, close.stalk)
+    atlas = Image.new("RGBA", (576, 64 * len(strips)))
+    for row, act in enumerate(strips):
+        hunter = act is close.pounce
+        body = bodies.draw("furrowstalker" if hunter else "pricklebrow_gecko")
+        seen = set()
+        for j in range(36):
+            pen = pack.Stage() if hunter else marsh.Pen()
+            if j in (0, 35):
+                pen.im.paste(body, (8, 8))
+            elif hunter:
+                act(pen, body, j / 35)
+            else:
+                act(pen, j / 35)
+            x0, y0, x1, y1 = pen.im.getbbox()
+            assert 8 <= x0 and x1 <= 24 and 4 <= y0 and y1 <= 28, (act.__name__, j)
+            seen.add(pen.im.tobytes())
+            atlas.paste(pen.im, (32 * (j % 18), 64 * row + 32 * (j // 18)))
+        assert len(seen) >= 8, act.__name__
+    atlas.save(context / "CloseQuarters.png", optimize=True)
+
+
 def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
     rest = folder / "Bodies"
     rest.mkdir(exist_ok=True)
     for name in bodies.BODIES:
         bodies.draw(name).save(rest / ("wild_" + name + ".png"), optimize=True)
+    close_quarters(folder)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))
         seen = set()

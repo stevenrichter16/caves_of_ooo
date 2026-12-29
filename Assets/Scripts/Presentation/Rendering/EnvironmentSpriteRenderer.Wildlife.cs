@@ -34,7 +34,7 @@ namespace CavesOfOoo.Rendering
             }
             bool bank = body.Sheet == "Riverwarden" && !InShallows(body.Cell);
             int frame = body.Watch.Sample(body.Cell, step, owner.GetIntProperty("WildlifeStudy"), bank);
-            return fieldArt.Pose(body.Sheet, frame, _peatWorks?.Step ?? 0);
+            return fieldArt.Pose(body.Sheet, frame, _peatWorks?.Step ?? 0, body.Watch.CloseRow(body.Sheet, frame));
         }
 
         static bool InShallows(Cell cell)

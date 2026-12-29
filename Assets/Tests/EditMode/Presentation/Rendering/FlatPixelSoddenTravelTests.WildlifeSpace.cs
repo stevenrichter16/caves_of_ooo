@@ -1,0 +1,132 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase("Furrowstalker", "11.3", 3, 1, 0)]
+        [TestCase("PrickleBrowGecko", "2.3", 4, -1, 1)]
+        [TestCase("PrickleBrowGecko", "2.3", 5, 1, 2)]
+        public void WildlifeSpaceKeepsTheSameGestureWhenANeighborSharesItsReach(
+            string species, string address, int study, int side, int strip)
+        {
+            zone = Attach("Overworld." + address + ".0");
+            Add("Grass");
+            var animal = Add(species);
+            var neighbor = Add(species, X + side);
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var rest = paint.At(X, Y);
+            var sample = WildlifeSampler(paint);
+            var snapshot = SavedAnimal(animal);
+            var adjacent = SavedAnimal(neighbor);
+            var ground = zone.TileState.ToSaveString();
+            int tick = WorldClock.CurrentTick, version = zone.EntityVersion, step = 100000;
+            var shortSheet = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Context/CloseQuarters");
+            Assert.NotNull(shortSheet);
+            Assert.AreEqual(FilterMode.Point, shortSheet.filterMode);
+            Assert.AreEqual(1, shortSheet.mipmapCount);
+
+            animal.SetIntProperty("WildlifeStudy", study);
+            var firstCycle = new Tile[36];
+            for (int i = 0; i < 72; ++i)
+            {
+                sample(++step);
+                var tile = paint.At(X, Y);
+                Assert.AreSame(shortSheet, tile.sprite.texture);
+                Assert.AreEqual("Study " + species + " " + ((study - 1)*36 + i%36), tile.name);
+                Assert.AreEqual(strip*36 + i%36, WildlifeIndex(tile));
+                Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
+                if (i == 0 || i == 35) WildlifeRestMatches(rest.sprite, tile.sprite);
+                if (i < 36) firstCycle[i] = tile;
+                else Assert.AreSame(firstCycle[i%36], tile);
+            }
+            animal.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+            sample(++step);
+            Assert.AreSame(rest, paint.At(X, Y));
+
+            // Match the renderer to an independent open-space observer with
+            // the same per-owner stride and no forced gesture.
+            var reference = new FieldBehaviorArt.Watch(animal);
+            var here = zone.GetCell(X, Y);
+            Assert.AreEqual(-1, reference.Sample(here, step, 0, false));
+            int reached = 0;
+            int total = 0;
+            for (int i = 0; i < 1800 && total < 360; ++i)
+            {
+                sample(++step);
+                int index = reference.Sample(here, step, 0, false);
+                var tile = paint.At(X, Y);
+                if (index < 0)
+                {
+                    Assert.AreSame(rest, tile);
+                    continue;
+                }
+                ++total;
+                Assert.AreEqual("Study " + species + " " + index, tile.name);
+                if (index / 36 == study - 1)
+                {
+                    Assert.AreSame(firstCycle[index%36], tile);
+                    ++reached;
+                }
+            }
+            Assert.AreEqual(360, total);
+            Assert.AreEqual(36, reached);
+            Assert.AreEqual(tick, WorldClock.CurrentTick);
+            Assert.AreEqual(version, zone.EntityVersion);
+            Assert.AreEqual(ground, zone.TileState.ToSaveString());
+            CollectionAssert.AreEqual(snapshot, SavedAnimal(animal));
+            CollectionAssert.AreEqual(adjacent, SavedAnimal(neighbor));
+        }
+
+        [TestCase("Furrowstalker", 3, 1, 0)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1)]
+        [TestCase("PrickleBrowGecko", 5, 1, 2)]
+        public void WildlifeSpaceChecksOnlyVisibleNeighborsOnTheRelevantSide(
+            string species, int study, int side, int strip)
+        {
+            var animal = Add(species);
+            var here = zone.GetCell(X, Y);
+            var there = zone.GetCell(X + side, Y);
+            var observer = new FieldBehaviorArt.Watch(animal);
+            Add(species, X - side);
+            Add("Grass", X + side);
+            int step = 10000;
+            void Check(int expected, int interval = 1)
+            {
+                int index = observer.Sample(here, step += interval, study, false);
+                Assert.AreEqual(expected, observer.CloseRow(species, index));
+            }
+
+            Check(-1);
+            var other = Add("Player", X + side);
+            Check(-1, 8); // The actor arrived mid-gesture.
+            observer.Break();
+            Check(strip);
+            there.IsVisible = false;
+            Check(strip, 3);
+            observer.Break();
+            Check(-1);
+            there.IsVisible = true;
+            there.Explored = false;
+            observer.Break();
+            Check(-1);
+            there.Explored = true;
+            other.GetPart<RenderPart>().Visible = false;
+            observer.Break();
+            Check(-1);
+            other.GetPart<RenderPart>().Visible = true;
+            Check(strip, 50);
+            zone.RemoveEntity(other);
+            Check(strip, 4);
+            // A skipped first pose still has to sample the new clearance.
+            Check(strip, 12);
+            Check(strip, 11);
+            Check(-1, 12);
+        }
+    }
+}

@@ -26,6 +26,7 @@ namespace CavesOfOoo.Rendering
             readonly int seed;
             bool onBank;
             int last, start, played, study;
+            int stagedAt, closeRow;
             Cell at;
 
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
@@ -37,6 +38,7 @@ namespace CavesOfOoo.Rendering
                 if (cell != at || step < last || step - last > 12 || selection != study || dry != onBank)
                 {
                     at = cell;
+                    stagedAt = int.MinValue;
                     onBank = dry;
                     study = selection;
                     start = study > 0 ? step : step + 25 + seed % 51;
@@ -56,6 +58,32 @@ namespace CavesOfOoo.Rendering
                 // A stride coprime to ten visits all ten before repeating.
                 int stride = (seed & 1) == 0 ? 3 : 7;
                 return ((seed/51 + played*stride) % Count)*Frames + age;
+            }
+
+            // Decide once per performance, including the first sample after a
+            // skipped frame. Repainting mid-leap must never move the paws.
+            internal int CloseRow(string sheet, int index)
+            {
+                if (index < 0) return -1;
+                int first = last - index % Frames;
+                if (stagedAt == first) return closeRow;
+                stagedAt = first;
+                // Same order as the three strips in Wildlife/close.py.
+                return closeRow = (sheet, index / Frames) switch
+                {
+                    ("Furrowstalker", 2) when Occupied(1) => 0,
+                    ("PrickleBrowGecko", 3) when Occupied(-1) => 1,
+                    ("PrickleBrowGecko", 4) when Occupied(1) => 2,
+                    _ => -1
+                };
+            }
+
+            bool Occupied(int side)
+            {
+                var cell = at.ParentZone.GetCell(at.X + side, at.Y);
+                if (cell is not { IsVisible: true, Explored: true, Level: WalkLevel.Ground }) return false;
+                var other = cell.GetTopVisibleObject();
+                return other != null && (other.HasTag("Creature") || other.HasTag("Player"));
             }
         }
 
@@ -115,16 +143,36 @@ namespace CavesOfOoo.Rendering
             gin?.Upload();
         }
 
-        static Texture2D Load(string sheet)
+        static Texture2D Load(string sheet, int count = Count)
         {
             var texture = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/" + sheet);
-            return texture && texture.width == Columns*Size && texture.height == Frames*Count/Columns*Size
+            return texture && texture.width == Columns*Size && texture.height == Frames*count/Columns*Size
                 ? texture : null;
         }
 
-        internal Tile Pose(string sheet, int index, int light = 0)
+        // Only load the short strips when two visible bodies actually
+        // share the reach of a lure or hunt. Keep the original pose IDs.
+        const int CloseCount = 3;
+        Texture2D closeAtlas;
+        Tile[] closePoses;
+
+        internal Tile Pose(string sheet, int index, int light = 0, int closeRow = -1)
         {
             if (index < 0) return null;
+            if (closeRow >= 0)
+            {
+                if (closePoses == null)
+                {
+                    closeAtlas = Load("Context/CloseQuarters", CloseCount);
+                    closePoses = new Tile[Frames*CloseCount];
+                }
+                if (closeAtlas)
+                {
+                    int offset = closeRow*Frames + index%Frames;
+                    return closePoses[offset] ? closePoses[offset] :
+                        Slice(closePoses, closeAtlas, sheet, offset, index);
+                }
+            }
             if (light is > 0 and < PeatWorksRelief.DuskSteps)
             {
                 var page = sheet switch
@@ -151,7 +199,7 @@ namespace CavesOfOoo.Rendering
             return Slice(poses, textures[sheet], sheet, index);
         }
 
-        static Tile Slice(Tile[] poses, Texture2D atlas, string sheet, int index)
+        static Tile Slice(Tile[] poses, Texture2D atlas, string sheet, int index, int original = -1)
         {
             var rect = new Rect(index%Columns*Size, atlas.height-(index/Columns+1)*Size, Size, Size);
             var sprite = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
@@ -160,7 +208,7 @@ namespace CavesOfOoo.Rendering
             tile.flags = TileFlags.None;
             tile.colliderType = Tile.ColliderType.None;
             sprite.hideFlags = tile.hideFlags = HideFlags.HideAndDontSave;
-            sprite.name = tile.name = "Study " + sheet + " " + index;
+            sprite.name = tile.name = "Study " + sheet + " " + (original < 0 ? index : original);
             return poses[index] = tile;
         }
 
@@ -258,6 +306,9 @@ namespace CavesOfOoo.Rendering
             foreach (var poses in sheets.Values) Release(poses);
             sheets.Clear();
             textures.Clear();
+            Release(closePoses);
+            closePoses = null;
+            closeAtlas = null;
             grazer?.Dispose();
             gin?.Dispose();
             grazer = gin = null;
