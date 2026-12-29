@@ -742,23 +742,26 @@ def caiman(p, b, i, t):
         lash = sin((t - 0.18) * tau * 2) * z
         if z:
             # Bent tail behind the back. The tip follows the base by a beat.
+            spine = []
             for n in range(17):
                 q = n / 16
                 dx = 13 + 7 * z * sin(pi * q * 0.78)
                 dy = 12 - q * z * 5 + q * q * 8 * sin(13 * t - 2 * q)
                 if z < 0.8:
                     dy = 12 + (dy - 12) * z
-                if q < 0.48:
-                    p.oval(dx, dy, 2, 2, "#526846", INK)
-                else:
-                    p.oval(dx, dy, 1, 1, "#96966e", INK)
-                if n % 3 == 0:
-                    p.dot(dx, dy - 1, "#96966e")
-                if q >= 0.45 and z > 0.4:
-                    p.line("#e5e5ac", previous, (dx, dy))
-                previous = (dx, dy)
+                spine.append((dx, dy))
+                width = 2 if n < 8 else 1
+                p.oval(dx, dy, width, width, INK)
+            # Outline the whole arc first. Otherwise the next plate
+            # blacks out the scales linking the hip to the pale tip.
+            for dx, dy in spine[:6]:
+                p.oval(dx, dy, 1, 1, "#4c7267")
+            p.line("#8cb6a9", *spine[:11])
+            dx, dy = spine[4]
+            p.dot(dx, dy - 1, "#afdcbb")
+            p.line("#e5e5ac" if z > 0.4 else "#96966e", *spine[10:])
             if z > 0.5:
-                p.dot(dx, dy, LIGHT)
+                p.dot(*spine[-1], LIGHT)
         # Unfold the high tip when the broad tail arcs out behind the hip.
         tucked = b.copy()
         if z > 0:
