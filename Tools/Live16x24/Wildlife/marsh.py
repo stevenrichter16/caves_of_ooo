@@ -434,7 +434,7 @@ def warden_rig(p, b, x=0, y=0, lift=0, jaw=0, blink=False, step=0):
         # Back the open jaws with a dark palate and put the tongue inside.
         solid("#6d2435" if j else INK, upper(1, 0), upper(7, 0), lower(6, 2), lower(0, 2))
         solid(INK, lower(0, 2), lower(7, 1), lower(7, 3), lower(1, 3))
-        p.line("#b8dda0", lower(0, 2), lower(3, 2), lower(6, 2))
+        p.line("#c0f0cc", lower(0, 2), lower(3, 2), lower(6, 2))
         if j:
             p.line(PINK, lower(1, 1), lower(4, 1))
             p.dot(*lower(1, 1), LIGHT)
@@ -446,17 +446,17 @@ def warden_rig(p, b, x=0, y=0, lift=0, jaw=0, blink=False, step=0):
             upper(3, -2), (x + 6, y + 6), (x + 8, y + 8),
             (x + 8, y + 11), upper(6, 1),
         )
-        p.line("#83a05b", upper(1, -1), upper(4, -1), upper(6, -1))
-        p.dot(*upper(1, -2), "#d1d581")
+        p.line("#bedfa2", upper(1, -1), upper(4, -1), upper(6, -1))
+        p.dot(*upper(1, -2), "#fffbc4")
         eye = (x + 7, y + 7 - round(0.35 * h))
-        p.dot(eye[0] - 1, eye[1] - 1, "#b8dda0")
-        p.line("#88b275", (x + 5, y + 9), (x + 8, y + 9))
+        p.dot(eye[0] - 1, eye[1] - 1, "#c0f0cc")
+        p.line("#afdcbb", (x + 5, y + 9), (x + 8, y + 9))
         for a in (1, 3, 5):
             p.dot(*upper(a, 0), "#fff4b3")
         if j > 3:
             p.dot(*upper(1, 1), LIGHT)
-    p.dot(*eye, INK if blink else "#fffee6")
-    p.dot(eye[0] + 1, eye[1], INK if blink else "#ffe362")
+    p.dot(*eye, INK if blink else "#ffffef")
+    p.dot(eye[0] + 1, eye[1], INK if blink else "#ffda50")
     for a, width, sign in ((3, 5, 1), (9, 5, -1)):
         s = sign * round(step)
         if s:
@@ -509,7 +509,7 @@ def basking_jaw(p, b, opening, blink=False):
         return
     p.piece(b, (7, 0, 16, 14))
     p.piece(b, (3, 14, 16, 16))
-    tip = -round(2 * opening)
+    tip = -round(3 * opening)
     roof = 11 - up
     chin = 13 + down
     for a in range(tip, 8):
@@ -517,22 +517,26 @@ def basking_jaw(p, b, opening, blink=False):
         top = 11 - round(up * span)
         low = 13 + round(down * span)
         if a > tip:
-            p.line("#79283b", (a, top), (a, low))
+            p.line("#982c4e", (a, top), (a, low))
         p.line(INK, (a, top - 2), (a, top))
-        p.dot(a, top - 1, "#e2edac" if a < 4 else "#88b275")
+        p.dot(a, top - 1, "#fffab8" if a < 5 else "#86bea4")
+        if a < 5 and a != tip:
+            p.dot(a, top - 2, "#9cc6a1")
         p.dot(a, low + 1, INK)
-        p.dot(a, low, "#e2d996" if a < 3 else "#88b275")
+        p.dot(a, low, "#ffe9ac" if a < 3 else "#86bea4")
         if low - top > 2 and a > tip + 1:
-            p.dot(a, low - 1, PINK)
+            p.dot(a, low - 1, "#ffa574")
     p.dot(tip, roof - 1, INK)
-    p.dot(tip + 1, roof - 2, "#b8dda0")
+    p.dot(tip + 1, roof - 2, "#c0f0cc")
     p.dot(tip, roof - 2, INK)
     # Fill the near cheek between the mouth and the first dorsal plate.
     p.line(INK, (5, 8), (6, 6), (8, 6), (9, 8))
-    p.line("#365342", (6, 7), (6, 8), (8, 8))
-    p.line("#b8dda0", (6, 6), (8, 6))
-    p.dot(7, 7, INK if blink else "#fffee6")
-    p.dot(8, 7, INK if blink else "#ffe362")
+    p.line(INK, (6, 4), (8, 4))
+    p.line("#afdcbb", (6, 5), (8, 5))
+    p.line("#284645", (6, 7), (6, 8), (8, 8))
+    p.line("#e7f4c6", (6, 6), (8, 6))
+    p.dot(7, 7, INK if blink else "#ffffef")
+    p.dot(8, 7, INK if blink else "#ffda50")
     p.line(LIGHT, (tip + 1, roof), (tip + 1, roof + 1))
     p.dot(tip + 3, roof, "#fff4b3")
     p.dot(tip + 5, roof + round(up * 0.3), "#fff4b3")
@@ -551,22 +555,23 @@ def surface_watch(p, b, t, depth):
             y = min(11, 7 + drop)
             p.line(INK, (0, y + 2), (0, y), (2, y), (3, y + 1))
             p.line(INK, (2, y + 1), (5, y - 1), (8, y - 2), (9, y))
-            p.line("#b8dda0", (5, y - 1), (7, y - 2), (9, y - 1))
+            p.line("#c0f0cc", (5, y - 1), (7, y - 2), (9, y - 1))
             p.line("#2d4737", (6, y - 1), (8, y - 1))
             p.line(INK, (2, y), (8, y))
-            p.line("#d2e1a4", (1, y + 1), (6, y + 1), (9, y + 2))
+            p.line("#ecffcd", (1, y + 1), (5, y + 1))
+            p.line("#d2e1a4", (6, y + 1), (9, y + 2))
             p.dot(1, y, "#f2ebb2")
             p.dot(2, y, INK)
-            p.line("#365342", (1, y + 2), (7, y + 2))
+            p.line("#284645", (1, y + 2), (7, y + 2))
             if 5 <= drop <= 7:
                 # Mask the descending iris, including the last step before
                 # the water cuts the rest of the face off at row 15.
-                p.line("#365342", (7, 7 + drop), (8, 7 + drop))
-            p.dot(7, y, "#fffee6")
-            p.dot(8, y, "#ffe362")
-            p.line("#ce993e", (7, y + 1), (8, y + 1))
+                p.line("#284645", (7, 7 + drop), (8, 7 + drop))
+            p.dot(7, y, "#ffffef")
+            p.dot(8, y, "#ffda50")
+            p.line("#eead39", (7, y + 1), (8, y + 1))
             for x in (10, 13):
-                p.dot(x, min(12, 4 + drop), "#c9d28c")
+                p.dot(x, min(12, 4 + drop), "#c9e5b6")
                 p.dot(x, min(13, 5 + drop), "#788752")
                 p.dot(x - 1, min(14, 6 + drop), "#526846")
         ripple = round(2 * depth + sin(15 * t))
@@ -591,8 +596,8 @@ YOUNG = (
 )
 YOUNG_COLORS = {
     "t": "#25363a", "k": "#162721", "r": "#8abc59", "s": "#e9f597", "b": "#446546",
-    "h": "#daf577", "c": "#bfdb75", "v": "#fffdd4", "F": "#ffbd50",
-    "Q": "#fffee6", "L": "#fff4b3",
+    "h": "#faffb0", "c": "#d3e888", "v": "#fffdd4", "F": "#ffbd50",
+    "Q": "#ffffef", "L": "#fff4b3",
 }
 
 
@@ -613,7 +618,7 @@ def carry_young(p, b, t):
     y = dy + round(
         15 - 10 * mount - 4 * arch(mount)
         + 4 * step - 3 * arch(step)
-        + 7 * jump - 6 * arch(jump)
+        + 7 * jump - 10 * arch(jump**0.7)
     )
     paw = 0 if 10 <= j <= 20 else round(sin(56 * t))
     p.line(INK, (x + 4, y - 2), (x + 6, y - 2), (x + 7, y - 3 + sin(0.75 * j)))
@@ -638,7 +643,7 @@ def rolling_flank(p, b, up, swing):
     p.line(INK, (12 + x, y), (16 + x, y - 1), (16 + x + n * 2, y + sign * n))
     p.line("#526846", (12 + x, y + 1), (16 + x, y))
     p.line(INK, (12 + x, y + 2), (16 + x, y + 1))
-    p.oval(10 + x, y, 6, 3, "#365342", INK)
+    p.oval(10 + x, y, 6, 3, "#284645", INK)
     p.piece(b, (9, 2 + n, 16, 11), x, n + 1)
     p.piece(b, (0, 5, 10, 15), x, y - 11)
     if n == 2:
@@ -652,7 +657,7 @@ def rolling_flank(p, b, up, swing):
         u = hip + x
         v = y + sign * 4
         p.line(INK, (u, y), (u - dx, v), (u + dx, v), (u + 2 * dx, v))
-        p.dot(u, v - sign, "#88b275")
+        p.dot(u, v - sign, "#86bea4")
     for k in range(n + 1):
         h = y + sign * (2 - k)
         p.line("#b7b284", (x + 6, h), (x + 12, h))
@@ -672,8 +677,8 @@ def caiman(p, b, i, t):
             # One thread pulls away from the tooth, clear of the lower jaw.
             drop = ease(t, 0.59, 0.72)
             if not drop:
-                p.line(WET, (-2, 10), (-3, 11 + sin(13 * t)))
-            p.dot(-3, 11 + sin(13 * t) + 7 * drop, GLINT)
+                p.line(WET, (-3, 10), (-4, 11 + sin(13 * t)))
+            p.dot(-4, 11 + sin(13 * t) + 7 * drop, GLINT)
     elif i == 1:
         surface_watch(p, b, t, hold(t, 0.04, 0.26, 0.63, 0.93))
     elif i == 2:
@@ -749,7 +754,7 @@ def caiman(p, b, i, t):
         # Unfold the high tip when the broad tail arcs out behind the hip.
         tucked = b.copy()
         if z > 0:
-            tucked.paste((0, 0, 0, 0), (12, 0, 16, round(5 * z)))
+            tucked.paste((0, 0, 0, 0), (12, 0, 16, round(7 * z)))
         warden_rig(p, tucked, x=-z, lift=lash * 2, blink=lash < -0.72)
         flecks(p, (t - 0.4) / 0.46, 17, 14, 6, 8, (WET, GLINT))
     elif i == 5:
@@ -802,13 +807,13 @@ def caiman(p, b, i, t):
                     p.line(INK, (x + a, cy), elbow, (u, v), (u + 2 * toe, v))
                     p.line("#66855b", (u - toe, v - 2 * s), (u, v), (u + toe, v))
                     p.dot(u + 2 * toe, v, "#c8d89f")
-            p.oval(9 + x, cy, 6, 3, "#365342", INK)
+            p.oval(9 + x, cy, 6, 3, "#284645", INK)
             p.oval(3 + x, cy, 4, 2, "#627752", INK)
-            p.line("#b8dda0", (x, cy - 1), (x + 5, cy - 1))
+            p.line("#c0f0cc", (x, cy - 1), (x + 5, cy - 1))
             p.line(INK, (x, cy), (x + 4, cy))
             for tooth in (1, 3):
                 p.dot(x + tooth, cy, LIGHT)
-            p.line("#b8dda0", (x, cy + 1), (x + 3, cy + 1))
+            p.line("#c0f0cc", (x, cy + 1), (x + 3, cy + 1))
             p.oval(9 + x, cy + 2 * sin(angle), 4, 2, "#c8c199", "#96966e")
             for a in [7, 10, 12]:
                 p.line(
@@ -820,8 +825,8 @@ def caiman(p, b, i, t):
                 # Retain the near eye until the brow disappears underneath.
                 side = -1 if angle < pi else 1
                 p.line("#243235", (5 + x, cy + side), (8 + x, cy + 2 * side))
-                p.dot(6 + x, cy + side, "#fffee6")
-                p.dot(7 + x, cy + side, "#ffe362")
+                p.dot(6 + x, cy + side, "#ffffef")
+                p.dot(7 + x, cy + side, "#ffda50")
         if 0.1 < t < 0.93:
             wake(p, 7, 16, t, 7 + 3 * up)
         flecks(p, (t - 0.19) / 0.34, 10, 15, 13, 10, (WET, GLINT))
