@@ -52,6 +52,71 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveCanopyKeepsItsPositionAcrossRainBoundariesAndChangesSpeedAfterward()
+        {
+            zone = Attach("Overworld.0.5.0");
+            var grid = new GameObject("Passing shower");
+            try
+            {
+                using var air = new RegionalAtmosphere(grid.transform);
+                float Travel(int tick, double time, bool wet)
+                {
+                    air.Present(zone, tick, time, false);
+                    var light = grid.GetComponentInChildren<SpriteRenderer>().sharedMaterial.GetVector("_GroveLight");
+                    Assert.AreEqual(wet ? 1f : 0f, light.y);
+                    return light.w;
+                }
+
+                // A long idle session must not amplify a change of speed.
+                float dry = Travel(3590, 120, false);
+                Assert.Greater(dry, 0);
+                Assert.AreEqual(dry, Travel(3600, 120, true));
+                float wet = Travel(3600, 121, true);
+                Assert.AreEqual(4.2f, wet - dry, .001f);
+                Assert.AreEqual(wet, Travel(4200, 121, false));
+                Assert.AreEqual(2.4f, Travel(4200, 122, false) - wet, .001f);
+            }
+            finally { Object.DestroyImmediate(grid); }
+        }
+
+        [Test]
+        public void GroveColumnMatchesLightMapThroughWallsAndSmokeWithoutProbingUnseenCells()
+        {
+            zone = Attach("Overworld.0.5.0");
+            Add("MycelialColumn");
+            var wall = Add("StoneWall", X + 1, Y);
+            zone.TileState.WriteCloud(X - 1, Y, "smoke", 4);
+            var map = new LightMap();
+            map.Compute(zone);
+            var grid = new GameObject("Column shadows");
+            try
+            {
+                using var air = new RegionalAtmosphere(grid.transform);
+                void Refresh() => air.Present(zone, 9010, 1, true);
+                Refresh();
+                var mask = grid.GetComponentInChildren<SpriteRenderer>().sprite.texture;
+                float Light(int dx, int dy) => mask.GetPixel(X + dx, Zone.Height - 1 - Y - dy).r;
+                // Include diagonal ties and the face of the obstacle itself.
+                for (int dy = -2; dy <= 2; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                    Assert.AreEqual(map.GetBrightness(X + dx, Y + dy) > map.AmbientLevel,
+                        Light(dx, dy) > 0, $"Offset ({dx},{dy})");
+
+                var middle = zone.GetCell(X + 1, Y);
+                middle.IsVisible = false;
+                Refresh();
+                Assert.Zero(Light(2, 0));
+                Assert.True(zone.RemoveEntity(wall));
+                Refresh();
+                Assert.Zero(Light(2, 0), "A hidden change of geometry must not alter a visible shadow.");
+                middle.IsVisible = true;
+                Refresh();
+                Assert.Greater(Light(2, 0), 0);
+            }
+            finally { Object.DestroyImmediate(grid); }
+        }
+
+        [Test]
         public void GroveLightingMovesAtNightWithoutUploadingTheMaskAndStopsUnderCover()
         {
             zone = Attach("Overworld.0.5.0");

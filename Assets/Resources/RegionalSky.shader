@@ -5,7 +5,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         [PerRendererData] _MainTex ("Open air", 2D) = "black" {}
         _Grain ("Cloud grain", 2D) = "white" {}
         _Air ("Sky, daylight, heat, phase", Vector) = (0,1,0,0)
-        _GroveLight ("Nightfall, rain, setting sun", Vector) = (0,0,0,0)
+        _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
         _Wind ("Direction", Vector) = (-1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
     }
@@ -43,7 +43,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return .57*a+.29*b+.14*c;
             }
 
-            half4 grove(float2 p, float2 uv, float2 wind, half edge, half localLight)
+            half4 grove(float2 p, float2 uv, half edge, half localLight)
             {
                 half night = _GroveLight.x;
                 half wet = _GroveLight.y;
@@ -52,7 +52,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 // Raking light follows the upper-left highlights on the bark.
                 // The long openings stay put while leaves tremble across them.
                 float2 q = float2(p.x - .43*p.y, p.y);
-                float2 sway = wind * (2.4 + wet*1.8);
+                float2 sway = _Wind.xy * _GroveLight.w;
                 half canopy = field(p*float2(.017,.030), sway*float2(.011,.016));
                 half shaft = field(q*float2(.041,.004), sway*float2(.017,.002));
                 half leaf = tex2D(_Grain,(p*float2(.15,.24) - sway*.19)/64).a;
@@ -73,6 +73,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 // The moving stem and its reflection share a 3/8 Hz pulse.
                 // Offset the pool towards the roots, keeping its centre clear.
                 half3 lamp = tex2D(_MainTex,uv+float2(0,.21)*_MainTex_TexelSize.xy).rgb;
+                // Bilinear neighbours must not spill around an occluder.
+                lamp *= step(.5/255,localLight);
                 float a = _Seconds * 2.35619449;
                 half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
                 half spill = (lamp.r + .14*pulse) * (.058 + .134*night + .032*wet)
@@ -143,7 +145,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 }
                 else
                 {
-                    return grove(p,uv,wind,edge,sampleCell.r);
+                    return grove(p,uv,edge,sampleCell.r);
                 }
                 // Feather into the visible side of cover and sight edges.
                 half opacity=floor(a*36+.5)/36;

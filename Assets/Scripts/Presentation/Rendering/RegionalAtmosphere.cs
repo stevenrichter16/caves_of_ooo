@@ -55,6 +55,7 @@ namespace CavesOfOoo.Rendering
             if (vegetation) vegetation.HideWind();
             if (sky) sky.enabled = false;
             current = null;
+            groveSpeed = 0;
             lastFrame = -1;
         }
 
@@ -193,7 +194,7 @@ namespace CavesOfOoo.Rendering
             uint seed = Mix(salt ^ (uint)key);
             sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, seed, kind, plant));
             if (region == BiomeType.Grovelands && plant == Flora.Column)
-                ProjectColumnLight(cell, owner.GetPart<LightSourcePart>(), seed);
+                columns.Add((cell, owner.GetPart<LightSourcePart>(), seed));
         }
 
         internal static bool Flowing(Entity owner, string liquid)

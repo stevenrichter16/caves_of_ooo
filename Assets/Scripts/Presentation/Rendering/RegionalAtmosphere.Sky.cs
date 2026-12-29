@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using CavesOfOoo.Core;
 using UnityEngine;
 using static CavesOfOoo.Rendering.WeatherPixels;
@@ -17,15 +18,21 @@ namespace CavesOfOoo.Rendering
         static readonly int Clock = Shader.PropertyToID("_Seconds");
         static readonly int GroveLight = Shader.PropertyToID("_GroveLight");
         Color32[] columnLight;
-        int groveStep = -1;
+        readonly List<(Cell cell, LightSourcePart lamp, uint seed)> columns = new();
+        double groveDistance, groveTime, groveSpeed;
 
         void SetGroveLight(int tick)
         {
+            // A weather change affects only future motion. Re-scaling the
+            // whole presentation clock would teleport the canopy at every shower.
+            double speed = raining ? 4.2 : 2.4;
+            groveDistance = groveSpeed == 0 || seconds < groveTime
+                ? seconds * speed : groveDistance + (seconds - groveTime) * groveSpeed;
+            groveTime = seconds;
+            groveSpeed = speed;
             int step = PeatWorksRelief.LightStep(tick);
-            if (step == groveStep) return;
-            groveStep = step;
             skyMaterial.SetVector(GroveLight, new Vector4(step / (float)PeatWorksRelief.DuskSteps,
-                raining ? 1 : 0, band is DayBand.Height or DayBand.Dusk ? 1 : 0, 0));
+                raining ? 1 : 0, band is DayBand.Height or DayBand.Dusk ? 1 : 0, (float)groveDistance));
         }
 
         void ClearColumnLight()
@@ -48,6 +55,16 @@ namespace CavesOfOoo.Rendering
                 if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) continue;
                 float falloff = 1 - Mathf.Sqrt(dx * dx + dy * dy) / radius;
                 if (falloff <= 0) continue;
+                // At radius <= 3, a nonzero ray has at most one intermediate
+                // square. Truncation toward the source matches LightMap's
+                // Bresenham tie break. The destination wall itself can be lit.
+                if (Mathf.Abs(dx) == 2 || Mathf.Abs(dy) == 2)
+                {
+                    int mx = cell.X + dx / 2, my = cell.Y + dy / 2;
+                    if (exposure[(Zone.Height - 1 - my) * Zone.Width + mx].a == 0
+                        || current.GetCell(mx, my).BlocksSight()
+                        || current.TileState.ObscuresSight(mx, my)) continue;
+                }
                 ref var light = ref columnLight[(Zone.Height - 1 - y) * Zone.Width + x];
                 byte strength = (byte)R(255 * power * falloff);
                 if (light.r >= strength) continue;
@@ -62,6 +79,11 @@ namespace CavesOfOoo.Rendering
 
         bool ResolveColumnLight()
         {
+            // Wait until the entire exposure mask belongs to this frame.
+            // Never query blockers in a hidden or covered intermediate cell.
+            foreach (var column in columns)
+                ProjectColumnLight(column.cell, column.lamp, column.seed);
+            columns.Clear();
             bool changed = false;
             for (int i = 0; i < exposure.Length; i++)
             {
@@ -127,7 +149,6 @@ namespace CavesOfOoo.Rendering
             if (raining) strength *= .70f;
             // Shafts have their own continuous twilight and rain response.
             // Sample the light between cells but always test sight at the centre.
-            groveStep = -1;
             if (mode == Sky.Shafts) strength = 1;
             else skyMaterial.SetVector(GroveLight, Vector4.zero);
             mask.filterMode = mode == Sky.Shafts ? FilterMode.Bilinear : FilterMode.Point;
