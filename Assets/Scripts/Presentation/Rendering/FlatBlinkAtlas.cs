@@ -145,6 +145,7 @@ namespace CavesOfOoo.Rendering
                 Square("bloomed_warden",5,8,2,0x9e9fae);
                 Square("bloomed_hound",1,-1,10,0xa6acac);
                 Square("cave_bat",7,-1,4,0x15131d);
+                Register("wild_cave_bat",0,new Lid(6,9,8,0x14141b,1,2));
                 Square("cave_bear",13,-1,6,0x70432a);
                 Pair("cave_slime",9,0x495f3b);
                 Pair("charred_husk",3,0x452b27);

@@ -14,7 +14,7 @@ PALETTE = {
 
 # A head is an eye location, closed profile, open jaw patch, and the point
 # inside the hook. Turn the whole drawing about the eye to look behind.
-# Keep the cinnamon cap, dark socket and pale comma behind the cheek.
+# Keep the cinnamon cap, dark socket and clear air under the hooked bill.
 HEADS = {
     "front": ((4, 3), (
         "..kkkkk",
@@ -29,31 +29,33 @@ HEADS = {
         ".....kkkkk",
         "....karrbbk",
         "...kbkkkrbk",
-        "..kppkekbkk",
-        ".ksmpkkmpbk",
-        "kmpakkmpbk",
-        "kp.kktmk",
+        "..kmpkekrbk",
+        ".ksmppktbbk",
+        "ksmppkrbbk",
+        "kpakkbrbbk",
+        "kkk..kpabk",
         "k",
-    ), (3, 5, ("kk", "kpk", "ak")), (2, 6)),
+    ), (3, 5, ("kkk", ".pak", "..kk")), (2, 6)),
     "level": ((6, 3), (
         ".....kkkkk",
-        "....karrbbk",
-        "..kkbkkkrbk",
-        ".ksmpkekbkk",
-        "kmmakkkmpbk",
-        "kp..ktmpbkk",
-        "k",
-    ), (2, 4, ("kkk", ".pa", "kk")), (2, 5)),
+        "....kaarrbk",
+        "..kmmkkkkbk",
+        ".ksmpkekrbk",
+        "ksmppkktbbk",
+        "kppkkkbbbk",
+        "kpk..krbbk",
+        "kk...kpabk",
+    ), (2, 4, ("kkk", "..pk", ".kk")), (2, 5)),
     "tip": ((6, 3), (
         ".....kkkkk",
         "....karrbbk",
         "...kbkkkrbk",
-        "..kppkekbkk",
-        ".ksmpkkmpbk",
-        ".kmakbmbkk",
-        ".kpkk",
-        ".k",
-    ), (3, 5, ("kk", ".pk", "kk")), (3, 6)),
+        "..kmpkekbbk",
+        ".ksmpkktbbk",
+        ".kmppkrbbk",
+        ".kpkkkrabk",
+        ".kk..kpbk",
+    ), (3, 5, ("kkk", ".pak", ".kk")), (3, 6)),
     "drop": ((5, 3), (
         "...kkkkk",
         "..kaarrbk",
@@ -76,14 +78,14 @@ HEADS = {
         ".k",
     ), (3, 5, ("kk", ".pk", ".pk", ".k")), (3, 8)),
     "lift": ((6, 3), (
-        ".....kkkk",
-        "...kkarrbk",
-        ".kkpbkkkrbk",
-        "kssmpkekbbk",
-        "kpkkkkkmpbk",
-        "k...kpmpbk",
-        ".....kkkk",
-    ), (2, 4, (".kk", "pak", ".kk")), (2, 4)),
+        "....kkkkk",
+        "..kkkarrbk",
+        ".ksmpkkkrbk",
+        "ksmppkekbbk",
+        "kpakkkkbrbk",
+        "kk..kkrbbk",
+        "k....kpabk",
+    ), (2, 4, ("kkk", ".ppk", ".kk")), (2, 4)),
     "call": ((5, 3), (
         ".kk.kkkk",
         "ksspkarrk",
@@ -133,38 +135,38 @@ def face(canvas, eye, pitch, jaw, right, shut):
 
 KEEL = (
     "..kkkkk",
-    ".kpparbbk",
-    "kmpaarrrbk",
-    "kppabrrrbk",
-    "kparbbrbbk",
+    "..krbbbbk",
+    "..kpaarrbk",
+    ".kmpabrrbk",
+    ".kparbrbbk",
     ".krbbbbkk",
     "..kkkkkkk",
 )
 FOLDED = (7, 6, (
     ".kk",
-    "krark",
-    "kraamk",
-    "bkrraaak",
-    "bkrrbbpmk",
-    "bktbakkk",
-    "kkk....kk",
+    "kraarkk",
+    "kraapbkkk",
+    "bkrarrbak",
+    "bkrbbkk..",
+    "bkttbrrbk",
+    "kkk.kkkkk",
 ))
 STRAIGHT = (7, 6, (
     ".kk",
-    "krark",
-    "kraamkkk",
-    "bkrraapmk",
-    "bkrrbbaak",
-    "bktbkk.kk",
-    "kkk",
+    "kraarkkkk",
+    "kraaaprbk",
+    "bkrarrkk",
+    "bkrbbrbbk",
+    "bktbkkakk",
+    "kkk..kk",
 ))
 COCKED = (7, 6, (
-    ".kk",
-    "krark.kkk",
-    "kraamkapk",
-    "bkrraamk",
-    "bkrrbbk",
-    "bktbkk",
+    ".kk..kkkk",
+    "krarkkrak",
+    "kraapakk.",
+    "bkrarbbkk",
+    "bkrbbkrbk",
+    "bktbbkkkk",
     "kkk",
 ))
 HIGH = (7, 4, (
@@ -181,24 +183,24 @@ HIGH = (7, 4, (
 
 
 def toes(canvas, x, y, shift=(0, 0), raised=(0, 0)):
-    for i, (ankle, leg) in enumerate(((6, ("ka", "kp", "kppk")), (10, ("kb", "ka", "kpk")))):
+    for i, (ankle, leg) in enumerate(((6, ("ka", "kp", "kmmk")), (10, ("ka", "kp", "kpk")))):
         u, v = x + ankle + shift[i], y + 13 + raised[i]
         stamp(canvas, u, v, leg[:2])
         stamp(canvas, u - 2 + i, v + 2, leg[2:])
 
 
 def pose(canvas, *, eye=(6, 4), pitch="level", right=False, jaw=False, shut=False,
-         wing=FOLDED, rise=0, shift=0, fly=0, foot=(0, 0), raised=(0, 0)):
+         wing=FOLDED, keel=KEEL, rise=0, shift=0, fly=0, foot=(0, 0), raised=(0, 0)):
     toes(canvas, shift, fly, foot, raised)
     y = fly + rise
-    stamp(canvas, 3 + shift, 6 + y, KEEL)
+    stamp(canvas, 3 + shift, 6 + y, keel)
     if wing:
         stamp(canvas, wing[0] + shift, wing[1] + y, wing[2])
     # The keel stays over the toes while the throat lengthens or folds.
     hx, hy = eye
     for j in range(hy + 1, y + 7):
-        u = curve(j, (hy + 1, hx), (y + 7, 6 + shift))
-        stamp(canvas, u - 2, j, ("kmpbbk",))
+        u = curve(j, (hy + 1, hx), (y + 7, 6 + shift + int(keel != KEEL)))
+        stamp(canvas, u - 1, j, ("ktbbk",))
     return face(canvas, eye, pitch, jaw, right, shut)
 
 
@@ -255,46 +257,75 @@ def listen(c, f):
                     c[dot] = color
 
 
-def seed(c, x, y, age):
-    # Between the jaws, falling end first, turning over, then flat in the
-    # litter. Preserve the dark lower edge through ground contact.
-    if age <= 0:
-        shape = (".n", "hln", "nn")
-    elif age <= 2:
-        shape = (".hn", "nln", ".hn")
-    elif age <= 4:
-        shape = (".hn", "hln", "nn")
-    elif age <= 7:
-        shape = ("hl", "nn")
-    elif age <= 9:
-        shape = ("jd", "nn")
-    else:
+TUCKED_KEEL = (
+    "...kkkk",
+    "...karrbk",
+    "...kmpaarbk",
+    "...kpaabrk",
+    "...kparrbk",
+    "...krbbbkk",
+    "...kkkkkk",
+)
+
+
+BRACED = (8, 6, (
+    ".kk",
+    "krarkkkk",
+    "kraparbk",
+    "bkrarkk",
+    "bkrbbrbk",
+    "bktbbkkk",
+    "kkk",
+))
+
+
+def seed(c, x, y, age, fade):
+    # Roll from the cut face onto the dark side.
+    if fade == 1:
         shape = ("d",)
+    elif fade == 2:
+        shape = ("dd",)
+    elif fade == 3:
+        shape = ("ld", "nn")
+    elif age < 1:
+        shape = ("hn", "hl", "nn")
+    elif age <= 2:
+        shape = ("hh", "nl", ".n")
+    elif age == 3:
+        shape = (".h", "hl", "nn")
+    else:
+        shape = ("hl", "nn")
     stamp(c, x - 1, y, shape)
 
 
 def scatter(c, f):
-    # Three nods keep their original release beats. Read the origin first
-    # from the moving lip, then from that same lip at the instant of release.
-    y = curve(f, (1, 4), (4, 3), (6, 3), (9, 5), (10, 6), (11, 6), (13, 4),
-              (15, 4), (17, 5), (18, 6), (20, 4), (21, 4), (23, 5), (24, 6),
-              (25, 6), (27, 5), (30, 5), (33, 4))
-    pitch = "lift" if 4 <= f <= 6 else "pour" if y > 4 else "level"
-    jaw = 8 <= f <= 12 or 16 <= f <= 19 or 22 <= f <= 25
-    wing = COCKED if 9 <= f <= 25 else STRAIGHT if 6 <= f <= 28 else FOLDED
-    lip = pose(c, eye=(6, y), pitch=pitch, jaw=jaw, wing=wing)
-    # The outer two drops land just inside the western edge. Only
-    # the middle husk rolls in towards the planted front toe.
-    for release, land in ((11, 2), (18, 3), (24, 2)):
+    # First a wide flick from the open bill. Settle back into full profile,
+    # then tip a second husk towards the near toes on a much steeper arc.
+    x = curve(f, (2, 6), (5, 8), (6, 9), (9, 9), (13, 6), (16, 6),
+              (20, 10), (22, 10), (26, 7), (28, 6))
+    y = curve(f, (4, 4), (5, 5), (6, 5), (7, 4), (8, 2), (9, 1),
+              (10, 1), (11, 2), (13, 4), (18, 4), (19, 5), (20, 5),
+              (21, 4), (22, 2), (23, 2), (26, 4))
+    pitch = "lift" if y < 4 else "pour" if y > 4 else "level"
+    jaw = 5 <= f <= 8 or 19 <= f <= 22
+    loading = 5 <= f <= 10 or 19 <= f <= 25
+    wing = BRACED if loading else FOLDED
+    lip = pose(c, eye=(x, y), pitch=pitch, jaw=jaw, wing=wing,
+               keel=TUCKED_KEEL if loading else KEEL)
+    for release, land, end, path in (
+        (7, (2, 14), 34, ((4, 7), (3, 7), (2, 8), (2, 9), (2, 11), (2, 14), (2, 13))),
+        (21, (5, 17), 35, ((4, 7), (4, 8), (4, 10), (5, 13), (5, 16))),
+    ):
         age = f - release
-        if -2 <= age <= 0:
-            seed(c, *lip, age)
-        elif 0 < age <= 10:
-            u, v = face({}, (6, 6), "pour", True, False, False)
-            # A single shallow bounce. The last hull is buried before rest.
-            x = curve(age, (4 if land == 3 else 0, u), (5, land))
-            y = v + (0, 1, 2, 3, 5, 6, 5, 6, 6, 6, 7)[age]
-            seed(c, x, y, age)
+        if age < -2 or f >= end:
+            continue
+        if age <= 0:
+            point = lip
+        elif age <= len(path):
+            point = path[age - 1]
+        else:
+            point = land
+        seed(c, *point, age, end - f)
 
 
 # Five wing drawings. The inner feathers close in on the upstroke.
@@ -568,10 +599,10 @@ def twig(c, f):
         stamp(c, u - 4, v - 2, ("..yc", ".ylx", ".xcccaa", "..xxxxx"))
         # Only the raised toes interrupt the fork. Don't repaint the
         # hidden ankles in front of a crouching breast.
-        stamp(c, 4 + foot, 15 + lift, ("kppk",))
+        stamp(c, 4 + foot, 15 + lift, ("kmmk",))
     elif 27 <= f <= 29:
         stamp(c, f - 24, 14, ("acx", "xx"))
-        stamp(c, 4, 15, ("kppk",))
+        stamp(c, 4, 15, ("kmmk",))
 
 
 # Shortened to keep the far wing clear of the next dancing pair.

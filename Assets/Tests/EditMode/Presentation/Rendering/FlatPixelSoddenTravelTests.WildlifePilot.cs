@@ -86,6 +86,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
         [TestCase("BrittleHound", "brittle_hound", 10, 6, 1)]
         [TestCase("SimaSteward", "sima_steward", 6, 4, 1)]
+        [TestCase("CaveBat", "cave_bat", 6, 4, 1)]
         [TestCase("GiantSpider", "giant_spider", 6, 9, 1)]
         public void WildlifeLidsAndIdleSheetsBelongToTheExactDrawing(
             string blueprint, string name, int eyeX, int eyeY, int width)
@@ -109,8 +110,10 @@ namespace CavesOfOoo.Tests
                     for (int j = 0; j < 24; j++)
                     for (int i = 0; i < 16; i++)
                     {
-                        bool secondEye = blueprint == "GiantSpider" && i == 9;
-                        bool overEye = j == 19 - y && ((i >= x && i < x + size) || secondEye);
+                        bool bat = articulated && blueprint == "CaveBat";
+                        bool secondEye = (blueprint == "GiantSpider" || bat) && i == 9;
+                        bool row = j == 19 - y || (bat && j == 18 - y);
+                        bool overEye = row && ((i >= x && i < x + size) || secondEye);
                         var lid = mask[j * 16 + i];
                         Assert.AreEqual(overEye ? 255 : 0, (int)lid.a, path + name);
                         if (!overEye) continue;
@@ -133,6 +136,7 @@ namespace CavesOfOoo.Tests
             if (blueprint == "Furrowstalker") Check("Sprites/Environment/", false, 11, 8, 1);
             if (blueprint == "BrittleHound") Check("Sprites/Environment/", false, 13, 6, 1);
             if (blueprint == "GiantSpider") Check("Sprites/Environment/", false, 6, 7, 1);
+            if (blueprint == "CaveBat") Check("Sprites/Environment/", false, 7, 4, 1);
             // The original bird has no separate lid. It must never borrow
             // the new bird's poses when used as a lookalike.
             if (blueprint == "SimaSteward")

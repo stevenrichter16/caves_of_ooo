@@ -156,96 +156,57 @@ def wheel(f):
     im = sheet()
     if f < 2 or f >= 34:
         return body(im)
+    # Keep the six walking feet planted while a pair claims the high space.
     x, y, h = path(
-        f,
-        (1, 0, 0, 0),
-        (5, 1, 1, 0),
-        (7, 1, 1, -1),
-        (9, 1, 2, 0),
-        (12, 2, 2, 0),
-        (15, 2, 2, 1),
-        (18, 1, 1, 1),
-        (20, 2, 2, 1),
-        (23, 2, 1, 0),
-        (25, 2, 2, 0),
-        (27, 1, 2, 0),
-        (31, 1, 0, -1),
-        (34, 0, 0, 0),
+        f, (1, 0, 0, 0), (5, 1, 1, 0), (9, 1, 2, 0),
+        (12, 2, 2, 0), (15, 2, 2, 1), (18, 1, 2, 0),
+        (20, 2, 2, 1), (23, 2, 2, 0), (25, 2, 2, 0),
+        (27, 1, 2, 0), (31, 1, 0, -1), (34, 0, 0, 0),
     )
-    root = (7 + x + h, 1 + y)
     legs = {}
-    # Inside leg reaches out and takes the line. The other leg maps out four stiff corners.
-    a = path(
-        f,
-        (1, 0, 5),
-        (3, 4, 4),
-        (5, 8, 2),
-        (7, 4, 0),
-        (10, 4, -3),
-        (13, 8, -4),
-        (17, 8, -3),
-        (21, 9, -4),
-        (24, 6, -3),
-        (26, 9, -3),
-        (29, 4, 0),
-        (32, 6, 3),
-        (34, 0, 5),
-    )
-    b = path(
-        f,
-        (1, 0, 8),
-        (4, 4, 6),
-        (7, 2, 4),
-        (10, 1, 2),
-        (12, 0, 4),
-        (15, 0, 8),
-        (17, 2, 5),
-        (19, 4, 3),
-        (21, 3, 0),
-        (23, 2, 3),
-        (25, 1, 7),
-        (27, 0, 8),
-        (29, 2, 5),
-        (32, 4, 5),
-        (34, 0, 8),
-    )
-    knot = (5, 3)
+    root = (7 + x + h, y + 1)
+    hub = (7, 0)
+    rim = ((7, 4), (2, 4), (0, 0), (4, -4), (11, -3), (15, 1), (12, 4), (7, 4))
+    inner = ((7, 2), (4, 2), (3, 0), (5, -2), (9, -1), (11, 0), (10, 2), (7, 2))
+
+    def close(p):
+        t = min(1, (f - 3) / 6, (33 - f) / 7)
+        return tuple(round(mix(v, u, max(0, t))) for u, v in zip(p, root))
+
+    outer = [close(p) for p in rim]
+    small = [close(p) for p in inner]
+    q = close(hub)
+    a = path(f, (1, 0, 5), (4, 4, 3), (6, *outer[1]), (9, *outer[2]), (11, *outer[3]),
+             (14, *outer[4]), (17, *outer[5]), (19, *small[4]), (22, *small[3]),
+             (24, *small[2]), (26, *small[1]), (30, 3, 3), (33, 0, 5))
+    b = path(f, (1, 15, 5), (5, 12, 3), (8, *outer[6]), (11, *outer[5]), (14, *outer[6]),
+             (17, *small[6]), (19, *small[5]), (22, *small[6]), (25, *small[0]),
+             (28, 11, 5), (32, 15, 6), (34, 15, 5))
     if 4 <= f <= 31:
-        energy = min(1, (32 - f) / 5, (f - 3) / 3)
-
-        def collapse(p):
-            if f < 27:
-                return p
-            return tuple(round(mix(u, v, (f - 27) / 5)) for u, v in zip(p, root))
-
-        # Lay the outside first. The lower leg begins a second winding.
-        nodes = ((8, 2, 0), (10, 4, -3), (13, 8, -4))
-        tail = ((8, 2, 0), (12, 0, 4), (15, 0, 8))
-        for span, foot in ((nodes, a), (tail, b)):
-            here = []
-            for j, m, n in span:
-                if f >= j:
-                    pt = collapse((m, n))
-                    here.append(pt)
-                    if j != 8 or span is nodes:
-                        line(im, fade(TWIST, energy), collapse(knot), pt)
-            if len(here) < 3:
-                here.append(foot)
-            if len(here) > 1:
-                line(im, fade(TWIST, energy), *here)
-        if 15 <= f <= 29:
-            # A smaller radius, with two tucks on the inside.
-            ring = [(2, 6), (2, 3), (4, 0), (6, -1), (8, -1)]
-            line(im, fade(TWIST, energy), *[collapse(p) for p in ring[: min(5, 2 + (f - 15) // 2)]])
-        line(im, fade(ICE, energy), b, collapse(knot), root)
-        line(im, fade(TWIST, energy), a, root)
-    leg(legs, -1, 0, (6, max(-1, a[1] + 2)), a)
-    leg(legs, -1, 1, (3, max(3, b[1] + 2)), b)
-    body(im, x=x, y=y, h=h, legs=legs)
-    for (s, j), (k, p) in legs.items():
-        if abs(k[1] - p[1]) > 1:
-            line(im, "m", k, ((p[0] + k[0]) * 0.5, (p[1] + k[1]) * 0.5))
-        dot(im, k, "m")
+        u = min(1, (f - 3) / 3, (32 - f) / 3)
+        bridge = fade(TWIST, u)
+        white = fade(ICE, u)
+        complete = min(5, max(0, (f - 4) // 2))
+        # Spokes go down first, then the closer winding comes back.
+        for j in range(1, complete + 1):
+            line(im, bridge if j % 2 else white, outer[j], q)
+        if f >= 8:
+            line(im, bridge, outer[6], q)
+        if f >= 9:
+            line(im, bridge, *outer[:complete + 1])
+        if f >= 12:
+            line(im, bridge, *outer[4 : min(8, 6 + (f - 12) // 2)])
+        if f >= 17:
+            line(im, bridge, *small[max(0, 5 - (f - 17) // 2):])
+        line(im, white, q, root)
+        line(im, white, a, q)
+        line(im, bridge, b, q)
+    leg(legs, -1, 0, (3, max(1, a[1] + 3)), a)
+    leg(legs, 1, 0, (13, max(1, b[1] + 2)), b)
+    body(im, x, y, h, legs)
+    for s, j in legs:
+        k, p = legs[s, j]
+        line(im, "m", k, ((k[0] + p[0]) / 2, (k[1] + p[1]) / 2))
         dot(im, p, "f")
     return im
 
@@ -268,12 +229,12 @@ def drop(f):
         (24, 0, 2),
         (27, 1, 1),
         (29, 0, 0),
-        (31, 0, -1),
+        (31, 0, 0),
         (34, 0, 0),
     )
     legs = {}
     if 3 <= f <= 32:
-        line(im, TWIST, (8, -4), (8 + x, y + 2))
+        line(im, fade(TWIST, min(1, (33 - f) / 3)), (8, -4), (8 + x, y + 2))
         for s in (-1, 1):
             (h,) = path(f, (3, -2), (7, -3), (12, y), (16, 2), (21, 0), (31, -3))
             px = round(8 + x * (h + 4) / max(1, y + 6))
@@ -281,8 +242,19 @@ def drop(f):
                 px + (s > 0),
                 min(y + 1, max(-4, h + round(1.4 * sin(8 * pi * f / 35 + s * pi / 2)))),
             )
+            if f >= 29:
+                # Release one leg before the other and spread the feet
+                # over four beats instead of snapping back from the grip.
+                toe = path(
+                    f,
+                    (29, 8 + (s > 0), -3),
+                    (30, 8 + 2 * s, -2 + (s < 0)),
+                    (31, 8 + 4 * s, int(s < 0)),
+                    (32, 8 + 6 * s, 3),
+                )
             leg(legs, s, 0, (7 + x + 4 * s, y + 2), toe)
-    return body(im, x, y, legs=legs, air=2 if abs(x) == 2 else 1)
+    air = None if f >= 32 else 2 if abs(x) == 2 else 1
+    return body(im, x, y, legs=legs, air=air)
 
 
 def snag(f):
@@ -408,9 +380,9 @@ def bundle(f):
     )
     q, h = path(
         f,
-        (2, 1, 6),
-        (4, 2, 2),
-        (7, 4, -2),
+        (2, 2, 4),
+        (4, 2, -1),
+        (7, 5, -2),
         (10, 7, -1),
         (12, 8, 1),
         (15, 6, 0),
@@ -438,8 +410,12 @@ def bundle(f):
         if f < 19:
             line(im, "k", (q - 1, h), (q + 1, h))
             dot(im, (q, h + 1), GOLD)
-            dot(im, (q - 1, h - 1 - f % 2), "f")
-            dot(im, (q + 1, h - 2 + f % 2), TWIST)
+            # A dark, warm prey body and paired membranous wings remain
+            # distinct from the cold band of silk that follows them.
+            flap = f % 2
+            dot(im, (q, h - 1), "r")
+            for side in (-1, 1):
+                line(im, ICE, (q + side, h - 1), (q + 2 * side, h - 1 - flap))
         else:
             block(im, q - 1, h - 2, (".k.", "kkk", "kkk", "kkk", ".k."))
         for m in range(0, min(5, (f - 11) // 2)):
@@ -447,7 +423,7 @@ def bundle(f):
             u = 1 if abs(v) < 2 else 0
             line(
                 im,
-                TWIST if m % 2 else (186, 206, 206),
+                TWIST if m % 2 else ICE,
                 (q - u, h + v),
                 (q + u, h + v - int(m == 1)),
             )
@@ -497,7 +473,7 @@ def brood(f):
         if 8 + y <= r <= 11 + y and 5 <= q <= 10:
             q = 12 if s > 0 else 3
         # Keep a pair of pointed limbs visible around each pale back.
-        block(im, q - 2, r - 1, ("k.f.k", ".kcm.", "k.kkk"))
+        block(im, q - 2, r - 1, ("k.f.k", ".kfc.", "k.kkk"))
         if (f + start) % 2 and (f < start + 7 or f > release):
             dot(im, (q - s * 2, r), "s")
     return im
@@ -552,8 +528,8 @@ def wash(f):
         leg(legs, s, 3, other((3, 12 + y), s), p)
     body(im, 0, y, h, legs, fore=True)
     for bend, p in legs.values():
-        line(im, "g", bend, p)
-        dot(im, p, "s")
+        line(im, "m", bend, p)
+        dot(im, p, "f")
         dot(im, (p[0], p[1] + 1), "m")
     return im
 

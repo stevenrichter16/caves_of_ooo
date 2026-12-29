@@ -338,7 +338,7 @@ namespace CavesOfOoo.Rendering
             // OldRiverwarden shares the original file name. Keep it on the
             // original body regardless of which creature was painted first.
             bool articulated = row.Blueprint is "Furrowstalker" or "Riverwarden" or "PrickleBrowGecko"
-                or "SimaSteward" or "GiantSpider";
+                or "SimaSteward" or "CaveBat" or "GiantSpider";
             string key = articulated ? row.Blueprint : row.Resource;
             if (upper.TryGetValue(key, out var tile)) return tile;
             string root = articulated ? FieldBehaviorArt.BodyPrefix : "Sprites/Environment/";

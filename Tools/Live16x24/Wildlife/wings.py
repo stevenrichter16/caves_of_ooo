@@ -1,6 +1,6 @@
 """Choreography for flying wildlife and the giant spider, in native pixels.
 
-Moth and bat retain their Environment tiles. Each forewing articulates
+The moth retains its Environment tile. Each forewing articulates
 at its own shoulder. Local drawing coordinates use the original 16 px square,
 with another 8 px of air on every side for wings, visitors and strands.
 """
@@ -9,6 +9,7 @@ from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
 
+import roost
 from orchard import spider
 
 BEHAVIORS = {
@@ -338,6 +339,25 @@ def moth(index, t, body):
         vx = 7.5 - 3 * cos(wave) + 1.5 * hold(t, 0.43, 0.49, 0.51, 0.57)
         vy = 1 + 13 * ease(sin(wave), 0.42, -0.42) - sin(wave)
         vy += (2 if t > 0.5 else -2) * (1 - a)
+        # Keep a pixel of air between the dancers through the east turn.
+        # Each wing spans seven units. Reducing reach and bank equally
+        # draws only the right tip inward, clear of adjacent moths.
+        frame = round(t * 35)
+        if 16 <= frame <= 19:
+            tuck = (1, 3, 3, 1)[frame - 16] / 14
+            reach -= tuck
+            bank -= tuck
+        if frame == 2:
+            vy -= 1
+        elif frame in (15, 16):
+            y += 1
+        elif frame == 17:
+            vy += 1
+        elif frame in (19, 20):
+            y -= 1
+            vy += 1
+        elif frame in (25, 26, 33):
+            vy += 1
         if t <= 0.5:
             visitor(scene, vx, vy, wave, a, body)
     elif index == 8:
@@ -422,12 +442,14 @@ def visitor(scene, x, y, phase, arrival, body):
 
 def bat(index, t, body):
     scene = Paper()
+    frame = round(35 * t)
     active = hold(t, 0, 0.16, 0.83, 1)
     bend = hold(t, 0.1, 0.32, 0.66, 0.9)
     wave = t * TAU
     x = y = angle = tip = tilt = bank = fold = ears = 0
     reach = 1.0
     eyes = True
+    droplets = []
     if index == 0:
         # Both ears turn toward the return. The second call is shorter.
         for start in (0.075, 0.45):
@@ -468,21 +490,18 @@ def bat(index, t, body):
         angle = 17 * scratch
         eyes = not (0.32 < t < 0.68)
     elif index == 2:
-        from roost import hanging
-
-        frame = round(35 * t)
         if 10 <= frame <= 26:
-            return hanging(frame)
+            return roost.hanging(frame)
         turn = hold(t, 0.13, 0.32, 0.69, 0.88)
         angle = 180 * turn
         y = -3.5 * hold(t, 0, 0.16, 0.78, 0.94) + 2.5 * turn
-        reach -= 0.4 * hold(t, 0.18, 0.37, 0.65, 0.82)
+        reach -= 0.14 * active + 0.25 * turn
         fold = bend
         tip = 3 * sin(5 * wave) * active * (1 - turn) - 2 * turn
         ears = active
     elif index == 3:
         target = hold(t, 0.22, 0.40, 0.42, 0.62)
-        x = -3 * hold(t, 0, 0.17, 0.24, 0.36) + 4 * target
+        x = -3 * hold(t, 0, 0.17, 0.24, 0.36) + 3 * target
         y = (
             -3 * hold(t, 0.04, 0.21, 0.24, 0.34)
             + 5 * target
@@ -493,20 +512,20 @@ def bat(index, t, body):
         angle = 18 * active * sin(2 * wave)
         ears = active * 0.7
         if t < 0.36:
-            # The insect zigzags in the opening beneath the nearer wing.
-            # Hide it for good once it reaches the mouth.
+            # The insect zigzags beneath the nearer wing, then meets the mouth.
             u = t / 0.43
+            bite = ease(t, 0.315, 0.34)
             scene.fly(
-                13 - 2 * u + 1.5 * sin(2 * TAU * u),
-                15 - 5 * u + 2 * cos(3 * pi * u) - 2 * ease(t, 0.31, 0.34),
+                13 - 2 * u + 1.5 * sin(2 * TAU * u) - bite,
+                15 - 5 * u + 2 * cos(3 * pi * u) - bite,
                 t,
             )
-        if 0.42 < t < 0.77:
+        if 0.49 < t < 0.77:
             for i in range(3):
                 h = (t - 0.42) / 0.35
                 scene.dot(
                     11 + (i - 1) * 4 * h,
-                    11 + 8 * h + sin(h * 6 + i),
+                    12 + 7 * h + sin(h * 6 + i),
                     (SILK, MILK, SMOKE)[i],
                 )
     elif index == 4:
@@ -527,26 +546,21 @@ def bat(index, t, body):
         ears = active
         eyes = not (0.38 < t < 0.67)
     elif index == 6:
-        # Inside wing tucks before the roll, outside wing opens to stop it.
-        rotation = ease(t, 0.21, 0.79)
+        # Keep both wings extended. The near rim tracks the turn
+        # through both vertical passes and the inverted broadside.
         angle = (
-            360 * rotation
-            - 25 * hold(t, 0.01, 0.17, 0.19, 0.34)
-            + 18 * hold(t, 0.66, 0.78, 0.79, 0.94)
-        )
-        x = 4 * active * sin(wave)
-        y = -3 * bend
-        tip = 3.5 * active * sin(wave * 3)
-        tilt = 2 * bend
-        bank = -0.3 * bend * cos(wave)
-        reach -= 0.36 * bend
-        ears = active * 0.65
+            0, -3, -8, -13, -16, -15, -10, 0, 12, 26, 40, 56, 73,
+            90, 107, 125, 143, 161, 180, 199, 218, 236, 253, 270,
+            288, 306, 323, 339, 353, 364, 372, 376, 373, 367, 362, 360,
+        )[frame]
+        x = 2 * sin(angle * pi / 180) ** 5
+        y = -bend
     elif index == 7:
         # Water is shed in two stages. First one ear bends, then both wing
         # tips flick the remainder clear.
         wet = hold(t, 0.23, 0.31, 0.55, 0.77)
         y = 3 * hold(t, 0.19, 0.29, 0.39, 0.68)
-        x = -3 * hold(t, 0.24, 0.39, 0.43, 0.57) + 1.3 * sin(7 * wave) * wet
+        x = max(-3, -3 * hold(t, 0.24, 0.39, 0.43, 0.57) + 1.3 * sin(7 * wave) * wet)
         angle = -20 * hold(t, 0.24, 0.31, 0.4, 0.49) + 11 * sin(wave * 6) * wet
         tip = -3 * wet + 3 * wet * sin(5 * wave)
         reach -= 0.3 * wet
@@ -562,12 +576,13 @@ def bat(index, t, body):
             if 0 < splash < 1:
                 v = 6 - 4 * splash * (1 - splash) * (6 - i % 4) + splash * 6
                 if i >= 12:
-                    # Keep the last two drops clear of the opening wing tips.
-                    q = 7.5 + s * min(7.5, 5 + 4 * splash)
+                    # The near drops roll over the opening membrane and off its tip.
+                    q = 7.5 + s * min(7.5, 4.5 + 5 * splash)
+                    droplets.append((q, v, SILK if s == 1 else (109, 185, 210)))
                 else:
                     radius = 2 + 4 * splash if i < 6 else 3.5 + 3 * splash
                     q = 7.5 + s * radius + (i % 3) - 1
-                scene.dot(q, v, (SILK, (109, 185, 210), MILK)[i % 3])
+                    scene.dot(q, v, (SILK, (109, 185, 210), MILK)[i % 3])
     elif index == 8:
         climb = hold(t, 0, 0.2, 0.28, 0.41)
         dive = hold(t, 0.25, 0.42, 0.52, 0.82)
@@ -603,24 +618,21 @@ def bat(index, t, body):
         y = 1.8 * active
         eyes = t < 0.29 or t > 0.75
 
-    # Fold the nearer tip into the turn. Keep the head's path, leaving
-    # an extra pixel for the roll and the shudder under a drop of water.
-    x = round(x)
-    span = 7 if index in (6, 7) and abs(x) >= 3 else 8
-    left = min(7 * (reach - bank), span + x)
-    right = min(7 * (reach + bank), span - x)
-    reach, bank = (right + left) / 14, (right - left) / 14
-    wing = flight(body, True, reach, tip, tilt, bank, fold, 0, 0, active)
-    if ears > 0.22:
-        for s in (-1, 1):
-            tx = (7 if s < 0 else 8) + s * round(1 + ears)
-            ty = round(4 - ears * 3.9)
-            wing.line(INK, (7.5 + s, 5), (tx, ty), (tx, 4))
-            wing.line(INK, (tx - s, ty + 1), (tx - s, 4))
-            wing.line((158, 112, 130), (tx, ty + 1), (tx - s, ty + 2))
-    if active > 0.2:
-        wing.line(INK, (6, 4), (9, 4))
-        wing.line((99, 94, 111), (7, 5), (8, 5))
+    # Fold the nearer wing into lateral moves. The roll keeps both
+    # membranes extended and travels farthest when they are vertical.
+    if index != 6:
+        x = round(x)
+        span = 6 if index in (1, 7) and abs(x) >= 2 else 7
+        left = min(7 * (reach - bank), span + x)
+        right = min(7 * (reach + bank), span - x)
+        reach, bank = (right + left) / 14, (right - left) / 14
+    wing = Paper()
+    roost.membranes(wing, body, reach, tip, tilt, bank, fold, ears)
+    if index == 7 and wet > 0.55:
+        # The bead folds the near ear forward before the shake.
+        wing.im.putpixel((18, 8), (0, 0, 0, 0))
+        wing.dot(11, 2, roost.COLORS["#"])
+        wing.dot(10, 2, roost.COLORS["p"])
     if index == 0 and active > 0.35:
         wing.line(INK, (7, 6), (8, 6))
         if 0.07 < t < 0.2 or 0.44 < t < 0.54:
@@ -638,8 +650,6 @@ def bat(index, t, body):
                 INK, (ankle, 9), (ankle + s, 11), (ankle + s, 12), (ankle + s - 1, 12)
             )
             wing.dot(ankle + s, 11, SMOKE)
-        if turn > 0.45:
-            wing.line((204, 169, 149), (7, 5), (8, 5))
     elif index == 4 and cover > 0.15:
         for s in (-1, 1):
             free = 7.5 + s * round(7 - 8.5 * cover)
@@ -667,15 +677,29 @@ def bat(index, t, body):
 
     if angle:
         wing.im = wing.im.rotate(angle, center=(16, 14))
-    if active > 0.2 and eyes:
-        # Rotating the one-pixel eyes with the head can erase both in a
-        # bank or double them in a roll. Track their pixel centers instead.
-        a = angle * pi / 180
-        for u, color in ((-1.5, (238, 91, 58)), (1.5, (205, 66, 46))):
-            px = round(15.5 + u * cos(a) - 1.5 * sin(a))
-            py = round(13.5 - u * sin(a) - 1.5 * cos(a))
-            wing.im.putpixel((px, py), color)
+    a = angle * pi / 180
+    c, s = cos(a), sin(a)
+
+    def rotate(u, v):
+        return round(15.5 + u * c + v * s), round(13.5 - u * s + v * c)
+
+    if eyes:
+        # Paint the eyes after raster rotation so neither point can skip
+        # or double when the head passes through a diagonal.
+        for u in (-1.5, 1.5):
+            px, py = rotate(u, -1.5)
+            wing.im.putpixel((px, py), roost.COLORS["a"])
+            wing.im.putpixel((px + round(s), py + round(c)), roost.COLORS["r"])
+    if index == 6 and active > 0.2:
+        edge = blend(roost.COLORS["s"], (224, 214, 244), active)
+        rim = [
+            rotate(-6.5, -1.5), rotate(-5.5, -1.5),
+            rotate(-4.5, -0.5), rotate(-3.5, 0.5),
+        ]
+        ImageDraw.Draw(wing.im).line(rim, edge)
     scene.inset(wing, x, y)
+    for drop in droplets:
+        scene.dot(*drop)
     return scene.im
 
 

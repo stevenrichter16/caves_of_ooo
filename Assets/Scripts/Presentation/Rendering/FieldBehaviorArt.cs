@@ -183,7 +183,7 @@ namespace CavesOfOoo.Rendering
                 "BrittleHound" => "wild_brittle_hound",
                 "SimaSteward" => "wild_sima_steward",
                 "GroveLanternMoth" => "grove_lantern_moth",
-                "CaveBat" => "cave_bat",
+                "CaveBat" => "wild_cave_bat",
                 "GiantSpider" => "wild_giant_spider",
                 _ => null
             };

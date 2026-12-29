@@ -143,7 +143,7 @@ namespace CavesOfOoo.Tests
             Assert.True(FlatPixelWildFaunaCatalog.HasKnownRole(e), blueprint);
             var (x, y) = zone.GetEntityPosition(e);
             Assert.True(world.TryResolvePresentation(zone, x, y, out var v) && ReferenceEquals(v.Owner, e) && v.NativeForeground, blueprint + " has a native body");
-            string root = blueprint is "Furrowstalker" or "GiantSpider"
+            string root = blueprint is "Furrowstalker" or "GiantSpider" or "CaveBat"
                 ? "Sprites/Live16x24/Wildlife/Bodies/wild_" : "Sprites/Environment/";
             Assert.AreSame(Resources.Load<Texture2D>(root + resource), v.ForegroundTile.sprite.texture);
             Assert.AreEqual(new Rect(0, 0, 16, 16), v.ForegroundTile.sprite.rect);

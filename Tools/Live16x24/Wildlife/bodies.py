@@ -10,6 +10,7 @@ from PIL import Image
 import brine
 import orchard
 import pricklebrow
+import roost
 import steward
 
 BODIES = {
@@ -116,6 +117,7 @@ BODIES = {
     "pricklebrow_gecko": pricklebrow.BODY,
     "brittle_hound": brine.BODY,
     "sima_steward": steward.BODY,
+    "cave_bat": roost.BODY,
     "giant_spider": orchard.BODY,
 }
 

@@ -61,9 +61,9 @@ LEVEL = (-3, -4, "k...k", "kk.kk", "kpkwk", "kbktkk", "wckekcwk", "cbdtcbkk", "t
 PRICK = (-3, -4, "k..k", "kkkkk", "kpkwkk", "kbktkk.k", "wckekcwk", "cbdtcbck", "ttcwkkk")
 LIFT = (-4, -4, "...k...kk", ".kkkk.kck", ".kpkckcck", "..bktcabk", ".wckekck", ".ccbtkk", "..tcwk")
 TILT = (-4, -4, "......kk", "....kkck", "kk.kccbk", "kpkwktck", ".kbkekkk", ".wcbtcck", "..atwkk")
-HUSH = (-5, -5, ".......kk", "......kck", ".....kcbk", "kk..kcbk", "kpkwktkkk", ".kwbkekck", "..wcbbck", "...atbwk")
-CRACK = (-5, -5, ".......kk", "......kck", ".....kcbk", "kk..kcbk", "kpkwktk.kk", ".kwbkekmck", "..wcbtbck", "...atbwk")
-CALL = (-5, -5, ".......kk", "......kck", ".....kcbk", "kk..kcbk", "kpkwktk..kk", ".kwbkekmmck", "..wcbtmcck", "...atbwkk")
+HUSH = (-5, -5, "........kk", ".......kwk", "......kcbk", ".k...kwbk", "kpk.kwbtk", "kbwkwekck", ".kwcbtck", "..katbwk")
+CRACK = (-5, -5, "........kk", ".......kwk", "......kcbk", ".k...kwbk", "kpk.kwbtk.k", "kbwkwekmck", ".kwcbtbck", "..katbwk")
+CALL = (-5, -5, "........kk", ".......kwk", "......kcbk", ".k...kwbk", "kpk.kwbtk", "kbwkwekmmkk", ".kwcbtmcck", "..katbwkk")
 DIP = (-3, -4, "....k", "kk.kk", "kpkwkk", ".bktck", "wckektk", "ccdtcbck", "ttcwkcwk", ".kkkbckk", "....kkk")
 STOOP = (-3, -4, "....k", "kk.kk", "kpkwkk", ".bktck", "wckektk", "ccdtcbck", "ttcwkcwk", ".kkkcbkk", "....kbkk", ".....kk")
 HALF = (-4, -4, "k....k", "kk..kk", "kpkwckk", ".bktbak", ".wkekek", ".cbdbcwk", "..twckkk", "...kkk")
@@ -124,12 +124,12 @@ def settle(j):
 
 # No rings or travelling signal. Two short puffs break just past the lip.
 VAPOR = (
-    ((13, 0),),
-    ((13, -1), (14, -1)),
-    ((13, -1), (14, -2)),
-    ((14, -2), (14, -3)),
-    ((13, -3), (14, -3)),
-    ((14, -3),),
+    ((15, 1),),
+    ((15, 0),),
+    ((15, -1),),
+    ((15, -2),),
+    ((15, -3),),
+    ((15, -4),),
     ((14, -4),),
 )
 
@@ -146,11 +146,15 @@ def howl(s, j, breath=True):
         (29, 0, 10, 6, LEVEL),
     ))
     p = animal(hip=hip, shoulder=shoulder, tail=tail, head=mouth, eye=(x, y),
-               blink=13 <= j <= 17 or 21 <= j <= 24)
+               blink=j in (13, 14, 21, 22))
     if y <= 2:
         stamp(p, (6, y + 3, "kwbtck", "kwbacck", "kwabbck"))
     if mouth == CALL:
         stamp(p, (5, 7, "kkabcwk", "kcbtbckk", "kbttkbck"))
+    if 11 <= j <= 26:
+        # Sit the shoulders farther back and brace the front legs.
+        stamp(p, (3, 5, "..kwc", "..kcb", ".ktwt", ".kcb", ".kbb", "kwct", "kcbk", "kakk", "kbabk"))
+        stamp(p, (8, 9, "ktk", "kbktk", "kb.tk", "kb.tk", "kb.kk", "kk"))
     paint(s, p)
     if breath:
         for start, duration in ((13, 7), (20, 6)):
