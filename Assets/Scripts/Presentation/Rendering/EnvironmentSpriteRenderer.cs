@@ -1471,6 +1471,7 @@ namespace CavesOfOoo.Rendering
                 }
                 _reuseSurfaceLayers = false;
                 PaintUpperFloor(null);
+                PresentElders();
                 _activeFog?.Present(zone);
                 Perf.Accumulate(t0);
                 return;
@@ -1549,6 +1550,7 @@ namespace CavesOfOoo.Rendering
             }
             _reuseSurfaceLayers = false;
             PaintUpperFloor(_incrScratch);
+            PresentElders();
             _activeFog?.Present(zone,_incrScratch);
             Perf.Accumulate(t0);
         }
@@ -1613,6 +1615,12 @@ namespace CavesOfOoo.Rendering
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
                 if (ResolvePaint(zone, x, zoneY, out var flat))
                 {
+                    if (leafBiome==BiomeType.Grovelands && !flat.Remembered)
+                    {
+                        revealHere = flat.Kind is FlatPixelGreyboxKind.Actor or FlatPixelGreyboxKind.LooseItem
+                            || ElderWood.Protect(flat.Owner);
+                        foregroundHere = !ReferenceEquals(flat.ForegroundTile,null);
+                    }
                     // Restyle already disclosed materials only. Ownership, action cues,
                     // remembered terrain, hazard marks and actor animation stay upstream.
                     Tile ground = flat.GroundTile, front = flat.ForegroundTile, detail = flat.GroundDecorationTile;

@@ -1324,6 +1324,7 @@ namespace CavesOfOoo.Rendering
                     double seconds = Time.unscaledTimeAsDouble;
                     _rain.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                     _atmosphere.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
+                    _envSpriteRenderer?.FocusElders(CurrentZone, PlayerEntity, _entityVisualRenderer);
                 }
 
                 using (PerformanceMarkers.Zone.UpdateAmbientAnimations.Auto())

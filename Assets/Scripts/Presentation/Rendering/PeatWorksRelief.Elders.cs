@@ -9,7 +9,8 @@ namespace CavesOfOoo.Rendering
         // lottery keeps neighboring trunks unchanged after felling or travel.
         private const uint TreesPerElder = 6;
         private int groveX, groveY;
-        private Tile[] trunks, roots;
+        private Tile[] trunks, roots, flares;
+        internal Tile ElderFlare { get; private set; }
         private bool triedElders;
         internal Tile ElderHere { get; private set; }
         internal Color ElderLight => Color.Lerp(Color.white, new Color(.49f,.56f,.73f), Step / (float)DuskSteps);
@@ -40,11 +41,13 @@ namespace CavesOfOoo.Rendering
             }
             trunks = new Tile[count];
             roots = new Tile[count];
+            flares = new Tile[count];
             for (int i=0; i<count; ++i)
             {
                 // The exact center foot also occupies the existing, selectable
                 // foreground square. No tall pieces occupy cells farther north.
                 trunks[i] = Cut(i*width,width,height);
+                flares[i] = Cut(i*width,width,24);
                 roots[i] = Cut(i*width+(width-16)/2,16,24);
             }
             return true;
@@ -54,6 +57,7 @@ namespace CavesOfOoo.Rendering
         {
             int index = ElderIndex(x,y);
             root = roots[index];
+            ElderFlare = flares[index];
             return trunks[index];
         }
 
@@ -66,8 +70,11 @@ namespace CavesOfOoo.Rendering
                 PeatWorksPalette.Release(roots[i].sprite);
                 PeatWorksPalette.Release(trunks[i]);
                 PeatWorksPalette.Release(roots[i]);
+                PeatWorksPalette.Release(flares[i].sprite);
+                PeatWorksPalette.Release(flares[i]);
             }
-            trunks=roots=null;
+            trunks=roots=flares=null;
+            ElderFlare=null;
         }
     }
 }

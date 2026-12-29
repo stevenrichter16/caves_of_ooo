@@ -42,7 +42,7 @@ namespace CavesOfOoo.Rendering
                 var line = child.AddComponent<LineRenderer>(); lines[i] = line;
                 line.sharedMaterial = material; line.positionCount = 3; line.useWorldSpace = true;
                 line.loop = false; line.widthMultiplier = .085f; line.numCapVertices = line.numCornerVertices = 0;
-                line.sortingOrder = 8; line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                line.sortingOrder = EnvironmentSpriteRenderer.TrunkOrder + 3; line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 line.receiveShadows = false; line.startColor = line.endColor = new Color(.94f, .64f, .20f, .88f);
                 line.enabled = false;
             }

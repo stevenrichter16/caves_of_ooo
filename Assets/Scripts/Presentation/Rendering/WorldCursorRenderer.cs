@@ -39,7 +39,7 @@ namespace CavesOfOoo.Rendering
             _lineRenderer.widthMultiplier = 0.08f;
             _lineRenderer.numCapVertices = 0;
             _lineRenderer.numCornerVertices = 0;
-            _lineRenderer.sortingOrder = 7;
+            _lineRenderer.sortingOrder = EnvironmentSpriteRenderer.TrunkOrder + 2;
             _lineRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             _lineRenderer.receiveShadows = false;
             _lineRenderer.enabled = false;
@@ -50,7 +50,7 @@ namespace CavesOfOoo.Rendering
             var landingGo=new GameObject("VaultLanding");landingGo.transform.SetParent(parent,false);landingGo.layer=renderLayer;
             _landingRenderer=landingGo.AddComponent<LineRenderer>();
             _landingRenderer.positionCount=4;_landingRenderer.loop=true;_landingRenderer.useWorldSpace=true;
-            _landingRenderer.widthMultiplier=0.12f;_landingRenderer.sortingOrder=8;
+            _landingRenderer.widthMultiplier=0.12f;_landingRenderer.sortingOrder=EnvironmentSpriteRenderer.TrunkOrder+3;
             _landingRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;_landingRenderer.receiveShadows=false;
             _landingRenderer.sharedMaterial=_lineRenderer.sharedMaterial;_landingRenderer.enabled=false;
             _throwPath=MakeThrowLine(parent,renderLayer,"ThrowRoute",false);
@@ -61,7 +61,7 @@ namespace CavesOfOoo.Rendering
         {
             var go=new GameObject(name);go.transform.SetParent(parent,false);go.layer=layer;
             var line=go.AddComponent<LineRenderer>();line.loop=loop;line.useWorldSpace=true;line.positionCount=loop?4:0;
-            line.widthMultiplier=loop?.045f:.035f;line.sortingOrder=6;line.sharedMaterial=_lineRenderer.sharedMaterial;
+            line.widthMultiplier=loop?.045f:.035f;line.sortingOrder=EnvironmentSpriteRenderer.TrunkOrder+1;line.sharedMaterial=_lineRenderer.sharedMaterial;
             line.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;line.receiveShadows=false;line.enabled=false;return line;
         }
 

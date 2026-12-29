@@ -72,6 +72,12 @@ namespace CavesOfOoo.Rendering
                 var travel = new Vector4((float)driftX, (float)driftY, 0, 0);
                 skyMaterial.SetVector(GroveLight, light);
                 skyMaterial.SetVector(GroveDrift, travel);
+                if (region == BiomeType.Grovelands && vegetation && vegetation.TrunkLight is Material bark)
+                {
+                    bark.SetVector(GroveLight, light);
+                    bark.SetVector(GroveDrift, travel);
+                    bark.SetVector(Wind, wind);
+                }
                 if (groveBody)
                 {
                     groveBody.SetVector(GroveLight, light);
@@ -201,6 +207,13 @@ namespace CavesOfOoo.Rendering
             if (mode == Sky.Shafts)
             {
                 skyMaterial.SetTexture("_GroveDepth", groveDepth);
+                if (vegetation && vegetation.TrunkLight is Material wood)
+                {
+                    wood.SetTexture("_Grain", noise);
+                    wood.SetTexture("_Exposure", mask);
+                    wood.SetTexture("_GroveDepth", groveDepth);
+                    wood.SetFloat("_Seed", salt & 2047);
+                }
                 BindGroveBodies();
             }
             else

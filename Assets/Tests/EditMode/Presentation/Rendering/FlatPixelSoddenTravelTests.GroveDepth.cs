@@ -22,7 +22,8 @@ namespace CavesOfOoo.Tests
             Assert.Greater(At(0, 0).r, At(-2, 0).r);
             Assert.Greater(At(-2, 0).r, 0);
             Assert.Greater(At(0, 0).b, At(6, 0).b);
-            Assert.Greater(At(0, -8).a, 0);
+            Assert.Greater(At(0, 0).a, 0);
+            Assert.Zero(At(0, -8).a, "No rectangular ground mask behind the overhang");
             Assert.Greater(At(2, 3).g, At(4, 6).g);
             Assert.Greater(At(4, 6).g, 0);
             Assert.Zero(At(-2, 3).g);

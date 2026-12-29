@@ -56,6 +56,7 @@ namespace CavesOfOoo.Rendering
             if (upperLeaves) upperLeaves.ClearAllTiles();
             if (woodBehind) woodBehind.ClearAllTiles();
             if (elders) elders.ClearAllTiles();
+            elderWood?.Clear();
             if (leaves!=null) System.Array.Clear(leaves,0,leaves.Length);
             if (branches) branches.ClearAllTiles();
             if (glances) glances.ClearAllTiles();
@@ -85,11 +86,18 @@ namespace CavesOfOoo.Rendering
             ref var plants = ref windArt[pos.y * Zone.Width + x];
             var before = plants;
             plants.r = plants.g = plants.b = 0;
+            revealHere=foregroundHere=false;
             ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand);
             PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
             if (!ReferenceEquals(branchHere,null) && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
                 plants.b = (byte)(Crown + _peatWorks.BranchRow);
             windDirty |= before.r != plants.r || before.g != plants.g || before.b != plants.b;
+            if (leafBiome==BiomeType.Grovelands)
+            {
+                elderWood ??= new ElderWood();
+                elderWood.Observe(zone, pos, revealHere, ReferenceEquals(elderHere,null)
+                    && (foregroundHere || !ReferenceEquals(branchHere,null)));
+            }
             if (leaves==null)
             {
                 if (ReferenceEquals(branchHere,null) && ReferenceEquals(woodHere,null) && ReferenceEquals(elderHere,null) && eyeHere<0 && lidHere<0) return;
@@ -100,15 +108,16 @@ namespace CavesOfOoo.Rendering
             {
                 if (!elders)
                 {
-                    // Keep high branches behind every occupant. Do not bind the
-                    // cell-local wind mask to a sprite spanning the whole map.
+                    // The spreading roots share the ground plane. The wood above
+                    // them is sorted by its foot, independently of chunk batching.
                     elders=LeafLayer("Old growth",OverlaySortingOrder-1);
                     var view=elders.GetComponent<TilemapRenderer>();
                     view.detectChunkCullingBounds=TilemapRenderer.DetectChunkCullingBounds.Manual;
-                    view.chunkCullingBounds=new Vector3(3,48,0);
+                    view.chunkCullingBounds=new Vector3(3,0,0);
                     elders.color=_peatWorks.ElderLight;
                 }
-                elders.SetTile(pos,elderHere);
+                elders.SetTile(pos,ReferenceEquals(elderHere,null) ? null : _peatWorks.ElderFlare);
+                elderWood.GeometryDirty=true;
                 Perf.TilemapWrites++;
                 old.Elder=elderHere;
             }
@@ -293,6 +302,8 @@ namespace CavesOfOoo.Rendering
             stillBlink?.Dispose();
             if (woodBehind) Drop(woodBehind.gameObject);
             if (elders) Drop(elders.gameObject);
+            elderWood?.Dispose();
+            elderWood=null;
             if (undergrowth) Drop(undergrowth.gameObject);
             if (lowLeaves) Drop(lowLeaves.gameObject);
             if (branches) Drop(branches.gameObject);

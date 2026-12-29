@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
     public sealed class FlatQuestCueLayer : MonoBehaviour
     {
         public const int CadenceFrames = 15;
-        public const int SortingOrder = 7;
+        public const int SortingOrder = EnvironmentSpriteRenderer.TrunkOrder + 2;
         const float Pixel = 1f/16f, BodyHeightUnits = 24*Pixel;
 
         readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();

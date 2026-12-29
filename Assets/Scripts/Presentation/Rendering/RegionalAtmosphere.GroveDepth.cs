@@ -119,17 +119,15 @@ namespace CavesOfOoo.Rendering
                     if (band > 0) Raise(ref p.g, R(255 * band * (.26f + .74f * taper)));
                 }
             }
-            // The visible trunk belongs to its foot even in rows well north
-            // of it. The main sky's sight test still clips each receiving cell.
+            // Only the foot interrupts ground mist. Upper wood is now drawn
+            // in silhouette, so the ground beside a leaning trunk stays lit.
             grovePixels[y * Zone.Width + x].a = 255;
             if (!elder) return;
-            for (int row = y; row < Zone.Height; ++row)
-            for (int dx = -1; dx <= 1; ++dx)
+            for (int dx = -1; dx <= 1; dx += 2)
             {
                 if ((uint)(x + dx) >= Zone.Width) continue;
-                int index = row * Zone.Width + x + dx;
-                if (groveNext[index] != GroveSurface.Closed)
-                    Raise(ref grovePixels[index].a, dx == 0 ? 255 : 128);
+                int index = y * Zone.Width + x + dx;
+                if (groveNext[index] != GroveSurface.Closed) Raise(ref grovePixels[index].a, 128);
             }
         }
 
