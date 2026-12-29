@@ -1,0 +1,71 @@
+{
+  "artSourceSHA256": "63c10a87d441211e70d6b0ffb92135f5521aedfc74817275a70ef386f43e9615",
+  "sheets": {
+    "Viper": {
+      "rgba_SHA256": "85b9084bde6bd5b6f454692fe90d96d69157dc55d8c909a21b873de25816780d",
+      "bodyRGBA_SHA256": "dcf91c58b272a5b1501636da23f2285342e2cf188ccda3087ecf39d907a41d3f",
+      "sharedContactX": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    "Viper-Field": {
+      "rgba_SHA256": "bb96ccbb6f34a2852741f275d5e9a16442a3ef0010644e71f2106c5c7f057fce",
+      "bodyRGBA_SHA256": "7f6b280d65f7bf302821094246252e6654eb4de6f51244c0fbed302bac4ff2e9",
+      "sharedContactX": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "Viper-Field-Night": {
+      "rgba_SHA256": "8e7588132d69e0c77c3fea4b3e07f1e45aca97dd09e32876e16ab339645f6b1e",
+      "bodyRGBA_SHA256": "cc69fc8c4955d9aca43a62f1360cc0441b716ee0990d1890a8fbe5edd5addb49",
+      "sharedContactX": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "SariSnake": {
+      "rgba_SHA256": "b7ebd84d9886c0cf5f8a35771753d5e9b64eca5b2f71215ddb22e0cd1d38d600",
+      "bodyRGBA_SHA256": "4a69b8f181d4a91d3047abfedbd137df6079768a5eec0b3c5accebc8a43541bb",
+      "sharedContactX": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ]
+    },
+    "SariSnake-Field": {
+      "rgba_SHA256": "621880d7df54b1f6f773d7f515914503625b674251d0476b5196fa839e2224c1",
+      "bodyRGBA_SHA256": "76698d0f2e1cebe54ce208ab7abafeac68ec4faf9435a26ce8b7bbc8567e727b",
+      "sharedContactX": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    }
+  },
+  "originalMaskDifferencesFromWardline": 2,
+  "candidateMaskDifferencesFromWardline": 71,
+  "fieldViperAlphaIdentical": true,
+  "posesChecked": 1800,
+  "matchingRestEndpoints": 100
+}

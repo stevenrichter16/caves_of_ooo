@@ -1,0 +1,858 @@
+{
+  "Bird": [
+    {
+      "name": "Silt probe",
+      "first_frame": 5,
+      "last_return_frame": 32,
+      "distinct": 16,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "b9565ef6869dce95b3f906a4d36ec8a02ee69604ce1ccdca2e40184728aea6a7"
+    },
+    {
+      "name": "One-eyed appraisal",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "833386d20c0cee76fd9f2ae4de1a4afc89fc57adb95ed63e9b49f6ce7e9d3083"
+    },
+    {
+      "name": "Look behind",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 17,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "d950cffc85a1ef55b4877f3c56277831c7a791f7dd73462f26bb35c589076738"
+    },
+    {
+      "name": "Quill comb",
+      "first_frame": 5,
+      "last_return_frame": 30,
+      "distinct": 19,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "527786b1a9d4c09eeb87a3d0f9b3325823b49d7eda0711c6eb82f07fe7c29932"
+    },
+    {
+      "name": "Tail fan",
+      "first_frame": 5,
+      "last_return_frame": 33,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "6b45a32a7c314cad6e89d16eb39b6d39dada46127e4e482f3c89c5a028534fc4"
+    },
+    {
+      "name": "Rain mantle",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 19,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "7eb380f144364a2d14610f4dc26d9ff040e1ee09c872b5ddafb1a035970a3541"
+    },
+    {
+      "name": "Rattle call",
+      "first_frame": 3,
+      "last_return_frame": 32,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "345a3a3b88b231aedc3cdb9c83bf2c63603c3b17eec66e981d63de10eda1a8dc"
+    },
+    {
+      "name": "Cheek scratch",
+      "first_frame": 5,
+      "last_return_frame": 29,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "0be9301b55b8128cde2339307d0bada840199ab90e00404e91b327fb8f544f44"
+    },
+    {
+      "name": "Mud rake",
+      "first_frame": 4,
+      "last_return_frame": 32,
+      "distinct": 29,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "9e802195e71d5d709b7a9ecbcf966c53341cb78e0a120f1052254aa5e8f2c4a7"
+    },
+    {
+      "name": "Roost tuck",
+      "first_frame": 5,
+      "last_return_frame": 32,
+      "distinct": 14,
+      "permanent_support": [
+        [
+          7,
+          22
+        ],
+        [
+          8,
+          22
+        ]
+      ],
+      "sequence": "1a42d134bd28c88544ff574961f4baccc54e3c8179dc07425c0b214ef41b303f"
+    }
+  ],
+  "Frog": [
+    {
+      "name": "Oil rub",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 26,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "29264c59187a434c493d51469dd9fa1b2e5bce75b5843a84791b436793d91766"
+    },
+    {
+      "name": "Peat press",
+      "first_frame": 4,
+      "last_return_frame": 33,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "4bb3c290a611d4988703138fbdb90d5c2f5d65f1ff297f00d973b5a0ddfd7493"
+    },
+    {
+      "name": "Reed lookout",
+      "first_frame": 4,
+      "last_return_frame": 32,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "113a3b174917b981643bb2f86601487ffefaf04af7b251afabbc67c0b1d2431b"
+    },
+    {
+      "name": "Slow gulp",
+      "first_frame": 5,
+      "last_return_frame": 29,
+      "distinct": 14,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "f36ef383000776ba12fe015e2a5dcc67153e7615336ac1c5cfa9a908a2de098f"
+    },
+    {
+      "name": "Face wash",
+      "first_frame": 4,
+      "last_return_frame": 30,
+      "distinct": 27,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "5223811fdbbb22d468dbc9b41241fcc43e8f91ed089b7cf6a48d375cc9c7dc81"
+    },
+    {
+      "name": "Hind web stretch",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "ed0ab2350b2e4333474427308702f28ba224d0bba602a04bbffbf4fb93610cb7"
+    },
+    {
+      "name": "Midge flick",
+      "first_frame": 6,
+      "last_return_frame": 27,
+      "distinct": 16,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "82b07ed46f24bf115a23f8e297c577e09823b00258929deea2ef7cce3d368d28"
+    },
+    {
+      "name": "Side listen",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 10,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "4c0323f55a7d3f9f7c7fb42b2a40606d2a7d14fb15776eaee9450dab01022157"
+    },
+    {
+      "name": "Knee drum",
+      "first_frame": 4,
+      "last_return_frame": 28,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ]
+      ],
+      "sequence": "5485a35051d499f29611642ad304bc17db88c55abf0d3311c2d7ea5f596b1a38"
+    },
+    {
+      "name": "Split blink",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "795e77389a9f5e5f0cca1a74fa9c484ad435045cba3db938d9986fffe6c22294"
+    }
+  ],
+  "Day": [
+    {
+      "name": "Oil rub",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 27,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "6053084a172094f6c23282ba9c192fe0ea30ab39736c92beaa0c0302d1f7641f"
+    },
+    {
+      "name": "Peat press",
+      "first_frame": 4,
+      "last_return_frame": 33,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "ea633989cc147576857711cc21cf146939b0f618dad6475b105ab6dac74e8a46"
+    },
+    {
+      "name": "Reed lookout",
+      "first_frame": 4,
+      "last_return_frame": 32,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "955850175458df989149fe53d8a08a1356fe9ea0687b1ca4bcc50d910e05190f"
+    },
+    {
+      "name": "Slow gulp",
+      "first_frame": 5,
+      "last_return_frame": 29,
+      "distinct": 14,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "5f2d5df95e9425adb36c87379229fcf785acb9b9dc4524fa4576aa7fcd2b52af"
+    },
+    {
+      "name": "Face wash",
+      "first_frame": 4,
+      "last_return_frame": 30,
+      "distinct": 27,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "7a0f97becc5d15c5845a9472bb409b05bf844d8271460040ae4f2b05a9900191"
+    },
+    {
+      "name": "Hind web stretch",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "543432e9cb7bf9ea4592c4c10b011370e5ba95bfb350239010286f1e51289445"
+    },
+    {
+      "name": "Midge flick",
+      "first_frame": 6,
+      "last_return_frame": 27,
+      "distinct": 16,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "b163d528ab54623e26ea246cc2d88d44cba47653797b22013195f107cb8a9e62"
+    },
+    {
+      "name": "Side listen",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "dd7211bcf3d21b6784ad84d34fe31ee7e15a77f04bba47a1ac8d5bea8639e785"
+    },
+    {
+      "name": "Knee drum",
+      "first_frame": 4,
+      "last_return_frame": 28,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ]
+      ],
+      "sequence": "3f2541e516d9a717fa7ef6b9bcb12f4bf9a9480684655178bb64636882ebac75"
+    },
+    {
+      "name": "Split blink",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "532201c9bec04152a7f46af1910f13c34af87856514d4c17ec05d4a02f5615c7"
+    }
+  ],
+  "Night": [
+    {
+      "name": "Oil rub",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 27,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "358252d4e40be5a912ff25e852d26da57916bf439729b52bedb6e94984e8ec3a"
+    },
+    {
+      "name": "Peat press",
+      "first_frame": 4,
+      "last_return_frame": 33,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "c0563080ae1649e402cfe9b8a016f2b3a774deb40dd092add17ff30db93fe6db"
+    },
+    {
+      "name": "Reed lookout",
+      "first_frame": 4,
+      "last_return_frame": 32,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "11298772cb37081f2e9900cd500fb65e10977f283dbaea9eeb7da23baa9522a3"
+    },
+    {
+      "name": "Slow gulp",
+      "first_frame": 5,
+      "last_return_frame": 29,
+      "distinct": 14,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "3dedbc3b46936fada334d96cc5b55a3f35bf7a76a54e58d79f884ff79f8dbd9b"
+    },
+    {
+      "name": "Face wash",
+      "first_frame": 4,
+      "last_return_frame": 30,
+      "distinct": 27,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "1cf565c26a412bb134a2123f15eb2f85226f49aa9b593f2d784669a7a8b821f5"
+    },
+    {
+      "name": "Hind web stretch",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 20,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "eb34041e9a9c7da8f31a55107191a19522074043a836e4586d1c366fb5b36770"
+    },
+    {
+      "name": "Midge flick",
+      "first_frame": 6,
+      "last_return_frame": 27,
+      "distinct": 16,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "367fc021b4cfba3ffe0532f1d1d1e642e9d32391259fc059198e86a58bd426e5"
+    },
+    {
+      "name": "Side listen",
+      "first_frame": 4,
+      "last_return_frame": 31,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "7bcb4783b21391ddcc13ee3d22c327ad6eed8ddef1b5db33a062cb16f1daf157"
+    },
+    {
+      "name": "Knee drum",
+      "first_frame": 4,
+      "last_return_frame": 28,
+      "distinct": 12,
+      "permanent_support": [
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ]
+      ],
+      "sequence": "ca25511aefd80f07f79ee5521fff2783e0b01b2cfc1661c0c6c2e4efd7516adf"
+    },
+    {
+      "name": "Split blink",
+      "first_frame": 5,
+      "last_return_frame": 31,
+      "distinct": 13,
+      "permanent_support": [
+        [
+          2,
+          22
+        ],
+        [
+          5,
+          22
+        ],
+        [
+          10,
+          22
+        ],
+        [
+          13,
+          22
+        ]
+      ],
+      "sequence": "fe0631686ae359b54fe742c70ab6f7c4b51a19219acc1ef6a103543b6665d5fe"
+    }
+  ]
+}

@@ -9,9 +9,9 @@ This is the handoff between production sessions. Read the [director's workflow](
 | Scope | Original ten-creature pilot (A and B), extended by the user to Batch C (five further wildlife subjects) |
 | Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for A and B. C starts at pilot checkpoint `3604e522c`. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
-| Progress | **C active. A and B still in progress.** The original 100 actions have matched films. The five C animals appear in the population records, with no ten-action sets in the original manifest. The coordinator selected the C roster. No user approval has been given. |
-| Next action | Capture C at 1×. Test the two snake profiles, then the hooked tail, the long-tailed bird and the low frog. Preserve working bodies and actions. C began 2026-12-29 at 23:16:55 UTC. Switch by 2026-12-30 at 01:16:55 UTC if unfinished. |
-| Last checkpoint | [B3 films and B4 interaction retest](ArtReviews/Wildlife/B/README.md) on builds `163efb2f9` and `52d2df405`. [A11 films and studies](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) on `b475fdee7`. |
+| Progress | **C active. A and B still in progress.** [C1 at gameplay scale](ArtReviews/Wildlife/C/Studies/README.md) covers all 50 new movements and five additional regional pages. The original ten and their 100 actions are preserved. No candidate has user approval. |
+| Next action | Revise the scorpion and magpie outlines, the low snake jaw and the frog’s flank and knee. Retest wet return, regional portraits, actual saves, visibility and performance. C began 2026-12-29 at 23:16:55 UTC. Switch by 2026-12-30 at 01:16:55 UTC if unfinished. |
+| Last checkpoint | [C1 controlled and natural checks](ArtReviews/Wildlife/C/Studies/README.md) on `c97b95f45`. [B3 films and B4 interaction retest](ArtReviews/Wildlife/B/README.md) on builds `163efb2f9` and `52d2df405`. [A11 films and studies](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) on `b475fdee7`. |
 
 The first ten creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. For C, capture existing rest and any active animation before developing the same ten-gesture format. Each row gives a specific question for the first viewing. It does not assert a defect.
 

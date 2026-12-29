@@ -13,3 +13,7 @@ The user asked for Batch C after the ten named pilot creatures. The original bac
 | W15 | Reedfrog at 16.8.0 (23,0) | Separate the paired eyes from a moving web and keep both leg contacts visible against reeds. |
 
 These are recorded sightings. The [queue](../../../ART-PRODUCTION-BACKLOG.md) lists separate camera marks for staged comparisons at ground scale. The control uses the published pilot at `3604e522c` before adding any C gestures. Real movement, interaction, saving and render cost require separate checks. Only the user can approve the result.
+
+## C1 · First comparison
+
+[First gameplay film, studies and independent reads](Studies/README.md). The two unresolved silhouettes were the Magpie and Scorpion. Further revisions are in progress.

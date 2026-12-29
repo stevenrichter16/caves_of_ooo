@@ -1,0 +1,51 @@
+sheet,order,gesture,unique_poses,first_change,last_change,rest_by,min_x,max_x,min_y,baseline_y,contact_x,min_opaque_pixels,max_opaque_pixels,max_changed_pixels,largest_change_at
+Viper,1,Taste the breeze,25,3,30,31,2,15,6,22,4 5 6 7 8 9 10,60,71,36,15
+Viper,2,Bank patrol,18,3,30,31,1,14,10,22,5 6 7 8 9 10,53,61,25,18
+Viper,3,Thread the loop,23,3,29,30,1,13,10,22,4 5 6 7 8 9 10,58,67,30,13
+Viper,4,Chin on coil,13,5,28,29,1,13,11,22,4 5 6 7 8 9 10,56,62,25,25
+Viper,5,Reed sway,28,3,32,33,2,14,9,22,4 5 6 7 8 9 10,60,68,37,13
+Viper,6,Hook the tail,22,4,31,32,2,14,9,22,5 6 7 8 9 10,59,71,29,25
+Viper,7,Dust the jaw,12,4,30,31,1,13,11,22,4 5 6 7 8 9 10,49,60,30,12
+Viper,8,Look behind,21,3,31,32,2,13,8,22,4 5 6 7 8 9 10,60,68,33,10
+Viper,9,Belly wave,18,3,32,33,1,13,10,22,5 6 7 8 9 10,59,69,42,11
+Viper,10,High watch,27,3,33,34,2,13,3,22,5 6 7 8 9 10,58,87,44,11
+Viper-Field,1,Taste the breeze,25,3,31,32,0,15,1,22,7 8 9 10 11 12,158,179,93,3
+Viper-Field,2,Bank patrol,19,3,30,31,0,15,5,22,7 8 9 10 11 12,147,164,69,31
+Viper-Field,3,Thread the loop,25,2,32,33,0,15,5,22,7 8 9 10 11 12,130,163,86,30
+Viper-Field,4,Chin on coil,20,4,32,33,0,15,6,22,7 8 9 10 11 12,129,161,69,25
+Viper-Field,5,Reed sway,27,3,32,33,1,15,4,22,7 8 9 10 11 12,158,175,87,13
+Viper-Field,6,Hook the tail,23,3,31,32,1,15,5,22,7 8 9 10 11 12,157,169,75,10
+Viper-Field,7,Dust the jaw,14,2,31,32,0,15,6,22,7 8 9 10 11 12,125,161,75,12
+Viper-Field,8,Look behind,23,3,33,34,1,15,3,22,7 8 9 10 11 12,158,179,77,8
+Viper-Field,9,Belly wave,22,2,32,33,0,15,5,22,7 8 9 10 11 12,153,174,98,11
+Viper-Field,10,High watch,27,2,32,33,1,15,1,22,7 8 9 10 11 12,153,179,91,11
+Viper-Field-Night,1,Taste the breeze,25,3,31,32,0,15,1,22,7 8 9 10 11 12,158,179,93,3
+Viper-Field-Night,2,Bank patrol,19,3,30,31,0,15,5,22,7 8 9 10 11 12,147,164,69,31
+Viper-Field-Night,3,Thread the loop,25,2,32,33,0,15,5,22,7 8 9 10 11 12,130,163,86,30
+Viper-Field-Night,4,Chin on coil,20,4,32,33,0,15,6,22,7 8 9 10 11 12,129,161,69,25
+Viper-Field-Night,5,Reed sway,27,3,32,33,1,15,4,22,7 8 9 10 11 12,158,175,87,13
+Viper-Field-Night,6,Hook the tail,23,3,31,32,1,15,5,22,7 8 9 10 11 12,157,169,75,10
+Viper-Field-Night,7,Dust the jaw,14,2,31,32,0,15,6,22,7 8 9 10 11 12,125,161,75,12
+Viper-Field-Night,8,Look behind,23,3,33,34,1,15,3,22,7 8 9 10 11 12,158,179,77,8
+Viper-Field-Night,9,Belly wave,22,2,32,33,0,15,5,22,7 8 9 10 11 12,153,174,98,11
+Viper-Field-Night,10,High watch,27,2,32,33,1,15,1,22,7 8 9 10 11 12,153,179,91,11
+SariSnake,1,Stone bask,17,4,31,32,0,15,8,22,2 3 4 5 6 7 8 9 10 11,130,159,78,12
+SariSnake,2,Mantle the jaw,17,5,29,30,0,15,6,22,3 4 5 6 7 8 9 10 11,148,174,88,23
+SariSnake,3,Pit sweep,13,6,29,30,0,15,8,22,3 4 5 6 7 8 9 10 11,144,164,91,8
+SariSnake,4,Lift the far coil,17,5,29,30,0,15,6,22,3 4 5 6 7 8 9 10 11,148,177,93,12
+SariSnake,5,Under the chin,20,6,31,32,0,15,7,22,3 4 5 6 7 8 9 10 11,145,168,73,17
+SariSnake,6,Litter test,21,3,30,31,0,14,8,22,2 3 4 5 6 7 8 9 10 11,113,159,91,4
+SariSnake,7,Scale rub,12,6,30,31,0,15,8,22,3 4 5 6 7 8 9 10 11,143,165,81,13
+SariSnake,8,Slope watch,18,5,32,33,0,15,4,22,3 4 5 6 7 8 9 10 11,146,169,89,29
+SariSnake,9,Tighten the knot,16,5,30,31,0,15,8,22,4 5 6 7 8 9 10 11,134,153,100,28
+SariSnake,10,Long exhale,15,4,31,32,0,15,7,22,2 3 4 5 6 7 8 9 10 11,145,165,80,19
+SariSnake-Field,1,Stone bask,18,2,32,33,0,15,7,22,3 4 5 6 7 8 13,107,139,69,5
+SariSnake-Field,2,Mantle the jaw,18,2,32,33,0,14,5,22,3 4 5 6 7 8,125,147,99,12
+SariSnake-Field,3,Pit sweep,15,3,31,32,0,14,7,22,3 4 5 6 7 8,110,135,88,29
+SariSnake-Field,4,Lift the far coil,18,5,29,30,0,14,5,22,3 4 5 6 7 8,124,154,72,12
+SariSnake-Field,5,Under the chin,22,4,31,32,0,15,6,22,3 4 5 6 7 8 12 13,127,151,64,11
+SariSnake-Field,6,Litter test,21,2,32,33,0,15,7,22,3 4 5 6 7 8 13,108,136,62,4
+SariSnake-Field,7,Scale rub,12,4,31,32,0,14,7,22,3 4 5 6 7 8,118,142,88,12
+SariSnake-Field,8,Slope watch,18,3,32,33,0,14,3,22,3 4 5 6 7 8,125,142,104,29
+SariSnake-Field,9,Tighten the knot,17,2,32,33,0,14,7,22,4 5 6 7 8,116,132,65,28
+SariSnake-Field,10,Long exhale,21,4,31,32,0,15,6,22,3 4 5 6 7 8 13,127,146,77,17

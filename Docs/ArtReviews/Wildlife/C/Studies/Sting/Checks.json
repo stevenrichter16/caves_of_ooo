@@ -1,0 +1,225 @@
+{
+  "mode": "offline source, native 16x24 centered in 32x32",
+  "source": "Assets/Resources/Sprites/Environment/scorpion_sand.png",
+  "source_sha256": "f05ce84bba395d378b9daa77f09f9ae00f729ad57743ab451f99a0ce98ceca25",
+  "kit_sha256": "e2e3858014199f11a869688d643d5cd9d804c9abf420f6242e6fac9b90fe89e4",
+  "stand": "13 exposures at 7 Hz, using 5 distinct cells",
+  "actions": [
+    {
+      "name": "Stinger polish",
+      "first": 2,
+      "recovered": 33,
+      "distinct": 22,
+      "keys": [
+        0,
+        6,
+        10,
+        12,
+        15,
+        18,
+        20,
+        24,
+        28,
+        35
+      ]
+    },
+    {
+      "name": "Claw file",
+      "first": 2,
+      "recovered": 32,
+      "distinct": 15,
+      "keys": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        14,
+        16,
+        23,
+        27,
+        35
+      ]
+    },
+    {
+      "name": "Sand rake",
+      "first": 2,
+      "recovered": 31,
+      "distinct": 21,
+      "keys": [
+        0,
+        2,
+        6,
+        8,
+        11,
+        14,
+        17,
+        23,
+        27,
+        35
+      ]
+    },
+    {
+      "name": "Backplate stretch",
+      "first": 3,
+      "recovered": 31,
+      "distinct": 15,
+      "keys": [
+        0,
+        4,
+        6,
+        9,
+        12,
+        15,
+        19,
+        24,
+        26,
+        35
+      ]
+    },
+    {
+      "name": "Shade the eyes",
+      "first": 3,
+      "recovered": 32,
+      "distinct": 20,
+      "keys": [
+        0,
+        3,
+        5,
+        8,
+        12,
+        16,
+        22,
+        25,
+        29,
+        35
+      ]
+    },
+    {
+      "name": "Listen through the sand",
+      "first": 2,
+      "recovered": 32,
+      "distinct": 15,
+      "keys": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        13,
+        16,
+        21,
+        26,
+        35
+      ]
+    },
+    {
+      "name": "Knee ripple",
+      "first": 2,
+      "recovered": 31,
+      "distinct": 28,
+      "keys": [
+        0,
+        4,
+        7,
+        10,
+        13,
+        16,
+        19,
+        22,
+        25,
+        35
+      ]
+    },
+    {
+      "name": "Tail uncoils",
+      "first": 2,
+      "recovered": 33,
+      "distinct": 11,
+      "keys": [
+        0,
+        4,
+        7,
+        9,
+        11,
+        15,
+        19,
+        23,
+        26,
+        35
+      ]
+    },
+    {
+      "name": "Comb the foreleg",
+      "first": 3,
+      "recovered": 32,
+      "distinct": 17,
+      "keys": [
+        0,
+        5,
+        7,
+        9,
+        11,
+        13,
+        17,
+        20,
+        26,
+        35
+      ]
+    },
+    {
+      "name": "Dust hollow",
+      "first": 2,
+      "recovered": 32,
+      "distinct": 16,
+      "keys": [
+        0,
+        5,
+        8,
+        10,
+        12,
+        16,
+        21,
+        24,
+        28,
+        35
+      ]
+    }
+  ],
+  "atlas_decoded_sha256": "41daf2deefcad12651f08824d6d2b16ce9968a5853fe979df7b4a91a0ac83653",
+  "atlas_sha256": "ad7c3df851ddf7574a3aea068fbba4fc43bbee1baf13ca5c47700a130a3eedaf",
+  "checks": [
+    "360 deterministic 32x32 RGBA frames. All opaque and shadow pixels inside the source cell.",
+    "4-connected solid body in all frames. Palette and translucent shadow values from the source.",
+    "First and last two frames, and the rig without seam overrides, equal the source portrait.",
+    "One attached turquoise tip and collar in all frames. Both eyes are present whenever open.",
+    "All ten exposures differ. Landmark checks cover every row. No Unity playback in this test."
+  ],
+  "timing": {
+    "03.gif": {
+      "milliseconds": 6000,
+      "Hz": 12,
+      "verified_exposures": 72
+    },
+    "Stand.gif": {
+      "milliseconds": 3710,
+      "Hz": 7,
+      "verified_exposures": 26
+    },
+    "Motion.gif": {
+      "milliseconds": 6000,
+      "Hz": 12,
+      "verified_exposures": 72
+    },
+    "Slow.gif": {
+      "milliseconds": 12000,
+      "Hz": 3,
+      "verified_exposures": 36
+    },
+    "05.gif": {
+      "milliseconds": 30000,
+      "Hz": 12,
+      "verified_exposures": 360
+    }
+  }
+}
