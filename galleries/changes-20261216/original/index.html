@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e302c">
+<meta name="description" content="Browse all 102 player action fixes in Caves of Ooo, with examples, playtest notes and 400 screenshots.">
+<title>Caves of Ooo · Player action fixes</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="fixes.js"></script><script defer src="notes.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><img src="icon.svg" alt="" width="31" height="35"><div>Caves of Ooo</div></div>
+ <div class="date">Playtest journal <span>Dec 14–15, 2026</span></div>
+ <nav aria-label="View">
+  <a id="readTab" href="#fix1" aria-current="page"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg>Fixes <span>102</span></a>
+  <a id="galleryTab" href="#gallery"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="14" rx="2"/><circle cx="7" cy="8" r="1"/><path d="m3 15 4-4 3 3 4-5 4 4"/></svg>Screenshots <span>400</span></a>
+ </nav>
+</header>
+<div id="shell">
+ <div id="shade" hidden></div>
+ <aside id="index" aria-label="Find a change">
+  <div class="filters">
+   <div class="filterTitle"><strong>Player action fixes</strong><button id="dismiss" class="unit">Close</button></div>
+   <label class="search"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+   <input type="search" id="query" aria-label="Search by number, item or action" placeholder="Find a fix, item or number" autocomplete="off"></label>
+   <div class="selects">
+    <label><select aria-label="Filter by topic" id="topic"><option value="">All topics</option></select></label>
+    <label><select aria-label="Filter by build" id="build"><option value="">All builds</option><option value="mac">Mac build</option><option value="new">Newer on main</option></select></label>
+   </div>
+   <div class="result"><span id="count" aria-live="polite"></span><button id="reset" type="button">Clear filters</button></div>
+  </div>
+  <div id="items"></div>
+ </aside>
+ <main>
+  <div class="topline"><button id="browse" aria-expanded="false" aria-controls="index"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>Find a fix</button>
+   <span id="position"></span><div class="step"><button id="previous" aria-label="Previous fix">Previous</button><button id="next" aria-label="Next fix">Next</button></div>
+  </div>
+  <div id="empty" hidden><h1>No matching fixes</h1><p>Try a different item or clear the filters.</p><button class="unit" id="emptyClear">Clear filters</button></div>
+  <article id="entry">
+   <div class="metadata"><span id="num"></span><span id="category"></span></div>
+   <h1 id="title"></h1>
+   <div class="spread">
+    <section class="viewer" aria-label="Screenshots for this fix">
+     <a class="hero" id="big" aria-label="Enlarge screenshot"><img id="picture" width="1280" height="800" alt=""><span class="expand"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 7V2h5m6 0h5v5M2 13v5h5m6 0h5v-5"/></svg></span></a>
+     <div class="caption" aria-live="polite"><span id="caption"></span><span id="photoCount"></span></div>
+     <div id="strip"></div>
+    </section>
+    <div class="copy">
+     <section><h2>Before</h2><p id="before"></p></section>
+     <section class="fixed"><h2>What changed</h2><p id="fix"></p></section>
+     <section class="example"><h2>Example</h2><p id="example"></p></section>
+    </div>
+   </div>
+   <div id="buildText"></div>
+   <details id="report"><summary>Playtest notes</summary><div id="record"></div></details>
+   <a class="nextlink" id="another"></a>
+  </article>
+  <section id="gallery" hidden><div class="metadata">Caves of Ooo <span id="shotCount"></span></div><h1>Screenshots</h1><div id="tiles"></div><button id="more" class="unit">Show more</button></section>
+  <noscript>Enable JavaScript to browse these screenshots.</noscript>
+ </main>
+</div>
+<dialog id="lightbox" aria-label="Full-size screenshot">
+ <div class="tools"><div id="screenTitle"></div><button id="close">Close</button></div>
+ <div id="stage"><img id="large" width="1280" height="800" alt=""></div>
+ <div class="screenFooter">
+ <div id="screenCaption" aria-live="polite"></div>
+ <div class="screenButtons"><button id="prevPhoto" aria-label="Previous screenshot">Previous</button><span id="progress"></span><button id="nextPhoto" aria-label="Next screenshot">Next</button><button id="zoom">Zoom in</button><a id="original" target="_blank" rel="noopener">Original</a></div>
+ </div>
+</dialog>
+</body></html>

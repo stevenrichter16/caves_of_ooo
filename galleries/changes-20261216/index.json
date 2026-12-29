@@ -1,0 +1,801 @@
+[
+ {
+  "sha": "49002ba21",
+  "time": "00:10",
+  "subject": "Aim one ground pour from any carried vessel and keep self-drench separate",
+  "docs": [
+   "Docs/Verification/MachineSystems/PourCursor20261215/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/PourCursor20261215/1-menu.png",
+   "Docs/Verification/MachineSystems/PourCursor20261215/2-centerTrue.png",
+   "Docs/Verification/MachineSystems/PourCursor20261215/3-blocked.png",
+   "Docs/Verification/MachineSystems/PourCursor20261215/4-all.png",
+   "Docs/Verification/MachineSystems/PourCursor20261215/5-outcome.png"
+  ],
+  "id": 1
+ },
+ {
+  "sha": "cc698e1b0",
+  "time": "00:20",
+  "subject": "Show immediate healing and treatment limits before spending a dose",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRecovery20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRecovery20261216/1-preview.png",
+   "Docs/Verification/MachineSystems/CombatRecovery20261216/2-aftermath.png",
+   "Docs/Verification/MachineSystems/CombatRecovery20261216/3-choice.png",
+   "Docs/Verification/MachineSystems/CombatRecovery20261216/4-choice.png"
+  ],
+  "id": 2
+ },
+ {
+  "sha": "062f60d63",
+  "time": "00:25",
+  "subject": "Distinguish natural recovery from treatment in the combat log",
+  "docs": [
+   "Docs/Verification/MachineSystems/RecoveryCause20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/RecoveryCause20261216/1-recovery.png",
+   "Docs/Verification/MachineSystems/RecoveryCause20261216/2-recovery.png",
+   "Docs/Verification/MachineSystems/RecoveryCause20261216/3-continued.png"
+  ],
+  "id": 3
+ },
+ {
+  "sha": "ba9f6f82b",
+  "time": "00:47",
+  "subject": "Show visible bystanders and first contact before throwing a treatment",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatSightline20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatSightline20261216/1-east.png",
+   "Docs/Verification/MachineSystems/CombatSightline20261216/2-body.png",
+   "Docs/Verification/MachineSystems/CombatSightline20261216/3-result.png",
+   "Docs/Verification/MachineSystems/CombatSightline20261216/4-beside.png",
+   "Docs/Verification/MachineSystems/CombatSightline20261216/5-behind.png"
+  ],
+  "id": 4
+ },
+ {
+  "sha": "496342034",
+  "time": "00:57",
+  "subject": "Keep specific ability refusals and explain empty hotbar slots",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRefusal20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRefusal20261216/1-empty2.png",
+   "Docs/Verification/MachineSystems/CombatRefusal20261216/2-empty2.png",
+   "Docs/Verification/MachineSystems/CombatRefusal20261216/3-choose3.png",
+   "Docs/Verification/MachineSystems/CombatRefusal20261216/4-retry.png"
+  ],
+  "id": 5
+ },
+ {
+  "sha": "527ba0193",
+  "time": "01:15",
+  "subject": "Let a held traveler respond to the adjacent opponent they choose",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/1-try2.png",
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/2-open.png",
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/3-face.png",
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/4-corner.png",
+   "Docs/Verification/MachineSystems/CombatRetreat20261216/5-wait.png"
+  ],
+  "id": 6
+ },
+ {
+  "sha": "b7418d0e5",
+  "time": "01:26",
+  "subject": "Distinguish starting acid damage from a fading coating and show the rinse cost",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatAcid20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatAcid20261216/1-initial.png",
+   "Docs/Verification/MachineSystems/CombatAcid20261216/2-choice.png",
+   "Docs/Verification/MachineSystems/CombatAcid20261216/3-wait.png",
+   "Docs/Verification/MachineSystems/CombatAcid20261216/4-continued.png"
+  ],
+  "id": 7
+ },
+ {
+  "sha": "deb658985",
+  "time": "01:41",
+  "subject": "Report the health actually lost to each visible recurring hit",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatDamage20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatDamage20261216/1-inspect.png",
+   "Docs/Verification/MachineSystems/CombatDamage20261216/2-wait2.png",
+   "Docs/Verification/MachineSystems/CombatDamage20261216/3-last-point.png",
+   "Docs/Verification/MachineSystems/CombatDamage20261216/4-next.png",
+   "Docs/Verification/MachineSystems/CombatDamage20261216/5-load-prior.png"
+  ],
+  "id": 8
+ },
+ {
+  "sha": "5c08f660e",
+  "time": "01:53",
+  "subject": "Name fatal conditions without announcing recovery on death",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/1-next.png",
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/2-end.png",
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/3-continued.png",
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/4-continued.png",
+   "Docs/Verification/MachineSystems/CombatDefeat20261216/5-release.png"
+  ],
+  "id": 9
+ },
+ {
+  "sha": "05d99aab0",
+  "time": "02:25",
+  "subject": "Show visible spell contacts and warn when a direction spends the cast",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRange20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRange20261216/1-choose.png",
+   "Docs/Verification/MachineSystems/CombatRange20261216/2-fired.png",
+   "Docs/Verification/MachineSystems/CombatRange20261216/3-choose.png",
+   "Docs/Verification/MachineSystems/CombatRange20261216/4-fired.png",
+   "Docs/Verification/MachineSystems/CombatRange20261216/5-fired.png"
+  ],
+  "id": 10
+ },
+ {
+  "sha": "bd5bdd835",
+  "time": "02:44",
+  "subject": "Quote each prepared outfit before switching and refuse stale selections",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/1-switch.png",
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/2-switch.png",
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/3-cards.png",
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/4-missing.png",
+   "Docs/Verification/MachineSystems/CombatEquipment20261216/5-automatic.png"
+  ],
+  "id": 11
+ },
+ {
+  "sha": "99edca83a",
+  "time": "03:09",
+  "subject": "Wake surviving sleepers on actual HP loss and refresh vapor without false recovery",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatConditions20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatConditions20261216/1-wait1.png",
+   "Docs/Verification/MachineSystems/CombatConditions20261216/2-wait0.png",
+   "Docs/Verification/MachineSystems/CombatConditions20261216/3-first.png",
+   "Docs/Verification/MachineSystems/CombatConditions20261216/4-first.png",
+   "Docs/Verification/MachineSystems/CombatConditions20261216/5-look.png"
+  ],
+  "id": 12
+ },
+ {
+  "sha": "6b836fe6e",
+  "time": "03:42",
+  "subject": "Preserve southern dispatch yards when fallen beams yield timber",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatYard20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatYard20261216/1-no-tool.png",
+   "Docs/Verification/MachineSystems/CombatYard20261216/2-choice.png",
+   "Docs/Verification/MachineSystems/CombatYard20261216/3-wood-open.png",
+   "Docs/Verification/MachineSystems/CombatYard20261216/4-parked.png",
+   "Docs/Verification/MachineSystems/CombatYard20261216/5-whole-open.png"
+  ],
+  "id": 13
+ },
+ {
+  "sha": "9f810aad3",
+  "time": "03:56",
+  "subject": "Explain free steps blocked by visible residents and companions",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatPassage20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatPassage20261216/1-refusal.png",
+   "Docs/Verification/MachineSystems/CombatPassage20261216/2-request.png",
+   "Docs/Verification/MachineSystems/CombatPassage20261216/3-ask.png",
+   "Docs/Verification/MachineSystems/CombatPassage20261216/4-passage.png",
+   "Docs/Verification/MachineSystems/CombatPassage20261216/5-through.png"
+  ],
+  "id": 14
+ },
+ {
+  "sha": "70325e83c",
+  "time": "04:11",
+  "subject": "Show committed hit and condition damage before reactions, death and rewards",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatSequence20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatSequence20261216/1-exchange.png",
+   "Docs/Verification/MachineSystems/CombatSequence20261216/2-last.png",
+   "Docs/Verification/MachineSystems/CombatSequence20261216/3-last.png"
+  ],
+  "id": 15
+ },
+ {
+  "sha": "780337294",
+  "time": "04:25",
+  "subject": "Keep final-hit effects without announcing new conditions after death",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatOnset20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatOnset20261216/1-outcome.png",
+   "Docs/Verification/MachineSystems/CombatOnset20261216/2-living-wound.png",
+   "Docs/Verification/MachineSystems/CombatOnset20261216/3-credit.png"
+  ],
+  "id": 16
+ },
+ {
+  "sha": "cd80df587",
+  "time": "04:40",
+  "subject": "Explain automatic waits in danger and consume the input that stops travel",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/1-danger.png",
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/2-ten.png",
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/3-one.png",
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/4-ten.png",
+   "Docs/Verification/MachineSystems/CombatWaiting20261216/5-stop.png"
+  ],
+  "id": 17
+ },
+ {
+  "sha": "5a720ea2c",
+  "time": "04:55",
+  "subject": "Honor the indicated adjacent enemy for controller attacks",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatDirection20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatDirection20261216/1-aim.png",
+   "Docs/Verification/MachineSystems/CombatDirection20261216/2-exchange.png",
+   "Docs/Verification/MachineSystems/CombatDirection20261216/3-continued.png",
+   "Docs/Verification/MachineSystems/CombatDirection20261216/4-exchange.png"
+  ],
+  "id": 18
+ },
+ {
+  "sha": "d3d60b217",
+  "time": "05:11",
+  "subject": "Show the pointed creature\u2019s health and conditions before an adjacent action",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatAim20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatAim20261216/1-wounded.png",
+   "Docs/Verification/MachineSystems/CombatAim20261216/2-soaked.png",
+   "Docs/Verification/MachineSystems/CombatAim20261216/3-released.png",
+   "Docs/Verification/MachineSystems/CombatAim20261216/4-again.png",
+   "Docs/Verification/MachineSystems/CombatAim20261216/5-warden.png"
+  ],
+  "id": 19
+ },
+ {
+  "sha": "3104c6c2d",
+  "time": "05:30",
+  "subject": "Return cancelled quick throws to the chosen item and show carried contents",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/1-marked-aim.png",
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/2-marked-back.png",
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/3-look.png",
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/4-aim.png",
+   "Docs/Verification/MachineSystems/CombatQuickThrow20261216/5-after.png"
+  ],
+  "id": 20
+ },
+ {
+  "sha": "cae468dff",
+  "time": "05:41",
+  "subject": "Inspect visible adjacent drops and keep pickup bound to the offered pile",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatPile20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatPile20261216/1-pile.png",
+   "Docs/Verification/MachineSystems/CombatPile20261216/2-info.png",
+   "Docs/Verification/MachineSystems/CombatPile20261216/3-back.png",
+   "Docs/Verification/MachineSystems/CombatPile20261216/4-after.png",
+   "Docs/Verification/MachineSystems/CombatPile20261216/5-again.png"
+  ],
+  "id": 21
+ },
+ {
+  "sha": "9c9c5e39e",
+  "time": "06:06",
+  "subject": "Distinguish neighboring attackers and report thrown impacts before reactions",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatReply20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatReply20261216/1-response.png",
+   "Docs/Verification/MachineSystems/CombatReply20261216/2-history.png",
+   "Docs/Verification/MachineSystems/CombatReply20261216/3-response.png",
+   "Docs/Verification/MachineSystems/CombatReply20261216/4-response.png",
+   "Docs/Verification/MachineSystems/CombatReply20261216/5-impact.png"
+  ],
+  "id": 22
+ },
+ {
+  "sha": "923871595",
+  "time": "06:13",
+  "subject": "Clarify Shank conditions and Flurry attempts in both skill readers",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatSkillTerms20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatSkillTerms20261216/1-flurry.png",
+   "Docs/Verification/MachineSystems/CombatSkillTerms20261216/2-flurry.png",
+   "Docs/Verification/MachineSystems/CombatSkillTerms20261216/3-shank.png",
+   "Docs/Verification/MachineSystems/CombatSkillTerms20261216/4-after.png"
+  ],
+  "id": 23
+ },
+ {
+  "sha": "ae4fda9d2",
+  "time": "06:33",
+  "subject": "Confirm deliberate adjacent skill attacks without spending a bystander\u2019s turn",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/1-question.png",
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/2-trade.png",
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/3-question.png",
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/4-after.png",
+   "Docs/Verification/MachineSystems/CombatCourtesy20261216/5-end.png"
+  ],
+  "id": 24
+ },
+ {
+  "sha": "9cfd9cbbb",
+  "time": "06:43",
+  "subject": "Confirm the actual first person in reach before committing Lunge",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatReach20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatReach20261216/1-question.png",
+   "Docs/Verification/MachineSystems/CombatReach20261216/2-aside.png",
+   "Docs/Verification/MachineSystems/CombatReach20261216/3-question.png",
+   "Docs/Verification/MachineSystems/CombatReach20261216/4-result.png",
+   "Docs/Verification/MachineSystems/CombatReach20261216/5-second.png"
+  ],
+  "id": 25
+ },
+ {
+  "sha": "6cac6234f",
+  "time": "07:08",
+  "subject": "Report the visible trap and entrant before ground reactions and slips",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatLanding20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatLanding20261216/1-cast.png",
+   "Docs/Verification/MachineSystems/CombatLanding20261216/2-outcome.png",
+   "Docs/Verification/MachineSystems/CombatLanding20261216/3-outcome.png",
+   "Docs/Verification/MachineSystems/CombatLanding20261216/4-outcome.png",
+   "Docs/Verification/MachineSystems/CombatLanding20261216/5-slip.png"
+  ],
+  "id": 26
+ },
+ {
+  "sha": "8ff33216d",
+  "time": "07:41",
+  "subject": "Show visible targets along the whole spell line before casting",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatLine20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatLine20261216/1-look3.png",
+   "Docs/Verification/MachineSystems/CombatLine20261216/2-outcome.png",
+   "Docs/Verification/MachineSystems/CombatLine20261216/3-look4.png",
+   "Docs/Verification/MachineSystems/CombatLine20261216/4-look3.png",
+   "Docs/Verification/MachineSystems/CombatLine20261216/5-look6.png"
+  ],
+  "id": 27
+ },
+ {
+  "sha": "9529497ff",
+  "time": "08:12",
+  "subject": "Show how much a patient can recover before spending a dose or meal",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatAid20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatAid20261216/1-offer.png",
+   "Docs/Verification/MachineSystems/CombatAid20261216/2-offered.png",
+   "Docs/Verification/MachineSystems/CombatAid20261216/3-choice.png",
+   "Docs/Verification/MachineSystems/CombatAid20261216/4-inspect.png",
+   "Docs/Verification/MachineSystems/CombatAid20261216/5-after.png"
+  ],
+  "id": 28
+ },
+ {
+  "sha": "d77ca9942",
+  "time": "08:37",
+  "subject": "Show the turn cost of gear changes and confirm the actual items being replaced",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatGear20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatGear20261216/1-confirm.png",
+   "Docs/Verification/MachineSystems/CombatGear20261216/2-commands.png",
+   "Docs/Verification/MachineSystems/CombatGear20261216/3-item.png",
+   "Docs/Verification/MachineSystems/CombatGear20261216/4-cost.png",
+   "Docs/Verification/MachineSystems/CombatGear20261216/5-changed.png"
+  ],
+  "id": 29
+ },
+ {
+  "sha": "cf80493bb",
+  "time": "08:59",
+  "subject": "Describe physical hit locations for shared hand protection and individual feet",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatContact20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatContact20261216/1-result.png",
+   "Docs/Verification/MachineSystems/CombatContact20261216/2-result.png",
+   "Docs/Verification/MachineSystems/CombatContact20261216/3-result.png",
+   "Docs/Verification/MachineSystems/CombatContact20261216/4-result.png",
+   "Docs/Verification/MachineSystems/CombatContact20261216/5-result.png"
+  ],
+  "id": 30
+ },
+ {
+  "sha": "3bdd59b11",
+  "time": "09:11",
+  "subject": "Keep hidden quarry out of pursuit notices and describe the hunter\u2019s actual sense",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/1-cross.png",
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/2-waited.png",
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/3-waited.png",
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/4-waited.png",
+   "Docs/Verification/MachineSystems/CombatPursuit20261216/5-still.png"
+  ],
+  "id": 31
+ },
+ {
+  "sha": "9e82fdc29",
+  "time": "09:40",
+  "subject": "Give each pale hunter one chance to hear a step before it fades",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatHearing20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatHearing20261216/1-after.png",
+   "Docs/Verification/MachineSystems/CombatHearing20261216/2-after.png",
+   "Docs/Verification/MachineSystems/CombatHearing20261216/3-after.png",
+   "Docs/Verification/MachineSystems/CombatHearing20261216/4-follow.png",
+   "Docs/Verification/MachineSystems/CombatHearing20261216/5-felt.png"
+  ],
+  "id": 32
+ },
+ {
+  "sha": "2b14efe52",
+  "time": "09:45",
+  "subject": "Keep unseen bystanders out of combat reports without changing the fight",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatWitness20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatWitness20261216/1-impact.png",
+   "Docs/Verification/MachineSystems/CombatWitness20261216/2-impact.png",
+   "Docs/Verification/MachineSystems/CombatWitness20261216/3-impact.png",
+   "Docs/Verification/MachineSystems/CombatWitness20261216/4-impact.png",
+   "Docs/Verification/MachineSystems/CombatWitness20261216/5-impact.png"
+  ],
+  "id": 33
+ },
+ {
+  "sha": "489688ddc",
+  "time": "10:14",
+  "subject": "Offer direct aid on a burning neighbor and show the remaining fire duration",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatDouse20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatDouse20261216/1-rescue-menu.png",
+   "Docs/Verification/MachineSystems/CombatDouse20261216/2-supplies.png",
+   "Docs/Verification/MachineSystems/CombatDouse20261216/3-water-highlight.png",
+   "Docs/Verification/MachineSystems/CombatDouse20261216/4-after.png",
+   "Docs/Verification/MachineSystems/CombatDouse20261216/5-after.png"
+  ],
+  "id": 34
+ },
+ {
+  "sha": "f0db83ae3",
+  "time": "10:35",
+  "subject": "Let waiting recruits defend in place and stop a chase already underway",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatOrders20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatOrders20261216/1-turn2.png",
+   "Docs/Verification/MachineSystems/CombatOrders20261216/2-held.png",
+   "Docs/Verification/MachineSystems/CombatOrders20261216/3-walking.png",
+   "Docs/Verification/MachineSystems/CombatOrders20261216/4-answer.png",
+   "Docs/Verification/MachineSystems/CombatOrders20261216/5-answer.png"
+  ],
+  "id": 35
+ },
+ {
+  "sha": "eff584398",
+  "time": "10:51",
+  "subject": "Extinguish spent fires while preserving steam, residual heat and fresh ignition",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatQuench20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatQuench20261216/1-after.png",
+   "Docs/Verification/MachineSystems/CombatQuench20261216/2-later.png",
+   "Docs/Verification/MachineSystems/CombatQuench20261216/3-after.png",
+   "Docs/Verification/MachineSystems/CombatQuench20261216/4-after.png",
+   "Docs/Verification/MachineSystems/CombatQuench20261216/5-rescue-menu.png"
+  ],
+  "id": 36
+ },
+ {
+  "sha": "2cbffdf80",
+  "time": "11:08",
+  "subject": "Show local action-blocking conditions only when observed and distinguish thawing from recovery",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatThaw20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatThaw20261216/1-turn.png",
+   "Docs/Verification/MachineSystems/CombatThaw20261216/2-turn.png",
+   "Docs/Verification/MachineSystems/CombatThaw20261216/3-turn.png",
+   "Docs/Verification/MachineSystems/CombatThaw20261216/4-turn.png",
+   "Docs/Verification/MachineSystems/CombatThaw20261216/5-next.png"
+  ],
+  "id": 37
+ },
+ {
+  "sha": "9bed069b2",
+  "time": "11:24",
+  "subject": "Show which condition Evasive Roll would clear and report its removal once",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRoll20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRoll20261216/1-before-menu.png",
+   "Docs/Verification/MachineSystems/CombatRoll20261216/2-before.png",
+   "Docs/Verification/MachineSystems/CombatRoll20261216/3-use.png",
+   "Docs/Verification/MachineSystems/CombatRoll20261216/4-use.png",
+   "Docs/Verification/MachineSystems/CombatRoll20261216/5-before.png"
+  ],
+  "id": 38
+ },
+ {
+  "sha": "75fa79f9f",
+  "time": "11:42",
+  "subject": "Spend one blocked opportunity per deliberate wait or step",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatLock20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatLock20261216/1-0-step.png",
+   "Docs/Verification/MachineSystems/CombatLock20261216/2-2-wait.png",
+   "Docs/Verification/MachineSystems/CombatLock20261216/3-0-wait.png",
+   "Docs/Verification/MachineSystems/CombatLock20261216/4-8-south.png",
+   "Docs/Verification/MachineSystems/CombatLock20261216/5-9-south.png"
+  ],
+  "id": 39
+ },
+ {
+  "sha": "a54925a7a",
+  "time": "11:55",
+  "subject": "Report elemental replies at contact and stop when the attacker falls",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatRetort20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatRetort20261216/1-learned.png",
+   "Docs/Verification/MachineSystems/CombatRetort20261216/2-result.png",
+   "Docs/Verification/MachineSystems/CombatRetort20261216/3-result.png",
+   "Docs/Verification/MachineSystems/CombatRetort20261216/4-result.png",
+   "Docs/Verification/MachineSystems/CombatRetort20261216/5-result.png"
+  ],
+  "id": 40
+ },
+ {
+  "sha": "8b097548b",
+  "time": "12:17",
+  "subject": "Keep Vault aim honest and stop the follow-up when the landing interrupts it",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatVault20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatVault20261216/1-aim.png",
+   "Docs/Verification/MachineSystems/CombatVault20261216/2-aim.png",
+   "Docs/Verification/MachineSystems/CombatVault20261216/3-reveal.png",
+   "Docs/Verification/MachineSystems/CombatVault20261216/4-landing.png",
+   "Docs/Verification/MachineSystems/CombatVault20261216/5-result.png"
+  ],
+  "id": 41
+ },
+ {
+  "sha": "2682dac60",
+  "time": "12:30",
+  "subject": "Stop an interrupted charge before contact and report actual momentum damage",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatCharge20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatCharge20261216/1-learned.png",
+   "Docs/Verification/MachineSystems/CombatCharge20261216/2-report.png",
+   "Docs/Verification/MachineSystems/CombatCharge20261216/3-report.png",
+   "Docs/Verification/MachineSystems/CombatCharge20261216/4-result.png"
+  ],
+  "id": 42
+ },
+ {
+  "sha": "34e6084ca",
+  "time": "12:50",
+  "subject": "Report skill and material damage at the actual HP loss before reactions and XP",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatBonus20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatBonus20261216/1-report.png",
+   "Docs/Verification/MachineSystems/CombatBonus20261216/2-report.png",
+   "Docs/Verification/MachineSystems/CombatBonus20261216/3-report.png",
+   "Docs/Verification/MachineSystems/CombatBonus20261216/4-report.png",
+   "Docs/Verification/MachineSystems/CombatBonus20261216/5-report.png"
+  ],
+  "id": 43
+ },
+ {
+  "sha": "740583a43",
+  "time": "13:56",
+  "subject": "Confirm Charging Strike before moving and preserve recovery through skill loss",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatApproach20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatApproach20261216/1-unseen-before.png",
+   "Docs/Verification/MachineSystems/CombatApproach20261216/2-confirm.png",
+   "Docs/Verification/MachineSystems/CombatApproach20261216/3-ask.png",
+   "Docs/Verification/MachineSystems/CombatApproach20261216/4-unseen-after.png",
+   "Docs/Verification/MachineSystems/CombatApproach20261216/5-skill.png"
+  ],
+  "id": 44
+ },
+ {
+  "sha": "9e0d78f34",
+  "time": "14:08",
+  "subject": "Show what Ward Gleam cleans and when the traveler still needs a rinse",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatGleam20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatGleam20261216/1-before.png",
+   "Docs/Verification/MachineSystems/CombatGleam20261216/2-after.png",
+   "Docs/Verification/MachineSystems/CombatGleam20261216/3-personal.png",
+   "Docs/Verification/MachineSystems/CombatGleam20261216/4-gear.png",
+   "Docs/Verification/MachineSystems/CombatGleam20261216/5-manual.png"
+  ],
+  "id": 45
+ },
+ {
+  "sha": "b21f9fbe7",
+  "time": "14:30",
+  "subject": "Let recruits respect visible Calm during pursuit and defense",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatPeace20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatPeace20261216/1-stay.png",
+   "Docs/Verification/MachineSystems/CombatPeace20261216/2-follow.png",
+   "Docs/Verification/MachineSystems/CombatPeace20261216/3-witness.png",
+   "Docs/Verification/MachineSystems/CombatPeace20261216/4-bolt.png"
+  ],
+  "id": 46
+ },
+ {
+  "sha": "0ae154572",
+  "time": "14:39",
+  "subject": "Show recurring shock, lingering gas and fungal HP loss when it happens",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatAftershock20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatAftershock20261216/1-arc.png",
+   "Docs/Verification/MachineSystems/CombatAftershock20261216/2-gas.png",
+   "Docs/Verification/MachineSystems/CombatAftershock20261216/3-fungus.png"
+  ],
+  "id": 47
+ },
+ {
+  "sha": "cb79c3a33",
+  "time": "15:04",
+  "subject": "End grapples on separation or incapacitation and preserve paired hauls",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatGrip20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatGrip20261216/1-before.png",
+   "Docs/Verification/MachineSystems/CombatGrip20261216/2-stun.png",
+   "Docs/Verification/MachineSystems/CombatGrip20261216/3-blocked.png",
+   "Docs/Verification/MachineSystems/CombatGrip20261216/4-water.png"
+  ],
+  "id": 48
+ },
+ {
+  "sha": "09de8b882",
+  "time": "15:14",
+  "subject": "Name the active coating when it changes HP and protect unseen spill sources",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatCoating20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatCoating20261216/1-before.png",
+   "Docs/Verification/MachineSystems/CombatCoating20261216/2-mire.png",
+   "Docs/Verification/MachineSystems/CombatCoating20261216/3-dry.png",
+   "Docs/Verification/MachineSystems/CombatCoating20261216/4-recovery.png"
+  ],
+  "id": 49
+ },
+ {
+  "sha": "611bacd26",
+  "time": "15:34",
+  "subject": "Show which hand swings before and after placing equipment",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatHands20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatHands20261216/1-before.png",
+   "Docs/Verification/MachineSystems/CombatHands20261216/2-roles.png",
+   "Docs/Verification/MachineSystems/CombatHands20261216/3-choose.png",
+   "Docs/Verification/MachineSystems/CombatHands20261216/4-contact.png",
+   "Docs/Verification/MachineSystems/CombatHands20261216/5-support.png"
+  ],
+  "id": 50
+ },
+ {
+  "sha": "9288fa630",
+  "time": "15:50",
+  "subject": "Distinguish a disarmed item from a marlback\u2019s natural claws",
+  "docs": [
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/README.md"
+  ],
+  "images": [
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/1-before.png",
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/2-book.png",
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/3-claws.png",
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/4-pick.png",
+   "Docs/Verification/MachineSystems/CombatDisarm20261216/5-reply.png"
+  ],
+  "id": 51
+ }
+]

@@ -1,0 +1,238 @@
+1.1 Drench yourself and one Pour action in the same item menu
+1.2 The initial selection is the ground under the traveler
+1.3 The northwest mire refuses water without taking a turn
+1.4 Four units aimed southeast before cancelling
+1.5 A successful underfoot pour wets the traveler by contact
+2.1 The wounded traveler can gain 8 to 26 HP immediately
+2.2 The tonic restored 18 HP before the snake dealt seven
+2.3 Knitmoss shows the immediate HP range in a field satchel
+2.4 Sumpsieve names lingering gas poisoning in the same satchel
+3.1 A healing tonic restores 23 HP, then bleeding stops naturally before the next hit.
+3.2 The same action from the same start leaves bleeding active at 28/44 HP.
+3.3 Fresh Continue still shows bleeding and the one point of bleeding damage.
+4.1 Before the fix, a broad throw claimed it would reach direct targets only.
+4.2 Aiming southeast now shows the traveler and the other snake at [59,10].
+4.3 A snake heals 10 HP and the traveler heals 15. The tonic reaches three targets.
+4.4 The shrine is selected and Parrit is a possible bystander.
+4.5 Moving one square past Parrit makes him first contact in the preview.
+5.1 Before the change, a generic rite failure followed every empty direction.
+5.2 After the change, cancellation and empty ground have distinct messages.
+5.3 The empty slot tells the player how to assign an ability to 3.
+5.4 A valid retry spends a turn. The log shows the result and cooldown.
+6.1 Before the change, pressing north toward the snake gave only the hold message.
+6.2 A failed retreat explains that the traveler can still act.
+6.3 Keyboard north leaves only the northeastern snake alive.
+6.4 Simulated controller northeast leaves the northern snake alive.
+6.5 Waiting permits both snakes to act and gives the traveler a chance to react.
+7.1 Focus explains the fading coating and the two-water rinse while the traveler is rooted.
+7.2 The flask offers a two-water rinse and a separate one-water drench.
+7.3 Waiting lets the acid deal four more damage.
+7.4 Continue after rinsing shows 16 HP, two turns of roots and full wetness.
+8.1 Look confirms one HP and bleeding on the northeast snake.
+8.2 Before the fix, the last point was reported as two.
+8.3 The new log reports one point and awards 21 XP once.
+8.4 After a bite and bleeding, acid took the last point. The separate death line still says something.
+8.5 Loading from defeat returns to six HP with roots and acid still present.
+9.1 Before, a fatal acid tick was attributed to something and the dead traveler was told they could move.
+9.2 A bite leaves 1 HP. Acid corrosion takes it. The traveler gets the reload controls and no recovery messages.
+9.3 After reloading and rinsing, Continue retains 2 HP, bleeding, wetness and the hold. The snake is still there.
+9.4 On the other retry the snake missed. Continue retains 6 HP, the unbroken hold and credit for the counterattack.
+9.5 The living traveler becomes free. A different snake loses its final point to bleeding and pays 21 XP once.
+10.1 The reedfrog is six tiles southwest. Arc Bolt reaches five.
+10.2 Casting now costs the turn. The bolt dissipates.
+10.3 From the same spot after waiting, the frog is within reach.
+10.4 The hit gives five XP. The log names the spell.
+10.5 A different direction electrifies the mire.
+11.1 Before, both commands covered the details and hid the time cost.
+11.2 The same choice now names the sets. A costs one turn. B is free.
+11.3 After switching to A and restarting the game, the cards show the reverse costs.
+11.4 With the original armor on the ground, A explains what is missing.
+11.5 Picking it up put it on, so A is already equipped.
+12.1 Before the change, the traveler repeatedly woke and fell asleep in the log while still unable to act.
+12.2 During renewed exposure, Focus still shows three turns, 11 HP and one sleep onset in the log.
+12.3 Two strikes cost no HP. The traveler remains asleep.
+12.4 After the acid tick the traveler has 12 HP and is still rooted.
+12.5 Look shows the nearby sleeping reedfrog, remaining sleep duration and how it can wake.
+13.1 With no hatchet, Haul stays available and cutting explains the missing tool.
+13.2 The traveler can keep the beam or consume it for two timber.
+13.3 After Continue the traveler stands where the beam was. The log shows the two timber.
+13.4 The released beam gives handling advice without claiming it still blocks a doorway.
+13.5 The intact beam lies west of the traveler. A marlback now occupies the cleared doorway.
+14.1 Kesset blocks the south step. The clock and health are unchanged.
+14.2 Darret can be asked to move.
+14.3 The quartermaster offers the request through Interact.
+14.4 Darret has moved and the traveler stays put.
+14.5 After Continue the traveler occupies Darret’s former square.
+15.1 The last five damage to Perret come before the death and the dog’s reaction. Below that, Kesset’s two blows precede the scrabbler’s death and dropped hatchet.
+15.2 The direct critical hit takes the last HP, followed by death and a single 21 XP award.
+15.3 Waiting at the same square lets one point of bleeding end the fight before the same award.
+16.1 The blow kills Perret. The dog reacts, and the surviving scrabbler is still in the fight.
+16.2 Perret survives the hit with 13 HP and loses another point to bleeding.
+16.3 The last point of damage appears before the death and one award of 21 XP.
+17.1 A long wait is blocked while an enemy is in sight. Waiting one turn is still available.
+17.2 The refusal tells the player how to wait one turn at a time.
+17.3 After Continue the scrabbler gets its turn when the traveler chooses to wait once.
+17.4 An uninterrupted ten turns finish at the southern approach.
+17.5 A deliberate stop ends the long wait without a second action.
+18.1 The red box marks the soaked snake southeast before the first attack.
+18.2 The first hit takes six health and leaves the southeast snake with eight.
+18.3 After Continue the traveler has four health and both snakes remain.
+18.4 Kesset stays safe when ordinary LB points at a friendly warden.
+19.1 South points to a sari-snake with 4 of 14 HP.
+19.2 Southeast points to the other snake at 14 of 14 HP and Soaked.
+19.3 Releasing the stick restores the traveler’s own health and bleeding.
+19.4 On Continue the southeast snake has 1 HP left, Soaked and bleeding.
+19.5 At Gleaners, Kesset’s name and health are visible. Ordinary attack still refuses.
+20.1 The southeast snake, 11/12 water, a 24-character label and the cancel control all fit.
+20.2 Back restores the same marked flask on the second row.
+20.3 After Continue, Look finds the liquid flask on the same cell as the soaked snake.
+20.4 From the same starting position, the healing tonic warns about both bystanders.
+20.5 The dose reaches three targets. The traveler receives 15 HP and a snake receives 10.
+21.1 The visible southeast pile now identifies 11 of 12 water and the one-pound load before taking it.
+21.2 F1 opens the selected flask’s field notes, including its contents.
+21.3 B returns to the same pickup choice after LT plus RT opens Info.
+21.4 The pickup takes a turn. The snake hits and a separate bleeding tick follows.
+21.5 After Continue the throw menu lists both tonics and the recovered flask with 11 water.
+22.1 Before the change both snakes had the same name in the log. The second missed and took four damage.
+22.2 Scrolling back after Continue reveals the hit southeast and the miss, Rejoinder and defeat to the south.
+22.3 The flask hits southeast. Each incoming attack names a different direction.
+22.4 With just one attacker left, the new miss and seven-damage response use its short name.
+22.5 The flask deals one last point to the southeast snake before its death and the award of 21 XP.
+23.1 The old description promised three stacks and listed the same cooldown twice.
+23.2 The revised entry explains that each attempt can miss.
+23.3 The revised entry distinguishes bleeding from missing HP and Soaked.
+23.4 After Continue, the description and remaining cooldown appear together.
+24.1 At Sill, the question names Flurry and Dovrin Ternfold before anything happens.
+24.2 After cancelling and using Continue, Dovrin still trades. His last receipt is for one gladroot seed.
+24.3 The simulated controller offers B to cancel and A to commit Shank.
+24.4 The Tally traveler cancels Follow Through, then asks Darret to step aside.
+24.5 Against the hostile southern snake, Flurry acts immediately and the other snake responds.
+25.1 Lunge names the quartermaster before the traveler commits.
+25.2 After Continue the traveler asks Darret to step aside.
+25.3 Two squares west, the controller prompt offers Attack and Cancel.
+25.4 A deliberate two-square Lunge and the next bleed tick.
+25.5 Now hostile, Darret can be targeted without a second warning.
+26.1 Before the fix, freezing came first and the log named neither direction.
+26.2 After the player walks south, the northeast snake steps into the trap.
+26.3 A controlled eastward cast brings the eastern snake into the trap.
+26.4 An adjacent target cannot move closer. The second snake triggers the trap and slips away.
+26.5 After Continue, F2 shows the trap, freezing, the slip and the missed action in order.
+27.1 Undertow distinguishes north at one step, with no pull, from east at two.
+27.2 The eastern snake lands on the frost trap. The northern one still gets a turn.
+27.3 Rail Spike shows two different sari-snakes in the east line.
+27.4 In Sill, Dovrin and the vine wall behind him are both visible.
+27.5 Oilmark warns that casting on open ground takes a turn.
+28.1 Before the fix, Kesset’s offer showed the item count and no amount of healing.
+28.2 At 13/20 HP one tonic will give Kesset exactly seven HP.
+28.3 Compare the three different healing ranges for the same working porter.
+28.4 The inventory also shows the porter’s current health, the turn cost and the empty tonic flask.
+28.5 The traveler treats Kesset and keeps the empty flask.
+29.1 Replacing the left-hand item by hand costs no turn.
+29.2 The controller menu names the occupied slot and the time cost.
+29.3 The pack shows the timing beside each placement choice.
+29.4 The two prepared outfits show different costs.
+29.5 The scrabbler acted after the outfit change and the traveler has 34 HP.
+30.1 Before, the scrabbler is hit in the handwear.
+30.2 The same first hit lands on the hands and leaves 8 HP.
+30.3 Before, a single foot is called fore-right feet.
+30.4 The frog takes 1 damage on the fore-right foot.
+30.5 A hit on the left hand still names the side and deals 8.
+31.1 The scrabbler loses sight of the traveler at the gap.
+31.2 Before, a concealed target is named in the last line.
+31.3 After, the hidden encounter adds no pursuit line.
+31.4 The visible encounter identifies Copperstripe.
+31.5 A controlled sound hunter loses the stationary traveler.
+32.1 Before the fix the stalker stayed four rows above the traveler’s starting row despite a bare step.
+32.2 The same northwest step now brings the pale stalker closer.
+32.3 Focus shows a hush strip under the traveler. The matriarch stays still.
+32.4 After Continue the traveler steps east onto grass. The matriarch moves closer.
+32.5 The faster traveler reaches felt before the stalker acts. It stays at the starting post.
+33.1 Before the fix, even the scrabbler’s miss named an invisible creature.
+33.2 The visible scrabbler attacks something. The target’s name and health stay private.
+33.3 With both actors in view the same hit names Copperstripe, with five damage and seven HP left.
+33.4 With the attacker hidden the defender remains visible. Only the new bottom message describes this contact.
+33.5 When neither creature is visible no new hit appears. The previous history stays intact.
+34.1 A neighboring scribe has a turn of fire left. With only water the direct rescue sits beside the ground pour.
+34.2 The list offers fire clay, a flask and a waterskin. Fire clay adds no water.
+34.3 Highlighting the flask shows the cost and the risk of greater electrical damage.
+34.4 Kesset is no longer burning. The log records one measure of water and the wetness warning.
+34.5 Waiting out the last turn caused another fire hit and charring.
+35.1 Before the change, Kesset has walked right up to the snake after promising to stay.
+35.2 Stay keeps Kesset beside the traveler for both waits.
+35.3 After Follow, Kesset walks west with the traveler.
+35.4 Kesset defends on the same tile after Continue. The snake can still bite again.
+35.5 From the same saved bite, the attacker moves away and Kesset holds position.
+36.1 The traveler steps east into water. Burning ends at 39 HP and hot steam remains.
+36.2 Waiting twice in the starting square leaves 38 HP and one turn of fire.
+36.3 Drench yourself spends one water. The traveler stays at 40 HP without steam.
+36.4 The stronger fire survives the step into water. Burning, wet and steam are all visible.
+36.5 Kesset still has four turns of fire. The nearby traveler can spend one water to help.
+37.1 The blocked step leaves the traveler in place. The log says “You thaw.”
+37.2 The same recovery while Focus still shows two turns of paralysis.
+37.3 Kesset Lowbank loses an action and thaws in view.
+37.4 Kesset thaws outside sight without a new notice. Earlier history remains.
+37.5 The traveler stirs from hibernation.
+38.1 The selected ability says it would clear bleeding.
+38.2 Details explain that the traveler stays in place and another hit can bring the condition back.
+38.3 Bleeding clears, the southeast snake hits, and a fresh bleed appears.
+38.4 The roll clears hobbling. Focus still shows four turns of roots.
+38.5 Nothing to clear. The refusal costs no turn or cooldown.
+39.1 The spring trap freezes the traveler. A snake also starts a bleed. Focus shows about eight turns of cold.
+39.2 One wait later, the bleed costs three HP, both snakes miss, and the cold display drops to about seven turns.
+39.3 Continuing the earlier frozen save at a different landing. One wait leaves 69 percent cold.
+39.4 Controlled thaw with the snakes paused. The first press finishes the thaw at (42,13).
+39.5 Only the fresh south press moves to (42,14).
+40.1 Frost Retort learned from the Skills screen. The traveler spent the last of four earned points.
+40.2 Before the fix, Rejoinder earned the kill and then both effects claimed another hit.
+40.3 Same miss and lethal Rejoinder. The reward is followed by the other snake’s action, with no extra retorts.
+40.4 After the first death, the other snake misses. Rejoinder and both elements hit the survivor.
+40.5 Controlled heat immunity. Fire deals no damage. Frost deals three to the same southeast snake.
+41.1 Before the fix, aiming at empty-looking grass revealed a red target and a shorter landing.
+41.2 The same hidden creature now leaves a yellow ground cursor.
+41.3 Showing the snake without moving the cursor reveals the red target and marks the trap in yellow.
+41.4 The world log after Continue shows that the frost trap prevented the strike.
+41.5 Leaping over the trap left the traveler clear and froze a pursuer.
+42.1 The earned skill in slot 3 with one point remaining
+42.2 At North Works a trap freezes the traveler and stops the strike
+42.3 The northern snake takes ten damage and the final four, with the momentum line still appearing after XP
+42.4 The game explains which equipment the skill requires and leaves the turn unspent
+43.1 Before the fix the log claims 12 more after death despite only 2 HP remaining
+43.2 After the fix the log shows 8 plus the last 6, then death and 42 XP
+43.3 In another fight bleeding takes the last 2 HP
+43.4 Two sari-snakes collide and take separate losses
+43.5 Ground Pound shows two separate losses before their stuns
+44.1 North Works before the fix
+44.2 Confirmation in the rental yard
+44.3 Ask Darret to move
+44.4 Blocked direction with no strike
+44.5 Charging Strike in the field manual
+45.1 Silent gear recovery
+45.2 Leather armor cleared while personal corrosion remains
+45.3 Free refusal and water cost
+45.4 Three marks cleared with a single cast
+45.5 Ward Gleam in the field manual
+46.1 Stay, with the original bite, the successful cast and both remaining bleed ticks.
+46.2 The traveler and Kesset move west while the smith stays with the snake.
+46.3 Yevven misses, then breaks Calm with a hit for three.
+46.4 Arc Bolt deals five and the snake is stunned.
+47.1 The world log shows the bolt, shock and missed action in order
+47.2 Two separate waits each cost 2 HP from gas poisoning
+47.3 The first wait changes the symptoms and both waits show an injury
+48.1 Before, the stunned strangler still squeezed the traveler.
+48.2 After, the traveler is free when the strangler loses its action.
+48.3 With a wall behind the strangler, Jet Blast drenches it and the traveler still loses 4 HP.
+48.4 The Riverwarden held the traveler in water. The report separates drowning damage from a missed bite.
+49.1 Earlier log ends at the initial coating despite four missing HP.
+49.2 The same walk shows the coating causing damage on four successive turns.
+49.3 Continue preserved two more losses. The log then recorded the coating wearing off.
+49.4 The controlled pool restores only the missing point.
+50.1 Before, the empty left hand gave no hint it would attack first.
+50.2 The left fist leads. The right dagger has a 15% chance to swing.
+50.3 Choose a slot shows both attack roles before the change.
+50.4 The left dagger dealt 6 and the right fist added 1.
+50.5 One hand supports the greatsword. Only the right hand attacks.
+51.1 Before, the dagger fell and the same hand attacked with a “digging rake.”
+51.2 The field manual explains what can still attack after Disarm.
+51.3 The dagger hits the ground. The scrabbler then deals 5 damage with a digging claw.
+51.4 After Continue, the adjacent pile offers one dagger.
+51.5 Taking the dagger costs another turn. The scrabbler lands a 2 HP claw hit.

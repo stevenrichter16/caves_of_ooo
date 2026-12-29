@@ -1,0 +1,26 @@
+const singleHash=/^#fix(\d+)(?:-(\d+))?(-all)?$/;
+const groupHash=/^#(list|gallery)(?:-(dec16|earlier))?$/;
+function readHash(){
+ const m=location.hash.match(singleHash),group=location.hash.match(groupHash);
+ const id=m&&fixes[+m[1]-1]?+m[1]:null;
+ const desired=group?(group[2]||'all'):id?(m[3]?'all':id<=102?'earlier':'dec16'):'dec16';
+ if(period!==desired){period=desired;reset()}else filter();
+ if(id&&!filtered.some(f=>f.id===id))reset();
+ const selected=id||(filtered.some(f=>f.id===current)?current:filtered[0]?.id)||current;
+ const i=id&&fixes[id-1].pics[+m[2]-1]?+m[2]-1:0;
+ go(selected,i,group?group[1]:'reader',true)
+}
+function normalClick(e){return !e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.shiftKey&&e.button===0}
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href^="#"]');if(!a||!normalClick(e))return;
+ e.preventDefault();if(document.body.classList.contains('locked'))drawer(false);
+ const m=a.hash.match(singleHash),group=a.hash.match(groupHash);
+ if(m){
+  if(a.classList.contains('row')&&/^#?\d+$/.test($('query').value.trim())){$('query').value='';filter()}
+  go(+m[1],m[2]?+m[2]-1:0)
+ }else if(group)go(current,photo,group[1])
+});
+for(const button of document.querySelectorAll('[data-period]'))button.onclick=()=>{
+ if(period===button.dataset.period)return;
+ period=button.dataset.period;reset();$('items').scrollTop=0;go(filtered[0].id,0,mode)
+};

@@ -1,0 +1,32 @@
+for(const t of [...new Set(fixes.map(f=>f.topic))].sort())$('topic').add(new Option(topicNames[t]||t,t));
+let period='dec16',current=103,photo=0,filtered=fixes,mode='reader',tiles=[],shown=0,photos=[],photoIndex=0,opener;
+const inPeriod=f=>period==='all'||(period==='dec16'?f.id>102:f.id<=102);
+const route=(id,idx=0)=>'#fix'+id+(idx?'-'+(idx+1):'')+(period==='all'?'-all':'');
+const groupRoute=view=>'#'+view+(period==='all'?'':'-'+period);
+const meta=f=>f.topic+(f.time?' · Dec 16, '+f.time+' CT':'');
+const availability=f=>f.build==='mac'?'Included in the Dec 16 Mac build':'Tested in a private Mac build · On main, awaiting the next Mac release';
+function renderList(){
+ const label=period==='dec16'?'December 16':period==='earlier'?'December 14–15':'All changes';
+ document.title=label+' · Caves of Ooo';
+ $('listTitle').textContent=label;
+ const included=filtered.filter(f=>f.build==='mac').length;
+ const length=filtered.reduce((n,f)=>n+f.pics.length,0);
+ $('listInfo').textContent=[included&&included+' in the Dec 16 Mac build',filtered.length>included&&(filtered.length-included)+' tested privately',length+(length===1?' screenshot':' screenshots')].filter(Boolean).join('  ·  ');
+ const frag=document.createDocumentFragment();
+ for(const f of filtered){
+   const card=el('article','summaryCard'),top=el('div','cardmeta'),head=el('h2'),link=el('a',null,f.title);
+   link.href=route(f.id);head.append(link);
+   top.append(el('span',null,'#'+f.id+'   ·   '+meta(f)),el('span','status '+f.build,f.build==='mac'?'Mac build':'Private test'));
+   const wrap=el('div','cardrow'),body=el('div','cardtext'),media=el('div','cardmedia');
+   for(const [name,value] of [['Before',f.before],['Fix',f.fix],['Example',f.example]]){
+     const p=el('p');p.append(el('strong',null,name+' '),document.createTextNode(value));body.append(p);
+   }
+   const i=f.lead||0,[src,caption]=f.pics[i],hero=el('a','tilepic'),img=new Image(),all=el('a','allpics','View fix and '+f.pics.length+(f.pics.length===1?' screenshot':' screenshots')+' ›');
+   hero.href=src;img.alt=caption;img.src=src;img.loading='lazy';img.width=1280;img.height=800;
+   hero.onclick=e=>{if(normalClick(e)){e.preventDefault();openSeries(f,i,hero)}};
+   hero.append(img);all.href=route(f.id);
+   media.append(hero,el('p',null,caption),all);wrap.append(body,media);card.append(top,head,wrap);frag.append(card);
+ }
+ $('listEntries').replaceChildren(frag)
+}
+function openSeries(f,i,opener){openPhoto(f.pics.map((p,n)=>({f,i:n,p})),i,opener)}
