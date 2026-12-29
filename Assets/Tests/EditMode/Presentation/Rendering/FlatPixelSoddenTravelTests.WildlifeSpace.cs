@@ -130,7 +130,9 @@ namespace CavesOfOoo.Tests
         [TestCase("Riverwarden", 3, -1, 3, 25, 25)]
         [TestCase("Furrowstalker", 3, 1, 0, 18, 18)]
         [TestCase("Furrowstalker", 3, 1, 0, 22, 30)]
-        [TestCase("PrickleBrowGecko", 4, -1, 1, 11, 11)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 2, 2)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 3, 36)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 11, 36)]
         [TestCase("PrickleBrowGecko", 4, -1, 1, 24, 36)]
         [TestCase("PrickleBrowGecko", 5, 1, 2, 16, 36)]
         [TestCase("PrickleBrowGecko", 5, 1, 2, 19, 27)]
@@ -159,6 +161,7 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 2, 36, 35)]
         [TestCase("PrickleBrowGecko", 5, 1, 2, 17, 27, 35)]
         [TestCase("Riverwarden", 3, -1, 3, 16, 20, 20)]
         public void WildlifeSpaceRemembersAContactWhenAnotherActorArrivesInTheSamePose(

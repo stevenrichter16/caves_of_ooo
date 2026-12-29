@@ -106,7 +106,10 @@ namespace CavesOfOoo.Rendering
                         settleUntil = closeRow switch
                         {
                             0 when phase >= 21 => 30,
-                            1 when phase >= 24 => Frames,
+                            // Once the gnat appeared in open air, let the
+                            // interruption end the lure. Moving it to the
+                            // short arc would put it under the visitor.
+                            1 when openPhase >= 2 => Frames,
                             2 when openPhase >= 17 => 27,
                             2 when phase >= 16 => Frames,
                             3 when openPhase >= 16 => 20,
