@@ -28,7 +28,7 @@ PARTS = {
     "shoulder": (4, (7, "kack"), (5, "kcaaatk"), (4, "kcaattk"), (4, "kcatkk"), (5, "aatk")),
     # Keep a notch ahead of the bib under the projecting lower jaw.
     "bib": (4, (10, "kkkkk"), (9, "tkbk"), (9, "kssbk"), (9, "kmbk")),
-    "head": (1, (10, "kk"), (8, "kaackk"), (8, "kaakekk"), (7, "kcaatacck"), (8, "at.kkkk")),
+    "head": (1, (10, "kkkk"), (8, "kaackakk"), (8, "kaakekak"), (7, "kcaatacck"), (8, "at.kkkk")),
     "spine_far": (0, (9, "f"), (10, "ck"), (11, "c")),
     "spine_near": (1, (6, "f"), (7, "cc"), (9, "c")),
 }
