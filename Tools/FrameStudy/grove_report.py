@@ -1,0 +1,66 @@
+"""Pool comparable Grovelands day/night trials. Refuse any route deviation."""
+import csv
+import math
+import sys
+import statistics
+from pathlib import Path
+
+# Tile transitions are the same ones validated by check_grove.py in the film.
+route = "13RRR9RU99R9ULLLLLLLLLLLD33D"
+delta = {"1":(-1,1), "3":(1,1), "9":(1,-1), "R":(1,0), "L":(-1,0), "U":(0,-1), "D":(0,1)}
+
+
+def trial(folder, period, phase):
+    start = 3010 if period == "day" else 9010
+    positions = [(start, 35, 13)]
+    if phase == "walk":
+        for key in route:
+            t, x, y = positions[-1]
+            dx, dy = delta[key]
+            positions.append((t+10, x+dx, y+dy))
+    frames, steps = [], []
+    index = 0
+    with (folder/f"{period}-{phase}.csv").open() as f:
+        for row in csv.DictReader(f):
+            frame = tuple(float(row[c]) for c in ("frameMs","AirMs","lastGpuMs","ZoneMs","TurnsMs"))
+            actual = tuple(int(row[c]) for c in ("tick","x","y"))
+            if actual != positions[index]:
+                index += 1
+                if index >= len(positions) or actual != positions[index]:
+                    raise ValueError(f"{folder} {period} {phase}, unexpected move {index} to {actual}")
+                steps.append(frame)
+            frames.append(frame)
+    if index+1 != len(positions) or not frames:
+        raise ValueError(f"{folder} {period} {phase}, incomplete run")
+    return frames, steps
+
+
+def pct(values, p):
+    return round(sorted(values)[math.ceil(len(values)*p)-1], 3) if values else ""
+
+
+def main(paths):
+    if not paths:
+        raise SystemExit("supply one or more trial directories")
+    if len({(path/"system.txt").read_text() for path in paths}) != 1:
+        raise ValueError("different hardware or settings")
+    out = csv.writer(sys.stdout, lineterminator="\n")
+    out.writerow("period phase frames fps median_ms p95_ms p99_ms max_ms over_60fps_budget over_20ms over_33ms air_p95_ms idle_gpu_p95_ms zone_p95_ms turns_p95_ms".split())
+    for period in ("day","night"):
+        samples = {"idle": [], "walk": [], "step": []}
+        for path in paths:
+            for phase in ("idle","walk"):
+                frames,steps = trial(path, period, phase)
+                samples[phase].extend(frames)
+                samples["step"].extend(steps)
+        for phase, rows in samples.items():
+            frames, air, gpu, zone, turns = zip(*rows)
+            fps = round(1000/statistics.mean(frames),2) if phase != "step" else ""
+            out.writerow([period, phase, len(rows), fps, pct(frames,.5), pct(frames,.95), pct(frames,.99),
+                          max(frames), *(sum(v>budget for v in frames) for budget in (1000/60,20,1000/30)),
+                          pct(air,.95), pct([v for v in gpu if v>0],.95) if phase=="idle" else "",
+                          pct(zone,.95), pct(turns,.95)])
+
+
+if __name__ == "__main__":
+    main([Path(p) for p in sys.argv[1:]])

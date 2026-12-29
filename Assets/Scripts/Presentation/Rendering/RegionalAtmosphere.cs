@@ -52,6 +52,7 @@ namespace CavesOfOoo.Rendering
         // visibility on return, retaining the integrated wind and cloud state.
         internal void Suspend()
         {
+            UnbindGroveBodies();
             picks.Clear();
             pixels?.Hide();
             if (vegetation) vegetation.HideWind();
@@ -115,6 +116,7 @@ namespace CavesOfOoo.Rendering
             pixels ??= new WeatherPixels(grid, "Regional atmosphere", AnimatedEntityRenderer.BodySortingOrder - 1);
             pixels.Begin();
             if (outside) Air();
+            if (region == BiomeType.Grovelands) DrawMycelium(tick);
             if (outside && vegetation) vegetation.Dust.Draw(this, tick);
             foreach (var source in sources)
             {
@@ -147,11 +149,17 @@ namespace CavesOfOoo.Rendering
             }
 
             sources.Clear();
-            if (region == BiomeType.Grovelands) ClearColumnLight();
+            bool grove = region == BiomeType.Grovelands;
+            if (grove)
+            {
+                ClearColumnLight();
+                ClearGroveDepth();
+            }
             if (outside) RegionalRain.ProjectShelter(current, shelter, true);
             bool hasDecks = current.UpperLayout != null;
             bool fen = region == BiomeType.Sodden;
             bool surfaces = fen && vegetation;
+            bool wood = grove && vegetation;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
@@ -179,6 +187,7 @@ namespace CavesOfOoo.Rendering
                         if (vegetation.ShowsWater(current, slot)) next.r = 255;
                         reed = vegetation.CoveredReed(current, slot);
                     }
+                    if (wood && deck == null) ObserveGroveDepth(key, slot);
                     var surface = deck ?? cell;
                     ObserveSource(surface, reed ?? surface.GetTopVisibleObject(), key, ref next);
                 }
@@ -186,7 +195,11 @@ namespace CavesOfOoo.Rendering
                 sample = next;
                 changed = true;
             }
-            if (region == BiomeType.Grovelands) changed |= ResolveColumnLight();
+            if (grove)
+            {
+                ResolveGroveDepth();
+                changed |= ResolveColumnLight();
+            }
             UpdateSky(changed, any);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
@@ -271,6 +284,7 @@ namespace CavesOfOoo.Rendering
             if (skyMaterial) Release(skyMaterial);
             if (mask) Release(mask);
             if (noise) Release(noise);
+            ReleaseGroveDepth();
         }
     }
 }

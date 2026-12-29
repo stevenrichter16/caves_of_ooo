@@ -1,0 +1,29 @@
+using CavesOfOoo.Core;
+
+namespace CavesOfOoo.Rendering
+{
+    internal enum GroveSurface : byte
+    {
+        Closed, Ground, Grass, Water, Foliage, Tree, Crown, Elder
+    }
+
+    public partial class EnvironmentSpriteRenderer
+    {
+        // Both full and incremental paints have already resolved the submitted
+        // surfaces. Leaves are in zone order, wind and water in tilemap order.
+        internal GroveSurface GroveAt(Zone zone, int key, int slot)
+        {
+            if (zone != foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled)
+                return GroveSurface.Closed;
+            if (leaves != null && !ReferenceEquals(leaves[key].Elder, null))
+                return GroveSurface.Elder;
+            var art = windArt[slot];
+            if (art.g == Crown) return GroveSurface.Crown;
+            if (art.g == Tree) return GroveSurface.Tree;
+            if (WetSlot(slot)) return GroveSurface.Water;
+            if (art.b != 0 || art.g is Herb or Rush or Shrub || art.g == Covered + Rush || art.g == Covered + Shrub)
+                return GroveSurface.Foliage;
+            return art.r == Grass ? GroveSurface.Grass : GroveSurface.Ground;
+        }
+    }
+}

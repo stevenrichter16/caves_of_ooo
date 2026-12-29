@@ -55,7 +55,8 @@ namespace CavesOfOoo.Rendering
             skyTime = seconds;
             skySpeed = speed;
             // The sky takes as long to darken as the trees take to bend.
-            skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0));
+            var wind = new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0);
+            skyMaterial.SetVector(Wind, wind);
             float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
             float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
             if (region == BiomeType.Sodden)
@@ -66,7 +67,19 @@ namespace CavesOfOoo.Rendering
                 reedLight = night * night * (1 - .85f * cloudCover);
             }
             else
-                skyMaterial.SetVector(GroveLight, new Vector4(night, raining ? 1 : 0, setting, (float)skyDistance));
+            {
+                var light = new Vector4(night, raining ? 1 : 0, setting, (float)skyDistance);
+                var travel = new Vector4((float)driftX, (float)driftY, 0, 0);
+                skyMaterial.SetVector(GroveLight, light);
+                skyMaterial.SetVector(GroveDrift, travel);
+                if (groveBody)
+                {
+                    groveBody.SetVector(GroveLight, light);
+                    groveBody.SetVector(GroveDrift, travel);
+                    groveBody.SetVector(Wind, wind);
+                    groveBody.SetFloat(Clock, (float)seconds);
+                }
+            }
         }
 
         void ClearColumnLight()
@@ -117,6 +130,7 @@ namespace CavesOfOoo.Rendering
             // Never query blockers in a hidden or covered intermediate cell.
             foreach (var column in columns)
                 ProjectColumnLight(column.cell, column.lamp, column.seed);
+            ConnectMycelium();
             columns.Clear();
             bool changed = false;
             for (int i = 0; i < exposure.Length; i++)
@@ -135,6 +149,7 @@ namespace CavesOfOoo.Rendering
             maskDirty |= changed;
             if (!outside || !any)
             {
+                UnbindGroveBodies();
                 if (sky) sky.enabled = false;
                 return;
             }
@@ -183,7 +198,16 @@ namespace CavesOfOoo.Rendering
             if (raining) strength *= .70f;
             // Both light passes sample between cells but test sight at the centre.
             bool lit = mode is Sky.Shafts or Sky.Fen;
-            if (mode != Sky.Shafts) skyMaterial.SetVector(GroveLight, Vector4.zero);
+            if (mode == Sky.Shafts)
+            {
+                skyMaterial.SetTexture("_GroveDepth", groveDepth);
+                BindGroveBodies();
+            }
+            else
+            {
+                UnbindGroveBodies();
+                skyMaterial.SetVector(GroveLight, Vector4.zero);
+            }
             if (mode != Sky.Fen) skyMaterial.SetVector(FenLight, Vector4.zero);
             if (lit) strength = 1;
             else skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));

@@ -36,6 +36,7 @@ shutil.copyfile(tools/'FrameStudy.cs',src/'FrameStudy.cs')
 build = clone/'Assets/Editor/PlayHarnessBuild.cs'
 shutil.copyfile(tools.parent/'PlayHarness/BuildOnly/PlayHarnessBuild.cs',build)
 patch(build,'com.cavesofooo.playharness','com.cavesofooo.framestudy')
+shutil.copyfile(tools/'GroveDepthFilm.cs',src/'GroveDepthFilm.cs')
 shutil.copyfile(tools/'ComparePaint.cs',src/'ComparePaint.cs')
 
 def method(file,signature,section,counter=''):

@@ -166,6 +166,7 @@ namespace CavesOfOoo.Rendering
             _flatRepaintCells.Clear();
             _flatResumeOwners.Clear();
             _zone = zone;
+            _groveLit = false;
         }
 
         public void SetPresentationVisible(bool visible)
@@ -525,7 +526,7 @@ namespace CavesOfOoo.Rendering
             view.ForcedIdle = false;
             view.HasPendingReaction = false;
             view.Body.flipX = false;
-            view.Body.sharedMaterial = view.Flat ? _flatMaterial : _sharedMaterial;
+            view.Body.sharedMaterial = view.Flat ? FlatBodyMaterial : _sharedMaterial;
             ConfigureShadow(view);
             view.BodyTransform.localPosition = Vector3.zero;
             view.RootTransform.position = CellAnchor(x, y, entity);
@@ -1005,6 +1006,7 @@ namespace CavesOfOoo.Rendering
             _flatMotionCatalog = null;
             _flatPatchbearerMotionCatalog?.Dispose();
             _flatPatchbearerMotionCatalog = null;
+            DestroyOwned(_groveBodyMaterial);
             DestroyOwned(_flatMaterial);
             DestroyOwned(_sharedMaterial);
         }

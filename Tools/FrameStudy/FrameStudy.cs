@@ -177,6 +177,20 @@ public sealed partial class FrameStudy : MonoBehaviour
             $"{Screen.width}x{Screen.height} quality={QualitySettings.GetQualityLevel()} sync={QualitySettings.vSyncCount} target={Application.targetFrameRate} " +
             $"clockHz={Watch.Frequency} mode={WorldPresentationSettings.Mode} compare={compare}\n");
         yield return new WaitForSecondsRealtime(1);
+        if (Environment.GetEnvironmentVariable("COO_GROVE") == "1")
+        {
+            if (compare) { Fail("Use a separate paint run"); yield break; }
+            foreach (string period in new[] { "day", "night" })
+            {
+                Enter("6.5.0",35,13,period == "day" ? 3010 : 9010);
+                input.CameraFollow.StepGameplayZoom(false);
+                yield return Study(period+"-idle", 3);
+                yield return Study(period+"-walk", 7, GroveDepthFilm.Route);
+            }
+            File.WriteAllText(Path.Combine(destination, "done"), "ok");
+            Application.Quit(0);
+            yield break;
+        }
         if (Environment.GetEnvironmentVariable("COO_TRAVEL") == "1")
         {
             if (compare) { Fail("Travel and tile comparison are separate trials"); yield break; }
@@ -357,7 +371,7 @@ public sealed partial class FrameStudy : MonoBehaviour
                 }
                 else
                 {
-                    Tap(action=='R'?Key.RightArrow:action=='L'?Key.LeftArrow:action=='U'?Key.UpArrow:Key.DownArrow);
+                    Tap(GroveDepthFilm.Translate(action));
                     release=true;
                 }
             }

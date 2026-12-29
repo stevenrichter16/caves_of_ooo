@@ -230,7 +230,7 @@ namespace CavesOfOoo.Rendering
             plane.enabled = false;
             plane.transform.SetParent(transform, false);
             plane.gameObject.layer = owner.Body.gameObject.layer;
-            plane.sharedMaterial = owner.Body.sharedMaterial;
+            plane.sharedMaterial = owner.Flat ? _flatMaterial : owner.Body.sharedMaterial;
             return plane;
         }
 

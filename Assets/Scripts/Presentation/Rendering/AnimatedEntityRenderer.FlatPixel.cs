@@ -14,7 +14,31 @@ namespace CavesOfOoo.Rendering
         private PeatWorksFigures _peatFigures;
         private OpenGarlandArt _garland;
         private FlatPixelPatchbearerMotionCatalog _flatPatchbearerMotionCatalog;
-        private Material _flatMaterial;
+        private Material _flatMaterial, _groveBodyMaterial;
+        private bool _groveLit;
+        private Material FlatBodyMaterial => _groveLit ? _groveBodyMaterial : _flatMaterial;
+
+        // Only the body receives raking light. Keep contact shadows, lids,
+        // tools and impact planes on their original unlit material.
+        internal Material SetGroveBodyLight(bool active)
+        {
+            if (active && !_flatPixelMode) return null;
+            if (active && !_groveBodyMaterial)
+            {
+                var shader = Resources.Load<Shader>("GroveBody");
+                if (!shader) return null;
+                _groveBodyMaterial = new Material(shader)
+                    { name = "Grove actor light", hideFlags = HideFlags.HideAndDontSave };
+            }
+            if (_groveLit != active)
+            {
+                _groveLit = active;
+                foreach (var view in _views.Values)
+                    if (view.Flat) view.Body.sharedMaterial = FlatBodyMaterial;
+            }
+            return active ? _groveBodyMaterial : null;
+        }
+
         private readonly HashSet<int> _flatRepaintCells = new HashSet<int>();
         private readonly List<Entity> _flatResumeOwners = new List<Entity>();
 
@@ -82,6 +106,7 @@ namespace CavesOfOoo.Rendering
             ClearViews();
             _flatResumeOwners.Clear();
             _flatPixelMode = active;
+            _groveLit = false;
             if (active && _flatMotionCatalog == null)
                 _flatMotionCatalog = new FlatPixelActorMotionCatalog();
             if (active && _flatPatchbearerMotionCatalog == null)
@@ -578,7 +603,7 @@ namespace CavesOfOoo.Rendering
                 lids.layer=view.Body.gameObject.layer;
                 lids.transform.SetParent(view.BodyTransform,false);
                 view.Lids=lids.AddComponent<SpriteRenderer>();
-                view.Lids.sharedMaterial=view.Body.sharedMaterial;
+                view.Lids.sharedMaterial=_flatMaterial;
                 view.Lids.sortingOrder=view.Body.sortingOrder+1;
             }
             var pose=_walkingBlink.Pose(index,elapsed>=.04f && elapsed<.15f);
