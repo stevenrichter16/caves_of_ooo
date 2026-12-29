@@ -376,7 +376,9 @@ def draw(species, index, t, body, dusk=False):
         )
         dot(tip, y + 10 - round(3 * lash), amber)
     else:
-        im.alpha_composite(tail, (x, y))
+        # On the common grazer the hip rocks back during the nuzzle.
+        # Fold the tip under it to clear a neighbor behind the adult.
+        im.alpha_composite(tail, (8 if index == 8 and not regional else x, y))
     for a in range(16):
         im.alpha_composite(torso.crop((a, 0, a + 1, 24)), (x + a, y + slope(a)))
     # Sway tips behind the shoulder; keep their roots attached.

@@ -60,9 +60,9 @@ namespace CavesOfOoo.Rendering
                 return ((seed/51 + played*stride) % Count)*Frames + age;
             }
 
-            // A visible neighbor one step from the hunting ground can walk
-            // into it during a leap. Choose the shorter arc before takeoff.
-            // Once crowded, never unfold the gesture again in midair.
+            // A visible neighbor a step from the action can walk into it
+            // during a leap or a visit. Choose the shorter version early
+            // and stay with that choice for the rest of the gesture.
             internal int CloseRow(string sheet, ref int index)
             {
                 if (index < 0) return -1;
@@ -86,6 +86,8 @@ namespace CavesOfOoo.Rendering
                         ("PrickleBrowGecko", 3) when Busy(-1, anticipate) => 1,
                         ("PrickleBrowGecko", 4) when Busy(1, anticipate) || Occupied(-1) => 2,
                         ("Riverwarden", 2) when Busy(-1, anticipate) => 3,
+                        ("ReedbackGrazer", 8) when Busy(-1, anticipate) => AdultNod,
+                        (GrazerDay or GrazerNight, 8) when Busy(1, anticipate) => AdultNod,
                         _ => -1
                     };
                     // A cell repaint can fall within the same body step.
@@ -191,13 +193,16 @@ namespace CavesOfOoo.Rendering
         // Only load the short strips when two visible bodies actually
         // share the reach of a lure or hunt. Keep the original pose IDs.
         const int CloseCount = 4;
+        // The calf shares the field's twilight page. Clip a cached view of
+        // the parent from that page instead of loading another texture.
+        internal const int AdultNod = CloseCount;
         Texture2D closeAtlas;
         Tile[] closePoses;
 
         internal Tile Pose(string sheet, int index, int light = 0, int closeRow = -1)
         {
             if (index < 0) return null;
-            if (closeRow >= 0)
+            if (closeRow >= 0 && closeRow != AdultNod)
             {
                 if (closePoses == null)
                 {
@@ -211,6 +216,7 @@ namespace CavesOfOoo.Rendering
                         Slice(closePoses, closeAtlas, sheet, offset, index);
                 }
             }
+            bool nod = closeRow == AdultNod && index % Frames is >= 4 and <= 31;
             if (light is > 0 and < PeatWorksRelief.DuskSteps)
             {
                 var page = sheet switch
@@ -219,7 +225,7 @@ namespace CavesOfOoo.Rendering
                     GinDay or GinNight => gin ??= new Twilight(GinDay, GinNight),
                     _ => null
                 };
-                if (page != null && page.Atlas) return page.Pose(sheet, index, light, collecting);
+                if (page != null && page.Atlas) return page.Pose(sheet, index, light, collecting, nod);
             }
             if (!sheets.TryGetValue(sheet, out var poses))
             {
@@ -229,25 +235,48 @@ namespace CavesOfOoo.Rendering
                     sheets.Add(sheet, null);
                     return null;
                 }
-                poses = new Tile[Frames*Count];
+                poses = SheetCache(sheet);
                 sheets.Add(sheet, poses);
                 textures.Add(sheet, texture);
             }
-            if (poses == null || poses[index]) return poses?[index];
-            return Slice(poses, textures[sheet], sheet, index);
+            if (poses == null) return null;
+            if (!nod && poses[index]) return poses[index];
+            return Slice(poses, textures[sheet], sheet, index, nod: nod);
         }
 
-        static Tile Slice(Tile[] poses, Texture2D atlas, string sheet, int index, int original = -1)
+        static Tile[] SheetCache(string sheet) => new Tile[Frames *
+            (sheet is "ReedbackGrazer" or GrazerDay or GrazerNight ? Count + 1 : Count)];
+
+        static Tile Slice(Tile[] poses, Texture2D atlas, string sheet, int index, int original = -1, bool nod = false)
         {
-            var rect = new Rect(index%Columns*Size, atlas.height-(index/Columns+1)*Size, Size, Size);
-            var sprite = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
+            int slot = index;
+            int left = 0, width = Size;
+            if (nod)
+            {
+                int phase = index % Frames;
+                slot = Count*Frames + phase;
+                if (poses[slot]) return poses[slot];
+                original = index;
+                // In grazer.calf_visit the calf passes behind the adult on
+                // entry and exit. Hold the same row's rest there. The adult
+                // shifts a pixel away from the calf through the deep nod.
+                // Keep the far edge inside the actor's own cell too.
+                int pose = phase switch { < 9 or > 28 => 0, 28 => 9, _ => phase };
+                index += pose - phase;
+                left = pose >= 11 && sheet == "ReedbackGrazer" ? 9 : 8;
+                width = pose >= 11 ? 15 : 16;
+            }
+            // Keep the 32px source cel's center fixed even for a cropped view.
+            var rect = new Rect(index%Columns*Size + left, atlas.height-(index/Columns+1)*Size, width, Size);
+            var pivot = new Vector2((Size/2f - left) / width, .5f);
+            var sprite = Sprite.Create(atlas, rect, pivot, 16, 0, SpriteMeshType.FullRect);
             var tile = ScriptableObject.CreateInstance<Tile>();
             tile.sprite = sprite;
             tile.flags = TileFlags.None;
             tile.colliderType = Tile.ColliderType.None;
             sprite.hideFlags = tile.hideFlags = HideFlags.HideAndDontSave;
             sprite.name = tile.name = "Study " + sheet + " " + (original < 0 ? index : original);
-            return poses[index] = tile;
+            return poses[slot] = tile;
         }
 
         // The field and marsh paint the resting animal on PeatWorksPalette's
@@ -258,10 +287,12 @@ namespace CavesOfOoo.Rendering
             readonly Texture2D day, night;
             internal readonly Texture2D Atlas;
             readonly int[] levels = new int[Count];
-            readonly Tile[] dawn = new Tile[Frames*Count], dusk = new Tile[Frames*Count];
+            readonly Tile[] dawn, dusk;
 
             internal Twilight(string dayName, string nightName)
             {
+                dawn = SheetCache(dayName);
+                dusk = SheetCache(nightName);
                 day = Load(dayName);
                 night = Load(nightName);
                 // An unsupported import keeps the original endpoint fallback.
@@ -276,7 +307,7 @@ namespace CavesOfOoo.Rendering
 
             bool dirty;
 
-            internal Tile Pose(string sheet, int index, int step, bool defer)
+            internal Tile Pose(string sheet, int index, int step, bool defer, bool nod)
             {
                 int action = index / Frames;
                 if (levels[action] != step)
@@ -304,7 +335,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (current != sheet) Atlas.name = current = sheet;
                 var poses = step < PeatWorksRelief.DuskSteps/2 ? dawn : dusk;
-                return poses[index] ? poses[index] : Slice(poses, Atlas, sheet, index);
+                return !nod && poses[index] ? poses[index] : Slice(poses, Atlas, sheet, index, nod: nod);
             }
 
             internal void Upload()

@@ -174,6 +174,7 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("ReedbackGrazer", 9, -1, FieldBehaviorArt.AdultNod)]
         [TestCase("Riverwarden", 3, -1, 3)]
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
@@ -194,6 +195,64 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((study - 1) * 36 + 1, index);
         }
 
+        [TestCase("ReedbackGrazer", -1, 0, 0)]
+        [TestCase("ReedbackGrazer-Field", 1, 0, 0)]
+        [TestCase("ReedbackGrazer-Field", 1, 9, 13)]
+        [TestCase("ReedbackGrazer-Field-Night", 1, 11, 0)]
+        [TestCase("ReedbackGrazer-Field-Night", 1, 20, 13)]
+        public void WildlifeSpaceKeepsTheGrazerNodOnItsOwnPage(string sheet, int side, int light, int arrival)
+        {
+            var watcher = new FieldBehaviorArt.Watch(Add("ReedbackGrazer"));
+            Add("ReedbackGrazer", X - side);
+            Add("ReedbackGrazer", X + 3 * side);
+            var here = zone.GetCell(X, Y);
+            var visitor = Add("Player", X + side);
+            var there = zone.GetCell(X + side, Y);
+            there.IsVisible = false;
+            using var art = new FieldBehaviorArt();
+            const int first = 8 * FieldBehaviorArt.Frames;
+            for (int phase = 0; phase < 72; ++phase)
+            {
+                int index = watcher.Sample(here, 100 + phase, 9, false);
+                var full = art.Pose(sheet, index, light);
+                if (phase == arrival)
+                {
+                    Assert.AreEqual(-1, watcher.CloseRow(sheet, ref index));
+                    there.IsVisible = true;
+                }
+                if (phase == arrival + 1) zone.RemoveEntity(visitor);
+                int row = watcher.CloseRow(sheet, ref index);
+                Assert.AreEqual(first + phase % 36, index);
+                bool busy = phase >= arrival && phase < 36;
+                Assert.AreEqual(busy ? FieldBehaviorArt.AdultNod : -1, row);
+                var page = full.sprite.texture;
+                uint before = page.updateCount;
+                var shown = art.Pose(sheet, index, light, row);
+                Assert.AreSame(page, shown.sprite.texture);
+                Assert.AreEqual(before, page.updateCount);
+                Assert.AreEqual(full.name, shown.name);
+                Assert.AreEqual(full.sprite.rect.height, shown.sprite.rect.height);
+                Assert.AreEqual(full.sprite.pivot.y, shown.sprite.pivot.y);
+                Assert.AreEqual(16, shown.sprite.rect.x % 32 + shown.sprite.pivot.x, .0001f);
+                Assert.AreSame(shown, art.Pose(sheet, index, light, row));
+                if (!busy || phase < 4 || phase > 31)
+                    Assert.AreSame(full, shown);
+                else
+                {
+                    Assert.AreNotSame(full, shown);
+                    int peak = phase is >= 11 and <= 27 ? 7 : 8;
+                    var vertices = shown.sprite.vertices;
+                    Assert.AreEqual(4, vertices.Length);
+                    foreach (var v in vertices)
+                    {
+                        float x = side * v.x * 16f;
+                        Assert.IsTrue(Mathf.Approximately(x, -8f) || Mathf.Approximately(x, peak));
+                    }
+                }
+            }
+        }
+
+        [TestCase("ReedbackGrazer", 9, -1, FieldBehaviorArt.AdultNod)]
         [TestCase("Riverwarden", 3, -1, 3)]
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
