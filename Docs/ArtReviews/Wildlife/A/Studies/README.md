@@ -115,3 +115,29 @@ The blind viewer of the six-row motion study saw all six lower, lengthen to the 
 A conflicting first impression warranted another structural check on the Furrowstalker. Each lineup begins with the seventh body and tries six variations. The site plate uses the path, green stems, ripe stems and night, top to bottom. The six columns become the six rows of the jump plate. Their order is the current drawing, Lash, Cream, Arrow, Bound and Rise.
 
 Rise helps the shape of a stationary animal. In the jump, the heavier and lower brushes become harder to follow in the furrow. The two most pointed faces shorten the space between tooth and forefoot at landing. The pale face loses the break from the chest. Keep the original of these six for its raised brush, dark band under the eye and visible wrist. An initial reversal at 1× remains in the recognition record.
+
+## Keeping the animal in view
+
+These are native trial drawings composited over captured backgrounds. The short study films run twice at 12 Hz. Use the batch films for Unity footage. Count rows from the top.
+
+**The grazer and the frog** · [A runner under four hooves](VoleFlank.png) · [Where the tongue meets the gnat](Slant.png)
+
+The original drawings lead each strip. A high vole disappears under the near hoof. Brightening the entire back makes a yellow dash. Row four keeps two touching light pixels and a dark crown below the feet. Shorten the run at both ends and let the thin tail unwind so the whole shape fits. In row four of the frog plate, the insect veers up and left of the brow. The tongue reaches it on poses 16–17. The longest diagonal in row five briefly reads as a horn.
+
+**Cricket pounce** · [Coil studies](SpringCoil.mp4) · [Lead studies](SpringLead.mp4) · [Coil poses](SpringCoil.png) · [Lead poses](SpringLead.png)
+
+The four columns show the path, green row, ripe row and night. In the first film, compare row three of the five with row five. The shorter brush moves into the coil sooner. The muzzle still waits for the wrist. In the second film, row two extends the neck before takeoff. At 1× this gives a rightward look while the hips are still moving left. The landing survives unchanged. Remove the two black heel pixels where the crouch crept past the standing toes on poses 07–10. The compact hop needs no extra reach.
+
+**Tail for a Pillow** · [Study film](Sleeper.mp4) · [Profiles and turns](Sleeper.png)
+
+A fresh viewer saw a round cat or fox from the front, a fox in profile and a loaf in the reversed pose. The old tucked animal looked like a dark rabbit or squirrel. The front view showed the face most clearly. The side view kept the muzzle visible from standing through sleep and back. Choose the latter, keep the ear twitch and give the body one more step into the fold. The hip drops first. The eyes close before the tail reaches the cheek. On waking the cheek rises before the trailing tip unwinds.
+
+**At the waterline** · [Nose and eye](EyeLine.png)
+
+The pale line of the upper jaw joined the gold of the eye. At greatest depth the original brow remained bright below the surface eye. Separate the eye using the two-pixel notch of row three and cover the sinking brow on the last wet row. Keep the two original plate highlights. The darker plate trial had little effect on the profile in the reeds.
+
+**On the sand** · [Folded throat](FoldedFan.png) · [Elbow and cheek](Cheek.png) · [Five trials and sleep](Cheek.mp4) · [Compare similar poses](BesideRub.mp4)
+
+Removing just the highest yellow dot in the fifth row separates the warm bib from the mouth. The dimmest versions lose its triangular edge and suggest an open slit. Keep the original expanded fan and the glint of the distant elbow.
+
+The second plate shows the old rub, a cheek slide, a flank drag, a shoulder roll, the refined cheek slide and sleep. The upright flank still shakes in place. Turning onto the shoulder hides the contact behind the tail. Row five folds the front leg, draws the cheek three pixels forward, releases pressure, then draws it two more from the reset. Two short ridges of moving grains keep the action distinct from the peeling ribbon and the rear foot's three straw kicks.

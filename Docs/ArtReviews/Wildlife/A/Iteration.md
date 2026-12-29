@@ -220,3 +220,34 @@ The probes used 0.2126 R + 0.7152 G + 0.0722 B on the rendered values. They help
 The staged neighbor began in view on one side in 16 recordings of 72 samples. In four more sets it entered mid-action at sample 8, 18, 20 or 24. Each set covered four hunts or lures and four versions of the visit. Five paid player approaches reached the intended cell at tick 3620. The player’s arrival from two cells away was anticipated. In an artificial insertion at 08, the cricket and gnat changed position by about eleven and ten pixels as the drawings shortened. The next animal remained clear. This is an abrupt interruption. There is no measured everyday frequency for it.
 
 The five full runs and four alternate sheets recorded 3,240 ordered poses. The broad suite passed 1,935 of 1,939 with zero failures, one skip and three inconclusive allocation checks. The next pass tests late arrivals in the clover, the planted nod, the bird’s perch and all three kicks. User review remains open.
+
+## Eighth integrated review
+
+[First look](Studies/EighthLook.png) · [First motion](Studies/EighthMotion.png) · [Trials after review](Studies/README.md#keeping-the-animal-in-view)
+
+The player at `7fa1d1d32` carried the compact clover and stationary nod, the revised bird and the early straw toss. A new viewer read the unlabeled images before the three informed reviewers' advice was considered. The table paraphrases the answer in display order. These are readings by agents. No human verdict is implied.
+
+| Row | At native size | With enlargement |
+| --- | --- | --- |
+| 1 · W05 | Blue bird with an orange beak. A long tail rises and curls left, with a pale speck. | Long-snouted lizard or small dragon. A winged speck stays by the tip. |
+| 2 · W03 | Green frog with an expanding throat. | Several pulses. |
+| 3 · W01 | Fawn or dog touches or eats a green thing. | Stem returns in the mouth. |
+| 4 · W04 | Grey water bird in the still. A large pink triangle opens to the left and closes without contact. | Left-facing crocodile, teeth and eye. |
+| 5 · W02 | Rusty rabbit or rodent. A short spring to the left, with a green shape on the right. | Pointed-eared cat or fox jumps right. A bug escapes above the head. |
+| 6 · W04 | Disappears underwater, leaving bubbles and a ripple. | Returns to the surface. |
+| 7 · W01 | Blue speck with wings crosses above the nose. | Butterfly perches on a high point of the back. |
+| 8 · W04 | A yellow form lifts and settles near the head. | Winged rider perches and leaves to the left. Species unclear. |
+
+### What to keep
+
+The reviewers separately inspected the 50 main performances, variants and field scenes. The shoot covered 1,800 main and 1,440 alternate poses. All 50 main clips start and end on their own rest drawing. The W01 clover now bends visibly beneath the middle lip in company at 07–19, then snaps upward at 20. Both adult hooves stay still in the crowded visit. The pale breast stays distinct at the dry perch. A passenger on the long jaw briefly suggests two heads at 10–19, but the approach and separate departure at 26–30 resolve it. The gecko now throws straw with its rear toes. Keep those four corrections and the compact pounce. In the wet natural encounter, all 206 visible spray pools mapped to the saved basin material.
+
+### What still failed
+
+1. **W01.** The moving flank could disappear under the foreleg. Lower it and preserve two touching pale pixels.
+2. **W02.** The bright sweep leftward still fooled a viewer into reversing the open jump. At the other extreme, the sleeper held a dark vertical wedge for about 1.7 seconds. The near-black leg stayed outside the curl. Give the jump a leading muzzle and the sleeper a folded flank and broad russet brush.
+3. **W03.** The gnat strike ran between the eyes at full reach. Keep the intercept and gulp, move the strike to the left. The mouth still reaches right for dew.
+4. **W04.** The surface eye joined the nose stripe. A second bright band from the descending brow remained on the last wet row. Preserve the back plates and remove that lower reflection.
+5. **W05.** The bright spot immediately beneath the nose suggested a beak. Remove only the top point of the folded bib. One reviewer read a low braced rub. Another saw a shiver, with no clear reaction against the ground. Compare the cheek slide, flank and roll with sleep and the rear kick.
+
+The broad suite passed 1,948 of 1,952 cases. One was skipped, three allocation checks were inconclusive and none failed. All 95 checks in the separate warmed run passed. A door elsewhere in the world caused an extra full repaint on two paid turns. Test a renderer guard separately against a fresh draw on the same frame. Do not change those turns.
