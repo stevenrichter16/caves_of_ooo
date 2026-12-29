@@ -1,0 +1,130 @@
+"""Rebuild native wildlife in a temporary directory and verify what Unity imports.
+
+Run with Python 3, Pillow and optionally --baseline GIT_REV for pixel counts.
+The comparison covers the ten primary sheets and their five regional variants.
+"""
+
+import argparse
+import contextlib
+from io import BytesIO
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+from PIL import Image
+
+import build
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def decoded(source, size):
+    with Image.open(source) as image:
+        require(image.size == size and image.mode == "RGBA", f"{source}: expected {size} RGBA")
+        return image.copy()
+
+
+def check_import(path):
+    meta = Path(str(path) + ".meta")
+    fields = {s.strip() for s in meta.read_text().splitlines()}
+    expected = {
+        "enableMipMap: 0", "filterMode: 0", "wrapU: 1", "wrapV: 1",
+        "spritePixelsToUnits: 16", "textureCompression: 0",
+        "spritePivot: {x: 0.5, y: 0.5}",
+    }
+    require(expected <= fields, f"{meta}: missing {sorted(expected - fields)}")
+
+
+def at_revision(rev, path):
+    spec = f"{rev}:{path.relative_to(build.ROOT).as_posix()}"
+    return subprocess.check_output(["git", "show", spec], cwd=build.ROOT)
+
+
+def check_atlas(atlas, name, roots, compact=False):
+    for row, rest in enumerate(roots):
+        for j in range(36):
+            x, y = 32 * (j % 18), 64 * row + 32 * (j // 18)
+            frame = atlas.crop((x, y, x + 32, y + 32))
+            label = f"{name}, row {row}, pose {j}"
+            box = frame.getchannel("A").getbbox()
+            require(box, f"{label}: empty")
+            if j in (0, 35):
+                require(frame.tobytes() == rest, f"{label}: rest mismatch")
+            if compact:
+                l, t, r, b = box
+                require(l >= 8 and r <= 24 and t >= 4 and b <= 28, f"{label}: outside cell {box}")
+
+
+def verify(export, rev):
+    root = build.SHEETS
+    manifest = Path(build.__file__).with_name("behaviors.json")
+    names = json.loads(manifest.read_bytes())
+    require((export / manifest.name).read_bytes() == manifest.read_bytes(), "Manifest differs")
+    require(list(names) == list(build.ACTORS) and len(names) == 10, "Unexpected cast or order")
+    for species, actions in names.items():
+        require(len(actions) == len(set(actions)) == 10, f"{species}: expected ten unique gestures")
+    if rev:
+        require(manifest.read_bytes() == at_revision(rev, manifest), "Baseline behavior order changed")
+
+    expected = {p.relative_to(export) for p in export.rglob("*.png")}
+    installed = {p.relative_to(root) for p in root.rglob("*.png")}
+    require(installed == expected, f"Generated / installed mismatch: {installed ^ expected}")
+    for file in sorted(expected):
+        check_import(root / file)
+        with Image.open(export / file) as source:
+            current = decoded(root / file, source.size)
+            require(source.mode == "RGBA" and source.tobytes() == current.tobytes(),
+                    f"{file}: installed pixels differ from generator")
+            if file.parent.name == "Bodies":
+                require(source.size == (16, 16), f"{file}: unexpected body size")
+
+    sheets = sorted(p for p in expected if len(p.parts) == 1)
+    regional = {"GinFrog-Marsh", "GinFrog-Marsh-Night", "GroveLanternMoth-Grove",
+                "ReedbackGrazer-Field", "ReedbackGrazer-Field-Night"}
+    require({p.stem for p in sheets} == set(names) | regional, "Unexpected primary or regional sheets")
+    rest = {}
+    for file in sheets:
+        name = file.stem
+        atlas = decoded(root / file, (576, 640))
+        rest[name] = atlas.crop((0, 0, 32, 32)).tobytes()
+        check_atlas(atlas, name, [rest[name]] * 10)
+        if rev:
+            prior = decoded(BytesIO(at_revision(rev, root / file)), atlas.size)
+            # Each gesture occupies two consecutive rows of 18 frames.
+            counts = []
+            for row in range(10):
+                box = (0, 64 * row, 576, 64 * (row + 1))
+                a, b = prior.crop(box).tobytes(), atlas.crop(box).tobytes()
+                counts.append(sum(a[i:i + 4] != b[i:i + 4] for i in range(0, len(a), 4)))
+            print(name, sum(counts), "changed RGBA pixels by gesture", *counts)
+
+    close = ["Furrowstalker", "PrickleBrowGecko", "PrickleBrowGecko", "Riverwarden"]
+    contexts = {"CloseQuarters": close}
+    contexts.update({n + "-Herd": [n, n] for n in rest if n.startswith("ReedbackGrazer")})
+    for key, owners in contexts.items():
+        atlas = decoded(root / "Context" / (key + ".png"), (576, 64 * len(owners)))
+        check_atlas(atlas, key, [rest[n] for n in owners], compact=True)
+    compact = {Path("Context") / (n + ".png") for n in contexts}
+    bodies = {Path("Bodies") / ("wild_" + n + ".png") for n in build.bodies.BODIES}
+    require(set(sheets) | compact | bodies == expected, "Unexpected context or body textures")
+    print(f"Verified {len(expected)} textures, 100 gestures, 5,400 regular and 360 compact poses.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--baseline", help="Local Git revision to compare with the installed sheets")
+    args = parser.parse_args()
+    if args.baseline is not None:
+        args.baseline = subprocess.check_output(
+            ["git", "rev-parse", "--verify", "--end-of-options", args.baseline + "^{commit}"],
+            cwd=build.ROOT, text=True,
+        ).strip()
+    with TemporaryDirectory() as tmp:
+        with contextlib.redirect_stdout(sys.stderr):
+            build.build(Path(tmp))
+        verify(Path(tmp), args.baseline)
