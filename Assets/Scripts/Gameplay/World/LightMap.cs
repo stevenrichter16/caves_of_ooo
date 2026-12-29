@@ -10,6 +10,9 @@ namespace CavesOfOoo.Core
     /// </summary>
     public class LightMap
     {
+        // Rays near a lamp repeatedly cross the same cells. Cache only
+        // intermediate obstacles, for the duration of one synchronous solve.
+        private readonly byte[] _occlusion = new byte[Zone.Width * Zone.Height];
         private float[,] _brightness;
         private Color[,] _tint;
         private readonly float[,] _authoredGroundLightWeights = new float[Zone.Width, Zone.Height];
@@ -121,6 +124,7 @@ namespace CavesOfOoo.Core
                 }
             }
 
+            System.Array.Clear(_occlusion, 0, _occlusion.Length);
             AddDeskLamp(zone, deskLamps.Left);
             AddDeskLamp(zone, deskLamps.Right);
 
@@ -289,9 +293,14 @@ namespace CavesOfOoo.Core
                 // Don't check the final cell
                 if (cx == x1 && cy == y1) break;
 
-                var cell = zone.GetCell(cx, cy);
-                if (cell != null && (cell.BlocksSight() || zone.TileState.ObscuresSight(cx, cy)))
-                    return false;
+                ref byte state = ref _occlusion[cy * Zone.Width + cx];
+                if (state == 0)
+                {
+                    var cell = zone.GetCell(cx, cy);
+                    state = cell != null && (cell.BlocksSight() || zone.TileState.ObscuresSight(cx, cy))
+                        ? (byte)2 : (byte)1;
+                }
+                if (state == 2) return false;
             }
 
             return true;

@@ -25,6 +25,17 @@ namespace CavesOfOoo.Tests
             public override bool HandleEvent(GameEvent e)
             { if (e.ID == "EndTurn") { Turns++; OnTurn?.Invoke(); } return true; }
         }
+        [Test] public void ColdIndexIncludesDerivedPartsOnceInOwnerOrder()
+        {
+            var zone = new Zone();
+            var first = new Entity(); first.AddPart(new DerivedThermal());
+            var second = new Entity(); second.AddPart(new ThermalPart()); second.AddPart(new DerivedThermal());
+            zone.AddEntity(first, 7, 1);
+            zone.AddEntity(new Entity(), 4, 1);
+            zone.AddEntity(second, 1, 1);
+            CollectionAssert.AreEqual(new[] { first, second }, Indexed<ThermalPart>(zone));
+            CollectionAssert.AreEqual(new[] { first, second }, Indexed<DerivedThermal>(zone));
+        }
         [Test] public void PartIndexTracksEntryMovementAttachmentRemovalAndInheritance()
         {
             var zone = new Zone(); var e = new Entity();
@@ -71,6 +82,27 @@ namespace CavesOfOoo.Tests
             first.GetPart<TurnProbe>().OnTurn = () => { order.Add("first"); Make("new", 0, 0); };
             MaterialSimSystem.TickMaterialEntities(zone);
             CollectionAssert.AreEqual(new[] { "first", "second", "third", "last" }, order);
+        }
+        [Test] public void BothMaterialPassesUsePositionsFromBeforeActiveCallbacks()
+        {
+            var zone = new Zone();
+            var turns = new List<int>();
+            Entity Place(int x, bool steam)
+            {
+                var owner = new Entity();
+                owner.AddPart(new TurnProbe { OnTurn = () => turns.Add(x) });
+                owner.AddPart(new LifespanPart { TurnsRemaining = 5 });
+                Assert.True(zone.AddEntity(owner, x, 2));
+                if (steam) Assert.True(owner.ApplyEffect(new SteamEffect(), null, zone));
+                return owner;
+            }
+            Place(12, true);
+            Place(8, false);
+            var earliest = Place(2, false);
+            var firstSteam = Place(10, true);
+            firstSteam.GetPart<TurnProbe>().OnTurn += () => Assert.True(zone.MoveEntity(earliest, 16, 2));
+            MaterialSimSystem.TickMaterialEntities(zone);
+            CollectionAssert.AreEqual(new[] { 10, 12, 2, 8 }, turns);
         }
         [Test] public void TerrainSourceAttachmentAndRemovalUpdateTheNextSeed()
         {

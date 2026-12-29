@@ -133,7 +133,16 @@ namespace CavesOfOoo.Tests
             Add("Grass");Add("Reeds");
             using var paint=new Paint(world,zone);
             paint.Step();
-            Assert.False(PeatArt(paint.GroundAt(X,Y)));
+            // Lampwell now shares the atlas with the marsh. Verify that it
+            // keeps its own field turf and never receives the wild reed art.
+            var ground=paint.GroundAt(X,Y);
+            if (id==PeatWorksRelief.LampwellMouth)
+            {
+                Assert.True(PeatWorksRelief.IsLampwellMouth(zone));
+                Assert.True(PeatArt(ground));
+                Assert.AreEqual(PeatWorksRelief.FieldGrass(X,Y),PeatWorksPalette.LocalFrame(ground.sprite.rect));
+            }
+            else Assert.False(PeatArt(ground));
             Assert.False(PeatArt(paint.At(X,Y)));
         }
     }

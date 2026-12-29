@@ -62,6 +62,19 @@ namespace CavesOfOoo.Tests
             Assert.GreaterOrEqual(TileReactionSystem.Count, 5);
         }
 
+        [TestCase("")]
+        [TestCase("heat")]
+        public void ReloadingACoatingOnlyRuleAllowsQuietWaterToReact(string channel)
+        {
+            var zone = new Zone();
+            zone.TileState.WriteCoating(2, 3, "water", ZoneTileState.Permanent);
+            Assert.Zero(TileReactionSystem.ResolveZone(zone));
+            TileReactionSystem.Initialize(@"{""Reactions"":[{""ID"":""quiet"",""InputCoating"":""water"",
+                ""InputEnergy"":""" + channel + @""",""MinEnergy"":0,""ConsumeCoating"":true}]}");
+            Assert.AreEqual(1, TileReactionSystem.ResolveZone(zone));
+            Assert.False(zone.TileState.HasCoating(2, 3, "water"));
+        }
+
         // ── The canonical reaction ───────────────────────────────
 
         [Test]

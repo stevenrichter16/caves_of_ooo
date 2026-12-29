@@ -297,6 +297,28 @@ namespace CavesOfOoo.Tests
         // ====================================================================
 
         [Test]
+        public void RaysLightTheSmokeCellButRefreshTheShadowWhenItClears()
+        {
+            var zone = new Zone();
+            var lamp = new Entity { ID="lamp", BlueprintName="TestLight" };
+            lamp.AddPart(new LightSourcePart { Enabled=true, Radius=6, Intensity=.8f });
+            Assert.True(zone.AddEntity(lamp, 10, 10));
+            var map = new LightMap();
+            map.Compute(zone);
+            float clear = map.GetBrightness(14, 10);
+            Assert.Greater(clear, map.AmbientLevel);
+
+            zone.TileState.WriteCloud(11, 10, "smoke", 5);
+            map.Compute(zone);
+            Assert.Greater(map.GetBrightness(11, 10), map.AmbientLevel);
+            Assert.AreEqual(map.AmbientLevel, map.GetBrightness(14, 10));
+
+            zone.TileState.WriteCloud(11, 10, "steam", 5);
+            map.Compute(zone);
+            Assert.AreEqual(clear, map.GetBrightness(14, 10));
+        }
+
+        [Test]
         public void MovingLightsPreserveBlendOrderAcrossPartChangesAndReindexing()
         {
             var zone = new Zone();

@@ -40,16 +40,16 @@ namespace CavesOfOoo.Core
                 Collect(zone.GetReadOnlyEntitiesWithPart<ThermalPart>(), unique, candidates);
                 Collect(zone.GetReadOnlyEntitiesWithPart<StatusEffectsPart>(), unique, candidates);
                 Collect(zone.GetReadOnlyEntitiesWithPart<LifespanPart>(), unique, candidates);
-                zone.SortInCellOrder(candidates);
                 LastCandidateCount = candidates.Count;
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     var obj = candidates[i];
                     if (obj.HasTag("Creature")) continue;
-                    if (obj.HasEffect<BurningEffect>() || obj.HasEffect<SteamEffect>())
+                    var status = obj.GetPart<StatusEffectsPart>();
+                    if (status != null && (status.HasEffect<BurningEffect>() || status.HasEffect<SteamEffect>()))
                     { active.Add(obj); continue; }
-                    if (obj.HasEffect<WetEffect>() || obj.HasEffect<FrozenEffect>()
-                        || obj.HasEffect<AcidicEffect>() || obj.HasEffect<ElectrifiedEffect>()
+                    if (status != null && (status.HasEffect<WetEffect>() || status.HasEffect<FrozenEffect>()
+                        || status.HasEffect<AcidicEffect>() || status.HasEffect<ElectrifiedEffect>())
                         || obj.GetPart<LifespanPart>() != null)
                     { passive.Add(obj); continue; }
                     var thermal = obj.GetPart<ThermalPart>();
@@ -57,6 +57,10 @@ namespace CavesOfOoo.Core
                         passive.Add(obj);
                 }
 
+                // Most water and vegetation is at ambient temperature. Sort
+                // only the two dispatch lists, both before the first callback.
+                if (active.Count > 1) zone.SortInCellOrder(active);
+                if (passive.Count > 1) zone.SortInCellOrder(passive);
                 for (int i = 0; i < active.Count; i++)
                 {
                     Entity entity = active[i];

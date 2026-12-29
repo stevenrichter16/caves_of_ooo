@@ -98,9 +98,20 @@ namespace CavesOfOoo.Core
             Zone.EntityOrderSnapshot order, int afterRank, List<Entity> remaining)
         {
             remaining.Clear();
+            // Freshly indexed sources already follow the zone snapshot.
+            // Reattachments and reused dictionary slots can break that order.
+            int previous = afterRank;
+            bool ordered = true;
             for (int i = 0; i < sources.Count; i++)
-                if (order.RankOf(sources[i]) > afterRank) remaining.Add(sources[i]);
-            remaining.Sort(order);
+            {
+                var owner = sources[i];
+                int rank = order.RankOf(owner);
+                if (rank <= afterRank) continue;
+                if (rank < previous) ordered = false;
+                previous = rank;
+                remaining.Add(owner);
+            }
+            if (!ordered) remaining.Sort(order);
         }
 
         /// <summary>

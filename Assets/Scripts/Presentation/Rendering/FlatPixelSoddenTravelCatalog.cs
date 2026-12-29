@@ -148,8 +148,10 @@ namespace CavesOfOoo.Rendering
         public bool TryResolveForeground(Zone zone, int x, int y, Entity owner, out Tile tile)
         {
             tile = null;
-            if (!ReadyCell(zone, x, y, out _) || !Selected(zone, x, y, owner)) return false;
-            if (owner?.BlueprintName == "AcidPool")
+            if (owner?.BlueprintName is not ("AcidPool" or "DryBrush" or "Duckboard" or "MirePool"
+                or "PeatBank" or "DeadTree" or "Reeds" or "StoneWall")) return false;
+            if (!ReadyCell(zone, x, y, out var cell) || !Selected(zone, x, y, owner)) return false;
+            if (owner.BlueprintName == "AcidPool")
             {
                 if (!TryAcidOwner(zone, x, y, out var pool, out _) || !ReferenceEquals(pool, owner)) return false;
                 tile = acid; return true;
@@ -169,7 +171,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (owner.BlueprintName == "Duckboard")
                 {
-                    if (!TryBoardOwner(zone, x, y, out var board) || !ReferenceEquals(board, owner)) return false;
+                    if (!IsDisclosedBoard(zone, cell, owner, out var board) || !ReferenceEquals(board, owner)) return false;
                     frame = BoardMask(zone, x, y);
                 }
                 tile = travel[frame];
@@ -193,6 +195,20 @@ namespace CavesOfOoo.Rendering
             foreach (var owner in cell.Occupants)
             {
                 if (!Placed(zone, cell, owner)) continue;
+                // OrdinaryFloor already rejects invalid ownership, competing
+                // materials and fixture roles for these two base materials.
+                if (owner.BlueprintName == "Grass")
+                {
+                    if (grassOwner != null || !OrdinaryFloor(owner, true)) return false;
+                    grassOwner = owner;
+                    continue;
+                }
+                else if (owner.BlueprintName == "StoneFloor")
+                {
+                    if (stoneOwner != null || !OrdinaryFloor(owner, false)) return false;
+                    stoneOwner = owner;
+                    continue;
+                }
                 // Hidden/foreign/custodied owners cannot disclose themselves by
                 // erasing visible ground. Independent actual tile state still wins.
                 if (VisiblePhysicalOwner(owner))
@@ -218,16 +234,6 @@ namespace CavesOfOoo.Rendering
                     else if (!(IsSupportedZone(zone) && FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(owner))
                         && CompetingGround(owner, state, x, y)
                         && !PeatWorksRelief.SpireGroundOwner(zone,cell,owner)) return false;
-                }
-                if (owner.BlueprintName == "Grass")
-                {
-                    if (grassOwner != null || !OrdinaryFloor(owner, true)) return false;
-                    grassOwner = owner;
-                }
-                else if (owner.BlueprintName == "StoneFloor")
-                {
-                    if (stoneOwner != null || !OrdinaryFloor(owner, false)) return false;
-                    stoneOwner = owner;
                 }
             }
             if (dew && (fixture || grassOwner == null || stoneOwner != null)) return false;
@@ -409,7 +415,7 @@ namespace CavesOfOoo.Rendering
             return board != null && (ReferenceEquals(selectedOwner, board)
                 || BoardCover(selectedOwner) && Placed(zone, cell, selectedOwner) && VisiblePhysicalOwner(selectedOwner));
         }
-        static bool BoardCover(Entity owner)
+        internal static bool BoardCover(Entity owner)
             => owner != null && (owner.HasTag("Player") || owner.HasTag("Creature") || owner.HasTag("Item")
                 // Remains inherit PhysicalObject, not Item. Keep the surface
                 // beneath them just as we do for other loose objects.
@@ -625,8 +631,13 @@ namespace CavesOfOoo.Rendering
         {
             // Shared edge colors keep the coarse density patches from becoming
             // checkerboard paving. Preserve the old per-cell stone variant hash.
-            // The zone's own map coordinates (identical to the wilderness table; sites are not in it).
-            var (px, py, _) = WorldMap.FromZoneID(zone.ZoneID); var point = new Vector2Int(px, py);
+            // Only special sites need to parse the address. Ordinary surface
+            // coordinates were computed once when the catalog was loaded.
+            if (!coordinates.TryGetValue(zone.ZoneID, out var point))
+            {
+                var (px, py, _) = WorldMap.FromZoneID(zone.ZoneID);
+                point = new Vector2Int(px, py);
+            }
             uint seed = unchecked((uint)WorldLocationContext.For(zone).WorldSeed);
             uint value = unchecked((uint)((point.x * Zone.Width + x) / 7) * 0x9e3779b1u
                 ^ (uint)((point.y * Zone.Height + y) / 5) * 0x85ebca77u

@@ -224,23 +224,30 @@ namespace CavesOfOoo.Core
         {
             var zone = CurrentZone;
             if (zone == null) return null;
-
+            var fixtures = zone.GetIdleFurniture();
             var rng = Rng;
 
-            foreach (var entity in zone.GetReadOnlyEntities())
+            for (int i = 0; i < fixtures.Count; i++)
             {
-                // Quick filter: only furniture with idle-query-capable parts
-                if (!entity.HasPart<ChairPart>() && !entity.HasPart<BedPart>())
-                    continue;
-
+                var entity = fixtures[i];
                 // 1% chance to consider each piece of furniture per tick
                 if (rng.Next(100) >= 1) continue;
 
                 // Keep the normal roll, but skip distant furniture before QueryOffer reserves it.
                 if (AwayFromPost(entity)) continue;
 
+                var order = zone.GetEntityOrderSnapshot();
                 var offer = IdleQueryEvent.QueryOffer(entity, ParentEntity);
                 if (offer != null) return offer;
+
+                // A declined query can attach or remove furniture parts.
+                // Resume after this owner without rerolling earlier ones.
+                var current = zone.GetIdleFurniture();
+                if (current == fixtures) continue;
+                fixtures = current;
+                int cursor = order.RankOf(entity);
+                i = -1;
+                while (i + 1 < fixtures.Count && order.RankOf(fixtures[i + 1]) <= cursor) i++;
             }
             return null;
         }

@@ -36,6 +36,12 @@ namespace CavesOfOoo.Rendering
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
             }
 
+            internal bool LightsNeighbors => dynamicTint && owner.HasPart<LightSourcePart>();
+
+            internal bool UnlitBed(in WalkPaint previous, EnvironmentSpriteRenderer environment, Cell cell, int key) =>
+                visible && explored && owner != null && !dynamicTint && !previous.dynamicTint &&
+                groundWeight == 0 && previous.groundWeight == 0 && environment.RetainsBed(cell, owner, key);
+
             internal bool SameSurface(in WalkPaint other) =>
                 visible == other.visible && explored == other.explored && owner == other.owner;
 
@@ -88,10 +94,25 @@ namespace CavesOfOoo.Rendering
             for (int x = 0; x < Zone.Width; ++x)
             {
                 int key = EncodeCellKey(x, y);
-                var current = new WalkPaint(CurrentZone.GetCell(x, y), _lightMap);
+                var cell = CurrentZone.GetCell(x, y);
+                var current = new WalkPaint(cell, _lightMap);
                 ref readonly var prior = ref _walkPaint[key];
                 if (!prior.SameSurface(current)) _dirtyCells.Add(key);
-                else if (!prior.SameTint(current) && _dirtyCells.Add(key)) _tintOnly.Add(key);
+                else if (!prior.SameTint(current) && !_dirtyCells.Contains(key))
+                {
+                    // An unchanged, untinted bed has no light-dependent pixels.
+                    // Keep independently dirtied cells and shared deck columns.
+                    if ((_walkLayout == null || CurrentZone.GetCell(x, y, WalkLevel.Upper) == null)
+                        && current.UnlitBed(prior, _envSpriteRenderer, cell, key))
+                    {
+                        _walkPaint[key] = current;
+                        continue;
+                    }
+                    _dirtyCells.Add(key);
+                    // A flickering lamp paints a 3x3 spill. Let the decoration
+                    // pass update the outer slices along with the center.
+                    if (!current.LightsNeighbors && !prior.LightsNeighbors) _tintOnly.Add(key);
+                }
             }
             if (_walkLayout != null)
                 foreach (var deck in CurrentZone.UpperCells)

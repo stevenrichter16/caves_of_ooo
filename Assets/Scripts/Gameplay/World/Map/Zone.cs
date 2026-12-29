@@ -131,7 +131,10 @@ namespace CavesOfOoo.Core
             if (!_partOwners.TryGetValue(type, out var bucket))
             {
                 bucket = new PartOwners();
-                foreach (var owner in _entityCells.Keys) bucket.Set(owner, HasPartOfType(owner, type));
+                // The new index is empty. Match derived parts with the typed
+                // lookup and only insert hits, in the original owner order.
+                foreach (var owner in _entityCells.Keys)
+                    if (owner.HasPart<T>()) bucket.Set(owner, true);
                 _partOwners.Add(type, bucket);
             }
             return bucket.Owners;
@@ -161,6 +164,30 @@ namespace CavesOfOoo.Core
         private EntityOrderSnapshot _entityOrderSnapshot;
         internal EntityOrderSnapshot GetEntityOrderSnapshot()
             => _entityOrderSnapshot ?? (_entityOrderSnapshot = new EntityOrderSnapshot(_entityCells));
+
+        private int _chairVersion, _bedVersion;
+        private List<Entity> _idleFurniture;
+
+        // A single roll per owner, even for a combined chair/bed. Only
+        // membership changes affect this order. Reservations stay live.
+        internal IReadOnlyList<Entity> GetIdleFurniture()
+        {
+            int chairs = GetPartMembershipVersion<ChairPart>();
+            int beds = GetPartMembershipVersion<BedPart>();
+            if (_idleFurniture != null && _chairVersion == chairs && _bedVersion == beds)
+                return _idleFurniture;
+
+            var seats = _partOwners[typeof(ChairPart)];
+            var bunks = _partOwners[typeof(BedPart)];
+            var fixtures = new List<Entity>(seats.Owners.Count + bunks.Owners.Count);
+            fixtures.AddRange(seats.Owners);
+            foreach (var owner in bunks.Owners)
+                if (!seats.Membership.Contains(owner)) fixtures.Add(owner);
+            if (fixtures.Count > 1) fixtures.Sort(GetEntityOrderSnapshot());
+            _chairVersion = chairs;
+            _bedVersion = beds;
+            return _idleFurniture = fixtures;
+        }
 
         internal void NotifyEntityPartsChanged(Entity owner)
         {

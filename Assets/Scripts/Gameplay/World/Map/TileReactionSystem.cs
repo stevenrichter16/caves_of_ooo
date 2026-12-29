@@ -108,10 +108,12 @@ namespace CavesOfOoo.Core
         private static readonly List<TileReaction> _reactions = new List<TileReaction>();
         public static bool IsInitialized { get; private set; }
         public static int Count => _reactions.Count;
+        private static bool _needsEnergyOrResidue;
 
         public static void ResetForTests()
         {
             _reactions.Clear();
+            _needsEnergyOrResidue = false;
             IsInitialized = false;
         }
 
@@ -132,6 +134,11 @@ namespace CavesOfOoo.Core
                 _reactions.Add(r);
             }
             _reactions.Sort((a, b) => a.Priority.CompareTo(b.Priority));
+            // Derive the fast rejection from the loaded table. Custom recipes
+            // can react to a coating alone, including with a zero threshold.
+            _needsEnergyOrResidue = _reactions.TrueForAll(r =>
+                !string.IsNullOrEmpty(r.InputResidue) ||
+                (!string.IsNullOrEmpty(r.InputEnergy) && r.MinEnergy > 0));
             IsInitialized = _reactions.Count > 0;
         }
 
@@ -252,7 +259,12 @@ namespace CavesOfOoo.Core
         {
             if (zone == null || !IsInitialized) return 0;
             var state = zone.TileState;
-            if (state.Get(x, y) == null) return 0;
+            var tile = state.Get(x, y);
+            if (tile == null) return 0;
+            // A wetland may have hundreds of quiet water cells. Check the
+            // live state here, after energy cancellation and earlier callbacks.
+            if (_needsEnergyOrResidue && tile.Heat == 0 && tile.Cold == 0 &&
+                tile.Charge == 0 && tile.Residues.Count == 0) return 0;
 
             int fired = 0;
             for (int i = 0; i < _reactions.Count; i++)

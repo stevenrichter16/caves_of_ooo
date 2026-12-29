@@ -57,12 +57,15 @@ namespace CavesOfOoo.Rendering
         public bool TryResolveWaterGround(Zone zone, int x, int y, out Tile tile, out Entity representedGrass)
         {
             tile = null; representedGrass = null;
-            if (!Ready(zone, x, y, out var cell) || !selector.TryResolve(zone, x, y, out var selected)) return false;
+            if (disposed || water == null || selector == null || zone == null) return false;
             var coatings = zone.TileState.Get(x, y)?.Coatings;
             if (coatings == null || coatings.Count != 1) return false;
             var coating = coatings[0];
             if (coating == null || coating.Id != "water" || coating.Turns != ZoneTileState.Permanent
                 || !string.IsNullOrEmpty(coating.ProjectionOwnerId)) return false;
+            if (!IsSupportedZone(zone) || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered)
+                return false;
+            var cell = zone.GetCell(x, y);
             Entity grass = null; int grasses = 0;
             foreach (var owner in cell.Occupants)
             {
@@ -102,19 +105,14 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        bool Ready(Zone zone, int x, int y, out Cell cell)
-        {
-            cell = null;
-            if (disposed || water == null || selector == null || !IsSupportedZone(zone)) return false;
-            cell = zone.GetCell(x, y);
-            return cell != null && cell.ParentZone == zone && cell.X == x && cell.Y == y && cell.Explored && cell.IsVisible
-                && selector.TryResolve(zone, x, y, out var picked) && !picked.Remembered;
-        }
-        bool DryBank(Zone zone, int x, int y)
+        // The center has already validated the selector and graph. Banks
+        // use the same disclosed-cell contract without resolving four
+        // neighboring glyphs, backgrounds and movement rules.
+        static bool DryBank(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);
-            if (cell == null || cell.ParentZone != zone || !cell.Explored || !cell.IsVisible
-                || !selector.TryResolve(zone, x, y, out var picked) || picked.Remembered) return false;
+            if (!FlatPixelFallbackCatalog.CurrentCell(zone, cell) || cell.X != x || cell.Y != y
+                || !cell.Explored || !cell.IsVisible) return false;
             var coatings = zone.TileState.Get(x, y)?.Coatings;
             return coatings == null || coatings.Count == 0;
         }

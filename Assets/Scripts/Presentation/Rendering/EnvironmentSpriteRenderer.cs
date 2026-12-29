@@ -452,6 +452,7 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
+            internal bool AuthoredBed, WaterBed;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
@@ -511,6 +512,33 @@ namespace CavesOfOoo.Rendering
                 FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
 
+        // Ordinary grass and its flooded variant use authored RGB. A passing
+        // lamp does not tint either tile. Structural edits still go through
+        // PostRender, including the old and new lamp's entire spill footprint.
+        internal bool RetainsBed(Cell cell, Entity owner, int key)
+        {
+            ref readonly var receipt = ref _flatPaintReceipts[key];
+            if (!receipt.AuthoredBed || receipt.Cell != cell || receipt.Owner != owner ||
+                (upperZone == receipt.Zone && upperArt.Floor.ContainsKey((cell.X, cell.Y))) ||
+                cell.Objects.Count != 1 || cell.Objects[0] != owner || cell.SpatialOwners != null ||
+                cell.SpatialAnchors != null || owner.BlueprintName != "Grass" || owner.IntProperties.Count != 0 ||
+                owner.SpatialZone != receipt.Zone || receipt.Zone.GetEntityCell(owner) != cell ||
+                receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible) return false;
+            // Extra parts, including subclasses, can subscribe to Render.
+            foreach (var part in owner.Parts)
+            {
+                var type = part.GetType();
+                if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart))
+                    return false;
+            }
+            var state = receipt.Zone.TileState.Get(cell.X, cell.Y);
+            if (!receipt.WaterBed) return state == null || state.IsEmpty;
+            return state != null && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 &&
+                state.Residues.Count == 0 && string.IsNullOrEmpty(state.Cloud) && state.Coatings.Count == 1 &&
+                state.Coatings[0] is { Id: "water", Turns: ZoneTileState.Permanent } water &&
+                string.IsNullOrEmpty(water.ProjectionOwnerId);
+        }
+
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result,
             Color tint, Color nativeColorCue, Color mainColor, string pool)
         {
@@ -521,6 +549,9 @@ namespace CavesOfOoo.Rendering
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
+                AuthoredBed = result.LocalGround && !result.Remembered && result.Owner?.BlueprintName == "Grass"
+                    && !result.ForegroundTile && !result.GroundDecorationTile,
+                WaterBed = result.GroundKind == FlatPixelGreyboxGround.Water,
                 Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
         }
 

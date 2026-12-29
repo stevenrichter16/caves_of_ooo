@@ -6,6 +6,45 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Overworld.17.8.0")]
+        [TestCase("Overworld.16.5.0")]
+        public void GroundResolutionPreservesEveryFloodBankWhileVisibilityAndCoverChange(string address)
+        {
+            zone = Attach(address);
+            var grass = Add("Grass");
+            zone.TileState.WriteCoating(X, Y, "water", ZoneTileState.Permanent);
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
+            var banks = new[] { zone.GetCell(X, Y - 1), zone.GetCell(X + 1, Y),
+                zone.GetCell(X, Y + 1), zone.GetCell(X - 1, Y) };
+            FlatPixelGreyboxCell Compare()
+            {
+                Assert.True(world.TryResolvePresentation(zone, X, Y, out var expected));
+                Assert.True(world.TryResolvePaint(zone, X, Y, art, out var painted));
+                Assert.AreEqual(expected, painted);
+                return painted;
+            }
+
+            for (int mask = 0; mask < 16; ++mask)
+            {
+                for (int i = 0; i < banks.Length; ++i)
+                    banks[i].IsVisible = (mask & (1 << i)) != 0;
+                var water = Compare();
+                Assert.AreSame(grass, water.Owner);
+                Assert.AreEqual(FlatPixelGreyboxGround.Water, water.GroundKind);
+                Assert.AreEqual(mask, (int)(water.GroundTile.sprite.rect.x / 16) % 16);
+            }
+            zone.TileState.WriteCoating(X + 1, Y, "water", ZoneTileState.Permanent);
+            Assert.AreEqual(13, (int)(Compare().GroundTile.sprite.rect.x / 16) % 16);
+            var player = Add("Player");
+            Assert.AreSame(player, Compare().Owner);
+            Assert.True(zone.RemoveEntity(player));
+            Assert.AreSame(grass, Compare().Owner);
+            zone.TileState.WriteCoating(X, Y, "oil", 4);
+            Assert.AreNotEqual(FlatPixelGreyboxGround.Water, Compare().GroundKind);
+            zone.GetCell(X, Y).IsVisible = false;
+            Assert.True(Compare().Remembered);
+        }
+
         [TestCase(Crossing)]
         [TestCase("Overworld.0.8.0")]
         public void GroundResolutionMatchesUnbatchedCatalogAsGrassChanges(string address)

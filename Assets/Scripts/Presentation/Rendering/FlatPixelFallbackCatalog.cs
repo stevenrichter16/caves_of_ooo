@@ -194,7 +194,7 @@ namespace CavesOfOoo.Rendering
                 && manager.CachedZones != null && manager.CachedZones.TryGetValue(zone.ZoneID, out Zone current) && ReferenceEquals(current, zone);
         }
 
-        private static bool CurrentCell(Zone zone, Cell cell)
+        internal static bool CurrentCell(Zone zone, Cell cell)
             => cell != null && ReferenceEquals(cell.ParentZone, zone)
                 && ReferenceEquals(zone.GetCell(cell.X,cell.Y,cell.Level),cell);
 

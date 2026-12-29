@@ -55,6 +55,83 @@ namespace CavesOfOoo.Tests
             return bed;
         }
 
+        private sealed class AcceptFurnitureRoll : Random
+        {
+            public int Rolls;
+            public override int Next(int maxValue) { Rolls++; return 0; }
+        }
+
+        private sealed class ChangeFurnitureOnQuery : Part
+        {
+            public override string Name => "ChangeFurnitureOnQuery";
+            public Action Change;
+            public override bool WantEvent(int eventID) => eventID == GameEvent.GetID(IdleQueryEvent.ID);
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == IdleQueryEvent.ID) Change();
+                return true;
+            }
+        }
+
+        [Test]
+        public void DeclinedDualFixtureRollsOnceAndContinuesInOriginalOwnerOrder()
+        {
+            var zone = new Zone("TestZone");
+            var rng = new AcceptFurnitureRoll();
+            var actor = CreateCreature("OutlandRaiders");
+            actor.Tags["AllowIdleBehavior"] = "";
+            var brain = new BrainPart { CurrentZone = zone, Rng = rng };
+            actor.AddPart(brain);
+            zone.AddEntity(actor, 3, 5);
+            brain.Stay(3, 5);
+            var idle = new BoredGoal();
+            brain.PushGoal(idle);
+
+            var earlier = new Entity();
+            var dual = CreateBed("reserved");
+            dual.AddPart(new ChairPart { Owner = "reserved" });
+            var later = new Entity();
+            var final = CreateChair();
+            zone.AddEntity(earlier, 9, 5);
+            zone.AddEntity(dual, 8, 5);
+            zone.AddEntity(later, 7, 5);
+            zone.AddEntity(final, 6, 5);
+            dual.AddPart(new ChangeFurnitureOnQuery { Change = () =>
+            {
+                earlier.AddPart(new ChairPart());
+                later.AddPart(new BedPart());
+            }});
+            idle.TakeAction();
+            Assert.AreEqual(2, rng.Rolls);
+            Assert.False(earlier.GetPart<ChairPart>().Occupied);
+            Assert.True(later.GetPart<BedPart>().Occupied);
+            Assert.False(final.GetPart<ChairPart>().Occupied);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BoredGoalNoticesFurnitureAddedAfterAnEmptyScan(bool bed)
+        {
+            var zone = new Zone("TestZone");
+            var rng = new AcceptFurnitureRoll();
+            var actor = CreateCreature("OutlandRaiders");
+            actor.Tags["AllowIdleBehavior"] = "";
+            var brain = new BrainPart { CurrentZone = zone, Rng = rng };
+            actor.AddPart(brain);
+            zone.AddEntity(actor, 3, 5);
+            brain.Stay(3, 5);
+            var idle = new BoredGoal();
+            brain.PushGoal(idle);
+            idle.TakeAction();
+            Assert.Zero(rng.Rolls);
+
+            var fixture = bed ? CreateBed() : CreateChair();
+            zone.AddEntity(fixture, 5, 5);
+            idle.TakeAction();
+            Assert.AreEqual(1, rng.Rolls);
+            Assert.True(bed ? fixture.GetPart<BedPart>().Occupied : fixture.GetPart<ChairPart>().Occupied);
+        }
+
         // ========================
         // ChairPart IdleQuery
         // ========================

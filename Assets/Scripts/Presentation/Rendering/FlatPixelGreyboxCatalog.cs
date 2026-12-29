@@ -1168,17 +1168,37 @@ namespace CavesOfOoo.Rendering
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
             var cell = zone.GetCell(x, y);
+            // A remembered Sodden grass bed (including a formerly flooded
+            // one) deliberately uses the selector's static memory glyph.
+            // Never consult live coatings or banks for this case.
+            if (paired && !local && fallback.Remembered && catalogs.SoddenTravel != null
+                && (owner == null || owner.BlueprintName == "Grass") && zone.ZoneID != MarketLandingSite.ZoneID)
+            {
+                result = fallback;
+                return true;
+            }
             // A lone blade bed has no fixture, foreground or covering layer.
             // Use the same native floor validation and variants, then skip the
-            // item, building and creature catalogs. Memory and coatings take
-            // the normal path, as does grass covered by an actor or plant.
+            // item, building and creature catalogs. The Sodden also has
+            // permanent open water on this same bed. Its own selector still
+            // checks composition, grass identity and all four live banks.
             if (paired && !local && !fallback.Remembered && owner?.BlueprintName == "Grass" &&
                 cell.Objects.Count == 1 && cell.Objects[0] == owner && cell.SpatialOwners == null &&
                 !owner.HasTag("PanRim") && !owner.HasPart<WalkingFootingPart>() &&
-                zone.TileState.Get(x, y) is not { IsEmpty: false } &&
                 zone.ZoneID != MarketLandingSite.ZoneID)
             {
-                if ((catalogs.GrovelandsMaterials != null && catalogs.GrovelandsMaterials.TryResolveGround(zone, x, y, out var bed, out var grass)
+                if (zone.TileState.Get(x, y) is { IsEmpty: false })
+                {
+                    if (catalogs.SoddenTravel != null && catalogs.FloodWater != null &&
+                        catalogs.FloodWater.TryResolveWaterGround(zone, x, y, out var water, out var represented)
+                        && represented == owner)
+                    {
+                        result = new FlatPixelGreyboxCell(water, null, Color.white, fallback.ForegroundColor, owner,
+                            FlatPixelGreyboxKind.Ground, FlatPixelGreyboxGround.Water, false, fallback.BlocksMovement, localGround: true);
+                        return true;
+                    }
+                }
+                else if ((catalogs.GrovelandsMaterials != null && catalogs.GrovelandsMaterials.TryResolveGround(zone, x, y, out var bed, out var grass)
                     || catalogs.SoddenTravel != null && catalogs.SoddenTravel.TryResolveGround(zone, x, y, out bed, out grass))
                     && grass == owner && bed != null)
                 {
@@ -1268,8 +1288,11 @@ namespace CavesOfOoo.Rendering
                 ground = soddenFloor.BlueprintName == "StoneFloor" ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
                 if (owner == soddenFloor) kind = FlatPixelGreyboxKind.Ground;
             }
-            var coveredMire = sodden?.CoveredMire(zone, x, y);
-            var coveredAcid = sodden?.CoveredAcid(zone, x, y);
+            // All three underlays require the selected occupant to be a
+            // real cover. A bare pool, board or plant cannot cover itself.
+            var underlay = sodden != null && FlatPixelSoddenTravelCatalog.BoardCover(owner) ? sodden : null;
+            var coveredMire = underlay?.CoveredMire(zone, x, y);
+            var coveredAcid = underlay?.CoveredAcid(zone, x, y);
             bool soddenMireGround = coveredMire != null;
             if (soddenMireGround)
             {
@@ -1909,7 +1932,7 @@ namespace CavesOfOoo.Rendering
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, rackBehind ?? frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? sodden?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, rackBehind ?? frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? underlay?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             if (_loadOptionalResources && zone.ZoneID == MarketLandingSite.ZoneID && MarketLandingSite.Contains(x,y))

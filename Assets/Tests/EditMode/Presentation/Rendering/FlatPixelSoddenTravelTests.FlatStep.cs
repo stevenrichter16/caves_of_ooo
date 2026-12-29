@@ -94,6 +94,51 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepRetainsOnlyQuietUntintedBedsAndStillPaintsNewMarks(bool flooded)
+        {
+            zone = Attach("Overworld.17.8.0");
+            var player = Add("Player");
+            var light = player.GetPart<LightSourcePart>();
+            light.Radius = 8;
+            light.Enabled = true;
+            int x = X + 5;
+            var grass = Add("Grass", x);
+            if (flooded) zone.TileState.WriteCoating(x, Y, "water", ZoneTileState.Permanent);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Step();
+            var environment = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var bed = zone.GetCell(x, Y);
+            Assert.True(environment.RetainsBed(bed, grass, Y * Zone.Width + x));
+            var pos = new Vector3Int(x, Zone.Height - 1 - Y, 0);
+            object Sample() => (paint.GroundAt(x, Y), paint.At(x, Y), paint.MarkAt(x, Y),
+                paint.Renderer.BgTilemap.GetColor(pos), paint.DecorationAt(x, Y));
+            var prior = Sample();
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            paint.Step();
+            Assert.AreEqual(prior, Sample());
+
+            var observer = new PaintCountPart();
+            grass.AddPart(observer);
+            Assert.False(environment.RetainsBed(bed, grass, Y * Zone.Width + x));
+            Assert.True(MovementSystem.TryMove(player, zone, -1, 0));
+            paint.Step();
+            Assert.AreEqual(1, observer.Count);
+            grass.RemovePart(observer);
+            zone.TileState.AddHeat(x, Y, 25);
+            Assert.False(environment.RetainsBed(bed, grass, Y * Zone.Width + x));
+            paint.Dirty(x, Y);
+            Assert.True(MovementSystem.TryMove(player, zone, 1, 0));
+            paint.Step();
+            var stepped = Sample();
+            Assert.NotNull(paint.MarkAt(x, Y));
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(stepped, Sample());
+        }
+
         [Test]
         public void FlatStepMovingLightRepaintsStationaryOwnersBeyondTheStep()
         {

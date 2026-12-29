@@ -75,10 +75,12 @@ namespace CavesOfOoo.Core
 
             var material = entity.GetPart<MaterialPart>();
             var thermal = entity.GetPart<ThermalPart>();
+            bool canHaveEffects = burning != null || entity.HasPart<StatusEffectsPart>();
 
             for (int i = 0; i < _reactions.Count; i++)
             {
                 var reaction = _reactions[i];
+                if (!canHaveEffects && !string.IsNullOrEmpty(reaction.Conditions?.SourceState)) continue;
                 if (!MatchesConditions(reaction.Conditions, entity, material, thermal, burning))
                     continue;
 
@@ -90,6 +92,8 @@ namespace CavesOfOoo.Core
                 var activeFlame = burning?.Spent == true ? null : burning;
                 if (ApplyEffects(reaction.Effects, entity, zone, activeFlame))
                     return;
+                // A reaction callback may have attached a status part.
+                canHaveEffects = true;
             }
         }
 

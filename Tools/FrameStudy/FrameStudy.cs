@@ -70,6 +70,25 @@ public sealed partial class FrameStudy : MonoBehaviour
         go.AddComponent<FrameStudy>();
     }
 
+    // A new Update advances Time.time. Capturing there would compare
+    // the previous frame's lamp spill with a newer sample of the same flame.
+    void OnEnable() => StartCoroutine(CheckFinishedPaint());
+
+    IEnumerator CheckFinishedPaint()
+    {
+        var end = new WaitForEndOfFrame();
+        while (true)
+        {
+            yield return end;
+            if (compare && phase != null && (((phase == "walk" || phase == "wade") && WorldClock.CurrentTick != priorTick)
+                || costs[(int)Section.Door] > 0 || costs[(int)Section.Pack] > 0))
+            {
+                priorTick = WorldClock.CurrentTick;
+                ComparePaint.Check(rendererUnderTest, phase, ++checkedSteps);
+            }
+        }
+    }
+
     // An early Update-to-Update interval includes rendering and any present wait.
     // Timers and counters describe the frame that just finished, not the next input.
     void Update()
@@ -77,12 +96,6 @@ public sealed partial class FrameStudy : MonoBehaviour
         long now = Watch.GetTimestamp(), bytes = GC.GetAllocatedBytesForCurrentThread();
         if (phase != null && n < rows.GetLength(0))
         {
-            if (compare && (((phase == "walk" || phase == "wade") && WorldClock.CurrentTick != priorTick)
-                || costs[(int)Section.Door] > 0 || costs[(int)Section.Pack] > 0))
-            {
-                priorTick = WorldClock.CurrentTick;
-                ComparePaint.Check(rendererUnderTest, phase, ++checkedSteps);
-            }
             var cell = input.CurrentZone.GetEntityCell(input.PlayerEntity);
             int c = 0;
             rows[n,c++] = now-previous;
