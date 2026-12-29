@@ -272,6 +272,12 @@ namespace CavesOfOoo.Rendering
             return Page(sheet, sheet, index, index, light, Count);
         }
 
+        // Only the first gesture has the dense web. Match the loaded page,
+        // never a name from a sprite or a transient response tile.
+        internal bool SpinningWheel(Sprite sprite, Rect rect) =>
+            textures.TryGetValue("GiantSpider", out var page) && sprite.texture == page &&
+            rect.yMin >= page.height - Frames / Columns * Size;
+
         // Share a centered, native slice across repeats. The logical frame
         // belongs to the original performance even on a two-action page.
         Tile Page(string sheet, string path, int index, int original, int light, int count)

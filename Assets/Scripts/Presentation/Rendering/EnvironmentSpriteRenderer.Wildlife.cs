@@ -38,6 +38,9 @@ namespace CavesOfOoo.Rendering
             return fieldArt.Pose(body.Sheet, frame, _peatWorks?.Step ?? 0, row);
         }
 
+        internal bool SpinningWheel(Sprite sprite, Rect rect) =>
+            fieldArt != null && fieldArt.SpinningWheel(sprite, rect);
+
         static bool InShallows(Cell cell)
         {
             var zone = cell.ParentZone;

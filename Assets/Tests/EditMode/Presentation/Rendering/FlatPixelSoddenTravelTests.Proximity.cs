@@ -99,6 +99,8 @@ namespace CavesOfOoo.Tests
         [TestCase("GroveLanternMoth","6.5",6)]
         [TestCase("CaveBat","2.3",4)]
         [TestCase("BrittleHound","16.13",9)]
+        [TestCase("GiantSpider","6.5",1)]
+        [TestCase("GiantSpider","6.5",5)]
         public void NearbyCueUsesTheNewWildlifePoseWhenItRefreshesFirst(string id,string region,int gesture)
         {
             var root=new GameObject("Outline transition");
@@ -123,6 +125,27 @@ namespace CavesOfOoo.Tests
                 var rim=root.GetComponentInChildren<SpriteRenderer>();
                 StringAssert.EndsWith(" "+(start+18),paint.At(X,Y).name);
                 Assert.AreSame(paint.At(X,Y).sprite,rim.sprite);
+
+                var props=new MaterialPropertyBlock();
+                rim.GetPropertyBlock(props);
+                bool wheel=id=="GiantSpider" && gesture==1;
+                Assert.AreEqual(wheel ? .99f : .74f,props.GetFloat("_ContourAlpha"));
+                Assert.True(rim.sharedMaterial.HasProperty("_ContourAlpha"));
+                if(wheel)
+                {
+                    // The same renderer will serve all following gestures.
+                    // Test one slice from each of the two rows and its successor.
+                    animal.SetIntProperty("WildlifeStudy",5);
+                    advance.Invoke(env,new object[]{now+1});
+                    cues.Refresh(player,zone);
+                    rim.GetPropertyBlock(props);
+                    Assert.AreEqual(.74f,props.GetFloat("_ContourAlpha"));
+                    animal.SetIntProperty("WildlifeStudy",1);
+                    advance.Invoke(env,new object[]{now+2});
+                    cues.Refresh(player,zone);
+                    rim.GetPropertyBlock(props);
+                    Assert.AreEqual(.99f,props.GetFloat("_ContourAlpha"));
+                }
 
                 // The renderer's own callback must leave the submitted pose intact.
                 typeof(EnvironmentSpriteRenderer).GetMethod("LateUpdate",I).Invoke(env,null);
