@@ -120,7 +120,7 @@ namespace CavesOfOoo.Core
 
         internal bool TryStage(InventoryContext context, InventoryTransaction transaction)
         {
-            if (!CanPay(context)) return false;
+            if (!CanPay(context) || !tonic.TryPrepareEmptyVessel(zone, out var empty) || !CanPay(context)) return false;
             int index = contents.IndexOf(Item);
             bool final = units == 1;
             if (final)
@@ -157,6 +157,7 @@ namespace CavesOfOoo.Core
                 pack.RefreshHandlingCarryPenalty();
                 Diag.Record("event", "ItemUnitConsumed", actor: actor, target: Item,
                     payload: new { blueprint = Item.BlueprintName, quantityBefore = units, quantityAfter = units - 1 });
+                TonicPart.ReturnEmptyVessel(pack, empty);
                 tonic.ApplyPaidStoredUse(actor, zone);
             });
             return Paid();

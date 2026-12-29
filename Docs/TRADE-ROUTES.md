@@ -471,8 +471,6 @@ cargo out of the supply offer. Give the player a normal view of what is
 left and keep manual use of their own stock. Town stops require an
 authorized fixture under the local placement rules.
 
-A working porter can now eat one meal the player set aside in their standing camp box. Open the box to store a healing meal, then use its interaction menu to choose the serving and worker. A hurt worker on an active delivery can spend a turn eating it from an adjacent cell. Moving the box or replacing the selected food invalidates the offer. Other contents remain private. A dated note at the box records what the worker took. The traveler can withdraw an unused offer. [Cinderhold playtest](Verification/WorkshopShift-2026-12-13/README.md#leave-supper-for-a-working-porter)
-
 Use stops when they change the route. A stop might let a worker treat a
 slippery doorstep, reach a conventional supply they already use, or wait
 in a better place while a crossing opens. Keep the route usable when a
@@ -482,7 +480,8 @@ refills. Water should use actual actor exposure and finite relief. The
 current Beating exposure clock tracks the player, and idle NPC well visits
 end beside the water. A visible carrier thirst loop needs its own
 qualification. A later medicine cache can reuse the finite dose and actual
-HP change already verified when the player treated Kesset. Taking medicine from an authorized cache still needs separate proof. [Glare clock](../Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs) · [Well visits](../Assets/Scripts/Gameplay/AI/Goals/VisitWaterSourceGoal.cs) · [Civilian treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
+HP change already verified when the player treated Kesset. Carrier
+withdrawal and self-treatment need separate proof. [Glare clock](../Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs) · [Well visits](../Assets/Scripts/Gameplay/AI/Goals/VisitWaterSourceGoal.cs) · [Civilian treatment](Verification/MachineSystems/SillCivilianAid20261128/README.md)
 
 ### Delays, recovery and time away
 
@@ -601,8 +600,6 @@ crosses east beside her. The player takes (79,22) to (0,22) and Nell
 takes (79,21) to (0,21). She then walks to Pell’s counter. Mira, Nell
 and direct hand delivery share the same bulb order and eight drams.
 
-After booking, speak to Nell again to tell her to go ahead. She crosses on her own turn with the bulb. You can change your mind while she is still in the field. If you follow later, time spent away gives her a head start. On entering town the game checks up to 32 actual steps along her agreed route, stopping at danger or an obstruction. The handoff takes an ordinary turn. If you meet her at Pell’s counter he pays you there. If Nell arrives first, or your purse is full, he keeps the eight drams for you to collect. [Nell leaves ahead of the traveler](Verification/WorkshopShift-2026-12-13/19-nell-leaves-the-field.png)
-
 The exact landing must be open for Nell’s load. The player can still
 enter town if Nell’s square is unsafe. She waits back in the field
 with the same bulb and the offer remains reserved. The seller can
@@ -671,8 +668,8 @@ bog mire also matches the existing still’s clay input.
    blocked, even when the player enters town. On a clear lane the
    counter takes the bulb and pays once. Both branches survive the
    transition autosave. A compatible selected journal walk follows its
-   recorded stops and can take a bounded local detour. The seller can
-   also tell Nell to cross ahead and meet her in town.
+   recorded stops and can take a bounded local detour. Autonomous
+   crossing remains a later service.
    [Western approach survey](Verification/MachineSystems/RouteCrossingSurvey20261129/README.md) · [Escorted delivery](Verification/MachineSystems/WestBankFieldRun20261129/README.md)
 
 3. **A field-to-town lot.** At one fishing or processing site, connect an
@@ -693,9 +690,3 @@ inventory, exact cargo, stop contents, purse and receipt before and after.
 Interrupt the transfer, close the edge, and Continue mid-leg. A completion
 should show the same goods reaching a real use and the carrier taking the
 next step for a reason the player can see.
-
-### Recorded deliveries from a local loading spot to a shop
-
-At the west bridge in Morrowfast, or beside a camp box accepted by the buyer, start recording at a square the porter can stand on to collect the goods. Walk to a square beside the buyer and finish the recording. Mark a visit as required if that specific stop matters. At the loading point or buyer's counter, a one-off pickup offers each currently usable saved walk alongside the ordinary route. The quote names the route, the empty and loaded distances, the payment and the buyer’s fare. Local porters walk cardinal steps, so a diagonal taken by the traveler can count as two.
-
-The porter takes the ordinary approach to the agreed loading square, lifts the physical lot and follows a copy of the selected walk. They can take short safe detours between visits. A blocked required stop holds the shipment. At the final square the buyer must be close enough to receive the goods. Continue restores the porter’s progress, the reserved lot and the original escrow. For a recurring camp box pickup, speak to the buyer and choose the daily agreement naming your walk. One-off jobs allow up to 32 loaded steps and daily agreements allow 64. Each dispatch starts the agreed walk afresh. The buyer checks stock, funds, safe passage and their own presence at the receiving end before reserving another lot. The contract keeps the route you agreed even if you later delete it from the journal. [Morrowfast playtest and quotes](Verification/WorkshopShift-2026-12-13/README.md)

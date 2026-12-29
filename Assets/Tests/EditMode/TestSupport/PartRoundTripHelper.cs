@@ -132,14 +132,14 @@ namespace CavesOfOoo.Tests
         /// <c>ReadEntityReference</c>, so it IS in the loaded-entities
         /// list and gets the post-load hooks.</para>
         /// </summary>
-        public static Entity RoundTripEntityViaTokenGraph(Entity src)
+        public static Entity RoundTripEntityViaTokenGraph(Entity src, EntityFactory factory = null)
         {
             using var stream = new MemoryStream();
             var writer = new SaveWriter(stream);
             writer.WriteEntityReference(src); // queue src as token
             writer.WriteQueuedEntityBodies();
             stream.Position = 0;
-            var reader = new SaveReader(stream, factory: null);
+            var reader = new SaveReader(stream, factory);
             var primary = reader.ReadEntityReference(); // placeholder
             reader.ReadEntityBodies(); // populates body + runs OnAfterLoad/FinalizeLoad
             return primary;

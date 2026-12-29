@@ -107,8 +107,13 @@ namespace CavesOfOoo.Core
                 {
                     bool claimed = LocalGatheringClaims.WarningFor(e.GetParameter<Entity>("Actor"), ParentEntity,
                         e.GetParameter<Zone>("Zone") ?? SettlementRuntime.ActiveZone) != null;
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("Harvest", claimed ? "harvest (Nella's tied reserve)" : "harvest", "HarvestCultivatedCrop", 'h', 20);
-                    e.GetParameter<InventoryActionList>("Actions")?.AddAction("GatherCrop", claimed ? "gather into pack (Nella's tied reserve)" : "gather into pack", "GatherCrop", '\0', 19);
+                    var rows = e.GetParameter<InventoryActionList>("Actions");
+                    string warning = claimed ? " (Nella's tied reserve)" : "";
+                    string contents = HarvestContents();
+                    rows?.AddActionWithHint("Harvest", "harvest onto the ground" + warning, "HarvestCultivatedCrop",
+                        "Cut the plant and leave " + contents + " on this tile.", 'h', 20);
+                    rows?.AddActionWithHint("GatherCrop", "harvest into your pack" + warning, "GatherCrop",
+                        "Cut the plant and pack " + contents + ". Anything too heavy stays here.", '\0', 19);
                 }
                 return true;
             }
@@ -219,6 +224,14 @@ namespace CavesOfOoo.Core
             return parts[index].Trim();
         }
 
+        private string HarvestContents()
+        {
+            var factory = ParentEntity?.ContentFactory ?? CropSystem.Factory;
+            string produce = YieldCount + " × " + (factory?.GetBlueprintDisplayName(YieldBlueprint) ?? "produce");
+            if (SeedYieldCount <= 0 || string.IsNullOrEmpty(SeedYieldBlueprint)) return produce;
+            return produce + " and " + SeedYieldCount + " × " + (factory?.GetBlueprintDisplayName(SeedYieldBlueprint) ?? "seed");
+        }
+
         /// <summary>Read-only visible-world description. A detached, hidden or
         /// foreign crop cannot advertise live growth through a stale reader.</summary>
         internal string DescribeGrowth(Zone zone, Cell cell)
@@ -238,11 +251,11 @@ namespace CavesOfOoo.Core
                 || physics.InInventory != null || physics.Equipped != null)
                 return null;
             if (HarvestAtMaturity && GrowthStage == 2)
-                return "Growth: ripe. Harvest this crop by hand; its produce and saved seed remain here to pick up. The prepared bed can be planted again.";
+                return "Growth: ripe. Cutting this plant yields " + HarvestContents() + ". Leave it on the ground or gather it into your pack. The prepared bed can be planted again.";
             return "Growth: " + (GrowthStage == 0 ? "seed" : "sprout") + ". Soil is "
                 + (MoistureTicks > 0 ? "moist; growth continues." : "dry; growth is paused.")
                 + " Conjure Rain nearby to water this crop, or use a carried vessel of clean water on a prepared bed. "
-                + (HarvestAtMaturity ? "At maturity, Harvest by hand; produce and saved seed remain here to pick up."
+                + (HarvestAtMaturity ? "At maturity, harvest onto the ground or directly into your pack."
                     : "At maturity, produce falls here to pick up.")
                 + " Growth follows passing world time while the soil is moist." + CropRain.Examine(this, zone, cell);
         }

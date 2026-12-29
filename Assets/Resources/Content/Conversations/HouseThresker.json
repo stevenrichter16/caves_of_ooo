@@ -17,16 +17,17 @@
               "Target": "Deflection"
             },
             {
-              "Text": "I heard your daughter Petra is still learning.",
+              "Text": "I saw Petra working at the loom. Is she learning the craft?",
               "Target": "PetraHope",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }]
+              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.petra.at-loom:3"}]
             },
             {
-              "Text": "I've found something you should see.",
+              "Text": "Holt told me where the salt has been going.",
               "Target": "LedgerReveal",
               "Predicates": [
                 { "Key": "IfDramaActive",        "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",        "Value": "Thresker:corvin:salt_stores_intact" }
+                { "Key": "IfWitnessKnows",        "Value": "Thresker:corvin:salt_stores_intact" },
+                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
               ]
             },
             {
@@ -55,12 +56,13 @@
         },
         {
           "ID": "PressCorvin",
+          "Reveals": ["thresker.corvin.doubts"],
           "Text": "'An excuse.' He repeats it flatly. 'No. It's an explanation. There's a difference.' But his hands stop moving on the knot.",
           "Choices": [
             {
               "Text": "I don't think you believe that.",
               "Target": "CorvinCracks",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }]
+              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
             },
             {
               "Text": "If you say so.",
@@ -150,7 +152,7 @@
         },
         {
           "ID": "LedgerReveal",
-          "Text": "Corvin stares at the ledger for a long time. 'This is Senna's hand. And these numbers...' He sets it down carefully, as if it might break. 'Maren has been selling our stocks.'",
+          "Text": "Corvin lays the knot aside. 'Full crates behind the grain? Holt works that cellar. He would know.' He looks toward the door. 'How long has Maren been selling them?'",
           "Choices": [
             {
               "Text": "For three seasons, at least.",
@@ -171,6 +173,7 @@
       "Nodes": [
         {
           "ID": "Start",
+          "Reveals": ["thresker.petra.at-loom"],
           "Text": "Petra Thresker is crouched over a loom frame, squinting at the thread pattern. She stands when she hears you. 'Sorry. I was counting. The count matters.'",
           "Choices": [
             {
@@ -186,7 +189,8 @@
               "Target": "PetraLearns",
               "Predicates": [
                 { "Key": "IfDramaActive", "Value": "Thresker" },
-                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }
+                { "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" },
+                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
               ]
             },
             {
@@ -215,6 +219,7 @@
         },
         {
           "ID": "AldricClue",
+          "Reveals": ["thresker.senna"],
           "Text": "'He kept records. Senna — my aunt, she died on the road two years ago — she kept them after him. But they're locked in Maren's workroom now. Maren said she'd catalog them. That was eight months ago.'",
           "Choices": [
             {
@@ -322,13 +327,14 @@
               "Target": "MarenConfronted",
               "Predicates": [
                 { "Key": "IfDramaActive",    "Value": "Thresker" },
-                { "Key": "IfWitnessKnows",   "Value": "Thresker:corvin:salt_stores_intact" }
+                { "Key": "IfWitnessKnows",   "Value": "Thresker:corvin:salt_stores_intact" },
+                {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}
               ]
             },
             {
               "Text": "I want to talk about Senna.",
               "Target": "MarenSenna",
-              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }]
+              "Predicates": [{ "Key": "IfDramaActive", "Value": "Thresker" }, {"Key": "IfListenerKnows", "Value": "thresker.senna:3"}]
             },
             {
               "Text": "Farewell.",
@@ -431,7 +437,7 @@
             {
               "Text": "There's still time to be right about this one.",
               "Target": "MarenVulnerable",
-              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }]
+              "Predicates": [{ "Key": "IfWitnessKnows", "Value": "Thresker:corvin:salt_stores_intact" }, {"Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3"}]
             },
             {
               "Text": "Farewell.",
@@ -502,9 +508,9 @@
               "Target": "MarenVulnerable"
             },
             {
-              "Text": "The ledger is very clear.",
+              "Text": "The crates are behind the grain. You can check them yourself.",
               "Target": "MarenVulnerable",
-              "Predicates": [{ "Key": "IfPathTaken", "Value": "Thresker:SennaLedger:LedgerRevealed" }]
+              "Predicates": [{ "Key": "IfListenerKnows", "Value": "thresker.holt.salt-sales:3" }]
             }
           ]
         },
@@ -528,15 +534,16 @@
               "Target": "HoltNervous"
             },
             {
-              "Text": "What do you know about the salt shortage?",
+              "Text": "What do you keep in the storehouse?",
               "Target": "HoltDeflects"
             },
             {
-              "Text": "I think Corvin already suspects the truth.",
+              "Text": "I asked Corvin about the shortage. Even he seemed doubtful.",
               "Target": "HoltOpening",
               "Predicates": [
                 { "Key": "IfDramaActive",   "Value": "Thresker" },
-                { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" }
+                { "Key": "IfPressurePointState", "Value": "Thresker:HoltSilenced:active" },
+                {"Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3"}
               ]
             },
             {
@@ -606,8 +613,8 @@
           "Text": "'What do you mean it doesn't cost me anything? Someone always pays.' But he's stopped stacking the sacks.",
           "Choices": [
             {
-              "Text": "Corvin already suspects Maren. If he asks you directly, your silence is already broken — you're just deciding who you protect.",
-              "Target": "HoltBreaks",
+              "Text": "Corvin could hardly look at me when we talked about the salt. What is he missing?",
+              "Target": "HoltBreaks", "Predicates": [{"Key": "IfListenerKnows", "Value": "thresker.corvin.doubts:3"}],
               "Actions": [{ "Key": "AddMessage", "Value": "Holt looks at the main house for a long moment." }]
             },
             {
@@ -618,6 +625,7 @@
         },
         {
           "ID": "HoltBreaks",
+          "Reveals": ["thresker.holt.salt-sales"],
           "Text": "'The salt stores aren't empty.' He says it quickly, like pulling a splinter. 'They're in the lower cellar, behind the grain. Full crates. Maren's been moving them out at night — selling them to a merchant from the upland route. Three seasons.' He exhales. 'There. It's said.'",
           "Choices": [
             {

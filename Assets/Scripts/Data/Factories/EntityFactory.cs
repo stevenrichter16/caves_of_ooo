@@ -183,7 +183,7 @@ namespace CavesOfOoo.Data
         /// </summary>
         public Entity CreateEntity(Blueprint blueprint)
         {
-            var entity = new Entity();
+            var entity = new Entity { ContentFactory = this };
             // A loaded maximum must never wrap or be issued again. GUID-N is
             // already the identity convention for independently split items.
             entity.ID = _nextEntityID == int.MaxValue

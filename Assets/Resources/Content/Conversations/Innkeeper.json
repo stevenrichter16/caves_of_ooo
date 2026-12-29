@@ -18,13 +18,14 @@
               ]
             },
             {
-              "Text": "About that thing you mentioned — tell me the rest.",
+              "Text": "Have you heard anything else about the pale merchant?",
               "Target": "GossipDeep",
               "Predicates": [
                 {
                   "Key": "IfSpeakerKnows",
                   "Value": "town_gossip:2"
-                }
+                },
+                {"Key": "IfListenerKnows", "Value": "inn.pale-merchant:3"}
               ]
             },
             {
@@ -83,6 +84,7 @@
         },
         {
           "ID": "GossipSeed",
+          "Reveals": ["inn.pale-merchant"],
           "Text": "The innkeeper leans in. \"Between us? A merchant came through pale as bone, wouldn't say what he saw on the old road. Ask me again sometime — maybe I'll have pieced it together.\"",
           "Choices": [
             {

@@ -33,6 +33,27 @@ namespace CavesOfOoo.Core
         /// <summary>If true, UI says "drink" instead of "apply".</summary>
         public bool Drink = false;
         public bool PreparedFood;
+        // Existing and shop-bought tonics come in the standard four-unit flask.
+        public string EmptyVesselBlueprint = "TonicFlask";
+
+        internal bool TryPrepareEmptyVessel(Zone zone, out Entity empty)
+        {
+            empty = null;
+            if (!Drink || IsPreparedFood) return true;
+            var factory = ParentEntity?.ContentFactory ?? WorldLocationContext.For(zone)?.Factory ?? MaterialReactionResolver.Factory;
+            if (factory?.GetBlueprint(EmptyVesselBlueprint) == null) return false;
+            empty = factory.CreateEntity(EmptyVesselBlueprint);
+            if (!BrewingService.EmptyVessel(empty)) return false;
+            if (ParentEntity.HasTag("NoTrade")) empty.SetTag("NoTrade");
+            return true;
+        }
+
+        internal static void ReturnEmptyVessel(InventoryPart pack, Entity empty)
+        {
+            // Its bottle was already being carried, including in an overweight pack.
+            if (empty != null && pack.AddCraftedUnit(empty, out _))
+                MessageLog.Add("Returned to pack: " + InventoryPart.GetUnitDisplayName(empty) + ".");
+        }
         internal bool IsPreparedFood => PreparedFood
             || string.Equals(ParentEntity?.GetPart<BrewItemPart>()?.Form, "Food", StringComparison.OrdinalIgnoreCase);
 
@@ -114,8 +135,15 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            if (consumeItem && !InventoryPart.TryConsumeOne(user, ParentEntity))
-                return false;
+            if (consumeItem)
+            {
+                var pack = user?.GetPart<InventoryPart>();
+                if (!InventoryPart.CheckCanConsumeOne(user, ParentEntity)) return false;
+                if (!TryPrepareEmptyVessel(zone, out var empty) || !InventoryPart.TryConsumeOne(user, ParentEntity))
+                    return false;
+                if (transaction == null) ReturnEmptyVessel(pack, empty);
+                else transaction.AfterCommit(() => ReturnEmptyVessel(pack, empty));
+            }
 
             ApplyPayload(target, user, zone, rng ?? new Random(), consumeItem, showUseMessage, transaction);
             return true;

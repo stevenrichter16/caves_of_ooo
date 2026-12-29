@@ -7,7 +7,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 
-ROOT = Path('/Users/steven/caves-of-ooo')
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'Tools/Village3D'))
 from run_common import restart_mcp, refuse_unity
 

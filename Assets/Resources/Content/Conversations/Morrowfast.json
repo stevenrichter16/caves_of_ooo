@@ -210,6 +210,7 @@
         },
         {
           "ID": "Bell",
+          "Reveals": ["morrowfast.nemm.reserve-coil"],
           "Text": "'The clapper needs attention. A sleeve of fire clay or prepared lining clay gives us a close, quiet call. Bare metal carries across the whole square. Either is useful. Making everyone jump is not always an emergency.' He nods southwest. 'Check the reserve coil inside Orrit's rope shop first. Then work at this arch. Orrit sells fire clay. Leaving the clapper bare costs nothing.'",
           "AllowEscape": true,
           "Choices": [
@@ -461,7 +462,7 @@
             {
               "Text": "Nemm mentioned the reserve coil.",
               "Target": "Cord",
-              "Predicates": [],
+              "Predicates": [{"Key": "IfListenerKnows", "Value": "morrowfast.nemm.reserve-coil:3"}],
               "Actions": []
             },
             {

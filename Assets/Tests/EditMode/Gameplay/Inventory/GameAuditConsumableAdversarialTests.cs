@@ -100,7 +100,7 @@ namespace CavesOfOoo.Tests
         public void SavedStack_CanSpendEachUnitOnceAfterReload(string bp)
         {
             Inventory.AddObject(Item(bp, 2));
-            _actor = PartRoundTripHelper.RoundTripEntityViaTokenGraph(_actor);
+            _actor = PartRoundTripHelper.RoundTripEntityViaTokenGraph(_actor, _factory);
             var item = Inventory.Objects[0];
             Assert.IsTrue(InventorySystem.PerformAction(_actor, item, Command(bp)));
             Assert.AreEqual(1, item.GetPart<StackerPart>().StackCount);

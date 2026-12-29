@@ -215,7 +215,7 @@ namespace CavesOfOoo.Core
 
             if (!_entityTokens.TryGetValue(token, out Entity entity))
             {
-                entity = new Entity();
+                entity = new Entity { ContentFactory = Factory };
                 _entityTokens[token] = entity;
             }
 
@@ -236,7 +236,7 @@ namespace CavesOfOoo.Core
 
                 if (!_entityTokens.TryGetValue(token, out Entity entity))
                 {
-                    entity = new Entity();
+                    entity = new Entity { ContentFactory = Factory };
                     _entityTokens[token] = entity;
                 }
 
@@ -264,6 +264,7 @@ namespace CavesOfOoo.Core
                 CuttingToolPart.UpgradeLoadedDefinition(_loadedEntities[i],Factory);
                 AnvilWorkPart.UpgradeLoadedDefinition(_loadedEntities[i], Factory);
                 HearthGlowPart.UpgradeLoadedDefinition(_loadedEntities[i], Factory);
+                HearthRestPart.UpgradeFieldFire(_loadedEntities[i], Factory);
                 var parts = _loadedEntities[i].Parts;
                 for (int p = 0; p < parts.Count; p++)
                     parts[p].OnAfterLoad(this);

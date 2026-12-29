@@ -92,7 +92,6 @@ namespace CavesOfOoo.Core
             }
 
             CurrentConversation = data;
-            CurrentNode = startNode;
             Speaker = speaker;
             Listener = listener;
             QuartermasterRentalDialogue.Begin(speaker, listener, convID);
@@ -102,7 +101,7 @@ namespace CavesOfOoo.Core
             if (brain != null)
                 brain.InConversation = true;
 
-            RefreshVisibleChoices();
+            EnterNode(startNode);
             return true;
         }
 
@@ -154,9 +153,17 @@ namespace CavesOfOoo.Core
                 return false;
             }
 
-            CurrentNode = targetNode;
-            RefreshVisibleChoices();
+            EnterNode(targetNode);
             return true;
+        }
+
+        private static void EnterNode(NodeData node)
+        {
+            CurrentNode = node;
+            if (node.Reveals != null)
+                foreach (string topic in node.Reveals)
+                    KnowledgePart.Teach(Listener, topic, 3);
+            RefreshVisibleChoices();
         }
 
         /// <summary>

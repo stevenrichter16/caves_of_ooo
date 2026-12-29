@@ -571,9 +571,8 @@ namespace CavesOfOoo.Core
                 var parts = arg.Split(':', 3);
                 if (parts.Length < 3) return;
                 if (!int.TryParse(parts[2], out int tier)) return;
-                Entity target = parts[0] == "Speaker" ? speaker : listener;
-                var kp = target?.GetPart<KnowledgePart>();
-                kp?.Reveal(parts[1], tier);
+                if (parts[0] == "Speaker") KnowledgePart.Teach(speaker, parts[1], tier);
+                else if (parts[0] == "Listener") KnowledgePart.Teach(listener, parts[1], tier);
             });
 
             // ── QS.3 quest-lifecycle actions ─────────────────────────────

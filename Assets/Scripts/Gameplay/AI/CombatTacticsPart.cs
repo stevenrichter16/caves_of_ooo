@@ -189,7 +189,7 @@ namespace CavesOfOoo.Core
                 int dx = next.X - source.X, dy = next.Y - source.Y;
                 Entity first;
                 if (skill is LongBlades_Lunge)
-                    first = LineTargeting.TraceFirstImpact(zone, actor, source.X, source.Y, dx, dy, range).HitEntity;
+                    first = LineTargeting.TraceMeleeReach(zone, actor, source.X, source.Y, dx, dy, range).HitEntity;
                 else
                 {
                     var hits = SkillLine.Collect(zone, actor, source.X, source.Y, dx, dy, range);

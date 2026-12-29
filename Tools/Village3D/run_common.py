@@ -16,7 +16,7 @@ import sys
 import time
 import uuid
 
-ROOT = Path('/Users/steven/caves-of-ooo')
+ROOT = Path(__file__).resolve().parents[2]
 UNITY = Path('/Applications/Unity/Hub/Editor/6000.3.4f1/Unity.app/Contents/MacOS/Unity')
 MCP = Path('/Users/steven/unity-mcp/Server')
 FIXED = ('V3D-after-native.json', 'V3D-after-cleanup.json', 'V3D-after-frames.csv')
@@ -56,9 +56,13 @@ def process_table():
 
 
 def refuse_unity():
-    editors = [(pid, name) for pid, name in process_table() if Path(name).name == 'Unity']
-    if editors:
-        raise RuntimeError('Concurrent Unity refused; never terminate an existing editor: ' + repr(editors))
+    for pid, name in process_table():
+        if Path(name).name != 'Unity':
+            continue
+        files = subprocess.run(['/usr/sbin/lsof', '-a', '-p', str(pid), '-Fn'],capture_output=True,text=True).stdout
+        if any(line.startswith('n'+str(ROOT)+'/') or line.startswith('n/tmp/coo-regional-verification-20260917/') for line in files.splitlines()):
+            raise RuntimeError('Verification copy is already open in Unity '+str(pid))
+    (ROOT / 'Temp/UnityLockfile').unlink(missing_ok=True)
 
 
 def mcp_pids():

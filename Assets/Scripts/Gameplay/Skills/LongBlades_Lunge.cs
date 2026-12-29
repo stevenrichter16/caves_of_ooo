@@ -118,7 +118,7 @@ namespace CavesOfOoo.Skills
             // (you can't lunge THROUGH a wall to hit the marlback behind
             // it). The trace already ignores the caster, so we don't
             // self-hit if we're somehow in our own line.
-            var trace = LineTargeting.TraceFirstImpact(
+            var trace = LineTargeting.TraceMeleeReach(
                 ctx.Zone, actor, actorPos.x, actorPos.y, dx, dy, LUNGE_RANGE);
 
             var target = trace.HitEntity;
@@ -130,8 +130,8 @@ namespace CavesOfOoo.Skills
                 // Diag reason
                 // distinguishes the two: "line_blocked" if a non-creature
                 // stopped the trace, "no_target" if the line was empty.
-                MessageLog.Add(actor.GetDisplayName() + "'s lunge finds nothing.");
-                EmitSkillRejectedDiag(ctx, target != null ? "line_blocked" : "no_target");
+                MessageLog.Add(trace.BlockedBySolid ? "The way is blocked." : actor.GetDisplayName() + "'s lunge finds nothing. Aim along a straight line within two tiles.");
+                EmitSkillRejectedDiag(ctx, trace.BlockedBySolid || target != null ? "line_blocked" : "no_target");
                 return false;
             }
 

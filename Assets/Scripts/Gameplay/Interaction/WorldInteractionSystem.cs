@@ -291,7 +291,7 @@ namespace CavesOfOoo.Core
         }
 
         internal static InventoryAction CampfireBuildingRow() => new InventoryAction("Build campfire", "build campfire",
-            BuildCampfireCommand, '\0', 28) { Hint = "Build an unlit campfire for free. Add fuel and light it to cook." };
+            BuildCampfireCommand, '\0', 28) { Hint = "Build an unlit campfire for free. Add fuel and light it to cook or rest." };
 
         /// <summary>
         /// Build the "what's here" picker for a clicked cell: one row per
