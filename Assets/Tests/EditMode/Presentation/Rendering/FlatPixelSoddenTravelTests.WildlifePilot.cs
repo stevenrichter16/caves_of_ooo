@@ -82,7 +82,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase("Riverwarden", "riverwarden", 7, 7, 2)]
-        [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 3, 1)]
+        [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 6, 1)]
         [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
         public void WildlifeLidsAndIdleSheetsBelongToTheExactDrawing(
             string blueprint, string name, int eyeX, int eyeY, int width)

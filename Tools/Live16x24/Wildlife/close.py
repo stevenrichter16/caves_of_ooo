@@ -67,46 +67,62 @@ def pounce(s, body, t):
         s.dot((u, v - 1), wing)
 
 
-# The root stays planted at the hip. First drop the bend under the hip, then
-# roll the last four pixels up into the space below the far toes.
-ROOT = ((5, "ktcatk"), (6, "kcatk"), (6, "kcatk"), (7, "kcatk"),
-        (6, "kcaatk"), (5, "kccatk"))
+# The lower hind pad at (1, 11) leaves less headroom. Sweep the base
+# behind the near ankle and turn below it. Leave the gnat a clear passage.
+ROOT = ((4, "kcatk"), (4, "kcatk"), (4, "kcatk"), (5, "kcatk"), (5, "kcatk"))
 CURL = (
     g.PARTS["tail"],
-    (11, (5, "ktcatk"), (6, "kcatk"), (6, "kcatk"), (5, "kcatk"),
-     (3, "kcatk"), (1, "fcakk")),
-    (11, *ROOT[:4], (5, "kkcatk"), (4, "kcakk"), (2, "fcakk")),
-    (11, *ROOT, (4, "kcaatk"), (3, "fcakk")),
-    (11, *ROOT, (3, "kkcaatk"), (2, "fcaakk")),
-    (11, *ROOT, (1, "fckkcaatk"), (2, "kcaatkk")),
-    (11, *ROOT[:5], (1, "f...kccatk"), (1, "kckkcaatk"), (2, "kcaatkk")),
-    (11, *ROOT[:4], (1, "f....kcaatk"), (1, "ck..kccatk"),
-     (1, "kckkcaatk"), (2, "kcaatkk")),
-    (11, *ROOT[:3], (1, "f.....kcatk"), (1, "ck...kcaatk"), (1, "kck.kccatk"),
-     (2, "kcccaatk"), (3, "ktttkk")),
-    (11, *ROOT[:2], (2, "f...kcatk"), (1, "kc....kcatk"), (1, "ca...kcaatk"),
-     (1, "kck.kccatk"), (2, "kcccaatk"), (3, "ktttkk")),
-    (11, *ROOT[:2], (3, "f..kcatk"), (1, "kc....kcatk"), (1, "ca...kcaatk"),
-     (1, "kck.kccatk"), (2, "kcccaatk"), (3, "ktttkk")),
-    (11, *ROOT[:2], (2, "kc..kcatk"), (1, "kc.f..kcatk"), (1, "ca...kcaatk"),
-     (1, "kck.kccatk"), (2, "kcccaatk"), (3, "ktttkk")),
+    (11, *ROOT[:3], (3, "kcatk"), (2, "kcatk"), (1, "fcakk")),
+    (11, *ROOT[:3], (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (2, "fcakk")),
+    (11, *ROOT[:3], (4, "kcatk"), (4, "kcat"), (4, "kcat"), (4, "kcak"), (3, "fck")),
+    (11, *ROOT, (5, "kcatk"), (4, "kccatk"), (3, "kcatk"), (2, "fcakk")),
+    (11, *ROOT, (6, "kcatk"), (5, "kccatk"), (1, "fcccaatk"), (3, "ktkk")),
+    (11, *ROOT, (6, "kcatk"), (1, "f...kccatk"), (1, "kcccaatk"), (2, "ktttkk")),
+    (11, *ROOT, (1, "f....kcatk"), (1, "ck..kccatk"), (1, "kcccaatk"), (2, "ktttkk")),
+    (11, *ROOT, (2, "f...kcatk"), (1, "kc..kccatk"), (2, "kccaatk"), (3, "kttkk")),
+    (11, *ROOT[:4], (2, "f...kcatk"), (1, "kc...kcatk"),
+     (1, "kck.kccatk"), (2, "kccaatk"), (3, "kttkk")),
+    (11, *ROOT[:4], (3, "f..kcatk"), (2, "kc..kcatk"), (1, "kck.kccatk"),
+     (2, "kccaatk"), (3, "kttkk")),
+    (11, *ROOT[:3], (4, "f.kcatk"), (2, "kc..kcatk"), (1, "ca...kcatk"),
+     (1, "kck.kccatk"), (2, "kccaatk"), (3, "kttkk")),
 )
 
 
-# Entry, approach and hover. Each stop follows the previous tail cel.
-GNAT = ((0, 13), (0, 14), (1, 15), (1, 15), (1, 14), (1, 13),
-        (1, 12), (0, 11), (0, 11), (1, 11), (1, 11))
+GNAT = ((0, 14), (0, 15), (1, 16), (1, 16), (1, 15), (1, 14), (1, 14))
 
 
 def lure(p, _body, t):
     j = round(35 * t)
-    z = g.hold(t, 0.02, 0.19, 0.68, 0.95)
-    g.pose(p, lift=-1.5 * z, reach=-z, brace=z, tail_cel=CURL[g.LURE_BENDS[j]])
+    g.pose(p, lift=-int(4 <= j <= 23), glance=5 <= j <= 28,
+           arm=g.BRACE if 4 <= j <= 28 else None, tail_cel=CURL[g.LURE_BENDS[j]])
     if 2 <= j <= 32:
-        x, y = GNAT[g.LURE_BENDS[j - 1] - 1]
-        p.dot(x, y, g.INK)
-        p.dot(x + 1, y, "#da8d3f")
-        p.dot(x + j % 2, y - 1, "#c6f5d9")
+        previous = g.LURE_BENDS[j - 1]
+        if previous <= len(GNAT):
+            x, y = GNAT[previous - 1]
+            p.dot(x, y, g.INK)
+            p.dot(x + 1, y, "#da8d3f")
+            p.dot(x + j % 2, y - 1, "#c6f5d9")
+            if j % 2:
+                p.dot(x, y - 1, "#7ffaff")
+        else:
+            # Bank the wing in the three-pixel gap below the far foot.
+            ink, amber, wing = g.INK, "#da8d3f", "#c6f5d9"
+            turn = ((ink, amber, wing), (amber, wing, ink), (amber, ink, wing), (ink, wing, amber))
+            colors = turn[2 * int(previous >= 10) + j % 2]
+            for (x, y), c in zip(((0, 13), (1, 13), (0, 14)), colors):
+                p.dot(x, y, c)
+            if j % 2:
+                p.dot(2, 13, "#7ffaff")
+
+
+WRIST = (8, (8, "kat"), (9, "ka"), (9, "ka"), (9, "ka"), (9, "kc"), (9, "ak"))
+TUCK = (
+    g.PARTS["tail"],
+    (11, ROOT[0], (4, "kcat"), (3, "kcat"), (2, "kcat"), (1, "kck"), (1, "f")),
+    (11, ROOT[0], (3, "kcat"), (2, "kcat"), (1, "kcat"), (1, "kck"), (1, "cf")),
+    (11, ROOT[0], (3, "kcat"), (2, "kcat"), (1, "kcat"), (1, "kck"), (2, "kcf")),
+)
 
 
 def stalk(p, _body, t):
@@ -118,16 +134,19 @@ def stalk(p, _body, t):
     swallow = g.hold(t, 0.67, 0.76, 0.82, 0.91)
     # Fold the near toes in to leave a clear diagonal from lip to prey.
     brace = g.hold(t, 0.08, 0.32, 0.60, 0.84)
+    wrist = 12 <= j <= 23
     x, y = g.pose(p, y=-2 * leap + snap, reach=-2 * brace,
-                  lift=-coil - 2 * snap + 2 * swallow, brace=-2 * brace,
-                  hind=-brace - 2 * snap, tuck=round(2 * brace + coil))
+                  lift=-coil + snap + 2 * swallow + int(j == 23),
+                  arm=WRIST if wrist else None, far=g.FOLDED if brace > 0.25 else None,
+                  front=(-1, 0) if 6 <= j <= 24 and not wrist else (0, 0),
+                  rear=(0, -1) if 3 <= j <= 23 else (0, 0), tail_cel=TUCK[round(2 * brace + coil)])
     if 3 <= j <= 21:
         if j < 17:
             u = 10 + round(3 * g.ease(t, 0.07, 0.4))
             v = 18 - j % 2 - round(5 * g.ease(t, 0.4, 0.5))
         else:
-            # Catch on 17. Hold through the landing, then draw it to the lip.
-            u, v = ((14, 12), (14, 12), (14, 12), (14, 10), (x + 2, y + 1))[j - 17]
+            # Catch one pixel inside the edge, clear of another gnat.
+            u, v = ((13, 12), (13, 12), (13, 12), (13, 10), (x + 2, y + 1))[j - 17]
             p.line(g.LIP, (x + 3, y + 1), (u + 1, v))
             p.line(g.PINK, (x + 2, y + 1), (u, v))
         if j < 21:

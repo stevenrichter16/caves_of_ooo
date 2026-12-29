@@ -18,19 +18,20 @@ LIP, PINK, GLEAM = "#972e47", "#f28976", "#fff3c0"
 
 # Draw from the ground up. Rest and all posed parts share this drawing.
 PARTS = {
-    "tail": (10, (5, "katak"), (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"),
-             (3, "kcatk"), (0, "fcakk")),
-    "hind_far": (6, (2, "c"), (1, "katakk"), (1, "ak..ak")),
-    "fore_far": (2, (3, "kk"), (2, "kcakk"), (2, "ak.kak"), (5, "kack"), (6, "ktk")),
-    "hind_near": (10, (7, "kkk"), (8, "katcak"), (11, ".ak"), (12, "ack")),
-    "fore_near": (6, (8, "kaak"), (9, "ktakk"), (10, "kkacc"), (13, "ak")),
-    "waist": (7, (4, "kcatk"), (4, "caatk"), (4, "kaatk"), (4, "ktcatk"), (5, "ktcatk")),
-    "shoulder": (4, (7, "kack"), (5, "kcaaatk"), (4, "kcaattk"), (4, "kcatkk"), (5, "aatk")),
-    # Keep a notch ahead of the bib under the projecting lower jaw.
-    "bib": (4, (10, "kkkkk"), (9, "tkbk"), (9, "kssbk"), (9, "kmbk")),
-    "head": (1, (10, "kkkk"), (8, "kaackakk"), (8, "kaakekak"), (7, "kcaatacck"), (8, "at.kkkk")),
-    "spine_far": (0, (9, "f"), (10, "ck"), (11, "c")),
-    "spine_near": (1, (6, "f"), (7, "cc"), (9, "c")),
+    "tail": (10, (4, "katk"), (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (2, "kcat"),
+             (0, "fcakk")),
+    "hind_far": (9, (2, "ckk"), (1, "kaakk"), (1, "ak.ak")),
+    "fore_far": (5, (3, "kk"), (2, "kcakk"), (2, "ak.kaak"), (6, "katk")),
+    "hind_near": (10, (5, "kak"), (6, "kak"), (6, "kak"), (6, "kak"), (7, "ak"), (7, "ack")),
+    "fore_near": (9, (8, "kak"), (9, "kak"), (9, "kak"), (9, "katkk"), (10, "kcaak"),
+                  (13, "ak")),
+    "waist": (8, (4, "kcaak"), (4, "caaattk"), (4, "aattk"), (4, "tk")),
+    "shoulder": (7, (6, "kccaatk"), (5, "cccaaatk"), (6, "aattk"), (7, "tk")),
+    "bib": (8, (10, "ttkkk"), (10, "kssmb"), (10, "kmbk")),
+    "head": (4, (10, "kkkk"), (9, "kacaakk"), (8, "kaakekak"), (8, "caatkack"),
+             (8, "aat.kkk")),
+    "spine_far": (3, (8, "f"), (9, "cc")),
+    "spine_near": (5, (6, "f"), (7, "cc"), (9, "c")),
 }
 
 
@@ -67,22 +68,23 @@ def hold(t, a, b, c, d):
     return ease(t, a, b) * ease(t, d, c)
 
 
-# The hip stays at (6, 10). The heel of the bend rolls left first. The
-# tapered tip follows it along the ground, then flexes beyond the far toes.
+# Roll the base toward the far toes before turning up the pale point.
+# The low arc clears the heel at (1, 11) and the planted pad at (8, 15).
 UNFURL = (
     PARTS["tail"],
-    (11, (5, "ktcatk"), (6, "kcatk"), (4, "kccatk"), (2, "kcaatk"), (-1, "fcakk")),
-    (11, (5, "ktcatk"), (5, "kcaatk"), (3, "kccatk"), (1, "kcaatk"), (-2, "fcakk")),
-    (11, (5, "ktcatk"), (4, "kcaatk"), (1, "kkccaatk"), (-3, "fcccaaakk"), (0, "kkk")),
-    (11, (4, "ktcatk"), (3, "kccatk"), (-4, "fc...kccaatk"), (-3, "kccaaaatk"), (-2, "kkktkk")),
-    (11, (4, "ktcatk"), (-5, "f......kkccatk"), (-5, "kc..kkccaaatk"),
-     (-4, "kcccaaattk"), (-3, "kkttkk")),
-    (11, (-5, "f........ktcatk"), (-5, "kc..kkkcccatk"),
-     (-4, "kcccaacaatk"), (-3, "ktttttkk")),
+    (10, (4, "katk"), (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (1, "kccat"), (-1, "fcakk")),
+    (10, (4, "katk"), (4, "kcatk"), (3, "kcatk"), (2, "kcatk"), (0, "kccatk"), (-2, "fcakk")),
+    (10, (4, "katk"), (4, "kcatk"), (3, "kcatk"), (1, "kkcatk"), (-3, "fcccaaatk"),
+     (0, "kkktk")),
+    (10, (4, "katk"), (4, "kcatk"), (3, "kcatk"), (-4, "fc..kkccatk"), (-3, "kccaaaatk"),
+     (-2, "kkktkk")),
+    (10, (4, "katk"), (4, "kcatk"), (-5, "f.......kcatk"), (-5, "kc..kkkccatk"),
+     (-4, "kcccaatttk"), (-3, "kkttkkk")),
+    (10, (4, "katk"), (-5, "f........kcatk"), (-5, "kc......kcatk"), (-4, "kckkkkccatk"),
+     (-3, "kcaaaatttk"), (-2, "kttttkk")),
 )
-# Each exposed tip starts at x <= -3. A separate pale point marks the end.
-LURE_BEND = (11, (4, "ktcatk"), (-3, "ckkkcckccatk"),
-             (-3, "kcaaaacaatk"), (-2, "ktttttkk"))
+LURE_BEND = (10, (4, "katk"), (4, "kcatk"), (-3, "ck....kcatk"), (-3, "kcakkkcat"),
+             (-2, "kccaaatk"), (-1, "kttttkk"))
 TIPS = (
     (10, (-6, "f"), (-6, "kcak"), (-5, "kcc")),
     (9, (-6, "f"), (-6, "ck"), (-6, "kca"), (-5, "kac")),
@@ -100,46 +102,32 @@ def tail(p, x, y, bend):
         paint(p, TIPS[bend - len(UNFURL)], x, y)
 
 
-# In sleep the tail slides under the lowered cheek, from left to right.
-# The point steps at most two pixels on the way in and out of the curl.
-TUCK = (
-    PARTS["tail"],
-    (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (4, "kcatk"), (2, "fcakk")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (4, "kcatk"), (4, "cak"), (4, "f")),
-    (11, (4, "ktcaak"), (4, "kcaatk"), (3, "kcatk"), (3, "kcatk"), (4, "kca"), (5, "cf")),
-    (11, (4, "ktcaak"), (3, "kcaatk"), (2, "kcatk"), (3, "kcatk"), (4, "kcakk"), (5, "kccf")),
-    (11, (4, "ktcaak"), (3, "kcaatk"), (2, "kcatk"), (2, "kcatk"), (3, "kccaakk"), (5, "kaccaf")),
-    (11, (4, "ktcaak"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk"),
-     (3, "kccaaakk.f"), (5, "ktaaacc")),
-    (11, (4, "ktcaak"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk......f"),
-     (3, "kccaaacccck"), (5, "kttkkk")),
-)
-
-# Crouching elbows fold clear of the swept brow. Keep the far pad at (2,4).
-FOLDED = (2, (2, "kk"), (1, "kcak"), (2, "ak.kk"), (5, "kack"), (6, "ktk"))
+# Elbows turn beneath the shoulder, keeping the last two digits anchored.
+BRACE = (9, (8, "kak"), (9, "kak"), (9, "katk"), (9, "katk"), (10, "kcaak"), (13, "ak"))
+REACH = (9, (9, "kaak"), (10, "ktak"), (10, "kak"), (10, "kakk"), (11, "kack"), (13, "ak"))
+FOLDED = (5, (2, "kk"), (1, "kcakk"), (2, "ak.kk"), (5, "kaak"))
 FANS = (
     PARTS["bib"],
-    (4, (10, "kkkkk"), (9, "tsssmk"), (9, "tsmmbk"), (9, "kmmmbk"), (10, "kbk")),
-    (4, (10, "kkkkk"), (9, "tsssmk"), (9, "tssmmk"), (9, "ksmmbk"),
-     (10, "kmbbk"), (11, "kbk")),
-    (4, (10, "kkkkk"), (9, "tsssmk"), (9, "tssmmk"), (9, "kssmmk"),
-     (10, "ksmbmk"), (10, "kmmbbk"), (11, "kbmk")),
-    (4, (10, "kkkkk"), (9, "tsssmk"), (9, "tssmmk"), (9, "kssmmk"),
-     (10, "ksmmbk"), (10, "ksmbmk"), (11, "kmmbk"), (12, "kbmk")),
+    (8, (10, "ttkkk"), (10, "ksssmk"), (10, "ksmmbk"), (11, "kmbk")),
+    (8, (10, "ttkkk"), (10, "ksssmk"), (10, "kssmmk"), (11, "ksmbk"), (12, "kbk")),
+    (8, (10, "ttkkk"), (10, "ksssmk"), (10, "kssmmk"), (11, "ksmbk"),
+     (11, "ksmbk"), (12, "kbk")),
+    (8, (10, "ttkkk"), (10, "ksssmk"), (10, "kssmmk"), (10, "kssmmk"),
+     (11, "ksmmbk"), (11, "ksmbk"), (12, "kmbk")),
 )
 
 
 def brow(p, x, y, height, folded):
     if height:
         # Flare both spines in the salute. The distant point leads.
-        for u, v, a, b in ((11, 2, 9 + height, -height - 1), (9, 3, 6 - height, 1 - height)):
-            p.line(INK, (x + u - 1, y + v), (x + a - 1, y + b + 1))
+        for u, v, a, b in ((11, 5, 9 + height, 2 - height), (9, 6, 6 - height, 4 - height)):
+            p.line(INK, (x + u - 1, y + v), (x + a - 1, y + b))
             p.line(SKY, (x + u, y + v), (x + a, y + b))
             p.dot(x + a, y + b, TIP)
     else:
         paint(p, PARTS["spine_far"], x, y)
         if folded:
-            paint(p, (-1, (6, "f"), (7, "c"), (8, "c"), (9, "c")), x, y)
+            paint(p, (4, (6, "f"), (7, "c"), (8, "c"), (9, "c")), x, y)
         else:
             paint(p, PARTS["spine_near"], x, y)
 
@@ -152,59 +140,65 @@ def bridge(p, start, end, colors):
         p.line(color, (x + offset, y), (u + offset, v))
 
 
-def pose(p, *, x=0, y=0, reach=0, lift=0, bend=0, brace=0, blink=False,
-         crown=0, fan=0, tuck=0, hind=0, kick=0, scratch=None, tail_cel=None):
+# The ankle cups the straw and sweeps it left. The toe rises clear
+# as the straw turns and slides off the pad.
+KICK = (
+    (9, (2, "ckk"), (2, "aakk"), (1, "ak.ak")),
+    (8, (0, "kk"), (0, "caackk"), (2, "aak")),
+    (8, (-1, "kkk"), (-1, "caackk"), (1, "kaakk")),
+    (7, (-2, "kk"), (-2, "aak"), (-2, "c.kackk"), (2, "aak")),
+)
+
+
+def pose(p, *, x=0, y=0, reach=0, lift=0, bend=0, blink=False, crown=0, fan=0,
+         front=(0, 0), rear=(0, 0), arm=None, far=None, tail_cel=None,
+         glance=False, kick=None, scratch=None):
     x, y = round(x), round(y)
     u, v = round(reach), -round(lift)
     hx, hy = x + u, y + v
-    sx, sy = x + round(0.5 * u), y + round(0.5 * v)
-    fore = x + round(brace)
-    rear = x + round(hind)
-    folded = v > 0 and u <= 0
+    sx, sy = x + round(0.5 * u), y + min(0, round(0.5 * v))
     if tail_cel is not None:
         paint(p, tail_cel, x, y)
-    elif tuck:
-        paint(p, TUCK[tuck], x, y)
     else:
         tail(p, x, y, bend)
-    if kick:
-        # Far hind leg reaches away from the hip in the litter kicks.
-        p.line(INK, (x + 5, y + 8), (x + 2, y + 6), (x + 1 - kick, y + 7))
-        p.line(BLUE, (x + 5, y + 8), (x + 2, y + 7), (x + 1 - kick, y + 8))
-        p.dot(x + 2, y + 6, SKY)
-        p.dot(x + 1 - kick, y + 9, SKY)
-    else:
-        paint(p, PARTS["hind_far"], x, y)
-    paint(p, FOLDED if folded else PARTS["fore_far"], x, y)
-    paint(p, PARTS["hind_near"], rear, y)
+    paint(p, PARTS["hind_far"] if kick is None else KICK[kick], x, y)
+    paint(p, far or PARTS["fore_far"], x, y)
+    paint(p, PARTS["hind_near"], x + rear[0], y + rear[1])
     if not scratch:
-        if (sx, sy) != (fore, y):
-            bridge(p, (sx + 9, sy + 6), (fore + 11, y + 8), (INK, BLUE, INK))
-        paint(p, PARTS["fore_near"], fore, y)
+        if arm is None:
+            arm = REACH if u >= 2 else PARTS["fore_near"]
+        if sy < y or sx > x:
+            bridge(p, (sx + 9, sy + 9), (x + 10, y + 10), (INK, BLUE, INK))
+        paint(p, arm, x + front[0], y + front[1])
     paint(p, PARTS["waist"], x, y)
     if sy < y or sx != x:
-        bridge(p, (x + 6, y + 8), (sx + 6, sy + 7), (INK, SKY, BLUE, SHADE, INK))
+        bridge(p, (x + 6, y + 9), (sx + 7, sy + 8), (INK, SKY, BLUE, SHADE, INK))
     paint(p, PARTS["shoulder"], sx, sy)
     if scratch:
-        # The shoulder and elbow pass behind the bib. The raised pad passes
-        # in front of the cheek on the way back toward the closed eye.
-        raised, stroke = scratch
-        elbow = round(12 + 2 * raised), round(8 - 2 * raised)
-        hand = round(13 + raised), round(9 * (1 - raised) + raised * (hy + 4 - stroke))
-        joint = ((9, 6), (11, 8), elbow, hand)
+        # Raise the palm clear of the throat before reaching the cheek.
+        raised, stroke, outward = scratch
+        elbow = round(10 + 4 * raised), round(12 - 3 * raised)
+        hand = (round(13 + raised + outward),
+                round(14 * (1 - raised) + raised * (hy + 7 - stroke)))
+        joint = ((sx + 9, sy + 9), (10, 11), elbow, hand)
         for dx, dy in ((1, 0), (0, 1)):
             p.line(INK, *((a + dx, b + dy) for a, b in joint))
         p.line(BLUE, *joint)
         p.line(SKY, (elbow[0] - 1, elbow[1] + 1), elbow)
     paint(p, FANS[fan], hx, hy)
     paint(p, PARTS["head"], hx, hy)
-    brow(p, hx, hy, crown, folded)
+    brow(p, hx, hy, crown, v > 0 and u <= 0)
     if blink:
-        p.dot(hx + 12, hy + 3, SHADE)
+        p.dot(hx + 12, hy + 6, SHADE)
+    if glance:
+        # Follow the gnat with the pupil, without turning the skull.
+        p.dot(hx + 12, hy + 6, INK)
+        p.dot(hx + 11, hy + 6, EYE)
+        p.dot(hx + 10, hy + 6, INK)
     if scratch:
         p.line(SKY, (hand[0], hand[1] + 1), hand)
         p.dot(hand[0] - 1, hand[1], TIP)
-    return hx + 12, hy + 3
+    return hx + 12, hy + 6
 
 
 # Both licks leave the lip at eye + (2,1), fold across the eye for three
@@ -239,14 +233,14 @@ def salute(p, t):
     spread = hold(t, 0.09, 0.23, 0.67, 0.87)
     pose(p, reach=2 * set_foot, lift=3 * rise - 1.5 * set_foot,
          bend=round(3 * set_foot + sin(36 * t) * rise), crown=round(3 * spread),
-         fan=round(spread), brace=2 * set_foot)
+         fan=round(spread))
 
 
 def shed(p, t):
     curl = hold(t, 0.03, 0.22, 0.48, 0.74)
     stretch = hold(t, 0.37, 0.54, 0.67, 0.92)
     x, y = pose(p, reach=3 * stretch - 1.5 * curl, lift=2 * stretch - curl,
-                brace=stretch, bend=round(4 * curl), blink=0.3 < t < 0.57)
+                bend=round(4 * curl), blink=0.3 < t < 0.57)
     if 0.04 < t < 0.88:
         # A pale strip catches on the nape, then peels away on the jerk.
         for n in range(6):
@@ -254,8 +248,8 @@ def shed(p, t):
                 continue
             z = ease(t, 0.39 + 0.025 * n, 0.75 + 0.025 * n)
             if z < 1:
-                u = round((x - 3 - n) * (1 - z) - 6 * z)
-                v = round((y + n) * (1 - z) + (9 + n) * z - 24 * z * (1 - z))
+                u = round((x - 3 - n) * (1 - z) - 6 * z + z * (1 - z) ** 3)
+                v = round((y + n) * (1 - z) + (9 + n) * z - 28 * z * (1 - z))
                 p.line("#98aea5", (u, v), (u + 1, v + 1))
                 p.dot(u, v, "#e1dcc1")
 
@@ -274,10 +268,11 @@ LEAVE = ((-4, 5), (-5, 4), (-3, 2), (-1, 0), (1, -2), (2, -4), (3, -5))
 
 def lure(p, t):
     j = round(35 * t)
-    z = hold(t, 0.02, 0.19, 0.68, 0.95)
-    # Brace low with the muzzle looking forward. The insect changes
+    # Brace without moving any of the four pads. The insect changes
     # direction two poses after the tail, keeping daylight between them.
-    pose(p, lift=-z, brace=z, bend=LURE_BENDS[j])
+    low = 4 <= j <= 28
+    pose(p, lift=-int(low), arm=BRACE if low else None,
+         glance=5 <= j <= 27, bend=LURE_BENDS[j])
     if not 2 <= j <= 32:
         return
     if j < 10:
@@ -300,24 +295,52 @@ def lure(p, t):
 def display(p, t):
     spread = hold(t, 0.05, 0.24, 0.69, 0.96)
     high = spread * (0.5 + 0.5 * cos(t * 6 * pi))
-    pose(p, lift=5 * high - spread, reach=spread, brace=2 * spread,
+    pose(p, lift=5 * high - spread, reach=spread,
+         arm=(None, BRACE, REACH)[round(2 * spread)],
          bend=round(3 * spread - high), fan=round(spread + 3 * high))
 
 
-# The shoulders sink between bent elbows. The far hind foot stays at
-# (1,8). The near knee folds in before the tip slips under the forefoot.
+# Slide the tail under the lowered cheek. The point advances at most
+# two pixels per pose, behind the folded knee and in front of the chin.
+TUCK = (
+    PARTS["tail"],
+    (10, (4, "katk"), (4, "kcatk"), (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (2, "fcakk")),
+    (10, (4, "katk"), (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (3, "kcatk"),
+     (4, "cak"), (4, "f")),
+    (10, (4, "katk"), (4, "kcatk"), (3, "kcatk"), (3, "kcatk"), (3, "kcatk"),
+     (4, "kca"), (5, "cf")),
+    (10, (4, "katk"), (4, "kcatk"), (3, "kcatk"), (2, "kcatk"), (3, "kcatk"),
+     (4, "kcakk"), (5, "kccf")),
+    (10, (4, "katk"), (4, "kcatk"), (2, "kkcatk"), (2, "kcatk"), (2, "kcatk"),
+     (3, "kccaakk"), (5, "kaccaf")),
+    (10, (4, "katk"), (4, "kcatk"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk"),
+     (3, "kccaaakk.f"), (5, "ktaaacc")),
+    (10, (4, "katk"), (4, "kcatk"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk......f"),
+     (3, "kccaaacccck"), (5, "kttkkk")),
+)
+
+# Bend the elbows and knees as the head sinks. Keep the far toes on
+# their marks and fold the nearer ankle away from the pale tail tip.
 SLEEP_FAR = (
     PARTS["fore_far"],
-    (3, (3, "kk"), (2, "kcakk"), (3, "ak.ak"), (5, "kack"), (6, "ktk")),
-    (4, (4, "kk"), (3, "kcakk"), (3, "ak.ak"), (5, "kack")),
-    (5, (5, "kk"), (4, "ackak"), (5, "kak"), (6, "kack")),
+    (5, (3, "kk"), (2, "kcakk"), (2, "ak.kak"), (5, "kack")),
+    (5, (4, "kk"), (3, "kcak"), (2, "ak.kak"), (5, "kack")),
+    (6, (4, "kk"), (2, "akacak"), (5, "kack")),
 )
 SLEEP_NEAR = (
     PARTS["fore_near"],
-    (7, (9, "kaak"), (10, "ktakk"), (11, "kkacc"), (13, "ak")),
-    (8, (9, "kaak"), (11, "kktak"), (12, "kkack"), (14, "ak")),
-    (9, (10, "kaak"), (11, "kktak"), (12, "kkack"), (14, "kak")),
-    (10, (10, "kaak"), (12, "ktak"), (13, "kack"), (14, "ack")),
+    (9, (9, "kak"), (10, "kak"), (10, "kak"), (11, "katk"), (12, "ack"), (13, "ak")),
+    (10, (9, "kak"), (10, "kaak"), (12, "katk"), (13, "kak"), (14, "ak")),
+    (10, (10, "kak"), (11, "kaak"), (13, "katk"), (14, "kak")),
+    (11, (11, "kaak"), (13, "katk"), (14, "ack")),
+)
+KNEE = (
+    PARTS["hind_near"],
+    (10, (5, "kak"), (6, "kak"), (6, "kak"), (6, "kak"), (7, "ack")),
+    (10, (5, "kak"), (6, "kak"), (6, "kak"), (6, "ak"), (6, "ack")),
+    (10, (5, "kak"), (5, "kak"), (5, "kak"), (6, "ack")),
+    (10, (4, "kak"), (4, "kak"), (5, "kaak"), (6, "ack")),
+    (10, (4, "kak"), (4, "kak"), (5, "kaak"), (6, "kck")),
 )
 
 
@@ -325,36 +348,44 @@ def sleep(p, t):
     j = round(35 * t)
     tired = hold(t, 0.04, 0.38, 0.72, 0.98)
     curl = max(0, min(j - 6, 33 - j, len(TUCK) - 1))
-    drop = round(7 * tired)
-    if not drop:
-        pose(p, tuck=curl)
-        return
+    drop = round(4 * tired)
     fold = round(3 * tired)
-    fore = round(4 * tired)
+    rear = round(5 * tired)
+    if not (drop or fold or rear or curl):
+        pose(p)
+        return
     paint(p, TUCK[curl], 0, 0)
     paint(p, PARTS["hind_far"], 0, 0)
     paint(p, SLEEP_FAR[fold], 0, 0)
-    rear = round(5 * tired)
-    paint(p, PARTS["hind_near"], -rear, 0)
-    paint(p, SLEEP_NEAR[fore], 0, 0)
-    paint(p, PARTS["waist"], -int(drop >= 4), 0)
-    paint(p, PARTS["shoulder"], 0, fore)
-    paint(p, PARTS["bib"], 0, drop)
+    paint(p, KNEE[rear], 0, 0)
+    paint(p, SLEEP_NEAR[drop], 0, 0)
+    paint(p, PARTS["waist"], 0, 0)
+    paint(p, PARTS["shoulder"], 0, round(drop / 2))
+    bib = (8, (10, "ttkkk"), (10, "kssmb"), (10, "kmb")) if drop == 4 else PARTS["bib"]
+    paint(p, bib, 0, drop)
     paint(p, PARTS["head"], 0, drop)
-    if drop >= 4:
+    if drop >= 2:
         # Lay both spines back along the sleeping head.
-        paint(p, (0, (8, "f"), (9, "cc"), (11, "c")), 0, drop)
-        paint(p, (1, (5, "fc"), (7, "cc"), (9, "c")), 0, drop)
+        paint(p, (3, (8, "f"), (9, "cc")), 0, drop)
+        paint(p, (5, (5, "fc"), (7, "cc"), (9, "c")), 0, drop)
     else:
-        paint(p, PARTS["spine_far"], 0, drop)
-        paint(p, (0, (6, "f"), (7, "c"), (8, "cc")), 0, drop)
-    # The nearer toes turn out of the joint as the throat settles.
-    if drop >= 6:
-        paint(p, (12, (11, "ka"), (11, "kac")), -rear, 0)
+        brow(p, 0, drop, 0, True)
     if tired > 0.8 or 0.14 < t < 0.2:
-        p.dot(12, 3 + drop, SHADE)
-        if drop >= 6:
-            p.line(SKY, (11, 2 + drop), (12, 2 + drop))
+        p.dot(12, 6 + drop, SHADE)
+        if drop >= 3:
+            p.line(SKY, (11, 5 + drop), (12, 5 + drop))
+
+
+# Push off the rear toes. Fold the front wrist in flight and land on
+# it first. Claw back under the throat while the rear pair catches up.
+# Each row holds the front and rear offsets for poses 14 through 25.
+STEP = (
+    ((0, 1), (0, 1)), ((-1, -1), (-1, 1)), ((-1, -1), (-1, 1)),
+    ((0, 0), (-1, 0)), ((1, 1), (0, 0)), ((1, 0), (0, 0)),
+    ((1, 0), (0, 0)), ((1, 0), (0, 0)), ((0, -1), (1, 0)),
+    ((-1, -1), (1, 0)), ((-1, 0), (1, -1)), ((-1, 0), (-1, -1)),
+)
+LAND = (5, (4, "kk"), (3, "kcakk"), (3, "ak.kaak"), (7, "katk"))
 
 
 def stalk(p, t):
@@ -363,10 +394,12 @@ def stalk(p, t):
     z = min(1, max(0, (t - 0.39) / 0.15))
     leap = 4 * z * (1 - z)
     swallow = hold(t, 0.67, 0.76, 0.82, 0.91)
-    x, y = pose(p, x=4 * snap, y=-3 * leap, reach=snap - coil,
-                lift=-2 * coil - 2 * snap + 2 * swallow, brace=snap + leap,
-                bend=round(5 * coil + 3 * snap), hind=-2 * leap)
     j = round(35 * t)
+    front, rear = STEP[j - 14] if 14 <= j <= 25 else ((0, 0), (0, 0))
+    x, y = pose(p, x=4 * snap, y=-3 * leap, reach=snap - coil,
+                lift=-coil + snap + 2 * swallow, front=front, rear=rear,
+                arm=BRACE if 6 <= j <= 14 else None, far=LAND if 17 <= j <= 22 else None,
+                bend=round(5 * coil + 3 * snap))
     if 3 <= j <= 21:
         # A short run, a jump to escape, then a direct line to the lip.
         u = 21 - round(3 * ease(t, 0.07, 0.4)) + round(3 * ease(t, 0.4, 0.48))
@@ -381,17 +414,6 @@ def stalk(p, t):
             p.dot(u + 1, v + 1 - j % 2, INK)
         else:
             p.dot(u, v, "#f48428")
-
-
-RUB_ARM = (
-    PARTS["fore_near"],
-    (7, (8, "katk"), (9, "katkk"), (10, "ktacc"), (13, "ak")),
-    (8, (7, "kack"), (8, "katkk"), (9, "ktaac"), (11, "kck")),
-    (9, (6, "kack"), (7, "katk"), (7, "ktak"), (8, "kacc"), (10, "ak")),
-    (9, (6, "kack"), (6, "katk"), (6, "kack"), (6, "ktak"), (7, "kacc"), (8, "kk")),
-    (9, (6, "kack"), (5, "kack"), (4, "kack"), (4, "ktak"), (5, "kack"), (6, "kcck")),
-)
-RUB_SWEEP = (11, (5, "ktcatk"), (4, "kcaatk"), (3, "kcatk"), (2, "kcatk"), (0, "fcakk"))
 
 
 def scrub_sand(p, age, short):
@@ -422,38 +444,52 @@ RUB_DRAG = (
 )
 
 
+# Roll the wrist under the breast before pushing the cheek into the sand.
+# Pull the back ankle clear of both the wrist and the line of grains.
+RUB_ARM = (
+    PARTS["fore_near"],
+    (9, (8, "kak"), (9, "kak"), (9, "kak"), (9, "katkk"), (10, "kcaak"), (12, "ak")),
+    (9, (8, "kak"), (8, "kak"), (9, "katk"), (9, "ktak"), (10, "kack"), (11, "ak")),
+    (9, (7, "kak"), (8, "kak"), (8, "ktak"), (8, "ktak"), (9, "kack"), (10, "ak")),
+    (9, (6, "kak"), (6, "kak"), (6, "kack"), (6, "ktak"), (7, "kacc"), (8, "kk")),
+    (9, (6, "kak"), (5, "kack"), (4, "kack"), (4, "ktak"), (5, "kack"), (6, "kcck")),
+)
+RUB_ANKLE = (10, (3, "kack"), (2, "kactk"), (2, "ak.tk"))
+
+
 def rub(p, t):
     j = round(t * 35)
     press = hold(j, 2, 8, 25, 33)
     rise = hold(j, 14, 16, 17, 19)
     x = RUB_DRAG[j]
-    y = round(7 * press - 3 * rise)
+    y = (round(7 * press) + 1) // 2 - round(3 * rise)
+    shut = round(7 * press - 3 * rise) >= 6
     fold = round(5 * press)
     if not (fold or y):
         pose(p)
         return
-    paint(p, RUB_SWEEP if fold >= 3 else PARTS["tail"], 0, 0)
+    paint(p, PARTS["tail"], 0, 0)
     paint(p, PARTS["hind_far"], 0, 0)
     paint(p, SLEEP_FAR[round(3 * press)], 0, 0)
     if fold < 4:
-        paint(p, PARTS["hind_near"], -fold, 0)
+        paint(p, KNEE[fold], -fold, 0)
     else:
-        paint(p, (10, (3, "kack"), (2, "kactk"), (2, "ak.tk")), 0, 0)
+        paint(p, RUB_ANKLE, 0, 0)
     paint(p, PARTS["waist"], 0, 0)
-    paint(p, PARTS["shoulder"], round(x / 2), min(3, round(y / 2)))
+    paint(p, PARTS["shoulder"], round(x / 2), round(y / 2))
     paint(p, RUB_ARM[fold], 0, 0)
-    paint(p, PARTS["bib"], x, y)
+    bib = (8, (10, "ttkkk"), (9, "kssmb"), (9, "kkkk")) if shut else PARTS["bib"]
+    paint(p, bib, x, y)
     paint(p, PARTS["head"], x, y)
-    if y <= 4:
-        brow(p, x, y, 0, y > 1)
+    if y <= 2 and not shut:
+        brow(p, x, y, 0, y > 0)
     else:
         # Fold the spines along the skull and close the eye on contact.
-        paint(p, (-2, (9, "f"), (10, "c"), (10, "ck"), (11, "c")), x, y)
-        paint(p, (-1, (6, "f"), (7, "c"), (8, "c"), (9, "c")), x, y)
-        if y >= 6:
-            p.line(INK, (x + 11, y + 2), (x + 12, y + 2))
-            p.line(SKY, (x + 11, y + 3), (x + 12, y + 3))
-            p.line(INK, (x + 9, y + 7), (x + 12, y + 7))
+        paint(p, (1, (9, "f"), (10, "c"), (10, "ck"), (11, "c")), x, y)
+        paint(p, (2, (6, "f"), (7, "c"), (8, "c"), (9, "c")), x, y)
+        if shut:
+            p.line(INK, (x + 11, y + 5), (x + 12, y + 5))
+            p.line(SKY, (x + 11, y + 6), (x + 12, y + 6))
     scrub_sand(p, j - 9, False)
     scrub_sand(p, j - 20, True)
 
@@ -463,14 +499,15 @@ def scratch(p, t):
     beat = sin(t * 10 * pi) * h
     # The pad moves against the cheek between nods. Its highlight touches
     # the brow while the eye is shut, then returns over the lip.
-    hand = (h, h * cos(t * 10 * pi)) if h > 0.06 else None
+    outward = 8 * h * (1 - h) if t < 0.31 else 0
+    hand = (h, h * cos(t * 10 * pi), outward) if h > 0.06 else None
     pose(p, lift=2 * h + beat, reach=-h, blink=h > 0.8,
          bend=round(3 * h), scratch=hand)
     if 0.55 < t < 0.89:
         for n in range(3):
             z = (t - 0.55 - n * 0.035) / 0.24
             if 0 < z < 1:
-                p.dot(14 + z * (4 + n), 2 + 6 * z - 14 * z * (1 - z), AMBER)
+                p.dot(14 + z * (4 + n), 5 + 6 * z - 14 * z * (1 - z), AMBER)
 
 
 def litter(p, t):
@@ -480,7 +517,7 @@ def litter(p, t):
     start = next((a for a in (1, 12, 22) if a <= j < a + 10), None)
     age = j - start if start is not None else -1
     kick = (0, 0, 1, 2, 3, 3, 2, 1, 0, 0)[age] if age >= 0 else 0
-    pose(p, lift=-2 * work, reach=kick * 0.5, kick=kick, brace=2 * work, bend=round(work))
+    pose(p, lift=-2 * work, reach=kick * 0.5, kick=kick if 0 <= age < 8 else None, bend=round(work))
     if age >= 0:
         u = (0, 0, -1, -2, -3, -4, -5, -5, -5, -6)[age]
         v = (9, 9, 9, 8, 8, 7, 7, 8, 10, 11)[age]
