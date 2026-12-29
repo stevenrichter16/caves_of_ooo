@@ -1,0 +1,15 @@
+const string owner = "Codex.GinmereRopeReadout20261128.";
+const string keyboardName = "GinmereRopeReadout20261128Keyboard";
+var root = CavesOfOoo.Core.SaveGameService.SaveRootOverride;
+if (!EditorApplication.isPlaying || root == null || root != SessionState.GetString(owner + "root", ""))
+    throw new InvalidOperationException("No owned Wellmeet shade runtime");
+if (UnityEngine.InputSystem.InputSystem.devices.Any(device => device.name == keyboardName))
+    return "ready";
+var input = UnityEngine.InputSystem.InputSystem.settings;
+SessionState.SetInt(owner + "mode", (int)input.updateMode);
+SessionState.SetInt(owner + "originalKeyboard", UnityEngine.InputSystem.Keyboard.current?.deviceId ?? -1);
+SessionState.SetBool(owner + "inputModeChanged", true);
+input.updateMode = UnityEngine.InputSystem.InputSettings.UpdateMode.ProcessEventsInDynamicUpdate;
+var keyboard = UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>(keyboardName);
+keyboard.MakeCurrent();
+return new { keyboard = keyboard.name };

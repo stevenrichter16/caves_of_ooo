@@ -1,0 +1,23 @@
+--- /Users/steven/coo-verification/runs/VillageOvenHarvest20261213/CookingService.cs	2026-12-13 15:02:16
++++ Assets/Scripts/Gameplay/Items/CookingService.cs	2026-12-13 15:02:16
+@@ -15,0 +16 @@
++        private const string PortionPrefix = "CookPortion|";
+@@ -16,0 +18,4 @@
++        internal static bool IsPortion(string command) => command?.StartsWith(PortionPrefix, StringComparison.Ordinal) == true;
++
++        internal static string Portion(string command, int carried, int chosen) => $"{PortionPrefix}{carried}|{chosen}|{command}";
++
+@@ -48,0 +54,10 @@
++            bool portion = IsPortion(command);
++            if (portion)
++            {
++                var choice = command.Split(new[] { '|' }, 4);
++                if (exact || choice.Length != 4 || !int.TryParse(choice[1], out int offered) || offered != carriedCount
++                    || offered < 2 || !int.TryParse(choice[2], out count) || (count != 1 && count != offered)
++                    || (choice[3] != "Cook" && !IsCookAt(choice[3])))
++                    return Fail("changed_portion", "The stack changed. Choose how much to cook again.");
++                command = choice[3];
++            }
+@@ -62 +77 @@
+-            bool boundSource = selected || source.RequiresBoundSource || exact;
++            bool boundSource = selected || source.RequiresBoundSource || exact || portion;

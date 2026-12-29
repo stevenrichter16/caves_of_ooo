@@ -1,0 +1,22 @@
+from finished import *
+w='corners'
+openat(w,'south-gap')
+move(w,1,1)
+room.lift(w,'S','early-side')
+room.lift(w,'Numpad3','early-corner')
+move(w,0,0)
+for x in (0,1):place(w,x,-1,0,-1)
+place(w,1,-1,1,-1)
+for y in (-1,0,1):place(w,1,y,1,0)
+place(w,1,1,1,1,tag='corner')
+place(w,1,1,0,1,tag='side')
+place(w,0,1,0,1,'hinged timber door','newdoor')
+assert room.panels(w)==26
+place(w,0,0,0,-1,'camp bench','table')
+place(w,0,0,1,0,'camp box','supplies')
+move(w,0,1);turnDoor(w,'S','close','shut');move(w,0,0)
+trace(w)
+assert 'door=17654@34,15 closed=True' in held(w)
+assert 'box=17656 at=35,13' in held(w) and 'bench=17600@34,12' in held(w)
+sky(w,'W','enclosure','Walls enclose')
+rest(w,'early-side')

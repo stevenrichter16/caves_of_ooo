@@ -1,0 +1,69 @@
+*** Begin Patch
+*** Update File: /Users/steven/caves-of-ooo/Assets/Scripts/Gameplay/World/BeatingGlareSystem.cs
+@@
+         public static void OnPlayerTurnEnd(Entity player, Zone zone, int tick)
+         {
+-            if (player == null || zone == null) { _exposure = 0; return; }
+-            if (WorldClock.GetBand(tick) != DayBand.Height) { _exposure = 0; return; }
+-
+-            var (wx, wy, wz) = WorldMap.FromZoneID(zone.ZoneID);
+-            if (wx < 0 || wz != 0) { _exposure = 0; return; }
+-            if (!WorldMapAuthoring.InBounds(wx, wy)
+-                || WorldMapAuthoring.BiomeAt(wx, wy) != BiomeType.Beating)
++            if (player == null || !IsGlareHours(zone, tick))
+             { _exposure = 0; return; }
+@@
+         }
++
++        internal static bool IsGlareHours(Zone zone, int tick)
++            => WorldClock.GetBand(tick) == DayBand.Height && IsBeatingSurface(zone);
++
++        internal static bool IsBeatingSurface(Zone zone)
++        {
++            var (x, y, depth) = WorldMap.FromZoneID(zone?.ZoneID);
++            return depth == 0 && WorldMapAuthoring.InBounds(x, y)
++                && WorldMapAuthoring.BiomeAt(x, y) == BiomeType.Beating;
++        }
+*** Update File: /Users/steven/caves-of-ooo/Assets/Scripts/Gameplay/World/WorldTravellers.cs
+@@
+             if (!WorldMapAuthoring.InBounds(x, y) || depth != 0 || WorldMapAuthoring.TierAt(x, y) > 3
+                 || manager.WorldMap.GetPOI(x, y) != null) return false;
++            RestoreMiddayShade(player, zone);
+@@
+             player.Properties[SpawnPrefix + seed + ":" + canonical] = id;
+             exchange?.Complete(actor);
++            RestoreMiddayShade(player, zone);
+             Record(player, zone, "placed", id);
+@@
+         }
++
++        // Saved pre-feature actors keep their original stock and position.
++        // Restore only a wayfarer with the matching receipt in this actual zone.
++        internal static void RestoreMiddayShade(Entity player, Zone zone)
++        {
++            if (!BeatingGlareSystem.IsBeatingSurface(zone) || !WorldAmbience.IsPresentPlayer(player, zone)) return;
++            var manager = WorldLocationContext.For(zone);
++            if (manager == null || !ReferenceEquals(manager.ActiveZone, zone)
++                || !manager.CachedZones.TryGetValue(zone.ZoneID, out var owned) || !ReferenceEquals(owned, zone)) return;
++            var (x, y, _) = WorldMap.FromZoneID(zone.ZoneID);
++            if (zone.ZoneID != WorldMap.ToZoneID(x, y, 0) || WorldMapAuthoring.TierAt(x, y) > 3
++                || manager.WorldMap?.GetPOI(x, y) != null) return;
++
++            string suffix = manager.WorldSeed.ToString(CultureInfo.InvariantCulture) + ":" + zone.ZoneID;
++            string receipt = SpawnPrefix + suffix;
++            string actorId = "traveller:" + suffix;
++            if (player.GetProperty(receipt) != actorId || player.GetIntProperty(RollPrefix + suffix) != 1) return;
++            var actor = WorldResourceActions.ExactGround(zone, actorId);
++            if (actor?.BlueprintName == "Merchant" && actor.HasTag("Creature") && actor.GetProperty(ReceiptProperty) == receipt
++                && WorldResourceActions.Ground(actor, zone) && actor.GetStatValue("Hitpoints") > 0
++                && actor.GetPart<TraderPart>()?.ParentEntity == actor
++                && actor.GetPart<BrainPart>()?.ParentEntity == actor
++                && !actor.HasPart<AIMiddayShadePart>())
++                actor.AddPart(new AIMiddayShadePart { HomeZone = zone.ZoneID });
++        }
+*** Update File: /Users/steven/caves-of-ooo/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs
+@@
+             RewireLoadedBrains();
++            WorldTravellers.RestoreMiddayShade(_player, _zone);
+             SlipEastLighting.Install(_zoneManager, _zone);
+*** End Patch

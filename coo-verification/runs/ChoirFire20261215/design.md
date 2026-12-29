@@ -1,0 +1,7 @@
+## How can I tell if the Choir will mind this fire?
+
+An early walker has one fire-moss. The coals and a spreading blaze both cost the last moss. The wanderer needs to see the difference before losing standing. A traveler with fuel in a torch should get the same warning on the same object. Somebody passing through with no source should learn nothing about hidden targets. The nearby campfire, carried source and source choice need matching advice.
+
+Putting a warning on every flame would discourage cooking and imply a cost on mere heat. An extra confirmation would add a step to a repeated action. Keeping the current after-the-fact log alone leaves the choice uninformed. Put a conditional price on an actual, visible attempt that can start a blaze on an object. Predict that a cook on Choir ground will choose Light coals and keep their standing. If the cooking action also charges, a surface fires the same event directly, the warning is clipped or the pack doesn't show it, recheck the design. Check other ground, current standing and the floor. Change neither time nor consequence.
+
+Baseline, existing independent design critique and cancellation evidence are in ../WovenBasket20261215/next-coals.md and its two play logs. Source material includes Lore/Factions/01_RotChoir.md on burning and Lore/History/08_MaterialCulture.md on surface light. Keep the immediate rule plain and grounded in the observed result.

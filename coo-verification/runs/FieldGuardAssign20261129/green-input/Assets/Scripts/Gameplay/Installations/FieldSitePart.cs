@@ -1,0 +1,232 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace CavesOfOoo.Core
+{
+    /// <summary>Saved authority for one opt-in contact attack on an installed box.</summary>
+    public sealed class FieldSitePart : Part, IDescribeState, IMenuStatus
+    {
+        public override string Name => "FieldSite";
+        public Entity SiteOwner, GroundAnchor, Attacker, Defense;
+        public string AttackerID, InstallationID;
+        public int SetTick;
+        public bool Attempted, Intercepted;
+
+        public ReaderScope Scope => ReaderScope.Full;
+        public int Order => 32;
+
+        public string DescribeState(DescribeContext context)
+        {
+            var coverage = ReadCoverage(context);
+            if (coverage == null) return null;
+            string summary = CoverageSummary(coverage);
+            if (coverage.Contacts.Count > 0)
+            {
+                var lanes = coverage.Contacts.Select(lane => $"{lane.Direction} {lane.Strength}/{FieldSiteCoverage.RequiredStrength}");
+                summary += "\nResponse at possible contacts · " + string.Join(" · ", lanes);
+            }
+            summary += "\nDoors, water, and temporary obstructions can change how an attacker reaches these contacts.";
+            if (Intercepted) summary += "\nA defense stopped the ground strike. The camp box stayed intact.";
+            else if (Attempted) summary += "\nA ground attacker challenged this box.";
+            return summary;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (ReadCoverage(context) is { } coverage) lines.Add(CoverageSummary(coverage));
+        }
+
+        private FieldSiteCoverage.Report ReadCoverage(DescribeContext context) =>
+            context.Owner == ParentEntity && SiteOwner != null && context.Viewer == SiteOwner
+                ? FieldSiteCoverage.Survey(this, context.Zone) : null;
+
+        private static string CoverageSummary(FieldSiteCoverage.Report coverage)
+        {
+            string summary = "Ground contact preview · ";
+            if (coverage.WeakestStrength is int strength)
+            {
+                var weakest = coverage.Contacts.Where(lane => lane.Strength == strength).ToArray();
+                summary += $"weakest observed {strength}/{FieldSiteCoverage.RequiredStrength} · {weakest[0].Direction}";
+                if (weakest.Length > 1) summary += $" and {weakest.Length - 1} more";
+            }
+            else summary += "no observed outside approach";
+            if (coverage.Incomplete) summary += " · some ground out of sight";
+            return summary;
+        }
+
+        internal bool Current(Zone zone)
+        {
+            var box = ParentEntity;
+            if (box?.GetPart<FieldSitePart>() != this || !StandingBox(box, zone)
+                || box.GetPart<PackableFixturePart>()?.SetTick != SetTick || SetTick < 0
+                || string.IsNullOrEmpty(InstallationID)
+                || box.GetPart<InstallationMarkerPart>()?.InstallationId != InstallationID)
+                return false;
+            return GroundAnchor?.HasTag("Terrain") == true && GroundAnchor.SpatialZone == zone
+                && zone.GetEntityCell(box) == zone.GetEntityCell(GroundAnchor);
+        }
+
+        internal static bool StandingBox(Entity box, Zone zone) => WorldResourceActions.Ground(box, zone)
+            && box.BlueprintName == "CampBox" && HeldFixtureActions.IsPlayerHeld(box)
+            && box.GetPart<PackableFixturePart>() is { Kind: CampKinds.Box, SetTick: >= 0 }
+            && box.GetPart<PhysicsPart>() is { Solid: true, Takeable: false }
+            && box.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+            && (WorldLocationContext.For(zone) is not { } manager || manager.ActiveZone == zone);
+
+        internal bool HasStock()
+        {
+            var box = ParentEntity;
+            var container = box.GetPart<ContainerPart>();
+            if (container?.ParentEntity != box) return false;
+            return container.Contents.Any(item => item?.BlueprintName == "LakePerch"
+                && item.SpatialZone == null && !string.IsNullOrEmpty(item.ID)
+                && item.GetPart<PhysicsPart>() is { Takeable: true, InInventory: var holder, Equipped: null } physics
+                && physics.ParentEntity == item && holder == box
+                && item.GetPart<StackerPart>() is { StackCount: > 0 } stack && stack.ParentEntity == item
+                && container.Contents.Count(other => other?.ID == item.ID) == 1);
+        }
+
+        internal Entity ReadyDefense(Zone zone)
+        {
+            var response = Defense?.GetPart<FieldSiteDefensePart>();
+            return response != null && response.Site == ParentEntity && response.ParentEntity == Defense && response.Ready(zone) ? Defense : null;
+        }
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
+                FieldSiteAssignments.TryDetach(ParentEntity);
+            return true;
+        }
+
+        internal bool TryResolveContact(FieldSiteAttackerPart origin, Zone zone)
+        {
+            if (origin?.CanCommit(this, zone) != true) return false;
+            var attacker = origin.ParentEntity;
+            Attempted = true;
+            Attacker = null;
+            origin.Site = null;
+            var defense = ReadyDefense(zone);
+            if (defense?.GetPart<FieldSiteDefensePart>().Strength >= FieldSiteCoverage.RequiredStrength
+                && SpatialQuery.Distance(zone, attacker, defense) == DestructionSystem.StrikeReach
+                && FieldSiteAttackerPart.HasContactSight(attacker, defense, zone))
+            {
+                CombatSystem.HandleDeath(attacker, defense, zone);
+                Intercepted = CombatSystem.IsDeathHandled(attacker);
+                if (Intercepted && zone.GetEntityCell(ParentEntity)?.IsVisible == true)
+                    MessageLog.Add("A defense stopped the ground strike. The camp box is intact.");
+                return true;
+            }
+
+            var brain = attacker.GetPart<BrainPart>();
+            DestructionSystem.StrikeStructure(ParentEntity, attacker, zone, brain.Rng);
+            if (zone.GetEntityCell(ParentEntity)?.IsVisible == true)
+                MessageLog.Add($"{attacker.GetDisplayName()} strikes the camp box.");
+            return true;
+        }
+    }
+
+    /// <summary>A placed, exact response for the admitted contact attack.</summary>
+    public sealed class FieldSiteDefensePart : Part
+    {
+        public override string Name => "FieldSiteDefense";
+        public Entity Site;
+        public int Strength;
+        public bool Authored;
+
+        internal bool Standing(Zone zone)
+        {
+            var frame = ParentEntity;
+            return WorldResourceActions.Ground(frame, zone) && frame.GetPart<FieldSiteDefensePart>() == this
+                && frame != Site && !frame.HasTag("Creature") && !frame.HasTag("Player") && !frame.HasPart<BrainPart>()
+                && !frame.HasPart<SpatialFootprintPart>() && HeldFixtureActions.IsPlayerHeld(frame)
+                && frame.GetPart<PhysicsPart>()?.Takeable == false
+                && frame.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 });
+        }
+
+        internal bool Ready(Zone zone) => Standing(zone) && !ParentEntity.HasEffect<BrokenEffect>()
+            && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (Authored && e.ID == "Destroyed" && e.GetParameter<Entity>("Target") == ParentEntity)
+                FieldSiteAssignments.TryDetach(ParentEntity);
+            return true;
+        }
+    }
+
+    /// <summary>One explicitly admitted actor's site action, after its ordinary priorities.</summary>
+    public sealed class FieldSiteAttackerPart : Part
+    {
+        public override string Name => "FieldSiteAttacker";
+        public Entity Site;
+        [NonSerialized] private bool _takingTurn;
+
+        public override bool HandleEvent(GameEvent e)
+        {
+            if (e.ID != AIBoredEvent.ID || _takingTurn) return true;
+            _takingTurn = true;
+            try
+            {
+                if (!TryTakeTurn()) return true;
+                e.Handled = true;
+                return false;
+            }
+            finally { _takingTurn = false; }
+        }
+
+        private bool TryTakeTurn()
+        {
+            var actor = ParentEntity;
+            var zone = actor?.SpatialZone;
+            var site = Site?.GetPart<FieldSitePart>();
+            if (!Available(actor, zone, site)) return false;
+
+            var from = zone.GetEntityCell(actor);
+            if (DestructionSystem.IsWithinStrikeReach(actor, Site, zone))
+                return site.TryResolveContact(this, zone);
+
+            var path = FindPath.ToContact(zone, actor, Site, maxNodes: 128, avoidHazards: true);
+            if (!path.Usable || path.Steps.Count == 0) return false;
+            var next = path.Steps[0];
+            var dest = zone.GetCell(from.X + next.dx, from.Y + next.dy);
+            return MovementSystem.TryMoveChecked(actor, zone, next.dx, next.dy,
+                () => zone.GetEntityCell(actor) == from && Available(actor, zone, site)
+                    && TerrainNavigationWeight.ForStep(zone, dest.X, dest.Y, actor) == 0);
+        }
+
+        internal bool CanCommit(FieldSitePart site, Zone zone) => _takingTurn
+            && Available(ParentEntity, zone, site)
+            && SpatialQuery.Distance(zone, ParentEntity, Site) == DestructionSystem.StrikeReach
+            && !PlacementCheck.Hazard(zone, zone.GetEntityCell(ParentEntity));
+
+        private bool Available(Entity actor, Zone zone, FieldSitePart site)
+        {
+            if (actor?.BlueprintName != "SariSnake" || actor.GetPart<FieldSiteAttackerPart>() != this
+                || !WorldResourceActions.ActorCurrent(actor, zone)
+                || actor.HasTag("Player") || actor.HasTag("Temporary") || actor.HasTag("NoDropOnDeath")
+                || actor.GetStatValue("Hitpoints") <= 0 || actor.HasEffect<SittingEffect>()
+                || actor.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
+                || TurnManager.Active is not { } turns || turns.CurrentActor != actor || !turns.IsRegistered(actor)
+                || actor.GetPart<BrainPart>() is not { } brain || brain.Target != null || brain.PartyLeader != null
+                || brain.Passive || brain.PeekGoal() is not BoredGoal
+                || site == null || site.ParentEntity != Site || site.Attempted || site.Attacker != actor
+                || site.AttackerID != actor.ID || !site.Current(zone)
+                || site.SiteOwner?.HasTag("Player") != true || CombatSystem.IsDeathHandled(site.SiteOwner)
+                || !FactionManager.IsHostile(actor, site.SiteOwner)
+                || !site.HasStock())
+                return false;
+
+            return SpatialQuery.Distance(zone, actor, Site) <= brain.SightRadius
+                && HasContactSight(actor, Site, zone);
+        }
+
+        internal static bool HasContactSight(Entity actor, Entity target, Zone zone)
+        {
+            var from = zone.GetEntityCell(actor);
+            var to = zone.GetEntityCell(target);
+            return from != null && to != null && AIHelpers.HasLineOfSight(zone, from.X, from.Y, to.X, to.Y);
+        }
+    }
+}

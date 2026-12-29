@@ -1,0 +1,30 @@
+from finished import *
+def log(w,cmd='wait .08'):
+ do(w,cmd+';wait .13;porchlog')
+ print((r/w/'order.txt').read_text().splitlines()[-1],xy(w),flush=True)
+def readybox(w):
+ openat(w,'../HousingSketch20261217/sketched')
+ log(w,'porchbuyer')
+ a=reveal(w,'A','source');send(w,a,'open')
+ do(w,'tap Right');a=n.snap(w,'supplies');print(a[:36],flush=True)
+ k=n.key(a,"fire-moss")
+ do(w,'tap '+k);a=n.snap(w,'amount');print(a[-16:],flush=True)
+ leave(w);log(w);trace(w)
+ if 'FireMossx3' in held(w).split(' box=')[1]:
+  rest(w,'common')
+def book(w,kind):
+ openat(w,'common')
+ if kind=='porch':room.lift(w,'A','take')
+ move(w,0,1);turnDoor(w,'S','open','leave')
+ move(w,0,3)
+ if kind!='open':turnDoor(w,'W','close','shut')
+ if kind=='porch':place(w,0,3,-1,0,'camp box','porch')
+ log(w)
+ n.step(w,'scene actual-place')
+ log(w,'tap S;rep 9 A')
+ trace(w)
+ assert xy(w)==(25,17)
+ n.archive(w,w+'-there')
+ a=reveal(w,'W',w+'-buyer')
+ print(a[:40],flush=True)
+if __name__=='__main__':readybox('introduction')

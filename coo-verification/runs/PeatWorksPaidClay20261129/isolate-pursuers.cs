@@ -1,0 +1,13 @@
+const string owner="Codex.PeatWorksPaidClay20261129.";
+var root=CavesOfOoo.Core.SaveGameService.SaveRootOverride;
+if(root==null||root!=SessionState.GetString(owner+"root",""))throw new InvalidOperationException("Isolated play only");
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var z=input.CurrentZone;var p=input.PlayerEntity;
+if(z.ZoneID!="Overworld.17.7.0"||p.ID!="2699"||input.TurnManager.TickCount!=4840||p.GetStatValue("Hitpoints")!=14)throw new InvalidOperationException("Wrong exact recovered state");
+var controlledIds=new[]{"urqu:-1:s0","urqu:-1:s1","urqu:-1:s2","17440"};
+var actors=z.GetReadOnlyEntities().Where(e=>controlledIds.Contains(e.ID)).OrderBy(e=>e.ID).ToArray();
+if(actors.Length!=4||actors.Any(e=>e.BlueprintName!="SariSnake"&&e.BlueprintName!="MawToad"))throw new InvalidOperationException("Wrong original wildlife");
+var receipt=actors.Select(e=>new{e.ID,e.BlueprintName,x=z.GetEntityCell(e).X,y=z.GetEntityCell(e).Y}).ToArray();
+foreach(var actor in actors)if(!z.RemoveEntity(actor))throw new InvalidOperationException("Cannot isolate route");
+SessionState.SetString(owner+"box", "");
+return receipt;

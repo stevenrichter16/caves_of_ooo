@@ -1,0 +1,21 @@
+from play import *
+a=call('current')
+if a['mode']=='AnnouncementOpen' and any('advance to level' in line for line in a['log']): keys('Escape')
+target_actor('15190','report-to-nereth-retryb')
+select_world(lambda row:'chat' in row['Display'].lower())
+s=call('dialogue','report-opening')
+print(s['choices'],flush=True)
+dialogue_select("it's done")
+s=call('dialogue','report-response')
+print(s['choices'],flush=True)
+if any('glad to help' in choice.lower() for choice in s['choices']):
+    dialogue_select('glad to help')
+    s=call('dialogue','report-paid')
+if s['open']: keys('Escape')
+a=call('current','ledger-reward-field')
+if a['mode']=='AnnouncementOpen': keys('Escape')
+p=call('objects','after-ledger-reward')
+print({'drams':p['drams']},flush=True)
+assert p['drams']==28,p['drams']
+keys('F5')
+archive('LedgerReward','start-trade-receipt')

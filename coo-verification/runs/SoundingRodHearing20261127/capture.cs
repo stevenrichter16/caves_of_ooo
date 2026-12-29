@@ -1,0 +1,1 @@
+if(!EditorApplication.isPlaying) throw new InvalidOperationException("Not playing"); UnityEngine.ScreenCapture.CaptureScreenshot("/Users/steven/coo-verification/runs/SoundingRodHearing20261127/screens/05-survey-notebook.png"); return true;

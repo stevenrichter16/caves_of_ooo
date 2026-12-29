@@ -1,0 +1,1 @@
+return new { playing = EditorApplication.isPlaying, compiling = EditorApplication.isCompiling, codeReady = typeof(CavesOfOoo.Core.SettlementManager).GetMethod("PendingWeirContract", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic) != null };

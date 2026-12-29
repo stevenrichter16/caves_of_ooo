@@ -1,0 +1,623 @@
+diff --git a/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs b/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs
+index e6ea99208..6e17ccac8 100644
+--- a/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs
++++ b/Assets/Scripts/Presentation/Bootstrap/GameBootstrap.cs
+@@ -1087,7 +1087,10 @@ namespace CavesOfOoo
+             // room that had never been on the route.
+             var travelHandler = GetComponent<InputHandler>();
+             if (travelHandler != null)
++            {
+                 travelHandler.CancelStairTravel(null);
++                travelHandler.StopPorterWatch();
++            }
+ 
+             // Continue preserves the current session view; do not reload preferences.
+             BindWorldPresentation(_zone, _player);
+diff --git a/Assets/Scripts/Presentation/Input/InputHandler.ControllerHints.cs b/Assets/Scripts/Presentation/Input/InputHandler.ControllerHints.cs
+index a6fdf1bf3..596b3b48e 100644
+--- a/Assets/Scripts/Presentation/Input/InputHandler.ControllerHints.cs
++++ b/Assets/Scripts/Presentation/Input/InputHandler.ControllerHints.cs
+@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
+         {
+             _controllerLabelsDrawn = 0;
+             if (SpellFxSettingsPanel.IsOpen) { _controllerHighlighted = false; return; }
++            if (RenderPorterWatchControls()) { _controllerHighlighted = false; return; }
+             if(RenderThrowControls())return;
+             if (!NativeGamepadInput.IsConnected || !isActiveAndEnabled || PlayerEntity == null
+                 || CurrentZone == null || TurnManager == null || ControllerContext() == GamepadInputContext.Menu || ControllerContext() == GamepadInputContext.Skills)
+diff --git a/Assets/Scripts/Presentation/Input/InputHandler.cs b/Assets/Scripts/Presentation/Input/InputHandler.cs
+index 6383639c1..9116388c7 100644
+--- a/Assets/Scripts/Presentation/Input/InputHandler.cs
++++ b/Assets/Scripts/Presentation/Input/InputHandler.cs
+@@ -419,7 +419,7 @@ namespace CavesOfOoo.Rendering
+         {
+             if (!isActiveAndEnabled || actor != PlayerEntity || zone != CurrentZone || WorldActionMenuUI == null
+                 || TurnManager == null || !TurnManager.WaitingForInput || TurnManager.CurrentActor != actor
+-                || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive || SpellFxSettingsPanel.IsOpen
++                || _watchedPorter != null || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive || SpellFxSettingsPanel.IsOpen
+                 || (ZoneRenderer != null && ZoneRenderer.Paused)) return null;
+             if (_inputState == InputState.Normal) return WorldAffordanceQuery.Find(actor, zone, false, 0, 0);
+             if (_inputState == InputState.LookMode && _worldCursorState.Active && _worldCursorState.Zone == zone)
+@@ -433,13 +433,14 @@ namespace CavesOfOoo.Rendering
+         {
+             if (!isActiveAndEnabled || actor == null || actor != PlayerEntity || zone == null || zone != CurrentZone
+                 || TurnManager == null || !TurnManager.WaitingForInput || TurnManager.CurrentActor != actor
+-                || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive
++                || _watchedPorter != null || _bootMenuController.IsActive || _buildMenuController.IsOpen || _deathScreenController.IsActive
+                 || SpellFxSettingsPanel.IsOpen || (ZoneRenderer != null && ZoneRenderer.Paused)) return false;
+             return _inputState == InputState.Normal || _inputState == InputState.LookMode;
+         }
+ 
+         private void OnDisable()
+         {
++            StopPorterWatch();
+             if (ZoneRenderer != null) ZoneRenderer.ClearAffordanceInput(this);
+         }
+ 
+@@ -477,7 +478,10 @@ namespace CavesOfOoo.Rendering
+             using (PerformanceMarkers.Input.Update.Auto())
+             {
+                 if (PlayerEntity == null || CurrentZone == null || TurnManager == null)
++                {
++                    StopPorterWatch();
+                     return;
++                }
+ 
+                 // New-game build picker — before every other modal and the player-turn
+                 // gates: it runs before the character can act, and nothing else may
+@@ -517,6 +521,7 @@ namespace CavesOfOoo.Rendering
+                 }
+                 if (playerDead && !_deathScreenController.IsActive)
+                 {
++                    StopPorterWatch();
+                     _deathScreenController.Activate(MessageLog.Add);
+                 }
+                 if (_deathScreenController.IsActive)
+@@ -525,6 +530,8 @@ namespace CavesOfOoo.Rendering
+                     return;  // suppress all other input while the modal is up
+                 }
+ 
++                if (HandlePorterWatchInput(Time.unscaledTime)) return;
++
+                 // Only accept input when it's the player's turn
+                 if (!TurnManager.WaitingForInput)
+                     return;
+@@ -1204,6 +1211,7 @@ namespace CavesOfOoo.Rendering
+         /// </summary>
+         private void CompleteZoneTransition(ZoneTransitionResult result, bool requestAutosave)
+         {
++            StopPorterWatch();
+             if (_inputState == InputState.LookMode)
+                 ExitLookMode();
+ 
+@@ -3083,6 +3091,9 @@ namespace CavesOfOoo.Rendering
+             // Actor-aware gather: stations add in-menu crafting toggle rows
+             // for the player's carried items (M3-L3 live-playtest finding).
+             var actions = WorldInteractionSystem.GatherCellActions(target, cell, PlayerEntity);
++            if (CanWatchPorter(target, cell))
++                actions.Add(new InventoryAction(WatchPorterCommand, "watch the porter", WatchPorterCommand)
++                    { Time = ActionTime.Free });
+             if (actions.Count == 0)
+             {
+                 MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
+@@ -3162,7 +3173,7 @@ namespace CavesOfOoo.Rendering
+         public static bool ActionRequiresReach(string command)
+         {
+             if (string.IsNullOrEmpty(command)) return false;
+-            if (command == "Examine") return false;
++            if (command == "Examine" || command == WatchPorterCommand) return false;
+             if (command == "CraftNoop") return false;
+             if (command == WorldInteractionSystem.PickCellCommand) return false;
+             if (command.StartsWith(WorldInteractionSystem.PickTargetCommandPrefix, StringComparison.Ordinal)) return false;
+@@ -3205,6 +3216,16 @@ namespace CavesOfOoo.Rendering
+                 return;
+             }
+ 
++            if (action.Command == WatchPorterCommand)
++            {
++                if (!TryStartPorterWatch(target, cell))
++                {
++                    MessageLog.Add("This porter can no longer be watched.");
++                    _inputState = _worldActionMenuReturnState;
++                }
++                return;
++            }
++
+             if (action.Command == LoadoutKeeperPart.Command)
+             {
+                 if (!LoadoutKeeperPart.CanServe(PlayerEntity, target, out string loadoutReason))
+diff --git a/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.cs b/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.cs
+index 4eb2cd59e..1f3c81a57 100644
+--- a/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.cs
++++ b/Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.cs
+@@ -313,6 +313,7 @@ namespace CavesOfOoo.Rendering
+         private FlatPixelGreyboxCatalog _flatPixelGreybox;
+         private Tilemap _flatGroundDecorationTilemap;
+         private ZoneRenderer _flatStateOwner;
++        internal Zone PorterWatchRevealZone { get; set; }
+         private Action<int, int, string> _flatStateDirty;
+         private struct FlatPaintReceipt
+         {
+@@ -339,7 +340,7 @@ namespace CavesOfOoo.Rendering
+                 || !RenderingEnabled || !FlatPixelGreyboxEnabled) return false;
+             if (_flatStateOwner != owner) { _flatStateOwner = owner; _flatStateDirty = owner.MarkCellDirty; }
+             if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
+-            return _flatPixelGreybox.TryResolvePresentation(zone, x, y, out result);
++            return _flatPixelGreybox.TryResolvePresentationForDisplay(zone, x, y, zone == PorterWatchRevealZone, out result);
+         }
+ 
+         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result, Color tint, Color nativeColorCue)
+@@ -1152,7 +1153,8 @@ namespace CavesOfOoo.Rendering
+             // claimed. Remembered-not-visible cells claim TERRAIN ONLY,
+             // dimmed, mirroring RenderRememberedCell's contract.
+             var cell = zone.GetCell(x, zoneY);
+-            if (cell == null || !cell.Explored)
++            bool watchReveal = zone == PorterWatchRevealZone;
++            if (cell == null || (!watchReveal && !cell.Explored))
+             {
+                 if (FlatPixelGreyboxEnabled) ClaimMainCellWithoutOverlay(pos);
+                 return;
+@@ -1160,7 +1162,7 @@ namespace CavesOfOoo.Rendering
+             if (FlatPixelGreyboxEnabled)
+             {
+                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
+-                if (_flatPixelGreybox.TryResolvePresentation(zone, x, zoneY, out var flat))
++                if (_flatPixelGreybox.TryResolvePresentationForDisplay(zone, x, zoneY, watchReveal, out var flat))
+                 {
+                     bool actorAccepted = flat.NativeForeground && !flat.Remembered
+                         && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
+@@ -1190,7 +1192,8 @@ namespace CavesOfOoo.Rendering
+                 _bgTilemap?.SetTile(pos, null);
+                 return;
+             }
+-            bool visible = cell.IsVisible;
++            bool visible = cell.IsVisible || watchReveal;
++            bool animateActor = cell.IsVisible && cell.Explored;
+             Color tint = visible ? Color.white : RememberedTint;
+ 
+             // PASS 15 R5 — ONE top-entity fetch per cell. In remembered
+@@ -1203,7 +1206,7 @@ namespace CavesOfOoo.Rendering
+             if (_authoredSceneClaim != null && _authoredSceneClaim(x, zoneY))
+             {
+                 if (topEntity == null || (_authoredSceneEntity != null && _authoredSceneEntity(topEntity))
+-                    || (visible && _entityVisualPredicate != null && _entityVisualPredicate(topEntity)))
++                    || (animateActor && _entityVisualPredicate != null && _entityVisualPredicate(topEntity)))
+                     ClaimMainCellWithoutOverlay(pos);
+                 else
+                 {
+@@ -1216,7 +1219,7 @@ namespace CavesOfOoo.Rendering
+                 return;
+             }
+ 
+-            if (visible && topEntity != null
++            if (animateActor && topEntity != null
+                 && _entityVisualPredicate != null
+                 && _entityVisualPredicate(topEntity))
+             {
+diff --git a/Assets/Scripts/Presentation/Rendering/FellingScenePresenter.cs b/Assets/Scripts/Presentation/Rendering/FellingScenePresenter.cs
+index 515969e56..41e4a590b 100644
+--- a/Assets/Scripts/Presentation/Rendering/FellingScenePresenter.cs
++++ b/Assets/Scripts/Presentation/Rendering/FellingScenePresenter.cs
+@@ -32,6 +32,7 @@ namespace CavesOfOoo.Rendering
+         private bool _presentationVisible = true;
+         private string _failure;
+         public Zone CurrentZone { get; private set; }
++        internal bool PorterWatchReveal { get; set; }
+         public bool IsReady { get; private set; }
+         public bool PresentationVisible => _presentationVisible && IsReady;
+         public int ComponentCount => _views.Count;
+@@ -215,11 +216,11 @@ namespace CavesOfOoo.Rendering
+                 byte facade = 0;
+                 int boundary = _overhangRows[x];
+                 for (int offset = 0; offset <= 3 && boundary + offset < Zone.Height; offset++)
+-                    facade = (byte)Mathf.Max(facade, FogValue(CurrentZone.GetCell(16 + x, boundary + offset), remembered));
++                    facade = (byte)Mathf.Max(facade, DisplayFog(CurrentZone.GetCell(16 + x, boundary + offset), remembered));
+                 for (int row = 0; row < ArtRows; row++)
+                 {
+                     byte value = row <= 7 + boundary ? facade
+-                        : FogValue(CurrentZone.GetCell(16 + x, row - 7), remembered);
++                        : DisplayFog(CurrentZone.GetCell(16 + x, row - 7), remembered);
+                     _fogPixels[(ArtRows - 1 - row) * ArtColumns + x] = new Color32(value, value, value, 255);
+                 }
+             }
+@@ -232,7 +233,7 @@ namespace CavesOfOoo.Rendering
+                 bool present = FellingSceneRuntime.IsPresent(CurrentZone, view.Id);
+                 view.Sprite.enabled = present;
+                 if (view.Contact != null) view.Contact.enabled = present;
+-                float fog = FogValue(CurrentZone.GetCell(view.AnchorX, view.AnchorY), remembered) / 255f;
++                float fog = DisplayFog(CurrentZone.GetCell(view.AnchorX, view.AnchorY), remembered) / 255f;
+                 _properties.Clear();
+                 _properties.SetVector("_OwnerFog", new Vector4(view.Mutable ? 1 : 0, fog, 0, 0));
+                 view.Sprite.SetPropertyBlock(_properties);
+@@ -243,6 +244,9 @@ namespace CavesOfOoo.Rendering
+         private static byte FogValue(Cell cell, float remembered) => cell == null || !cell.Explored ? (byte)0
+             : cell.IsVisible ? (byte)255 : (byte)Mathf.RoundToInt(remembered * 255);
+ 
++        private byte DisplayFog(Cell cell, float remembered)
++            => PorterWatchReveal && cell != null ? (byte)255 : FogValue(cell, remembered);
++
+         public void SetPresentationVisible(bool visible)
+         {
+             _presentationVisible = visible;
+@@ -259,7 +263,7 @@ namespace CavesOfOoo.Rendering
+         public bool TryPickImage(Vector2 point, out int x, out int y, out Entity owner, out int sortingOrder, out float depth)
+         {
+             x = y = -1; owner = null; sortingOrder = 0; depth = 0;
+-            if (!PresentationVisible || !Finite(point.x) || !Finite(point.y)) return false;
++            if (!PresentationVisible || PorterWatchReveal || !Finite(point.x) || !Finite(point.y)) return false;
+             View selected = null;
+             foreach (var view in _views)
+             {
+diff --git a/Assets/Scripts/Presentation/Rendering/FlatPixelFallbackCatalog.cs b/Assets/Scripts/Presentation/Rendering/FlatPixelFallbackCatalog.cs
+index 1d1ed598b..b712c4a3c 100644
+--- a/Assets/Scripts/Presentation/Rendering/FlatPixelFallbackCatalog.cs
++++ b/Assets/Scripts/Presentation/Rendering/FlatPixelFallbackCatalog.cs
+@@ -95,13 +95,16 @@ namespace CavesOfOoo.Rendering
+         /// Colors are semantic base colors; the live renderer owns its one
+         /// Render event and lighting pass.</summary>
+         public bool TryResolve(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
++            => TryResolveForDisplay(zone, x, y, false, out result);
++
++        internal bool TryResolveForDisplay(Zone zone, int x, int y, bool reveal, out FlatPixelGreyboxCell result)
+         {
+             result = default;
+             if (_disposed || _atlas == null || !IsCurrentGraph(zone)) return false;
+             Cell cell = zone.GetCell(x, y);
+-            if (!CurrentCell(zone, cell) || cell.X != x || cell.Y != y || !cell.Explored) return false;
++            if (!CurrentCell(zone, cell) || cell.X != x || cell.Y != y || (!reveal && !cell.Explored)) return false;
+ 
+-            bool remembered = !cell.IsVisible;
++            bool remembered = !reveal && !cell.IsVisible;
+             Entity owner = null;
+             RenderPart selectedRender = null;
+             int topLayer = int.MinValue, backgroundLayer = int.MinValue;
+diff --git a/Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs b/Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs
+index 0e9638d57..d4bf77c9b 100644
+--- a/Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs
++++ b/Assets/Scripts/Presentation/Rendering/FlatPixelGreyboxCatalog.cs
+@@ -1079,9 +1079,12 @@ namespace CavesOfOoo.Rendering
+         /// exact local art/ground stays local, while the four motion identities
+         /// may carry their native idle art into other current world graphs.</summary>
+         public bool TryResolvePresentation(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
++            => TryResolvePresentationForDisplay(zone, x, y, false, out result);
++
++        internal bool TryResolvePresentationForDisplay(Zone zone, int x, int y, bool reveal, out FlatPixelGreyboxCell result)
+         {
+             result = default;
+-            if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
++            if (!TryResolveFallbackForDisplay(zone, x, y, reveal, out var fallback)) return false;
+             bool local = IsAdmitted(zone);
+             var owner = fallback.Owner;
+             var cell = zone.GetCell(x, y);
+@@ -2760,11 +2763,14 @@ namespace CavesOfOoo.Rendering
+         /// <summary>Explicit unskinned-cell query. This does not change native
+         /// admission or the existing authored/greybox resolver.</summary>
+         public bool TryResolveFallback(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
++            => TryResolveFallbackForDisplay(zone, x, y, false, out result);
++
++        private bool TryResolveFallbackForDisplay(Zone zone, int x, int y, bool reveal, out FlatPixelGreyboxCell result)
+         {
+             result = default;
+             if (_disposed) return false;
+             if (_glyphFallback == null) _glyphFallback = new FlatPixelFallbackCatalog();
+-            return _glyphFallback.TryResolve(zone, x, y, out result);
++            return _glyphFallback.TryResolveForDisplay(zone, x, y, reveal, out result);
+         }
+ 
+         internal Tile PresentationBackgroundTile
+diff --git a/Assets/Scripts/Presentation/Rendering/MorrowfastScenePresenter.cs b/Assets/Scripts/Presentation/Rendering/MorrowfastScenePresenter.cs
+index 304b6a8a8..eaacb98ec 100644
+--- a/Assets/Scripts/Presentation/Rendering/MorrowfastScenePresenter.cs
++++ b/Assets/Scripts/Presentation/Rendering/MorrowfastScenePresenter.cs
+@@ -39,6 +39,7 @@ namespace CavesOfOoo.Rendering
+         private MaterialPropertyBlock properties;
+         private bool visible=true;
+         public Zone CurrentZone { get; private set; }
++        internal bool PorterWatchReveal { get; set; }
+         public bool IsReady { get; private set; }
+         public bool PresentationVisible=>IsReady&&visible;
+         public string Failure { get; private set; }
+@@ -165,7 +166,7 @@ namespace CavesOfOoo.Rendering
+             float remembered=ZoneRenderer.RememberedBrightnessFor(CurrentZone.AmbientLevel);
+             for(int y=0;y<25;y++)for(int x=0;x<80;x++)
+             {
+-                byte value=FogByte(CurrentZone.GetCell(x,y),remembered);fogPixels[(24-y)*80+x]=new Color32(value,value,value,255);
++                byte value=DisplayFog(CurrentZone.GetCell(x,y),remembered);fogPixels[(24-y)*80+x]=new Color32(value,value,value,255);
+             }
+             fog.SetPixels32(fogPixels);fog.Apply(false,false);
+             string playerRoom=null;
+@@ -178,7 +179,7 @@ namespace CavesOfOoo.Rendering
+                 if(roomBounds.TryGetValue(room.id,out var bounds))
+                     for(int y=bounds.yMin;y<bounds.yMax;y++)for(int x=bounds.xMin;x<bounds.xMax;x++)
+                         if(x==bounds.xMin||x==bounds.xMax-1||y==bounds.yMin||y==bounds.yMax-1)
+-                            observed=Mathf.Max(observed,FogByte(CurrentZone.GetCell(x,y),remembered)/255f);
++                            observed=Mathf.Max(observed,DisplayFog(CurrentZone.GetCell(x,y),remembered)/255f);
+                 roomFog[room.id]=observed;
+             }
+             foreach(var spec in definition.owners)
+@@ -203,8 +204,8 @@ namespace CavesOfOoo.Rendering
+                 // moved actor/item's view rather than dragging a patch of old paving.
+                 if(displaced&&view.Layer.role=="contact")shown=false;
+                 if(cell!=null&&(cell.X<21||cell.X>58))shown=false;
+-                view.VisibleFog=FogByte(cell,remembered)/255f;
+-                if(view.Transient&&(cell==null||!cell.IsVisible))view.VisibleFog=0;
++                view.VisibleFog=DisplayFog(cell,remembered)/255f;
++                if(view.Transient&&(cell==null||!PorterWatchReveal&&!cell.IsVisible))view.VisibleFog=0;
+                 if((view.Layer.role=="roof"||view.Layer.role=="shell")&&roomId!=null&&roomFog.TryGetValue(roomId,out float structureFog))
+                     view.VisibleFog=structureFog;
+                 view.Sprite.enabled=shown;
+@@ -213,12 +214,13 @@ namespace CavesOfOoo.Rendering
+             }
+         }
+         private static byte FogByte(Cell cell,float remembered)=>cell==null||!cell.Explored?(byte)0:cell.IsVisible?(byte)255:(byte)Mathf.RoundToInt(remembered*255);
++        private byte DisplayFog(Cell cell,float remembered)=>PorterWatchReveal&&cell!=null?(byte)255:FogByte(cell,remembered);
+         public void SetPresentationVisible(bool value){visible=value;if(content!=null)content.SetActive(value);}
+         public bool TryPickWorld(Vector2 point,out Entity owner,out int x,out int y)=>TryPickWorld(point,out owner,out x,out y,out _,out _);
+         public bool TryPickWorld(Vector2 point,out Entity owner,out int x,out int y,out int sortingOrder,out float depth)
+         {
+             owner=null;x=y=-1;sortingOrder=0;depth=0;
+-            if(!PresentationVisible||!Finite(point.x)||!Finite(point.y))return false;
++            if(!PresentationVisible||PorterWatchReveal||!Finite(point.x)||!Finite(point.y))return false;
+             View hit=null;
+             foreach(var view in views)
+             {
+diff --git a/Assets/Scripts/Presentation/Rendering/SpawnRing3DPresenter.cs b/Assets/Scripts/Presentation/Rendering/SpawnRing3DPresenter.cs
+index 0b9221c36..1fa037365 100644
+--- a/Assets/Scripts/Presentation/Rendering/SpawnRing3DPresenter.cs
++++ b/Assets/Scripts/Presentation/Rendering/SpawnRing3DPresenter.cs
+@@ -86,6 +86,8 @@ namespace CavesOfOoo.Rendering
+         public int VoxelAppliedMeshCount => voxel?.AppliedMeshCount ?? 0;
+         public int VoxelMissingMeshCount => voxel?.MissingMeshCount ?? 0;
+         public bool FullReveal { get; set; }
++        internal bool PorterWatchReveal { get; set; }
++        private bool DisplayReveal => FullReveal || PorterWatchReveal;
+         // Model choice, ground palette and actor scale are captured at Bind. A
+         // managed map change must rebuild that owned presentation as one unit.
+         private bool GladeAuthorityMatches => CurrentZone == null
+@@ -326,8 +328,8 @@ namespace CavesOfOoo.Rendering
+             // Apply suspension before calling Refresh, including a setting
+             // change followed by a refresh before the next LateUpdate.
+             if (!PresentationVisible || Village3DSettings.LowDetail) groundContact?.SetEnabled(false);
+-            groundContact?.Refresh(CurrentZone, recipes, FullReveal);
+-            surface.UpdateFog(CurrentZone, light, FullReveal);
++            groundContact?.Refresh(CurrentZone, recipes, DisplayReveal);
++            surface.UpdateFog(CurrentZone, light, DisplayReveal);
+             transientVolumes?.Refresh(CurrentZone);
+             RefreshEquipment(true); SyncCamera();
+         }
+@@ -543,9 +545,9 @@ namespace CavesOfOoo.Rendering
+             else if (moveDuration > 0) Play(next, "Walk");
+             return next;
+         }
+-        private bool AnyBodyKnown(Entity owner, bool visibleOnly)
++        private bool AnyBodyKnown(Entity owner, bool visibleOnly, bool allowWatchReveal = true)
+         {
+-            if (FullReveal) return true;
++            if (FullReveal || (allowWatchReveal && PorterWatchReveal)) return true;
+             foreach (var cell in CurrentZone.GetOccupiedCells(owner))
+                 if (cell != null && (visibleOnly ? cell.IsVisible : cell.Explored)) return true;
+             return false;
+@@ -553,7 +555,7 @@ namespace CavesOfOoo.Rendering
+         private bool AnyRemembered(View view, Cell anchor)
+         {
+             if (view.Owner.HasPart<MultiCellPilotPropPart>()) return AnyBodyKnown(view.Owner, visibleOnly:false);
+-            if (FullReveal || anchor.Explored) return true;
++            if (DisplayReveal || anchor.Explored) return true;
+             foreach (var renderer in view.Renderers)
+             {
+                 Bounds b = renderer.bounds;
+@@ -722,7 +724,7 @@ namespace CavesOfOoo.Rendering
+             if (!IsAuthoredEntity(entity)) return false;
+             if (entity.GetPart<RenderPart>()?.Visible == false) return false;
+             if (views.TryGetValue(entity, out var view)) return view.Drawn && view.Root != null && view.Root.activeInHierarchy;
+-            var cell = CurrentZone.GetEntityCell(entity); return FullReveal || cell.Explored;
++            var cell = CurrentZone.GetEntityCell(entity); return DisplayReveal || cell.Explored;
+         }
+         public bool ClaimsCell(int x, int y) => PresentationVisible && x >= 0 && x < Zone.Width && y >= 0 && y < Zone.Height;
+         public bool HasRepresentedWater(int x, int y) => ClaimsCell(x, y) && ground.HasWater(x, y);
+@@ -788,7 +790,7 @@ namespace CavesOfOoo.Rendering
+                 var contact = CurrentZone.GetCell(hx, hy);
+                 if (!FullReveal && !contact.IsVisible) continue;
+                 var anchor = CurrentZone.GetEntityCell(view.Owner);
+-                if (anchor == null || (view.Transient && !AnyBodyKnown(view.Owner, visibleOnly:true))) continue;
++                if (anchor == null || (view.Transient && !AnyBodyKnown(view.Owner, visibleOnly:true, allowWatchReveal:false))) continue;
+                 if (view.Owner.HasPart<MultiCellPilotPropPart>() && !contact.Occupants.Contains(view.Owner)) continue;
+                 if (hits[i].distance < nearest) { nearest = hits[i].distance; best = view; bestX = hx; bestY = hy; }
+             }
+diff --git a/Assets/Scripts/Presentation/Rendering/Village3DPresenter.cs b/Assets/Scripts/Presentation/Rendering/Village3DPresenter.cs
+index 1aeef1541..67d75e275 100644
+--- a/Assets/Scripts/Presentation/Rendering/Village3DPresenter.cs
++++ b/Assets/Scripts/Presentation/Rendering/Village3DPresenter.cs
+@@ -69,6 +69,8 @@ namespace CavesOfOoo.Rendering
+             equipmentViews?.Fallbacks ?? Array.Empty<Village3DEquipmentFallback>();
+         /// <summary>Explicit art-showcase mode. Does not alter native exploration.</summary>
+         public bool FullReveal { get; set; }
++        internal bool PorterWatchReveal { get; set; }
++        private bool DisplayReveal => FullReveal || PorterWatchReveal;
+         private bool PresentationRequested => IsReady && requestedVisible && Village3DSettings.Enabled
+             && source != null && isActiveAndEnabled;
+         public bool PresentationVisible => PresentationRequested && surface != null && surface.IsVisible;
+@@ -225,7 +227,7 @@ namespace CavesOfOoo.Rendering
+                     root=Instantiate(cultivationLibrary.Find(RepairCultivationRecipes.SoilModel).Prefab,content.transform,false);
+                     root.name="Cultivated ground "+owner.ID;PrepareModel(root,false);cultivatedSoil.Add(owner,root);
+                 }
+-                root.transform.position=Village3DProjection.CellCentre(cell.X,cell.Y);root.SetActive(FullReveal||cell.Explored);
++                root.transform.position=Village3DProjection.CellCentre(cell.X,cell.Y);root.SetActive(DisplayReveal||cell.Explored);
+             }
+             foreach(var pair in cultivatedSoil)if(!portableSeen.Contains(pair.Key))portableRemoved.Add(pair.Key);
+             foreach(var owner in portableRemoved){var root=cultivatedSoil[owner];cultivatedSoil.Remove(owner);root.SetActive(false);if(Application.isPlaying)Destroy(root);else DestroyImmediate(root);}
+@@ -242,7 +244,7 @@ namespace CavesOfOoo.Rendering
+         }
+         private bool AnyBodyKnown(Entity owner, bool visibleOnly)
+         {
+-            if (FullReveal) return true;
++            if (DisplayReveal) return true;
+             foreach (var cell in CurrentZone.GetOccupiedCells(owner))
+                 if (visibleOnly ? cell.IsVisible : cell.Explored) return true;
+             return false;
+@@ -262,7 +264,7 @@ namespace CavesOfOoo.Rendering
+             if (playerCell != null) roomId = MorrowfastSceneRuntime.GetRoomAt(CurrentZone, playerCell.X, playerCell.Y);
+             foreach (var room in definition.buildings)
+                 rooms[room.id] = room.id == roomId || MorrowfastSceneRuntime.IsRoofLifted(CurrentZone, room.roofOwnerId);
+-            surface.UpdateFog(CurrentZone, lightMap, FullReveal);
++            surface.UpdateFog(CurrentZone, lightMap, DisplayReveal);
+             foreach (var v in views)
+             {
+                 if (v.PilotModelId == null)
+@@ -281,7 +283,7 @@ namespace CavesOfOoo.Rendering
+                 if (v.Spec?.kind == "door")
+                     v.Root.transform.rotation = Quaternion.Euler(0, v.Spec.rotationY + (MorrowfastSceneRuntime.IsDoorOpen(CurrentZone, v.Id) ? 90 : 0), 0);
+                 visible &= v.PilotModelId != null ? AnyBodyKnown(v.Owner, v.Transient)
+-                    : v.Transient ? FullReveal || cell.IsVisible : AnyRemembered(v, cell);
++                    : v.Transient ? DisplayReveal || cell.IsVisible : AnyRemembered(v, cell);
+                 SetDrawn(v, visible);
+                 SyncQuestCue(v);
+                 if (visible && v.Transient && v.Cast?.IsActive != true && v.MoveDuration <= 0 && Time.unscaledTime >= v.ActionUntil) Play(v, "Idle");
+@@ -300,7 +302,7 @@ namespace CavesOfOoo.Rendering
+         }
+         private bool AnyRemembered(View view, Cell anchor)
+         {
+-            if (FullReveal || anchor.Explored) return true;
++            if (DisplayReveal || anchor.Explored) return true;
+             // Large owners may cross a visible boundary while their anchor is hidden.
+             // The material remains responsible for precise per-fragment clipping.
+             foreach (var renderer in view.Renderers)
+diff --git a/Assets/Scripts/Presentation/Rendering/ZoneRenderer.FlatPixelPaint.cs b/Assets/Scripts/Presentation/Rendering/ZoneRenderer.FlatPixelPaint.cs
+index a92a180c1..14fd920da 100644
+--- a/Assets/Scripts/Presentation/Rendering/ZoneRenderer.FlatPixelPaint.cs
++++ b/Assets/Scripts/Presentation/Rendering/ZoneRenderer.FlatPixelPaint.cs
+@@ -85,6 +85,11 @@ namespace CavesOfOoo.Rendering
+                 LogRenderIssueOnce(owner, issue);
+             }
+             Color authoredColor = QudColorParser.Parse(colorString);
++            if (PorterWatchReveal && CurrentZone.GetCell(x, y) is { } cell && (!cell.IsVisible || !cell.Explored))
++            {
++                nativeColorCue = preserveAuthoredNativeColor ? authoredColor : Color.white;
++                return ApplyFlatLighting(authoredColor, x, y);
++            }
+             bool explicitNativeCue = false;
+             var renderEvent = GameEvent.New("Render");
+             try
+diff --git a/Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs b/Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs
+index fa464d2ba..9bb370075 100644
+--- a/Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs
++++ b/Assets/Scripts/Presentation/Rendering/ZoneRenderer.cs
+@@ -48,6 +48,19 @@ namespace CavesOfOoo.Rendering
+ 
+         [Tooltip("Temporarily reveal the complete 3D zone without changing gameplay sight or exploration.")]
+         public bool RevealEntire3DZone;
++        private Zone _porterWatchRevealZone;
++        private bool _porterWatchRepaint;
++        private bool PorterWatchReveal => _porterWatchRevealZone != null && ReferenceEquals(_porterWatchRevealZone, CurrentZone);
++
++        /// <summary>Reveal the current view for developer observation without updating player sight.</summary>
++        public void SetPorterWatchReveal(bool enabled)
++        {
++            var zone = enabled ? CurrentZone : null;
++            if (zone == null && _porterWatchRevealZone == null) return;
++            _porterWatchRevealZone = zone;
++            _porterWatchRepaint = true;
++            _nativeGeometryFullDirty = true;
++        }
+ 
+         /// <summary>
+         /// Persistent sidebar width in narrow text columns.
+@@ -625,6 +638,7 @@ namespace CavesOfOoo.Rendering
+         /// </summary>
+         public void SetZone(Zone zone)
+         {
++            if (!ReferenceEquals(zone, CurrentZone)) SetPorterWatchReveal(false);
+             // PALIMPSEST P2b — point this zone's tile-state writes at the
+             // renderer. Bound on becoming the shown zone rather than in
+             // the Zone constructor, so a cached-but-inactive zone never
+@@ -1082,10 +1096,11 @@ namespace CavesOfOoo.Rendering
+ 
+                 if (CurrentZone != null)
+                 {
+-                    if (_fullDirty)
++                    if (_fullDirty || _porterWatchRepaint)
+                     {
+-                        RenderZoneCore(useTrackedGeometry: true);
++                        RenderZoneCore(useTrackedGeometry: true, recomputeFieldOfView: _fullDirty);
+                         _fullDirty = false;
++                        _porterWatchRepaint = false;
+                         _dirtyCells.Clear();
+                     }
+                     else if (_dirtyCells.Count > 0)
+@@ -1145,7 +1160,7 @@ namespace CavesOfOoo.Rendering
+         public void RenderZone()
+             => RenderZoneCore(useTrackedGeometry: false);
+ 
+-        private void RenderZoneCore(bool useTrackedGeometry)
++        private void RenderZoneCore(bool useTrackedGeometry, bool recomputeFieldOfView = true)
+         {
+             using (PerformanceMarkers.Zone.RenderZone.Auto())
+             {
+@@ -1167,7 +1182,7 @@ namespace CavesOfOoo.Rendering
+                 }
+ 
+                 // Compute field of view from the player's position
+-                if (PlayerEntity != null)
++                if (recomputeFieldOfView && PlayerEntity != null)
+                 {
+                     var playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+                     if (playerCell != null)
+@@ -1419,9 +1434,8 @@ namespace CavesOfOoo.Rendering
+         {
+             if (_tileStateTilemap == null) return;
+ 
+-            // Never reveal state through fog — it would leak information
+-            // about rooms the player has not seen.
+-            if (CurrentZone == null || !cell.Explored || !cell.IsVisible)
++            // Ordinary rendering keeps tile state behind the player's fog.
++            if (CurrentZone == null || (!PorterWatchReveal && (!cell.Explored || !cell.IsVisible)))
+             {
+                 _tileStateTilemap.SetTile(tilePos, null);
+                 return;
+@@ -1606,7 +1620,7 @@ namespace CavesOfOoo.Rendering
+ 
+             // Fog of war: unexplored cells use a solid bg block tinted with UnexploredColor
+             // (alpha supported — the bg SolidBlock is fully opaque pixels so the tint shows)
+-            if (!cell.Explored)
++            if (!PorterWatchReveal && !cell.Explored)
+             {
+                 if (_bgTilemap != null)
+                 {
+@@ -1632,7 +1646,7 @@ namespace CavesOfOoo.Rendering
+             }
+ 
+             // Remembered but not visible: show terrain/walls in dark gray, hide creatures/items
+-            if (!cell.IsVisible)
++            if (!PorterWatchReveal && !cell.IsVisible)
+             {
+                 RenderRememberedCell(cell, x, y, tilePos);
+                 return;
+@@ -2118,14 +2132,26 @@ namespace CavesOfOoo.Rendering
+ 
+         private void SyncVillagePresentation(bool worldVisible)
+         {
++            bool watchReveal = PorterWatchReveal;
++            if (_envSpriteRenderer != null) _envSpriteRenderer.PorterWatchRevealZone = watchReveal ? CurrentZone : null;
+             SyncFlatPixelMode();
+             if (FlatPixelModeActive) { HideLegacyForFlatMode(); return; }
+             if (_fellingScenePresenter != null && !ReferenceEquals(_fellingScenePresenter.CurrentZone, CurrentZone))
+                 _fellingScenePresenter.Bind(CurrentZone);
+             if (_fellingDressingPresenter != null && !ReferenceEquals(_fellingDressingPresenter.CurrentZone, CurrentZone))
+                 _fellingDressingPresenter.Bind(CurrentZone);
+-            if (_village3DPresenter != null) _village3DPresenter.FullReveal = RevealEntire3DZone;
+-            if (_spawnRing3DPresenter != null) _spawnRing3DPresenter.FullReveal = RevealEntire3DZone;
++            if (_village3DPresenter != null)
++            {
++                _village3DPresenter.FullReveal = RevealEntire3DZone;
++                _village3DPresenter.PorterWatchReveal = watchReveal;
++            }
++            if (_spawnRing3DPresenter != null)
++            {
++                _spawnRing3DPresenter.FullReveal = RevealEntire3DZone;
++                _spawnRing3DPresenter.PorterWatchReveal = watchReveal;
++            }
++            if (_fellingScenePresenter != null) _fellingScenePresenter.PorterWatchReveal = watchReveal;
++            if (_morrowfastScenePresenter != null) _morrowfastScenePresenter.PorterWatchReveal = watchReveal;
+             _village3DPresenter?.Bind(CurrentZone, _mainCamera);
+             _village3DPresenter?.SetPresentationVisible(worldVisible && Village3DSettings.Enabled);
+             bool threeD = _village3DPresenter != null && _village3DPresenter.PresentationVisible;

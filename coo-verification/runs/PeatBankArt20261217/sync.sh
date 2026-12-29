@@ -1,0 +1,13 @@
+set -eu
+source Tools/CloneVerification/env.sh
+n=$(coo_need_clone clone4)
+r=$HOME/coo-verification/runs/PeatBankArt20261217
+coo_ensure_mcp
+for base in Assets/Scripts/Presentation/Rendering Assets/Tests/EditMode/Presentation/Rendering;do
+  rsync -a "$base/" "$n/$base/"
+done
+for f in Assets/Tests/EditMode/Gameplay/World/SoddenDistrictGenerationTests.cs Assets/Scripts/Gameplay/World/Generation/SoddenDistrictPlan.cs; do
+  rsync -a "$f" "$n/$f"
+done
+
+rsync -a Assets/Scripts/Gameplay/World/Map/SeenTerrain.cs "$n/Assets/Scripts/Gameplay/World/Map/SeenTerrain.cs"

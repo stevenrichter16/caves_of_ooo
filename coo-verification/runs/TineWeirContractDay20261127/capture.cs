@@ -1,0 +1,1 @@
+if(!EditorApplication.isPlaying) throw new InvalidOperationException("Not playing"); UnityEngine.ScreenCapture.CaptureScreenshot("/Users/steven/coo-verification/runs/TineWeirContractDay20261127/screens/07-short-offer.png"); return true;

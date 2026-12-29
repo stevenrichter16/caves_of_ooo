@@ -1,0 +1,1 @@
+if(!EditorApplication.isPlaying) throw new InvalidOperationException("Not playing"); UnityEngine.ScreenCapture.CaptureScreenshot("/Users/steven/coo-verification/runs/FrostSpringTrap20261127/screens/07-frost-trap-warning.png"); return true;

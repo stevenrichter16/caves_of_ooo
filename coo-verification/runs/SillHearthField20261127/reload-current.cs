@@ -1,0 +1,1 @@
+if (EditorApplication.isPlayingOrWillChangePlaymode || CavesOfOoo.Core.SaveGameService.SaveRootOverride != null) throw new InvalidOperationException("Editor is in use"); UnityEditor.AssetDatabase.Refresh(); return true;

@@ -1,0 +1,2 @@
+var i=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+return new { playing=EditorApplication.isPlaying,paused=EditorApplication.isPaused,compiling=EditorApplication.isCompiling,focus=EditorWindow.focusedWindow?.GetType().Name, frame=UnityEngine.Time.frameCount, player=i?.PlayerEntity?.ID, zone=i?.CurrentZone?.ZoneID, keyboard=UnityEngine.InputSystem.InputSystem.devices.OfType<UnityEngine.InputSystem.Keyboard>().Select(k=>new {k.name,k.enabled}), elapsed=EditorApplication.timeSinceStartup };

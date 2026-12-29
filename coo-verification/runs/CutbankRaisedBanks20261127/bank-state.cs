@@ -1,0 +1,2 @@
+var z=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>().CurrentZone;
+return new { bank=z.GetCell(26,10).Objects.Where(e=>e.BlueprintName=="PeatBank").Select(e=>new{id=e.ID,hp=e.GetPart<CavesOfOoo.Core.DestructiblePart>()?.HP,solid=e.GetPart<CavesOfOoo.Core.PhysicsPart>()?.Solid}).ToArray(), mire=z.GetCell(21,12).Objects.Where(e=>e.BlueprintName=="MirePool").Select(e=>new{id=e.ID,volume=e.GetPart<CavesOfOoo.Core.LiquidPoolPart>()?.Volume}).ToArray() };

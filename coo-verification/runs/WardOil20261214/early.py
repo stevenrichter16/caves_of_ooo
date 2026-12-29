@@ -1,0 +1,2 @@
+from dim import *
+w='tally-oil';rows=n.snap(w,'early-status');rows=chooseLine(w,rows,'About before the dim','early-status-2');capture(w,'unchecked-after-delivery');rows=chooseLine(w,rows,'giving this up','early-abandon');print('after attempt',rows,flush=True);close(w);n.step(w,'tap Period;wait 0.25');n.archive(w,'withdrawn-control');rows=known(w,'69310','after-abandon-tick');print('next',rows,flush=True);close(w);n.step(w,'quit')

@@ -1,0 +1,143 @@
+using System;
+using System.Collections;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+/// <summary>Build-only remote keyboard for an isolated play-evidence build. Never under
+/// Assets in the owner's tree; Tools/PlayHarness/build.sh copies it in and deletes it
+/// again. Active only when COO_KEY_DRIVER names a directory. It queues keyboard
+/// state events into the Input System, so every key goes through the game's own input
+/// handler and menus; it never calls gameplay code. It also saves screenshots and a small
+/// position readout, used only to steer and to record receipts.</summary>
+public sealed class PlayHarnessKeyDriver : MonoBehaviour
+{
+    private string _dir; private Keyboard _keyboard; private InputHandler _input; private int _batch;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string dir = Environment.GetEnvironmentVariable("COO_KEY_DRIVER");
+        if (string.IsNullOrEmpty(dir)) return;
+        var go = new GameObject("PlayHarnessKeyDriver"); DontDestroyOnLoad(go);
+        go.AddComponent<PlayHarnessKeyDriver>()._dir = dir;
+    }
+
+    private IEnumerator Start()
+    {
+        Directory.CreateDirectory(_dir);
+        var settings = Instantiate(InputSystem.settings);
+        settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+        InputSystem.settings = settings; Application.runInBackground = true;
+        _keyboard = InputSystem.AddDevice<Keyboard>();
+        File.WriteAllText(Path.Combine(_dir, "ready"), Application.persistentDataPath + " " + Screen.width + "x" + Screen.height + " batch=" + Application.isBatchMode);
+        while (true)
+        {
+            string file = Path.Combine(_dir, "cmd.txt");
+            if (!File.Exists(file)) { yield return new WaitForSecondsRealtime(.05f); continue; }
+            string[] lines = null; try { lines = File.ReadAllLines(file); File.Delete(file); } catch { lines = null; }
+            if (lines == null) { yield return null; continue; }
+            foreach (var raw in lines)
+            {
+                // One bad line must never kill the driver: it strands the session.
+
+                var p = raw.Trim().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+                if (p.Length == 0) continue;
+                if (p[0] == "tap") yield return Tap(p.Skip(1).Select(ParseKey).ToArray());
+                else if (p[0] == "rep") { int n = int.Parse(p[1]); var keys = p.Skip(2).Select(ParseKey).ToArray(); for (int i = 0; i < n; i++) yield return Tap(keys); }
+                else if (p[0] == "wait") yield return new WaitForSecondsRealtime(float.Parse(p[1], CultureInfo.InvariantCulture));
+                else if (p[0] == "quit") { WriteState(); File.WriteAllText(Path.Combine(_dir, "done." + (++_batch)), "");
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.Exit(0);
+#else
+                    Application.Quit();
+#endif
+                }
+                else if (p[0] == "shot") { yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(_dir, p[1] + ".png")); yield return null; yield return null; }
+            }
+            WriteState();
+            File.WriteAllText(Path.Combine(_dir, "done." + (++_batch)), "");
+        }
+    }
+
+    private static Key ParseKey(string name)
+    {
+        switch (name.ToLowerInvariant())
+        {
+            case "down": return Key.DownArrow;
+            case "up": return Key.UpArrow;
+            case "left": return Key.LeftArrow;
+            case "right": return Key.RightArrow;
+        }
+        return Enum.TryParse(name, true, out Key key) ? key : Key.None;
+    }
+
+    private IEnumerator Tap(Key[] keys)
+    {
+        if (_input == null) _input = FindFirstObjectByType<InputHandler>();
+        double began = Time.realtimeSinceStartupAsDouble;
+        while (_input != null && Time.time - (float)Field(_input, "_lastMoveTime") < _input.MoveRepeatDelay
+            && Time.realtimeSinceStartupAsDouble - began < 2) yield return null;
+        _keyboard.MakeCurrent();
+        InputSystem.QueueStateEvent(_keyboard, new KeyboardState(keys)); yield return null;
+        InputSystem.QueueStateEvent(_keyboard, new KeyboardState()); yield return null;
+        yield return new WaitForSecondsRealtime(.13f);
+        began = Time.realtimeSinceStartupAsDouble;
+        while (_input != null && Field(_input, "_inputState").ToString() == "WaitingForFxResolution"
+            && Time.realtimeSinceStartupAsDouble - began < 4) yield return null;
+    }
+
+    private static object Field(object owner, string name)
+        => owner.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)?.GetValue(owner);
+
+    private void WriteState()
+    {
+        var text = new StringBuilder();
+        try
+        {
+            if (_input == null) _input = FindFirstObjectByType<InputHandler>();
+            var player = _input?.PlayerEntity; var zone = _input?.CurrentZone;
+            text.AppendLine("input=" + (_input == null ? "none" : Field(_input, "_inputState"))
+                + (_input != null && Field(_input, "_pauseMenuController") is PauseMenuController { IsOpen: true } ? " PAUSE-MENU-OPEN" : ""));
+            if (player != null && zone != null)
+            {
+                var cell = zone.GetEntityCell(player);
+                text.AppendLine($"zone={zone.ZoneID} at={cell?.X},{cell?.Y} tick={_input.TurnManager?.TickCount} hp={player.GetStatValue("Hitpoints")} drams={TradeSystem.GetDrams(player)}");
+            }
+            foreach (var line in MessageLog.GetRecent(6)) if (!line.StartsWith("\u00cd")) text.AppendLine("log: " + line);
+            if (player != null && zone != null)
+            {
+                // A text rendering of what the screen already shows: named things on cells
+                // the player can currently see, and the pack's own rows.
+                var here = zone.GetEntityCell(player);
+                var seen = zone.GetAllEntities().Where(e => e != player && zone.GetEntityCell(e) is { IsVisible: true } && !WorldInteractionSystem.IsTerrain(e))
+                    .Select(e => (name: e.GetDisplayName(), cell: zone.GetEntityCell(e)))
+                    .GroupBy(e => e.name).OrderBy(g => g.Key)
+                    .Select(g => g.Key + " " + string.Join(" ", g.OrderBy(e => Math.Abs(e.cell.X - here.X) + Math.Abs(e.cell.Y - here.Y)).Take(4).Select(e => e.cell.X + "," + e.cell.Y)) + (g.Count() > 4 ? " (+" + (g.Count() - 4) + ")" : ""));
+                text.AppendLine("see: " + string.Join("; ", seen));
+                // What the screen shows around the player: # blocked, . open, ~ unseen.
+                for (int y = here.Y - 5; y <= here.Y + 5; y++)
+                {
+                    var row = new StringBuilder("map: ");
+                    for (int x = here.X - 12; x <= here.X + 12; x++)
+                    {
+                        var cell = zone.InBounds(x, y) ? zone.GetCell(x, y) : null;
+                        row.Append(cell == null ? ' ' : x == here.X && y == here.Y ? '@' : !cell.Explored ? '~' : cell.IsPassable() ? '.' : '#');
+                    }
+                    text.AppendLine(row.ToString());
+                }
+                var pack = player.GetPart<InventoryPart>();
+                if (pack != null) text.AppendLine("pack: " + string.Join("; ", pack.Objects.Select(i => i.GetDisplayName())));
+            }
+        }
+        catch (Exception error) { text.AppendLine("state error: " + error.Message); }
+        File.WriteAllText(Path.Combine(_dir, "state.txt"), text.ToString());
+    }
+}

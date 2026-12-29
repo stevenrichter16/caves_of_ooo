@@ -1,0 +1,15 @@
+from kitplay import *
+w='made'
+launch(w,src)
+rows=merchant(w,startAt=None)
+mark(w,rows)
+act(w,'tap Tab;rep 5 Down;tap Enter','sell','emberwheat sheaf','4 drams')
+act(w,'tap Y;wait .22;tap Tab;tap Enter;tap Y;wait .22','paid','trail hut plan')
+show(w,'tap Escape;wait .23')
+act(w,'tap I;wait .38;tap Tab;wait .21;rep 7 Down;tap Enter','timber','salvaged timber')
+act(w,'tap B;wait .23','craft','CRAFT WITH   salvaged timber')
+act(w,'rep 15 Down','box','SELECTED RECIPE\nCamp box','5 / 4')
+act(w,'tap Enter;wait .38;tap Escape;wait .27','after')
+n.archive(w,'made-now')
+a=read(r/'made-now')
+print(entities(a,'Provisioner'),a['cells'][a['pid']],summary('made-now')['player'])

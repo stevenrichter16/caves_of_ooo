@@ -1,0 +1,3 @@
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+return new {revealing=(bool)input.DialogueUI.GetType().GetField("_revealing",flags).GetValue(input.DialogueUI),cursor=input.DialogueUI.GetType().GetField("_cursorIndex",flags).GetValue(input.DialogueUI),open=input.DialogueUI.IsOpen,state=typeof(CavesOfOoo.Rendering.InputHandler).GetField("_inputState",flags).GetValue(input).ToString(),choices=CavesOfOoo.Core.ConversationManager.VisibleChoices.Select(c=>c.Text).ToArray(),last=CavesOfOoo.Core.MessageLog.GetAllEntries().TakeLast(3).ToArray()};

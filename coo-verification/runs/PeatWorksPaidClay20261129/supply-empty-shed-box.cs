@@ -1,0 +1,10 @@
+const string owner="Codex.PeatWorksPaidClay20261129.";
+var root=CavesOfOoo.Core.SaveGameService.SaveRootOverride;
+if(root==null||root!=SessionState.GetString(owner+"root","")||SessionState.GetString(owner+"box","")!="")throw new InvalidOperationException("Private run only, one empty box");
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var p=input.PlayerEntity;var z=input.CurrentZone;
+if(z.ZoneID!="Overworld.17.7.0"||p.ID!="2699")throw new InvalidOperationException("Wrong traveler or zone");
+var box=((CavesOfOoo.Core.OverworldZoneManager)input.ZoneManager).Factory.CreateEntity("CampBox");
+if(!p.GetPart<CavesOfOoo.Core.InventoryPart>().AddObject(box))throw new InvalidOperationException("Cannot carry box");
+SessionState.SetString(owner+"box", box.ID);
+return new{box.ID,box.BlueprintName,contents=box.GetPart<CavesOfOoo.Core.ContainerPart>().Contents.Count};

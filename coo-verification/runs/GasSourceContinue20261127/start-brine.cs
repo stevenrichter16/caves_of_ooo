@@ -1,0 +1,11 @@
+string owner="Codex.GasSourceContinue20261127.";
+string checkpoint="/Users/steven/coo-verification/checkpoints/SumpsieveGasPad20261127/BrineArrival7070/c6079358f8fc4e4d83fd8416612932e3";
+string marker=System.IO.Path.GetFileName(checkpoint);
+if(EditorApplication.isPlayingOrWillChangePlaymode||EditorApplication.isCompiling||UnityEngine.SceneManagement.SceneManager.GetActiveScene().isDirty||CavesOfOoo.Core.SaveGameService.SaveRootOverride!=null)throw new System.InvalidOperationException("Editor unavailable");
+string token=CavesOfOoo.Editor.NativeSaveIsolation.Begin(owner,marker,false);
+SessionState.SetString(owner+"token",token);
+CavesOfOoo.Editor.NativeSaveIsolation.SetPresentation(owner,token,CavesOfOoo.Rendering.WorldPresentationMode.Flat16x24);
+var target=System.IO.Path.Combine(CavesOfOoo.Core.SaveGameService.SaveRootOverride,marker);
+foreach(string file in System.IO.Directory.GetFiles(checkpoint,"Quick.*"))System.IO.File.Copy(file,System.IO.Path.Combine(target,System.IO.Path.GetFileName(file)),true);
+EditorApplication.isPlaying=true;
+return new{token,target};

@@ -1,0 +1,149 @@
+*** Begin Patch
+*** Update File: Assets/Scripts/Gameplay/Items/DirectLiquidPumpPart.cs
+@@
+-        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor,Zone zone)
++        internal IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone, CampPumpIntakePart intake = null)
+         {
+             var tool=ParentEntity;var factory=HarvestablePart.Factory;
+@@
+-            var pack=actor.GetPart<InventoryPart>();var origin=zone.GetEntityCell(actor);
++            var pack=actor.GetPart<InventoryPart>();
++            var actorCell=zone.GetEntityCell(actor);
++            var fitting=intake?.ParentEntity;
++            var origin=intake==null?actorCell:zone.GetEntityCell(fitting);
++            var installed=fitting?.GetPart<InstallablePart>();
++            var kit=fitting?.GetPart<PackableFixturePart>();
++            int serial=kit?.PlacementSerial??0;
++            var fittingIdentity=fitting==null?null:RouteWorkMenu.Identity(fitting);
++            bool IntakeCurrent()=>intake==null || fittingIdentity() && fitting.GetPart<InstallablePart>()==installed
++                && fitting.GetPart<PackableFixturePart>()==kit && kit?.PlacementSerial==serial
++                && zone.GetEntityCell(fitting)==origin && intake.CanOperate(actor,zone);
++            if(!IntakeCurrent())yield break;
+             bool Context()=>RouteWorkMenu.ActorReady(actor,zone) && actor.GetPart<InventoryPart>()==pack
+-                && WorldResourceActions.Carried(actor,tool) && pack.Objects.Contains(tool) && zone.GetEntityCell(actor)==origin
++                && WorldResourceActions.Carried(actor,tool) && pack.Objects.Contains(tool) && zone.GetEntityCell(actor)==actorCell
++                && IntakeCurrent()
+@@
+-                StockReceipt stock=source.HasPart<ContainedLiquidSourcePart>()
+-                    ? TrayReceipt.Capture(source,actor,zone) : PoolReceipt.Capture(source,zone);
++                StockReceipt stock=intake!=null ? MireReceipt.Capture(source,zone,from)
++                    : source.HasPart<ContainedLiquidSourcePart>()
++                        ? TrayReceipt.Capture(source,actor,zone) : PoolReceipt.Capture(source,zone);
+@@
+-                        Hint=RecoverAtOutlet + (tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
+-                        Claims=destination==null?new[]{source}:new[]{source,destination},Before=Before,After=After,Apply=tx=>
++                        Hint=RecoverAtOutlet + (stock is MireReceipt ? " The mire bed stays wet. Outlet hazards remain."
++                            : tray ? " The tray stays. Oil remains hazardous." : " Outlet hazards remain."),
++                        Claims=intake==null
++                            ? destination==null?new[]{source}:new[]{source,destination}
++                            : destination==null?new[]{source,tool}:new[]{source,destination,tool},
++                        Before=Before,After=After,Apply=tx=>
+@@
+-                            if(!tray && stock.Volume==amount && stock.Current(0) && zone.GetEntityCell(source)==from)zone.RemoveEntity(source);
++                            if(stock is MireReceipt mire)
++                                LiquidVesselService.PublishCommittedPoolDraw(zone,source,mire.Pool,from);
++                            else if(!tray && stock.Volume==amount && stock.Current(0) && zone.GetEntityCell(source)==from)zone.RemoveEntity(source);
+@@
+         abstract class StockReceipt
+@@
+         }
++
++        // A native peat bed keeps its projection, structure and heat reaction after the recoverable stock runs out.
++        sealed class MireReceipt : StockReceipt
++        {
++            internal readonly LiquidPoolPart Pool;
++            readonly Zone zone;
++            readonly Cell cell;
++            readonly Func<bool> identity;
++            readonly DestructiblePart bed;
++            readonly int hitPoints;
++
++            MireReceipt(Entity owner, Zone zone, Cell cell, LiquidPoolPart pool)
++                : base(owner,pool.Volume,pool.LiquidId)
++            {
++                this.zone=zone;
++                this.cell=cell;
++                Pool=pool;
++                identity=RouteWorkMenu.Identity(owner);
++                bed=owner.GetPart<DestructiblePart>();
++                hitPoints=bed.HP;
++            }
++
++            internal static MireReceipt Capture(Entity owner, Zone zone, Cell cell)
++                => PlacementCheck.IsPumpIntakeSource(zone,cell,owner)
++                    ? new MireReceipt(owner,zone,cell,owner.GetPart<LiquidPoolPart>()) : null;
++
++            internal override bool Current(int expected) => identity() && Pool.Volume==expected
++                && Pool.LiquidId==Liquid && bed.HP==hitPoints && PlacementCheck.IsPumpIntakeSource(zone,cell,Owner);
++
++            internal override int RefundRoom() => Owner.GetPart<LiquidPoolPart>()==Pool && Pool.ParentEntity==Owner
++                && Pool.LiquidId==Liquid && Pool.Volume>=0 ? int.MaxValue-Pool.Volume : 0;
++            internal override void Debit(int amount) => Pool.Volume-=amount;
++            internal override void Restore(int amount) => Pool.Volume=WaterQuantityUndo.Restore(Pool.Volume,-amount);
++        }
+@@
+     }
++
++    /// <summary>A set-down brace lets a carried pump draw from a finite mire bed beside its operator.</summary>
++    public sealed class CampPumpIntakePart : Part, IDescribeUse, IDescribeUseRows, IInventoryActionReceiptOwner
++    {
++        public override string Name => "CampPumpIntake";
++        public int Order => 40;
++
++        public bool OwnsInventoryReceipt(string command) => ParentEntity?.GetPart<CampPumpIntakePart>()==this
++            && command?.StartsWith("PumpLiquid|",StringComparison.Ordinal)==true;
++
++        internal bool CanOperate(Entity actor, Zone zone)
++        {
++            var owner=ParentEntity;
++            if(!WorldResourceActions.Nearby(actor,owner,zone) || owner.GetPart<CampPumpIntakePart>()!=this
++                || owner.GetPart<InstallablePart>()?.State!=InstallablePart.Installed
++                || owner.GetPart<PackableFixturePart>()?.Kind!="camp-pump-intake"
++                || owner.HasEffect<BrokenEffect>() || owner.HasEffect<FrozenEffect>()
++                || !(owner.GetPart<DestructiblePart>()?.HP>0))return false;
++            var cell=zone.GetEntityCell(owner);
++            return RouteWorkMenu.Visible(cell) && zone.GetEntityCell(actor)!=cell && !PlacementCheck.Hazard(zone,cell,owner);
++        }
++
++        IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
++        {
++            if(!CanOperate(actor,zone))return Array.Empty<RouteWorkMenu.Entry>();
++            var pack=actor.GetPart<InventoryPart>();
++            if(pack==null)return Array.Empty<RouteWorkMenu.Entry>();
++            foreach(var item in pack.Objects)
++            {
++                var pump=item.GetPart<DirectLiquidPumpPart>();
++                if(pump==null)continue;
++                var rows=pump.Choices(actor,zone,this).ToArray();
++                if(rows.Length>0)return rows;
++            }
++            return Array.Empty<RouteWorkMenu.Entry>();
++        }
++
++        public override bool HandleEvent(GameEvent e)
++        {
++            var actor=e.GetParameter<Entity>("Actor");
++            var zone=PreparationActions.ZoneFor(e,actor);
++            if(e.ID=="GetInventoryActions")
++                RouteWorkMenu.Rows(ParentEntity,actor,zone,e.GetParameter<InventoryActionList>("Actions"),Choices(actor,zone),true);
++            if(e.ID=="InventoryAction" && OwnsInventoryReceipt(e.GetStringParameter("Command")) && RouteWorkMenu.Act(ParentEntity,e))
++            {
++                e.Handled=true;
++                return false;
++            }
++            return true;
++        }
++
++        public void AddUseRows(Entity actor, Zone zone, InventoryActionList rows)
++            => RouteWorkMenu.Rows(ParentEntity,actor,zone,rows,Choices(actor,zone),false);
++
++        public void DescribeUse(DescribeContext context, UseGuide guide)
++        {
++            guide.How.Add("Set the brace on dry ground next to a mire pool. Stand beside it, press C toward it and choose an outlet.");
++            guide.Needs.Add("A sound hand pump in your pack, liquid mire and a clear outlet beside the brace.");
++            guide.Limits.Add("One action moves up to 20 units. The drained mire bed stays wet. The outlet holds real liquid you can collect in a flask.");
++            guide.WhyNot="stand beside the installed brace with a sound hand pump and visible inlet and outlet";
++        }
++    }
+ }
+*** End Patch

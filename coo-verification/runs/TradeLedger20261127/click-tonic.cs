@@ -1,0 +1,20 @@
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+if(input.TradeUI==null||!input.TradeUI.IsOpen||input.TradeUI.IsDealMode)throw new System.InvalidOperationException("Expected a shop");
+var label=input.TradeUI.GetComponentsInChildren<UnityEngine.UI.Text>(false).Single(t=>t.text=="healing tonic");
+var world=label.rectTransform.TransformPoint(label.rectTransform.rect.center);
+var point=RectTransformUtility.WorldToScreenPoint(null,world);
+string name="TradeLedger20261127Mouse";
+var mouse=UnityEngine.InputSystem.InputSystem.devices.OfType<UnityEngine.InputSystem.Mouse>().SingleOrDefault(m=>m.name==name);
+if(mouse==null)mouse=UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Mouse>(name);
+int phase=0;
+System.Action next=null;
+next=()=>{
+    if(UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType!=UnityEngine.InputSystem.LowLevel.InputUpdateType.Dynamic)return;
+    mouse.MakeCurrent();
+    var state=new UnityEngine.InputSystem.LowLevel.MouseState{position=point};
+    if(phase==0)state=state.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left);
+    UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse,state);
+    if(++phase==2)UnityEngine.InputSystem.InputSystem.onBeforeUpdate-=next;
+};
+UnityEngine.InputSystem.InputSystem.onBeforeUpdate+=next;
+return new {x=point.x,y=point.y};

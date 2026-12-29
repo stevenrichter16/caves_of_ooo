@@ -1,0 +1,14 @@
+import json,tomllib
+from pathlib import Path
+r=Path(__file__).resolve().parent;h=Path.home(); d=tomllib.loads((h/'.codex/automations/caves-of-ooo-machine-foundations/automation.toml').read_text())
+p=d['prompt'];i=p.index('NEXT SIMPLE CHECK');j=p.index('EARLIER COMPLETIONS',i)
+(r/'prior-schedule-at-update.txt').write_text(p)
+pin=(r/'release-pin').read_text().strip();verified=(r/'public-mac-verification.txt').read_text();assert pin in verified and 'arm64' in verified and 'x86_64' in verified
+p=p[:i]+f'''KNOTFLAX CORD — Published and verified on main {pin[:9]}. A two-coil stack at the allotment well puts both one-coil uses and the self-snare warning first. Two coils make a cast net and three make a fish trap when that stack allows the recipe. The total rendered text height at 1280×800 stayed the same. Five materials share the compact-reader check. All 449 focused native tests passed, including old and restricted stacks. Using one coil at 2090 left original item 9282 with one and armed loop 9283 at (66,10) at 2100. Fresh Continue preserved both. Independent source/gameplay review and copied current traveler verified. See Docs/Verification/MachineSystems/ReadingKnotflaxCord20261214.
+
+NEXT SIMPLE CHECK — Can I take down a trap I just put in the wrong place? In ordinary play at the allotment, C on still-armed loop 9283 offered only Examine, while its description says the cord tears on use. The spring trap already supports recovery. Compare original portable set traps, recoverable contents versus spent components, and an installed hazard. For new loops preserve the original paid coil's identity/traits, with an ordinary return, explicit capacity limits, old-save fallback and no duplicate refunds. Do not infer a maker or item attributes that an old save never recorded. Separate making a tile safe from recovering the original material. Review prior trap decisions with the ordinary nearby controls first. Independent critique and earned checkpoint: ~/coo-verification/runs/ReadingKnotflaxCord20261214/next-snare-review.md, snare-continued, lift-check.log. After resolving the verified expectation, try a different daily interaction.
+
+CURRENT PUBLIC MAC — /Users/steven/coo-builds/village-repairs-and-field-guides-20261214/Caves of Ooo.app at {pin[:9]}. Universal x86_64 and arm64; original bundle ID and strict signature verified; four original save hashes match after packaging. Includes the loose recipe books, repair manuals, pickup weights, village repair news and cord reader. Previous signed field-pickup-and-trade-20261214 at 7c505c8e1 is the rollback. Preserve M3c and designated releases.
+
+'''+p[j:]
+(r/'verified-prompt.txt').write_text(p);(r/'scheduler.json').write_text(json.dumps(dict(mode='update',id=d['id'],kind=d['kind'],name=d['name'],prompt=p,rrule=d['rrule'],status='ACTIVE',targetThreadId=d['target_thread_id'])))

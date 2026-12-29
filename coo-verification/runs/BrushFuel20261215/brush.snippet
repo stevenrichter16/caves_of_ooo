@@ -1,0 +1,71 @@
+        internal const string Kindling = "BrushKindling";
+        private const string BrushSeen = "BrushGatheringSeen";
+        private const string BrushHint = "Gather this patch for one handful of kindling. It adds 5 fuel. Light the fire separately.";
+        private bool IsBrush => ParentEntity?.BlueprintName == "DryBrush" || YieldBlueprint == Kindling;
+
+        private static bool BrushSource(Entity owner) => owner?.BlueprintName == "DryBrush"
+            && owner.HasTag("Vegetation") && owner.HasTag("Terrain") && !owner.HasTag("Creature")
+            && !owner.HasPart<ContainerPart>() && !owner.HasPart<SpatialFootprintPart>()
+            && owner.GetPart<PhysicsPart>() is { Takeable: false, Solid: false, InInventory: null, Equipped: null }
+            && owner.GetPart<MaterialPart>()?.MaterialID == "DryPlant"
+            && owner.GetPart<DestructiblePart>() is { Gone: false, Indestructible: false, HP: > 0 }
+            && owner.GetPart<ThermalPart>() != null;
+
+        // Older saves serialize existing Parts rather than respawning the blueprint.
+        // Only intact patches pre-dating this action need an upgrade.
+        internal static void RestoreBrushGathering(Entity owner, EntityFactory factory)
+        {
+            if (!BrushSource(owner) || owner.IntProperties.ContainsKey(BrushSeen) || owner.HasPart<HarvestablePart>()
+                || !CanCreateYield(factory, Kindling) || !factory.Blueprints.TryGetValue(owner.BlueprintName, out var blueprint)
+                || !blueprint.Parts.TryGetValue("Harvestable", out var fields)
+                || !fields.TryGetValue(nameof(YieldBlueprint), out var product) || product != Kindling
+                || !fields.TryGetValue(nameof(YieldMin), out var min) || min != "1"
+                || !fields.TryGetValue(nameof(YieldMax), out var max) || max != "1"
+                || !fields.TryGetValue(nameof(YieldChance), out var chance) || chance != "100"
+                || !fields.TryGetValue(nameof(ActionText), out var action) || string.IsNullOrWhiteSpace(action)) return;
+            owner.AddPart(new HarvestablePart { YieldBlueprint = product, ActionText = action });
+        }
+
+        private bool PlainBrush(Entity owner) => BrushSource(owner) && ParentEntity == owner
+            && GetType() == typeof(HarvestablePart) && owner.Parts.Count(p => p is HarvestablePart) == 1
+            && owner.GetPart<HarvestablePart>() == this && YieldBlueprint == Kindling
+            && YieldMin == 1 && YieldMax == 1 && YieldChance == 100
+            && !SecondExplorationActions.Special(owner) && !LocalPorterReservationPart.Blocks(owner);
+
+        private bool ReachableBrush(Entity actor, Zone zone, Cell cell)
+            => actor?.GetPart<InventoryPart>() != null && PlainBrush(ParentEntity)
+                && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell)
+                && WorldResourceActions.Nearby(actor, ParentEntity, zone);
+
+        private string BrushBlocker(Zone zone, Cell cell)
+        {
+            var source = ParentEntity;
+            var heat = source.GetPart<ThermalPart>();
+            var state = zone.TileState.Get(cell.X, cell.Y);
+            if (source.HasEffect<BurningEffect>() || heat.IsAflame) return "The brush is burning.";
+            if (source.HasEffect<FrozenEffect>() || heat.Temperature <= heat.FreezeTemperature || state?.Cold > 0)
+                return "Let the brush thaw first.";
+            if (source.HasEffect<WetEffect>()) return "Let the brush dry first.";
+            if (source.HasEffect<LiquidCoveredEffect>() || state?.Coatings.Count > 0 || state?.Residues.Count > 0)
+                return "Gather clean, dry brush for kindling.";
+            if (!WorldResourceActions.Finite(heat.Temperature) || state?.Heat > 0 || state?.Charge > 0)
+                return "Wait for the ground to settle before gathering.";
+            return null;
+        }
+
+        private Func<bool> CaptureBrush(Entity actor, Zone zone, Cell cell)
+        {
+            var source = ParentEntity;
+            var id = source.ID;
+            var origin = zone.GetEntityCell(actor);
+            var pack = actor.GetPart<InventoryPart>();
+            var physics = source.GetPart<PhysicsPart>();
+            // Harvest has already removed the source when the transaction commits.
+            return () => Harvested && source.ID == id && source.SpatialZone == null && PlainBrush(source)
+                && source.GetPart<PhysicsPart>() == physics && physics.ParentEntity == source
+                && zone.GetEntityCell(actor) == origin && actor.GetPart<InventoryPart>() == pack
+                && WorldResourceActions.ActorCurrent(actor, zone) && CellStatusReadout.IsDisclosedCell(zone, cell)
+                && BrushBlocker(zone, cell) == null;
+        }
+

@@ -1,0 +1,55 @@
+from finished import *
+def onpaper(w):
+ openat(w,'full-home')
+ assert 'LakePerchx1' in held(w)
+ t=now(w)
+ openplan(w,how='key')
+ a=outcome(w,'review','tap T')
+ print(a[-25:],flush=True)
+ assert any("19 in place" in i for i in a) and 'Save sketch' in a,a[-8:]
+ a=outcome(w,'cancel','tap Escape')
+ assert not any('Flip' in i for i in a)
+ a=outcome(w,'again','ledger-click Trace room')
+ assert 'Save sketch' in a
+ a=outcome(w,'saved','ledger-click Save sketch')
+ print(a[-14:],flush=True)
+ assert any('My sketch' in i for i in a)
+ a=outcome(w,'printed','tap Tab')
+ assert any("18 in place" in i for i in a)
+ leave(w);do(w,'wait .08');trace(w)
+ assert t==now(w)
+ rest(w,'sketched')
+def relocate(w):
+ do(w,'supplysketch')
+ assert held(w).count('TimberWallPanelx1')==15
+ move(w,0,1);turnDoor(w,'S','open','leave')
+ move(w,0,3);turnDoor(w,'W','close','shut')
+ do(w,'rep 8 A;rep 3 W')
+ trace(w)
+ assert xy(w)==(26,13)
+ openplan(w,how='key')
+ a=outcome(w,'field')
+ print(a[-22:],flush=True)
+ leave(w);rest(w,'field-ready')
+def south(w):
+ room.X,room.Y=26,13
+ for x in range(-2,3):
+  u=max(-1,min(1,x));place(w,u,-1,x-u,-1)
+ for j in (-1,1):
+  for y in (-1,0,1):place(w,j,y,j,0)
+  place(w,j,1,j,1)
+  place(w,j,1,0,1)
+ place(w,0,1,0,1,'hinged timber door','door')
+ move(w,0,0)
+ place(w,0,0,0,-1,'camp bench','table')
+ place(w,0,0,1,0,'camp box','goods')
+ place(w,0,0,-1,0,'camp box','finish')
+ trace(w)
+ n.step(w,'scene proof-yard')
+ move(w,0,1);turnDoor(w,'S','close','closed')
+ move(w,0,0)
+ openplan(w,how='key')
+ a=outcome(w,'replica')
+ assert any('19 in place' in i for i in a)
+ leave(w);rest(w,'new-room')
+if __name__=='__main__':onpaper('trace')

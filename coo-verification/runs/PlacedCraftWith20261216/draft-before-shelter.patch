@@ -1,0 +1,543 @@
+diff --git a/Assets/Scripts/Gameplay/Inventory/PackRecipeRequirements.cs b/Assets/Scripts/Gameplay/Inventory/PackRecipeRequirements.cs
+index 1b20d9256..b2e70d27e 100644
+--- a/Assets/Scripts/Gameplay/Inventory/PackRecipeRequirements.cs
++++ b/Assets/Scripts/Gameplay/Inventory/PackRecipeRequirements.cs
+@@ -23,6 +23,9 @@ namespace CavesOfOoo.Core
+ 
+         // Read the very same input predicates as the requirements pane. In
+         // discovery mode no stock is pooled, no quote is opened and no recipe is learned.
++        internal static IEnumerable<InventoryAction> ForIngredient(EntityFactory factory, Entity actor, Entity item)
++            => PackRecipeCatalog.Build(factory).Actions.Where(row => UsesIngredient(factory, actor, row, item));
++
+         internal static bool UsesIngredient(EntityFactory factory, Entity actor, InventoryAction action, Entity item)
+         {
+             if (item == null || action?.RecipeId == null) return false;
+diff --git a/Assets/Scripts/Gameplay/Preparation/CampBoxWork.cs b/Assets/Scripts/Gameplay/Preparation/CampBoxWork.cs
+index a33d090be..7142f6d0a 100644
+--- a/Assets/Scripts/Gameplay/Preparation/CampBoxWork.cs
++++ b/Assets/Scripts/Gameplay/Preparation/CampBoxWork.cs
+@@ -156,6 +156,110 @@ namespace CavesOfOoo.Core
+         internal static bool IsCommand(string command)=>command?.StartsWith(Prefix,StringComparison.Ordinal)==true;
+         static string Label(CavesOfOoo.Data.EntityFactory factory,string blueprint)
+             =>factory.Blueprints[blueprint].Parts.TryGetValue("Render",out var p) && p.TryGetValue("DisplayName",out var name)?name:blueprint;
++        // Both entry points offer the same destinations, capacity checks and costs.
++        static InventoryAction ToolChoice(MaterialProcessPlan plan, Func<bool, string> register)
++        {
++            var factory = plan.Factory;
++                var definition = plan.Definition;
++                string name = definition.ActionText;
++                string ingredients = definition.InputCount + " " + Label(factory, definition.SourceBlueprint)
++                    + string.Concat(definition.AdditionalInputBlueprints.Select((bp, i) => " + " + definition.AdditionalInputCounts[i] + " " + Label(factory, bp)));
++                string supplies = $"One turn. Use {ingredients} from the {plan.StockName}. ";
++                var choices = new InventoryActionList();
++                InventoryAction Option(bool store)
++                {
++                    int weight = plan.StoredToolWeight;
++                    if (!plan.RoomForTool(store))
++                        return choices.AddDisabled("box-work", name, store ? "box-tool-full" : "tool-pack-full",
++                            !plan.RoomForTool(!store) ? $"Free {weight} lb in your pack or one slot in the {plan.StockName}."
++                            : store ? $"Make one free slot in the {plan.StockName} or choose Pack."
++                                : $"The tool weighs {weight} lb. Free space in your pack or choose Camp box.", '\0', 19);
++                    var token = register(store);
++                    if (token == null) return null;
++                    string destination = store ? $"Leave the finished tool in the {plan.StockName}."
++                        : $"Put the tool in your pack (+{weight} lb).";
++                    return choices.AddActionWithHint("box-work", name, Prefix + token,
++                        supplies + destination, '\0', 19, false, ActionTime.OneAction);
++                }
++                var pack = Option(false);
++                var leave = Option(true);
++                if (pack == null || leave == null) return null;
++                // Keep Pack first when possible. A full pack still gets
++                // an explicit, visible destination before confirmation.
++                var options = new[] { ("Pack", pack), ("Camp box", leave) };
++                if (pack.IsDisabled && !leave.IsDisabled) Array.Reverse(options);
++                return options[0].Item2.WithWorldMenuOptions(name, options);
++            }
++
++        // A recipe opened on a particular stack must keep its own quotes. The
++        // ordinary box menu can have a simultaneous quote for another stack.
++        internal sealed class Ingredient
++        {
++            readonly MaterialProcessStock stock;
++            readonly Entity actor, item;
++            readonly Zone zone;
++            readonly int count;
++            readonly string label, boxName;
++            readonly Dictionary<string, MaterialProcessService.Quote> quotes = new();
++
++            internal Ingredient(MaterialProcessStock stock, Entity actor, Zone zone, Entity item)
++            {
++                this.stock = stock;
++                this.actor = actor;
++                this.zone = zone;
++                this.item = item;
++                count = item.GetPart<StackerPart>()?.StackCount ?? 1;
++                label = StorageLabels.ChoiceName(item, false);
++                boxName = stock.DisplayName;
++            }
++
++            internal bool Current(Entity selected)
++                => selected == item && stock.ToolBoxAccessible() && stock.Contains(item) && stock.Available(item)
++                    && count == (item.GetPart<StackerPart>()?.StackCount ?? 1)
++                    && label == StorageLabels.ChoiceName(item, false) && boxName == stock.DisplayName;
++
++            internal InventoryAction Offer(string recipe)
++            {
++                var factory = ForgePart.Factory;
++                var def = MaterialProcessRegistry.Get(recipe);
++                if (factory == null || def == null || !MaterialProcessPlan.SingleStoredTool(factory, def)) return null;
++                foreach (var source in stock.Container.Contents)
++                {
++                    if (source.BlueprintName != def.SourceBlueprint
++                        || item.BlueprintName == def.SourceBlueprint && source != item) continue;
++                    var plan = MaterialProcessPlan.TryCreateFromStock(actor, source, recipe, zone, factory, stock, item);
++                    if (plan == null || !plan.ToolStockAccessible()
++                        || source != item && !plan.ExtraInputs.Any(i => i.Takes.Any(t => t.Owner == item))) continue;
++                    return ToolChoice(plan, store =>
++                    {
++                        var quote = MaterialProcessService.TryQuote(plan, storeTool: store);
++                        if (quote == null) return null;
++                        string token = Guid.NewGuid().ToString("N");
++                        quotes.Add(token, quote);
++                        return token;
++                    });
++                }
++                return null;
++            }
++
++            internal bool Make(InventoryAction action)
++            {
++                if (action == null || action.IsDisabled || !IsCommand(action.Command) || !Current(item)) return false;
++                string token = action.Command.Substring(Prefix.Length);
++                if (!quotes.TryGetValue(token, out var quote) || !quote.Current() || !quote.Plan.ToolStockAccessible()) return false;
++                quotes.Clear();
++                // Hand the exact offer to the normal one-use inventory command.
++                var menu = Menus.GetValue(stock.Box, _ => new Menu());
++                menu.Quotes.Add(token, quote);
++                try
++                {
++                    var command = new Inventory.Commands.PerformInventoryActionCommand(stock.Box, action.Command);
++                    return InventorySystem.ExecuteCommand(command, actor, zone).Success;
++                }
++                finally { menu.Quotes.Remove(token); }
++            }
++        }
++
+         internal static bool Handle(Entity box,GameEvent e)
+         {
+             if(e.ID!="GetInventoryActions" && e.ID!="InventoryAction")return true;
+@@ -178,48 +282,15 @@ namespace CavesOfOoo.Core
+                         if (plan == null) continue;
+                         if (plan.StoredToolWeight >= 0)
+                         {
+-                            if (plan.ToolStockAccessible()) AddToolChoice(plan);
++                            if (plan.ToolStockAccessible() && e.GetParameter<InventoryActionList>("Actions") is {} actions
++                                && ToolChoice(plan, store => Token(plan, false, store)) is {} choice)
++                                actions.Actions.Add(choice);
+                             continue;
+                         }
+                         AddChoice(plan, false);
+                         if (plan.CanKeepGritInStock()) AddChoice(plan, true);
+                     }
+ 
+-                    void AddToolChoice(MaterialProcessPlan plan)
+-                    {
+-                        var actions = e.GetParameter<InventoryActionList>("Actions");
+-                        if (actions == null) return;
+-                        var definition = plan.Definition;
+-                        string name = definition.ActionText;
+-                        string ingredients = definition.InputCount + " " + Label(factory, definition.SourceBlueprint)
+-                            + string.Concat(definition.AdditionalInputBlueprints.Select((bp, i) => " + " + definition.AdditionalInputCounts[i] + " " + Label(factory, bp)));
+-                        string supplies = $"One turn. Use {ingredients} from the {plan.StockName}. ";
+-                        var choices = new InventoryActionList();
+-                        InventoryAction Option(bool store)
+-                        {
+-                            int weight = plan.StoredToolWeight;
+-                            if (!plan.RoomForTool(store))
+-                                return choices.AddDisabled("box-work", name, store ? "box-tool-full" : "tool-pack-full",
+-                                    !plan.RoomForTool(!store) ? $"Free {weight} lb in your pack or one slot in the {plan.StockName}."
+-                                    : store ? $"Make one free slot in the {plan.StockName} or choose Pack."
+-                                        : $"The tool weighs {weight} lb. Free space in your pack or choose Camp box.", '\0', 19);
+-                            var token = Token(plan, false, store);
+-                            if (token == null) return null;
+-                            string destination = store ? $"Leave the finished tool in the {plan.StockName}."
+-                                : $"Put the tool in your pack (+{weight} lb).";
+-                            return choices.AddActionWithHint("box-work", name, Prefix + token,
+-                                supplies + destination, '\0', 19, false, ActionTime.OneAction);
+-                        }
+-                        var pack = Option(false);
+-                        var leave = Option(true);
+-                        if (pack == null || leave == null) return;
+-                        // Keep Pack first when possible. A full pack still gets
+-                        // an explicit, visible destination before confirmation.
+-                        var options = new[] { ("Pack", pack), ("Camp box", leave) };
+-                        if (pack.IsDisabled && !leave.IsDisabled) Array.Reverse(options);
+-                        actions.Actions.Add(options[0].Item2.WithWorldMenuOptions(name, options));
+-                    }
+-
+                     string Token(MaterialProcessPlan plan, bool keepGrit, bool storeTool)
+                     {
+                         // Reopening Details retains a live choice, never a different destination.
+diff --git a/Assets/Scripts/Gameplay/Preparation/MaterialProcessInputPart.cs b/Assets/Scripts/Gameplay/Preparation/MaterialProcessInputPart.cs
+index f0aa33525..5430a60e2 100644
+--- a/Assets/Scripts/Gameplay/Preparation/MaterialProcessInputPart.cs
++++ b/Assets/Scripts/Gameplay/Preparation/MaterialProcessInputPart.cs
+@@ -110,9 +110,9 @@ namespace CavesOfOoo.Core
+ 
+         private static string RecipeRequirements(CavesOfOoo.Data.EntityFactory factory, MaterialProcessDefinition definition)
+         {
+-            string source = definition.InputCount + " × " + Label(factory, definition.SourceBlueprint);
++            string source = definition.InputCount + " " + Label(factory, definition.SourceBlueprint);
+             var supplies = definition.AdditionalInputBlueprints.Select((bp, i) =>
+-                definition.AdditionalInputCounts[i] + " × " + Label(factory, bp));
++                definition.AdditionalInputCounts[i] + " " + Label(factory, bp));
+             string work = definition.WorkKind switch
+             {
+                 "ForgeCold" => AnvilPointWorkReceipt.Supports(definition)
+diff --git a/Assets/Scripts/Gameplay/Preparation/MaterialProcessPlan.cs b/Assets/Scripts/Gameplay/Preparation/MaterialProcessPlan.cs
+index 43e1f07ef..b4b7a9cfa 100644
+--- a/Assets/Scripts/Gameplay/Preparation/MaterialProcessPlan.cs
++++ b/Assets/Scripts/Gameplay/Preparation/MaterialProcessPlan.cs
+@@ -64,8 +64,8 @@ namespace CavesOfOoo.Core
+             => Create(actor, source, id, zone, factory, null, preferred: selected);
+         internal static MaterialProcessPlan TryCreateShelteredWinnow(Entity actor, Entity source, string id, Zone zone, EntityFactory factory)
+             => Create(actor, source, id, zone, factory, null, shelteredWinnow: true);
+-        internal static MaterialProcessPlan TryCreateFromStock(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,MaterialProcessStock stock)
+-            => stock==null?null:Create(actor,source,id,zone,factory,stock);
++        internal static MaterialProcessPlan TryCreateFromStock(Entity actor,Entity source,string id,Zone zone,EntityFactory factory,MaterialProcessStock stock, Entity preferred=null)
++            => stock==null?null:Create(actor,source,id,zone,factory,stock,preferred:preferred);
+         internal static MaterialProcessPlan TryCreateScreening(Entity actor,Entity source,Zone zone,EntityFactory factory,
+             SiftableStockPart provider, MaterialProcessStock stock = null)
+             => provider?.ParentEntity!=source || source?.GetPart<SiftableStockPart>()!=provider?null:
+@@ -265,19 +265,20 @@ namespace CavesOfOoo.Core
+                 var chosen=choices.OrderBy(e=>e.Owner.ID,StringComparer.Ordinal).First();
+                 return new MaterialProcessIngredient(new[]{new Take(chosen.Owner,units,chosen.State)},template,stock);
+             }
+-            return Pool(actor,source,tool,blueprint,units,template,stock);
++            return Pool(actor,source,tool,blueprint,units,template,stock,preferred);
+         }
+         /// <summary>
+         /// Pools only where no single stack was sufficient: carried, non-equipped, plain template-exact stacks of the one blueprint that all merge with the first by the
+         /// ordinary stack rule (so no state is laundered), smallest stack first then ID ordinal, spending whole small stacks before touching a larger one.
+         /// </summary>
+-        static MaterialProcessIngredient Pool(Entity actor,Entity source,Entity tool,string blueprint,int units,MaterialProcessTemplate template,MaterialProcessStock stock=null)
++        static MaterialProcessIngredient Pool(Entity actor,Entity source,Entity tool,string blueprint,int units,MaterialProcessTemplate template,MaterialProcessStock stock, Entity preferred)
+         {
+             bool allowClayStamp=blueprint=="FireClay";
+             var siblings=(stock?.Container.Contents??actor.GetPart<InventoryPart>().Objects).Where(e=>e?.BlueprintName==blueprint && e!=source && e!=tool && e!=actor
+                 && !string.IsNullOrEmpty(e.ID) && Count(e)>=1 && (stock==null?PreparationActions.Carried(actor,e):stock.Contains(e)) && !MaterialProcessService.IsProtected(e))
+                 .Select(e=>new {Owner=e,State=template.Snapshot(e,true,allowClayStamp),Plain=template.Snapshot(e,allowClayStamp:allowClayStamp)!=null}).Where(e=>e.State!=null && e.Plain)
+-                .OrderBy(e=>Count(e.Owner)).ThenBy(e=>e.Owner.ID,StringComparer.Ordinal).ToArray();
++                // An explicit choice goes first. Keep the usual order for the rest.
++                .OrderByDescending(e=>e.Owner==preferred).ThenBy(e=>Count(e.Owner)).ThenBy(e=>e.Owner.ID,StringComparer.Ordinal).ToArray();
+             if(siblings.Length<2 || siblings.Sum(e=>Count(e.Owner))<units)return null;
+             var anchor=siblings[0].Owner;
+             if(siblings.Skip(1).Any(e=>!anchor.GetPart<StackerPart>().CanStackWith(e.Owner)))return null;
+diff --git a/Assets/Scripts/Presentation/Input/InputHandler.cs b/Assets/Scripts/Presentation/Input/InputHandler.cs
+index 35a1835f3..ce20c6c26 100644
+--- a/Assets/Scripts/Presentation/Input/InputHandler.cs
++++ b/Assets/Scripts/Presentation/Input/InputHandler.cs
+@@ -2153,9 +2153,7 @@ namespace CavesOfOoo.Rendering
+ 
+         private void ClosePickup()
+         {
+-            bool pickedUpAny = PickupUI != null && PickupUI.PickedUpAny;
+-
+-            if (pickedUpAny)
++            if (PickupUI != null && PickupUI.TurnPending)
+                 EndTurnAndProcess();
+ 
+             _inputState = InputState.Normal;
+diff --git a/Assets/Scripts/Presentation/UI/InventoryUI.PackRecipes.cs b/Assets/Scripts/Presentation/UI/InventoryUI.PackRecipes.cs
+index 117f88167..be7a9d68b 100644
+--- a/Assets/Scripts/Presentation/UI/InventoryUI.PackRecipes.cs
++++ b/Assets/Scripts/Presentation/UI/InventoryUI.PackRecipes.cs
+@@ -41,8 +41,7 @@ namespace CavesOfOoo.Rendering
+             && item.GetPart<ReserveYieldPart>()?.Released != false && !CraftingMarkPart.IsMarked(item);
+ 
+         private IEnumerable<InventoryAction> IngredientRecipes(Entity item) =>
+-            PackRecipeCatalog.Build(EntityFactory).Actions.Where(reference =>
+-                PackRecipeRequirements.UsesIngredient(EntityFactory, PlayerEntity, reference, item));
++            PackRecipeRequirements.ForIngredient(EntityFactory, PlayerEntity, item);
+ 
+         private void BeginCraftWith(Entity item, StoredIngredient stored = null)
+         {
+diff --git a/Assets/Scripts/Presentation/UI/PickupUI.cs b/Assets/Scripts/Presentation/UI/PickupUI.cs
+index e00348b77..341f60c1e 100644
+--- a/Assets/Scripts/Presentation/UI/PickupUI.cs
++++ b/Assets/Scripts/Presentation/UI/PickupUI.cs
+@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
+     /// Multiple items: this popup appears over the game world, allowing individual selection.
+     /// The game world remains visible around the popup.
+     /// </summary>
+-    public class PickupUI : MonoBehaviour
++    public partial class PickupUI : MonoBehaviour
+     {
+         public Tilemap Tilemap;
+         public Tilemap BgTilemap;
+@@ -136,6 +136,7 @@ namespace CavesOfOoo.Rendering
+         public bool PickedUpAny => _pickedUpAny;
+         public string SelectedDecisionDetails()
+         {
++            if (_boxRecipes != null) return BoxRecipeDetails();
+             if (!_isOpen || _cursorIndex < 0 || _cursorIndex >= RowCount) return null;
+             int itemIndex = RowAt(_cursorIndex).ItemIndex;
+             if (itemIndex < 0) return null;
+@@ -193,7 +194,8 @@ namespace CavesOfOoo.Rendering
+             _depositing = storage != null && storage.Contents.Count == 0 && StorageAccessible();
+             _cursorIndex = 0;
+             _scrollOffset = 0;
+-            _pickedUpAny = false;
++            _pickedUpAny = _craftedAtBox = false;
++            ClearBoxRecipes();
+             ClosingActivationKey = KeyCode.None;
+             _statusMessage = null;
+             _storedSuccessfully = false;
+@@ -209,6 +211,7 @@ namespace CavesOfOoo.Rendering
+         {
+             HideForDecisionReader();
+             _isOpen = false;
++            ClearBoxRecipes();
+             _items.Clear();
+             _selectedRead = null;
+             _sourceContainer = null;
+@@ -230,6 +233,8 @@ namespace CavesOfOoo.Rendering
+             if (!_isOpen) return;
+             ClosingActivationKey = KeyCode.None;
+ 
++            if (_boxRecipes != null) { HandleBoxRecipes(); return; }
++
+             // Close on Escape or G
+             if (InputHelper.GetKeyDown(KeyCode.Escape) || InputHelper.GetKeyDown(KeyCode.G))
+             {
+@@ -255,6 +260,11 @@ namespace CavesOfOoo.Rendering
+ 
+             if (_openedStorage != null)
+             {
++                if (UseLedgerView && _showCraftWith && InputHelper.GetKeyDown(KeyCode.LeftArrow))
++                {
++                    OpenBoxRecipes();
++                    return;
++                }
+                 if (InputHelper.GetKeyDown(KeyCode.LeftArrow)) { ShowStorageSide(depositing: false); return; }
+                 if (InputHelper.GetKeyDown(KeyCode.RightArrow)) { ShowStorageSide(depositing: true); return; }
+             }
+@@ -266,6 +276,7 @@ namespace CavesOfOoo.Rendering
+                 Vector2 pointer = ReadLedgerPointer(out clicked);
+                 if (clicked && _openedStorage != null && _ledgerView != null && _ledgerView.TryPoint(pointer, out var point))
+                 {
++                    if (_showCraftWith && CraftWithButton.Contains(point)) { OpenBoxRecipes(); return; }
+                     if (ContentsTab.Contains(point)) { ShowStorageSide(depositing: false); return; }
+                     if (DepositTab.Contains(point)) { ShowStorageSide(depositing: true); return; }
+                 }
+@@ -682,7 +693,8 @@ namespace CavesOfOoo.Rendering
+             ClearBgRegion();
+             if (UseLedgerView)
+             {
+-                RenderLedger();
++                if (_boxRecipes != null) RenderBoxRecipes();
++                else RenderLedger();
+                 return;
+             }
+ 
+@@ -812,7 +824,10 @@ namespace CavesOfOoo.Rendering
+             if (_openedStorage != null)
+             {
+                 bool empty = StorageAccessible() && _openedStorage.Contents.Count == 0;
+-                RenderStorageTab(ContentsTab, empty ? "←  Contents (empty)" : "←  Contents", !_depositing);
++                _showCraftWith = CanShowCraftWith();
++                string contents = empty ? "←  Contents (empty)" : _depositing ? "←  Contents" : "Contents";
++                RenderStorageTab(ContentsTab, contents, !_depositing);
++                if (_showCraftWith) RenderStorageTab(CraftWithButton, "←  Craft with", true);
+                 RenderStorageTab(DepositTab, "→  Store from pack", _depositing);
+             }
+             if (count == 0)
+diff --git a/Assets/Tests/EditMode/Gameplay/World/WorksiteBoxProcessingTests.cs b/Assets/Tests/EditMode/Gameplay/World/WorksiteBoxProcessingTests.cs
+index 8f13be982..ade3cf850 100644
+--- a/Assets/Tests/EditMode/Gameplay/World/WorksiteBoxProcessingTests.cs
++++ b/Assets/Tests/EditMode/Gameplay/World/WorksiteBoxProcessingTests.cs
+@@ -31,6 +31,183 @@ namespace CavesOfOoo.Tests
+             var item=Factory.CreateEntity(blueprint);Assert.NotNull(item);item.GetPart<StackerPart>().StackCount=count;
+             Assert.True(box.GetPart<ContainerPart>().AddItem(item));return item;
+         }
++        // Drive the opened holder's actual selection. Keep the tests independent
++        // of alphabetical grouping and any particular row number.
++        CavesOfOoo.Rendering.PickupUI picker;
++        [TearDown] public void CloseBoxPicker()
++        {
++            if (picker != null) UnityEngine.Object.DestroyImmediate(picker.gameObject);
++        }
++
++        const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
++        object InvokePicker(string name, params object[] args)
++        {
++            var method = picker.GetType().GetMethod(name, Private);
++            Assert.NotNull(method, "Missing opened box action " + name);
++            return method.Invoke(picker, args);
++        }
++        object PickerField(string name) => picker.GetType().GetField(name, Private).GetValue(picker);
++        bool Pending => (bool)picker.GetType().GetProperty("TurnPending", Private).GetValue(picker);
++
++        void OpenOn(Entity box, Entity item)
++        {
++            if (picker == null) picker = new GameObject("Camp box test").AddComponent<CavesOfOoo.Rendering.PickupUI>();
++            picker.PlayerEntity = Actor;
++            picker.CurrentZone = Zone;
++            var contents = box.GetPart<ContainerPart>().Contents;
++            picker.Open(contents, box);
++            var rows = (System.Collections.Generic.List<(string,int,int)>)PickerField("_storageRows");
++            int selected = rows.FindIndex(row => row.Item2 == contents.IndexOf(item));
++            Assert.GreaterOrEqual(selected, 0);
++            InvokePicker("HighlightRow", selected);
++            InvokePicker("Render");
++        }
++
++        void PickProduct(string id)
++        {
++            var recipes = (System.Collections.Generic.List<InventoryAction>)PickerField("_boxRecipes");
++            int index = recipes.FindIndex(recipe => recipe.RecipeId == id);
++            Assert.GreaterOrEqual(index, 0, id);
++            InvokePicker("SelectBoxRecipe", index);
++        }
++
++        void CommitProduct() => InvokePicker("ConfirmBoxRecipe", KeyCode.Return);
++        Entity InstallBench()
++        {
++            var bench = Place("CampBench", 10, 11);
++            bench.AddPart(new InstallablePart { Mode = InstallablePart.Portable, State = InstallablePart.Installed });
++            return bench;
++        }
++
++        [TestCase("make_hand_pump")] [TestCase("make_hand_sieve")] [TestCase("make_cargo_sled")]
++        [TestCase("make_hand_bellows")] [TestCase("make_field_haft_bellows")]
++        [TestCase("make_hearth_nozzle")] [TestCase("make_discharge_rod")] [TestCase("make_steam_condenser")]
++        public void PlacedCraftWithEveryInputLeadsToTheSamePhysicalJob(string id)
++        {
++            var box = Box();
++            InstallBench();
++            var definition = MaterialProcessRegistry.Get(id);
++            var contents = box.GetPart<ContainerPart>().Contents;
++            Stock(box, definition.SourceBlueprint, definition.InputCount);
++            for (int i = 0; i < definition.AdditionalInputCounts.Count; i++)
++            {
++                var extra = Factory.CreateEntity(definition.AdditionalInputBlueprints[i]);
++                if (extra.GetPart<StackerPart>() is { } stack) stack.StackCount = definition.AdditionalInputCounts[i];
++                Assert.True(box.GetPart<ContainerPart>().AddItem(extra));
++            }
++            var before = contents.ToArray();
++            int weight = Pack.MaxWeight = Pack.GetCarriedWeight();
++            foreach (var item in before)
++            {
++                OpenOn(box, item);
++                int selected = (int)PickerField("_cursorIndex");
++                Assert.True((bool)InvokePicker("OpenBoxRecipes"), id + " / " + item.BlueprintName);
++                PickProduct(id);
++                StringAssert.Contains("Leave the finished tool", picker.SelectedDecisionDetails());
++                InvokePicker("ChangeBoxDestination", 1);
++                CommitProduct();
++                Assert.False(Pending);
++                Assert.True(picker.IsOpen);
++                CollectionAssert.AreEqual(before, contents);
++                InvokePicker("BackFromBoxRecipes");
++                Assert.AreEqual(selected, PickerField("_cursorIndex"));
++                Assert.False(Pending);
++            }
++            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
++            PickProduct(id);
++            CommitProduct();
++            Assert.True(Pending);
++            Assert.False(picker.IsOpen);
++            Assert.AreEqual(definition.OutputBlueprints.Single(), contents.Single().BlueprintName);
++            Assert.AreEqual(weight, Pack.GetCarriedWeight());
++            CommitProduct();
++            Assert.AreEqual(1, contents.Count);
++        }
++
++        [TestCase("make_steam_condenser", false)]
++        [TestCase("make_steam_condenser", true)]
++        [TestCase("make_hearth_nozzle", true)]
++        public void PlacedCraftWithSpendsTheSelectedClayEvenInAPool(string id, bool store)
++        {
++            var box = Box();
++            InstallBench();
++            Stock(box, "IronSpikeComponent");
++            var clay = Enumerable.Range(0, 3).Select(i => Stock(box, "FireClay")).OrderBy(i => i.ID, StringComparer.Ordinal).ToArray();
++            var keep = Carry("FireClay");
++            // Reopening an existing ordinary quote must not redirect this one.
++            var definition = MaterialProcessRegistry.Get(id);
++            Assert.NotNull(ToolRow(box, definition.ActionText));
++            var contents = box.GetPart<ContainerPart>().Contents;
++            OpenOn(box, clay[2]);
++            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
++            PickProduct(id);
++            if (store) InvokePicker("ChangeBoxDestination", 1);
++            CommitProduct();
++            Assert.False(picker.IsOpen);
++            Assert.True(Pending);
++            Assert.True(Pack.Contains(keep));
++            Assert.False(contents.Contains(clay[2]));
++            Assert.AreEqual(id == "make_hearth_nozzle" ? 1 : 2, contents.Count(e => e.BlueprintName == "FireClay"));
++            Assert.AreEqual(store ? 1 : 0, contents.Count(e => e.BlueprintName == definition.OutputBlueprints.Single()));
++            Assert.AreEqual(store ? 0 : 1, Pack.Objects.Count(e => e.BlueprintName == definition.OutputBlueprints.Single()));
++        }
++
++        [TestCase("locked")] [TestCase("unseen")] [TestCase("far")] [TestCase("loan")]
++        [TestCase("claimed")] [TestCase("box reserved")] [TestCase("late count")]
++        [TestCase("changed label")] [TestCase("moved bench")] [TestCase("pending pickup")]
++        [TestCase("late pack limit")] [TestCase("other clay")] [TestCase("lost spike")]
++        public void PlacedCraftWithRefusesAChangedQuote(string change)
++        {
++            var box = Box();
++            var bench = InstallBench();
++            var spike = Stock(box, "IronSpikeComponent");
++            var clay = Stock(box, "FireClay", 2);
++            var c = box.GetPart<ContainerPart>();
++            OpenOn(box, clay);
++            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
++            PickProduct("make_steam_condenser");
++            switch (change)
++            {
++                case "locked": c.Locked = true; break;
++                case "unseen": Zone.GetEntityCell(box).IsVisible = false; break;
++                case "far": Zone.MoveEntity(box, 13, 10); break;
++                case "loan": clay.AddPart(new RentalPart()); break;
++                case "claimed": clay.SetTag("Owned"); break;
++                case "box reserved": box.AddPart(new LocalPorterReservationPart()); break;
++                case "late count": clay.GetPart<StackerPart>().StackCount = 1; break;
++                case "changed label": box.AddPart(new StorageLabelPart { Mode = (int)StorageLabelMode.Text, Text = "Mine", ColorIndex = 1 }); break;
++                case "moved bench": Zone.MoveEntity(bench, 14, 10); break;
++                case "pending pickup": picker.GetType().GetField("_pickedUpAny", Private).SetValue(picker, true); break;
++                case "late pack limit": Pack.MaxWeight = Pack.GetCarriedWeight(); break;
++                case "other clay": c.RemoveItem(clay); Stock(box, "FireClay", 2); break;
++                case "lost spike": c.RemoveItem(spike); Stock(box, "IronSpikeComponent"); break;
++            }
++            var before = c.Contents.Select(e => (e, e.GetPart<StackerPart>().StackCount)).ToArray();
++            CommitProduct();
++            Assert.AreEqual(change == "pending pickup", Pending);
++            Assert.False(Pack.Objects.Any(e => e.BlueprintName == "SteamCondenser"));
++            CollectionAssert.AreEqual(before, c.Contents.Select(e => (e, e.GetPart<StackerPart>().StackCount)).ToArray());
++        }
++
++        [Test]
++        public void PlacedCraftWithMissingStationLeavesAPreviewAndNoPayment()
++        {
++            var box = Box();
++            var clay = Stock(box, "FireClay");
++            Stock(box, "IronSpikeComponent");
++            OpenOn(box, clay);
++            Assert.True((bool)InvokePicker("OpenBoxRecipes"));
++            foreach (string id in new[] { "make_steam_condenser", "make_hearth_nozzle", "make_tonic_flask" })
++            {
++                PickProduct(id);
++                StringAssert.Contains(id == "make_tonic_flask" ? "forge" : "bench", picker.SelectedDecisionDetails().ToLowerInvariant());
++                CommitProduct();
++                Assert.True(picker.IsOpen);
++                Assert.False(Pending);
++            }
++            Assert.AreEqual(2, box.GetPart<ContainerPart>().Contents.Count);
++        }
++
+         private (System.Collections.Generic.List<(string Place, string Contents, string Advice, bool CanWork)> Nearby,
+             System.Collections.Generic.List<(string Name, int Have, int Need)> Ingredients) Hint(string id = "make_steam_condenser", Entity source = null)
+         {

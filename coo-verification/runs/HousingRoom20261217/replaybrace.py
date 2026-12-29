@@ -1,0 +1,17 @@
+from hingeplay import *
+w="quick"
+start(w,'../HousingDoor20261217/braced-first')
+sample(w,'start')
+walk(w,'W','40,12','blocked')
+print([s for s in state(w).splitlines() if s.startswith("log:")][-3:])
+assert held(w).startswith("4360 ") and "17608-FieldHaftComponentx1" in held(w)
+n.step(w,'scene hint')
+a=menu(w,"W","first-menu")
+choose(w,a,"remove door brace","remove")
+assert held(w).startswith("4370 ") and "17608-FieldHaftComponentx1" in held(w).split(' box=')[0] and "closed=True" in held(w)
+walk(w,"W","40,12","open")
+assert 'closed=False' in held(w)
+walk(w,"W","40,11","threshold")
+walk(w,"W","40,10","out")
+turnDoor(w,"S","close","outside")
+rest(w,"after")

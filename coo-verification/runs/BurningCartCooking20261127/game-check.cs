@@ -1,0 +1,3 @@
+var bootstrap = UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.GameBootstrap>(UnityEngine.FindObjectsInactive.Include);
+var input = UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>(UnityEngine.FindObjectsInactive.Include);
+return new { paused=EditorApplication.isPaused, focused=UnityEditor.EditorWindow.focusedWindow?.GetType().FullName, bootstrap=bootstrap==null?null:new { bootstrap.enabled,bootstrap.gameObject.activeInHierarchy}, input=input==null?null:new { input.enabled,input.gameObject.activeInHierarchy, player=input.PlayerEntity?.ID }, sceneCount=UnityEngine.SceneManagement.SceneManager.sceneCount };

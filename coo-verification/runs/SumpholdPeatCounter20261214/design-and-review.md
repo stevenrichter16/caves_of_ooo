@@ -1,0 +1,9 @@
+# Sumphold’s first peat sale
+
+When a returning traveler hears that the cutters can spare dry fuel, can they buy it there and decide whether the warmth is worth the coin? An earlier saved traveler found an empty peat row until they left town and came back. Rebuilding every stock on opening trade would close that gap but would also undo sales.
+
+The cutter can now issue an initial lot from existing dry stock when the traveler actually opens local trade. A traveler who clears the east cut can buy up to two bricks per cutter. Hiring the Concord leaves one. These are individual counters. No material is taken from a newly cut rack and there is no drying timer. A brick weighs one pound. Its existing combustible property feeds an ordinary campfire up to ten fuel, with lighting still a separate action. Pitchpod resin and lamp oil remain alternative combustible materials.
+
+A first-time visitor should learn about the supply from Dovrin. A light traveler can buy a brick for the trip. A return visitor carrying other fuel can decline and keep the drams. We compared declining and then taking exactly one at the same quote. If the paid route charged again while the conversation was open, if stock appeared only after travel, or if repeated opening replenished a shelf, the new offer would fail its purpose.
+
+Independent review identified the legacy cutter with an empty purse and pack and an exploit when only one of two bricks fits. Dialogue can announce an eligible counter without generating items. The first physical issue uses the arrival stamp even when the cutter only has room for part of the lot. Ordinary later arrivals use the established restock interval. Read-only dialogue and reopening a trade consume no time, so the Concord payment checks its fulfilled condition before accepting another payment.

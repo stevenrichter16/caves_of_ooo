@@ -1,0 +1,1 @@
+var f=System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic; var method=typeof(CavesOfOoo.Core.CookingService).GetMethod("FindStation",f); return new { isPlaying=EditorApplication.isPlaying,compile=EditorApplication.isCompiling,confirmed=method!=null&&method.GetParameters().Length==3,root=CavesOfOoo.Core.SaveGameService.SaveRootOverride };

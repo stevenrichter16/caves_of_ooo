@@ -1,0 +1,7 @@
+set -eu
+d=$HOME/coo-verification/runs/CombatFrenzy20261216
+cl=$HOME/coo-verification/clone4
+test ! -e "$cl/Temp/UnityLockfile"
+bash "$d/mirror.sh" "$d"
+bash "$d/check.sh" retained '(BerserkEffectTests|SkillActiveAbilityBehaviorTests|DensityCombatTacticsTests|DensityCombatAdversarialTests|PyromancyPortTests|CryomancyHibernateTests|SkillActivatedAbilityTests|HibernatingEffectTests|SkillCrossInteractionTests|PyromancyHeartFlameTests|SpellcraftLeyTapTests|WeakenedStackingAdversarialTests|DensityPhase1DodgeTests|Wsp83EndToEndTests|Wsp84SkillSystemAdversarialTests|EffectRoundTripPrivateStateTests|DensityEverydayGrammarTests|StatusEffectTests|LongBladesLungeTests|SavedPartContractTests|SkillsPartTests|EffectDescriberTests|ElementalStatusResistanceTests|FloatingStatusTextTests|StatusApplicationFacadeTests|WeakenedStackingTests|SkillEventDispatcherTests|SpellCastReliabilityTests|SpellTerrainCastContractTests|AxeRendArmorTests|AxeWhirlwindTests|AxeHookAndDragTests|AxeDismemberTests|AxeDecapitateTests|ActivatedAbilitiesPartTests|EffectRemovalTests|StatusEffectsPartTests|MessageLogTests|AbilityCooldownTests|SkillAcquisitionTests|SkillCombatHelpersTests|PassiveSkillTests|EffectDurationTests|SavedEffectTests|LookModeTests|HotbarTests|CombatFeedbackTests|AbilityHotbarTests|DensitySkillTests|CombatTurnTests|SpellcraftArcaneSurgeTests|ElementalSpellDamageContractTests)' >"$d/retained-summary" 2>&1 || :
+python3 "$d/lookxml.py" retained |head -9

@@ -1,0 +1,10 @@
+# Stump Cascade Gorge native tools
+
+This directory contains private operator helpers. No Unity process, input, or game run was launched by their preparation.
+
+1. Run `python3 verify-source.py` to confirm the November 2 originals and their copied private archives still match the two pinned hashes. Record `python3 native.py final-environment.cs` before launch.
+2. `python3 fork.py Stable | tee stable-fork-receipt.json` copies the pinned start to a fresh NativeSaveIsolation root. The operator chooses native **C Continue** after Play is ready. The retained ordinary seed 65 player begins at (41,17), tick 4520, 38/40 HP, and has no carried flask.
+3. Run `python3 native.py snapshot.cs` for actual owners, collision, pool volume, coatings, visible flags, selected catalog sprite frames and submitted tilemap sprites. It records (41,20), (41,21), and (41,22). `grid.cs` is a width-32 sight-bounded diagnostic of the nearby approach. `capture.cs` writes `screens/current.png` only when invoked by the operator. Rename that capture before taking another.
+4. Use `focus.cs`, `setup.cs`, and if necessary `input-playtest.cs` before `key.py`. The ordinary shore approach from (40,12) is west to (31,12), then south to (31,17), beside wet ground east. A dry route to the lower side goes through (25,12), (25,23), then (42,23). Recheck live wildlife and disclose both target owners before comparing presentation.
+5. For a separate ordinary flask branch, the existing seed 65 CinderholdOre archive has 42/42 HP and flask 9873 holding 1/12 water. Four atlas moves W,W,N,N from Cinderhold (6,6) reach Stump (4,4). It is an optional alternate source, separate from the November 2 visual comparison.
+6. After native F5 and completion, `python3 archive.py After stable-fork-receipt.json` preserves the current files under `archives/After`. `python3 native.py stop.cs` restores the owner-scoped input/seed/scenario settings and delegates save root, presentation and the last-game preference to NativeSaveIsolation. Recheck the environment and original hashes after shutdown.

@@ -1,0 +1,45 @@
+    private void CaptureMenu(string label)
+    {
+        var menu = GameObject.Find("WorldActionLedger");
+        if (menu == null) return;
+        var canvas = menu.GetComponent<Canvas>();
+        var labels = menu.GetComponentsInChildren<UnityEngine.UI.Text>().Select(t => t.text);
+        File.WriteAllLines(Path.Combine(_dir, label + ".labels.txt"), labels);
+        var cameraObject = new GameObject("Private menu capture");
+        var camera = cameraObject.AddComponent<Camera>();
+        camera.enabled = false;
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = new Color(.025f,.04f,.04f);
+        var target = RenderTexture.GetTemporary(1280,800,24,RenderTextureFormat.ARGB32);
+        var previous = RenderTexture.active;
+        var oldMode = canvas.renderMode;
+        var oldCamera = canvas.worldCamera;
+        float oldDistance = canvas.planeDistance;
+        Texture2D photo = null;
+        try
+        {
+            camera.targetTexture = target;
+            camera.transform.position = new Vector3(25000,25000,-100);
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = 10;
+            Canvas.ForceUpdateCanvases();
+            camera.Render();
+            RenderTexture.active = target;
+            photo = new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+            photo.ReadPixels(new Rect(0,0,target.width,target.height),0,0); photo.Apply();
+            File.WriteAllBytes(Path.Combine(_dir,label+".png"),photo.EncodeToPNG());
+        }
+        finally
+        {
+            canvas.renderMode = oldMode;
+            canvas.worldCamera = oldCamera;
+            canvas.planeDistance = oldDistance;
+            camera.targetTexture = null;
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+            Destroy(cameraObject);
+            if (photo != null) Destroy(photo);
+            Canvas.ForceUpdateCanvases();
+        }
+    }

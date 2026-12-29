@@ -1,0 +1,1 @@
+return new { compiling=EditorApplication.isCompiling, loaded=typeof(CavesOfOoo.Core.Zone).Assembly.GetType("CavesOfOoo.Core.GleanersClayBuyerPart") != null, playing=EditorApplication.isPlayingOrWillChangePlaymode };

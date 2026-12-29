@@ -1,0 +1,10 @@
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var zone=input.CurrentZone;
+var source=zone.GetReadOnlyEntities().SingleOrDefault(e=>e.BlueprintName=="GleanersDryBranch");
+var renderer=typeof(CavesOfOoo.Rendering.ZoneRenderer);
+var field=renderer.Assembly.GetType("CavesOfOoo.Rendering.FieldOpportunityAppearance");
+var method=field.GetMethod("TryGet",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+var args=new object[]{zone,source,'\0',null};
+var visible=source!=null&&(bool)method.Invoke(null,args);
+var cell=source==null?null:zone.GetEntityCell(source);
+return new {visible,glyph=((char)args[2]).ToString(),color=args[3],source=source?.ID,x=cell?.X,y=cell?.Y,tick=input.TurnManager.TickCount};

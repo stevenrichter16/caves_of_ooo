@@ -1,0 +1,32 @@
+        [Test]
+        public void PeatClaySalePaysAfterADirectRepairAndReturnsItsUnneededStockToTrade()
+        {
+            var (cutter, _, box, cargo) = PrepareClaySale();
+            int before = TradeSystem.GetDrams(player);
+            var quote = Menu(cutter).Single(row => row.Name == "BookPeatClay" && !row.IsDisabled);
+            Assert.True(InventorySystem.PerformAction(player, cutter, quote.Command, works));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            var notice = works.GetCell(8, 11).Objects.Single(entity => entity.BlueprintName == "SoddenRouteNotice");
+            var order = notice.GetPart<PeatWorksClayOrderPart>();
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.AwaitingPickup; i++) AIBoredEvent.Check(cutter);
+            Assert.That(order.Phase, Is.EqualTo(PeatClayOrderPhase.Returning));
+            Assert.That(box.GetPart<ContainerPart>().Contents, Is.Empty);
+            Assert.That(order.Payout, Is.EqualTo(16));
+            Assert.That(cargo.GetPart<PhysicsPart>().InInventory, Is.SameAs(cutter));
+
+            Assert.True(works.MoveEntity(player, 55, 4));
+            var direct = Carry("FireClay");
+            direct.GetPart<StackerPart>().StackCount = 2;
+            Assert.True(InventorySystem.PerformAction(player, order.Rig, RepairablePart.RepairCommand, works));
+            Assert.True(works.MoveEntity(player, 44, 1));
+            for (int i = 0; i < 40 && order.Phase == PeatClayOrderPhase.Returning; i++) AIBoredEvent.Check(cutter);
+            Assert.That(works.GetEntityPosition(cutter), Is.EqualTo((55, 5)));
+            Assert.True(TradeSystem.CanBeTraded(cargo, player, cutter, "Buy"), "The arrived order no longer needs to hide its clay.");
+            Assert.True(works.MoveEntity(player, 55, 4));
+            Assert.False(Menu(cutter).Any(row => row.Name == "TakePeatWorkClay"));
+            string claim = Menu(cutter).Single(row => row.Name == "CollectPeatClay").Command;
+            Assert.True(InventorySystem.PerformAction(player, cutter, claim, works));
+            Assert.That(TradeSystem.GetDrams(player), Is.EqualTo(before + 16));
+            Assert.False(InventorySystem.PerformAction(player, cutter, claim, works));
+        }
+

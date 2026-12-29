@@ -1,0 +1,21 @@
+from routes import *
+first=current('fork-before',zone='Overworld.16.7.0',x=20,y=12,hp=42,effects=[])
+call('capture-fork')
+keys('F5')
+archive('WestFork','start-rested-receipt')
+keys('L')
+batch('RightArrow',6)
+batch('UpArrow',2)
+look=call('look','look-bank')
+print(look,flush=True)
+assert (look['x'],look['y'],look['bp'])==(26,10,'PeatBank'),look
+call('capture-bank')
+keys('Enter')
+menu=call('world-actions','bank-menu')
+assert any(row['Command']=='Examine' for row in menu['rows']),menu
+keys('X')
+print(call('reader','bank-examine'),flush=True)
+keys('Escape')
+keys('Escape')
+keys('Escape')
+current('post-read',x=20,y=12,tick=first['tick'])

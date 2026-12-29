@@ -1,0 +1,1 @@
+return new { playing=UnityEditor.EditorApplication.isPlaying, changing=UnityEditor.EditorApplication.isPlayingOrWillChangePlaymode, saveRoot=CavesOfOoo.Core.SaveGameService.SaveRootOverride, editorInput=UnityEngine.InputSystem.InputSystem.settings.editorInputBehaviorInPlayMode.ToString(), background=UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior.ToString() };

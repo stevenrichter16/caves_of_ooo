@@ -1,0 +1,10 @@
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var player=input.PlayerEntity;
+var z=input.CurrentZone;
+var manager=(CavesOfOoo.Core.OverworldZoneManager)input.ZoneManager;
+var pos=z.GetEntityCell(player);
+var relevant=z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="ChoirIronVein" || e.HasPart<CavesOfOoo.Core.ForgePart>() || e.HasTag("Creature")).Select(e=>new{e.ID,e.BlueprintName,name=e.GetDisplayName(),cell=z.GetEntityCell(e), hp=e.GetStatValue("Hitpoints"),fungal=e.GetPart<CavesOfOoo.Core.MaterialPart>()?.HasMaterialTag("Fungal")==true}).Where(o=>o.cell!=null).Select(o=>new{o.ID,o.BlueprintName,o.name,x=o.cell.X,y=o.cell.Y,o.hp,o.fungal,visible=o.cell.IsVisible}).ToArray();
+var inv=player.GetPart<CavesOfOoo.Core.InventoryPart>();
+var inPack=inv.Objects.Select(e=>new{e.ID,e.BlueprintName,name=e.GetDisplayName(),count=e.GetPart<CavesOfOoo.Core.StackerPart>()?.StackCount??1}).ToArray();
+var equipped=inv.EquippedItems.Select(e=>new{slot=e.Key,e.Value.ID,e.Value.BlueprintName,name=e.Value.GetDisplayName()}).ToArray();
+return new {zone=z.ZoneID,x=pos.X,y=pos.Y,seed=manager.WorldSeed,relevant,inPack,equipped,atForge=CavesOfOoo.Core.ForgePart.IsNearForge(player,z)};

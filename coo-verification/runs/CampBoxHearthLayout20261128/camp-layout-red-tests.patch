@@ -1,0 +1,68 @@
+diff --git a/Assets/Tests/EditMode/Gameplay/World/CampKitVerbsTests.cs b/Assets/Tests/EditMode/Gameplay/World/CampKitVerbsTests.cs
+index 09eb92070..c88a83da0 100644
+--- a/Assets/Tests/EditMode/Gameplay/World/CampKitVerbsTests.cs
++++ b/Assets/Tests/EditMode/Gameplay/World/CampKitVerbsTests.cs
+@@ -3,6 +3,7 @@ using System.IO;
+ using System.Collections.Generic;
+ using System.Linq;
+ using CavesOfOoo.Core;
++using CavesOfOoo.Core.Inventory.Commands;
+ using CavesOfOoo.Rendering;
+ using CavesOfOoo.Diagnostics;
+ using NUnit.Framework;
+@@ -68,10 +69,54 @@ namespace CavesOfOoo.Tests
+             Assert.True(Act(hearth, row.Command), string.Join("|", MessageLog.GetRecent(6)));
+             Assert.AreEqual(4, Held().Count); Assert.False(Pack.Objects.Any(o => o.HasPart<PackableFixturePart>()), "everything is out of the pack");
+             Assert.LessOrEqual(Dist(Zone, still, hearth), LiquidSettlingPart.FireReach, "the still is within reach of the hearth's fire");
+-            Assert.GreaterOrEqual(Dist(Zone, box, hearth), 2, "the wooden box is not beside the fire");
++            Assert.AreEqual(1, Dist(Zone, box, hearth), "on open ground the box can supply the hearth");
+             Assert.True(AlchemyStillPart.IsNearStill(Actor, Zone)); Assert.NotNull(still.GetPart<InstallationMarkerPart>());
+         }
+ 
++        [Test] public void AutomaticBoxAndHearthUseOilFromTheExactBoxWithoutTakingTheFlaskOut()
++        {
++            var hearth = Carry("CampHearth");
++            var box = Carry("CampBox");
++            var flask = Carry("LiquidFlask");
++            var vessel = flask.GetPart<LiquidVesselPart>();
++            vessel.LiquidId = "oil";
++            vessel.Volume = 3;
++            Assert.True(Act(hearth, Actions(hearth).Single(a => a.Name == "MakeCamp").Command));
++            foreach (var cell in Zone.Cells) cell.IsVisible = cell.Explored = true;
++            Assert.True(InventorySystem.ExecuteCommand(new PutInContainerCommand(box, flask), Actor, Zone).Success);
++            var cellAtHearth = Zone.GetEntityCell(hearth);
++            var offer = WorldInteractionSystem.GatherCellActions(hearth, cellAtHearth, Actor)
++                .SingleOrDefault(a => a.Command == "FeedStoredHearthOil|" + box.ID + "|" + flask.ID);
++            Assert.NotNull(offer, "the ordinary hearth menu should reach the installed box");
++            Assert.True(Act(offer.Via ?? hearth, offer.Command));
++            Assert.AreEqual(3, hearth.GetPart<FuelPart>().FuelMass);
++            Assert.AreEqual(0, vessel.Volume);
++            Assert.Contains(flask, box.GetPart<ContainerPart>().Contents);
++            Assert.False(Pack.Objects.Contains(flask));
++        }
++
++        [Test] public void MakeCampFallsBackToLegalSeparateGroundWhenTheExistingHearthCannotBePaired()
++        {
++            var hearth = Standing("CampHearth", "north");
++            Assert.True(Zone.AddEntity(Factory.CreateEntity("StoneWall"), AX, AY - 2));
++            var box = Carry("CampBox");
++            Carry("CampBench");
++            var row = Actions(box).Single(a => a.Name == "MakeCamp");
++            Assert.True(Act(box, row.Command));
++            Assert.True(HeldFixtureActions.IsPlayerHeld(box));
++            Assert.AreEqual(2, Dist(Zone, box, hearth));
++            Assert.AreEqual(3, Held().Count);
++        }
++
++        [Test] public void ManualBoxPlacementNamesTheStandingHearthOnlyAtAdjacentCells()
++        {
++            Standing("CampHearth", "north");
++            var box = Carry("CampBox");
++            var rows = SetDownRows(box);
++            Assert.True(rows.Any(row => row.Display == "set down east (beside your hearth)"));
++            Assert.True(rows.Any(row => row.Display == "set down south"));
++        }
++
+         [Test] public void MakeCampIsOfferedOnEveryCarriedKitsMenuOnlyWithTwoOrMoreKits()
+         {
+             var hearth = Carry("CampHearth"); Assert.False(Actions(hearth).Any(a => a.Name == "MakeCamp"), "one kit: just set it down"); var box = Carry("CampBox");

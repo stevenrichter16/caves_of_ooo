@@ -1,0 +1,12 @@
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var manager=(CavesOfOoo.Core.OverworldZoneManager)input.ZoneManager;
+if(CavesOfOoo.Core.SaveGameService.SaveRootOverride==null||manager.WorldSeed!=224401440||input.CurrentZone.ZoneID!="Overworld.12.3.1")throw new InvalidOperationException("Wrong isolated comparison");
+var actor=input.PlayerEntity;
+var pack=actor.GetPart<CavesOfOoo.Core.InventoryPart>();
+var original=pack.EquippedItems.Values.Single(e=>e.BlueprintName=="LongSword");
+var hand=pack.FindEquippedBodyPart(original);
+if(hand==null||!pack.UnequipFromBodyPart(hand))throw new InvalidOperationException("Could not clear the sword hand");
+var dagger=manager.Factory.CreateEntity("Dagger");
+if(!new CavesOfOoo.Core.ChoirIronTinkerModification().Apply(dagger,out var reason))throw new InvalidOperationException(reason);
+if(!pack.AddObject(dagger)||!CavesOfOoo.Core.InventorySystem.Equip(actor,dagger,hand))throw new InvalidOperationException("Controlled dagger setup failed");
+return new{actor=actor.ID,dagger=dagger.ID,dagger.BlueprintName,name=dagger.GetDisplayName(),bonus=dagger.GetPart<CavesOfOoo.Core.EnhancementChoirIron>()?.BonusDamage,hand=hand.ID};

@@ -1,0 +1,1 @@
+return new { scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().path, objects = UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects().Select(x => x.name).ToArray(), playing=EditorApplication.isPlaying, compiling=EditorApplication.isCompiling };

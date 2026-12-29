@@ -1,0 +1,12 @@
+const string owner="Codex.TineWeirContractDay20261127.";
+string root=CavesOfOoo.Core.SaveGameService.SaveRootOverride;
+var input=UnityEngine.Object.FindFirstObjectByType<CavesOfOoo.Rendering.InputHandler>();
+var world=input?.ZoneManager as CavesOfOoo.Core.OverworldZoneManager;
+if(!EditorApplication.isPlaying||root==null||root!=SessionState.GetString(owner+"root","")||world==null||world.WorldSeed!=2||input.TurnManager.TickCount!=600||input.CurrentZone.ZoneID!="Overworld.13.7.0"||!CavesOfOoo.Concerns.ConcernRegistry.All.Any(c=>c.Id=="tine.weir"&&c.Approaches.Any(a=>a.OfferText=="Book Concord (45 drams, one day)")))throw new InvalidOperationException("Wrong isolated layout test.");
+const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+var method=typeof(CavesOfOoo.Core.SettlementManager).GetMethod("ExistingSettlement",flags);
+var state=method.Invoke(world.SettlementManager,new object[]{"Overworld.13.7.0"});
+var due=state.GetType().GetProperty("WeirContractDueTick",flags);
+if(!Equals(due.GetValue(state),1800))throw new InvalidOperationException("Pending checkpoint mismatched.");
+due.SetValue(state,null);
+return new { archivedCheckpointTick=600, savedDueTick=1800, transientTest="Cleared pending only in memory to check shortened offer layout. Discard without saving." };
