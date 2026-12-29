@@ -1,5 +1,7 @@
 # Grovelands bank studies
 
+This study covers the supporting faces. See [Walkable surfaces](Floors.md) for the sixteen floor compositions and the packer that now supplies the tops.
+
 At play zoom the traveler should see a low bank, its material and its safe entrance. A person on the ground must never mistake an arch in a solid face for a traversable span.
 
 ## Source

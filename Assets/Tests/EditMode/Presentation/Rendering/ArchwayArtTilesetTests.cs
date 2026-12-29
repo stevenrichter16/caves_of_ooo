@@ -19,6 +19,11 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
             "upper-spread-meadow",
             "upper-grovelands-moss",
             "living-banks",
+            "grove-floor-spring",
+            "grove-floor-reclaimed",
+            "grove-floor-fen",
+            "grove-floor-shelf",
+            "grove-floor-loam",
             "upper-sodden-peat",
             "upper-beating-sandstone",
         };
@@ -190,6 +195,82 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 }
             }
             finally { ArchwayArt.PlatformSetting = previous; }
+        }
+
+        [Test]
+        public void GroveTopsHaveDifferentLightAndDarkPatternsWithAllWallsAndStairsHidden()
+        {
+            var previous = ArchwayArt.PlatformSetting;
+            try
+            {
+                ArchwayArt.PlatformSetting = PlatformArtMode.Original;
+                var prints = new List<int[]>();
+                foreach (var flag in new[] { "HasSpringwell", "HasMossreach", "HasSporewalk", "HasLoamyard" })
+                {
+                    using var painted = FourBanks(flag, false);
+                    using var reordered = FourBanks(flag, true);
+                    foreach (int start in new[] { 10, 18, 26, 34 })
+                    {
+                        // Leave out the lips, stairs, cutouts and first and
+                        // last columns. Compare the same interior pixel areas.
+                        var signature = new List<int>();
+                        for (int x=start+1; x<start+5; x++)
+                        {
+                            var tile = Top(painted,x);
+                            CollectionAssert.AreEqual(tile,Top(reordered,x),flag);
+                            for (int i=0; i<tile.Length; ++i)
+                            {
+                                Assert.AreEqual(255,tile[i].a,flag);
+                                if (i%16<12) signature.Add(Contrast(tile[i],tile[i+4]));
+                                if (i<20*16) signature.Add(Contrast(tile[i],tile[i+4*16]));
+                            }
+                        }
+                        // A new tint or a couple of isolated specks shouldn't
+                        // pass as an independent composition.
+                        foreach (var other in prints)
+                        {
+                            int changed=0;
+                            for (int i=0; i<signature.Count; ++i)
+                                if (signature[i]!=other[i]) ++changed;
+                            Assert.Greater(changed,signature.Count/8,flag+" at "+start);
+                        }
+                        prints.Add(signature.ToArray());
+                    }
+                }
+            }
+            finally { ArchwayArt.PlatformSetting = previous; }
+
+            static ArchwayArt FourBanks(string flag, bool reverse)
+            {
+                var zone = new Zone("Overworld.7.3.0");
+                var plan = new UpperLevelLayout();
+                for (int n=0;n<30;n++)
+                {
+                    int x=reverse ? 39-n : 10+n;
+                    if ((x-10)%8 >= 6)
+                        Assert.True(plan.TryAddSurface(x,11,UpperSupport.Span));
+                    else
+                        for (int y=10;y<=12;y++)
+                            Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+                }
+                Assert.True(plan.TryAddStair(9,11,10,11));
+                Assert.True(plan.TryAddStair(40,11,39,11));
+                Assert.True(zone.TryInstallUpperLevel(plan));
+                typeof(Zone).GetProperty(flag,AnyMember).SetValue(zone,true);
+                return new ArchwayArt(zone);
+            }
+
+            static Color32[] Top(ArchwayArt bank, int x)
+            {
+                var s = bank.Floor[(x,11)].sprite;
+                return ReadRegion(s.texture,(int)s.rect.x,(int)s.rect.y+ArchwayArt.Lift,16,24);
+            }
+
+            static int Contrast(Color32 p, Color32 q)
+            {
+                int d = 3*(p.r-q.r)+6*(p.g-q.g)+p.b-q.b;
+                return d > 100 ? 1 : d < -100 ? -1 : 0;
+            }
         }
 
         [Test]

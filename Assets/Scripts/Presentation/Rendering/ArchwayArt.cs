@@ -86,6 +86,7 @@ namespace CavesOfOoo.Rendering
             };
             var pixels=new Color32[Stride*rows*frameHeight];
             var materials=grove ? LoadTilesetPixels("living-banks") : null;
+            var surfaces=materials!=null ? GroveSurface.Map(zone,bank) : null;
             bool planted=zone.HasHoneyBank && TryHoneyBank(layout);
             int first=Zone.Width;
             if(farm) foreach(var pair in layout.Supports) first=Math.Min(first,pair.Key.x);
@@ -119,7 +120,7 @@ namespace CavesOfOoo.Rendering
                 else if (fromTileset)
                 {
                     if (materials!=null && entry.Value==UpperSupport.Solid)
-                        surface.DressBank(materials,bank,layout,x,y);
+                        surface.DressBank(materials,bank,surfaces?[(x,y)],layout,x,y);
                     if (peat)
                     {
                         var grass=zone.GetCell(x,y).Objects;
