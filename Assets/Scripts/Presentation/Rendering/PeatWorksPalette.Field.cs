@@ -429,13 +429,17 @@ namespace CavesOfOoo.Rendering
                 Dot(3,12,straw);Dot(5,11,straw);Dot(6,13,wood[4]);Dot(2,14,wood[5]);
                 for(int a=3;a<=9;a+=2)
                 {
-                    int top=a==3?6:a==5?4:a==7?3:5;
+                    int top=a==5?4:a==7?3:6;
                     for(int j=top;j<=9;j++)
                     {
                         int b=a-(9-j)/3;
+                        if(a==3 && j<8) b--;
                         Dot(b-1,j,Ink); Dot(b,j,j==top ? Ink : j==top+1 ? straw : g[5]);
                     }
                 }
+                // Sweep the short rear blade back. Keep the high perch.
+                Dot(2,5,Ink); Dot(2,6,Ink); Dot(3,7,Ink);
+                Dot(3,6,straw); Dot(4,7,g[5]);
                 int y=pose==1?11:9;
                 Span(8,y,6,Ink); Rect(8,y+1,6,6,Ink);Span(7,y+2,8,Ink);
                 Rect(9,y+1,4,5,fur); Span(10,y+1,3,straw);Span(8,y+5,2,hide);

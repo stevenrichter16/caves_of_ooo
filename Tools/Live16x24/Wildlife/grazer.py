@@ -89,11 +89,19 @@ def layers(dusk):
     dot(0, 11, hide)
     dot(0, 12)
     pic = ridge
-    for a, top in [(3, 6), (5, 4), (7, 3), (9, 5)]:
+    for a, top in [(3, 6), (5, 4), (7, 3), (9, 6)]:
         for j in range(top, 10):
             x = a - (9 - j) // 3
+            if a == 3 and j < 8:
+                x -= 1
             dot(x - 1, j)
             dot(x, j, INK if j == top else straw if j == top + 1 else reed)
+    # The short blade sweeps over the rump, below the bird’s perch.
+    dot(2, 5)
+    dot(2, 6)
+    dot(3, 7)
+    dot(3, 6, straw)
+    dot(4, 7, reed)
     pic = head
     row(8, 9, 6)
     box(8, 10, 6, 6, INK)
@@ -388,7 +396,24 @@ def draw(species, index, t, body, dusk=False):
             line(0xD4833D, (hx + 11, hy + 11), (hx + 12, hy + 11))
         else:
             dot(hx + 13, hy + 14, 0xC59156)
-    if index == 1 and rear > 0.05:
+    if index == 1 and rear > 0.05 and regional:
+        # Bring the working hoof past the cheek above the weight-bearing shin.
+        fur = 0xB6714B if dusk else 0xD4833D
+        hip = (x + 2, y + 15)
+        knee = (x + 2 + round(2 * rear), y + 19 - round(2 * rear))
+        foot = (
+            x + 2 + round(6 * fold),
+            y + 21 - round((8.5 + 1.6 * sin(t * 39)) * fold),
+        )
+        if fold > 0.4:
+            line(ink, (x + 8, 21), (x + 8, 25), (x + 9, 25))
+            line(fur, (x + 8, 22), (x + 8, 24))
+        for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            line(ink, *((u + a, v + b) for u, v in (hip, knee, foot)))
+        line(fur, hip, knee)
+        line(amber, knee, foot)
+        dot(*foot, milk)
+    elif index == 1 and rear > 0.05:
         # The near hind leg passes in front of the belly to reach the jaw.
         knee = (x + round(2 + 2 * rear), y + 19 - round(2 * rear))
         foot = (
