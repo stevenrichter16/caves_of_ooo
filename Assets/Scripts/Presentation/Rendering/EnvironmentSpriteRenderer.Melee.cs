@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
             public Entity Owner;
             public Cell Cell;
             public Tile Tile;
+            public Sprite CombatSprite;
             public Color Before;
             public Matrix4x4 Basis;
             public Vector3Int Position;
@@ -28,7 +29,7 @@ namespace CavesOfOoo.Rendering
         {
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
             return _staticAfflictionBodies.TryGetValue(pos, out var body) && body.Owner == owner &&
-                body.Cell == cell && body.Tile ? (beforeInjury ? body.Uninjured : body.Tile.sprite) : null;
+                body.Cell == cell && body.Tile ? (beforeInjury ? body.Uninjured : body.CombatSprite) : null;
         }
 
         // A rune can kill on entry, before the tilemap has painted the step.
@@ -109,9 +110,8 @@ namespace CavesOfOoo.Rendering
 
         private bool PrepareMeleeTargetBody(Vector2 direction, bool overhead)
         {
-            var sprite = _struck.Tile ? _struck.Tile.sprite : null;
             _meleeBody ??= new MeleeTargetBody();
-            return _meleeBody.Prepare(sprite, direction, overhead: overhead);
+            return _meleeBody.Prepare(_struck.CombatSprite, direction, overhead: overhead);
         }
 
         internal void HoldMeleeHit(Entity target, Cell cell, bool lethal)
@@ -128,7 +128,7 @@ namespace CavesOfOoo.Rendering
             }
             _struck = new StruckTile {
                 Owner = target, Cell = cell, Position = pos, Tile = body.Tile, Lethal = lethal,
-                Before = _overlayTilemap.GetColor(pos), Basis = body.Base
+                CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos), Basis = body.Base
             };
         }
 

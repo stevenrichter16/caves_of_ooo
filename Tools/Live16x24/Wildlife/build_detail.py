@@ -1,8 +1,7 @@
-"""Build the two optional 48 pixels per unit animal studies.
+"""Export the two archived 48 pixels per unit studies outside Unity.
 
-Run python3 -B Tools/Live16x24/Wildlife/build_detail.py with Pillow installed.
-Supply a directory to export individual 18 x 2 strips as well as the two atlases.
-The default build only writes to the Detail resource folder.
+Run python3 -B Tools/Live16x24/Wildlife/build_detail.py OUTPUT_DIR with Pillow
+installed to export individual 18 x 2 strips and both atlases.
 """
 
 import json
@@ -14,7 +13,7 @@ import detail_grazer
 from PIL import Image
 
 SOURCE = Path(__file__).resolve().parent
-TARGET = SOURCE.parents[2] / "Assets/Resources/Sprites/Live16x24/Wildlife/Detail"
+ASSETS = (SOURCE.parents[2] / "Assets").resolve()
 DRAW = {"ReedbackGrazer": detail_grazer.draw, "GinFrog": detail_frog.draw}
 SIZE = 96
 COLUMNS = 18
@@ -22,6 +21,9 @@ FRAMES = 36
 
 
 def build(folder, strips=False):
+    folder = folder.expanduser().resolve()
+    if folder == ASSETS or ASSETS in folder.parents:
+        raise SystemExit("Export wildlife studies outside Unity's Assets directory.")
     names = json.loads((SOURCE / "behaviors.json").read_text())
     folder.mkdir(parents=True, exist_ok=True)
     for name, draw in DRAW.items():
@@ -55,4 +57,6 @@ def build(folder, strips=False):
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]) if len(sys.argv) > 1 else TARGET, len(sys.argv) > 1)
+    if len(sys.argv) != 2:
+        raise SystemExit("Usage: build_detail.py OUTPUT_DIR")
+    build(Path(sys.argv[1]), strips=True)

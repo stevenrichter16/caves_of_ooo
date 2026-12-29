@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
             public Cell Cell;
             public Entity Owner;
             public Tile Tile, Source;
-            public Sprite Uninjured;
+            public Sprite Uninjured, CombatSprite;
             public string Sheet;
             public FieldBehaviorArt.Watch Watch;
             public int Lids;
@@ -141,6 +141,7 @@ namespace CavesOfOoo.Rendering
                 Tile = tile,
                 Source = tile,
                 Uninjured = uninjured,
+                CombatSprite = _struck.Owner == owner && _struck.Cell == cell ? _struck.CombatSprite : tile.sprite,
                 Base = basis,
                 Last = _overlayTilemap.GetTransformMatrix(pos),
             };
@@ -271,6 +272,9 @@ namespace CavesOfOoo.Rendering
                     // A stationary eyelid must never float over a lowered head.
                     if (body.Lids >= 0 && (picture == body.Source || body.Tile == body.Source))
                         StationaryLids(pos, picture == body.Source ? body.Lids : -1);
+                    // Wildlife drawings include padding for motion outside the cell.
+                    // Only those gestures need the underlying silhouette at contact.
+                    body.CombatSprite = gesture ? body.Source.sprite : picture.sprite;
                     body.Tile = picture;
                     body.Last = _overlayTilemap.GetTransformMatrix(pos);
                 }
