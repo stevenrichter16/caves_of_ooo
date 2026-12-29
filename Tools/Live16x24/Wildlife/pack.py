@@ -356,7 +356,9 @@ def cricket(s, t):
     f = round(35 * t)
     if not 3 <= f <= 26:
         return
-    x = 21 + max(0, 5 - f) - round(3 * ramp(t, 0.18, 0.44))
+    # Scout along the furrow toward the strike. Stay ahead of the muzzle
+    # and under the reaching paw until the existing escape on beat 19.
+    x = 19 + round(arch(f, 4, 15))
     y = 14 - round(2 * arch(t, 0.13, 0.31))
     if f >= 17:
         # Turn away from the descending toes, open the wing at the apex.
@@ -375,10 +377,17 @@ def cricket(s, t):
     s.path([(x - 2, y), (x - 1, y - 1), (x + 1, y - 1), (x + 2, y)], ink)
     s.path([(x - 1, y + 1), (x + 2, y + 1)], ink)
     s.path([(x - 1, y), (x + 1, y)], green)
-    s.dot((x - 1, y), wing)
     s.dot((x + 1, y - 2), ink)
     s.dot((x - 2, y - (1 if 11 <= f <= 13 else 2)), ink)
-    if f in (3, 4, 10, 11, 15, 16) or f >= 21:
+    if f < 19:
+        # Light the leading end. Keep a solid green back between wingbeats.
+        s.dot((x + 1, y), wing)
+        s.dot((x, y - 1), green)
+        s.dot((x - 1, y - 2), ink)
+        if f in (3, 4, 10, 11, 15, 16):
+            s.dot((x - 1, y - 1), wing)
+    else:
+        s.dot((x - 1, y), wing)
         s.dot((x, y - 1), wing)
         s.dot((x - 1, y - 2), green)
 
@@ -424,7 +433,9 @@ def stalker(s, body, i, t):
         fore_x = round(11 + 6 * reach + 3 * arch(t, 0.28, 0.57))
         fore_y = round(15 + y + plant - 2 * arch(t, 0.78, 0.91))
         rear_x = round(4 + 4 * hold(t, 0.40, 0.61, 0.69, 0.80) - 2 * flight)
-        rear_y = round(15 + y - 2 * flight - 2 * arch(t, 0.68, 0.80))
+        # Leave daylight between the trailing toes and the rising brush.
+        # The two shapes otherwise join into a second pointed profile.
+        rear_y = round(15 + y - flight - 2 * arch(t, 0.68, 0.80))
         stepping = 0.12 < t < 0.91
         pose.update(
             x=x,
@@ -435,7 +446,7 @@ def stalker(s, body, i, t):
             lift=-look,
             front=(fore_x - x - 12, fore_y - y - 15) if stepping else (0, 0),
             rear=(rear_x - x - 5, rear_y - y - 15) if stepping else (0, 0),
-            tip=2 * brace - 3 * flight,
+            tip=2 * brace + 3 * flight,
             swing=-flight,
             reach=flight,
         )
