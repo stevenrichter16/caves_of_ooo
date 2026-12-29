@@ -6,8 +6,8 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class RegionalAtmosphere
     {
-        // The shader takes only a static noise field, presentation time and
-        // one visibility bit per cell. It cannot sample the world behind fog.
+        // Alpha is the visibility bit. In the grove RGB carries light from
+        // disclosed columns only. No terrain or entity image enters the shader.
         enum Sky { Shade, Mist, Dust, Shafts, Cloud }
         SpriteRenderer sky;
         Sprite skySprite;
@@ -15,6 +15,64 @@ namespace CavesOfOoo.Rendering
         Material skyMaterial;
         bool maskDirty;
         static readonly int Clock = Shader.PropertyToID("_Seconds");
+        static readonly int GroveLight = Shader.PropertyToID("_GroveLight");
+        Color32[] columnLight;
+        int groveStep = -1;
+
+        void SetGroveLight(int tick)
+        {
+            int step = PeatWorksRelief.LightStep(tick);
+            if (step == groveStep) return;
+            groveStep = step;
+            skyMaterial.SetVector(GroveLight, new Vector4(step / (float)PeatWorksRelief.DuskSteps,
+                raining ? 1 : 0, band is DayBand.Height or DayBand.Dusk ? 1 : 0, 0));
+        }
+
+        void ClearColumnLight()
+        {
+            columnLight ??= new Color32[Count];
+            System.Array.Clear(columnLight, 0, Count);
+        }
+
+        // The three-cell spread belongs to the artwork. Respect a smaller
+        // or dimmer lamp. Nearby columns share a pool without stacking glare.
+        void ProjectColumnLight(Cell cell, LightSourcePart lamp, uint seed)
+        {
+            int radius = Mathf.Min(3, lamp.Radius);
+            float power = Mathf.Clamp01(lamp.Intensity * 2);
+            int phase = (int)(seed & 3);
+            for (int dy = -radius; dy <= radius; dy++)
+            for (int dx = -radius; dx <= radius; dx++)
+            {
+                int x = cell.X + dx, y = cell.Y + dy;
+                if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) continue;
+                float falloff = 1 - Mathf.Sqrt(dx * dx + dy * dy) / radius;
+                if (falloff <= 0) continue;
+                ref var light = ref columnLight[(Zone.Height - 1 - y) * Zone.Width + x];
+                byte strength = (byte)R(255 * power * falloff);
+                if (light.r >= strength) continue;
+                // Encode the two components of the four possible pulse phases.
+                // Interpolation keeps the boundary between unlike beats smooth.
+                byte half = (byte)(strength / 2);
+                light.r = strength;
+                light.g = phase == 0 ? strength : phase == 2 ? (byte)0 : half;
+                light.b = phase == 1 ? strength : phase == 3 ? (byte)0 : half;
+            }
+        }
+
+        bool ResolveColumnLight()
+        {
+            bool changed = false;
+            for (int i = 0; i < exposure.Length; i++)
+            {
+                ref var cell = ref exposure[i];
+                Color32 light = cell.a == 0 ? default : columnLight[i];
+                if (cell.r == light.r && cell.g == light.g && cell.b == light.b) continue;
+                cell = new Color32(light.r, light.g, light.b, cell.a);
+                changed = true;
+            }
+            return changed;
+        }
 
         void UpdateSky(bool changed, bool any)
         {
@@ -56,7 +114,7 @@ namespace CavesOfOoo.Rendering
             {
                 BiomeType.Sodden => Sky.Mist,
                 BiomeType.Beating when !raining => Sky.Dust,
-                BiomeType.Grovelands when !raining => Sky.Shafts,
+                BiomeType.Grovelands => Sky.Shafts,
                 BiomeType.Stump when mountain == StumpBand.Summit => Sky.Cloud,
                 BiomeType.Stump when mountain == StumpBand.Foothills => Sky.Mist,
                 _ => Sky.Shade
@@ -67,10 +125,16 @@ namespace CavesOfOoo.Rendering
             };
             if (mode == Sky.Mist) strength *= region == BiomeType.Sodden ? 1 : .55f;
             if (raining) strength *= .70f;
+            // Shafts have their own continuous twilight and rain response.
+            // Sample the light between cells but always test sight at the centre.
+            groveStep = -1;
+            if (mode == Sky.Shafts) strength = 1;
+            else skyMaterial.SetVector(GroveLight, Vector4.zero);
+            mask.filterMode = mode == Sky.Shafts ? FilterMode.Bilinear : FilterMode.Point;
             bool heat = mode == Sky.Dust && band == DayBand.Height;
             skyMaterial.SetVector("_Air", new Vector4((float)mode, strength, heat ? 1 : 0, salt & 2047));
             skyMaterial.SetVector("_Wind", new Vector4(breeze.x, breeze.y, 0, 0));
-            sky.enabled = band != DayBand.Dark || mode is Sky.Mist or Sky.Cloud or Sky.Dust;
+            sky.enabled = band != DayBand.Dark || mode is Sky.Mist or Sky.Cloud or Sky.Dust or Sky.Shafts;
         }
     }
 }

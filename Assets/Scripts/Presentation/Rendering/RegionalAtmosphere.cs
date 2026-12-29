@@ -95,6 +95,8 @@ namespace CavesOfOoo.Rendering
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
+            if (sky && sky.enabled && region == BiomeType.Grovelands)
+                SetGroveLight(tick);
 
             if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
             if (outside && vegetation) vegetation.WindFrame((float)seconds);
@@ -135,6 +137,7 @@ namespace CavesOfOoo.Rendering
             }
 
             sources.Clear();
+            if (region == BiomeType.Grovelands) ClearColumnLight();
             if (outside) LeafCover.Project(current, leaves);
             bool canopies = outside && current.GetReadOnlyEntitiesWithPart<ShadePart>().Count > 0;
             bool changed = false, any = false;
@@ -160,6 +163,7 @@ namespace CavesOfOoo.Rendering
                 // Water below a span must never bubble through its planks.
                 ObserveSource(deck ?? cell, key);
             }
+            if (region == BiomeType.Grovelands) changed |= ResolveColumnLight();
             UpdateSky(changed, any);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
@@ -186,7 +190,10 @@ namespace CavesOfOoo.Rendering
                 || !FlatPixelFallbackCatalog.CurrentOwner(current, cell, owner, out _)) return;
             // Static items on a deck do not have the actors' foot inset.
             int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
-            sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, Mix(salt ^ (uint)key), kind, plant));
+            uint seed = Mix(salt ^ (uint)key);
+            sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, seed, kind, plant));
+            if (region == BiomeType.Grovelands && plant == Flora.Column)
+                ProjectColumnLight(cell, owner.GetPart<LightSourcePart>(), seed);
         }
 
         internal static bool Flowing(Entity owner, string liquid)
