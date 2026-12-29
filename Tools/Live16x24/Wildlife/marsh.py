@@ -137,7 +137,10 @@ def froglet(p, x, y, closed=False, jump=False):
     p.dot(x, y, LIGHT)
 
 
-def frog_rig(p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, steps=None, left=0, right=0):
+def frog_rig(
+    p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, steps=None,
+    left=0, right=0, airborne=False,
+):
     # Work from the planted toes up to independently moving eyes.
     x, y = round(x), round(y)
     u, v = x + round(lean), y + round(lift)
@@ -153,7 +156,15 @@ def frog_rig(p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, steps=None, left=0,
             ex = hip + foot
             ey = cy + 1 - raise_foot
             p.line(INK, (cx, cy - 2), (ex, ey))
-            p.line(b.getpixel((5, 7)), (cx, cy - 1), (ex, ey))
+            if airborne:
+                # Catch the same light as the pads on the shin and knee.
+                side = -1 if hip == 3 else 1
+                shin = "#ffe694" if copse else "#d6dec8"
+                p.line(INK, (cx + side, cy - 2), (ex + side, ey))
+                p.line(shin, (cx, cy - 1), (ex, ey))
+                p.dot(ex - side, ey - 1, b.getpixel((6, 9)))
+            else:
+                p.line(b.getpixel((5, 7)), (cx, cy - 1), (ex, ey))
         if steps is None or not round(raise_foot):
             p.piece(b, (lo, knee, hi, 16), foot, y - raise_foot)
     # Keep the arch of the chest continuous as the head telescopes up.
@@ -283,6 +294,7 @@ def frog(p, b, i, t):
             y=-8 * h,
             lift=2 * crouch - 2 * h,
             leg=2 * crouch + 3 * h,
+            airborne=h > 0.3,
             left=-3 * h + 4 * tuck,
             right=-3 * h + 4 * tuck,
             blink=2 * (crouch > 0.55),
@@ -291,10 +303,13 @@ def frog(p, b, i, t):
             for side in (-1, 1):
                 root = (7 + 5 * side, 10 - 8 * h)
                 end = (7 + 10 * side, 13 - 11 * h - 3 * tuck)
-                p.line(INK, root, end)
-                p.line(b.getpixel((5, 7)), (root[0], root[1] - 1), (end[0], end[1] - 1))
+                elbow = (root[0] + 2 * side, root[1] + 2 - h - 3 * tuck)
+                p.line(INK, root, elbow, end)
+                p.line("#8eac82", (root[0], root[1] - 1),
+                       (elbow[0], elbow[1] - 1), (end[0], end[1] - 1))
                 p.dot(end[0] + side, end[1], INK)
                 p.dot(end[0] + side, end[1] - 2, INK)
+                p.dot(end[0], end[1] - 1, "#eee5bc")
         flecks(p, (t - 0.64) / 0.33, 8, 15, 13, 7, (GLINT, WET))
     elif i == 5:
         sleep = hold(t, 0.16, 0.38, 0.7, 0.87)
@@ -302,20 +317,22 @@ def frog(p, b, i, t):
         for j in range(3):
             z = hold(t, j * 0.09, j * 0.09 + 0.13, 0.8 - j * 0.08, 0.96 - j * 0.08)
             if z > 0.1:
-                # Emerge at the outer edge of the head, not through the eyes.
-                x = 3 + j * 4
-                y = (
-                    6
-                    + round(2 * sleep)
-                    - 3 * z
-                    - 2 * arch(z)
-                    + 0.62 * sin(j + 20 * t)
-                    - 2 * (j == 1)
-                )
-                froglet(p, x, y, sleep > 0.78)
-                if sleep > 0.78:
-                    p.dot(x - 1, y, "#d6dec8")
-                    p.dot(x, y + 1, "#90ac64")
+                # Outboard knees make room for three distinct faces above
+                # the adult's closed lids. The last arrival settles between.
+                side = (-1, 1, 0)[j]
+                x = 7 + side * (5 + (1 - z) * 4)
+                y = 2 + round(2 * sleep) - (j == 2)
+                y += (1 - z) * 4 - arch(z) * 4
+                sleeping = 0.32 + j * 0.06 < t < 0.77 - j * 0.055
+                froglet(p, x, y, sleeping)
+                p.line("#91c36c", (x - 1, y), (x + 1, y))
+                p.dot(x, y + 1, "#e1eb9d")
+                for foot in (-1, 1):
+                    p.dot(x + 2 * foot, y - 2, INK)
+                    p.dot(x + foot, y - 2, "#c4d88f" if sleeping else GOLD)
+                    p.dot(x + 2 * foot, y, "#649156")
+                    p.dot(x + 2 * foot, y + 1, INK)
+                    p.dot(x + foot, y + 1, "#c3c87c")
     elif i == 6:
         vx = hold(t, 0.05, 0.3, 0.43, 0.66)
         kick = hold(t, 0.42, 0.48, 0.56, 0.76)

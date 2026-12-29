@@ -99,17 +99,19 @@ def tail(p, x, y, bend):
         paint(p, TIPS[bend - len(UNFURL)], x, y)
 
 
-# The tail curls under the hind toes at bedtime. This replaces the free
-# length, so there is only ever one tail, including on entry and recovery.
+# In sleep the tail slides under the lowered cheek, from left to right.
+# The point steps at most two pixels on the way in and out of the curl.
 TUCK = (
     PARTS["tail"],
     (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (4, "kcatk"), (2, "fcakk")),
     (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (4, "kcatk"), (4, "cak"), (4, "f")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (4, "kcatk"), (4, "kctk"), (5, "cf")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (5, "kctk"), (5, "kctk"), (6, "ccf")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (5, "kcatk"), (5, "kcatk"), (5, "kcakk"), (6, "kaccf")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (6, "kcatk"), (6, "kcatk"), (6, "kcckk.f"), (7, "kaacc")),
-    (11, (5, "ktcatk"), (6, "kcatk"), (6, "kcatk"), (6, "kcatk"), (7, "kcck..f"), (7, "kkaacc")),
+    (11, (4, "ktcaak"), (4, "kcaatk"), (3, "kcatk"), (3, "kcatk"), (4, "kca"), (5, "cf")),
+    (11, (4, "ktcaak"), (3, "kcaatk"), (2, "kcatk"), (3, "kcatk"), (4, "kcakk"), (5, "kccf")),
+    (11, (4, "ktcaak"), (3, "kcaatk"), (2, "kcatk"), (2, "kcatk"), (3, "kccaakk"), (5, "kaccaf")),
+    (11, (4, "ktcaak"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk"),
+     (3, "kccaaakk.f"), (5, "ktaaacc")),
+    (11, (4, "ktcaak"), (2, "kkcaatk"), (2, "kcatk"), (2, "kcatk......f"),
+     (3, "kccaaacccck"), (5, "kttkkk")),
 )
 
 # Crouching elbows fold clear of the swept brow. Keep the far pad at (2,4).
@@ -282,12 +284,57 @@ def display(p, t):
          bend=round(3 * spread - high), fan=round(spread + 3 * high))
 
 
+# The shoulders sink between bent elbows. The far hind foot stays at
+# (1,8). The near knee folds in before the tip slips under the forefoot.
+SLEEP_FAR = (
+    PARTS["fore_far"],
+    (3, (3, "kk"), (2, "kcakk"), (3, "ak.ak"), (5, "kack"), (6, "ktk")),
+    (4, (4, "kk"), (3, "kcakk"), (3, "ak.ak"), (5, "kack")),
+    (5, (5, "kk"), (4, "ackak"), (5, "kak"), (6, "kack")),
+)
+SLEEP_NEAR = (
+    PARTS["fore_near"],
+    (7, (9, "kaak"), (10, "ktakk"), (11, "kkacc"), (13, "ak")),
+    (8, (9, "kaak"), (11, "kktak"), (12, "kkack"), (14, "ak")),
+    (9, (10, "kaak"), (11, "kktak"), (12, "kkack"), (14, "kak")),
+    (10, (10, "kaak"), (12, "ktak"), (13, "kack"), (14, "ack")),
+)
+
+
 def sleep(p, t):
-    tired = hold(t, 0.04, 0.38, 0.72, 0.98)
     j = round(35 * t)
+    tired = hold(t, 0.04, 0.38, 0.72, 0.98)
     curl = max(0, min(j - 6, 33 - j, len(TUCK) - 1))
-    pose(p, lift=-2 * tired, reach=-tired, brace=-tired, tuck=curl,
-         blink=tired > 0.8 or 0.14 < t < 0.2)
+    drop = round(7 * tired)
+    if not drop:
+        pose(p, tuck=curl)
+        return
+    fold = round(3 * tired)
+    fore = round(4 * tired)
+    paint(p, TUCK[curl], 0, 0)
+    paint(p, PARTS["hind_far"], 0, 0)
+    paint(p, SLEEP_FAR[fold], 0, 0)
+    rear = round(5 * tired)
+    paint(p, PARTS["hind_near"], -rear, 0)
+    paint(p, SLEEP_NEAR[fore], 0, 0)
+    paint(p, PARTS["waist"], -int(drop >= 4), 0)
+    paint(p, PARTS["shoulder"], 0, fore)
+    paint(p, PARTS["bib"], 0, drop)
+    paint(p, PARTS["head"], 0, drop)
+    if drop >= 4:
+        # Lay both spines back along the sleeping head.
+        paint(p, (0, (8, "f"), (9, "cc"), (11, "c")), 0, drop)
+        paint(p, (1, (5, "fc"), (7, "cc"), (9, "c")), 0, drop)
+    else:
+        paint(p, PARTS["spine_far"], 0, drop)
+        paint(p, (0, (6, "f"), (7, "c"), (8, "cc")), 0, drop)
+    # The nearer toes turn out of the joint as the throat settles.
+    if drop >= 6:
+        paint(p, (12, (11, "ka"), (11, "kac")), -rear, 0)
+    if tired > 0.8 or 0.14 < t < 0.2:
+        p.dot(12, 3 + drop, SHADE)
+        if drop >= 6:
+            p.line(SKY, (11, 2 + drop), (12, 2 + drop))
 
 
 def stalk(p, t):
