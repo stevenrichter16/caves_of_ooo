@@ -199,3 +199,29 @@ The center of the three ankle drawings gives the near foot a separate light plan
 [First look](TrialElbow.png) · [Source anatomy](TrialElbowDetail.png) · [Working drawings](TrialElbowStudy.png) · [Two gestures](TrialElbowMotion.png)
 
 An independent viewer favored the existing gecko on the right of the first look. The trial on the left could be a bird. The apparent difference between the heads went away on enlargement. The existing drawing is first in the source view. Even the stronger version could be a running dinosaur. In motion the trial is first on the lure and last on the stalk. It brings the wrist out, but leaves one pixel under the throat on the compact lure's return at pose 29. The current drawing has three. Keep the latter over the wrist study. The next question is whether lowering the whole breast can stop that upright two-legged reading.
+
+## Fly and calf
+
+[Three flight paths](FlightPaths.png) · [Selected path at 1×](FlySites.png) · [Six calf placements](CalfContact.png)
+
+The field fly disappeared into the reeds for almost a second. Independent pixel and motion reviewers both lost it there. At pose 24 the last dark wing also fell off the drawing. A new boundary check caught that frame on the prior night sheet. The first strip starts with that flight, followed by a near miss, a tip contact and a late dive. The near miss left the tail waving at air. In the dive the wing came too close to the back. Use the tip contact and turn the insect back into view. In each pair on the site sheet the new flight comes second. These are composites on recorded ground.
+
+At poses 17 and 18 the insect touches the swinging tail. In all three versions the same five connected pixels stay inside the drawing and off a second resting grazer. The animal is unchanged. The patch changes 29 of 360 poses in each version. Repeat in the player because a live reed can still cross that flight.
+
+In Nose to Nose one reviewer saw a new occupant at the next cell. In the placement sheet the existing calf comes first. Moving it closer shortens the approach and hides the muzzle on contact. Turning the calf toward the right puts a second jaw on the adult. Keep the two noses facing one another. Preserve the separate occupied-cell performance, where the adult lowers its head alone. The calf never gains a cell, shadow, hit box or saved identity. The brief optical ambiguity in open space is real.
+
+## Appearing halfway through the dive
+
+[Four moments in rain](AboveWater.png) · [Seven profiles](Brow.png)
+
+The tenth player's eye is easy to follow down into the water. A reviewer arriving during the hold saw a log. The six alternatives put a cap over the eye, raise the crest, lighten the socket or lengthen the nose. In the unlabelled simulated wet views the reviewer picked the first column, then the sixth and seventh. The original has the longest clear arch. Keep it. The upright reed behind the eye can still hide a short part of the tail in the sweep. Do not brighten an entire body when most of it is underwater.
+
+## The low gecko
+
+[Lure and stalk at 12 Hz](GeckoMovement.mp4) · [Wing trial at 12 Hz](Gnat.mp4) · [Six starts and three revisions](LowBodies.png) · [Foot, breast and tail](LowAnatomy.png)
+
+These are offline movement studies against sampled terrain. The four columns of the first movie are Trail, the tenth player, Sweep and Curl. The prior high breast read as a running bird to one viewer. Sweep leaves the bright shape of a wing above the shoulder. Curl brings the tail back toward the foot. At 1× a viewer called it a scorpion. In Trail the face drops three rows, the breast settles between splayed pads and the taper continues into open ground behind the heel. Two readers found the running lizard. One saw a spider in a still lineup. Another following the moving hook saw a lizard or dragon with a possible rat reading.
+
+Test Trail through every gesture. Preserve the held beats, tongue, shed skin, dust, straw and sand rub. Roll the short lure below the hind ankle before it rises. The first two columns in the wing trial differ by a single cool pixel on the upbeat. Keep that flicker. It pulls the fly away from the pale tail tip. The other columns show the tenth player and the first low trial. Check the blink against the lowered eye, the stalk against a real arrival and the ordinary body against the nest.
+
+[Rehearsal of all twelve gecko strips](LowPoses.mp4) · [Exposure and contact check](LowContacts.png) · [Results from the matched Unity player](../Iteration.md#low-gecko-and-field-fly-in-play)

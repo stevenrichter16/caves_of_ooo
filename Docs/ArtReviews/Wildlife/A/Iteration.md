@@ -319,3 +319,31 @@ The pounce now reads to the right in this viewing. The jaw opens toward the wate
 The `69187e17a` player submitted five complete runs of 360 consecutive 32×32 drawings. The population, placement, camera, tick and lighting matched the baseline scene records. All study keys cleared. The 150-second original, candidate and comparison films decoded without errors. These are captures at normal playback speed. Frame costs come from separate launches.
 
 The wider clone suite recorded 2,078 passes of 2,082, no failures, one skip and three inconclusive results. A thread byte counter missed its positive control. A separate Unity profiler event counter detected the controls and reported zero managed allocation events in 100 warmed moving-body readouts and in 1,024 warmed regional checks per map in 15.7.0, 16.7.0 and 17.7.0. All 108 cases in that overlapping run passed. These measurements concern warmed loops only.
+
+## Low gecko and field fly in play
+
+[Matched gameplay](Comparison.mp4) · [Original world](Before.mp4) · [Revised world](After.mp4) · [Five scenes](Sheets/Comparison.png) · [Unlabelled native forms](Sheets/Unlabelled.png) · [Profiles](Sheets/Profiles.png)
+
+Build `b475fdee7` carries the [low gecko](Studies/README.md#the-low-gecko) throughout the ten gestures and both crowded actions. In the [offline motion test](Studies/LowPoses.mp4) the prior shape is above the new one. In the [layer check](Studies/LowContacts.png) the open tail follows its prior path. Every hold across 432 poses matches the previous timing. Both compact strips have at least one clear pixel between the two animals across all 5,184 pairings of their poses. Some open actions can brush another animal's outline. In the source test against a resting copy, Nest Salute shared up to four body pixels on the left and two on the right. Display and Scratch shared up to two on the left. These are artificial maximum-contact tests.
+
+[Swat a Fly in three habitats](Studies/Fly.mp4) · [Eight pose pairs at native size](Studies/FlyLive.png) · [Path alternatives](Studies/README.md#fly-and-calf)
+
+Both sides of the fly movie are live captures at 12 poses a second with 4× enlargement. Left shows `69187e17a`, right shows `b475fdee7`. The top two rows are field day and night. The common grazer is below. Read the still pairs at poses 6, 8, 12, 17, 18, 21, 24 and 29. I located the two wings and three dark pixels using the source fly mask in each of 29 active frames per recording. The dimmer wing exceeded the lightest body pixel by at least 160, 169 and 159 luma levels respectively, using Rec. 709 weights on the 8-bit RGB captures. The fly now clears the back, meets the moving tail and leaves the frame intact. Its size still asks for attention.
+
+### Recognition before labels
+
+A new reviewer saw five native gameplay stills. They then read 72 consecutive frames of the short comparison on grids, followed by key poses and a double-size inspection. These were sampled readings. Only the first impression is isolated from the sequence. No reviewer is credited with a human playtest or creative approval.
+
+| ID | First glance in the still | Action read | Limit |
+| --- | --- | --- | --- |
+| W05 | Purple crawling insect or spider facing right | Tail curls toward a hovering bug. More lizard-like in motion. | Resting species remains ambiguous. |
+| W03 | Front-facing green frog | Puffs the pale throat twice | The smaller finishing pulse draws less attention. |
+| W01 | Pointed ears and a long muzzle facing right | Lowers its head and chews a green shoot. A blue visitor lands and leaves. | The visitor read as a butterfly. |
+| W04 | Dark frog or fish, facing unclear | Crocodile opens its jaws left. Sinks until only the eyes show, then surfaces. A yellow bird perches. | Enlargement made the jaws and bird clearest. |
+| W02 | Russet quadruped, possibly facing left | Fox crouches, springs right at a yellow speck, prey jumps away. | Direction clearer in the action and enlargement. |
+
+### Player and clone checkpoint
+
+Before and after, all five maps matched for seed 65, clock 3610, camera, body cell, lighting, weather and population at the shot. At 1280×800 each animal submitted its 360 consecutive poses. Original film receipts stop at pose 359. Use separate post-reset samples to check release. After three further body steps in this build all five study keys read zero and the resting sprites returned. The full-size films and paired edit each decoded to 1,800 frames in 150 seconds. The expanded clone suite matched 2,082 tests with 2,078 passes, no failures, one skip and three inconclusive allocation-counter checks. A separate overlapping set passed all 108 tests with the positive controls working and no recorded managed allocations in the warmed moving-body and three regional loops.
+
+An extra crowded view jumped from step 69 to 73 while capturing the field grazer. Keep this failed recording out of any claim about uninterrupted playback. Repeat the whole crowd route. The full film and all four 360-pose regional recordings were continuous. Record the remaining checks separately before closing A.
