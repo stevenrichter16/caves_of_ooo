@@ -1,5 +1,7 @@
 # The Sodden · Lighting and camera check
 
+[Follow-up on walking stutters](Walking.md) covers the terrain and turn optimizations, the repeat benchmark and the remaining spikes.
+
 The night walk averaged **106.7 FPS**. A few long frames remain. The 95th percentile was 18.17 ms, above the 16.67 ms target, and the slowest frame was 38.08 ms. In both stationary scenes all frames stayed within budget.
 
 ## Standalone Metal player · Apple M5 · 1920 × 1080
