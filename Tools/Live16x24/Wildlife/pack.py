@@ -165,6 +165,96 @@ def insect(s, t, x, y, color):
         s.dot((x + 1, y - 1), "#ffefbd")
 
 
+STALKER_COLORS = {
+    "k": "#161b18", "d": "#802a23", "r": "#c44925", "a": "#974a29",
+    "h": "#ffc976", "q": "#ded2b4", "e": "#fff0c2", "p": "#f0c850",
+    "o": "#ef762e", "b": "#705834", "t": "#463424", "m": "#d49042",
+}
+
+
+def stalker_brush(s, root, raised, angle, pose):
+    """Fold the brush about the hip. Keep the pale tip clear of the
+    neighboring cell when the haunch draws back for a pounce.
+    """
+    x, y = root[0] - 5, root[1] - 8
+    # Both the short hop and the open crouch turn the tip above the hock.
+    if angle >= 4.5:
+        x = max(1, x + 1)
+        y += 2 if raised > 3.5 else 3
+        rows = ("..kk", ".kqk", "kqqk", "kork", ".krk", "..krk", "..kdk", "...kk")
+    elif pose.get("gather"):
+        # Open the lower contour as the rear toes leave the ground.
+        x = max(1, x)
+        y += 3 if raised >= 2.5 else 4
+        rows = ("kk", "kqqk", "kqork", ".krrk", "..kdrk", "...kk")
+    elif pose.get("look_back", 0) > 0.33:
+        # Keep the rolling tip visible beyond the reversed muzzle.
+        x -= 2
+        y += 6 - round(raised / 2)
+        rows = ("kk", "kqqk", "kqorrkk", ".kkrrork", "...kkddk", ".....kk")
+    elif raised < -2.7:
+        x -= 1
+        y += 8
+        rows = ("...kkk", ".kkrrrk", "krorkk", "kqqk", "kkk", "k")
+    elif raised < -1.3:
+        y += 6
+        rows = ("..kk", "kkrok", "kqorrk", "kqqrk", ".kkk")
+    elif raised < -0.4:
+        y += 5
+        rows = ("kk", "kqqk", "kqrkk", "krork", ".kdrk", "..kk")
+    elif raised < 1.2:
+        y += 4
+        rows = (".kk", "kqqk", "kqrk", "krork", "kdrrk", ".kdrk", "..kk")
+    elif raised < 3:
+        y += 3
+        rows = (".k", "kqk", "kqqk", "kqrk", "krork", ".krrk", "..kdk", "...kk")
+    else:
+        y += 1 if raised > 4 else 2
+        curl = round(angle) if pose.get("stretch") else 0
+        top = (
+            ("kk", "kqqk", "kqrk"), (".kk", "kqqk", "kqok"), ("..kk", ".kqk", "kqqk"),
+        )[curl + 1]
+        rows = (*top, "krork", "krork", ".krdk", ".kdrk", "..kdk", "...kk")
+    for v, row in enumerate(rows, y):
+        for u, tone in enumerate(row, x):
+            if tone != ".":
+                s.dot((u, v), STALKER_COLORS[tone])
+
+
+def stalker_chin(s, face, f, compact=False):
+    """Keep the pale lower edge above the planted wrist and past the toes."""
+    ink, pale = STALKER_COLORS["k"], STALKER_COLORS["q"]
+    if 7 <= f <= 10:
+        # The rounded head rotation carries a tooth over the wrist in the squat.
+        # Cut a dark row beneath the muzzle. The forepaw stays at x11–12.
+        end = 13 if compact or f < 9 else 14
+        if compact:
+            s.dot((12, 11), STALKER_COLORS["e"])
+            s.dot((13, 11), ink)
+        elif f in (7, 10):
+            x = 10 if f == 7 else 12
+            s.dot((x, 11), STALKER_COLORS["o"])
+            s.dot((x + 1, 11), STALKER_COLORS["e"])
+            s.dot((x + 2, 11), ink)
+        s.path([(12, 12), (end - 1, 12)], STALKER_COLORS["e"])
+        s.dot((end, 12), pale)
+        s.dot((end + 1, 12), ink)
+        s.path([(10, 13), (end, 13)], ink)
+        s.dot((end + 1, 13), (0, 0, 0, 0))
+        s.path([(10, 14), (13, 14)], ink)
+        s.dot((11, 14), STALKER_COLORS["m"])
+        s.dot((12, 14), STALKER_COLORS["b"])
+        s.dot((14, 14), (0, 0, 0, 0))
+    elif (f in (19, 20) if compact else 20 <= f <= 24):
+        x, y = map(round, face(11, 8))
+        s.dot((x + 3, y + 2), STALKER_COLORS["e"])
+        s.dot((x + 4, y + 2), pale)
+        s.path([(x + 2, y + 3), (x + 4, y + 3)], ink)
+        if f != 20:
+            # Leave one clear pixel as the cricket passes above the nose.
+            s.dot((x + 5, y + 2), ink)
+
+
 def quadruped(s, body, dog, t, **pose):
     """Pin the toes independently of shoulders and pelvis. The long neck joins
     two rotating head plates, so a downward bite never rotates planted feet.
@@ -205,12 +295,17 @@ def quadruped(s, body, dog, t, **pose):
     def head(u, v):
         if dog:
             return u >= (9 if v <= 6 else 10 if v == 7 else 11) and v <= 8
-        return (
-            u >= (6 if v <= 8 else 8 if v == 9 else 10 if v == 10 else 11) and v <= 11
-        )
+        # Include the folded ear in the roll, leaving the hip on the body.
+        if v <= 5:
+            return u >= 6
+        if v <= 8:
+            return u >= 7
+        return v <= 11 and u >= (8, 9, 11)[v - 9]
 
     def tail_part(u, v):
-        return (u <= 3 and v < 8 or u == 2 and v == 8) if dog else (u < 4 and v <= 11)
+        if dog:
+            return u <= 3 and v < 8 or u == 2 and v == 8
+        return u < 4 and v <= 11 or u == 4 and v <= 7
 
     def body_delta(u):
         k = min(1, max(0, (u - pelvis[0]) / (shoulder[0] - pelvis[0])))
@@ -258,25 +353,7 @@ def quadruped(s, body, dog, t, **pose):
             s.joint(pts, border, shade)
             s.dot(pts[-1], light)
         else:
-            # The brush hangs behind the hock, then straightens as it lifts.
-            droop = max(0, 1 - abs(raised) / 2)
-            pts = [
-                root,
-                (rx - 1, ry + 1),
-                (rx - 3, ry + droop - raised * 0.28),
-                (rx - 5 + angle * 0.3, ry + 2 * droop - raised * 0.72),
-                (rx - 6 + angle, ry + 2 * droop - raised),
-            ]
-            # Lift the tip clear of the sloping back in the long bow.
-            bow = pose.get("stretch", 0)
-            if bow:
-                curl = [(rx - 3, ry - 1), (rx - 3, ry - 4), (rx - 2 + angle, ry - 6)]
-                pts[2:] = [blend(p, q, 0.66 * bow) for p, q in zip(pts[2:], curl)]
-            if pose.get("gather"):
-                pts = [(max(2, u), v) for u, v in pts]
-            s.joint(pts, border, body.getpixel((2, 9)))
-            s.dot(pts[-1], border)
-            s.dot((pts[2][0], pts[2][1] - 1), body.getpixel((2, 8)))
+            stalker_brush(s, root, raised, angle, pose)
 
     hx = x + anchor[0] + round(pose.get("reach", 0))
     hy = y + anchor[1] + fore + round(pose.get("lift", 0))
@@ -396,11 +473,6 @@ def cricket(s, t):
 
 # The rump sits first. The red brush then rolls from the hock under the jaw.
 # Draw in the rest palette, 16 × 16, with the toe line at y = 15.
-NAP_COLORS = {
-    "k": "#161b18", "d": "#802a23", "r": "#c44925", "a": "#974a29",
-    "h": "#ffc976", "q": "#ded2b4", "e": "#fff0c2", "p": "#f0c850",
-    "b": "#705834", "t": "#463424", "m": "#d49042",
-}
 NAP_FACE = (
     "...k", "k..kk", "kkkhk", "khrhk", "krhkkk",
     "krhhakk", "khkkkek", "khqeeeek", ".tkkkkkk",
@@ -429,20 +501,20 @@ def stalker_nap(s, body, t):
         for j, row in enumerate(rows, y):
             for i, tone in enumerate(row, x):
                 if tone != ".":
-                    s.dot((i, j), NAP_COLORS[tone])
+                    s.dot((i, j), STALKER_COLORS[tone])
 
     if phase <= 0:
         s.im.paste(body, (8, 8))
         return
     if phase == 1:
-        # Fold the hip before the elbows buckle. Hold both feet.
+        # Fold the hip first. Lower the tip in two steps as both paws hold.
         s.im.paste(body.crop((6, 0, 16, 16)), (14, 8))
-        paint(0, 6, (".....k", "...kkhr", "..khrrd", ".khrrrd", "krrkkrd",
-                     "krk.kdr", "kk..kbk", "...kk..", "...km..", "....kk"))
+        paint(0, 6, ("kk", "kqqkkkr", "kqorrhd", "kdrorrd", ".kkdrdd",
+                     "...kkdr", "....kbk", "...kkkt", "...km..", "....kk"))
         return
     if phase == 2:
-        paint(0, 7, ("....kk", "..kkhrr", ".khrrrd", "krrrddr", "krkkkrd",
-                     "kk..kdr", "...kkbk", "...kmkk", "....kk"))
+        paint(0, 7, ("....kk", ".kkkhrr", "kqqorrd", "kqrdddr", "kkkkkrd",
+                     "....kdr", "...kkbk", "...kmkk", "....kk"))
         s.im.paste(body.crop((6, 0, 16, 12)), (14, 9))
         paint(9, 13, ("kmk", ".kmk", "..kk"))
         return
@@ -595,7 +667,8 @@ def stalker(s, body, i, t):
             front=(2 * flail + side, -side),
             rear=(-3 * flail - side, -side),
             blink=roll > 0.45,
-            tip=-2 * roll + 2 * flail,
+            # Fold the brush clear of the floor while the back bears weight.
+            tip=-2 * roll + 2 * flail - (0.8 if roll_over else 0),
             nod=0.15 * roll * waves(t, 3),
         )
         if roll_over:
@@ -658,6 +731,7 @@ def stalker(s, body, i, t):
         y = 4 + 2 * waves(t, 4) - 12 * ramp(t, 0.76, 0.96)
         insect(s, t, x, y, "#fdcf4b")
     elif i == 2:
+        stalker_chin(s, face, round(t * 35))
         if 0.19 < t < 0.30:
             # Squatting joint outlines must stop short of the planted toes.
             s.dot((3, 15), (0, 0, 0, 0))

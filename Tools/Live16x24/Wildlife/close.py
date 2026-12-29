@@ -23,7 +23,7 @@ def pounce(s, body, t):
     rx = 4 + round(pack.hold(f, 15, 21, 25, 29) - 2 * jump)
     ry = 15 + y - round(jump + pack.arch(f, 25, 29))
     stepping = 5 <= f <= 31
-    pack.quadruped(
+    face = pack.quadruped(
         s, body, False, t, y=y, fore=2 * brace - jump, hind=2 * brace,
         front=(px - 12, py - y - 15) if stepping else (0, 0),
         rear=(rx - 5, ry - y - 15) if stepping else (0, 0),
@@ -32,6 +32,7 @@ def pounce(s, body, t):
         lift=-follow, tip=3 * brace + 2.3 * jump,
         swing=5.5 * pack.hold(f, 4, 6, 26, 27),
     )
+    pack.stalker_chin(s, face, f, compact=True)
     if 12 <= f <= 20:
         s.dot((px, py - 2), "#b15b27")
     if 12 <= f <= 29:
