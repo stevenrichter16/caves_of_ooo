@@ -52,3 +52,34 @@ The three informed agents used native strips, screen crops and adjacent frames. 
 **Checks on this build.** All 1,800 primary poses and 1,440 common and night variant poses arrived in order at fixed tick. Two complete unforced performances played per animal. A separate 45-second dry bank observation selected Tail Sweep, Little Passenger, Basking Gape and Lily Blind. All six allowed bank actions were also staged for two cycles. All nine sheets returned to rest under four facing inputs. The stationary tile keeps its authored profile. All five interrupted idles dropped on loss of sight, then restarted at pose 72 for study 3. The farm route included CropRow at (13,4) and RipeCropRow at (68,5) in 11.3.0. An additional test at tick 6010 exposed a small color change on entry to the regional Field idle, where the resting renderer blends its palette.
 
 The original branch and this build both failed a pre-existing frog assertion. It expected a healthy world sprite at one hit point. The expanded test at `e13f22cd8` checks the healthy regional body, wounded world pose, stable Examine portrait and recovery. All 222 focused cases passed. At `02bdfcbc9`, 17 targeted cases also passed, including both new shadow checks. The revised leech affects 38 pixels per sheet. Only partial-alpha shadow pixels changed in the Side Shuffle rows.
+
+## Third integrated review
+
+Build `fdd825551` put a swept reed fan on the Field grazer, a rust brush on the hunter, a longer tooth row on the caiman and four splayed legs under an indigo gecko. The frog gained a moving Marsh shadow during its sideways step. All 1,800 poses played in order, with 1,440 more on the four alternate sheets. The three informed reviewers worked separately from a fresh observer. All four were agents. The informed critiques covered native frame sequences, selected movie frames and enlarged details.
+
+![Five unlabeled crops before the brief](Studies/ThirdLook.png)
+![Third native gameplay sequences](Studies/ThirdMotion.png)
+
+| Row | Unprompted read at native size | What enlargement resolved |
+| --- | --- | --- |
+| 1 · W05 | A purple monkey-like creature hunches, curls its tail left, then straightens. | A long-tailed lizard, with a gold dot moving toward the tail. |
+| 2 · W03 | A round frog inflates and deflates its pale throat. | Repeated pulses and closing eyes. |
+| 3 · W01 | A pointy-eared dragon or dog eats a speck. | Pulling a green sprig and chewing. |
+| 4 · W04 | A crocodile head opens its pink mouth left, holds, then closes. | A gape with no target. |
+| 5 · W02 | A brown bug or spider springs up and right at a smaller bug. | An orange fox with a bushy tail. The green thing pops up after the pounce. |
+| 6 · W04 | Eyes sink away, leaving a thin horizontal mark. | A head riding low, then a splash on the way back. |
+| 7 · W01 | A tiny blue insect arcs over the grazer. | A perch on the crest before departure. |
+| 8 · W04 | A small swimmer disappears as the adult opens its jaws. | The swimmer reappears. It looks like a missed snap. |
+
+The blink tests first failed on three one-row masks. The joint sampler intentionally rejects a drawing with no vertical extent. At `611194f1c` the tests read the actual overlay, compared its full alpha mask and checked that the source eye was brighter. All 13 selected lid and shuffle cases passed. The original square drawings retain their own registrations.
+
+### What the reviewers changed
+
+- **Roll.** All three informed reviewers named the same two cuts. The top of the caiman fell seven pixels on 7→8, then rose six on 27→28. In the rain the pale underside could pass for a carcass. A foreleg now leads both turns. Keep a hooked tooth row, distinct paddling feet and the eye until the brow passes underneath. The revised native outline moves at most two rows per frame.
+- **Care.** The eye of the young was visible on the lip in the enlarged shot, yet the first read was still predation. Reverse the approach. Climb along the tail, ride behind the brow, leave over a closed snout. Keep Silver Catch as the quick, forceful bite.
+- **Supporting poses.** Hold the frog’s dewdrop at the point of capture, connect the legs in the leap, and stagger three small sleeping faces above the closed adult eyes. Lower the sleeping gecko onto its curled tail. Restore the hunter’s ear above its shoulder, a bent wrist in the stretch and a warm elbow under the gnat.
+- **Preserve.** All five primary gestures read in the informed view. Protect the clover release at 20, the cricket’s escape at 19 before front contact at 20, the steady eye line over three throat beats, the left-opening jaw and the low pale tail on the opposite side from the throat.
+
+[Third native profiles](Studies/ThirdProfiles.png) · [Alternatives and design decisions](Studies/README.md)
+
+No drawing has been accepted by the user. See the batch report for the later gameplay retest.
