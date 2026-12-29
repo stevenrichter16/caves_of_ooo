@@ -62,6 +62,19 @@ namespace CavesOfOoo.Rendering
         {
             elderSite=ElderSite(plan);
             if (elderSite.variant<0) return;
+            // Leave the root flare clear of the raised bank and its apron.
+            // A portable basket, a passerby or a fallen branch must never
+            // change the skyline. Only the installed footprint counts.
+            if (zone.UpperLayout is { } layout)
+            {
+                for (int row=elderSite.y-2; row<=elderSite.y+1; ++row)
+                for (int col=elderSite.x-2; col<=elderSite.x+2; ++col)
+                    if (layout.TryStair(col,row,out _) || layout.TrySupport(col,row,out _))
+                    {
+                        elderSite=(-1,-1,-1);
+                        return;
+                    }
+            }
             for (int y=0; y<=elderSite.y; ++y)
             for (int x=elderSite.x-ElderClearance; x<=elderSite.x+ElderClearance; ++x)
             {

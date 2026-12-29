@@ -17,6 +17,14 @@ namespace CavesOfOoo.Rendering
             var zone=e.SpatialZone;
             var c=zone?.GetEntityCell(e);
             if(c==null || c.Level!=WalkLevel.Upper) return null;
+            int mask=BedLinks(zone,c);
+            int phase=(c.X+c.Y*3)%9;
+            int variant=e.BlueprintName=="CompostCache" ? 3 : phase==2 ? 2 : phase==0 || phase==5 ? 1 : 0;
+            return loam[variant*4+mask];
+        }
+
+        internal static int BedLinks(Zone zone, Cell c)
+        {
             bool Joined(int x)
             {
                 var n=zone.GetCell(x,c.Y,WalkLevel.Upper);
@@ -26,10 +34,7 @@ namespace CavesOfOoo.Rendering
                         return true;
                 return false;
             }
-            int mask=(Joined(c.X-1)?1:0)|(Joined(c.X+1)?2:0);
-            int phase=(c.X+c.Y*3)%9;
-            int variant=e.BlueprintName=="CompostCache" ? 3 : phase==2 ? 2 : phase==0 || phase==5 ? 1 : 0;
-            return loam[variant*4+mask];
+            return (Joined(c.X-1)?1:0)|(Joined(c.X+1)?2:0);
         }
 
         readonly partial struct Painter

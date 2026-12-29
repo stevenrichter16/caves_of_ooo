@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         {
             "upper-spread-meadow",
             "upper-grovelands-moss",
+            "living-banks",
             "upper-sodden-peat",
             "upper-beating-sandstone",
         };
@@ -142,6 +143,53 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                     }
                 }
             }
+        }
+
+        [Test]
+        public void GroveBanksHaveFourDistinctFacesAndShareTheSameStairTreads()
+        {
+            var previous = ArchwayArt.PlatformSetting;
+            var faces = new List<Color32[]>();
+            Color32[] treads = null;
+            Color32[] Part(Tile tile, int start, int height)
+            {
+                var s = tile.sprite;
+                return ReadRegion(s.texture, (int)s.rect.x, (int)s.rect.y+start, 16, height);
+            }
+            try
+            {
+                ArchwayArt.PlatformSetting = PlatformArtMode.Original;
+                foreach (var flag in new[] { "HasSpringwell", "HasMossreach", "HasSporewalk", "HasLoamyard" })
+                {
+                    var zone = new Zone("Overworld.7.3.0");
+                    var plan = new UpperLevelLayout();
+                    for (int x=10; x<22; x++)
+                        for (int y=11; y<=12; y++)
+                            Assert.True(plan.TryAddSurface(x, y, UpperSupport.Solid));
+                    Assert.True(plan.TryAddStair(9, 11, 10, 11));
+                    Assert.True(plan.TryAddStair(22, 11, 21, 11));
+                    Assert.True(plan.TryAddStair(18, 13, 18, 12));
+                    Assert.True(zone.TryInstallUpperLevel(plan));
+                    typeof(Zone).GetProperty(flag, AnyMember).SetValue(zone, true);
+                    using var bank = new ArchwayArt(zone);
+                    var face = Part(bank.Floor[(13,12)], 3, 15);
+                    foreach (var other in faces) CollectionAssert.AreNotEqual(other, face, flag);
+                    faces.Add(face);
+                    var flight = Part(bank.Floor[(18,12)], 0, ArchwayArt.Lift+5);
+                    treads ??= flight;
+                    CollectionAssert.AreEqual(treads, flight, flag);
+                    // Only the high part of a side stair repeats above the
+                    // branches. The foreground copy must spare both feet.
+                    foreach (var (foot, crown) in new[] { (9, bank.WestHead), (22, bank.EastHead) })
+                    {
+                        Assert.IsFalse(Array.Exists(Part(crown,0,24), p => p.a!=0), flag);
+                        var head = Part(crown,24,24);
+                        Assert.IsTrue(Array.Exists(head, p => p.a>0), flag);
+                        CollectionAssert.AreEqual(Part(bank.Floor[(foot,11)],24,24), head, flag);
+                    }
+                }
+            }
+            finally { ArchwayArt.PlatformSetting = previous; }
         }
 
         [Test]

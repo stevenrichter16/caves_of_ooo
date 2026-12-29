@@ -233,6 +233,15 @@ namespace CavesOfOoo.Core
         };
 
         // The Grovelands: no fire under the Choir's law; a gatherer rests cold and warns the next one.
+        // Each option reserves exactly three cells. A short row leaves
+        // a genuine open corner (a '.' would reserve an empty fourth cell).
+        internal static readonly string[][] GathererCamps =
+        {
+            new[] { "bkn" }, new[] { "nkb" },
+            new[] { "kb", "n" }, new[] { "k", "bn" },
+            new[] { "b", "kn" }, new[] { "k", "b", "n" }
+        };
+
         static readonly WaysiteKind[] Grovelands =
         {
             Kind("GatherersRest", 10, new[] { "bkn" }, new Dictionary<char, string>

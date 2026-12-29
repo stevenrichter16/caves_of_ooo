@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((LamplightEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((GathererEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -248,6 +248,12 @@ namespace CavesOfOoo.Rendering
                 cap.speed = 4f;
                 tile = cap;
             }
+            else if(index is >= Duff and < Fern or >= CairnFloor and < CairnLip)
+            {
+                var floor=ScriptableObject.CreateInstance<ForestFloorTile>();
+                floor.Stone=index>=CairnFloor;
+                tile=floor;
+            }
             else tile = ScriptableObject.CreateInstance<Tile>();
             tile.sprite = Frame(slot);
             tile.name = tile.sprite.name;
@@ -330,6 +336,7 @@ namespace CavesOfOoo.Rendering
                 DrawFields();
                 DrawHaywater();
                 DrawLamplight();
+                DrawGatherer();
                 DrawOldRoad();
                 DrawBells();
                 DrawCrofts();

@@ -130,6 +130,7 @@ namespace CavesOfOoo.Rendering
             // Marsh night is cool teal. Match the lower turf without
             // rebuilding the sheet or washing out the people standing on it.
             bool rim=upperZone.HasPeatRim && night>0;
+            bool groveNight=night>0 && _peatWorks?.PaintingGrove==true;
             var turf=Color.Lerp(Color.white,new Color(.20f,.62f,1f),night);
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
@@ -162,6 +163,8 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
+                if (groveNight && visible && plan.TryStair(x,y,out _))
+                    floorTint=Color.Lerp(floorTint,timber,.56f*night);
                 // Do not bury a ground creature behind the north lip. Only
                 // its disclosed row can cause a neighboring tile to lift.
                 if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
@@ -173,6 +176,8 @@ namespace CavesOfOoo.Rendering
                 if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
+                if (deck==null && upperArt.WestHead && plan.TryStair(x,y,out var top) && top.y==y)
+                    PutUpper(masonry,pos,!known ? null : top.x>x ? upperArt.WestHead : upperArt.EastHead,floorTint);
                 if(upperCrowns && upperArt.Crowns.TryGetValue(pair.Key,out var crown))
                     PutUpper(upperCrowns,pos,known ? crown : null,floorTint);
 
@@ -213,6 +218,16 @@ namespace CavesOfOoo.Rendering
                         if (id>=0) lids=stillBlink.Cycle(id);
                     }
                     if (!tile) tile=upperArt.Item(owner);
+                }
+                // Both levels share the phase-painted growth and speaker.
+                // Multiplying that sprite by a second blue sky tint erases
+                // the red warning. Plain wicker still needs its night tint.
+                if (groveNight && tile && owner!=null)
+                {
+                    if (owner.BlueprintName is "GroveRedGrowth" or "ChoirTendril" or "CompostRow" or "CompostCache")
+                        tint=Color.white;
+                    else if (owner.BlueprintName=="WovenBasket")
+                        tint=Color.Lerp(tint,timber,.65f*night);
                 }
                 tint.a=1f;
                 // Static creature art uses a center pivot. Match the animated

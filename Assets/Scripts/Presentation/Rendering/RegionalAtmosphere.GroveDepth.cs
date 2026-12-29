@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         Texture2D groveDepth;
         Color32[] grovePixels;
         GroveSurface[] groveNext, groveLast;
+        byte[] lastCanopy;
 
         void ClearGroveDepth()
         {
@@ -25,13 +26,14 @@ namespace CavesOfOoo.Rendering
 
         void ResolveGroveDepth()
         {
-            if (groveDepth)
+            byte[] canopy = vegetation ? vegetation.GroveCanopy : null;
+            if (groveDepth && ReferenceEquals(canopy,lastCanopy))
             {
                 int i = 0;
                 while (i < Count && groveNext[i] == groveLast[i]) ++i;
                 if (i == Count) return;
             }
-            else
+            if (!groveDepth)
             {
                 groveDepth = new Texture2D(Zone.Width, Zone.Height, TextureFormat.RGBA32, false, true)
                 {
@@ -44,12 +46,14 @@ namespace CavesOfOoo.Rendering
 
             // A single removed root can uncover a weaker overlapping shadow.
             // Rebuild only when the disclosed surface map has actually changed.
+            lastCanopy = canopy;
             System.Array.Clear(grovePixels, 0, Count);
             for (int i = 0; i < Count; ++i)
             {
                 var surface = groveNext[i];
                 if (surface == GroveSurface.Closed) continue;
                 ref var pixel = ref grovePixels[i];
+                if (canopy != null) Raise(ref pixel.r, canopy[i]);
                 Raise(ref pixel.b, surface == GroveSurface.Grass ? 48 : 18);
                 switch (surface)
                 {

@@ -57,7 +57,7 @@ namespace CavesOfOoo.Rendering
             var art = windArt[slot];
             byte kind = upper ? art.a : art.g;
             if (kind != Rush && kind != Shrub && kind != Covered+Rush && kind != Covered+Shrub
-                && (upper || art.r != Grass))
+                && (upper || !IsTurf(art.r)))
             {
                 // On loading a save the walker may already cover this plant.
                 // The next paint will supply the native frame as they leave.

@@ -4,6 +4,8 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Tests
 {
@@ -46,14 +48,29 @@ namespace CavesOfOoo.Tests
                     {
                         var kind = kinds[Field(r.PayloadJson, "kind")]; int ax = int.Parse(Field(r.PayloadJson, "ax")), ay = int.Parse(Field(r.PayloadJson, "ay"));
                         seen.Add(kind.Id);
-                        for (int sy = 0; sy < kind.Stamp.Height; sy++)
-                            for (int sx = 0; sx < kind.Stamp.Rows[sy].Length; sx++)
+                        // A gatherer may face the other way or turn a corner.
+                        // Check the actual cells and require the same full list
+                        // of markers, so an omitted item still fails this test.
+                        var rows = Field(r.PayloadJson, "rows").Split('/');
+                        var expected = kind.Stamp.Rows.SelectMany(s => s).OrderBy(c => c);
+                        CollectionAssert.AreEqual(expected, rows.SelectMany(s => s).OrderBy(c => c), id);
+                        for (int sy = 0; sy < rows.Length; sy++)
+                            for (int sx = 0; sx < rows[sy].Length; sx++)
                             {
-                                char ch = kind.Stamp.Rows[sy][sx];
+                                char ch = rows[sy][sx];
                                 if (ch == '.' || !kind.Stamp.Legend.TryGetValue(ch, out var marker) || marker == "interior") continue;
                                 owners++;
                                 int cx = ax + sx, cy = ay + sy;
                                 string what = kind.Id + "@" + id + " " + cx + "," + cy + " " + string.Join("+", zone.GetCell(cx, cy).Objects.Select(o => o.BlueprintName));
+                                // Final bank placement can lift a waysite owner. The flat
+                                // cell then resolves only the ground underneath the bank.
+                                var deck = zone.GetCell(cx, cy, WalkLevel.Upper);
+                                var expectedOwner = marker.StartsWith("stock:") ? marker.Split(':')[1] : marker;
+                                if (deck?.Objects.Any(o => o.BlueprintName == expectedOwner) == true)
+                                {
+                                    CheckUpper(zone, deck, expectedOwner, what);
+                                    continue;
+                                }
                                 if (!world.TryResolvePresentation(zone, cx, cy, out var v)) { failures.Add(what + ": unresolved"); continue; }
                                 if (!v.NativeForeground) failures.Add(what + ": glyph (" + v.Owner?.BlueprintName + ")");
                                 else if (!v.LocalGround) failures.Add(what + ": not on its real ground (" + v.Owner?.BlueprintName + ")");
@@ -63,6 +80,24 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEquivalent(kinds.Keys, seen, biome + ": every kind was placed somewhere in " + zones + " zones");
             Assert.Greater(owners, 0);
             CollectionAssert.IsEmpty(failures, biome + ": " + owners + " owners checked");
+        }
+
+        void CheckUpper(Zone zone, Cell deck, string expectedOwner, string label)
+        {
+            deck.Explored = deck.IsVisible = true;
+            Assert.AreEqual(expectedOwner, deck.GetTopVisibleObject()?.BlueprintName, label);
+            using var paint = new FlatPixelSoddenTravelTests.Paint(world, zone);
+            paint.Step();
+            var pos = new Vector3Int(deck.X, Zone.Height - 1 - deck.Y, 0);
+            var grid = paint.Renderer.transform.parent;
+            // Both layers are sprite-only. Glyphs on the base grid cannot satisfy either assertion.
+            foreach (string name in new[] { "Raised masonry", "Upper occupants" })
+            {
+                var layer = grid.Find(name).GetComponent<Tilemap>();
+                var sprite = layer.GetTile<Tile>(pos)?.sprite;
+                Assert.IsTrue(sprite && layer.GetColor(pos).a > 0, label + " " + name);
+                Assert.AreEqual(16, sprite.pixelsPerUnit, label);
+            }
         }
 
         static string Field(string json, string name)

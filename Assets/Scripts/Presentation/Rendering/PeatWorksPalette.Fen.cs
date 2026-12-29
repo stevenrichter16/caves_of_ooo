@@ -172,10 +172,32 @@ namespace CavesOfOoo.Rendering
                 else
                 {
                     int hand=(v&1)==0?-1:1;
-                    Lip(8-hand,6+(v%3),v==0?6:5,4,-hand);
-                    if(v!=3)Lip(8+3*hand,10+(v%2),5,3,hand);
-                    Lip(8-hand,15+(v/2),v==2?5:7,4,-hand);
-                    if(v==0||v==3)Lip(8+3*hand,18,4,2,hand);
+                    if (v==3 && mask is 3 or 9)
+                    {
+                        // One full fluted fan at the load-bearing turn. Stay
+                        // inside the common nine-pixel join on all four sides.
+                        Lip(5,7,4,3,-1);
+                        Lip(11,6,4,2,1);
+                        Lip(8,12,7,5,0);
+                        for(int x=3;x<14;x+=2)
+                            Stroke(x,13,8,18,x<8 ? light : lip);
+                        Span(3,11,10,rose); Span(5,9,5,plum);
+                        Span(3,12,10,light); Dot(13,11,light);
+                        Lip(left ? 5 : 10,17,5,2,left ? -1 : 1);
+                    }
+                    else if(mask is 1 or 2 or 4 or 8)
+                    {
+                        // Single-ended stems taper towards the flankable gap.
+                        Lip(8,9+(v%3),4,3,hand);
+                        Lip(8-hand,15,5,3,-hand);
+                    }
+                    else
+                    {
+                        Lip(8-hand,6+(v%3),v==0?6:5,4,-hand);
+                        if(v!=3)Lip(8+3*hand,10+(v%2),5,3,hand);
+                        Lip(8-hand,15+(v/2),v==2?5:7,4,-hand);
+                        if(v==0||v==3)Lip(8+3*hand,18,4,2,hand);
+                    }
                 }
                 if(!bottom)
                 {

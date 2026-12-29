@@ -16,6 +16,10 @@ namespace CavesOfOoo.Rendering
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
         const byte WaterSurface = 10, InletVerge = 11;
+        // Upper bit of the two native ground profiles only. A remembered
+        // surface, a coating and a tile with custom art cannot opt in.
+        const byte ForestBed = 16;
+        static bool IsTurf(byte ground) => ground==Grass || ground==(ForestBed | Grass);
         static readonly int WindClock = Shader.PropertyToID("_Seconds");
         static readonly int WindVector = Shader.PropertyToID("_Wind");
         static readonly int StepCount = Shader.PropertyToID("_StepCount");
@@ -96,7 +100,7 @@ namespace CavesOfOoo.Rendering
             internal Material Base(TilemapRenderer renderer) =>
                 view == renderer && material && renderer.sharedMaterial == material ? original : renderer.sharedMaterial;
 
-            internal void Bind(Tilemap map, Vector4 channel, Texture2D mask, Texture2D blades = null, Texture2D brush = null)
+            internal void Bind(Tilemap map, Vector4 channel, Texture2D mask, Texture2D blades = null, Texture2D brush = null, Texture2D floor = null)
             {
                 if (!map) { Hide(); return; }
                 if (!view || view.gameObject != map.gameObject)
@@ -112,6 +116,7 @@ namespace CavesOfOoo.Rendering
                     if (nearLeaves) material.SetFloat("_NearLeaves", 1);
                 }
                 if (blades) material.SetTexture("_Blades", blades);
+                if (floor) material.SetTexture("_ForestBed", floor);
                 if (brush) material.SetTexture(BrushMap, brush);
                 if (view.sharedMaterial != material)
                 {
@@ -196,7 +201,7 @@ namespace CavesOfOoo.Rendering
                 brushMap.Apply(false, false);
                 brushDirty = false;
             }
-            turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap);
+            turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap, _peatWorks?.FloorPrint?.Texture);
             // At the landing the outermost shore tiles are painted over turf.
             vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID ? _flatGroundDecorationTilemap : null,
                 Vector4.zero, windMask);

@@ -86,11 +86,16 @@ namespace CavesOfOoo.Rendering
         private bool grove;
         internal bool PaintingGrove => grove;
         private readonly byte[] leafSlices=new byte[Zone.Width*Zone.Height];
+        // The top and foot of a flight need an unbroken tread. Resolve this
+        // for the owner and the wings alike, including fruiting boughs.
+        static bool GroveCrownSpace(Zone zone,int x,int y) =>
+            zone.UpperLayout?.TryStair(x,y-1,out _)!=true && CrownSpace(zone,x,y);
+
         // One application of the ownership rule for both a branch and the
         // center that leads to it. A spire yields to a spreading neighbor.
         private int OverheadRoot(Zone zone,int x,int y)
         {
-            if((uint)x>=Zone.Width || y<1 || y>=Zone.Height || !CrownSpace(zone,x,y)
+            if((uint)x>=Zone.Width || y<1 || y>=Zone.Height || !GroveCrownSpace(zone,x,y)
                 || leafSlices[(y-1)*Zone.Width+x] is >0 and <=6) return -1;
             if(SourceAt(zone,x,y).kind==Source.Crown)return x;
             bool left=SourceAt(zone,x-1,y).kind==Source.Crown;
@@ -105,7 +110,8 @@ namespace CavesOfOoo.Rendering
         {
             int rootX=x+1-(slice-1)%3, rootY=y+1-(slice-1)/3;
             return rootY>0 && leafSlices[(rootY-1)*Zone.Width+rootX]==2
-                && CrownSpace(zone,rootX,rootY);
+                && GroveCrownSpace(zone,rootX,rootY)
+                && zone.UpperLayout?.TryStair(x,y,out _)!=true;
         }
 
         internal void BeginFog(Zone zone, Transform grid)
@@ -153,7 +159,7 @@ namespace CavesOfOoo.Rendering
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
-        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -200,6 +206,9 @@ namespace CavesOfOoo.Rendering
                 => At(PeatWorksPalette.BoneVein+Pattern(seam.X,seam.Y)%4),
             "Tepuibone" when slope!=Formation.None => At(PeatWorksPalette.WoodChunk),
             "HollowLog" when grove && GroveProp(e) => At(PeatWorksPalette.ChoirLog),
+            "CompostRow" or "CompostCache" when grove && e.SpatialZone is { HasLoamyard:true } plot &&
+                plot.GetEntityCell(e) is {Level:WalkLevel.Upper} row
+                => At(BedFrame(row.X,row.Y,ArchwayArt.BedLinks(plot,row),e.BlueprintName=="CompostCache")),
             "ChoirTendril" => At(PeatWorksPalette.Voice),
             "GroveRedGrowth" => At(PeatWorksPalette.RedFruit),
             "Player" => At(PeatWorksPalette.Traveler),
@@ -787,7 +796,7 @@ namespace CavesOfOoo.Rendering
                         return entry=(Source.None,0f);
                     if (HasElderSite && x==elderSite.x && y==elderSite.y && EnsureElders())
                         return entry=(Source.Elder,1f);
-                    return entry=CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
+                    return entry=GroveCrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
                         ? (Source.Crown,1f) : (Source.None,0f);
                 }
                 if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID && owner.BlueprintName=="TepuiStone"

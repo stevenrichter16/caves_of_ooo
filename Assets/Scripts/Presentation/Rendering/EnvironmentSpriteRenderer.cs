@@ -1702,6 +1702,9 @@ namespace CavesOfOoo.Rendering
                     else if (outdoors && flat.GroundKind == FlatPixelGreyboxGround.Ground
                         && (flat.LocalGround || ground != flat.GroundTile) && CoveredGrass(cell, flat.Owner))
                         plants.r = Grass;
+                    if (outdoors && ground is ForestFloorTile soil && plants.r<=Grass &&
+                        _peatWorks?.FloorPrint?.Accepts(soil)==true)
+                        plants.r |= ForestBed;
                     if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))
                     {
                         ClaimCell(pos, _struck.Tile, _struck.Before);

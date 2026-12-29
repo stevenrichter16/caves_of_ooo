@@ -146,9 +146,9 @@ namespace CavesOfOoo.Rendering
                 {
                     bool nave=site==0,root=site==1;
                     int baseRock=nave ? (dusk?0x625244:0xa78961) :
-                        root ? (dusk?0x474151:0x727064) : (dusk?0x354750:0x6a8580);
+                        root ? (dusk?0x474151:0x727064) : (dusk?0x40454c:0x858572);
                     int seam=Stipple(baseRock,Ink,8), worn=Stipple(baseRock,0xf1eab9,dusk?2:4);
-                    int gold=nave ? 0xf1bc69 : root ? 0xcb844a : 0x8bd6cd;
+                    int gold=nave ? 0xf1bc69 : root ? 0xcb844a : 0xe1c28e;
                     int thread=Stipple(baseRock,gold,10);
                     for(int v=0;v<12;v++)
                     {
@@ -204,8 +204,36 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(CairnLip+site*32+16*form+mask,234+site*80+form*7+mask);
                         Escarpment(mask,form+site);
+                        // The cut face catches the same pigment as the floor.
+                        // Keep the lower contour and all four joins intact.
+                        if ((mask&4)==0)
+                        {
+                            int a=form==0 ? 4 : 9;
+                            if(nave)
+                            {
+                                Stroke(a+1,12,a+1,18,Ink);
+                                Stroke(a,11,a,17,Stipple(seam,thread,6));
+                                Span(a-2,12,4,thread);
+                                Dot(a-1,13,worn);
+                            }
+                            else if(root)
+                            {
+                                Stroke(a-1,10,a+2,13,wood[1],2);
+                                Stroke(a+2,13,a,18,wood[1]);
+                                Stroke(a+2,13,a+4,16,wood[2]);
+                                Stroke(a,10,a+2,12,thread);
+                            }
+                            else
+                            {
+                                Span(a-3,12,7,seam);
+                                Span(a-2,12,4,thread);
+                                Span(a-3,13,3,worn);
+                                Span(a+1,16,4,seam);
+                                Span(a,15,4,thread);
+                            }
+                        }
                         // The same fault line emerges through ochre scale,
-                        // woody fingers or tufts of wet blue sedge.
+                        // woody fingers or tufts of faded sedge.
                         if((mask&1)==0)
                         {
                             int x=form==0?4:9;
@@ -673,6 +701,8 @@ namespace CavesOfOoo.Rendering
                 int left=(mask&1)!=0?0:2, right=(mask&2)!=0?15:13;
                 int mud=dusk?0x4c3433:0x56392f, ash=dusk?0x795349:0x885741;
                 int thread=dusk?0xaca382:0xb8b782, fern=dusk?0x586a39:0x717c3f;
+                bool old=v==5 || v==7;
+                int loam=old ? (dusk?0x262127:0x362727) : v is 2 or 3 or 6 ? 0x473439 : mud;
                 for(int x=left;x<=right;x++)
                 {
                     int k=Mathf.Min(x,15-x);
@@ -686,7 +716,7 @@ namespace CavesOfOoo.Rendering
                     {
                         int earth = y==top || y==bottom ? 0x403729
                             : y==top+1 ? 0x443128 : y==bottom-1 ? 0x382a27
-                            : y==top+2 && x%5!=0 ? ash : mud;
+                            : y==top+2 && x%5!=0 ? ash : k<2 ? mud : loam;
                         Dot(x,y,earth);
                     }
                     if(k<2) Dot(x,17,fern);
@@ -705,6 +735,25 @@ namespace CavesOfOoo.Rendering
                 Stroke(10,18-v%2,13,17,fern);
                 switch(v)
                 {
+                    case 0: // Folds of russet sacking, no metal glint.
+                        Stroke(3,13,9,15,0x944937,2);
+                        Stroke(4,12,8,13,0xbd7955);
+                        Span(8,15,4,0x783d37); Dot(11,14,ash);
+                        break;
+                    case 2: // The edge of a shell disappearing in a fork.
+                        int shift=N(3)-1;
+                        Stroke(3,16,8,13+shift,thread);
+                        Stroke(8,13+shift,12,14,0x888562);
+                        Stroke(7,14+shift,6,12,thread);
+                        Dot(11,13,thread);
+                        break;
+                    case 5:
+                    case 7:
+                        Stroke(3,16,8,14,0x261e22,2);
+                        Stroke(7,17,12,15,0x291f20,2);
+                        Stroke(3,15,7,13,fern);
+                        if(v==5) Stroke(9,15,10,11,fern);
+                        return;
                     case 1: // Buckled heel caught in the threads.
                         Rect(4,10,5,6,Ink);
                         Rect(4,14,9,4,Ink);

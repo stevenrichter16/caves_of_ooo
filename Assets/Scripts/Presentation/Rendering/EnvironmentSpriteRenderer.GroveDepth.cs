@@ -9,6 +9,8 @@ namespace CavesOfOoo.Rendering
 
     public partial class EnvironmentSpriteRenderer
     {
+        internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
+
         // Both full and incremental paints have already resolved the submitted
         // surfaces. Leaves are in zone order, wind and water in tilemap order.
         internal GroveSurface GroveAt(Zone zone, int key, int slot)
@@ -23,7 +25,7 @@ namespace CavesOfOoo.Rendering
             if (WetSlot(slot)) return GroveSurface.Water;
             if (art.b != 0 || art.g is Herb or Rush or Shrub || art.g == Covered + Rush || art.g == Covered + Shrub)
                 return GroveSurface.Foliage;
-            return art.r == Grass ? GroveSurface.Grass : GroveSurface.Ground;
+            return IsTurf(art.r) ? GroveSurface.Grass : GroveSurface.Ground;
         }
     }
 }

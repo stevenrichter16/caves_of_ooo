@@ -8,6 +8,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Plants ("Wind surfaces by layer", 2D) = "black" {}
         _Blades ("Painted grass tips", 2D) = "black" {}
         _Brush ("Foliage contacts", 2D) = "black" {}
+        _ForestBed ("Exposed soil", 2D) = "black" {}
         [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
         _Channel ("Map channel", Vector) = (0,1,0,0)
         _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
@@ -42,6 +43,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             SAMPLER(sampler_Plants);
             TEXTURE2D(_Blades);
             SAMPLER(sampler_Blades);
+            TEXTURE2D(_ForestBed);
+            SAMPLER(sampler_ForestBed);
             TEXTURE2D(_Brush);
             SAMPLER(sampler_Brush);
             float4 _MainTex_TexelSize;
@@ -255,6 +258,16 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
                 float kind = round(255 * dot(art, _Channel));
+                // A single point-sampled plate across the chunk. Multiply
+                // the original color so local and seasonal lighting still
+                // act on the mark. No material change on fog or coatings.
+                if (kind >= 16)
+                {
+                    kind -= 16;
+                    half4 soil = SAMPLE_TEXTURE2D(_ForestBed, sampler_ForestBed, i.pixel/size*_Plants_TexelSize.xy);
+                    half3 pigment = soil.rgb*(255.0h/128.0h);
+                    i.color.rgb *= lerp(1.0h, pigment*pigment, soil.a);
+                }
                 // A covered plant moves to the layer behind the body.
                 // The negative channel reads that plant without bending the walker.
                 bool occupied = kind == 13 || kind == 14;

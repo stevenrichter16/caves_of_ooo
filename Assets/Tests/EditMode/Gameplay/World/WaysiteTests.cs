@@ -37,6 +37,44 @@ namespace CavesOfOoo.Tests
             for (int y = 0; y < Zone.Height; y++) for (int x = 0; x < Zone.Width; x++) z.AddEntity(factory.CreateEntity("Grass"), x, y);
             return z;
         }
+        [Test]
+        public void GathererCampsKeepOneRealBasketNoteAndBedOnThreeCells()
+        {
+            var seen = new HashSet<string>();
+            for (int seed=0; seed<32; seed++)
+            {
+                var z=Open("Overworld.5.0.0");
+                var builder=new WaysiteBuilder(BiomeType.Grovelands,1,seed);
+                var pipeline=new System.Random(seed);
+                var expected=new System.Random(seed);
+                Assert.True(builder.BuildZone(z,factory,pipeline));
+                Assert.AreEqual(expected.Next(),pipeline.Next());
+                CollectionAssert.AreEqual(new[]{"GatherersRest"},builder.Placed);
+                Assert.AreEqual(3,z.GenReservedCells.Count);
+                int x0=z.GenReservedCells.Min(c=>c.Item1), y0=z.GenReservedCells.Min(c=>c.Item2);
+                var shape="";
+                var pieces=new List<string>();
+                foreach(var (x,y) in z.GenReservedCells.OrderBy(c=>c.Item2).ThenBy(c=>c.Item1))
+                {
+                    var cell=z.GetCell(x,y);
+                    var item=cell.Objects.Single(o=>!o.HasTag("Terrain"));
+                    var name=item.BlueprintName;
+                    if(name.StartsWith("WaysiteNoteGatherer"))
+                    {
+                        Assert.NotNull(item.GetPart<ReadableDocumentPart>());
+                        name="Note";
+                    }
+                    if(name=="WovenBasket") Assert.NotNull(item.GetPart<ContainerPart>());
+                    if(name=="Bedroll") Assert.NotNull(item.GetPart<BedPart>());
+                    pieces.Add(name);
+                    shape+=$"{name}:{x-x0},{y-y0}/";
+                }
+                CollectionAssert.AreEquivalent(new[]{"Bedroll","Note","WovenBasket"},pieces);
+                seen.Add(shape);
+            }
+            Assert.AreEqual(6,seen.Count);
+        }
+
         static WaysiteKind Kind(string id, string[] rows, Dictionary<char, string> legend, params string[] notes)
             => new WaysiteKind { Id = id, Weight = 10, Notes = notes, Stamp = new StructureStamp { Name = id, Rows = rows, Legend = legend, Chance = 100 } };
         static int Recorded(string kind) => DiagQuery.Apply(new DiagQuery.Filter { Category = "worldgen", Kind = kind, Limit = 200 }).Records.Count;

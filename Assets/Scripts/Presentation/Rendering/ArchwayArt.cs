@@ -76,13 +76,16 @@ namespace CavesOfOoo.Rendering
             foreach(var pair in layout.Supports) if(CanCut(pair.Key.x,pair.Key.y)) cuts++;
             int bridleFrames=zone.HasHoneyBank ? RillFrames : zone.HasKitchenWalk ? 8+FieldFrames : zone.HasStoneYard ? RoomFrames+LarkspurFrames+6 : 0;
             if(zone.HasWheelYard)bridleFrames+=3;
-            int rows=(bridleFrames+(zone.HasRillway ? RillFrames : 0)+(zone.HasLarkspur ? LarkspurFrames+RoomFrames : 0)+(zone.HasThornstep ? 8+(zone.HasFallowBank ? FieldFrames : 0) : 0)+(zone.HasWaypost ? RoomFrames+(zone.HasWicketMill ? 1 : 8) : 0)+(zone.HasFarmstead ? RoomFrames+(zone.HasBakehouse ? 4 : 6) : 0)+cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? RoomFrames : zone.HasSkycup ? RoomFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasMeadowBank || zone.HasFallowBank ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
+            var bank=FormationBank(zone);
+            bool grove=bank!=Bank.None && Style==PlatformArtMode.Original;
+            int rows=((grove ? 2 : 0)+bridleFrames+(zone.HasRillway ? RillFrames : 0)+(zone.HasLarkspur ? LarkspurFrames+RoomFrames : 0)+(zone.HasThornstep ? 8+(zone.HasFallowBank ? FieldFrames : 0) : 0)+(zone.HasWaypost ? RoomFrames+(zone.HasWicketMill ? 1 : 8) : 0)+(zone.HasFarmstead ? RoomFrames+(zone.HasBakehouse ? 4 : 6) : 0)+cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? RoomFrames : zone.HasSkycup ? RoomFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasMeadowBank || zone.HasFallowBank ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
                 name=zone.HasWheelYard ? "Wheelwright" : zone.HasHoneyBank ? "Honey bank" : zone.HasKitchenWalk ? "Kitchen walk" : zone.HasStoneYard ? "Drovers’ yard" : zone.HasRillway ? (zone.HasRushPier ? "Wickrush pier" : "Hive walk") : zone.HasLarkspur ? (zone.HasLampWalk ? "Lamp walk" : "Herb walk") : zone.HasWaypost ? (zone.HasWicketMill ? "Joinery crossing" : "Old Road aid post") : zone.HasProducePorch ? "West-bank produce porch" : zone.HasSupplyYard ? "Cinderhold supply yard" : zone.HasWayside ? "Pilgrimage Rim" : zone.HasSuncut ? "Dry Rim terrace" : zone.HasGreenfold ? "Green Rim growing bank" : zone.HasSkycup ? "Summit quartzite" : zone.HasHeartwood ? "Stump fossil wood" : zone.HasWillowbank ? "River Meadow banks" : zone.HasFallowBank ? "Fallow banks" : zone.HasMeadowBank ? "Flower Meadow banks" : zone.HasHeadgate ? "Hedgerow packing banks" : zone.HasLoamyard ? "Rot Choir compost beds" : zone.HasSpringwell ? "Spring Grove root bank" : zone.HasSporewalk ? "Fruiting Wall shelf" : zone.HasMossreach ? "Tendril Fen speaking bank" : zone.HasStrandline ? "Brine Lens high water mark" : zone.HasFirebreak ? "Wind Barrens ironstone" : zone.HasWaystation ? "Caravan Road courts" : zone.HasDunePass ? "Windward dune" : zone.HasPortico ? "Ruin Field sandstone" : salt ? "Pale salt outcrops" : copse ? "Drowned copse" : peat ? "Sodden peat rim" : farm ? "Spread grain bank" : crossing ? "Sodden trestles" : "Old Road limestone", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
+            var materials=grove ? LoadTilesetPixels("living-banks") : null;
             bool planted=zone.HasHoneyBank && TryHoneyBank(layout);
             int first=Zone.Width;
             if(farm) foreach(var pair in layout.Supports) first=Math.Min(first,pair.Key.x);
@@ -115,6 +118,8 @@ namespace CavesOfOoo.Rendering
                 else if(style!=0) surface.DrawHolloway(layout,x,y,style);
                 else if (fromTileset)
                 {
+                    if (materials!=null && entry.Value==UpperSupport.Solid)
+                        surface.DressBank(materials,bank,layout,x,y);
                     if (peat)
                     {
                         var grass=zone.GetCell(x,y).Objects;
@@ -202,6 +207,13 @@ namespace CavesOfOoo.Rendering
                     else steps.Steps();
                     Floor.Add(foot,Frame());
                 }
+            }
+            if (grove && LoadTilesetPixels("upper-grovelands-moss") is { } moss)
+            {
+                new Painter(pixels,tiles.Count,frameHeight).StairHead(moss,true);
+                WestHead=Frame();
+                new Painter(pixels,tiles.Count,frameHeight).StairHead(moss,false);
+                EastHead=Frame();
             }
             for (int damage=0;damage<crates.Length;damage++)
             {

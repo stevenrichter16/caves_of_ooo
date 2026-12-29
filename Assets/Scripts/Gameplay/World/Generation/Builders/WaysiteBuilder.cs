@@ -97,7 +97,10 @@ namespace CavesOfOoo.Core
                 int ax = local.Next(EdgeMargin, maxX), ay = local.Next(EdgeMargin, maxY);
                 if (!LandmarkBuilder.CanPlaceAt(zone, stamp, ax, ay) || !OpenGround(zone, stamp, ax, ay)) continue;
                 if (before < 0) (before, partsBefore) = Reach(zone);
-                var record = LandmarkBuilder.ApplyRecorded(zone, factory, local, stamp, ax, ay);
+                var placement = biome == BiomeType.Grovelands && kindId == "GatherersRest" &&
+                    ReferenceEquals(kinds, WaysiteCatalog.For(biome))
+                    ? GathererCamp(zone, stamp, ax, ay) : stamp;
+                var record = LandmarkBuilder.ApplyRecorded(zone, factory, local, placement, ax, ay);
                 if (record.Created.Count != expected) { Undo(zone, record); reason = "incomplete"; continue; }
                 int closed = 0;
                 foreach (var (x, y) in record.Reserved) if (!zone.GetCell(x, y).IsPassable()) closed++;
@@ -105,11 +108,67 @@ namespace CavesOfOoo.Core
                 if (after < before - closed || partsAfter > partsBefore) { Undo(zone, record); reason = "cuts-route"; continue; }
                 if (kindId == "FallenCart") CartHarnessPart.Install(zone, factory, record.Created);
                 if (Diag.IsChannelEnabled("worldgen"))
-                    Diag.Record("worldgen", "WaysitePlaced", payload: new { zone = zone.ZoneID, kind = kindId, ax, ay, owners = record.Created.Count });
+                    Diag.Record("worldgen", "WaysitePlaced", payload: new { zone = zone.ZoneID, kind = kindId,
+                        ax, ay, owners = record.Created.Count, rows = string.Join("/", placement.Rows) });
                 return true;
             }
             Refuse(zone, kindId, reason);
             return false;
+        }
+
+        // Keep the original anchor roll, resolved note and stock. Fit the
+        // bed against cover, with the paper towards open ground. Additional
+        // rows never reach into a new travel lane. A narrow site can always
+        // take the old three-cell footprint, facing either way.
+        StructureStamp GathererCamp(Zone zone, StructureStamp original, int ax, int ay)
+        {
+            var plan = zone.PendingSpring ?? zone.PendingWall ?? zone.PendingFen ?? zone.PendingCompost;
+            var camps = WaysiteCatalog.GathererCamps;
+            int start = (int)(WaysitePlan.Rank(worldSeed, zone.ZoneID, "gatherer-rest") % (uint)camps.Length);
+            var test = new StructureStamp { Name = original.Name, Legend = original.Legend,
+                MinTier = original.MinTier, Chance = 100 };
+            // The stair and the spring bank are fitted in different
+            // generation passes. Leave the full three-cell buffer beside
+            // an existing descent, even when a smaller frontage would fit.
+            // Keep the same frontage on the outer four columns, where
+            // later population and exit approaches share the edge cells.
+            bool narrow=ax<2*EdgeMargin || ax+original.Width>Zone.Width-2*EdgeMargin;
+            for (int y=ay-2; y<=ay+2; ++y)
+            for (int x=ax-1; x<=ax+original.Width; ++x)
+                foreach (var obj in zone.GetCell(x,y).Objects)
+                    if (obj.HasPart<StairsDownPart>() || obj.HasPart<StairsUpPart>()) narrow=true;
+            int best = -1;
+            var choice = original.Rows;
+            for (int i=0; i<camps.Length; ++i)
+            {
+                test.Rows = camps[(start+i)%camps.Length];
+                if (narrow && test.Height>1 || ay+test.Height>Zone.Height-EdgeMargin ||
+                    !LandmarkBuilder.CanPlaceAt(zone,test,ax,ay) || !OpenGround(zone,test,ax,ay)) continue;
+                int score = 0;
+                for (int j=0; j<test.Height; ++j)
+                for (int k=0; k<test.Rows[j].Length; ++k)
+                {
+                    int x = ax+k, y = ay+j;
+                    if (j>0 && plan?.IsApproach(x,y)==true) score -= 10;
+                    if (test.Rows[j][k]=='b')
+                    {
+                        if (Shelter(x-1,y) || Shelter(x+1,y) || Shelter(x,y-1)) score+=2;
+                    }
+                    else if (test.Rows[j][k]=='n' && !Shelter(x,y+1)) score++;
+                }
+                if (score<=best) continue;
+                best=score;
+                choice=test.Rows;
+            }
+            test.Rows = choice;
+            return test;
+
+            bool Shelter(int x,int y)
+            {
+                foreach (var obj in zone.GetCell(x,y).Objects)
+                    if (obj.BlueprintName is "Tree" or "VineWall" or "Bush") return true;
+                return false;
+            }
         }
 
         /// <summary>Every footprint cell holds its ground and nothing else. Passability alone let a trough
