@@ -566,8 +566,10 @@ def surface_watch(p, b, t, depth):
             p.line("#c0f0cc", (5, y - 1), (7, y - 2), (9, y - 1))
             p.line("#2d4737", (6, y - 1), (8, y - 1))
             p.line(INK, (2, y), (8, y))
-            p.line("#ecffcd", (1, y + 1), (5, y + 1))
-            p.line("#d2e1a4", (6, y + 1), (9, y + 2))
+            # Leave a dark notch between the gold iris and the nose.
+            p.line("#ecffcd", (1, y + 1), (4, y + 1))
+            p.line(INK, (5, y + 1), (6, y + 1))
+            p.line("#d2e1a4", (7, y + 1), (9, y + 2))
             p.dot(1, y, "#f2ebb2")
             p.dot(2, y, INK)
             p.line("#284645", (1, y + 2), (7, y + 2))
@@ -575,6 +577,10 @@ def surface_watch(p, b, t, depth):
                 # Mask the descending iris, including the last step before
                 # the water cuts the rest of the face off at row 15.
                 p.line("#284645", (7, 7 + drop), (8, 7 + drop))
+            elif drop >= 8:
+                # At full depth the descending brow shines through on
+                # the last wet row, directly beneath the watching eye.
+                p.line("#284645", (6, 14), (8, 14))
             p.dot(7, y, "#ffffef")
             p.dot(8, y, "#ffda50")
             p.line("#eead39", (7, y + 1), (8, y + 1))
