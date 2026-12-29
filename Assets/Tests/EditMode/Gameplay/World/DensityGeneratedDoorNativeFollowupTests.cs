@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,18 +12,40 @@ namespace CavesOfOoo.Tests
     public sealed class DensityGeneratedDoorNativeFollowupTests
     {
         const BindingFlags Static=BindingFlags.Static|BindingFlags.NonPublic;
-        readonly List<(IDictionary dictionary,List<DictionaryEntry> entries)> saved=new List<(IDictionary,List<DictionaryEntry>)>();
-        bool loaded;HotbarSaveFixture isolation;EntityFactory factory;
+        static readonly FieldInfo Session = typeof(HouseDramaRuntime).GetField("_session", Static);
+        static readonly FieldInfo LoaderReady = typeof(HouseDramaLoader).GetField("_loaded", Static);
+        HouseDramaStatePart previousSession;
+        List<HouseDramaData> previousDefinitions;
+        HotbarSaveFixture isolation;
+        EntityFactory factory;
         [SetUp]public void Setup()
         {
-            foreach(var type in new[]{typeof(HouseDramaLoader),typeof(HouseDramaRuntime)})
-            {var d=(IDictionary)type.GetField("_dramas",Static).GetValue(null);var copy=new List<DictionaryEntry>();foreach(DictionaryEntry e in d)copy.Add(e);saved.Add((d,copy));d.Clear();}
-            loaded=(bool)typeof(HouseDramaLoader).GetField("_loaded",Static).GetValue(null);typeof(HouseDramaLoader).GetField("_loaded",Static).SetValue(null,true);
+            // A detached generation probe needs its own unbound session. Leave
+            // the previous world's residents and generation owner intact.
+            previousSession = (HouseDramaStatePart)Session.GetValue(null);
+            previousDefinitions = (bool)LoaderReady.GetValue(null) ? HouseDramaLoader.GetAll() : null;
+            HouseDramaLoader.Reset();
+            HouseDramaRuntime.Reset();
             isolation=new HotbarSaveFixture(false,false);factory=new EntityFactory();factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath,"Resources/Content/Blueprints/Objects.json")));
         }
-        [TearDown]public void Cleanup(){isolation?.Dispose();foreach(var pair in saved){pair.dictionary.Clear();foreach(var e in pair.entries)pair.dictionary.Add(e.Key,e.Value);}saved.Clear();typeof(HouseDramaLoader).GetField("_loaded",Static).SetValue(null,loaded);}
+        [TearDown] public void Cleanup()
+        {
+            try { isolation?.Dispose(); }
+            finally
+            {
+                Session.SetValue(null, previousSession);
+                HouseDramaLoader.Reset();
+                if (previousDefinitions == null) LoaderReady.SetValue(null, false);
+                else foreach (var data in previousDefinitions) HouseDramaLoader.Register(data);
+            }
+        }
         void Register(string role)
-        {var data=new HouseDramaData{ID="DoorContextProbe",NpcRoles=new List<NpcRoleData>{new NpcRoleData{Id="door-npc",Role=role,Alive=true}}};HouseDramaLoader.Register(data);HouseDramaRuntime.RegisterDrama(data);}
+        {
+            var data=new HouseDramaData{ID="DoorContextProbe",NpcRoles=new List<NpcRoleData>{new NpcRoleData{Id="door-npc",Role=role,Alive=true}}};
+            HouseDramaLoader.Register(data);
+            HouseDramaRuntime.BeginSession();
+            Assert.True(HouseDramaRuntime.IsDramaRegistered(data.ID));
+        }
         [TestCase("RisingInheritor",true)][TestCase("RisingInheritor",false)]
         [TestCase("DiminishedHead",true)][TestCase("DiminishedHead",false)]
         [TestCase("NamedAntagonist",true)][TestCase("NamedAntagonist",false)]
@@ -32,7 +53,7 @@ namespace CavesOfOoo.Tests
         public void LateDramaResidentsOnlyGainDoorPermissionInExplicitOrdinaryContext(string role,bool enabled)
         {
             Register(role);var zone=new Zone("drama-context");var builder=new HouseDramaZoneBuilder("DoorContextProbe");
-            typeof(HouseDramaZoneBuilder).GetProperty("CanOpenOrdinaryDoors")?.SetValue(builder,enabled);
+            builder.CanOpenOrdinaryDoors = enabled;
             Assert.True(builder.BuildZone(zone,factory,new System.Random(64)));var npc=zone.GetReadOnlyEntities().Single(e=>e.HasPart<HouseDramaPart>());
             Assert.AreEqual(enabled,npc.HasTag("CanOpenDoors"));Assert.AreEqual("door-npc",npc.GetPart<HouseDramaPart>().NpcId);
         }
@@ -43,7 +64,7 @@ namespace CavesOfOoo.Tests
             var pipeline=(ZoneGenerationPipeline)typeof(OverworldZoneManager).GetMethod("GetPipelineForZone",BindingFlags.NonPublic|BindingFlags.Instance).Invoke(manager,new object[]{id});
             Assert.True(pipeline.Builders.Any(b=>b is VillageDoorPlacementBuilder));var drama=pipeline.Builders.OfType<HouseDramaZoneBuilder>().Single();
             Assert.True(drama.RespectReservations,"Late residents must keep doorway and approaches free.");
-            Assert.AreEqual(true,typeof(HouseDramaZoneBuilder).GetProperty("CanOpenOrdinaryDoors")?.GetValue(drama));
+            Assert.True(drama.CanOpenOrdinaryDoors);
             var zone=manager.GetZone(id);var residents=zone.GetReadOnlyEntities().Where(e=>e.HasPart<HouseDramaPart>()).ToArray();Assert.IsNotEmpty(residents);
             foreach(var resident in residents){Assert.True(resident.HasTag("CanOpenDoors"));var c=zone.GetEntityCell(resident);Assert.False(zone.GenReservedCells.Contains((c.X,c.Y)));}
         }

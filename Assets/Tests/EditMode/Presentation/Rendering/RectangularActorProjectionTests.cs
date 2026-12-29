@@ -132,22 +132,27 @@ namespace CavesOfOoo.Tests
             Vector3 start = Anchor(8, 9);
             Vector3 end = Anchor(8 + dx, 9 + dy);
             Reveal(8 + dx, 9 + dy);
-            Assert.IsTrue(EntityVisualCatalog.TryGetAsset(_actor, out var asset));
-            float duration = asset.Definition.GetDuration(EntityVisualState.Walk);
+            Assert.IsTrue(EntityVisualCatalog.TryGetAsset(_actor, out _));
 
             Assert.IsTrue(MovementSystem.TryMove(_actor, _zone, dx, dy));
             Assert.AreEqual((8 + dx, 9 + dy), _zone.GetEntityPosition(_actor),
                 "Simulation moves immediately; presentation alone interpolates.");
             _renderer.SyncZone(_zone);
-            Assert.That(View().position.x, Is.EqualTo(start.x).Within(0.0001f));
-            Assert.That(View().position.y, Is.EqualTo(start.y).Within(0.0001f));
-            Tick(duration * 0.5f);
-            Vector3 midpoint = (start + end) * 0.5f;
-            midpoint.x = Mathf.Round(midpoint.x * 16f) / 16f;
-            midpoint.y = Mathf.Round(midpoint.y * 16f) / 16f;
-            AssertPosition(midpoint, View().position);
+            // Sorting follows the committed destination for the entire stride.
+            start.z = end.z;
+            AssertPosition(start, View().position);
 
-            Tick(duration * 0.5f);
+            // The first 30 ms accelerate from rest, covering 15 ms of cruise
+            // distance. At 50 ms the feet have traveled (15 + 20) / 120 cells.
+            Tick(.050f);
+            Vector3 moving = start + (end - start) * (35f / 120f);
+            moving.x = Mathf.Round(moving.x * 64f) / 64f;
+            moving.y = Mathf.Round(moving.y * 64f) / 64f;
+            AssertPosition(moving, View().position);
+
+            Tick(.070f); // Plant at 120 ms.
+            AssertPosition(end, View().position);
+            Tick(.072f); // The body settles over stationary feet.
             AssertPosition(end, View().position);
             _renderer.SyncZone(_zone);
             AssertPosition(end, View().position);
