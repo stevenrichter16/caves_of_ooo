@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
             readonly int seed;
             bool onBank;
             int last, start, played, study;
-            int stagedAt, closeRow, settleUntil;
+            int stagedAt, closeRow, openPhase, settleUntil;
             Cell at;
 
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
@@ -72,7 +72,7 @@ namespace CavesOfOoo.Rendering
                 if (opening)
                 {
                     stagedAt = first;
-                    closeRow = -1;
+                    closeRow = openPhase = -1;
                     settleUntil = 0;
                 }
                 if (closeRow < 0)
@@ -85,23 +85,32 @@ namespace CavesOfOoo.Rendering
                         ("Furrowstalker", 2) when Busy(1, anticipate) => 0,
                         ("PrickleBrowGecko", 3) when Busy(-1, anticipate) => 1,
                         ("PrickleBrowGecko", 4) when Busy(1, anticipate) || Occupied(-1) => 2,
+                        ("Riverwarden", 2) when Busy(-1, anticipate) => 3,
                         _ => -1
                     };
-                    // A surprise arrival after the strike must not conjure
-                    // the insect again. Settle on planted feet. The stalk
-                    // can still finish its swallow if contact already landed.
-                    if (!opening)
+                    // A cell repaint can fall within the same body step.
+                    // Finish a swallow only if the catch was already drawn.
+                    // Once a fish has leapt, never replay it beneath the jaw.
+                    if (closeRow < 0)
+                        openPhase = phase;
+                    else if (!opening)
                         settleUntil = closeRow switch
                         {
                             0 when phase >= 21 => 30,
                             1 when phase >= 24 => Frames,
-                            2 when phase >= 18 => 27,
+                            2 when openPhase >= 17 => 27,
                             2 when phase >= 16 => Frames,
+                            3 when openPhase >= 16 => 20,
+                            3 when openPhase >= 6 => Frames,
                             _ => 0
                         };
                 }
                 if (phase < settleUntil)
-                    index += (closeRow == 0 ? 30 : Frames - 1) - phase;
+                {
+                    // Landing, lifted chin or a quiet stance.
+                    int hold = closeRow == 0 ? 30 : settleUntil == 20 ? 20 : Frames - 1;
+                    index += hold - phase;
+                }
                 return closeRow;
             }
 
@@ -181,7 +190,7 @@ namespace CavesOfOoo.Rendering
 
         // Only load the short strips when two visible bodies actually
         // share the reach of a lure or hunt. Keep the original pose IDs.
-        const int CloseCount = 3;
+        const int CloseCount = 4;
         Texture2D closeAtlas;
         Tile[] closePoses;
 

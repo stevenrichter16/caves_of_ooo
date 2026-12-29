@@ -8,6 +8,7 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Riverwarden", "16.8", 3, -1, 3)]
         [TestCase("Furrowstalker", "11.3", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", "2.3", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", "2.3", 5, 1, 2)]
@@ -16,6 +17,7 @@ namespace CavesOfOoo.Tests
         {
             zone = Attach("Overworld." + address + ".0");
             Add("Grass");
+            if (species == "Riverwarden") Add("WaterPuddle");
             var animal = Add(species);
             var neighbor = Add(species, X + side);
             using var paint = new Paint(world, zone);
@@ -112,6 +114,11 @@ namespace CavesOfOoo.Tests
             Assert.True(imported);
         }
 
+        [TestCase("Riverwarden", 3, -1, 3, 5, 5)]
+        [TestCase("Riverwarden", 3, -1, 3, 8, 36)]
+        [TestCase("Riverwarden", 3, -1, 3, 16, 36)]
+        [TestCase("Riverwarden", 3, -1, 3, 17, 20)]
+        [TestCase("Riverwarden", 3, -1, 3, 25, 25)]
         [TestCase("Furrowstalker", 3, 1, 0, 18, 18)]
         [TestCase("Furrowstalker", 3, 1, 0, 22, 30)]
         [TestCase("PrickleBrowGecko", 4, -1, 1, 11, 11)]
@@ -137,11 +144,37 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(offset + phase % 36, index);
                 bool busy = phase >= when && phase < 36;
                 Assert.AreEqual(busy ? strip : -1, observer.CloseRow(species, ref index));
-                int visible = busy && phase < resume ? (strip == 0 ? 30 : 35) : phase % 36;
+                int planted = strip == 0 ? 30 : resume == 20 ? 20 : 35;
+                int visible = busy && phase < resume ? planted : phase % 36;
                 Assert.AreEqual(offset + visible, index);
             }
         }
 
+        [TestCase("PrickleBrowGecko", 5, 1, 2, 17, 27, 35)]
+        [TestCase("Riverwarden", 3, -1, 3, 16, 20, 20)]
+        public void WildlifeSpaceRemembersAContactWhenAnotherActorArrivesInTheSamePose(
+            string species, int study, int side, int strip, int contact, int resume, int planted)
+        {
+            var watcher = new FieldBehaviorArt.Watch(Add(species));
+            var here = zone.GetCell(X, Y);
+            int offset = (study - 1) * 36;
+            for (int i = 0; i <= contact; ++i)
+            {
+                int index = watcher.Sample(here, 100 + i, study, false);
+                Assert.AreEqual(-1, watcher.CloseRow(species, ref index));
+                Assert.AreEqual(offset + i, index);
+            }
+            Add("Player", X + side);
+            // The first repaint repeats the body step that showed the catch.
+            for (int i = contact; i < 36; ++i)
+            {
+                int index = watcher.Sample(here, 100 + i, study, false);
+                Assert.AreEqual(strip, watcher.CloseRow(species, ref index));
+                Assert.AreEqual(offset + (i < resume ? planted : i), index);
+            }
+        }
+
+        [TestCase("Riverwarden", 3, -1, 3)]
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", 5, 1, 2)]
@@ -161,6 +194,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual((study - 1) * 36 + 1, index);
         }
 
+        [TestCase("Riverwarden", 3, -1, 3)]
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", 5, 1, 2)]

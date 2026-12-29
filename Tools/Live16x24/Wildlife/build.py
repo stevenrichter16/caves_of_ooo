@@ -77,20 +77,22 @@ def close_quarters(folder):
     # Keep these in the same order as FieldBehaviorArt.Watch.CloseRow.
     context = folder / "Context"
     context.mkdir(exist_ok=True)
-    strips = (close.pounce, close.lure, close.stalk)
+    strips = (
+        (close.pounce, "furrowstalker", pack.Stage),
+        (close.lure, "pricklebrow_gecko", marsh.Pen),
+        (close.stalk, "pricklebrow_gecko", marsh.Pen),
+        (close.silver_catch, "riverwarden", marsh.Pen),
+    )
     atlas = Image.new("RGBA", (576, 64 * len(strips)))
-    for row, act in enumerate(strips):
-        hunter = act is close.pounce
-        body = bodies.draw("furrowstalker" if hunter else "pricklebrow_gecko")
+    for row, (act, species, stage) in enumerate(strips):
+        body = bodies.draw(species)
         seen = set()
         for j in range(36):
-            pen = pack.Stage() if hunter else marsh.Pen()
+            pen = stage()
             if j in (0, 35):
                 pen.im.paste(body, (8, 8))
-            elif hunter:
-                act(pen, body, j / 35)
             else:
-                act(pen, j / 35)
+                act(pen, body, j / 35)
             x0, y0, x1, y1 = pen.im.getbbox()
             assert 8 <= x0 and x1 <= 24 and 4 <= y0 and y1 <= 28, (act.__name__, j)
             seen.add(pen.im.tobytes())

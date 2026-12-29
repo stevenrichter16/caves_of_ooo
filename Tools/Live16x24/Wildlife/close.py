@@ -1,9 +1,9 @@
-"""Alternate staging for three existing idles when the next cell is busy.
+"""Shorter versions of existing idles when the next cell is busy.
 
-The two hunters still follow the same 36-beat timeline. Keep the little
-insects on the ground in front of them, clear of neighboring bodies.
+Keep prey clear of neighboring bodies on the same 36-beat timeline.
 """
 
+import marsh
 import pack
 import pricklebrow as g
 
@@ -97,7 +97,7 @@ GNAT = ((0, 13), (0, 14), (1, 15), (1, 15), (1, 14), (1, 13),
         (1, 12), (0, 11), (0, 11), (1, 11), (1, 11))
 
 
-def lure(p, t):
+def lure(p, _body, t):
     j = round(35 * t)
     z = g.hold(t, 0.02, 0.19, 0.68, 0.95)
     g.pose(p, lift=-1.5 * z, reach=-z, brace=z, tail_cel=CURL[g.LURE_BENDS[j]])
@@ -108,7 +108,7 @@ def lure(p, t):
         p.dot(x + j % 2, y - 1, "#c6f5d9")
 
 
-def stalk(p, t):
+def stalk(p, _body, t):
     j = round(35 * t)
     coil = g.hold(t, 0.05, 0.28, 0.39, 0.49)
     snap = g.hold(t, 0.39, 0.5, 0.58, 0.76)
@@ -134,3 +134,49 @@ def stalk(p, t):
             p.dot(u + 1, v + 1 - j % 2, g.INK)
             p.dot(u, v - 1, g.EYE)
         p.dot(u, v, "#f48428")
+
+
+def silver_catch(p, body, t):
+    # The fish turns up under the jaw. It keeps its fork until the catch
+    # has cleared the water, then disappears before the throat rises.
+    j = round(35 * t)
+    coil = marsh.hold(j, 2, 6, 9, 13)
+    snap = marsh.hold(j, 11, 14, 16, 20)
+    chin = marsh.hold(j, 16, 21, 24, 29)
+    gape = marsh.hold(j, 9, 13, 14, 17)
+    marsh.warden_rig(
+        p, body, lift=2 * coil - 4 * snap + 4 * chin,
+        y=-coil + 0.6 * snap, jaw=7 * gape, blink=16 <= j < 19,
+    )
+    if 3 <= j <= 11:
+        x = 15 - j
+        y = (18, 18, 18, 17, 17, 17, 18, 18, 17)[j - 3]
+        p.oval(x, y, 3, 1, "#92ebff", "#10353e")
+        p.dot(x - 1, y, marsh.INK)
+        p.dot(x + 1, y - 1, marsh.GLINT)
+        p.dot(x, y, "#d2fcff")
+        p.dot(x + 1, y + 1, "#40adbd")
+        p.line("#f4905b", (x + 3, y - 1), (x + 2, y), (x + 3, y + 1))
+    if 7 <= j <= 15:
+        wave = j - 6
+        x = 8 + round(wave * 0.75)
+        z = marsh.arch(wave / 9)
+        p.dot(x, 18 - round(3 * z), marsh.WET)
+        p.dot(x - 1, 18 - round(2 * z), marsh.GLINT)
+    if 12 <= j <= 19:
+        x, y = ((3, 16), (2, 15), (2, 15), (2, 15),
+                (2, 15), (2, 14), (2, 12), (2, 9))[j - 12]
+        if j <= 15:
+            p.oval(x, y, 1, 2, "#8cdae6", "#0d404a")
+            p.dot(x, y - 1, marsh.GLINT)
+            p.dot(x, y + 1, "#61b3c9")
+            p.dot(x - 1, y - 1, marsh.INK)
+        if j <= 17:
+            p.dot(x, y, "#e4fffb")
+            p.dot(x + 1, y - 1, marsh.WET)
+        p.line("#f4905b", (x - 1, y + 2), (x, y + 1), (x + 1, y + 2))
+    if 21 < j < 32:
+        swallow = (j - 21) / 11
+        u, v = 4 + 4 * swallow, 13 - 2 * chin
+        p.oval(u, v, 2, round(marsh.arch(swallow)), "#7a8851", marsh.INK)
+        p.line("#b3b880", (u - 1, v), (u + 1, v))
