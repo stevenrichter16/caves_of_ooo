@@ -95,3 +95,23 @@ The early geometry proposal shown here compiled but failed five Unity cases. The
 A side view kept the chest low, but the legs dissolved on rock. The thinnest design spent only 76 opaque pixels compared with 131 in the sixth candidate. The projected overhead animal was more substantial. Its open space behind the hip helped one blind viewer follow the direction. The widest pads became long ears. The deepest shoulder hid the amber throat. All are working drawings over sampled ground.
 
 The blind viewer of the six-row motion study saw all six lower, lengthen to the left and return while facing right. They picked rows two and six for facing and read six as a low, slinking lizard. They described a rearing rodent in the stills and missed the insect in every row. Rows three and six use the same body. Six moves the head less. Keep that quieter brace. Give the visitor two separate pale wings, a dark point under the abdomen and a pursuit that changes direction two poses after the tail. In the open flight it occupies 11 or 13 source pixels from 2 through 32, with at least one clear pixel between it and the animal. Preserve the tighter sequence under the hip in a crowd.
+
+## The seventh pass in company
+
+[Five short pulls](HerdTug.png) · [Wing and straw studies](ShoreStudies.png)
+
+**W01 · Clover Tug.** The open shoot reaches column 29 on a Field drawing. In the herd it grew through the next animal’s hind leg. Drawing a shoot behind the forefeet obscured the first bend. Moving it high erased the interval between reach and bite. In the fifth drawing, let the plant grow at the outer edge of the animal’s own cell. Pull toward the chest and release on 20. Keep the root at column 23. The final version delays the fork’s entry between the hooves and folds the chewed end down from the lip.
+
+**W01 · Nose to Nose.** Placing the narrow tug and nod on the same small page lets the adult keep a complete reed crest. A provisional copy of the nod had a problem. Suddenly replacing a visit with a solitary nod moved two planted hooves. A better pair lets the neck incline toward the calf on the same stance. At pose 13, 67 opaque adult pixels on the Field drawing and 33 on Common had changed on switching. The paired drawings remove this difference.
+
+**W04 · Little Passenger.** Follow the left-facing bird as it hops from the back to the snout. The first study recovered the breast but lost a wing in the reeds. C gave it a second low warm patch that resembled a foot. Choose B’s rusty cheek, two touching cream pixels and cooler wing bar. Keep the flight and the feet.
+
+**W05 · Nest Litter.** A’s highlight went through a tuft. C’s dark mass looked like a beetle or pickup. B gives the turning straw a dark underside and lowers the flight a pixel as the toes extend. Keep three kicks. Add no particles. The larger tests belong in the dusty Stump, where the older kicks could be mistaken for a sand rub.
+
+## Which end is the hunter?
+
+[Brush](HunterBrush.png) · [Jaw](HunterPoint.png) · [Ears and cheek](HunterEars.png) · [Four sites](HunterSites.png) · [Six jumps](HunterRun.png)
+
+A conflicting first impression warranted another structural check on the Furrowstalker. Each lineup begins with the seventh body and tries six variations. The site plate uses the path, green stems, ripe stems and night, top to bottom. The six columns become the six rows of the jump plate. Their order is the current drawing, Lash, Cream, Arrow, Bound and Rise.
+
+Rise helps the shape of a stationary animal. In the jump, the heavier and lower brushes become harder to follow in the furrow. The two most pointed faces shorten the space between tooth and forefoot at landing. The pale face loses the break from the chest. Keep the original of these six for its raised brush, dark band under the eye and visible wrist. An initial reversal at 1× remains in the recognition record.

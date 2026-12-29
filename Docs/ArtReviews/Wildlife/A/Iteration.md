@@ -185,3 +185,38 @@ The pounce read in the right direction at 1× for the first time in three rounds
 - At the gorge, all 206 visible and explored spray beds out of 290 in the captured zone recorded the basin material, including three occupied cells. A swimmer had the same underlying surface as the four exposed stock-40 pools around it. The wider selection passed 1,928 of 1,932 cases with no failures. One skipped and three inconclusive checks missed known allocations in their controls.
 
 The seventh candidate addresses the social overlap, tail continuity and flight path. Neither the retention advice nor the proposed changes constitute creative approval.
+
+## Seventh integrated review
+
+[First look](Studies/SeventhLook.png) · [Ordered samples](Studies/SeventhMotion.png) · [Correction studies](Studies/README.md#the-seventh-pass-in-company)
+
+The build at `bf94ca347` kept the adult on screen in a crowded visit, carried a cool band along the Riverwarden’s tail and gave the insect two wings above a moving lure. A fresh agent saw the stills, the sequence of native crops and a 2× view in that order, then learned the brief. These are paraphrases of its guesses. The first stills suggested a blue bird with an orange bill, a green frog, an alert dog or fox, a grey fish or duck and a many-legged crab or spider.
+
+| Row | First impression at 1× | Closer inspection |
+| --- | --- | --- |
+| 1 · W05 | Small dragon. Tail rises below a dark object. No contact. | A fly brushes the purple tip. |
+| 2 · W03 | A frog pulses its throat. | Same reading. |
+| 3 · W01 | A dog sniffs a green morsel. | Crops the stem. A bit hangs from its mouth. |
+| 4 · W04 | Left-facing water animal opens and closes its mouth without a target. | Crocodile with teeth. |
+| 5 · W02 | A crab leans left, jumps and lands. A dot to the right. | An orange cat pounces right. A yellow-green insect clears the feet. |
+| 6 · W04 | A water animal submerges, leaves eyes or ripples and resurfaces. | The low waterline holds. |
+| 7 · W01 | Looks up at a blue bug. | Butterfly perches on the crest and departs. |
+| 8 · W04 | The animal rises under an amber object. Catch or rider uncertain. | A frog rides a crocodile and hops off to the upper left. |
+
+### Informed inspection
+
+Three separate agents reviewed each of the 50 gestures. The animator traced contacts and neighboring feet, the pixel artist inspected silhouette, values and source separation, and the art director compared the creatures with their habitats. They inspected submitted frames and sequences. There was no human viewing study.
+
+- **Grazer.** In `crowd/01h`, pose 08 covered 14 opaque pixels of the right neighbor, eleven in the plant. A covered shin could be mistaken for the base of the stem. Keep the open bite and draw a second close bite. The adult-only nod passed from both sides in Field, twilight, night and the reversed Common profile.
+- **Hunter.** The sixth viewer recognized the jump right. This viewer first reversed it. All three informed readers could follow the crouch, strike and escape. The lead toes measured 163 and 165 in the two crops against outline values of 23 and 24, from weighted 8-bit RGB. A clear pixel separates cricket and hunter in both jumps through poses 03–26. [Additional profiles](Studies/README.md#which-end-is-the-hunter) did not improve the landing.
+- **Frog.** The cream throat and boundary at 17 measured 132/20 in day, 138/24 at twilight and 153/23 at night. The low pulse and second opening hold. Keep the little hook that flicks off the foot. It remains less obvious than the larger body action.
+- **Riverwarden.** The tail reads across the dark reeds. The pale rim and inner mouth at 19 measure 131/34 in night rain. The little bird loses its wing and breast behind upright rushes on the dry bank during 07–18. Adjust only the bird.
+- **Gecko.** Through poses 02–32 the open gnat is a separate 11- or 13-pixel cluster. A narrow gap also holds under the compact tail, where it occupies only three pixels. All three leaf tosses in the dust can blend into the tufts.
+
+The probes used 0.2126 R + 0.7152 G + 0.0722 B on the rendered values. They help explain local separation. They cannot identify an animal for a viewer. The drawn profile is fixed on the four supported compass headings. In the ordinary chase the hunter can move west with its muzzle pointing east.
+
+### Changing neighbors
+
+The staged neighbor began in view on one side in 16 recordings of 72 samples. In four more sets it entered mid-action at sample 8, 18, 20 or 24. Each set covered four hunts or lures and four versions of the visit. Five paid player approaches reached the intended cell at tick 3620. The player’s arrival from two cells away was anticipated. In an artificial insertion at 08, the cricket and gnat changed position by about eleven and ten pixels as the drawings shortened. The next animal remained clear. This is an abrupt interruption. There is no measured everyday frequency for it.
+
+The five full runs and four alternate sheets recorded 3,240 ordered poses. The broad suite passed 1,935 of 1,939 with zero failures, one skip and three inconclusive allocation checks. The next pass tests late arrivals in the clover, the planted nod, the bird’s perch and all three kicks. User review remains open.
