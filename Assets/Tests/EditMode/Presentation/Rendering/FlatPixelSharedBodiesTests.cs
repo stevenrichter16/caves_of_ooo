@@ -144,7 +144,7 @@ namespace CavesOfOoo.Tests
             var (x, y) = zone.GetEntityPosition(e);
             Assert.True(world.TryResolvePresentation(zone, x, y, out var v) && ReferenceEquals(v.Owner, e) && v.NativeForeground, blueprint + " has a native body");
             string root = blueprint == "Furrowstalker"
-                ? "Sprites/Live16x24/Wildlife/Bodies/" : "Sprites/Environment/";
+                ? "Sprites/Live16x24/Wildlife/Bodies/wild_" : "Sprites/Environment/";
             Assert.AreSame(Resources.Load<Texture2D>(root + resource), v.ForegroundTile.sprite.texture);
             Assert.AreEqual(new Rect(0, 0, 16, 16), v.ForegroundTile.sprite.rect);
             Assert.True(world.TryGetPresentationSubjectSprite(zone, e, x, y, out var portrait, out _));

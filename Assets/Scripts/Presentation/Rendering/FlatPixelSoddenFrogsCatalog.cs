@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         public FlatPixelSoddenFrogsCatalog()
             : this(Resources.Load<Texture2D>("Sprites/Live16x24/reedfrog"),
                 Resources.Load<Texture2D>("Sprites/Live16x24/bandfrog"),
-                Resources.Load<Texture2D>(FieldBehaviorArt.BodyRoot + "gin_frog")) { }
+                Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix + "gin_frog")) { }
         public FlatPixelSoddenFrogsCatalog(Texture2D reedfrog16, Texture2D bandfrog16, Texture2D ginfrog16)
         {
             reedfrog = Build(reedfrog16, 16, 24, 0, "reedfrog");

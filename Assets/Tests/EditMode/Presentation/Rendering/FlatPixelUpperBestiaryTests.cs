@@ -71,7 +71,7 @@ namespace CavesOfOoo.Tests
             Assert.True(FlatPixelWildFaunaCatalog.HasKnownRole(e));
             Assert.True(Native(e, out var texture), blueprint + " has a native body");
             string root = blueprint is "Riverwarden" or "PrickleBrowGecko"
-                ? "Sprites/Live16x24/Wildlife/Bodies/" : "Sprites/Environment/";
+                ? "Sprites/Live16x24/Wildlife/Bodies/wild_" : "Sprites/Environment/";
             Assert.AreSame(Resources.Load<Texture2D>(root + resource), texture);
             var (x, y) = zone.GetEntityPosition(e);
             Assert.True(world.TryGetPresentationSubjectSprite(zone, e, x, y, out var portrait, out _), "the reader shows the same body");
@@ -89,7 +89,7 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(firstBody, secondBody);
             Assert.AreSame(Resources.Load<Texture2D>("Sprites/Environment/riverwarden"),
                 oldFirst ? firstBody : secondBody);
-            Assert.AreSame(Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Bodies/riverwarden"),
+            Assert.AreSame(Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Bodies/wild_riverwarden"),
                 oldFirst ? secondBody : firstBody);
             Assert.True(Native(first, out var repeat));
             Assert.AreSame(firstBody, repeat);

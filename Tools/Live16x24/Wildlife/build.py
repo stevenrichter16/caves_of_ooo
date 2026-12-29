@@ -77,7 +77,7 @@ def build(folder):
     rest = folder / "Bodies"
     rest.mkdir(exist_ok=True)
     for name in bodies.BODIES:
-        bodies.draw(name).save(rest / (name + ".png"), optimize=True)
+        bodies.draw(name).save(rest / ("wild_" + name + ".png"), optimize=True)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))
         seen = set()

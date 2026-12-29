@@ -340,7 +340,7 @@ namespace CavesOfOoo.Rendering
             bool articulated = row.Blueprint is "Furrowstalker" or "Riverwarden" or "PrickleBrowGecko";
             string key = articulated ? row.Blueprint : row.Resource;
             if (upper.TryGetValue(key, out var tile)) return tile;
-            string root = articulated ? FieldBehaviorArt.BodyRoot : "Sprites/Environment/";
+            string root = articulated ? FieldBehaviorArt.BodyPrefix : "Sprites/Environment/";
             tile = loadUpper ? Build(Resources.Load<Texture2D>(root + row.Resource), 16, 16, 0, row.Resource) : null;
             upper[key] = tile;
             return tile;

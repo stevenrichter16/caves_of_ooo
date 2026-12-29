@@ -12,7 +12,9 @@ namespace CavesOfOoo.Rendering
     internal sealed class FieldBehaviorArt : System.IDisposable
     {
         internal const int Frames = 36, Count = 10;
-        internal const string BodyRoot = "Sprites/Live16x24/Wildlife/Bodies/";
+        // Texture names also key blink and idle registration. A different
+        // folder alone cannot distinguish a shared and an articulated body.
+        internal const string BodyPrefix = "Sprites/Live16x24/Wildlife/Bodies/wild_";
         const int Columns = 18, Size = 32;
         readonly Dictionary<string, Tile[]> sheets = new();
         ConditionalWeakTable<Entity, Watch> watches = new();
@@ -68,10 +70,10 @@ namespace CavesOfOoo.Rendering
             string name = owner?.BlueprintName switch
             {
                 "ReedbackGrazer" => "reedback-grazer",
-                "Furrowstalker" => "furrowstalker",
-                "GinFrog" => "gin_frog",
-                "Riverwarden" => "riverwarden",
-                "PrickleBrowGecko" => "pricklebrow_gecko",
+                "Furrowstalker" => "wild_furrowstalker",
+                "GinFrog" => "wild_gin_frog",
+                "Riverwarden" => "wild_riverwarden",
+                "PrickleBrowGecko" => "wild_pricklebrow_gecko",
                 "BrittleHound" => "brittle_hound",
                 "SimaSteward" => "sima_steward",
                 "GroveLanternMoth" => "grove_lantern_moth",
@@ -92,7 +94,7 @@ namespace CavesOfOoo.Rendering
             bool night = PeatWorksRelief.LightStep(WorldClock.CurrentTick) >= PeatWorksRelief.DuskSteps/2;
             if (name == "reedback-grazer" && frame == PeatWorksPalette.Grazer)
                 return night ? GrazerNight : GrazerDay;
-            if (name == "gin_frog" && frame == PeatWorksPalette.Gin)
+            if (name == "wild_gin_frog" && frame == PeatWorksPalette.Gin)
                 return night ? GinNight : GinDay;
             return null;
         }

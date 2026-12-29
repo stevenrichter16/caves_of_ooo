@@ -57,6 +57,45 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Riverwarden", "riverwarden", 7, 7, 2)]
+        [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 3, 1)]
+        [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
+        public void WildlifeLidsAndIdleSheetsBelongToTheExactDrawing(
+            string blueprint, string name, int eyeX, int eyeY, int width)
+        {
+            var owner = Add(blueprint);
+            using var lids = new FlatBlinkAtlas(false);
+            using var sample = new BodySample();
+
+            void Check(string path, bool articulated, int x, int y, int size)
+            {
+                var source = Resources.Load<Texture2D>(path + name);
+                Assert.NotNull(source);
+                var sprite = Sprite.Create(source, new Rect(0, 0, 16, 16), Vector2.one * .5f, 16);
+                try
+                {
+                    Assert.AreEqual(articulated ? blueprint : null, FieldBehaviorArt.Sheet(owner, sprite));
+                    int index = lids.Identify(sprite);
+                    Assert.GreaterOrEqual(index, 0);
+                    Assert.True(sample.Read(lids.Pose(index, true)));
+                    for (int j = 0; j < sample.Height; j++)
+                    for (int i = 0; i < sample.Width; i++)
+                    {
+                        bool overEye = j == 19 - y && i >= x && i < x + size;
+                        Assert.AreEqual(overEye, sample.Pixel(i, j).a != 0, path + name);
+                    }
+                }
+                finally { UnityEngine.Object.DestroyImmediate(sprite); }
+            }
+
+            Check(FieldBehaviorArt.BodyPrefix, true, eyeX, eyeY, width);
+            // OldRiverwarden and the original square icons still have their
+            // previous eyelids. Their names must not admit an unrelated sheet.
+            if (blueprint == "Riverwarden") Check("Sprites/Environment/", false, 2, 10, 1);
+            if (blueprint == "PrickleBrowGecko") Check("Sprites/Environment/", false, 11, 4, 1);
+            if (blueprint == "Furrowstalker") Check("Sprites/Environment/", false, 11, 8, 1);
+        }
+
         [TestCase("GinFrog-Marsh")]
         [TestCase("GinFrog-Marsh-Night")]
         public void WildlifeShuffleMovesTheMarshShadowAndSpringKeepsItGrounded(string sheet)
