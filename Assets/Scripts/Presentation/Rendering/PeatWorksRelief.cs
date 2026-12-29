@@ -886,6 +886,13 @@ namespace CavesOfOoo.Rendering
                     return At(pool).sprite;
                 return FieldBody(owner,x,y) is int frame ? At(frame).sprite : null;
             }
+            // The marshes, quays and Cinderhold paint the striped Sari.
+            // Resolve the visible resting cell even during a moving gesture.
+            if (owner.BlueprintName=="SariSnake" && PlainForm(owner,"s")
+                && (SupportsSodden(zone) || IsIronTown(zone))
+                && catalog.TryResolvePresentation(zone,x,y,out var snake)
+                && !snake.Remembered && snake.Owner==owner && snake.NativeForeground)
+                return At(PeatWorksPalette.Snake).sprite;
             var body=PeatWorksFigures.LocalBody(zone,owner);
             if (body!=0) return At(PeatWorksPalette.Residents+body-PeatWorksFigures.Watch).sprite;
             if (owner.BlueprintName=="VineWall" && zone.ZoneID!=SumpholdCompositionPlan.ZoneID

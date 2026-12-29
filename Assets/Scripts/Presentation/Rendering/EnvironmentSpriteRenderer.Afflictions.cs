@@ -202,10 +202,11 @@ namespace CavesOfOoo.Rendering
                 // Start lazily, even on the first paint to encounter wildlife.
                 fieldArt.BeginStep();
             }
-            // A real sip fits inside Watch's 12-step tolerance for repaints.
-            // Do not resume the interrupted idle halfway through its action.
-            else if (owner.BlueprintName == "GroveLanternMoth" && tile is SeasonalStandTile { once: true })
-                fieldArt?.Observe(owner).Break();
+            // The tucked wet wing or a real sip can leave and return within
+            // Watch's repaint tolerance. Start the next idle from rest.
+            else if (owner.BlueprintName == "Magpie" ||
+                (owner.BlueprintName == "GroveLanternMoth" && tile is SeasonalStandTile { once: true }))
+                fieldArt?.Interrupt(owner);
             body.Lids = lidHere;
             _staticAfflictionBodies[pos] = body;
             // Full or incremental paint may replace a previously deformed tile.

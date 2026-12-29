@@ -82,6 +82,40 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WetMagpieKeepsItsTuckedWingAndRestartsAfterDryingWithinOneBodyStep()
+        {
+            zone = Attach("Overworld.11.3.0");
+            Add("Grass");
+            var bird = Add("Magpie");
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var sample = WildlifeSampler(paint);
+            int now = AfflictionPose.ClockStep;
+            bird.SetIntProperty("WildlifeStudy", 1);
+            for (int step = now - 18; step <= now; ++step) sample(step);
+            Assert.AreEqual(18, WildlifeIndex(paint.At(X, Y)));
+
+            var wet = new WetEffect();
+            Assert.True(bird.ApplyEffect(wet, null, zone));
+            var effects = bird.GetPart<StatusEffectsPart>();
+            Assert.AreEqual("&B", effects.GetRenderColorOverride());
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            var tucked = paint.At(X, Y).sprite;
+            Assert.AreEqual("Peat Works relief", tucked.texture.name);
+            Assert.AreEqual(PeatWorksPalette.WetMagpie, PeatWorksPalette.LocalFrame(tucked.rect));
+            Assert.IsNull(FieldBehaviorArt.Sheet(bird, tucked));
+
+            Assert.True(effects.RemoveEffect(wet));
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(0, WildlifeIndex(paint.At(X, Y)));
+            bird.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+            sample(AfflictionPose.ClockStep + 1);
+            Assert.AreEqual("north-works", paint.At(X, Y).sprite.texture.name);
+        }
+
+        [Test]
         public void SariSnakeRestCoversOnlyTheNewVerticalEyeDuringTheStationaryBlink()
         {
             var owner = Add("SariSnake");
@@ -264,6 +298,60 @@ namespace CavesOfOoo.Tests
                 CollectionAssert.AreEqual(snapshot, SavedAnimal(animal));
             }
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        [TestCase(SoddenDistrictPlan.WorksZoneID, "Grass", true)]
+        [TestCase("Overworld.16.8.0", "Grass", true)]
+        [TestCase(Quay, "Floor", true)]
+        [TestCase(Ledger, "Floor", true)]
+        [TestCase(CinderholdCompositionPlan.ZoneID, "Grass", true)]
+        [TestCase("Overworld.11.3.0", "Grass", true)]
+        [TestCase("Overworld.2.3.0", "Grass", false)]
+        public void WildlifeSariPortraitKeepsTheLocalRestDuringMotion(string address, string ground, bool striped)
+        {
+            if (address == Ledger) LedgerPlot();
+            else zone = Attach(address);
+            Add(ground);
+            var snake = Add("SariSnake");
+            using var paint = new Paint(world, zone);
+            using var portraits = new ExaminePortraitRenderer();
+            paint.Step();
+            var rest = paint.At(X, Y).sprite;
+            Assert.AreEqual(striped ? "SariSnake-Field" : "SariSnake", FieldBehaviorArt.Sheet(snake, rest));
+            var doc = ExamineDocumentBuilder.BuildWorld(snake, zone, zone.GetEntityCell(snake));
+            Assert.True(ExamineDocumentBuilder.IsCurrentSubject(doc));
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            void CheckPortrait()
+            {
+                Assert.True(env.TryGetFlatSubjectSprite(zone, snake, X, Y, out var icon, out _));
+                Assert.AreSame(rest, icon, address);
+                var image = portraits.GetPortrait(doc, paint.Renderer);
+                Assert.AreSame(rest.texture, image.Texture);
+                var r = rest.rect;
+                Assert.AreEqual(new Rect(r.x / rest.texture.width, r.y / rest.texture.height,
+                    r.width / rest.texture.width, r.height / rest.texture.height), image.Uv);
+            }
+            CheckPortrait();
+            var sample = WildlifeSampler(paint);
+            snake.SetIntProperty("WildlifeStudy", 1);
+            for (int i = 0; i <= 18; ++i) sample(100000 + i);
+            Assert.AreEqual(18, WildlifeIndex(paint.At(X, Y)));
+            CheckPortrait();
+            Assert.AreEqual(18, WildlifeIndex(paint.At(X, Y)));
+            snake.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+            snake.GetPart<RenderPart>().VisualVariant = "foreign";
+            paint.Dirty(X, Y);
+            paint.Step();
+            if (env.TryGetFlatSubjectSprite(zone, snake, X, Y, out var alternate, out _))
+                Assert.AreNotSame(rest, alternate);
+            snake.GetPart<RenderPart>().VisualVariant = null;
+            paint.Dirty(X, Y);
+            paint.Step();
+            CheckPortrait();
+            zone.GetCell(X, Y).IsVisible = false;
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.IsNull(portraits.GetPortrait(doc, paint.Renderer).Texture);
         }
 
         [Test]

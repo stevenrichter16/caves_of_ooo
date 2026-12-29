@@ -39,6 +39,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Workflow direction · 2026-12-29, 23:16 UTC.** The user directed a move to Batch C. Give all batches a first pass before returning to any previous batch. Keep unfinished groups marked Still in progress. The C roster is the coordinator’s selection from recorded encounters. This is a sequencing instruction only.
 
+- **Study · 2026-12-29, first C field test.** In the [C1 lineup](ArtReviews/Wildlife/C/Studies/README.md), the bird’s bill landed on the ground at the right times but the toes nearly vanished at night. Judge a small contact using the local ground value at the moment it happens. The scorpion’s hook became clear during extension. Test the returning silhouette too. These are review observations. User judgment remains open.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

@@ -166,6 +166,10 @@ namespace CavesOfOoo.Rendering
         }
 
         internal Watch Observe(Entity owner) => watches.GetValue(owner, CreateWatch);
+        internal void Interrupt(Entity owner)
+        {
+            if (watches.TryGetValue(owner, out var watch)) watch.Break();
+        }
         static Watch CreateWatch(Entity owner) => new(owner);
         internal void Clear() => watches = new();
 
