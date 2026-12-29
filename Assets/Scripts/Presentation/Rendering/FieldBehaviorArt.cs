@@ -102,6 +102,18 @@ namespace CavesOfOoo.Rendering
         const string GrazerDay = "ReedbackGrazer-Field", GinDay = "GinFrog-Marsh";
         const string GrazerNight = GrazerDay + "-Night", GinNight = GinDay + "-Night";
         Twilight grazer, gin;
+        bool collecting;
+
+        // A simultaneous group of idles may request all ten gestures in one
+        // update. Mix only the requested rows, then upload each texture once.
+        // Isolated repaints outside this pass continue to submit immediately.
+        internal void BeginStep() => collecting = true;
+        internal void FinishStep()
+        {
+            collecting = false;
+            grazer?.Upload();
+            gin?.Upload();
+        }
 
         static Texture2D Load(string sheet)
         {
@@ -121,7 +133,7 @@ namespace CavesOfOoo.Rendering
                     GinDay or GinNight => gin ??= new Twilight(GinDay, GinNight),
                     _ => null
                 };
-                if (page != null && page.Atlas) return page.Pose(sheet, index, light);
+                if (page != null && page.Atlas) return page.Pose(sheet, index, light, collecting);
             }
             if (!sheets.TryGetValue(sheet, out var poses))
             {
@@ -176,7 +188,9 @@ namespace CavesOfOoo.Rendering
                 };
             }
 
-            internal Tile Pose(string sheet, int index, int step)
+            bool dirty;
+
+            internal Tile Pose(string sheet, int index, int step, bool defer)
             {
                 int action = index / Frames;
                 if (levels[action] != step)
@@ -198,16 +212,24 @@ namespace CavesOfOoo.Rendering
                             (byte)((a.g*weight+b.g*step)/end), (byte)((a.b*weight+b.b*step)/end),
                             (byte)((a.a*weight+b.a*step)/end));
                     }
-                    // Direct writes through GetPixelData can leave updateCount
-                    // unchanged. Consumers caching the same slice need a revision.
-                    uint previous = Atlas.updateCount;
-                    Atlas.Apply(false, false);
-                    if (Atlas.updateCount == previous) Atlas.IncrementUpdateCount();
+                    dirty = true;
+                    if (!defer) Upload();
                     levels[action] = step;
                 }
                 if (current != sheet) Atlas.name = current = sheet;
                 var poses = step < PeatWorksRelief.DuskSteps/2 ? dawn : dusk;
                 return poses[index] ? poses[index] : Slice(poses, Atlas, sheet, index);
+            }
+
+            internal void Upload()
+            {
+                if (!dirty) return;
+                // Direct writes through GetPixelData can leave updateCount
+                // unchanged. Consumers caching the same slice need a revision.
+                uint previous = Atlas.updateCount;
+                Atlas.Apply(false, false);
+                if (Atlas.updateCount == previous) Atlas.IncrementUpdateCount();
+                dirty = false;
             }
 
             string current;

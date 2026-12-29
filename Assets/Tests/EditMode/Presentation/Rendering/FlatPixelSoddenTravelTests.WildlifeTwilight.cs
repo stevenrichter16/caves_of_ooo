@@ -2,6 +2,7 @@ using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Tests
 {
@@ -104,6 +105,55 @@ namespace CavesOfOoo.Tests
                         p.r == Mix(a[i].r, b[i].r) && p.g == Mix(a[i].g, b[i].g) &&
                         p.b == Mix(a[i].b, b[i].b))) continue;
                     Assert.Fail($"{day} step {step}, frame {index}, texel ({x}, {y})");
+                }
+            }
+        }
+
+        [TestCase("ReedbackGrazer-Field")]
+        [TestCase("GinFrog-Marsh")]
+        public void WildlifeTwilightSharesOneUploadAcrossAllTenActions(string sheet)
+        {
+            using var art = new FieldBehaviorArt();
+            using var immediate = new FieldBehaviorArt();
+            const int poses = FieldBehaviorArt.Frames;
+            var tiles = new Tile[FieldBehaviorArt.Count];
+            foreach (int step in new[] { 9, 10, 11, 9 })
+            {
+                string name = step < PeatWorksRelief.DuskSteps / 2 ? sheet : sheet + "-Night";
+                art.BeginStep();
+                var atlas = art.Pose(name, 0, step).sprite.texture;
+                uint version = atlas.updateCount;
+                for (int j = 0; j < tiles.Length; j++)
+                {
+                    int index = j * poses + (j * 13) % poses;
+                    tiles[j] = art.Pose(name, index, step);
+                    Assert.AreEqual(index, WildlifeIndex(tiles[j]));
+                    Assert.AreSame(atlas, tiles[j].sprite.texture);
+                    Assert.AreEqual(version, atlas.updateCount, "No upload between bodies");
+                }
+                art.FinishStep();
+                Assert.AreNotEqual(version, atlas.updateCount);
+                version = atlas.updateCount;
+                art.BeginStep();
+                for (int j = 0; j < tiles.Length; j++)
+                    Assert.AreSame(tiles[j], art.Pose(name, WildlifeIndex(tiles[j]), step));
+                art.FinishStep();
+                Assert.AreEqual(version, atlas.updateCount, "All rows are already mixed");
+
+                // An isolated cell repaint outside the group must be ready
+                // immediately. Compare every row, including transparent pixels.
+                Texture2D control = null;
+                for (int j = 0; j < tiles.Length; j++)
+                    control = immediate.Pose(name, j * poses, step).sprite.texture;
+                var expected = control.GetPixelData<Color32>(0);
+                var actual = atlas.GetPixelData<Color32>(0);
+                Assert.AreEqual(expected.Length, actual.Length);
+                for (int k = 0; k < actual.Length; k++)
+                {
+                    var a = expected[k];
+                    var b = actual[k];
+                    if (a.r != b.r || a.g != b.g || a.b != b.b || a.a != b.a)
+                        Assert.Fail($"{name} step {step} texel {k} changed with grouped upload");
                 }
             }
         }

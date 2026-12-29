@@ -265,8 +265,13 @@ namespace CavesOfOoo.Rendering
         {
             if (_lastAfflictionStep == step || !RenderingEnabled || !FlatPixelGreyboxEnabled) return;
             _lastAfflictionStep = step;
-            foreach (var pair in _staticAfflictionBodies)
-                AdvanceStaticAfflictionBody(pair.Key, pair.Value, step);
+            fieldArt?.BeginStep();
+            try
+            {
+                foreach (var pair in _staticAfflictionBodies)
+                    AdvanceStaticAfflictionBody(pair.Key, pair.Value, step);
+            }
+            finally { fieldArt?.FinishStep(); }
         }
 
         private void AdvanceStaticAfflictionBody(Vector3Int pos, StaticAfflictionBody body, int step)
