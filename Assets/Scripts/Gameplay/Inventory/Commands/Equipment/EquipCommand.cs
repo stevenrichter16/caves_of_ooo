@@ -142,7 +142,14 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var sourceStacker = item.GetPart<StackerPart>();
             if (sourceStacker != null && sourceStacker.StackCount > 1)
             {
-                itemToEquip = sourceStacker.RemoveOne();
+                try { itemToEquip = sourceStacker.RemoveOne(); }
+                finally
+                {
+                    // Clone initializers can change quantity before refusing.
+                    // Keep that independent change and refresh its derived cost.
+                    if (context.Inventory.ParentEntity == actor && actor.GetPart<InventoryPart>() == context.Inventory)
+                        context.Inventory.RefreshHandlingCarryPenalty();
+                }
                 if (itemToEquip == null)
                     return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed, "The item stack cannot be separated safely.");
                 transaction.TryClaim(itemToEquip, actor, "Equip"); // A fresh split belongs to this same transaction.

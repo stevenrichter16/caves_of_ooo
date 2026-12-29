@@ -6,7 +6,36 @@ Second campaign baseline: `b5f58389cf1c773697bff704eb7796f2b0123434`.
 Each campaign keeps its own source/evidence scope; overlapping cases are never
 added together. No result below establishes an upper limit on capability.
 
-## Second campaign — current checkpoint
+## Local continuation — December 2, no Unity or publication
+
+The owner's latest direction authorizes continuing locally without Unity or
+pushing. These are SOURCE/CORE-RUN follow-ups to the accepted DL010 flagship,
+not new native acceptance or campaign closure. All changes remain in the
+isolated lab. Independent review, native play, profiling and human observation
+are pending for this continuation. No subagent review was performed.
+
+| Capability | Bounded contribution | Remaining limit |
+| --- | --- | --- |
+| Physical representation consistency | [Placement](LOCAL-FOLLOWUP-2026-12-02.md), [body-contact perception](LOCAL-BODY-PERCEPTION-2026-12-02.md), [noise provenance](LOCAL-NOISE-BODY-PROVENANCE-2026-12-02.md) and [sound arrival](LOCAL-SOUND-ARRIVAL-2026-12-02.md) align planned, heard and reached locations with occupied bodies; compiled original-source checks reproduce the failures. | Arrival's default broad allocation gate is unresolved. No new native rendering, balance or encounter-frequency evidence. |
+| Payload identity across use and transfer | [Prepared food](LOCAL-PREPARED-FOOD-STACKS-2026-12-02.md) preserves eating versus drinking/throwing across stack, container and saved inventory paths. Actual brewing still merges equivalent food. | Deliberately differing flags establish preservation, not ordinary recipe-collision frequency. |
+| Reentrant quantity and custody accounting | [Throw refusal](LOCAL-THROW-SPLIT-REFUND-2026-12-02.md) refunds only an actual debit. [Partial drop](LOCAL-PARTIAL-DROP-2026-12-02.md) excludes independent preparation work from undo and claims its output. [Equip preparation](LOCAL-EQUIP-PREPARATION-2026-12-02.md) refreshes current carry cost after refused cloning. Compiled old source reproduces the bounded failures. | Controlled extension/message callbacks; no claim of ordinary occurrence rates or recovery from arbitrary forced state edits. |
+| Persistence across connected systems | [Complete-session disposition](LOCAL-DISPOSITION-SAVE-2026-12-02.md) retains ground, carried and equipped owners across two reloads with intervening use. [Saved arrival](LOCAL-SOUND-ARRIVAL-SAVE-2026-12-02.md) retains body, brain zone, destination, budget and expiry, including one distinct-process scenario. | Disposition is same-process. Saved-arrival adjacent selection retains an allocation failure. No native Continue or long-term save compatibility claim. |
+| Restraint after a negative diagnostic | [Seasonal sequence screen](LOCAL-SEASONAL-SEQUENCE-2026-12-02.md) did not reproduce missing owners in eight core-generated zones, including after the station fixture; no speculative repair followed. | The five historical native failures remain unresolved. |
+
+The prior production regression selection passed 800 core cases at `b14f05126`.
+The later focused save selection passes 31 cases with unchanged production.
+The subsequent arrival change passes 58 focused cases but its default broad
+selection fails one allocation assertion (810/811 pass), twice. Reduced,
+instrumented and changed-runtime diagnostics pass; attribution remains open.
+These are separate overlapping receipts. Native-dependent exclusions are
+explicit, with unchanged original tests and exact scratch-copy hashes.
+Failed builds, an invalid stale-assembly run from the food investigation and
+test-fixture mistakes about clay throwing and automatic equipment are retained
+beside corrected results. These are recurring verification costs, not hidden
+successful trials. Root authored both changes and self-review; source/core
+demonstrations do not replace independent review or player experience.
+
+## Second campaign — historical field checkpoint
 
 See [campaign](SECOND-CAMPAIGN.md), [DL008](DL-008.md), [DL009](DL-009.md),
 [field trial](FIELD-TRIAL.md) and [field receipts](evidence/2026-12-01-field/).

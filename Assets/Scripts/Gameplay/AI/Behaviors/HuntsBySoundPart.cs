@@ -47,8 +47,7 @@ namespace CavesOfOoo.Core
             if (!ClatteringPart.CanSoundOnLanding(item)
                 || cell?.ParentZone != zone || zone.GetCell(cell.X,cell.Y) != cell
                 || !WorldResourceActions.Ground(item, zone) || zone.GetEntityCell(item) != cell) return;
-            var at = zone.GetEntityCell(ParentEntity);
-            if (AIHelpers.ChebyshevDistance(at.X,at.Y,cell.X,cell.Y) > brain.SightRadius) return;
+            if (SpatialQuery.DistanceToCell(zone,ParentEntity,cell.X,cell.Y) > brain.SightRadius) return;
             // Recheck live perception rather than a cached hostile scan: noise
             // can change without changing zone membership or entity positions.
             if (AIHelpers.FindNearestHostile(ParentEntity,zone,brain.SightRadius) != null) return;
@@ -78,12 +77,16 @@ namespace CavesOfOoo.Core
             if (AIHelpers.FindNearestHostile(ParentEntity,zone,brain.SightRadius) != null)
             { Clear(); return false; }
             var at = zone.GetEntityCell(ParentEntity);
-            if (at.X == SoundX && at.Y == SoundY) { Clear(); return false; }
+            var contact = SpatialQuery.ClosestCell(zone,ParentEntity,SoundX,SoundY);
+            if (contact == null || contact.X == SoundX && contact.Y == SoundY) { Clear(); return false; }
             InvestigationRemaining--;
             brain.CurrentState = AIState.Wander;
-            AIHelpers.TryApproachWithPathfinding(ParentEntity,zone,at.X,at.Y,SoundX,SoundY);
+            // Navigation moves the anchor; translate its destination so the
+            // nearest occupied body cell reaches the remembered sound.
+            AIHelpers.TryApproachWithPathfinding(ParentEntity,zone,at.X,at.Y,
+                at.X + SoundX - contact.X,at.Y + SoundY - contact.Y);
             var after = zone.GetEntityCell(ParentEntity);
-            if (after == null || after.X == SoundX && after.Y == SoundY || InvestigationRemaining == 0) Clear();
+            if (after == null || SpatialQuery.DistanceToCell(zone,ParentEntity,SoundX,SoundY) == 0 || InvestigationRemaining == 0) Clear();
             return true;
         }
 

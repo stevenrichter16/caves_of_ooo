@@ -127,6 +127,119 @@ post the release so another run may resume. A quiet run need not post duplicate
 monitoring messages. Owner checkouts/Editors must never be treated as available
 merely because this lab lock is absent.
 
+## Local continuation — December 2, no Unity or publication
+
+The owner's latest explicit direction is to keep working locally without Unity
+or pushing until told to stop. This overrides older default publication and
+native-execution directions. Source remains in `/tmp/coo-design-lab-20261201`;
+the manual continuation owns `/tmp/caves-of-ooo-designer-builder.lock`. Do not
+sync or control the verification Editor. Remote baseline is `8cedd088c188108cc0daaab956fedd89bfb0ca86`.
+
+[Local follow-up](LOCAL-FOLLOWUP-2026-12-02.md): a narrow single-cell body guard
+now prevents new gallery ice/bones, and bones beside existing cold sources, from
+occupying cells outside their planned placement. Six meaningful failing cases,
+their passing controls, and a compiled guard-removal mutation establish the
+defect in plain .NET. Final selected core checks: 247 passed, no failures/skips.
+Separate explicit export/import probes passed across two .NET processes,
+preserving actual spent stock, item custody and separate hunter memories.
+This is not a native Continue result. No new native verification, independent
+review, ordinary-play or balance claim. Latest source and evidence are local.
+
+The first local checkpoint is `56f4ee771`; it is not pushed. The next
+[body-contact follow-up](LOCAL-BODY-PERCEPTION-2026-12-02.md) makes new hostile
+acquisition, cached validation and clatter hearing use occupied-body contacts,
+matching the existing pursuit rule. Final core selection: 404/404, zero skips;
+compiled original-query mutation fails the expected 15 body/scheduler cases.
+Single-cell controls remain green; no hearing-window change. Native play and
+profiling remain pending. Source/evidence are local only.
+
+The body-contact checkpoint is `266217727`, also unpushed. A subsequent
+[noise-body provenance correction](LOCAL-NOISE-BODY-PROVENANCE-2026-12-02.md)
+prevents an old sound from locating a silently expanded or unregistered body.
+It retains legacy single-cell stamps and exact transactional rollback, with
+14 focused passes and the expected 9 failures under compiled original source.
+Final overlapping core selection: 418/418, zero skips. Native and independent
+review remain pending.
+
+The noise-body checkpoint is local `19118a221`. The separate
+[prepared-food stack correction](LOCAL-PREPARED-FOOD-STACKS-2026-12-02.md)
+adds the omitted PreparedFood comparison so carried/stored doses keep their
+delivery behavior. Seven reproduced failures are killed by the one-field fix
+and return under compiled original code. Final compatible core selection:
+538/538, zero skips. Two native-log-dependent suites were excluded; retained
+build failures and an explicitly invalid stale-assembly run are not passes.
+
+The earlier finite flagship completion and marked reviewer text remain intact.
+The prepared-food source checkpoint is local `f433c454f`. The bounded
+[seasonal sequence screen](LOCAL-SEASONAL-SEQUENCE-2026-12-02.md) did not reproduce
+missing owners in eight core-generated zones, including after the prior station
+fixture. No repair follows; the original five native failures remain unresolved.
+The follow-up delivery checks establish actual thrown-food recovery versus
+consumed liquid payload after saved-inventory reload. The combined compatible
+selection now passes 568/568; compiled original stack identity fails nine focused
+cases. Two native-fixture-dependent lifecycle cases are excluded explicitly.
+The saved delivery checkpoint is local `05b8e4194`. The next
+[pre-launch split-refund correction](LOCAL-THROW-SPLIT-REFUND-2026-12-02.md)
+preserves independent source quantity changes and rehomed counters, validates
+the clone before debiting, and refreshes carry cost after refusal. Final core
+selection: 725/725 with zero skips; compiled original source fails 11/16 focused
+cases. Failed native-dependent compilation, an invalid clay fixture and the
+intermediate stale-penalty failures remain archived. Native and independent
+review are pending. That checkpoint is local `754c7c99a`. A subsequent
+[partial-drop correction](LOCAL-PARTIAL-DROP-2026-12-02.md) separates clone
+preparation from the debit receipt and claims the ground unit until settlement.
+It preserves independent completed drops and prevents nested pickup/rollback
+duplication. Final compatible core selection: 800/800, zero skips; compiled
+original source fails seven of 11 focused cases, including four daggers where
+three should remain. Auto-equipped pickup fixture mistakes are retained with
+their corrections. Native and independent review remain pending. Current
+continuation is bounded source review within existing systems. Accepted
+interface work remains intact and ownership remains active.
+
+The partial-drop checkpoint is local `b14f05126`. A subsequent
+[complete-session save qualification](LOCAL-DISPOSITION-SAVE-2026-12-02.md)
+passes all four refusal/ground/equipment cases, including using the restored
+unit and saving its new landing location. Final focused selection: 31/31;
+the compiled pre-fix source pair fails both independent-work refusal cases.
+No additional runtime change. The earlier 800-case selection is separate and
+overlapping, not a new combined total. Same-process core graph persistence is
+not native Continue or process-restart verification.
+
+The complete-session checkpoint is local `640ff2045`. The subsequent
+[sound-arrival correction](LOCAL-SOUND-ARRIVAL-2026-12-02.md) makes investigation
+finish on occupied contact and translates its anchor destination accordingly.
+Focused cases pass 58/58; compiled original source fails six of seven arrival
+cases. **Broad default-runtime qualification remains open:** two 811-case runs
+each fail the existing large-body allocation assertion, with 810 other passes.
+Isolation, omitted arrival fixture, temporary instrumentation and an altered
+runtime setting pass their recorded diagnostics; cause remains unidentified.
+No assertions or normal runtime settings were changed. Preserve the failure;
+do not report an unqualified 811-pass checkpoint or repeat runs merely to find
+one. Next work may continue bounded source/persistence checks while this gate,
+native acceptance and independent review remain explicitly pending. Remote
+head `8cedd088c188108cc0daaab956fedd89bfb0ca86` and all 19 issue comments were
+rechecked with no new guidance. Ownership remains active; no Unity/publication.
+
+The arrival checkpoint is local `dd74bdc4f`. Its subsequent
+[saved-arrival qualification](LOCAL-SOUND-ARRIVAL-SAVE-2026-12-02.md) passes six
+whole-session cases and the reserved distinct-process export/import. The loaded
+brain/body/memory need no repair, and expiry remains 80 ticks. Compiled original
+arrival source fails four of six cases. No runtime change. The adjacent default
+selection is **73 pass / 1 unresolved allocation failure**, now 4,440 bytes;
+this is retained, not treated as qualification of the whole selection. Further
+allocation work needs a new attribution method, not repeated pass-seeking runs.
+
+Saved-arrival qualification is local `3351ee04d`. The next
+[equip-preparation correction](LOCAL-EQUIP-PREPARATION-2026-12-02.md) refreshes
+carry cost when clone initialization changes source quantity then refuses.
+Four predicted failures reproduce with compiled original EquipCommand; all
+seven new cases and 318 adjacent inventory cases pass. No quantity reset or
+equipment-planner change. This inventory selection does not include or close
+the prior sound-query allocation failure. Remote instructions remain unchanged;
+the marked section is preserved. Continue bounded source work without Unity or
+publication; native/independent qualification and allocation attribution remain
+open. Ownership is still active.
+
 ## Current builder outcome — DL-010 finite flagship complete
 
 The sound-diversion experience is implemented and demonstrated within the

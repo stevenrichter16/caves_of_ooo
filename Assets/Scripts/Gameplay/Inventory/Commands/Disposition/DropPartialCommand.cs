@@ -91,10 +91,28 @@ namespace CavesOfOoo.Core.Inventory.Commands
                     "Actor has no valid position to drop items.");
             }
 
+            // Initializers can complete independent work. Do not include those
+            // changes in the receipt for this command's later quantity debit.
+            StackerPart.PreparedSplit prepared;
+            try { prepared = stacker.PrepareSplit(_count); }
+            finally
+            {
+                if (context.Inventory.ParentEntity == actor && actor.GetPart<InventoryPart>() == context.Inventory)
+                    context.Inventory.RefreshHandlingCarryPenalty();
+            }
+            if (prepared.Unit == null || _item.GetPart<StackerPart>() != stacker
+                || context.Inventory.ParentEntity != actor || actor.GetPart<InventoryPart>() != context.Inventory
+                || zone.GetEntityCell(actor) != cell || !Validate(context).IsValid)
+                return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed,
+                    "The item or its owner changed while preparing the partial drop.");
+
             var source = InventoryTransferSnapshot.Capture(context.Inventory);
             transaction.Do(apply: null, undo: source.Restore);
-            Entity split = null;
-            if (!source.Apply(() => (split = stacker.SplitStack(_count)) != null))
+            var split = prepared.Unit;
+            if (!transaction.TryClaim(split, actor, Name))
+                return InventoryCommandResult.Fail(InventoryCommandErrorCode.ExecutionFailed,
+                    "The prepared item is already being transferred.");
+            if (!source.Apply(prepared.Apply))
             {
                 return InventoryCommandResult.Fail(
                     InventoryCommandErrorCode.ExecutionFailed,

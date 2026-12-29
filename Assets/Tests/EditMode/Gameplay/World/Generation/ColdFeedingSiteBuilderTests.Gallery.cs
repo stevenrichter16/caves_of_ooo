@@ -79,6 +79,67 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(16,other.GetPart<BrainPart>().SightRadius);var before=State();Build();
             Assert.Null(builder.Placement);CollectionAssert.AreEqual(before,State());Assert.AreSame(at,zone.GetEntityCell(other));
         }
+
+        [TestCase("IceSheet", "extended")]
+        [TestCase("IceSheet", "offset-anchor")]
+        [TestCase("Bone", "extended")]
+        [TestCase("Bone", "offset-anchor")]
+        [TestCase("IceSheet", "missing-physics")]
+        [TestCase("IceSheet", "detached-physics")]
+        [TestCase("IceSheet", "carried")]
+        [TestCase("IceSheet", "equipped")]
+        public void GalleryRejectsContentThatDoesNotFitItsPhysicalPlan(string blueprint, string fault)
+        {
+            GalleryFixture();
+            Factory.RegisterPartType<SpreadGenerationReceiptTests.ReceiptCreatedPart>("ReceiptCreated");
+            Factory.Blueprints[blueprint].Parts["ReceiptCreated"] = new Dictionary<string, string>();
+            Entity created = null;
+            SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = owner =>
+            {
+                created = owner;
+                var physics = owner.GetPart<PhysicsPart>();
+                if (fault == "extended") owner.AddPart(new SpatialFootprintPart { CellsRaw = "0,0;0,-1" });
+                if (fault == "offset-anchor") owner.AddPart(new SpatialFootprintPart { CellsRaw = "0,-1" });
+                if (fault == "missing-physics") owner.RemovePart(physics);
+                if (fault == "detached-physics") physics.ParentEntity = new Entity();
+                if (fault == "carried") physics.InInventory = hunter;
+                if (fault == "equipped") physics.Equipped = hunter;
+            };
+            var before = State();
+            try
+            {
+                Build();
+                Assert.NotNull(created, "The production factory must reach the altered content.");
+                Assert.Null(builder.Placement, "The single-cell plan must not admit a different physical body.");
+                CollectionAssert.AreEqual(before, State());
+                Assert.AreEqual("invalid-gallery-content", builder.LastReason);
+                Assert.Null(created.SpatialZone);
+                Assert.AreEqual((4, 2, 17), (source.GetPart<SourceStockPart>().Capacity,
+                    source.GetPart<SourceStockPart>().Available, source.GetPart<SourceStockPart>().LastTick));
+            }
+            finally { SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = null; }
+        }
+
+        [TestCase("IceSheet")]
+        [TestCase("Bone")]
+        public void GalleryAllowsAnExplicitSingleAnchorBody(string blueprint)
+        {
+            GalleryFixture();
+            Factory.RegisterPartType<SpreadGenerationReceiptTests.ReceiptCreatedPart>("ReceiptCreated");
+            Factory.Blueprints[blueprint].Parts["ReceiptCreated"] = new Dictionary<string, string>();
+            SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = owner =>
+                owner.AddPart(new SpatialFootprintPart { CellsRaw = "0,0" });
+            try
+            {
+                Build();
+                Assert.NotNull(builder.Placement, builder.LastReason);
+                var owner = blueprint == "IceSheet" ? builder.Placement.Source : builder.Placement.Bone;
+                Assert.AreEqual(1, Enumerable.Range(0, Zone.Width).SelectMany(x =>
+                    Enumerable.Range(0, Zone.Height).Select(y => zone.GetCell(x, y)))
+                    .Count(cell => cell.Occupants.Contains(owner)));
+            }
+            finally { SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = null; }
+        }
         [Test] public void GalleryNeedsExplicitDepthTwelveOptInAndItsOrdinaryContent()
         {
             GalleryFixture(false);var before=State();Build();Assert.Null(builder.Placement);CollectionAssert.AreEqual(before,State());

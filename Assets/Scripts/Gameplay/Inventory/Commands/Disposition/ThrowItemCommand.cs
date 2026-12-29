@@ -203,16 +203,26 @@ namespace CavesOfOoo.Core.Inventory.Commands
             var stack = _item.GetPart<StackerPart>();
             if (stack != null && stack.StackCount > 1)
             {
-                int count = stack.StackCount; var clay = new ConnectedClayProvenance.Snapshot(_item); Entity split = null;
+                StackerPart.OneUnitSplit extraction = default;
                 transaction.Do(null, () =>
                 {
-                    stack.StackCount = count; clay.Restore(_item);
-                    if (split?.GetPart<StackerPart>() is StackerPart splitCount) splitCount.StackCount = 0;
-                    context.Inventory?.RefreshHandlingCarryPenalty();
+                    // Initializer changes precede our debit. Preserve them;
+                    // return only our one detached unit to its current source.
+                    if (extraction.Debited && stack.ParentEntity == _item && _item.GetPart<StackerPart>() == stack
+                        && stack.StackCount >= 0 && stack.StackCount < int.MaxValue
+                        && extraction.Unit?.GetPart<StackerPart>() == extraction.UnitStack && Detached(extraction.Unit))
+                    {
+                        stack.StackCount++;
+                        if (!extraction.Clay.Changed(_item, 1)) extraction.Clay.Restore(_item);
+                        extraction.UnitStack.StackCount = 0;
+                    }
+                    // Refused cloning can still leave an independent quantity change.
+                    // Refresh its derived cost, but never write through a rehomed inventory.
+                    RefreshCurrentCarryPenalty(context);
                 });
-                split = stack.RemoveOne();
+                var split = stack.RemoveOne(out extraction);
                 if (split == null || !transaction.TryClaim(split,context.Actor,Name)) return null;
-                context.Inventory?.RefreshHandlingCarryPenalty();
+                RefreshCurrentCarryPenalty(context);
                 return split;
             }
             if (source == ThrowSourceKind.Carried)
@@ -235,6 +245,13 @@ namespace CavesOfOoo.Core.Inventory.Commands
             }
             return null;
         }
+        private static void RefreshCurrentCarryPenalty(InventoryContext context)
+        {
+            if (context.Inventory != null && context.Inventory.ParentEntity == context.Actor
+                && context.Actor.GetPart<InventoryPart>() == context.Inventory)
+                context.Inventory.RefreshHandlingCarryPenalty();
+        }
+
         private static Cell LandExactUnit(InventoryContext context,Entity unit,ThrowTraceResult trace,Cell origin,out bool lost,out Exception landingFailure)
         {
             lost = false; landingFailure = null;

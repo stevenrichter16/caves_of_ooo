@@ -202,30 +202,13 @@ namespace CavesOfOoo.Core
         /// </summary>
         private static bool IsValidHostileTarget(Entity self, Entity target, Zone zone, int radius)
         {
-            if (target == null) return false;
-
-            var selfCell = zone.GetEntityCell(self);
-            if (selfCell == null) return false;
-
-            // Removed-from-zone check: GetEntityCell returns null after
-            // CombatSystem.HandleDeath -> zone.RemoveEntity(target).
-            var targetCell = zone.GetEntityCell(target);
-            if (targetCell == null) return false;
-
-            if (!FactionManager.IsHostile(self, target)) return false;
-
-            int dist = ChebyshevDistance(selfCell.X, selfCell.Y, targetCell.X, targetCell.Y);
-            if (dist > radius) return false;
-
-            if (!Senses(CreatureBehaviors.PerceptionOf(self), target, zone, selfCell.X, selfCell.Y, targetCell.X, targetCell.Y))
-                return false;
-
-            return true;
+            return target != null && FactionManager.IsHostile(self, target)
+                && TryGetVisibleTargetCell(self, target, zone, radius, out _);
         }
 
         /// <summary>
-        /// Find the nearest entity hostile to self within the given radius.
-        /// Checks faction hostility, distance, and line-of-sight.
+        /// Find the nearest perceived body contact hostile to self within the
+        /// given radius, using the same sight/hearing rule as active pursuit.
         /// Returns null if no hostile entity is found.
         /// </summary>
         public static Entity FindNearestHostile(Entity self, Zone zone, int radius)
@@ -235,12 +218,8 @@ namespace CavesOfOoo.Core
             var selfCell = zone.GetEntityCell(self);
             if (selfCell == null) return null;
 
-            int selfX = selfCell.X;
-            int selfY = selfCell.Y;
-
             Entity nearest = null;
             int nearestDist = int.MaxValue;
-            var sense = CreatureBehaviors.PerceptionOf(self);
 
             var creatures = ScratchCreatures;
             zone.GetEntitiesWithTagNonAlloc("Creature", creatures);
@@ -252,16 +231,10 @@ namespace CavesOfOoo.Core
                 // Check hostility
                 if (!FactionManager.IsHostile(self, other)) continue;
 
-                // Check distance
-                var otherCell = zone.GetEntityCell(other);
-                if (otherCell == null) continue;
-
-                int dist = ChebyshevDistance(selfX, selfY, otherCell.X, otherCell.Y);
-                if (dist > radius) continue;
-
-                // Check line of sight (or the observer's own sense: P5 hunting by sound)
-                if (!Senses(sense, other, zone, selfX, selfY, otherCell.X, otherCell.Y))
-                    continue;
+                // An anchor may be hidden, outside range, or an unoccupied hole.
+                // Acquisition and cache validation must agree with pursuit.
+                if (!TryGetVisibleTargetCell(self, other, zone, radius, out var contact)) continue;
+                int dist = SpatialQuery.DistanceToCell(zone, self, contact.X, contact.Y);
 
                 if (dist < nearestDist)
                 {

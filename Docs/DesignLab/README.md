@@ -1,6 +1,34 @@
 # Development design laboratory
 
-Current campaign: [field improvisation and creature attention](SECOND-CAMPAIGN.md),
+Current entry point: [the continuation handoff](CODEX-HANDOFF.md). The
+[DL010 sound-diversion flagship](DL-010.md) is complete within its explicitly
+assisted generated/native scope at published `8cedd088c188108cc0daaab956fedd89bfb0ca86`.
+The owner subsequently directed continued local work without Unity or pushing.
+The [local capability record](CAPABILITY-LEDGER.md#local-continuation--december-2-no-unity-or-publication)
+indexes bounded source/core corrections and remaining verification limits.
+
+The latest [body-contact arrival correction](LOCAL-SOUND-ARRIVAL-2026-12-02.md)
+passes 58 focused core cases and reproduces six failures under original source.
+Its expanded default-runtime check is **810 pass / 1 unresolved allocation
+failure**, repeated twice; diagnostic passes do not replace that gate. The prior
+production checkpoint `b14f05126` passed 800 selected cases, followed by
+[whole-session disposition checks](LOCAL-DISPOSITION-SAVE-2026-12-02.md) at
+`640ff2045`. Counts overlap and retain their own source scope. Native and
+independent review remain pending. Owner source and existing native acceptance
+are preserved; nothing from this continuation is published. Historical field
+receipts below keep their original scope.
+
+[Saved-arrival checks](LOCAL-SOUND-ARRIVAL-SAVE-2026-12-02.md) subsequently pass
+six session cases and one linked export/import scenario across distinct .NET
+processes. No further runtime change; the adjacent selection still fails the
+existing allocation assertion (73 pass / 1 fail).
+
+The subsequent [equip-preparation fix](LOCAL-EQUIP-PREPARATION-2026-12-02.md)
+keeps movement cost consistent with independently changed quantities after a
+refused split. Seven targeted and 318 adjacent inventory cases pass; this
+separate selection does not resolve the sound-query allocation failure.
+
+Historical field campaign: [field improvisation and creature attention](SECOND-CAMPAIGN.md),
 continuing lab baseline `b5f58389cf1c773697bff704eb7796f2b0123434`. Two new
 player-facing rules are implemented: [bandage body cleanup](DL-008.md) and
 [thrown-object clatter investigations](DL-009.md). The first expands an existing
@@ -22,7 +50,7 @@ existing-action experiments and the visible-station selection fix. Its accepted
 receipts are not rerun counts or acceptance for this campaign. The original
 cloud-environment section below likewise records history, not a current blocker.
 
-## Current verification checkpoint
+## Historical field verification checkpoint
 
 - DL008 core: 111 passed, including 45 new absorption cases; meaningful RED and
   a compiled fixed 20 mutant are retained.

@@ -76,9 +76,9 @@ namespace CavesOfOoo.Core
             }
             var ice=factory.CreateEntity("IceSheet");var bone=factory.CreateEntity("Bone");
             var physics=bone?.GetPart<PhysicsPart>();
-            if(ice==null||ice.BlueprintName!="IceSheet"||ice.SpatialZone!=null||ScraperPart.RimeElement(ice)==null||ice.HasPart<SourceStockPart>()
+            if(ice==null||ice.BlueprintName!="IceSheet"||ice.SpatialZone!=null||!SingleAnchorBody(ice)||ScraperPart.RimeElement(ice)==null||ice.HasPart<SourceStockPart>()
                 ||ice.GetPart<PhysicsPart>().InInventory!=null||ice.GetPart<PhysicsPart>().Equipped!=null
-                ||bone==null||bone.BlueprintName!="Bone"||bone.SpatialZone!=null||physics is not {Takeable:true,Solid:false}
+                ||bone==null||bone.BlueprintName!="Bone"||bone.SpatialZone!=null||!SingleAnchorBody(bone)||physics is not {Takeable:true,Solid:false}
                 ||physics.ParentEntity!=bone||physics.InInventory!=null||physics.Equipped!=null
                 ||(bone.GetPart<StackerPart>()?.StackCount??1)!=1||!ClatteringPart.CanSoundOnLanding(bone)
                 ||!HandlingService.IsThrowable(bone)||HandlingService.GetThrowStrengthRequirement(bone)>3)

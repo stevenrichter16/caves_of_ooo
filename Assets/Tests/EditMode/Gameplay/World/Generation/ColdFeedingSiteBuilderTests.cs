@@ -92,6 +92,30 @@ namespace CavesOfOoo.Tests
             Assert.True(site.Exit.All(c=>!c.BlocksMovement()));Assert.AreSame(site.Perch,zone.GetEntityCell(hunter));
         }
 
+        [TestCase("0,0;0,-1", false)]
+        [TestCase("0,-1", false)]
+        [TestCase("0,0", true)]
+        public void ExistingSourcePlacementRequiresTheBonesBodyToMatchItsSingleCellPlan(string cells, bool accepted)
+        {
+            Capture();
+            Factory.RegisterPartType<SpreadGenerationReceiptTests.ReceiptCreatedPart>("ReceiptCreated");
+            Factory.Blueprints["Bone"].Parts["ReceiptCreated"] = new Dictionary<string, string>();
+            SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = owner =>
+                owner.AddPart(new SpatialFootprintPart { CellsRaw = cells });
+            var before = State();
+            try
+            {
+                Build();
+                Assert.AreEqual(accepted, builder.Placement != null, builder.LastReason);
+                if (!accepted)
+                {
+                    CollectionAssert.AreEqual(before, State());
+                    Assert.AreEqual("invalid-bone-content", builder.LastReason);
+                }
+            }
+            finally { SpreadGenerationReceiptTests.ReceiptCreatedPart.Callback = null; }
+        }
+
         [TestCase("uncaptured")][TestCase("moved")][TestCase("missing-bone")][TestCase("missing-source")]
         [TestCase("reserved-source")][TestCase("reserved-space")][TestCase("no-exit")][TestCase("empty-proofing")]
         public void IneligibleOrIncompleteSiteLeavesEveryExistingOwnerAndReservationUnchanged(string fault)

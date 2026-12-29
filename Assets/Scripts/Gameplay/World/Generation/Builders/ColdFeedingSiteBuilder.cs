@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
             // before either exact physical owner changes custody or position.
             var bone=factory.CreateEntity("Bone");
             var bonePhysics=bone?.GetPart<PhysicsPart>();
-            if(bone==null||bone.SpatialZone!=null||bonePhysics is not {Takeable:true,Solid:false}
+            if(bone==null||bone.SpatialZone!=null||!SingleAnchorBody(bone)||bonePhysics is not {Takeable:true,Solid:false}
                 ||bonePhysics.ParentEntity!=bone||bonePhysics.InInventory!=null||bonePhysics.Equipped!=null
                 ||(bone.GetPart<StackerPart>()?.StackCount??1)!=1||!ClatteringPart.CanSoundOnLanding(bone)
                 ||!HandlingService.IsThrowable(bone)||HandlingService.GetThrowStrengthRequirement(bone)>3)
@@ -134,6 +134,17 @@ namespace CavesOfOoo.Core
                     foreach(var cell in additions)zone.GenReservedCells.Remove(cell);
                 }
             }
+        }
+
+        // These plans reserve one cell per new object. An explicit equivalent
+        // footprint is valid; a larger or offset body needs its own spatial plan.
+        static bool SingleAnchorBody(Entity owner)
+        {
+            var footprint = owner.GetPart<SpatialFootprintPart>();
+            if (footprint == null) return true;
+            var offsets = footprint.Offsets;
+            return footprint.ParentEntity == owner && offsets.Length == 1
+                && offsets[0].x == 0 && offsets[0].y == 0;
         }
 
         Plan Find(Zone zone,Entity source,Captured hunter)
