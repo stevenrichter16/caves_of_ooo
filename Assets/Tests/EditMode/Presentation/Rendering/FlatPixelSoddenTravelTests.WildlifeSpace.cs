@@ -112,6 +112,55 @@ namespace CavesOfOoo.Tests
             Assert.True(imported);
         }
 
+        [TestCase("Furrowstalker", 3, 1, 0, 18, 18)]
+        [TestCase("Furrowstalker", 3, 1, 0, 22, 30)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 11, 11)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1, 24, 36)]
+        [TestCase("PrickleBrowGecko", 5, 1, 2, 16, 36)]
+        [TestCase("PrickleBrowGecko", 5, 1, 2, 19, 27)]
+        [TestCase("PrickleBrowGecko", 5, -1, 2, 12, 12)]
+        public void WildlifeSpaceAbsorbsALateArrivalWithoutRestartingTheHunt(
+            string species, int study, int side, int strip, int when, int resume)
+        {
+            var animal = Add(species);
+            var observer = new FieldBehaviorArt.Watch(animal);
+            var here = zone.GetCell(X, Y);
+            var other = Add("Player", X + side);
+            var there = zone.GetCell(X + side, Y);
+            there.IsVisible = false;
+            int offset = (study - 1) * 36;
+            for (int phase = 0; phase < 72; ++phase)
+            {
+                if (phase == when) there.IsVisible = true;
+                if (phase == when + 2) zone.RemoveEntity(other);
+                int index = observer.Sample(here, 500 + phase, study, false);
+                Assert.AreEqual(offset + phase % 36, index);
+                bool busy = phase >= when && phase < 36;
+                Assert.AreEqual(busy ? strip : -1, observer.CloseRow(species, ref index));
+                int visible = busy && phase < resume ? (strip == 0 ? 30 : 35) : phase % 36;
+                Assert.AreEqual(offset + visible, index);
+            }
+        }
+
+        [TestCase("Furrowstalker", 3, 1, 0)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1)]
+        [TestCase("PrickleBrowGecko", 5, 1, 2)]
+        public void WildlifeSpaceAnticipatesOnlyAnApproachItCanSee(
+            string species, int study, int side, int strip)
+        {
+            var observer = new FieldBehaviorArt.Watch(Add(species));
+            var here = zone.GetCell(X, Y);
+            Add("Player", X + 2 * side);
+            var there = zone.GetCell(X + 2 * side, Y);
+            there.IsVisible = false;
+            int index = observer.Sample(here, 100, study, false);
+            Assert.AreEqual(-1, observer.CloseRow(species, ref index));
+            there.IsVisible = true;
+            index = observer.Sample(here, 101, study, false);
+            Assert.AreEqual(strip, observer.CloseRow(species, ref index));
+            Assert.AreEqual((study - 1) * 36 + 1, index);
+        }
+
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", 5, 1, 2)]
@@ -122,18 +171,18 @@ namespace CavesOfOoo.Tests
             var here = zone.GetCell(X, Y);
             var there = zone.GetCell(X + side, Y);
             var observer = new FieldBehaviorArt.Watch(animal);
-            Add(species, X - side);
+            if (study != 5) Add(species, X - side);
             Add("Grass", X + side);
             int step = 10000;
             void Check(int expected, int interval = 1)
             {
                 int index = observer.Sample(here, step += interval, study, false);
-                Assert.AreEqual(expected, observer.CloseRow(species, index));
+                Assert.AreEqual(expected, observer.CloseRow(species, ref index));
             }
 
             Check(-1);
             var other = Add("Player", X + side);
-            Check(-1, 8); // The actor arrived mid-gesture.
+            Check(strip, 8); // The actor arrived mid-gesture.
             observer.Break();
             Check(strip);
             there.IsVisible = false;

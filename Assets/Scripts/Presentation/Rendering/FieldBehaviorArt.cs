@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
             readonly int seed;
             bool onBank;
             int last, start, played, study;
-            int stagedAt, closeRow;
+            int stagedAt, closeRow, settleUntil;
             Cell at;
 
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
@@ -60,23 +60,52 @@ namespace CavesOfOoo.Rendering
                 return ((seed/51 + played*stride) % Count)*Frames + age;
             }
 
-            // Decide once per performance, including the first sample after a
-            // skipped frame. Repainting mid-leap must never move the paws.
-            internal int CloseRow(string sheet, int index)
+            // A visible neighbor one step from the hunting ground can walk
+            // into it during a leap. Choose the shorter arc before takeoff.
+            // Once crowded, never unfold the gesture again in midair.
+            internal int CloseRow(string sheet, ref int index)
             {
                 if (index < 0) return -1;
-                int first = last - index % Frames;
-                if (stagedAt == first) return closeRow;
-                stagedAt = first;
-                // Same order as the three strips in Wildlife/close.py.
-                return closeRow = (sheet, index / Frames) switch
+                int phase = index % Frames;
+                int first = last - phase;
+                bool opening = first != stagedAt;
+                if (opening)
                 {
-                    ("Furrowstalker", 2) when Occupied(1) => 0,
-                    ("PrickleBrowGecko", 3) when Occupied(-1) => 1,
-                    ("PrickleBrowGecko", 4) when Occupied(1) => 2,
-                    _ => -1
-                };
+                    stagedAt = first;
+                    closeRow = -1;
+                    settleUntil = 0;
+                }
+                if (closeRow < 0)
+                {
+                    // Strip order in Wildlife/close.py. The stalk also drives
+                    // its tail back across the opposite boundary.
+                    bool anticipate = opening || phase <= 4;
+                    closeRow = (sheet, index / Frames) switch
+                    {
+                        ("Furrowstalker", 2) when Busy(1, anticipate) => 0,
+                        ("PrickleBrowGecko", 3) when Busy(-1, anticipate) => 1,
+                        ("PrickleBrowGecko", 4) when Busy(1, anticipate) || Occupied(-1) => 2,
+                        _ => -1
+                    };
+                    // A surprise arrival after the strike must not conjure
+                    // the insect again. Settle on planted feet. The stalk
+                    // can still finish its swallow if contact already landed.
+                    if (!opening)
+                        settleUntil = closeRow switch
+                        {
+                            0 when phase >= 21 => 30,
+                            1 when phase >= 24 => Frames,
+                            2 when phase >= 18 => 27,
+                            2 when phase >= 16 => Frames,
+                            _ => 0
+                        };
+                }
+                if (phase < settleUntil)
+                    index += (closeRow == 0 ? 30 : Frames - 1) - phase;
+                return closeRow;
             }
+
+            bool Busy(int side, bool anticipate) => Occupied(side) || (anticipate && Occupied(2 * side));
 
             bool Occupied(int side)
             {
