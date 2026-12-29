@@ -392,6 +392,82 @@ def cricket(s, t):
         s.dot((x - 1, y - 2), green)
 
 
+# The rump sits first. The red brush then rolls from the hock under the jaw.
+# Draw in the rest palette, 16 × 16, with the toe line at y = 15.
+NAP_COLORS = {
+    "k": "#161b18", "d": "#802a23", "r": "#c44925", "a": "#974a29",
+    "h": "#ffc976", "q": "#ded2b4", "e": "#fff0c2", "p": "#f0c850",
+    "b": "#705834", "t": "#463424", "m": "#d49042",
+}
+NAP_FACE = (
+    "...k", "k..kk", "kkkhk", "khrhk", "krhkkk",
+    "krhhakk", "khkkkek", "khqeeeek", ".tkkkkkk",
+)
+NAP_BODY = (
+    "...kkk", "..khhrrkk", ".khrrrdrrkk", ".krrrdardrkk",
+    ".krdddrdkatkk", ".kdrdddtkttkk", ".kddkttkkddk", "..kkk..kkktk",
+)
+NAP_BRUSH = (
+    # One new turn of the tail per drawing. The bright tip is the leading edge.
+    (0, 10, (".kk", "khrk", "krrk", "kdk", "kk")),
+    (0, 10, (".kk", "khrk", "krrk", "kdrk", ".khk", "..k")),
+    (0, 11, ("kkk", "krrk", "kdrhk", "kdrmhk", ".kkkk")),
+    (0, 11, ("kkk", "krdkkk", "krrhhhk", ".kddrrmhk", "..kkkkkk")),
+    (0, 11, ("khrk", "krdkkkkkk", "krrhhrrrmmhk", ".kddrrrrrdk", "..kkkkkkkk")),
+    (0, 11, ("khrk", "krdkkkktkkqqkk", "krrhhhhrrrmhhhk", ".kddrrrrrrddkk", "..kkkkkkkkkk")),
+)
+
+
+def stalker_nap(s, body, t):
+    f = round(t * 35)
+    # The chin waits for the tip on the way in and lifts before it on waking.
+    phase = min(f - 4, 32 - f, 8)
+
+    def paint(x, y, rows):
+        for j, row in enumerate(rows, y):
+            for i, tone in enumerate(row, x):
+                if tone != ".":
+                    s.dot((i, j), NAP_COLORS[tone])
+
+    if phase <= 0:
+        s.im.paste(body, (8, 8))
+        return
+    if phase == 1:
+        # Fold the hip before the elbows buckle. Hold both feet.
+        s.im.paste(body.crop((6, 0, 16, 16)), (14, 8))
+        paint(0, 6, (".....k", "...kkhr", "..khrrd", ".khrrrd", "krrkkrd",
+                     "krk.kdr", "kk..kbk", "...kk..", "...km..", "....kk"))
+        return
+    if phase == 2:
+        paint(0, 7, ("....kk", "..kkhrr", ".khrrrd", "krrrddr", "krkkkrd",
+                     "kk..kdr", "...kkbk", "...kmkk", "....kk"))
+        s.im.paste(body.crop((6, 0, 16, 12)), (14, 9))
+        paint(9, 13, ("kmk", ".kmk", "..kk"))
+        return
+    paint(0, 7, NAP_BODY)
+    if phase < 5:
+        paint(3, 13, ("kdk", "kmk", ".kk"))
+        paint(9, 12, ("kkmk", ".kmk", ".kmk", "..kk"))
+    elif phase < 7:
+        paint(10, 12, ("kkmk", ".kmk", "..kmhk", "...kkk"))
+    elif phase == 7:
+        paint(10, 12, ("kttk", ".kmhk", ".kkk"))
+    if 15 <= f <= 18 or 23 <= f <= 25:
+        paint(1, 6, ("..kkk", ".khhrrk", ".hrrrdk"))
+    paint(*NAP_BRUSH[phase - 3])
+    if f in (14, 15, 16, 23, 24):
+        paint(12, 13, ("hhek", "mkk"))
+    y = 3 if phase < 8 else 4
+    face = list(NAP_FACE)
+    if phase < 6:
+        face[6] = "khkpkek"
+    if f in (15, 16, 23):
+        face[:2] = ("....k", "k..kk")
+    if f in (16, 17, 24):
+        face[2] = "khkhk"
+    paint(7, y, face)
+
+
 def stalker(s, body, i, t):
     active = hold(t, 0.02, 0.21, 0.79, 0.98)
     dirt = ["#663d27", "#aa6737", "#dfac58"]
@@ -533,19 +609,8 @@ def stalker(s, body, i, t):
         flecks(s, t, [0.21, 0.48, 0.62], (10, 14), dirt, 1)
         return
     elif i == 7:
-        rest = hold(t, 0.13, 0.31, 0.75, 0.9)
-        breath = rest * waves(t, 2)
-        pose.update(
-            hind=3 * rest,
-            fore=3 * rest,
-            tip=-4 * rest,
-            swing=4 * rest,
-            reach=-rest,
-            lift=-0.62 * rest + 0.57 * breath,
-            blink=rest > 0.78,
-            look_back=rest,
-            nod=0.09 * rest + 0.08 * breath,
-        )
+        stalker_nap(s, body, t)
+        return
     elif i == 8:
         swipe = hit(t, 0.32, 0.56, 0.78, width=0.11)
         pose.update(
@@ -605,27 +670,6 @@ def stalker(s, body, i, t):
     elif i == 5:
         flecks(s, t, [0.22, 0.36, 0.5], (11, 14), dirt, -1.5)
         flecks(s, t, [0.71], face(15, 10), dirt, 0.9, 4, 0.19)
-    elif i == 7 and rest > 0.55:
-        # Close the last curl over the toes. The tip stirs in sleep.
-        ear = hit(t, 0.45, 0.66, width=0.055)
-        tip = waves(t, 2.7)
-        s.joint(
-            [(3, 12), (1, 13), (1, 14), (3, 15), (5 + tip, 15), (8 + tip, 14 + tip)],
-            "#161b18",
-            "#705834",
-        )
-        s.dot((8 + tip, 14 + tip), "#967846")
-        if rest > 0.78:
-            # The folded tail supports the chin. Keep the closed eye and
-            # twitching ear attached to the sleeping head through each breath.
-            u, v = map(round, face(13, 10))
-            s.path([(u - 1, v + 1), (u + 1, v + 1)], "#161b18")
-            s.path([(u - 1, v), (u + 1, v)], "#ded2b4")
-            s.path([face(11, 8), face(10, 8)], "#161b18")
-            ex, ey = map(round, face(9, 6))
-            tip = ey - (ear > 0.4)
-            s.path([(ex - 1, ey + 1), (ex, tip - 1), (ex + 1, ey + 1)], "#161b18")
-            s.dot((ex, tip), "#967846")
     elif i == 8:
         if active > 0.28:
             # Fold the wrist against the dark cheek. Keep the two ochre toes
