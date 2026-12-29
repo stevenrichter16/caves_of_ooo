@@ -1,5 +1,7 @@
 # Frame pacing in the Grovelands and Sodden
 
+See the [follow-up measurements and Grovelands screenshots](Forest/README.md) for the five changes tested after this study.
+
 Player movement was the biggest repeatable hitch. Each step repainted **2,000 cells** even when only a small part of the view changed. With the new renderer, the median step fell from **66.84 to 33.28 ms in rain** and from **66.72 to 32.38 ms at night**. A steady 60 FPS needs a frame every **16.67 ms**. The travel frames still miss that budget.
 
 ## What the player feels
