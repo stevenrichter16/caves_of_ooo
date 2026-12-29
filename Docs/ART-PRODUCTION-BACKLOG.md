@@ -6,18 +6,20 @@ This is the handoff between production sessions. Read the [director's workflow](
 
 | Field | Current value |
 | --- | --- |
-| Scope | Wildlife pilot, ten existing creatures in two batches of five |
-| Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for both batches. |
+| Scope | Original ten-creature pilot (A and B), extended by the user to Batch C (five further wildlife subjects) |
+| Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for A and B. C starts at pilot checkpoint `3604e522c`. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
-| Progress | **A active. B still in progress.** All 100 actions have matched films. B has one matched timing pair, state and save checks, an assessment and three new source studies. Neither batch has user approval. |
-| Next action | Recheck A on the shared renderer from `52d2df405`. Validate the current ordinary, hostile, feeding, neighboring and return cases, cross-version saves and frame timings. Switch by 01:15 UTC on 2026-12-30 if unfinished. |
+| Progress | **C active. A and B still in progress.** The original 100 actions have matched films. The five C animals appear in the population records, with no ten-action sets in the original manifest. The coordinator selected the C roster. No user approval has been given. |
+| Next action | Capture C at 1×. Test the two snake profiles, then the hooked tail, the long-tailed bird and the low frog. Preserve working bodies and actions. C began 2026-12-29 at 23:16:55 UTC. Switch by 2026-12-30 at 01:16:55 UTC if unfinished. |
 | Last checkpoint | [B3 films and B4 interaction retest](ArtReviews/Wildlife/B/README.md) on builds `163efb2f9` and `52d2df405`. [A11 films and studies](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) on `b475fdee7`. |
 
-These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
+The first ten creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. For C, capture existing rest and any active animation before developing the same ten-gesture format. Each row gives a specific question for the first viewing. It does not assert a defect.
 
-**Persistent goal.** Audit all 100 existing idles, correct demonstrated misreads, verify native gameplay, save isolation and frame pacing, and publish evidence for both groups of five on this branch. Continue through both groups without routine sign-off. Stop at verified or retained rows, or document each independently irreducible blocker. Creative approval and a merge to `main` remain with the user.
+**Persistent goal.** Audit all 100 existing idles, correct demonstrated misreads, verify native gameplay, save isolation and frame pacing, and publish evidence for each group of five on this branch. Include the new C work separately. Continue without routine sign-off. Stop at verified or retained rows, or document each independently irreducible blocker. Creative approval and a merge to `main` remain with the user.
 
-**Rotation · 2026-12-29.** The user set a two-hour limit per batch of creature iterations. A had already exceeded the limit when the instruction arrived at 21:44 UTC. The active work moved to B. The first B window ran from 21:20 to 23:15 UTC. Work switched back to A at 23:15 UTC, before the limit. Do not add an eleventh subject to this pilot.
+**Rotation · 2026-12-29.** The user set a two-hour limit per batch of creature iterations. A had already exceeded the limit when the instruction arrived at 21:44 UTC. The active work moved to B. The first B window ran from 21:20 to 23:15 UTC. A short A retest began at 23:15. The user corrected the order and explicitly sent the work to C at 23:16:55 UTC. Stop the unfinished A replay and the queued B timing repeat. **Give every batch a first pass before returning to any earlier batch.** At the two-hour limit record remaining items, mark unfinished rows Still in progress and move forward. The existing two batches remain recoverable.
+
+**A handoff.** The [A11 record](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) remains the last full film. The interrupted retake is excluded. Pending checks on the shared renderer include normal idles, pursuit, feeding, neighbors, reentry, saving, pacing and the complete review package.
 
 **B handoff.** The [B4 review](ArtReviews/Wildlife/B/README.md), [measured route](ArtReviews/Wildlife/B/Checks.md#frame-times) and [50-action guide](ArtReviews/Wildlife/B/Motion.md) are ready. The second route overlapped an unrelated Unity process and was discarded. Finish the repeated route independently of footage. On returning to B, test the [raised seed release, hooked grip, far wrist and fly approach](ArtReviews/Wildlife/B/Studies/README.md#focused-alternatives-after-the-adjacent-web-check) at native scale with a new viewer. Keep the passing howl and moth gestures as controls. Repeat the ordinary, neighbor, save and performance checks on any new build before closing the rows.
 
@@ -27,16 +29,21 @@ Use the [behavior manifest](../Tools/Live16x24/Wildlife/behaviors.json) for exac
 
 | ID | Batch | Blueprint | Zone and camera mark | First gesture to inspect | What should a viewer see? | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | In production | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | In production | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | In production | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | In production | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | In production | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
 | W06 | B | `BrittleHound` | `16.13.0` (40, 12) | Salt pan howl | Does a lifted muzzle and stretched throat convey a howl with sound off? | Still in progress | [Assessment](ArtReviews/Wildlife/B/README.md#w06--brittle-hound) · [Checks](ArtReviews/Wildlife/B/Checks.md) |
 | W07 | B | `SimaSteward` | `2.3.0` (29, 10) | Scatter seeds | Can you trace the seeds back to the bird and distinguish them from a hazard? | Still in progress | [Assessment](ArtReviews/Wildlife/B/README.md#w07--sima-steward) · [Checks](ArtReviews/Wildlife/B/Checks.md) |
 | W08 | B | `GroveLanternMoth` | `6.5.0` (37, 9) | Shed Lantern Dust | Can you follow the wings and body through the glowing dust? | Still in progress | [Assessment](ArtReviews/Wildlife/B/README.md#w08--grove-lantern-moth) · [Checks](ArtReviews/Wildlife/B/Checks.md) |
 | W09 | B | `CaveBat` | `2.3.0` (19, 8) | Roost Inversion | Can you tell which end is the head through the turn and folded pose? | Still in progress | [Assessment](ArtReviews/Wildlife/B/README.md#w09--cave-bat) · [Checks](ArtReviews/Wildlife/B/Checks.md) |
 | W10 | B | `GiantSpider` | `6.5.0` (26, 17) | Spinning Wheel | Can you distinguish the working legs and the silk from a vibrating outline? | Still in progress | [Assessment](ArtReviews/Wildlife/B/README.md#w10--giant-spider) · [Checks](ArtReviews/Wildlife/B/Checks.md) |
+| W11 | C | `Viper` | `11.3.0` (14, 12) | Taste the breeze | Does the fork emerge from the lifted head without making the tail look like a second face? | In production | [Field brief](ArtReviews/Wildlife/C/Iteration.md) |
+| W12 | C | `SariSnake` | `2.3.0` (39, 11) | Stone bask | Can a player distinguish the broad pit viper from a Wardline and a lighter Viper? | In production | [Field brief](ArtReviews/Wildlife/C/Iteration.md) |
+| W13 | C | `Scorpion` | `16.13.0` (40, 12) | Stinger polish | Does the hook curl down toward a hind foot without suggesting an attack? | In production | [Field brief](ArtReviews/Wildlife/C/Iteration.md) |
+| W14 | C | `Magpie` | `11.3.0` (23, 14) | Silt probe | Do bill and tail counterbalance above planted feet? | In production | [Field brief](ArtReviews/Wildlife/C/Iteration.md) |
+| W15 | C | `Reedfrog` | `16.8.0` (33, 6) | Oil rub | Does one web trace a slick flank while the other limbs carry the weight? | In production | [Field brief](ArtReviews/Wildlife/C/Iteration.md) |
 
 The initial batches follow the archived reel so comparisons are easy to reproduce. After the baseline, move the most consequential mistakes forward. Prioritize misleading threats, collisions or targets, then common identification errors, then cosmetic polish. Use observed encounters for frequency. Record any changes to batch order and keep IDs stable.
 
@@ -47,7 +54,7 @@ The initial batches follow the archived reel so comparisons are easy to reproduc
 | Unaudited | No current gameplay judgment | Capture a baseline and record the first read. |
 | Needs redesign | A specific misread is reproducible | Identify the smallest change that could solve it. |
 | In production | An edit or alternative is underway | Save the source and identify the next comparison. |
-| Still in progress | The current batch reached the two-hour limit with open checks or changes. | Save the tested revision, evidence and exact pending items. Switch batches. |
+| Still in progress | A batch was paused with open work at the time limit or on a change of direction. | Save the tested revision, evidence and exact pending items. Switch batches. |
 | Under independent review | The candidate is ready for critique | Collect observations, fix failures and replay the same shot. Identify any self-review explicitly. |
 | Integrated and verified | A candidate passed its applicable gameplay and technical checks on the production branch | Link evidence and queue it for user review. |
 | Retained | The existing version passed the same review without requiring an edit | Link the baseline and explain what already reads well. |
