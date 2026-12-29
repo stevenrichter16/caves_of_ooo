@@ -1,0 +1,41 @@
+# Artistic decision library
+
+Use these decisions alongside the [sprite and animation standards](SPRITE-AND-ANIMATION-STANDARDS.md). Before editing, identify what the player should recognize and what the earlier feedback asks you to preserve. Start from the last accepted version of that feature. The user's latest direction for the current task takes precedence.
+
+**Approved** records an explicit acceptance of a particular design or movement. **Direction** records a preference or constraint, including a correction to an earlier attempt. **Study** records an experiment. A successful test, a merged change or a positive comment about one detail cannot approve an entire family of assets.
+
+## What to preserve
+
+| Scope | Decision | How to check it |
+| --- | --- | --- |
+| Hatchet, dagger, spear and mace | **Approved.** Keep all eight adjacent directions, the hatchet's deliberate windup and pause, the dagger and two-handed spear thrusts, and the mace's rising hook and short impact wave. | Check the [approved motions and timing](COMBAT-ANIMATION-HANDOFF.md) at full speed. The mace head must still read through the wave. Keep grip, impact, recoil and audio together. |
+| Four knives | **Approved.** Preserve the deeper backswing and the difference between a quick approach and the slower plunge. The blade clears the hand on diagonals and disappears progressively as it enters flesh. | Look at the last approach frame, first entry and deepest hold. A viewer should see a knife before the fist overlaps the target. Check a miss and steel separately. |
+| Eleven one-handed swords | **Approved.** A forceful chop ends level in the defender. Preserve the level withdrawal, a single restrained side recoil and the north-facing torso reaction over steady hips and feet. | Freeze the lowest frame to inspect the wrist. Watch once at speed for whole-body wobble. The [sword and knife handoff](COMBAT-ANIMATION-HANDOFF.md#approved-knife-and-sword-motion) identifies the variants. Heavy blades and new effects have separate review decisions. |
+| First lore deaths and spore treatment | **Approved.** The last knot and the Bloomed warden and hound reveal their lore through a final movement. Lilac motes show the active Bloom hazard while the floor stays visible. | Compare [the first performances and the gas rules](DEATH-LORE-STUDY.md). Let the burst end. Check occupied and empty gas cells, a clear neighboring cell and a corpse after gas disperses. A full purple cell obscures the distinction. |
+
+## How to use the feedback
+
+| When this happens | Direction | Check in the game |
+| --- | --- | --- |
+| A creature dissolves into the scenery | Give it one defining mass, one characteristic gesture and a gap between overlapping parts. Spend pixels here before adding texture. | Compare against its nearest lookalike at normal zoom, in grayscale and in the busiest relevant habitat. Try again without the nameplate. |
+| A redesign feels like a palette swap | Change anatomy, support, construction or rhythm. For grotesque pastoral environments, let the creature's body explain the landform. A shell can support a shelf and a spine can carry a crossing. | Remove the palette. Can the player still distinguish the two designs and find the safe route? |
+| A polished location looks detached from the game | Compose the whole place around what people do there. Keep the actual traveler, working objects, terrain, collision and one-block walkable rise. Let a hoist's rope follow its moving cargo. | Use the [boat landing and Honey Bank approach](ENVIRONMENT-SPRITE-POLISH.md). Trigger the real interaction, follow it through recovery, then traverse the same steps and underpass. |
+| A death reads as slapstick | Make the cause legible through one specific involuntary response. A victim may shield their face with both hands. For the lateral scorch, start on impact, use brief irregular contractions and let ash fall from the consumed edge. | Silence the clip. Check first response, direction of tissue loss and final silhouette. Watch for the earlier full-body wave or an unexplained delay. |
+| Variations feel interchangeable | Vary the initiating body part, path of force or final pose. Let the creature's lore, injury or weapon explain the difference. | Compare the key poses side by side at equal scale. A new tint, random delay or different particle seed alone leaves the same performance. |
+| A fight leaves no trace | Hand severed parts, blood and other lasting results to the game's existing aftermath systems. Use reusable landmarks for replacement bodies. | Follow a [severed part](COMBAT-ANIMATION-HANDOFF.md#persistent-remains) through landing, an actor passing over it and pickup. Inspect a second body shape. |
+| Dust looks detached or arrives late | Start near the contacting foot as the step begins, including in the desert. Keep the puff low and let ground and weather control its strength. | Compare the first moving frame to first dust on a side view. Check another creature and a wet surface. A plume emerging behind the hips reads as a bodily emission. |
+| The world freezes between turns | Keep wind, weather, water and active airborne cues moving in presentation time. Ripples and parted vegetation should originate at the passing body and settle afterward. | Hold the tick still, then walk the player and an NPC through the same patch. Check quiet and rough weather and loss of sight. |
+| Scale or light hides the action | Convey the Grovelands' size with occasional trunks continuing beyond the screen. Keep room around the player, preserve local lighting character and keep actor edges visible through weather. | Compare the same route at the ordinary camera setting. Include stairs, moving lights, canopy overlap and dark ground. Check [frame pacing](Verification/FrameStudy/Sodden/Walking.md) if rendering cost changes. |
+
+## Experiments and limits
+
+- **Study.** The 3× Reedback Grazer and Gin Frog were experiments. The live wildlife pilot uses the original native bodies and sheets. Keep the experimental files separate. The 3× hatchet windup refers to timing.
+- **Study.** A 32×96 platform sheet can occupy the same space as a 16×48 sheet. Keep existing platform choices recoverable. A study does not change world height or the project's default resolution.
+- **Direction.** For anatomy-dependent effects, design around visible bounds and body landmarks. Honor an existing exact-sprite check when the drawing belongs to a specific body. Provide a suitable fallback for other bodies.
+
+## Record the next decision
+
+After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.
+
+| Date and subject | Version or evidence | User verdict and scope | Preserve or change | Regression check |
+| --- | --- | --- | --- | --- |

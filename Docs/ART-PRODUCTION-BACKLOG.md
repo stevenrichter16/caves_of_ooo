@@ -1,0 +1,66 @@
+# Art production backlog
+
+This is the handoff between production sessions. Read the [director's workflow](AUTONOMOUS-ART-DIRECTOR.md), [standards](SPRITE-AND-ANIMATION-STANDARDS.md) and [decision library](ARTISTIC-DECISION-LIBRARY.md) before taking a row.
+
+## Current run
+
+| Field | Current value |
+| --- | --- |
+| Scope | Wildlife pilot, ten existing creatures in two batches of five |
+| Starting point | Native wildlife, lighting and walking fixes are present at `bb1d8be2f`. Start from current `origin/main` with these docs. |
+| Production branch | `art/wildlife-pilot` on first start. Resume this branch on later runs. |
+| Progress | 0 of 10 audited for this pilot. No assets changed or approved by this tracker. |
+| Next action | Capture a native-size lineup and baseline gameplay for the ten subjects. Rank the observed problems and begin batch A. |
+| Last checkpoint | None yet. Record the tested revision and evidence path after the first pass. |
+
+These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
+
+## Wildlife queue
+
+Use the [behavior manifest](../Tools/Live16x24/Wildlife/behaviors.json) for exact names and order. Each camera mark below is a starting point from the [archived wildlife shoot](https://github.com/stevenrichter16/caves_of_ooo/blob/d4fca7366c410b8904c6d2c7b3a5d0e5fd938632/Docs/Verification/WorldVisualPass/Atmosphere/Wildlife.md). That shoot used a separate save, seed 65, tick 3610 and a subject three cells east of the mark. Prefix the zone suffix with `Overworld.` to get the zone ID. These are staged coordinates. Verify ordinary encounters separately and record the actual conditions.
+
+| ID | Batch | Blueprint | Zone and camera mark | First gesture to inspect | What should a viewer see? | Status | Evidence |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | Unaudited | — |
+| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | Unaudited | — |
+| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | Unaudited | — |
+| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | Unaudited | — |
+| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | Unaudited | — |
+| W06 | B | `BrittleHound` | `16.13.0` (40, 12) | Salt pan howl | Does a lifted muzzle and stretched throat convey a howl with sound off? | Unaudited | — |
+| W07 | B | `SimaSteward` | `2.3.0` (29, 10) | Scatter seeds | Can you trace the seeds back to the bird and distinguish them from a hazard? | Unaudited | — |
+| W08 | B | `GroveLanternMoth` | `6.5.0` (37, 9) | Shed Lantern Dust | Can you follow the wings and body through the glowing dust? | Unaudited | — |
+| W09 | B | `CaveBat` | `2.3.0` (19, 8) | Roost Inversion | Can you tell which end is the head through the turn and folded pose? | Unaudited | — |
+| W10 | B | `GiantSpider` | `6.5.0` (26, 17) | Spinning Wheel | Can you distinguish the working legs and the silk from a vibrating outline? | Unaudited | — |
+
+The initial batches follow the archived reel so comparisons are easy to reproduce. After the baseline, move the most consequential mistakes forward. Prioritize misleading threats, collisions or targets, then common identification errors, then cosmetic polish. Use observed encounters for frequency. Record any changes to batch order and keep IDs stable.
+
+## Status and resumption
+
+| Status | What it means | Next move |
+| --- | --- | --- |
+| Unaudited | No current gameplay judgment | Capture a baseline and record the first read. |
+| Needs redesign | A specific misread is reproducible | Identify the smallest change that could solve it. |
+| In production | An edit or alternative is underway | Save the source and identify the next comparison. |
+| Under independent review | The candidate is ready for critique | Collect observations, fix failures and replay the same shot. Identify any self-review explicitly. |
+| Integrated and verified | A candidate passed its applicable gameplay and technical checks on the production branch | Link evidence and queue it for user review. |
+| Retained | The existing version passed the same review without requiring an edit | Link the baseline and explain what already reads well. |
+| Blocked | A required check or edit cannot proceed | Record the cause, attempted recovery and exact next step. Continue other rows. |
+| Approved | The user explicitly accepted this version and scope | Link the decision and protect the accepted features. |
+
+Update the row, progress and next action together. Resume unfinished work from the newest branch checkpoint before opening another batch. Reopen a row if feedback or a shared change invalidates the evidence. Preserve the prior approved version. Only **Integrated and verified**, **Retained** and **Approved** count toward pilot completion. Pending user review does not block the next batch.
+
+## Review record
+
+Append one compact entry per subject or link the row to a record in its batch report. Use paths relative to the repository or accessible download links. Group repeated setup and test results at batch level.
+
+| Record | What to include |
+| --- | --- |
+| Identity | Stable ID, baseline and tested candidate revisions, editable sources, blueprint, regional variants |
+| First read | Intended cue, closest confusion, actual observation, review method and failed frames |
+| Revision | Changes tried, why the selected one worked, rejected alternatives and preserved features |
+| Evidence | Matched gameplay, neutral lineup, real-time clip, keyframes, test results and relevant frame timings |
+| Disposition | Current status, remaining limits, next action and any explicit user decision |
+
+### Future work
+
+After the pilot, propose the next five subjects from captured problems. Keep later batches separate until the user extends the scope. Recheck any leads from historical coverage lists or review clips in current gameplay.
