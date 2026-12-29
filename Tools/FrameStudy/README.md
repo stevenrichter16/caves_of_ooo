@@ -1,16 +1,30 @@
 # Reproducing the frame study
 
-The [performance report](../../Docs/Verification/FrameStudy/README.md) includes measured results and a sample archive. The scripts build a **disposable** macOS player from a git revision. They use a separate product ID and save root. The scripts keep the editor project, logs and raw samples in a fresh temporary folder outside this checkout. Use the Unity version in ProjectSettings, a working local package setup including the manifest's Unity MCP path, and Python 3.9 or later. Run from the repository root on a Mac with a display.
+The [performance report](../../Docs/Verification/FrameStudy/Forest/README.md) includes measurements and archived samples. The scripts build a disposable macOS player from a committed game revision with its own product ID and save root. Run from the repository root on a Mac with a display, the Unity version listed in ProjectSettings, working local packages including the manifest's Unity MCP path, and Python 3.9 or later.
+
+## Build and run
+
+Use this checkout's probe for both builds. The baseline for the expanded study is `30d6313a67c7a221b4adbc8853ad7e991f031b5f`.
 
 ```sh
-COO_RUNS=2 Tools/FrameStudy/run.sh 3490f7292664c71cdf13044d9f3214b7ac678622
+COO_RUNS=2 Tools/FrameStudy/run.sh 30d6313a67c7a221b4adbc8853ad7e991f031b5f
 COO_RUNS=2 Tools/FrameStudy/run.sh HEAD
 COO_COMPARE=1 Tools/FrameStudy/run.sh HEAD
+COO_TRAVEL=1 Tools/FrameStudy/run.sh HEAD
 ```
 
-Set `COO_UNITY` to override the Unity executable. For a separate uncapped experiment use `COO_UNCAPPED=1` on both builds. Avoid overlays, recording, editor imports, input and background builds during timing. Check the actual resolution, quality, VSync and mode in each run's system.txt. The default settings for the study are a 1920×1080 window, Flat16x24 and the game's own frame pacing.
+Each invocation prints the path of a fresh temporary folder containing the archived project, revision, build, logs and `run-*` trial folders. Timing runs also produce a pooled `summary.csv`. The default is one trial in a 1920×1080 window using Flat16x24 and the game's frame pacing. Set `COO_UNITY` to override the Unity executable. For an uncapped experiment set `COO_UNCAPPED=1` on both builds. Check that the hardware, resolution, quality, VSync, frame limit and mode in both `system.txt` files agree. Avoid overlays, recording, input and other builds during timing.
 
-For the recorded samples, extract samples.zip in a fresh folder and pass run folders to the reporter. It pools frames and verifies the movement coordinates, ticks and event counts. It rejects comparison runs.
+## Analyze existing trials
+
+Pass folders containing `system.txt` and the phase CSVs. Group runs from one revision and pacing configuration per invocation. To compare two builds, set `base` and `candidate` to their respective output folders.
+
+```sh
+python3 Tools/FrameStudy/report.py "$base"/run-*
+python3 Tools/FrameStudy/report.py --csv "$candidate"/run-*
+```
+
+The original eight-phase probe is available at revision `30d6313a6`. The reporter also accepts the original eight-phase sample folders and leaves newer counters blank for those trials. For example, the original archive can be read with the following commands.
 
 ```sh
 out=$(mktemp -d)
@@ -19,13 +33,47 @@ python3 Tools/FrameStudy/report.py "$out"/before-*
 python3 Tools/FrameStudy/report.py "$out"/after-*
 ```
 
-## Measurement
+For Python analysis, `dict(report.batches(folder))` maps each scenario label to its raw rows. `report.summaries([folder1, folder2])` yields the same dictionaries exported by `--csv`. The reporter checks movement coordinates, tick changes, event counts and crowd size. It rejects comparison runs for timing.
 
-- The probe fixes the world seed to 65 only in the archived project. It sends an N keypress and uses the game's zone transition code to stage the player and clock. Travel uses keyboard events, normal turn processing and the normal camera. The script zooms in three steps after each transition. A 650 ms settling interval precedes each scenario.
-- `start` samples the settled new game. `shore` and `repaint` use Overworld.0.8.0 at (28,16) and tick 3010. The latter requests 20 full invalidations at 120 ms intervals.
-- `rain` and `wade` begin on the same shore at tick 3620. `night` and `walk` start in Overworld.6.5.0 at (31,9) and tick 9010. Each route sends 20 steps about 220 ms apart. The report selects movement frames by a changed world tick, independent of the renderer's decision to do a full or partial pass.
-- `melee` places a high-HP GinFrog one square east and calls CombatSystem.PerformMeleeAttack six times at 900 ms intervals. This measures attack calls and their visuals without simulating an entire combat turn. The first call is separated from repeats. The labels cold-hit and repeat-hit denote attempts, regardless of hit roll.
-- Frame time spans early Update to the next early Update. It includes rendering, presentation and waits. FPS is 1000 divided by mean frame time. The median uses the midpoint for even samples. Percentiles use nearest rank. Event-only samples have no FPS entry. Compare the 20 ms and 33.33 ms counts as well as the strict 60 Hz budget because presentation timing near 16.67 ms can fluctuate.
-- Section timers use Stopwatch around existing code. Input includes Turns. Zone includes world painting, UI and weather. Full Paint includes Fov, Light, BaseCells and Environment. For incremental steps those counters can fall outside Paint, and BaseCells is only instrumented on a full pass. Compare Zone and frame totals across paths. Do not sum nested timers. These are CPU intervals, with no GPU timestamp queries.
-- `cells` is the number of environment cells resolved, including neighbors. `envWrites` covers the environment renderer's instrumented writes only. `gc0` is cumulative. Managed byte counters read zero on the tested release player and are unusable for allocation conclusions.
-- Comparison mode deliberately performs extra synchronous work. It compares submitted in-bounds world tiles before and after calling RenderZone at the same game state, including sprite or tile identity, per-cell tint and matrix. It skips popup maps and cannot verify arbitrary shader pixels, animated object poses or HUD composition. Every comparison refreshes the reference canvas. Use the separate timed runs to exercise consecutive incremental frames.
+## Scenarios
+
+The probe fixes the world seed to 65 in the archived project, sends an N keypress, and uses the game's zone transitions to stage the player and clock. After each transition it zooms in three steps. Each phase starts after 650 ms of settling.
+
+| Phase | Workload | Event sample |
+| --- | --- | --- |
+| `start` | Settled new game | |
+| `shore` | Overworld.0.8.0 at (28,16), tick 3010 | |
+| `repaint` | Twenty full invalidations on the shore, about 120 ms apart | `full` |
+| `rain` | Same shore at tick 3620 | |
+| `wade` | Twenty steps through the rainy shore | `wade-step` |
+| `night` | Overworld.6.5.0 at (31,9), tick 9010 | |
+| `walk` | Ten steps east and ten west through the grove | `walk-step` |
+| `melee` | Six calls to CombatSystem.PerformMeleeAttack against a high-HP GinFrog, 900 ms apart | `hit` |
+| `door` | Twelve alternating opens and closes of an adjacent VillageDoor | `door-toggle` |
+| `crowd` | Busy idle with the player and 32 nearby Marlback Scrabblers and Gleaners | |
+| `stride` | Sixteen batches moving eight of those creatures one tile per batch | `pack-move` |
+| `turn-dagger` | Five keyboard attacks with the starting dagger against a hostile GinFrog | `dagger-turn` |
+| `turn-sword` | Five keyboard attacks with a longsword | `sword-turn` |
+
+`COO_TRAVEL=1` selects a separate test of Morrowfast (3.6.0) and Gleaners Cellar (11.10.1) at tick 4010. Each route follows a clear five-cell stretch nearest the center twice in both directions. The reporter checks every position and tick. Check the logged start coordinates agree before comparing revisions.
+
+Travel uses keyboard events, normal turn processing and the normal camera. Each step advances the clock ten ticks. The reporter selects these frames by tick change, regardless of the renderer's full or partial path. The melee, door and crowd events directly exercise the named operations and their visuals with the player stationary. The door, crowd and stride phases require tick 9210 and position (31,9). Both crowd phases require at least 33 active actor views throughout. Active views can include offscreen actors.
+
+The last two trials exercise input, combat and enemy turns. Check the player log for five inputs, five strikes, five weapon poses and five paid frames per weapon. The reporter counts only frames with a clock advance and nonzero input, turn and core attack timers. If a revision cannot stage a weapon, its warning appears in the log and its optional trial may be absent.
+
+## Reading the numbers
+
+- Whole phases include idle intervals. Use the event samples to see hitches that phase averages can hide. A `cold-` row takes the first event of its kind in each trial. A `steady-` row pools subsequent events. Melee retains the labels `cold-hit` and `repeat-hit`. They include attempted attacks regardless of hit roll. Cold here means first in the measured sequence, after scene setup.
+- Frame time spans early Update to the next early Update, including rendering, presentation and waits. FPS is 1000 divided by mean frame time for whole phases. The median uses the midpoint for even samples. Percentiles use nearest rank. The over-budget columns count frames strictly longer than 1000/60, 20 and 1000/30 ms. Check all three because presentation near 16.67 ms can fluctuate.
+- Section timings use Stopwatch and can overlap. Input includes Turns. Zone includes world painting, UI and weather. Full Paint includes Fov, Light, BaseCells and Environment. Incremental steps can run these sections outside Paint. BaseCells times only full passes. Compare Zone and frame totals across paths. The disposable build enables Unity Frame Timing Stats. `lastGpuMs` is the latest fresh GPU sample. The report uses positive samples from stationary phases only because the GPU measurement arrives later than the frame it describes. The Cell, Surface and Upper timers cover environment resolution, submitted surface comparisons and writes, and raised layers. Swing and BodyRead time melee startup and target sprite sampling.
+- `baseCount` counts RenderCell calls. `catalogCount` counts material resolutions. `cells` includes neighbors resolved by the environment renderer. `envWrites` counts only its instrumented writes. `gc0` is cumulative. Managed byte counters read zero on the tested release player and cannot establish allocation costs.
+
+## Validate submitted tiles
+
+`COO_COMPARE=1` runs a separate check before and after a synchronous full RenderZone at the same game state. The reporter requires 68 ordered zero-mismatch results across 20 wading steps, 20 walking steps, 12 door toggles and 16 pack moves. Legacy logs contain 40 movement checks. Recheck one saved log with its matching trial folder.
+
+```sh
+python3 Tools/FrameStudy/report.py --check-paint "$check/player-1.log" "$check/run-1"
+```
+
+The check covers occupied and empty cells across the 80×25 world tilemaps, including tile or sprite identity, per-cell color and transform. It excludes popup maps. Shader pixels, actor poses and HUD composition need separate visual review. Each comparison refreshes the reference canvas, so use the timed runs to exercise consecutive incremental frames.

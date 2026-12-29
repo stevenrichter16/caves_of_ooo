@@ -37,3 +37,25 @@ build = clone/'Assets/Editor/PlayHarnessBuild.cs'
 shutil.copyfile(tools.parent/'PlayHarness/BuildOnly/PlayHarnessBuild.cs',build)
 patch(build,'com.cavesofooo.playharness','com.cavesofooo.framestudy')
 shutil.copyfile(tools/'ComparePaint.cs',src/'ComparePaint.cs')
+
+def method(file,signature,section,counter=''):
+    opening = signature+'\n        {'
+    patch(file,opening,opening+f'\n            {counter}using var frameScope = {timer(section)};')
+
+method(render/'AnimatedEntityRenderer.cs','private void AdvanceViews(float deltaTime, int afflictionStep, float strideDelta)','Actors')
+method(render/'AnimatedEntityRenderer.FlatPixel.cs','private void ReconcileFlatViews(bool flushRepaints)','Reconcile')
+method(render/'EnvironmentSpriteRenderer.cs','private bool ResolveMaterial(Zone zone,int x,int y,out FlatPixelGreyboxCell flat,out string pool)','Catalog','global::FrameStudy.CatalogCount++; ')
+method(render/'ZoneRenderer.FlatStep.cs','private bool TryPrepareFlatStep()','Step')
+method(render/'PeatWorksFog.cs','internal void Present(Zone zone, HashSet<int> dirty = null)','Fog')
+for label,marker in [('AttackCore','PerformMeleeAttack'),('Damage','ApplyDamage')]:
+    patch(src/'Gameplay/Combat/CombatSystem.cs',f'PerformanceMarkers.Combat.{marker}.Auto()',timer(label))
+patch(zone,'private void RenderCell(int x, int y)\n        {','private void RenderCell(int x, int y)\n        {\n            global::FrameStudy.BaseCount++;')
+
+# Record GPU time only in the disposable standalone project.
+patch(clone/'ProjectSettings/ProjectSettings.asset','enableFrameTimingStats: 0','enableFrameTimingStats: 1')
+shutil.copyfile(tools/'TurnStudy.cs',src/'TurnStudy.cs')
+method(render/'EnvironmentSpriteRenderer.NightLeaves.cs','private void ResolveCell(Zone zone,int x,int zoneY,Vector3Int pos)','Cell')
+method(render/'EnvironmentSpriteRenderer.cs','private void PaintSurfaceLayer(Tilemap layer, Vector3Int pos, Tile tile, Color tint)','Surface')
+method(render/'EnvironmentSpriteRenderer.UpperLevel.cs','private void PaintUpperFloor(HashSet<int> dirty)','Upper')
+method(render/'AnimatedEntityRenderer.Melee.cs','private bool TryStartMeleeSwing(Entity attacker, Entity defender, Zone zone, EntityView view,\n            MeleeSequence blade = null)','Swing')
+method(render/'BodySample.cs','internal bool Read(Sprite sprite)','BodyRead')
