@@ -100,3 +100,19 @@ At the first glint on the bird’s second drop there is now a dark divide betwee
 All 1,065 observed pose changes and 9,551 held frames in the 15 in-range takes matched the current outline sprite. There were no cues in 7,072 out-of-range observations. On the courtship crossing at 18, all 44 observed mint pixels fit the new pose. The earlier version matched 9 of 40. This measures alignment, separate from whether a correct outline masks fine detail.
 
 The full third pass used build `163efb2f9`. It passed 2,451 of 2,455 cases. One case skipped and three were inconclusive when allocation controls failed to register. All 108 separate warmed checks passed. Only four of the 50 featured gestures changed from B2. Comb the Feelers and Lantern Fold on the Grove sheet still match the original baseline byte for byte.
+
+## Web beside the traveler
+
+[Two habitats in motion](Silk.mp4) · [Matched moments](Sheets/Silk.png) · [Animator’s third pass](Studies/B3/Animator.md) · [Independent outline retest](Studies/B3/Contour.md)
+
+Six new regression cases reproduced the outline problem. Revision `52d2df405` uses the upper two rows of the registered GiantSpider atlas to identify Spinning Wheel. For this action the nearby outline samples almost opaque texels (0.99). Translucent silk is still drawn. The legs keep the mint edge. Other actions retain the 0.74 cutoff. The renderer updates its existing material property block as the sprite changes. It adds no mesh, pass, atlas or draw. All 27 source textures match B3.
+
+In the two loops beside the player, the number of open positions inside the strands through poses 17–26 rose from 42–43 to 262 of 389 in the rainy Grove and cave. In the upper part alone, 193 of 214 gaps stayed clear, up from 26. The unoutlined dry Grove control retained all 389. The reviewer found a one-frame touch between the toe’s outline and the hood at pose 09. The bodies never overlap. At 10–27 a pixel of ground separates hood and silk. The hub is still dense. Keep the braced stance.
+
+Of 12 additional takes of 72 body poses each, ten carried an outline. Its sprite matched on all 710 observed changes and 6,295 held display frames. The other two had no outline in 1,371 observations. Tremor Test, Bundle a Fly and Silk Drop kept their own fine edges. These are separate takes. An Edit Mode test covers the property change when switching actions. All 337 focused cases and 108 separately warmed checks passed.
+
+## Matching the route
+
+The first baseline player visited all ten animals in sequence. The candidate used only the last five stops. Although the labels, player, subjects, light, tick and camera matched, two background summit residents occupied different cells. The original build was recorded again on the same five-stop route. The films and comparison strips at the top of this page use this corrected control. All five recorded resident lists, positions and facing now match. Atmospheric details such as rain can still vary. Earlier study plates remain historical evidence of the art iterations.
+
+Both full films contain 1,800 ordered poses over 150 seconds. The comparison uses the same frames at the same 12 Hz. The player reset the study setting after every animal. The full films show B3 outside interaction range. The change from B3 to B4 is visible only in the nearby web test. The final in-context sequence includes the B4 retest.
