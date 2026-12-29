@@ -512,12 +512,23 @@ def draw(species, index, t, body, dusk=False, herd=False):
             if length > 1:
                 dot(hx + 15 + length, m + length // 2 - 1, milk)
                 dot(hx + 14 + length, m + length // 2, 0xD4EF74)
-    if index == 2 and 0.05 < t < 0.86:
-        fx = round(1 + 12 * arc(t, 0.05, 0.7) - 3 * arc(t, 0.46, 0.8))
-        fy = round(13 - 4 * sin(16 * t) + 2 * cos(25 * t))
+    if index == 2 and 2 <= round(t * 35) <= 30:
+        f = round(t * 35)
+        # Stay in the clear patch behind the reeds. Pass the tip of the
+        # swinging tail, then double back above it as the hoof comes down.
+        fx, fy = (
+            (2, 5), (3, 6), (4, 7), (6, 8), (7, 8), (7, 7),
+            (6, 7), (6, 8), (5, 8), (5, 8), (4, 9), (5, 8),
+            (4, 8), (4, 8), (4, 9), (3, 10), (3, 10), (3, 8),
+            (3, 6), (4, 6), (5, 5), (7, 6), (7, 6), (8, 7),
+            (7, 7), (5, 6), (4, 6), (3, 6), (2, 5),
+        )[f - 2]
         dot(fx, fy)
-        dot(fx + 1, fy)
-        dot(fx + 1, fy - 1 - (int(t * 35) % 2), 0xDFFFEE)
+        dot(fx, fy - 1)
+        span = 1 if f % 2 else 0
+        dot(fx - 1, fy - 1 - span, 0xDFFFEE)
+        dot(fx + 1, fy - 1 - span, 0xBEE3EC)
+        dot(fx + 1, fy, INK)
     if index == 3 and 0.025 < t < 0.94:
         bx = round(3 + 9 * ease(t, 0.02, 0.30) + 17 * ease(t, 0.70, 0.94))
         by = round((7 if regional else 13) + back - 5 * (1 - bird) - arc(t, 0.27, 0.35))
