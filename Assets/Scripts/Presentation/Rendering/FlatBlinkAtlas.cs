@@ -137,7 +137,7 @@ namespace CavesOfOoo.Rendering
                 Square("pale_stalker",13,-1,6,0x426c72);
                 Pair("obsidian_brute",3,0x462449);
                 Pair("palimpsest_echo",4,0x41478c);
-                Square("pricklebrow_gecko",11,-1,4,0x25334d);
+                Square("pricklebrow_gecko",11,-1,7,0x25334d);
                 Pair("sky_sari",4,0xbaaa96);
                 Square("riverwarden",2,-1,10,0x344632);
                 Square("bloomed_warden",5,8,2,0x9e9fae);

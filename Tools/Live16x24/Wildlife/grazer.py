@@ -142,6 +142,48 @@ def little_layers(body):
     return parts
 
 
+def calf_visit(f, ink, lip):
+    """The calf steps out from behind the adult, turns in place and nuzzles it."""
+    # Left edge and floor. Keep a clear column at the sheet boundary.
+    arrival = ((15, 22), (17, 22), (19, 23), (21, 23), (22, 24), (23, 24), (23, 25))
+    exit_step = ((23, 25), (23, 24), (21, 23), (19, 23), (17, 22), (15, 22))
+    if f < 11:
+        x, floor = arrival[f - 4]
+    elif f > 25:
+        x, floor = exit_step[f - 26]
+    else:
+        x, floor = 23, 26
+    calf = Image.new("RGBA", (8, 12))
+    pen = ImageDraw.Draw(calf)
+    colors = {"#": ink, "a": 0xFFB952, "m": 0xFFEFB2, "r": 0x92A04C, "v": 0xBC6132}
+
+    def pixels(left, top, rows):
+        for dy, row in enumerate(rows):
+            for dx, p in enumerate(row):
+                if p != ".":
+                    pen.point((left + dx, top + dy), fill=rgba(colors[p]))
+
+    # Alternate the short steps. Both hooves hold while only the nose follows the nod.
+    stride = f <= 8 or f >= 28
+    fore = (4 if f % 2 else 2) if stride else 3
+    rear = fore + 3
+    toe = 9 - (stride and f % 2)
+    pen.line([(3, 6), (fore, toe), (fore - 1, toe)], fill=rgba(ink))
+    pen.line([(6, 6), (rear, 8 - (stride and f % 2 == 0))], fill=rgba(ink))
+    pixels(3, 0, (".##..", ".#m#.", ".#r##", "#aaa#", "#vvv#", "#vvv#", "####."))
+    if f in (9, 10):
+        pixels(1, 1, ("#...#", "#####", "#aaa#", "##a##", "#mmm#", ".###."))
+    else:
+        reach = 1 if f in (11, 25, 26) else 0
+        nod = lip - 22 if 12 <= f <= 24 else 0
+        pixels(reach, 1 + nod, (".#..", ".###", "#aaa", "#a#v", "mma#", "###."))
+    if f <= 8:
+        calf = calf.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    layer = Image.new("RGBA", (32, 32))
+    layer.paste(calf, (x, floor - 9))
+    return layer
+
+
 def draw(species, index, t, body, dusk=False):
     regional = body is None
     torso, ridge, head, ear, feet, tail = (
@@ -150,7 +192,6 @@ def draw(species, index, t, body, dusk=False):
     im = Image.new("RGBA", (32, 32))
     pen = ImageDraw.Draw(im)
     ink = INK if regional else 0x342E25
-    rust = 0xBC6132
     amber = 0xFFB952
     milk = 0xFFEFB2
 
@@ -284,8 +325,17 @@ def draw(species, index, t, body, dusk=False):
             dx = round((6 if near else 5) * bow)
         base = y + end - round(fall) - dy
         upper = y + start + round(fore * max(0, (a - 3) / 8))
-        # The nose works against the stem while all four hooves stay planted.
-        if index == 0 or not (dy or dx or round(fall) or fore or fold > 0.2):
+        if index == 6:
+            # Let the shoulder shake to the knee. The shins stay over the planted hooves.
+            knee = (start + end + 1) // 2
+            im.alpha_composite(
+                feet.crop((left, start, right, knee)), (x + left, y + start)
+            )
+            im.alpha_composite(
+                feet.crop((left, knee, right, 22)), (8 + left, y + knee)
+            )
+        elif index == 0 or not (dy or dx or round(fall) or fore or fold > 0.2):
+            # The nose works against the stem while all four hooves stay planted.
             im.alpha_composite(
                 feet.crop((left, start, right, 22)), (x + left, y + start)
             )
@@ -426,16 +476,9 @@ def draw(species, index, t, body, dusk=False):
                 )
                 dot(px, py, 0x964422)
                 dot(px + 1, py - 1, 0xFFDA82)
-    if index == 8 and 0.05 < t < 0.95:
-        cx = round(33 - 9 * beat(0.05, 0.37, 0.66, 0.95))
-        cy = 23 - round(visit * cos(28 * t))
-        line(ink, (cx + 2, cy), (cx + 2, 26), (cx + 3, 26))
-        line(ink, (cx + 6, cy), (cx + 6, 25))
-        pen.ellipse((cx, cy - 4, cx + 7, cy + 1), fill=rgba(rust), outline=rgba(ink))
-        line(amber, (cx + 2, cy - 3), (cx + 5, cy - 3))
-        dot(cx + 4, cy - 5, ink)
-        pen.rectangle((cx - 1, cy - 3, cx + 2, cy), fill=rgba(amber), outline=rgba(ink))
-        dot(cx - 1, cy - 4, ink)
-        dot(cx + 1, cy - 2, ink)
-        dot(cx - 1, cy - 1, milk)
+    if index == 8:
+        f = round(t * 35)
+        if 4 <= f <= 31:
+            lip = min(23, hy + 14) if regional else hy + 15
+            im = Image.alpha_composite(calf_visit(f, ink, lip), im)
     return im if regional else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

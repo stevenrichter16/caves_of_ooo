@@ -5,6 +5,7 @@ import sys
 from functools import partial
 from pathlib import Path
 
+import bodies
 import grazer
 import marsh
 import pack
@@ -44,7 +45,11 @@ def pond(draw, local, i, t):
 
 def sheets():
     for species, (kit, path) in ACTORS.items():
-        body = Image.open(SPRITES / (path + ".png")).convert("RGBA")
+        name = Path(path).name
+        if name in bodies.BODIES:
+            body = bodies.draw(name)
+        else:
+            body = Image.open(SPRITES / (path + ".png")).convert("RGBA")
         yield species, partial(kit.draw, species, body=body)
         if kit == grazer:
             for dusk in (False, True):
@@ -66,6 +71,10 @@ def sheets():
 
 def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
+    rest = folder / "Bodies"
+    rest.mkdir(exist_ok=True)
+    for name in bodies.BODIES:
+        bodies.draw(name).save(rest / (name + ".png"), optimize=True)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))
         seen = set()

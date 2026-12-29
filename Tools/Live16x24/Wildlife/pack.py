@@ -544,9 +544,17 @@ def stalker(s, body, i, t):
             "#705834",
         )
         s.dot((8 + tip, 14 + tip), "#967846")
-        if ear > 0.4:
-            s.dot((7, 8), "#161b18")
-            s.dot((8, 7), "#161b18")
+        if rest > 0.78:
+            # The folded tail supports the chin. Keep the closed eye and
+            # twitching ear attached to the sleeping head through each breath.
+            u, v = map(round, face(13, 10))
+            s.path([(u - 1, v + 1), (u + 1, v + 1)], "#161b18")
+            s.path([(u - 1, v), (u + 1, v)], "#ded2b4")
+            s.path([face(11, 8), face(10, 8)], "#161b18")
+            ex, ey = map(round, face(9, 6))
+            tip = ey - (ear > 0.4)
+            s.path([(ex - 1, ey + 1), (ex, tip - 1), (ex + 1, ey + 1)], "#161b18")
+            s.dot((ex, tip), "#967846")
     elif i == 8:
         if active > 0.28:
             paw = blend((12, 14), face(11, 7), swipe)

@@ -8,6 +8,9 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("PrickleBrowGecko")]
+        [TestCase("Riverwarden")]
+        [TestCase("Furrowstalker")]
         [TestCase("SariSnake")]
         [TestCase("MawToad")]
         [TestCase("Reedfrog")]

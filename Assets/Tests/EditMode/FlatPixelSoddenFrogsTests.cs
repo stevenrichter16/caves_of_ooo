@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelSoddenFrogsTests
     {
         const int X=10,Y=10;
-        const string Reed="Sprites/Live16x24/reedfrog",Band="Sprites/Live16x24/bandfrog",Gin="Sprites/Environment/gin_frog";
+        const string Reed="Sprites/Live16x24/reedfrog",Band="Sprites/Live16x24/bandfrog",Gin="Sprites/Live16x24/Wildlife/Bodies/gin_frog";
         const BindingFlags I=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
         const BindingFlags S=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string[] Names={"Reedfrog","Bandfrog","GinFrog"};

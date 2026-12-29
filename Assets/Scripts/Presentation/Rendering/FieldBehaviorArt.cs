@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
     internal sealed class FieldBehaviorArt : System.IDisposable
     {
         internal const int Frames = 36, Count = 10;
+        internal const string BodyRoot = "Sprites/Live16x24/Wildlife/Bodies/";
         const int Columns = 18, Size = 32;
         readonly Dictionary<string, Tile[]> sheets = new();
         ConditionalWeakTable<Entity, Watch> watches = new();
