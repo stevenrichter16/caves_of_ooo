@@ -1,0 +1,111 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase("ReedbackGrazer", "11.3", "-Field")]
+        [TestCase("GinFrog", "16.8", "-Marsh")]
+        public void WildlifeTwilightMatchesThePaintedBodyAndKeepsItsPhase(string id, string address, string region)
+        {
+            zone = Attach("Overworld." + address + ".0");
+            Add("Grass");
+            var animal = Add(id);
+            using var paint = new Paint(world, zone);
+            var prior = TurnManager.Active;
+            try
+            {
+                var clock = new TurnManager();
+                var tick = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                int boundary = 2 * WorldClock.BandLengthTicks;
+                tick.SetValue(clock, boundary);
+                paint.Step();
+                var rest = paint.At(X, Y);
+                var saved = SavedAnimal(animal);
+                int version = zone.EntityVersion;
+                var sample = WildlifeSampler(paint);
+                int now = AfflictionPose.ClockStep;
+                sample(now - 19);
+                animal.SetIntProperty("WildlifeStudy", 10);
+                sample(now - 18);
+                var first = paint.At(X, Y);
+                Assert.AreEqual(9 * FieldBehaviorArt.Frames, WildlifeIndex(first));
+                WildlifeRestMatches(rest.sprite, first.sprite);
+                var atlas = first.sprite.texture;
+                var revision = atlas.updateCount;
+                for (int i = now - 17; i <= now; i++) sample(i);
+                Assert.AreEqual(revision, atlas.updateCount, "One upload covers the gesture");
+
+                // Repaint during a pose on either side of the former palette switch.
+                foreach (int offset in new[] { -100, 100, 0 })
+                {
+                    tick.SetValue(clock, boundary + offset);
+                    paint.Renderer.MarkDirty();
+                    paint.Step();
+                    var tile = paint.At(X, Y);
+                    Assert.AreEqual(9 * FieldBehaviorArt.Frames + 18, WildlifeIndex(tile));
+                    Assert.AreEqual(id + region + (offset < 0 ? "" : "-Night"), tile.sprite.texture.name);
+                    Assert.AreSame(atlas, tile.sprite.texture);
+                    Assert.AreNotEqual(revision, atlas.updateCount);
+                    // The resting sprite and the whole active row should have
+                    // received the new palette, including its first pose.
+                    WildlifeRestMatches(rest.sprite, first.sprite);
+                    revision = atlas.updateCount;
+                }
+                for (int i = 1; i <= 17; i++) sample(now + i);
+                WildlifeRestMatches(rest.sprite, paint.At(X, Y).sprite);
+                animal.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+                sample(now + 18);
+                Assert.AreSame(rest, paint.At(X, Y));
+                Assert.AreEqual(boundary, WorldClock.CurrentTick);
+                Assert.AreEqual(version, zone.EntityVersion);
+                CollectionAssert.AreEqual(saved, SavedAnimal(animal));
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        [TestCase("ReedbackGrazer-Field")]
+        [TestCase("GinFrog-Marsh")]
+        public void WildlifeTwilightUsesTheTwoEndpointDrawingsAtEveryLightStep(string day)
+        {
+            using var art = new FieldBehaviorArt();
+            string night = day + "-Night";
+            const int end = PeatWorksRelief.DuskSteps;
+            var first = art.Pose(day, 0).sprite.texture;
+            var last = art.Pose(night, 0).sprite.texture;
+            Assert.AreSame(first, art.Pose(day, 0, 0).sprite.texture);
+            Assert.AreSame(last, art.Pose(night, 0, end).sprite.texture);
+            var a = first.GetPixelData<Color32>(0);
+            var b = last.GetPixelData<Color32>(0);
+            for (int step = 1; step < end; step++)
+            {
+                string sheet = step < end/2 ? day : night;
+                int index = step % FieldBehaviorArt.Count * FieldBehaviorArt.Frames + 18;
+                var tile = art.Pose(sheet, index, step);
+                var page = tile.sprite.texture;
+                Assert.AreEqual(sheet, page.name);
+                Assert.AreNotSame(first, page);
+                Assert.AreNotSame(last, page);
+                Assert.AreSame(tile, art.Pose(sheet, index, step));
+                Assert.AreEqual(index, WildlifeIndex(tile));
+                Assert.AreEqual(FilterMode.Point, page.filterMode);
+                var rect = tile.sprite.rect;
+                var pixels = page.GetPixelData<Color32>(0);
+                byte Mix(byte d, byte n) => (byte)((d * (end - step) + n * step) / end);
+                for (int y = (int)rect.y; y < (int)rect.yMax; ++y)
+                for (int x = (int)rect.x; x < (int)rect.xMax; ++x)
+                {
+                    int i = y * page.width + x;
+                    var p = pixels[i];
+                    if (p.a == Mix(a[i].a, b[i].a) && (p.a == 0 ||
+                        p.r == Mix(a[i].r, b[i].r) && p.g == Mix(a[i].g, b[i].g) &&
+                        p.b == Mix(a[i].b, b[i].b))) continue;
+                    Assert.Fail($"{day} step {step}, frame {index}, texel ({x}, {y})");
+                }
+            }
+        }
+    }
+}

@@ -3,7 +3,6 @@ using System.Runtime.CompilerServices;
 using CavesOfOoo.Core;
 using UnityEngine;
 using UnityEngine.Tilemaps;
-using Object = UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
@@ -92,19 +91,40 @@ namespace CavesOfOoo.Rendering
             int frame = PeatWorksPalette.LocalFrame(rect);
             bool night = PeatWorksRelief.LightStep(WorldClock.CurrentTick) >= PeatWorksRelief.DuskSteps/2;
             if (name == "reedback-grazer" && frame == PeatWorksPalette.Grazer)
-                return night ? "ReedbackGrazer-Field-Night" : "ReedbackGrazer-Field";
+                return night ? GrazerNight : GrazerDay;
             if (name == "gin_frog" && frame == PeatWorksPalette.Gin)
-                return night ? "GinFrog-Marsh-Night" : "GinFrog-Marsh";
+                return night ? GinNight : GinDay;
             return null;
         }
 
-        internal Tile Pose(string sheet, int index)
+        const string GrazerDay = "ReedbackGrazer-Field", GinDay = "GinFrog-Marsh";
+        const string GrazerNight = GrazerDay + "-Night", GinNight = GinDay + "-Night";
+        Twilight grazer, gin;
+
+        static Texture2D Load(string sheet)
+        {
+            var texture = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/" + sheet);
+            return texture && texture.width == Columns*Size && texture.height == Frames*Count/Columns*Size
+                ? texture : null;
+        }
+
+        internal Tile Pose(string sheet, int index, int light = 0)
         {
             if (index < 0) return null;
+            if (light is > 0 and < PeatWorksRelief.DuskSteps)
+            {
+                var page = sheet switch
+                {
+                    GrazerDay or GrazerNight => grazer ??= new Twilight(GrazerDay, GrazerNight),
+                    GinDay or GinNight => gin ??= new Twilight(GinDay, GinNight),
+                    _ => null
+                };
+                if (page != null && page.Atlas) return page.Pose(sheet, index, light);
+            }
             if (!sheets.TryGetValue(sheet, out var poses))
             {
-                var texture = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/" + sheet);
-                if (!texture || texture.width != Columns*Size || texture.height != Frames*Count/Columns*Size)
+                var texture = Load(sheet);
+                if (!texture)
                 {
                     sheets.Add(sheet, null);
                     return null;
@@ -114,7 +134,11 @@ namespace CavesOfOoo.Rendering
                 textures.Add(sheet, texture);
             }
             if (poses == null || poses[index]) return poses?[index];
-            var atlas = textures[sheet];
+            return Slice(poses, textures[sheet], sheet, index);
+        }
+
+        static Tile Slice(Tile[] poses, Texture2D atlas, string sheet, int index)
+        {
             var rect = new Rect(index%Columns*Size, atlas.height-(index/Columns+1)*Size, Size, Size);
             var sprite = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
             var tile = ScriptableObject.CreateInstance<Tile>();
@@ -126,19 +150,93 @@ namespace CavesOfOoo.Rendering
             return poses[index] = tile;
         }
 
+        // The field and marsh paint the resting animal on PeatWorksPalette's
+        // blended page. Match its integer RGBA arithmetic on the same light step.
+        // Preserve the source UVs, but only mix the two rows of an active gesture.
+        sealed class Twilight
+        {
+            readonly Texture2D day, night;
+            internal readonly Texture2D Atlas;
+            readonly int[] levels = new int[Count];
+            readonly Tile[] dawn = new Tile[Frames*Count], dusk = new Tile[Frames*Count];
+
+            internal Twilight(string dayName, string nightName)
+            {
+                day = Load(dayName);
+                night = Load(nightName);
+                // An unsupported import keeps the original endpoint fallback.
+                if (!day || !night || !day.isReadable || !night.isReadable ||
+                    day.format != TextureFormat.RGBA32 || night.format != TextureFormat.RGBA32) return;
+                Atlas = new Texture2D(day.width, day.height, TextureFormat.RGBA32, false)
+                {
+                    filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp,
+                    hideFlags = HideFlags.HideAndDontSave
+                };
+            }
+
+            internal Tile Pose(string sheet, int index, int step)
+            {
+                int action = index / Frames;
+                if (levels[action] != step)
+                {
+                    const int end = PeatWorksRelief.DuskSteps, length = Frames*Size*Size;
+                    int weight = end - step;
+                    var first = day.GetPixelData<Color32>(0);
+                    var last = night.GetPixelData<Color32>(0);
+                    var mixed = Atlas.GetPixelData<Color32>(0);
+                    // Texture rows run bottom to top. Behavior zero is at the top.
+                    int start = (Count - 1 - action)*length;
+                    for (int i = start; i < start + length; i++)
+                    {
+                        var a = first[i];
+                        var b = last[i];
+                        if (a.a == 0) { b.a = (byte)(b.a*step/end); mixed[i] = b; }
+                        else if (b.a == 0) { a.a = (byte)(a.a*weight/end); mixed[i] = a; }
+                        else mixed[i] = new Color32((byte)((a.r*weight+b.r*step)/end),
+                            (byte)((a.g*weight+b.g*step)/end), (byte)((a.b*weight+b.b*step)/end),
+                            (byte)((a.a*weight+b.a*step)/end));
+                    }
+                    // Direct writes through GetPixelData can leave updateCount
+                    // unchanged. Consumers caching the same slice need a revision.
+                    uint previous = Atlas.updateCount;
+                    Atlas.Apply(false, false);
+                    if (Atlas.updateCount == previous) Atlas.IncrementUpdateCount();
+                    levels[action] = step;
+                }
+                if (current != sheet) Atlas.name = current = sheet;
+                var poses = step < PeatWorksRelief.DuskSteps/2 ? dawn : dusk;
+                return poses[index] ? poses[index] : Slice(poses, Atlas, sheet, index);
+            }
+
+            string current;
+            internal void Dispose()
+            {
+                Release(dawn);
+                Release(dusk);
+                PeatWorksPalette.Release(Atlas);
+            }
+        }
+
+        static void Release(Tile[] poses)
+        {
+            if (poses == null) return;
+            foreach (var tile in poses)
+                if (tile)
+                {
+                    PeatWorksPalette.Release(tile.sprite);
+                    PeatWorksPalette.Release(tile);
+                }
+        }
+
         readonly Dictionary<string, Texture2D> textures = new();
         public void Dispose()
         {
-            foreach (var poses in sheets.Values)
-                if (poses != null)
-                    foreach (var tile in poses)
-                        if (tile)
-                        {
-                            if (Application.isPlaying) { Object.Destroy(tile.sprite); Object.Destroy(tile); }
-                            else { Object.DestroyImmediate(tile.sprite); Object.DestroyImmediate(tile); }
-                        }
+            foreach (var poses in sheets.Values) Release(poses);
             sheets.Clear();
             textures.Clear();
+            grazer?.Dispose();
+            gin?.Dispose();
+            grazer = gin = null;
         }
     }
 }
