@@ -376,6 +376,60 @@ namespace CavesOfOoo.Tests.Gameplay.Weaponcraft
         }
 
         [Test]
+        public void QuenchHintShowsNewEffectsOnlyAndRespectsTheTemperLimit()
+        {
+            var smith = CreateSmith();
+            var weapon = GiveMarked(smith, "ForgedWeapon");
+            var brew = GiveMarkedCoating(smith, "Burning:1;Wet:5");
+            weapon.AddPart(new StackerPart { StackCount = 2, MaxStack = 4 });
+            brew.AddPart(new StackerPart { StackCount = 2, MaxStack = 4 });
+            brew.GetPart<BrewItemPart>().Form = "Throwable";
+            brew.GetPart<RenderPart>().DisplayName = "volatile flask";
+            MakeZoneWithForge(smith, out Entity forge);
+            InventoryAction Finish() => WorldInteractionSystem.GatherActions(forge, smith).Find(row => row.Command == "CraftKit");
+
+            weapon.GetPart<MeleeWeaponPart>().OnHitEffectsRaw = "Bleeding,25,1d2,0,15";
+            var picked = Finish();
+            Assert.That(picked.Display, Is.EqualTo("Quench 1 forged weapon"));
+            Assert.That(picked.Hint, Does.Contain("1 volatile flask").And.Contain("burning (30%").And.Contain("wet (50%")
+                .And.Not.Contain("durability").And.Not.Contain("25%"));
+            brew.GetPart<BrewItemPart>().EffectsRaw = "Healing:2";
+            Assert.That(Finish().Hint, Does.Contain("no on-hit effect").And.Not.Contain("40%"));
+            weapon.AddPart(new WeaponTemperPart { TemperCount = WeaponTemperingService.MaxTempers });
+            Assert.That(Finish().Hint, Does.Contain("no more tempering").And.Not.Contain("Uses 1"));
+            Assert.AreEqual(2, brew.GetPart<StackerPart>().StackCount);
+        }
+
+        [TestCase(8, 6)]
+        [TestCase(2, 1)]
+        [TestCase(1, 1)]
+        public void QuenchHintPreviewsTheOneCoatingAndActualDurabilityLossBeforeCommitting(int before, int after)
+        {
+            var smith = CreateSmith();
+            var weapon = GiveMarked(smith, "ForgedWeapon");
+            weapon.GetPart<RenderPart>().DisplayName = "hatchet";
+            var hp = weapon.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", BaseValue = 1, Max = before };
+            var coating = GiveMarkedCoating(smith, "Frozen:2");
+            coating.GetPart<RenderPart>().DisplayName = "frozen coating";
+            var zone = MakeZoneWithForge(smith, out Entity forge);
+
+            var row = WorldInteractionSystem.GatherActions(forge, smith).Find(action => action.Command == "CraftKit");
+            Assert.That(row.Hint, Does.Contain("1 frozen coating").And.Contain("frozen (40%").And.Contain("damaging hits").And.Contain("resist"));
+            Assert.AreEqual(row.Hint, string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.WrapHint(row.Hint, 44, 3)));
+            Assert.AreEqual(before > after ? $"-{before - after} max durability" : "Uses 1 brew", row.WorldMenuAside);
+            if (before > after) Assert.That(row.Hint, Does.Contain($"Max durability {before} → {after}"));
+            else Assert.That(row.Hint, Does.Not.Contain("durability"));
+            Assert.AreEqual(before, hp.Max);
+            Assert.False(weapon.HasPart<WeaponTemperPart>());
+            Assert.True(Carried(smith).Contains(coating));
+
+            FireWorldAction(forge, smith, zone, row.Command);
+            Assert.AreEqual(after, hp.Max);
+            Assert.That(weapon.GetPart<MeleeWeaponPart>().OnHitEffectsRaw, Does.Contain("Frozen,40,"));
+            Assert.False(Carried(smith).Contains(coating));
+        }
+
+        [Test]
         public void CraftKit_WeaponPlusQuench_TempersTheExistingWeapon()
         {
             var smith = CreateSmith();

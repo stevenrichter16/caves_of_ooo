@@ -138,6 +138,8 @@ namespace CavesOfOoo.Core
         public string Name;
         /// <summary>How it looks while broken.</summary>
         public string Broken;
+        /// <summary>Optional highlight where a gray marker blends into the ground.</summary>
+        public string BrokenColor;
         public bool OffersShelteredRest;
         public PlaceSiteFixData Lasting = new PlaceSiteFixData();
         public PlaceSiteFixData Patch = new PlaceSiteFixData();

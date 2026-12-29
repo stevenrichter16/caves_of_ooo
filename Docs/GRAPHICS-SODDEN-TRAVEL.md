@@ -312,3 +312,7 @@ Beating source-grounded natural-layout capture and imagegen/native material/flor
 production. Check whole views for clustered detail, landmarks and readable
 routes. Keep Sodden residuals and the services plan; do not restart subtle motion.
 Last hourly report06:25UTC; next07:25UTC. Heartbeat remains active.
+
+### Cutbank bend
+
+[Crossing evidence and earlier geometry](Verification/FirstTenHours/Ridge.md). Both the live and remembered plank joins carry rust stitching around the seven raised boards at the bend. The approach planks stay plain. The post keeps its face when the upper plank needs the cell above it. Older crossings retain their straight ribbon and show no phantom track on grass.

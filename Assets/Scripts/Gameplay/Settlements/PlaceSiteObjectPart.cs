@@ -77,7 +77,7 @@ namespace CavesOfOoo.Core
             if (ContractStatus is string booked) return booked;
             if (site.Stage == RepairStage.TemporarilyPurified) { string left = Remaining(site); return "Patched for now" + (left == "" ? "." : ": it holds " + left + ", then fails.") + (context.Full ? " " + Advice(data, site, context.Viewer) : ""); }
             string pointer = context.Full
-                ? string.Join(" ", PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId)) : "";
+                ? string.Join(" ", PlaceDemandPart.PointerLines(ParentEntity?.SpatialZone, context.Viewer ?? ParentEntity, SiteId, includeSupplyLead: true)) : "";
             return data.Broken + (context.Full ? " " + Advice(data, site, context.Viewer) : "") + (pointer == "" ? "" : " " + pointer);
         }
 
@@ -97,7 +97,7 @@ namespace CavesOfOoo.Core
             // this bill is showing, and the bill is what a player reads at the thing.
             // From the installation itself: whoever reads this bill is standing at it.
             string buyer = site.Stage == RepairStage.Fouled
-                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId)) : "";
+                ? string.Join(" ", PlaceDemandPart.PointerLines(zone, ParentEntity, SiteId, includeSupplyLead: true)) : "";
             var lines = new List<string>
             {
                 site.Stage == RepairStage.Fouled ? data.Broken + (buyer == "" ? "" : " " + buyer)
@@ -205,7 +205,7 @@ namespace CavesOfOoo.Core
             var render = ParentEntity?.GetPart<RenderPart>(); var data = Data; var site = Site; if (render == null || data == null || site == null) return;
             render.DisplayName = data.Name + " (" + StateWord(site) + ")";
             render.ColorString = site.Stage >= RepairStage.StableRepair ? (data.OffersShelteredRest ? "&Y" : "&c")
-                : site.Stage == RepairStage.TemporarilyPurified ? "&W" : "&y";
+                : site.Stage == RepairStage.TemporarilyPurified ? "&W" : string.IsNullOrEmpty(data.BrokenColor) ? "&y" : data.BrokenColor;
         }
 
         void AddRows(Entity actor, Zone zone, InventoryActionList actions)
@@ -229,7 +229,12 @@ namespace CavesOfOoo.Core
         {
             string refusal = PlaceSiteRepairs.Check(data, site, lasting, actor);
             string token = lasting ? LastingToken : PatchToken;
-            if (refusal == null) { actions.AddActionWithHint(name, label, RepairPrefix + token, hint, key, priority, false, ActionTime.OneAction); return; }
+            if (refusal == null)
+            {
+                hint = PlaceSiteRepairs.WeirPreview(data, actor, lasting) ?? hint;
+                actions.AddActionWithHint(name, label, RepairPrefix + token, hint, key, priority, false, ActionTime.OneAction);
+                return;
+            }
             string why = PlaceSiteRepairs.Missing(lasting ? data.Lasting : data.Patch, actor);
             actions.AddDisabled(name, label, refusal, why == "" ? "That cannot be done right now." : why, key, priority);
         }

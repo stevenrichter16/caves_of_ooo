@@ -215,7 +215,11 @@ namespace CavesOfOoo.Core
             else
             {
                 if (Held > 0) guide.How.Add("Choose Take on the packed trap to remove the catch. You only need a shore to catch more.");
-                guide.How.Add("Choose Set down from your pack. Place it on open shore beside fishable water, such as a cascade basin.");
+                guide.How.Add("Choose Set down from your pack on open shore beside fishable water.");
+                guide.Choices.Add("Try the cascade basin one stretch northwest of Morrowfast. Step off a dive shadow and stay clear until it passes.");
+                if (!(NarrativeStatePart.Current?.GetFact(UrquPressure.StoryFact) > 0))
+                    guide.Choices.Add("For quieter water, try the outer basins four stretches north of there.");
+                guide.Choices.Add("Try Sill’s provisioner for a shade awning. It blocks dives, but snakes can slip under.");
                 guide.Choices.Add("In Flourishing, set it on the open bank beside Sill’s swimming perch.");
                 guide.Choices.Add("Once placed, use its C menu to Take the fish.");
                 guide.Notes.Add("You can also press C toward suitable shoreline and choose Set down.");

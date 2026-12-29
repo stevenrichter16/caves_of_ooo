@@ -40,18 +40,8 @@ namespace CavesOfOoo.Tests
                 "Assets", "Resources", "Content", "Conversations", "Strongman_Quest.json");
             ConversationLoader.LoadFromJson(File.ReadAllText(convPath), "Strongman_Quest.json");
 
-            StoryletRegistry.Register(new StoryletData
-            {
-                ID = QuestId,
-                Quest = new QuestData
-                {
-                    Stages = new List<QuestStageData>
-                    {
-                        new QuestStageData { ID = "prove" },
-                        new QuestStageData { ID = "report" },
-                    },
-                },
-            });
+            var questPath = Path.Combine("Assets", "Resources", "Content", "Data", "Storylets", QuestId + ".json");
+            StoryletRegistry.LoadFromJson(File.ReadAllText(questPath), questPath);
         }
 
         [TearDown]
@@ -149,6 +139,62 @@ namespace CavesOfOoo.Tests
         }
 
         // ════════════════ reward (XP/drams + faction reputation) ════════════════
+
+        [Test]
+        public void OneConversationCanFreeHerAndPayOnce()
+        {
+            var (speaker, player) = MakePair(18);
+            VisibleChoiceTexts(speaker, player);
+            Assert.True(SelectChoiceStartingWith("[Accept"));
+            Assert.True(SelectChoiceStartingWith("[Lift"));
+            Assert.AreEqual(1, StoryletPart.Current.GetQuestState(QuestId).CurrentStageIndex);
+            Assert.False(SelectChoiceStartingWith("[Lift"));
+            StringAssert.Contains("free", ConversationManager.CurrentText);
+            Assert.True(SelectChoiceStartingWith("[Report"));
+            ConversationManager.EndConversation();
+            var after = VisibleChoiceTexts(speaker, player);
+            StringAssert.Contains("free", ConversationManager.CurrentText);
+            Assert.False(after.Any(c => c.StartsWith("[Report") || c.StartsWith("[Accept")));
+            Assert.AreEqual(8, PlayerReputation.Get("SaccharineConcord"));
+        }
+
+        [TestCase(16)]
+        [TestCase(20)]
+        public void LegacySaveBetweenLiftAndNextTurn_SettlesWithoutAnotherAttempt(int strength)
+        {
+            var (speaker, player) = MakePair(strength);
+            StoryletPart.Current.StartQuest(new QuestState { QuestId = QuestId, CurrentStageIndex = 0 });
+            NarrativeStatePart.Current.SetFact("strongman_lifted", 1);
+            var pending = VisibleChoiceTexts(speaker, player);
+            Assert.False(pending.Any(t => t.StartsWith("[Lift") || t.StartsWith("[I'm not strong") || t.Contains("another pair")));
+            Assert.True(SelectChoiceStartingWith("[Return"));
+            Assert.True(SelectChoiceStartingWith("[Report"));
+            Assert.AreEqual(8, PlayerReputation.Get("SaccharineConcord"));
+        }
+
+        [Test]
+        public void ReleaseBeforeOrAfterWorkCannotRequireTwoLifts()
+        {
+            var (speaker, player) = MakePair(17);
+            VisibleChoiceTexts(speaker, player);
+            Assert.True(SelectChoiceStartingWith("[Accept"));
+            Assert.True(SelectChoiceStartingWith("[I'm not strong"));
+            ConversationManager.EndConversation();
+            VisibleChoiceTexts(speaker, player);
+            Assert.True(SelectChoiceStartingWith("[Release"));
+            ConversationManager.EndConversation();
+            player.Statistics["Strength"].BaseValue = 18;
+            VisibleChoiceTexts(speaker, player);
+            Assert.True(SelectChoiceStartingWith("[Accept] I'm back"));
+            Assert.True(SelectChoiceStartingWith("[Lift"));
+            Assert.True(SelectChoiceStartingWith("[Release"));
+            ConversationManager.EndConversation();
+            VisibleChoiceTexts(speaker, player);
+            Assert.True(SelectChoiceStartingWith("[Return"));
+            Assert.False(SelectChoiceStartingWith("[Lift"));
+            Assert.True(SelectChoiceStartingWith("[Report"));
+            Assert.AreEqual(8, PlayerReputation.Get("SaccharineConcord"));
+        }
 
         [Test]
         public void AtReportStage_Report_CompletesAndGrantsReputation()

@@ -40,9 +40,10 @@ namespace CavesOfOoo.Core
             WorldTravellers.DescribeConversation(Speaker, Listener,
             CurrentConversation?.ID, CurrentNode?.ID,
             LocalPeople.DescribeConversation(Speaker, Listener,
-                CurrentConversation?.ID, CurrentNode?.ID, AuthoredText))))),
+                CurrentConversation?.ID, CurrentNode?.ID,
+                Concerns.ConcernConversation.PersonalGreeting(AuthoredText, Speaker, Listener, CurrentNode?.ID)))))),
             Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick),
-            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick), Speaker, CurrentNode?.ID);
+            Speaker, Listener, CurrentNode?.ID, WorldClock.CurrentTick), Speaker, CurrentNode?.ID, Listener);
 
         /// <summary>
         /// Set by the StartTrade action before conversation ends.

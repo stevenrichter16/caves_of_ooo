@@ -4,6 +4,10 @@ Status: **implemented; final3,223 native EditMode tests pass; actual gameplay ch
 
 Implementation was imported after the audio20 sequence. Root owns Unity tests, actual Play, screenshots, profiling, commits and delivery. The reviewed source bundles remain in `/tmp/coo-hud-polish` and `/tmp/coo-hud-polish-history`; the narrow header follow-up is in `/tmp/coo-hud-polish-review`. The helper only performs staged imports and never operates Unity or Git.
 
+## Directional spells in the first ten hours
+
+The header uses the field guide's cone pattern for Jet Blast, Flame Jet, Backdraft and Shattered Rime. Other directional lines still show their range. Shape participates in the retained snapshot comparison. Cast inputs and rules stay the same.
+
 ## Selected design and exact implementation prompt
 
 Implement ten compact skill cards within the current80×6 hotbar, keeping its existing screen hit geometry and full-resolution cameras. Every card keeps the real hotkey, explicit ready/cooldown/pending/empty state, one fixed cached icon and two name rows. The selected/pending header presents current name, readiness and actual targeting/range with the existing device-specific controls. It discloses truncation instead of claiming that arbitrary names/mechanics fit. The existing ability-details reader remains the authority for full mechanics.

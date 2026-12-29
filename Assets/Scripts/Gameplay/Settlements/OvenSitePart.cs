@@ -77,7 +77,8 @@ namespace CavesOfOoo.Core
                 else
                 {
                     string missing = guide != null ? "1 fire clay" : clay != null ? "the oven builder's guide" : "1 fire clay and the oven builder's guide";
-                    rows?.AddDisabled("RebuildOven", label, "oven-supplies-short", "Carry " + missing + " in your pack.", 'r', 20);
+                    string lead = guide == null ? " Ask the elder about the guide." : "";
+                    rows?.AddDisabled("RebuildOven", label, "oven-supplies-short", "Carry " + missing + " in your pack." + lead, 'r', 20);
                 }
                 return;
             }

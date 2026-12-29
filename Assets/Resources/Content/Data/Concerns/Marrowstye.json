@@ -4,22 +4,40 @@
       "Id": "marrowstye.wing",
       "Place": "Marrowstye",
       "Owner": "CurationIntakeFiler",
+      "PersonalGiver": true,
+      "Greeting": "Meret and Osren came in with their slips swapped. The index tracks their bays. This other file has three cards. I wish the ink were still wet.",
       "Faction": "PaleCuration",
       "Tier": 1,
       "Title": "The Disused Wing",
-      "Pitch": "Intake has a discrepancy. Someone in the disused wing is filing subjects ahead of intake. Three villagers have intake cards with last words already entered. Two of the villagers are still using their words. Condition: irregular. Method: unknown. Status: continuing. Read what they have left in the wing, so the file can say who they are. Alternatively: the cards, sealed, to the Salt-Vault, for the central file to rule on.",
-      "Thanks": "Filed. Discrepancy closed. Relief noted.",
+      "Pitch": "Someone in the disused wing has filed last words for three villagers. Two of them are still using their words. If I knew what the tenants promised people, I could put a name to them. Only the central file can void the cards.",
+      "Thanks": "Your account is in the intake file. Thank you.",
       "Approaches": [
         {
           "Id": "pamphlet",
           "Kind": "Read",
-          "Label": "Read what the tenants of the disused wing have left there.",
-          "Objective": "Read what was left in Marrowstye's disused wing",
+          "Label": "Read HAVE YOU THOUGHT ABOUT BEING KEPT? Try the middle of the yard. Tell me what they offer.",
+          "Objective": "Read the pamphlet HAVE YOU THOUGHT ABOUT BEING KEPT?",
+          "ReportThanks": "How do they put it? Give me the words as printed, please.",
+          "AfterReport": "A gentle catch. That gave them away. I've filed the wing under Catchers. It takes the central file to void a card.",
           "Read": {
             "Document": "codex-08",
             "Place": "Marrowstye"
           },
-          "Outcome": [
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.codex-08:>=:1"
+            },
+            {
+              "Key": "IfReadCanSettle",
+              "Value": "marrowstye.wing|cards"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.marrowstye.wing.cards.done:=:0"
+            }
+          ],
+          "ReportEffects": [
             {
               "Key": "SetPlaceCondition",
               "Value": "Marrowstye:Marrowstye.TenantsNamed"
@@ -28,6 +46,8 @@
         },
         {
           "Id": "cards",
+          "ReportThanks": "What did the indexer rule? Give me the exact word. I have three places to put it.",
+          "AfterReport": "Void. I entered the ruling you brought from the Salt-Vault three times. I've never written a word so carefully.",
           "Kind": "Carry",
           "Label": "Carry the irregular intake cards, sealed, to the indexer at the Salt-Vault.",
           "Objective": "Carry the irregular intake cards to the Salt-Vault",

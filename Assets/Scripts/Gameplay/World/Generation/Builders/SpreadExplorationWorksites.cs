@@ -14,6 +14,17 @@ namespace CavesOfOoo.Core
   internal const string NorthWorksZoneID="Overworld.11.9.0", SeasonalColdForage="seasonal-cold-forage";
   static readonly (int x,int y) Arrival=(40,12);
   const int MaxTrials=256;
+
+  // Keep the stone's hardness, rubble and ordinary strike rules. A short,
+  // crumbling course takes less work than a full wall. Only fresh stamps call this.
+  internal static void DressLowCrossing(Entity wall)
+  {
+   const int lowCourseHP=12;
+   var structure=wall.GetPart<DestructiblePart>();
+   structure.HP=structure.MaxHP=Math.Min(structure.MaxHP,lowCourseHP);
+   wall.Tags.Remove("Wall"); // Solid underfoot, with a visible landing beyond.
+   wall.GetPart<RenderPart>().VisualID="reference-glade-low-wall";
+  }
   public static bool TryPlace(Zone zone,EntityFactory factory,SpreadCompositionBuilder terrain,
    PopulationBuilder population,ContainerBuilder containers,SpreadExplorationFamily family,Func<bool> authority,
    out Entity[] owners,out Func<bool> final,bool opening=false)
@@ -178,9 +189,9 @@ namespace CavesOfOoo.Core
      if(spec.role=="crossing")
      {
       if(!e.GetPart<PhysicsPart>().Solid||!e.HasPart<DestructiblePart>())return false;
-      e.Tags.Remove("Wall"); // Knee-high: solid footing obstacle, but the landing remains visible.
-      e.GetPart<RenderPart>().VisualID="reference-glade-low-wall";e.GetPart<RenderPart>().DisplayName="worn service crossing";
-      e.GetPart<ExaminablePart>().Text="Scuffed footing lies on both sides of this low barrier. Vault crosses two cells to a clear landing, or walk around. Inside the yard, the spike entrance and fallen beam offer other approaches; enemies can occupy a landing.";
+      DressLowCrossing(e);
+      e.GetPart<RenderPart>().DisplayName="worn service crossing";
+      e.GetPart<ExaminablePart>().Text="Scuffed footing lies on both sides of this low barrier. Vault crosses two cells to a clear landing, or walk around. The trappers used a side opening to avoid the teeth. Check your landing for guards.";
      }
      if(spec.role=="melee")
      {var tactics=e.GetPart<CombatTacticsPart>();if(tactics==null){tactics=new CombatTacticsPart{SkillClasses="",AbilityChance=0};e.AddPart(tactics);}tactics.AssistAllies=true;tactics.AssistRadius=6;}
@@ -200,7 +211,7 @@ namespace CavesOfOoo.Core
      if(e.HasPart<HarvestablePart>()){var h=e.GetPart<HarvestablePart>();if(h.Harvested||h.YieldChance!=100||h.YieldMin<1||h.YieldMax<h.YieldMin||h.YieldMax>2||!factory.Blueprints.ContainsKey(h.YieldBlueprint))return false;}
      string cue=spec.role=="still"?"The field alembic still works. Single flasks can be brewed in the field; this still also prepares batches. Stoneburr carries the binding used in stoneskin brews; frost lichen carries cold for a freezing coating."
       :spec.role=="forge"?"The roadside forge still works. Carried weapon components can be forged or used to re-forge a weapon. A brewed coating can quench a weapon here; frost lichen supplies the cold for freezing coatings."
-      :spec.role=="trap"?"Exposed spike teeth guard the direct entrance to the dispatch yard. If a fallen beam blocks the service opening on the other side, haul it aside or cut it up. While armed, anything stepping on the teeth springs this trap once."
+      :spec.role=="trap"?"Exposed spike teeth guard the direct entrance to the dispatch yard. If a fallen beam blocks the service opening on the other side, haul it aside or cut it up with a sound hatchet. While armed, anything stepping on the teeth springs this trap once."
       :spec.role=="haul-bypass"?"The dispatch yard's service opening leads to the cache. To haul a beam clear, pull it toward you, step aside and let go."
       :spec.role=="binding-forage"?"A small, finite stand of stoneburr. Gather its seeds and brew one flask anywhere for a stoneskin tonic. A still can prepare batches."
       :spec.role=="cold-forage"?"A small, finite stand of frost lichen. Brew its cold into a freezing coating, then quench a melee weapon beside a forge. Drinking the coating freezes the drinker.":null;

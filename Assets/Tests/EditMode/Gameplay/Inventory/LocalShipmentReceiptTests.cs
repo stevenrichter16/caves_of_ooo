@@ -1093,6 +1093,33 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AnExhaustedSearchCannotTakeAnActionForALeadItWillNeverCheck()
+        {
+            var (receipt, order, search) = PrepareLivingWitness();
+            var worker = order.Worker;
+            var note = WorldInteractionSystem.GatherCellActions(worker, Zone.GetEntityCell(worker), Actor)
+                .Single(IsWitnessNote);
+            Assert.True(ExecuteWitnessRow(note));
+            int noted = receipt.WitnessNotedAtTick;
+            Assert.True(Zone.MoveEntity(Actor, 17, 13));
+            search.LegAttempts = 23;
+            var offer = CellMenu(17, 12).Single(IsWitnessReport);
+            Assert.AreEqual(ActionTime.OneAction, offer.Time);
+
+            // A final failed step can leave the cook in the outbound phase until his next action.
+            search.LegAttempts = 24;
+            Assert.False(ExecuteWitnessRow(offer));
+            Assert.That(CellMenu(17, 12).Where(IsWitnessReport), Is.Empty);
+            Assert.AreEqual(-1, receipt.WitnessReportedAtTick);
+            Assert.AreEqual(noted, receipt.WitnessNotedAtTick);
+            Assert.AreEqual(24, search.LegAttempts);
+            Assert.False(AIBoredEvent.Check(receipt.Merchant));
+            Assert.AreEqual(LocalShipmentSearchPhase.Returning, search.Phase);
+            Assert.AreEqual(-1, receipt.ConcernClosedAtTick);
+            Assert.AreSame(worker, order.Box.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test]
         public void AFirsthandBodyCanReplaceAnUnreportedLivingSighting()
         {
             var (receipt, order, search) = PrepareLivingWitness();
@@ -1117,6 +1144,31 @@ namespace CavesOfOoo.Tests
             Assert.That(ReadCurrentState(receipt.ParentEntity), Does.Contain("reported seeing the missing porter's body").IgnoreCase);
             Assert.That(receipt.ArrivedAtTick, Is.EqualTo(-1));
             Assert.That(receipt.ConcernClosedAtTick, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void ExaminingTheWaysideCarrierIdentifiesTheBoxWithoutMakingAWitnessNote()
+        {
+            var (receipt, order, search) = PrepareLivingWitness();
+            var worker = order.Worker;
+            var at = Zone.GetEntityCell(worker);
+            string Examine() => worker.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, at, Actor);
+            Assert.AreSame(worker, order.Box.GetPart<PhysicsPart>().InInventory);
+            string seen = Examine();
+            Assert.That(seen, Does.Contain("box").IgnoreCase);
+            Assert.That(seen, Does.Contain("kitchen").IgnoreCase);
+            Assert.That(seen, Does.Not.Contain("drams").IgnoreCase);
+            Assert.That(ReadCurrentState(worker), Does.Contain("kitchen").IgnoreCase);
+            Assert.IsNull(receipt.WitnessOrderID);
+            Assert.AreEqual(-1, receipt.WitnessReportedAtTick);
+            Assert.IsNull(search.SeenLivingPorterID);
+            Assert.True(WorldInteractionSystem.GatherCellActions(worker, at, Actor).Any(IsWitnessNote));
+
+            at.IsVisible = false;
+            Assert.That(Examine(), Does.Not.Contain("kitchen").IgnoreCase);
+            at.IsVisible = true;
+            order.Box = Factory.CreateEntity("LiningClayParcel");
+            Assert.That(Examine(), Does.Not.Contain("kitchen").IgnoreCase);
         }
 
         private (LocalShipmentReceiverPart receipt, LocalPorterLedgerPart order, LocalShipmentSearchPart search) PrepareLivingWitness()

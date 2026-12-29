@@ -172,13 +172,13 @@ namespace CavesOfOoo.Tests
         [Test]
         public void AllShippedStorageViewsRememberAnEmptyVisitOnlyWithActualAccess()
         {
-            int seen = 0;
+            var seen = new HashSet<string>();
             foreach (string name in Factory.Blueprints.Keys)
             {
                 if (!Factory.Blueprints[name].Parts.ContainsKey("Container")) continue;
                 var owner = Factory.CreateEntity(name);
                 if (owner?.GetPart<ContainerPart>() is not { } storage) continue;
-                seen++;
+                seen.Add(name);
                 Assert.True(Zone.AddEntity(owner, 9, 10), name);
                 Check(owner, false);
                 storage.Locked = false;
@@ -190,7 +190,8 @@ namespace CavesOfOoo.Tests
                 Check(owner, allowed);
                 Zone.RemoveEntity(owner);
             }
-            Assert.AreEqual(41, seen);
+            Assert.True(seen.Contains("FreightBox"));
+            Assert.AreEqual(42, seen.Count);
         }
     }
 }

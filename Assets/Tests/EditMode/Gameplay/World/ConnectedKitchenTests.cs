@@ -286,6 +286,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AtThePanAWalkedAwayCookDoesNotPromiseAnOrder()
+        {
+            using var f = new ConnectedKitchenFixture();
+            var old = WorldInteractionSystem.GatherActions(f.Pan, f.Player).Single(a => a.Command == KitchenBatchPart.StartCommand);
+            f.Zone.MoveEntity(f.Worker, 10, 13);
+            var offer = WorldInteractionSystem.GatherActions(f.Pan, f.Player).Single(a => a.Name == old.Name);
+            Assert.True(offer.IsDisabled);
+            Assert.AreNotEqual(old.Command, offer.Command);
+            Assert.That(offer.DisabledReason, Does.Contain("cook").And.Not.Contain("south"));
+            Assert.False(f.Start());
+            f.Unspent();
+            f.Zone.MoveEntity(f.Worker, 10, 9);
+            Assert.True(f.Start());
+        }
+
+        [Test]
+        public void AtThePanDiscloseTheWaitAndLossBeforePaying()
+        {
+            using var f = new ConnectedKitchenFixture();
+            var order = WorldInteractionSystem.GatherActions(f.Pan, f.Player)
+                .Single(a => a.Command == KitchenBatchPart.StartCommand && !a.IsDisabled);
+            Assert.That(order.Hint, Does.Contain("120").And.Contain("fee").And.Contain("bleed"));
+            f.Unspent();
+        }
+
+        [Test]
         public void StunnedCookCannotStartAnOrderUntilAbleToActAgain()
         {
             using var f = new ConnectedKitchenFixture();

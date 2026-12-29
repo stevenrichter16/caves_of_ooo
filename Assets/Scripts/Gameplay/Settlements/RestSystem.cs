@@ -99,8 +99,10 @@ namespace CavesOfOoo.Core
             var hostile = FindNearbyHostile(actor, zone);
             if (hostile != null)
             {
-                blockReason = $"{hostile.GetDisplayName()} is too close";
-                MessageLog.Add($"You can't rest — {hostile.GetDisplayName()} is nearby.");
+                string threat = zone.GetEntityCell(hostile)?.ShowsOccupant(hostile) == true
+                    ? hostile.GetDisplayName() : "a hostile creature";
+                blockReason = $"{threat} is too close";
+                MessageLog.Add($"You can't rest — {threat} is nearby.");
                 if (Diag.IsChannelEnabled("furniture"))
                 {
                     Diag.Record(category: "furniture", kind: "RestBlocked",

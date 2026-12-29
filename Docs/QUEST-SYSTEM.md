@@ -481,3 +481,7 @@ After this ship, the natural follow-on candidates are:
 - **Quest waypoint HUD markers** (zone-coords on quest stage data)
 - **Failed-quest tracking** + "you already failed" UI feedback
 - **Quest content authoring**: 5+ canonical quests (lost-letter, kill-N-snapjaws, fetch-rare-tonic, etc) using the new infrastructure
+
+## First ten hours · 21 December 2026
+
+An immediate refusal of a settlement concern records the giver and spoken end via DeclineOffer. It emits QuestRefused without starting an errand. Giving up an active job still uses RefuseQuest. Render and canonical cue queries consult the same offer guards after checking for active journal work. An independent regional request or local concern can still supply a cue.

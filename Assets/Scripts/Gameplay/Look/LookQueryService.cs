@@ -377,6 +377,8 @@ namespace CavesOfOoo.Core
                 details.Add(canopy);
             }
 
+            string rabbits = RabbitWorkReadout.Describe(primary, zone, cell, player, brief: true);
+            if (rabbits != null) details.Add(rabbits);
             string contents = BuildContentsLine(visibleObjects);
             if (!string.IsNullOrEmpty(contents))
                 details.Add(contents);

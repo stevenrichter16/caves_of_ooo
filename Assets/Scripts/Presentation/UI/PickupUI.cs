@@ -788,7 +788,7 @@ namespace CavesOfOoo.Rendering
 
             bool secondary = HasSecondaryAction;
             if (secondary)
-                DrawText(1, borderH + 1, (NativeGamepadInput.IsConnected ? "[X] " : "[1] ") + SecondaryLabel, QudColorParser.BrightYellow);
+                DrawText(1, borderH + 1, (NativeGamepadInput.ShowHints ? "[X] " : "[1] ") + SecondaryLabel, QudColorParser.BrightYellow);
 
             // An action result takes precedence over the selected load preview.
             string status = StatusLine(out bool warning);
@@ -818,7 +818,7 @@ namespace CavesOfOoo.Rendering
             int counterHeight = count > visible ? LedgerCounterHeight : 0;
             _ledgerView ??= LedgerModalView.Create(transform, "PickupLedger");
             _ledgerView.Begin(PopupCamera, LedgerWidth, rowsEnd + counterHeight + LedgerStatusHeight + LedgerFooterHeight);
-            bool controller = NativeGamepadInput.IsConnected;
+            bool controller = NativeGamepadInput.ShowHints;
             string title = _openedStorage != null ? StorageTitle : "Pick up (" + count + " item" + (count == 1 ? "" : "s") + ")";
             string footer = _depositing
                 ? controller ? "[A] Store selected   [LT+RT] Info   [B] Close" : "[Enter] Store selected   [F1] Info   [Esc] Close"

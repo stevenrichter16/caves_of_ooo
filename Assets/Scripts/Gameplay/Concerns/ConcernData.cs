@@ -39,6 +39,10 @@ namespace CavesOfOoo.Concerns
         public string Title;
         /// <summary>What the owner says when raising it.</summary>
         public string Pitch;
+        /// <summary>Optional initial line for the actual issuer of personal work.</summary>
+        public string Greeting;
+        /// <summary>Optional reply that picks up the resident’s opening subject.</summary>
+        public string OpeningQuestion;
         /// <summary>A local consequence to explain before the player commits to the work.</summary>
         public string DecisionNote;
         /// <summary>What the owner says on hearing it is done; also the journal accomplishment.</summary>
@@ -69,6 +73,10 @@ namespace CavesOfOoo.Concerns
         public string Objective;
         /// <summary>Optional response from the giver for this specific completed approach.</summary>
         public string ReportThanks;
+        /// <summary>What that same person can recall after the player has reported.</summary>
+        public string AfterReport;
+        /// <summary>Effects that need the completed report, not just a private discovery.</summary>
+        public List<ConversationParam> ReportEffects = new List<ConversationParam>();
         /// <summary>Predicates that, all passing, finish this approach.</summary>
         public List<ConversationParam> Triggers = new List<ConversationParam>();
         /// <summary>Effects when this approach finishes (the place changes this way).</summary>
@@ -77,6 +85,11 @@ namespace CavesOfOoo.Concerns
         /// concern is open (e.g. ContractPlaceRepair). Offered as <see cref="OfferText"/>.</summary>
         public List<ConversationParam> Offer = new List<ConversationParam>();
         public string OfferText;
+        /// <summary>A binding decision. Its offer sets DoneFact and shows this receipt until the journal catches up.</summary>
+        public string DecisionReceipt;
+        public bool HasDecisionReceipt => !string.IsNullOrWhiteSpace(DecisionReceipt);
+        /// <summary>Availability checked both on showing the offer and when taking it.</summary>
+        public List<ConversationParam> OfferRequires = new List<ConversationParam>();
         /// <summary>Kind Supply: a counted hand-over to the owner.</summary>
         public ConcernSupplyData Supply = new ConcernSupplyData();
         /// <summary>Kind Carry: a sealed item from the owner to a resident of another place.</summary>
@@ -124,6 +137,8 @@ namespace CavesOfOoo.Concerns
         public string Item;
         /// <summary>The name the handed-over item carries ("the well keeper's letter").</summary>
         public string ItemName;
+        /// <summary>Replaces collection instructions while the player holds this consignment.</summary>
+        public string InPackObjective;
         /// <summary>The place and resident blueprint that receive it.</summary>
         public string Place;
         public string Recipient;
@@ -180,10 +195,22 @@ namespace CavesOfOoo.Concerns
     }
 
     [Serializable]
+    public class ConcernAmendmentData
+    {
+        public string Condition;
+        public string Text;
+    }
+
+    [Serializable]
     public class ConcernReadData
     {
         /// <summary>A ReadableDocumentCatalog id; its blueprint is what stands in the place.</summary>
         public string Document;
+        /// <summary>Optional marginal entry on the original, after a ruling at the owner's place.</summary>
+        public string AmendmentCondition;
+        public string Amendment;
+        /// <summary>Alternative rulings on the original, checked in order before the single amendment.</summary>
+        public List<ConcernAmendmentData> Amendments;
         /// <summary>The place where it stands while the concern is open.</summary>
         public string Place;
     }
@@ -227,7 +254,7 @@ namespace CavesOfOoo.Concerns
             }
             var terms = new List<string>();
             if (drams > 0) terms.Add(drams == 1 ? "1 dram" : drams + " drams");
-            if (ink > 0) terms.Add(ink == 1 ? "1 blot of ink" : ink + " blots of ink");
+            if (ink > 0) terms.Add(ink + " Ink (currency)");
             foreach (var group in goods.GroupBy(name => name))
                 terms.Add(group.Count() == 1 ? group.Key : group.Count() + " × " + group.Key);
             if (xp > 0) terms.Add(xp + " XP");

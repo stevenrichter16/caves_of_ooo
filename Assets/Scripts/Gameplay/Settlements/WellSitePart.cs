@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace CavesOfOoo.Core
 {
     /// <summary>
@@ -7,7 +9,7 @@ namespace CavesOfOoo.Core
     /// - Aura lifecycle (starts/stops particle FX based on repair stage)
     /// - Proximity ambient messages (one-shot per zone visit when player is adjacent)
     /// </summary>
-    public class WellSitePart : Part
+    public class WellSitePart : Part, IDescribeQuickWorldState, IMenuStatus
     {
         public override string Name => "WellSite";
 
@@ -20,6 +22,59 @@ namespace CavesOfOoo.Core
         /// <summary>Last native stage applied to this owner. Presentation can read it without consulting another active world.</summary>
         public RepairStage VisualStage => _lastAppliedStage;
         private bool _auraStarted;
+
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 35;
+
+        public string DescribeState(DescribeContext context)
+        {
+            string people = string.Join("\n", Sightings(context));
+            return people.Length == 0 ? null : "In sight from the well\n" + people;
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+            => lines.AddRange(Sightings(context));
+
+        // Read only on inspection. These are bearings from the rim, not routes or remembered posts.
+        private IEnumerable<string> Sightings(DescribeContext context)
+        {
+            var zone = context?.Zone;
+            var owner = ParentEntity;
+            if (zone?.ZoneID != WorldMap.StartingZoneID || SettlementRuntime.ActiveZone != zone
+                || context.Viewer?.HasTag("Player") != true || context.Owner != owner || owner?.BlueprintName != "Well"
+                || owner.GetPart<WellSitePart>() != this || owner.GetPart<WellPart>()?.ParentEntity != owner
+                || SettlementId != zone.ZoneID || SiteId != SettlementSiteDefinitions.MainWellSiteId
+                || owner.GetProperty("SettlementId") != SettlementId || owner.GetProperty("SettlementSiteId") != SiteId
+                || !CellStatusReadout.IsDisclosedCell(zone, context.Cell)
+                || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, context.Cell)
+                || !WorldResourceActions.Nearby(context.Viewer, owner, zone)
+                || zone.GetEntityPosition(owner) != VillageBuilder.GetVillageSquareCenter()
+                || WorldLocationContext.For(zone) is not { } world || !SillCourtComposition.MatchesSite(world, SettlementId)
+                || !world.SettlementManager.TryGetExistingSite(SettlementId, SiteId, out var site)
+                || site.SiteType != RepairableSiteType.Well) yield break;
+
+            var rim = context.Cell;
+            foreach (var resident in zone.GetReadOnlyEntitiesWithPart<ConversationPart>())
+            {
+                string dialogue = resident.BlueprintName switch
+                {
+                    "Elder" => "Elder_Well_1",
+                    "WellKeeper" => "WellKeeper_1",
+                    _ => null
+                };
+                if (dialogue == null || resident.GetProperty("SettlementId") != SettlementId
+                    || resident.HasPart<HouseDramaPart>() || resident.HasTag("DramaNpcId")
+                    || resident.GetPart<ConversationPart>() is not { } talk || talk.ParentEntity != resident
+                    || talk.ConversationID != dialogue || !resident.HasTag("Creature") || resident.HasTag("Player")
+                    || resident.GetStatValue("Hitpoints") <= 0 || CombatSystem.IsDeathHandled(resident)) continue;
+                var at = zone.GetEntityCell(resident);
+                if (at?.Level != rim.Level || !CellStatusReadout.IsDisclosedCell(zone, at)
+                    || !WorldResourceActions.DisclosedGroundOccupant(resident, zone, at)) continue;
+                string offset = at == rim ? "here" : SpatialQuery.Distance(zone, owner, resident) + " "
+                    + SoundingRodPart.Bearing(at.X - rim.X, at.Y - rim.Y);
+                yield return $"{resident.GetDisplayName()} ({offset})";
+            }
+        }
 
         public override bool HandleEvent(GameEvent e)
         {

@@ -152,19 +152,11 @@ namespace CavesOfOoo.Core
             return true;
         }
 
-        private static void ApplyTemper(Entity weapon, IReadOnlyList<BrewPropertyAmount> effects,
-            WeaponCraftingOperation operation, out string joined, out int penaltyApplied)
+        internal static int TemperedMaximum(int maximum) => Math.Max(1, maximum - HpPenaltyPerTemper);
+
+        // The forge preview reads the same specs combat will parse after quenching.
+        internal static string TemperSpecs(IReadOnlyList<BrewPropertyAmount> effects)
         {
-            var melee = weapon.GetPart<MeleeWeaponPart>();
-            var temper = weapon.GetPart<WeaponTemperPart>();
-            if (temper == null)
-            {
-                temper = new WeaponTemperPart();
-                var added = temper;
-                operation?.Undo(() => weapon.RemovePart(added));
-                weapon.AddPart(temper);
-            }
-            // ── Apply: effects → on-hit specs ──
             var specs = new List<string>(effects.Count);
             for (int i = 0; i < effects.Count; i++)
             {
@@ -180,7 +172,22 @@ namespace CavesOfOoo.Core
                 specs.Add(entry.Property + "," + chance + ",," + duration + "," + potency);
             }
 
-            joined = string.Join(";", specs);
+            return string.Join(";", specs);
+        }
+
+        private static void ApplyTemper(Entity weapon, IReadOnlyList<BrewPropertyAmount> effects,
+            WeaponCraftingOperation operation, out string joined, out int penaltyApplied)
+        {
+            var melee = weapon.GetPart<MeleeWeaponPart>();
+            var temper = weapon.GetPart<WeaponTemperPart>();
+            if (temper == null)
+            {
+                temper = new WeaponTemperPart();
+                var added = temper;
+                operation?.Undo(() => weapon.RemovePart(added));
+                weapon.AddPart(temper);
+            }
+            joined = TemperSpecs(effects);
             melee.OnHitEffectsRaw = string.IsNullOrWhiteSpace(melee.OnHitEffectsRaw)
                 ? joined
                 : melee.OnHitEffectsRaw + ";" + joined;
@@ -190,7 +197,7 @@ namespace CavesOfOoo.Core
             Stat hp = weapon.GetStat("Hitpoints");
             if (hp != null)
             {
-                int newMax = Math.Max(1, hp.Max - HpPenaltyPerTemper);
+                int newMax = TemperedMaximum(hp.Max);
                 penaltyApplied = hp.Max - newMax;
                 hp.Max = newMax;
                 if (hp.BaseValue > newMax)

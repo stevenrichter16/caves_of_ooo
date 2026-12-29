@@ -8,12 +8,12 @@ namespace CavesOfOoo.Core
         static void Passage(PacketPlan p)
         {
             var guard = p.Make("SoddenPassageGuard", "cutbank-guard"); var post = p.Make("SoddenPassagePost", "cutbank-post");
-            p.At(guard,35,2); p.At(post,36,2);
+            p.At(guard,40,8); p.At(post,40,7);
             if (guard.GetPart<SpreadTerritoryPart>() == null || guard.GetPart<LocalPassagePermitPart>() == null) throw new InvalidOperationException("missing-cutbank-duty");
             p.Configure = () =>
             {
-                if (!guard.GetPart<SpreadTerritoryPart>().Configure(p.Zone,post,35,0,45,7,2)) throw new InvalidOperationException("invalid-cutbank-duty");
-                guard.GetPart<BrainPart>().Stay(35,2);
+                if (!guard.GetPart<SpreadTerritoryPart>().Configure(p.Zone,post,37,6,43,8,2)) throw new InvalidOperationException("invalid-cutbank-duty");
+                guard.GetPart<BrainPart>().Stay(40,8);
             };
         }
         static void Pen(PacketPlan p)

@@ -9,6 +9,16 @@ the §5.3 verification sweep, then EC1.
 system. Start from existing design documents if there are any; otherwise brainstorm a system
 that fits the game.
 
+## Counter access and prepared goods
+
+At Sill, ask the provisioner about oil. The answer counts accessible retail bottles and omits freight. A staffed pen adds hours. Use C toward the strainer to see the load, then Everything here to check the press. Two gourds can become a bottle at the end of Dark if the shop has room and funds. A past batch stays on the press record even after sale. A bottle can also be on the shelf after a missed walk. [Two shifts and the same quote](Verification/FirstTenHours/Press.md)
+
+Assigned producers use a 20 HP limit. Continue recognizes the old 999 limit on these workers and preserves injuries, identity and extra health.
+
+At a narrow trading post a customer and an idle road carrier can trade places on the first step of a real service road. Both get ordinary movement vetoes and landings. The carrier books one return step with the existing aisle and journey schedule. The same customer can return the post immediately by reversing the exchange. A different exit leaves the carrier to walk back once the footing clears. An active load still has priority. Examine distinguishes a current duty from a dated visit and only shows local escrow to its payer.
+
+Sill’s provisioner counts the actual uncommitted dried meat, including split stacks. Only a live request pays its stated fee. Selling normally changes the count. A smith can describe the next quench or a live pickup. Sella uses the saved bench and on-duty worker to distinguish a brace, an injury and a treatment. [Native comparisons](Verification/FirstTenHours/Sill.md) · [Shelter](Verification/FirstTenHours/Shelter.md)
+
 ## The Gantry exchange after the manifest
 
 Recording the sixth crate opens Wellmeet supply for Vellin's exchange
@@ -901,6 +911,15 @@ one row per shortage:
 | `Use`, `Fulfilled`, `Supplied`, `Standing` | what the keeper says it is for, what happens when it goes in, and what they say afterwards |
 | `Pointer` | what the broken thing itself says about this buyer |
 | `Asks` | what the keeper says in their greeting while they are short, `{0}` = how many more |
+| `SuppliedAsk`, `ShelfMeal` | optional return to ordinary prices and the actual saleable dish to count, including unsold stock |
+
+In Tine the innkeeper names one lot from the traveler's pack. The amount comes from
+the live cash limit and sale quote, including performance and purse. The counter
+checks again at trade. A spoken bid reserves nothing. The weir can fail with
+a roast still for sale, or start catching with nothing yet on the shelf. Neither
+looking at stock nor talking to the keeper issues a lot. Both buyers can point
+to a single surviving local installation. Its own directions point back to the
+people who need goods. See [the matched catch](Verification/FirstTenHours/Tine.md).
 
 Shipped rows: the Drowned Ledger's survey line (6 salvaged timber), Tine's weir (4 salvaged
 timber), and Tine's inn (lake perch, standing, while the weir is gapped).

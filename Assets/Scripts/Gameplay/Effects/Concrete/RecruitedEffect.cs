@@ -98,6 +98,10 @@ namespace CavesOfOoo.Core
             // [Surfaced by post-F.2.7 audit, Finding #2.]
             if (!brain.SetPartyLeader(Recruiter)) return;
 
+            // The persistent follow goal takes over from idle behaviour.
+            // Let the seat effect release its own chair or bed reservation.
+            target.RemoveEffect<SittingEffect>();
+
             // Push the goal that drives moment-to-moment follow behavior.
             // F.1.5's FollowLeaderGoal handles termination on
             // null/destroyed/cross-zone leader (with F.2.6 persistent-

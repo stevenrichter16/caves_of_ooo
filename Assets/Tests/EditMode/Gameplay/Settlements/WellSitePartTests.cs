@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 
@@ -94,6 +96,61 @@ namespace CavesOfOoo.Tests
                 // Stable repair should never override the base color
                 Assert.AreEqual("&c", color, $"Frame {i}: stable well should not flicker");
             }
+        }
+
+        [Test]
+        public void SillWellShowsOnlyTheLocalPeopleInSightWhenThePlayerLooks()
+        {
+            using var content = new HaulingContentScope();
+            content.Seed(64);
+            var world = OverworldZoneManager.CreateDetached(content.Factory, 64);
+            world.SetActiveZone(_zone);
+            world.SettlementManager.GetOrCreateSettlement(SettlementId, new PointOfInterest(POIType.Village, "Sill", "Villagers"));
+            Entity Place(string role, int x, int y)
+            {
+                var entity = content.Factory.CreateEntity(role);
+                if (role != "Player") entity.Properties["SettlementId"] = SettlementId;
+                Assert.True(_zone.AddEntity(entity, x, y));
+                _zone.GetCell(x, y).IsVisible = _zone.GetCell(x, y).Explored = true;
+                return entity;
+            }
+
+            var well = Place("Well", 40, 12);
+            well.Properties["SettlementSiteId"] = SiteId;
+            well.AddPart(new WellSitePart { SettlementId = SettlementId, SiteId = SiteId });
+            var player = Place("Player", 40, 13);
+            var keeper = Place("WellKeeper", 46, 12);
+            keeper.GetPart<RenderPart>().DisplayName = "Mira, well-keeper";
+            var elder = Place("Elder", 40, 6);
+            elder.GetPart<ConversationPart>().ConversationID = "Elder_Well_1";
+            var rim = _zone.GetEntityCell(well);
+            string Menu()
+            {
+                var lines = new List<string>();
+                StateReader.CollectMenuStatus(well, _zone, rim, player, lines);
+                return string.Join(" ", lines).ToLowerInvariant();
+            }
+            string Examine() => well.GetPart<ExaminablePart>().BuildWorldExamineLine(_zone, rim, player).ToLowerInvariant();
+
+            _zone.GetEntityCell(elder).IsVisible = false;
+            Assert.That(Menu(), Does.Contain("mira").And.Contain("east").And.Not.Contain("elder"));
+            Assert.That(Examine(), Does.Contain("well-keeper").And.Contain("east").And.Not.Contain("elder"));
+            var document = ExamineDocumentBuilder.BuildWorld(well, _zone, rim, player);
+            Assert.That(document.Sections.Any(s => s.OverviewText.Contains("Mira")), Is.True);
+            _zone.GetEntityCell(elder).IsVisible = true;
+            Assert.True(_zone.MoveEntity(keeper, 34, 12));
+            _zone.GetEntityCell(keeper).IsVisible = _zone.GetEntityCell(keeper).Explored = true;
+            Assert.That(Menu(), Does.Contain("west").And.Not.Contain("east").And.Contain("elder").And.Contain("north"));
+
+            keeper.GetPart<RenderPart>().Visible = false;
+            elder.Properties["SettlementId"] = WellmeetCompositionPlan.ZoneID;
+            Assert.That(Menu(), Does.Not.Contain("mira").And.Not.Contain("elder"));
+            keeper.GetPart<RenderPart>().Visible = true;
+            Assert.True(_zone.RemoveEntity(keeper));
+            Assert.That(Examine(), Does.Not.Contain("mira"));
+            elder.Properties["SettlementId"] = SettlementId;
+            Assert.True(_zone.MoveEntity(player, 40, 17));
+            Assert.That(Menu(), Does.Not.Contain("elder"), "A remote well cannot follow a resident.");
         }
 
         [Test]

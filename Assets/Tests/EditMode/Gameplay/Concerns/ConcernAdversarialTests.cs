@@ -121,6 +121,106 @@ namespace CavesOfOoo.Tests
 
         // ════════════════ who, where, when ════════════════
 
+        static bool Opens(string key) => ConversationManager.VisibleChoices.Any(
+            row => row.GetAction(ConcernConversation.OpenAction) == key);
+
+        (Zone zone, Entity local, Entity courier) Copyists(string zoneId, bool fallback)
+        {
+            var zone = new Zone(zoneId);
+            sill.RemoveEntity(player);
+            zone.AddEntity(player, 10, 10);
+            var courier = factory.CreateEntity("Scribe");
+            courier.AddPart(new HouseDramaPart { DramaID = "Vex", NpcRole = "SilencedHelper", NpcId = "sael" });
+            if (!fallback) courier.GetPart<ConversationPart>().ConversationID = "Drama_Vex_SilencedHelper";
+            zone.AddEntity(courier, 9, 10);
+            var local = factory.CreateEntity("Scribe");
+            local.Properties["SettlementId"] = zoneId;
+            zone.AddEntity(local, 11, 10);
+            return (zone, local, courier);
+        }
+
+        [TestCase(TineCompositionPlan.ZoneID, "tine.scribe", false)]
+        [TestCase(TineCompositionPlan.ZoneID, "tine.scribe", true)]
+        [TestCase(QuillholdCompositionPlan.ZoneID, "quillhold.lamps", false)]
+        public void HouseCourierKeepsHerOwnConversationWithoutOfferingTheCopyistsWork(string zoneId, string id, bool fallback)
+        {
+            var (zone, local, courier) = Copyists(zoneId, fallback);
+            Assert.True(ConversationManager.StartConversation(local, player));
+            Assert.True(Opens("pitch|" + id));
+            Assert.AreEqual(QuestCueState.Available, QuestCueStateQuery.Evaluate(local, zone, player));
+            ConversationManager.EndConversation();
+
+            Assert.True(ConversationManager.StartConversation(courier, player));
+            if (!fallback) Assert.True(ConversationManager.VisibleChoices.Any(row => row.Target == "Deflects"));
+            Assert.False(Opens("pitch|" + id));
+            Assert.AreEqual(QuestCueState.None, QuestCueStateQuery.Evaluate(courier, zone, player));
+            Assert.IsNull(ConcernConversation.BuildNode("pitch|" + id, courier, player));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Accept(courier, player, id));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Refuse(courier, player, id));
+            Assert.IsNull(storylets.GetClosure(ConcernRegistry.QuestIdFor(id)));
+            ConversationManager.EndConversation();
+
+            Assert.IsNull(ConcernConversation.Accept(local, player, id));
+            Assert.AreEqual(QuestCueState.Active, QuestCueStateQuery.Evaluate(local, zone, player));
+            Assert.AreEqual(QuestCueState.None, QuestCueStateQuery.Evaluate(courier, zone, player));
+            Assert.IsNull(ConcernConversation.BuildNode("status|" + id, courier, player));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Report(courier, player, id));
+            Assert.AreEqual(local.ID, storylets.GetClosure(ConcernRegistry.QuestIdFor(id)).GiverId);
+        }
+
+        [TestCase(TineCompositionPlan.ZoneID, "tine.scribe")]
+        [TestCase(QuillholdCompositionPlan.ZoneID, "quillhold.lamps")]
+        public void PriorHouseIssuerStillHandlesTheWorkAlreadyRecordedWithHer(string zoneId, string id)
+        {
+            var (zone, _, courier) = Copyists(zoneId, false);
+            string quest = ConcernRegistry.QuestIdFor(id);
+            storylets.StartQuest(new QuestState { QuestId = quest });
+            storylets.SetGiver(quest, courier, zone);
+            using (var stream = new MemoryStream())
+            {
+                storylets.Save(new SaveWriter(stream));
+                stream.Position = 0;
+                StoryletPart.Current = storylets = new StoryletPart();
+                storylets.Load(new SaveReader(stream, factory));
+            }
+            Assert.AreEqual(courier.ID, storylets.GetClosure(quest).GiverId);
+            Assert.AreEqual(QuestCueState.Active, QuestCueStateQuery.Evaluate(courier, zone, player));
+            Talk(courier);
+            Assert.True(Opens("status|" + id));
+            Assert.IsNull(ConcernConversation.Refuse(courier, player, id));
+            Assert.AreEqual(ClosureState.Refused, storylets.GetClosure(quest).State);
+        }
+
+        [Test] public void HouseHeadNeverSpeaksAsSillsElderBeforeOrAfterTheWell()
+        {
+            var head = factory.CreateEntity("Elder");
+            head.AddPart(new HouseDramaPart { DramaID = "Thresker", NpcRole = "DiminishedHead", NpcId = "corvin" });
+            head.GetPart<ConversationPart>().ConversationID = "Drama_Thresker_DiminishedHead";
+            sill.AddEntity(head, 10, 9);
+            var elder = factory.CreateEntity("Elder");
+            elder.GetPart<ConversationPart>().ConversationID = "Elder_Well_1";
+            sill.AddEntity(elder, 9, 10);
+            Talk(elder);
+            Assert.True(Opens("list|Sill"));
+            Assert.False(Opens("pitch|sill.tithe"));
+            Talk(head);
+            Assert.False(Opens("list|Sill"));
+            Assert.IsNull(ConcernConversation.BuildNode("list|Sill", head, player));
+
+            storylets.StartQuest(new QuestState { QuestId = Q });
+            storylets.CompleteQuest(Q);
+            Talk(elder);
+            Assert.True(Opens("pitch|sill.tithe"));
+            Talk(head);
+            Assert.False(Opens("pitch|sill.tithe"));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Accept(head, player, "sill.tithe"));
+            Assert.IsNull(ConcernConversation.Accept(elder, player, "sill.tithe"));
+            Assert.AreEqual("wrong_giver", ConcernConversation.IssueCargo(head, player, "sill.tithe|letter"));
+            Assert.AreEqual("wrong_giver", ConcernConversation.TakeOffer(head, player, "sill.tithe|pay"));
+            Assert.AreEqual("wrong_giver", ConcernConversation.Refuse(head, player, "sill.tithe"));
+            Assert.IsNull(ConcernConversation.Refuse(elder, player, "sill.tithe"));
+        }
+
         [Test] public void Adversarial_AWellAlreadyRepairedIsNotPitchedAsBroken()
         {
             Well.Stage = RepairStage.StableRepair; Well.ResolvedByMethod = RepairMethodId.ManualRepair;

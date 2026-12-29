@@ -7,13 +7,14 @@
       "Faction": "Palimpsest",
       "Tier": 1,
       "Title": "The Dark Copy-Desks",
-      "Pitch": "The lamps went out in spring. We copy by the windows now and lose the evenings. Sill's provisioner sells lamp oil. If you bring your own settled oil, we pour it out and give the flask back. Or take up the First Account. The last hand stopped mid-line.",
+      "DecisionNote": "Read the report and the desks stay dark next turn. Give oil first for light.",
+      "Pitch": "Since spring we copy by the windows. Sill's provisioner sells lamp oil.",
       "Thanks": "Entered. The work is paid in ink here, as it always has been. Here is yours.",
       "Approaches": [
         {
           "Id": "oil",
           "Kind": "Supply",
-          "Label": "Bring three measures of oil for the copy-room lamps. Bottles and settled oil from one flask can be combined.",
+          "Label": "Three measures. Mix bottled lamp oil and settled oil. Keep your flasks.",
           "Objective": "Bring the Quillhold copyists three measures of bottled or settled oil",
           "Supply": {
             "Blueprint": "LampOil",
@@ -26,13 +27,14 @@
               "Key": "SetPlaceCondition",
               "Value": "Quillhold:Quillhold.DesksLit"
             }
-          ]
+          ],
+          "ReportThanks": "We can work evenings again. Take a flame from the desk if you need one. Look for a drying book in my next consignment."
         },
         {
           "Id": "collate",
           "Kind": "Read",
-          "Label": "Read the condition report on the First Account and carry the collation back.",
-          "Objective": "Read the condition report on the First Account at Quillhold",
+          "Label": "Read the First Account report on the ground near the middle of Quillhold.",
+          "Objective": "Read the condition report on the First Account near the middle of Quillhold. Next turn settles the job.",
           "Read": {
             "Document": "codex-13",
             "Place": "Quillhold"
@@ -42,7 +44,8 @@
               "Key": "SetPlaceCondition",
               "Value": "Quillhold:Quillhold.ReportCollated"
             }
-          ]
+          ],
+          "ReportThanks": "You saw where the knife slipped. I keep meaning to copy that line before the light goes. Tomorrow, then."
         }
       ],
       "Refusal": {

@@ -126,9 +126,96 @@ namespace CavesOfOoo.Tests
             StringAssert.Contains("two drams", data.GetNode("Supplies").Text.ToLowerInvariant());
             StringAssert.Contains("two salvaged timber", data.GetNode("Supplies").Text.ToLowerInvariant());
             StringAssert.Contains("north", data.GetNode("Route").Text.ToLowerInvariant()); StringAssert.Contains("east", data.GetNode("Route").Text.ToLowerInvariant());
+            string directions = data.GetNode("Route").Text;
+            StringAssert.DoesNotContain("timber remains", directions, "Dismantling the frame is permanent and the keeper cannot see it.");
+            StringAssert.Contains("locker", directions);
+            StringAssert.Contains("cord", directions);
             StringAssert.Contains("Concord", data.GetNode("Bodies").Text);
             Assert.AreEqual(0, Pack.Objects.Count); Assert.AreEqual(10, TradeSystem.GetDrams(Actor)); Assert.AreEqual(7, TradeSystem.GetDrams(Worker));
         }
+        private string ShelterGreeting()
+        {
+            Assert.True(ConversationManager.StartConversation(Worker, Actor));
+            try
+            {
+                string text = ConversationManager.CurrentText;
+                Assert.AreEqual(text, ConversationManager.CurrentText);
+                return text;
+            }
+            finally { ConversationManager.EndConversation(); }
+        }
+
+        private void AtShelter(Action visit)
+        {
+            var old = SettlementRuntime.ActiveZone;
+            try
+            {
+                var manager = OverworldZoneManager.CreateDetached(Factory, 64, true);
+                manager.SetActiveZone(Zone);
+                SettlementRuntime.ActiveZone = Zone;
+                Assert.True(Zone.MoveEntity(Actor, 5, 5));
+                Reveal();
+                visit();
+            }
+            finally { SettlementRuntime.ActiveZone = old; }
+        }
+
+        [Test] public void SellaDistinguishesAWorkingBenchFromABrokenOneWithoutAssumingWhoBracedIt()
+        {
+            AtShelter(() =>
+            {
+                var hp = Actor.GetStat("Hitpoints");
+                hp.BaseValue = hp.Max;
+                var repair = Bench.GetPart<RepairablePart>();
+                repair.Repaired = false;
+                string broken = ShelterGreeting();
+                repair.Repaired = true;
+                string sound = ShelterGreeting();
+                Assert.AreNotEqual(broken, sound);
+                Assert.That(broken, Does.Match("(?i)timber|haft|brace|split|broken|legs"));
+                Assert.That(sound, Does.Match("(?i)bench|dressings?|cord|pad"));
+                var authored = ConversationLoader.Get("SoddenSella_1").GetStartNode().Text;
+                Service.WorkerID = "another-worker";
+                Assert.AreEqual(authored, ShelterGreeting(), "A familiar name cannot establish ownership of this bench.");
+            });
+        }
+
+        [Test] public void SellaNoticesLostHealthEvenWhenNothingIsBleeding()
+        {
+            AtShelter(() =>
+            {
+                var hp = Actor.GetStat("Hitpoints");
+                hp.BaseValue = hp.Max;
+                string healthy = ShelterGreeting();
+                hp.BaseValue = 20;
+                string hurt = ShelterGreeting();
+                Assert.AreNotEqual(healthy, hurt);
+                Assert.AreEqual(20, Actor.GetStatValue("Hitpoints"));
+                Assert.AreEqual(10, TradeSystem.GetDrams(Actor));
+                Assert.AreEqual(7, TradeSystem.GetDrams(Worker));
+            });
+        }
+
+        [Test] public void SellaPointsToPortableCareForAnActiveBleedAtABrokenBench()
+        {
+            AtShelter(() =>
+            {
+                Bench.GetPart<RepairablePart>().Repaired = false;
+                var cord = Supply("KnotflaxCord");
+                string hurt = ShelterGreeting();
+                var bleed = new BleedingEffect();
+                Assert.True(Status.ApplyEffect(bleed));
+                string bleeding = ShelterGreeting();
+                Assert.AreNotEqual(hurt, bleeding);
+                Assert.That(bleeding, Does.Match("(?i)bandage|cord"));
+                Assert.AreSame(bleed, Status.GetEffect<BleedingEffect>());
+                Assert.That(Pack.Objects, Does.Contain(cord));
+                Assert.AreEqual(10, TradeSystem.GetDrams(Actor));
+                bleed.Duration = 0;
+                Assert.AreEqual(hurt, ShelterGreeting(), "An expired effect may remain attached until cleanup.");
+            });
+        }
+
         [Test] public void ActorlessDressingMenuDoesNotThrowOrConsume()
         {
             var dressing = Supply("SoddenFieldDressing");

@@ -54,18 +54,56 @@ namespace CavesOfOoo.Core
         }
         void Crossing()
         {
-            // The direct forty-cell crossing is wet. A continuous band, rather
-            // than isolated puddles, makes the raised detour materially longer.
+            // Keep the three-cell throat open for a direct wade and pursuit.
             Pool(21,5,59,19);
             for(int y=6;y<=18;y++)if(y<11||y>13){Put("PeatBank",26,y);Put("PeatBank",54,y);}
             Lane(0,12,20,12);Lane(60,12,79,12);
-            Board(20,12,20,3);Board(20,3,60,3);Board(60,3,60,12);
             Lane(20,12,20,21);Lane(20,21,60,21);Lane(60,21,60,12);
             Lane(40,0,40,2);Lane(40,21,40,24);
-            Pool(5+variation,4,14+variation,7);Pool(65-variation,17,74-variation,20);
+
+            // The two inside corners face the watcher before entering the bend.
+            // Leave actual bare grass for the optional watcher and post packet.
+            Board(20,12,20,9);Board(20,9,39,9);
+            Board(60,12,60,9);Board(60,9,41,9);
+            Put("Duckboard",20,12,"west-landing");Put("Duckboard",60,12,"east-landing");
+            Board(39,9,39,6);Board(39,6,41,6);Board(41,6,41,9);
+            Put(null,40,8);Put(null,40,7);Put("StoneWall",40,9);
+
+            // Five breaks in the old peat track. A single step into a pool
+            // leaves a coat that can dry before the next cut. Stay in the
+            // water and it builds up, even after climbing out on the bank.
+            for (int x=21;x<60;x++)
+                if (x is not (25 or 32 or 40 or 48 or 55)) Put(null,x,12);
+            for (int x=27;x<=53;x+=8)
+            {
+                Put(null,x,11);
+                Put(null,x+1,11);
+                Put(null,x+3,13);
+            }
+
+            // Dry travelers have cover from the resting frog. The wet run stays exposed.
+            for(int x=34;x<=46;x++)Put("PeatBank",x,10);
+            for(int x=38;x<=42;x++)Put("PeatBank",x,15);
+
+            // Side channels make the long banks a detour even for diagonal
+            // arrivals from the road. Both rows of every edge stay dry.
+            Pool(5+variation,4,14+variation,9,true);Pool(65-variation,15,74-variation,20,true);
+            Channel(3,5,1,1);Channel(76,5,-1,1);
+            Channel(3,19,1,-1);Channel(76,19,-1,-1);
             Put("DeadTree",64+variation,7);
             Put("SoddenRouteNotice",18,11,"notice");Put("Bandfrog",40,13,"frog");
-            ReedColonies((7+variation,8),(12+variation,8),(18,14),(62,4),(62,13),(69-variation,14),(75-variation,18));
+            ReedColonies((7+variation,15),(12+variation,15),(18,17),(62,3),(62,7),(69-variation,7),(73-variation,6));
+
+            void Channel(int x,int y,int dx,int dy)
+            {
+                Put("MirePool",x,y);Put("MirePool",x,y+dy);
+                for(int i=0;i<3;i++)
+                {
+                    Put("MirePool",x+i*dx,y+(i+2)*dy);
+                    Put("MirePool",x+(i+1)*dx,y+(i+2)*dy);
+                }
+                for(int i=3;i<=15;i++)Put("MirePool",x+i*dx,y+5*dy);
+            }
         }
         void Works(int seed)
         {

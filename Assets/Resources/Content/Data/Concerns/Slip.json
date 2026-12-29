@@ -7,14 +7,16 @@
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "East of the Well",
-      "Pitch": "Sit down a minute. You'll have heard the saying; the children skip to it. Don't go east-of-the-well after dark, you might not come back you. Well, the lamps out east of the well have gone dark, every one, and nobody's walked over to fill them. Three measures of oil would do it. Bottled, settled, or a little of each. And somebody's legs. Then there's the wall. People chalk their names there so the east knows who they are, and somebody ought to read them out loud, every name. I won't. The lamp-man won't. The lamp-man's wife won't, and she isn't afraid of anything: not geese, not him, not the dark.",
+      "DecisionNote": "Oil or names. Read the wall aloud and our bargain is kept. The lamps stay dark unless I get the oil first.",
+      "Pitch": "We chalk our names so the east knows us. Even the lamp-man's wife won't read them aloud. And she stands up to geese.",
       "Thanks": "There. That's done. Don't tell me about it. Thank you. I'll not ask how.",
       "Approaches": [
         {
           "Id": "lamps",
           "Kind": "Supply",
-          "Label": "Bring three measures of oil for the east lamps. Bottles and settled oil from one flask can be combined.",
-          "Objective": "Bring Slip's warden three measures of bottled or settled oil",
+          "Label": "Give me three measures. Bottled lamp oil, settled oil, or both.",
+          "Objective": "Give Slip's warden three measures of lamp oil or settled oil for light",
+          "ReportThanks": "Both lamps are lit. You can still read the wall if you like. I won't.",
           "Supply": {
             "Blueprint": "LampOil",
             "Count": 3,
@@ -31,8 +33,9 @@
         {
           "Id": "names",
           "Kind": "Read",
-          "Label": "Read the names chalked on the east wall, out loud.",
-          "Objective": "Read out the names on Slip's east wall",
+          "Label": "Read every chalked name aloud instead.",
+          "Objective": "Read the chalked wall near the middle of Slip. Next turn ends the job with the lamps dark.",
+          "ReportThanks": "I heard every name. The lamps are still dark, but the east knows us.",
           "Read": {
             "Document": "slip-eastwall",
             "Place": "Slip"

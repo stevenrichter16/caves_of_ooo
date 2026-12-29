@@ -54,6 +54,49 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(granted ? "Granted" : "Unknown", State());
         }
 
+        [Test]
+        public void OldTrayReadsLikeNewWithoutRewritingCustomOrSavedText()
+        {
+            var tray = Tray.GetPart<ExaminablePart>();
+            string current = tray.Text;
+            const string old = "Two cord loops match the keeper's tied beds. Nella reserves these plants and this tray for gathering partners. Ask her before taking from them. The four open crop beds remain public.";
+            tray.Text = old;
+            Assert.AreEqual(current, tray.GetDescriptionText());
+            Assert.AreEqual(old, tray.Text);
+            tray.Text = "A note from the keeper.";
+            Assert.AreEqual(tray.Text, tray.GetDescriptionText());
+            var other = Crop().GetPart<ExaminablePart>();
+            other.Text = old;
+            Assert.AreEqual(old, other.GetDescriptionText());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TrayAdviceFollowsTheViewerThroughPermissionOrRestitution(bool breach)
+        {
+            var cell = Reserve.GetEntityCell(Tray);
+            cell.Explored = cell.IsVisible = true;
+            string Read() => ExamineDocumentBuilder.BuildWorld(Tray, Reserve, cell, Player).ToPlainText();
+            StringAssert.Contains("Nella's tied reserve", Read());
+            if (breach)
+            {
+                Assert.True(Harvest(Crop()).Success);
+                Assert.AreEqual("Suspended", State());
+                StringAssert.Contains("suspended", Read());
+                StringAssert.Contains("emberwheat", Read());
+                Give("Emberwheat", 2);
+                Assert.True(Act("reconcile"));
+            }
+            else Assert.True(Act("pay"));
+
+            string welcome = Read();
+            StringAssert.Contains("cord loops", welcome);
+            StringAssert.DoesNotContain("Ask her", welcome);
+            StringAssert.DoesNotContain("suspended", welcome);
+            StringAssert.DoesNotContain("Nella's tied reserve", welcome);
+            Assert.AreEqual("Granted", State());
+        }
+
         [Test] public void EmptyClaimedBedKeepsItsWarningAfterHarvestWhilePublicSoilDoesNot()
         {
             Reserve.MoveEntity(Keeper, 25, 5); Assert.True(Harvest(Crop()).Success); Reserve.MoveEntity(Keeper, 5, 5);

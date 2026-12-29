@@ -1,0 +1,40 @@
+# What the traveler came back to
+
+**Phase 4C · REWORK** · MarginNote at 7754d40a3, [launch and controls](README.md), 1024×640. Guided from ordinary saves, decisions on the rendered screen. Times approximate. Private input logs use the capture prefix. Times in the game use ticks. No Phase 5 time.
+
+| Save | What changed after other work |
+|---|---|
+| Swelling3720 · Duelist 212250636 · WetRoot · 3 min | [Cook at work](SecondLook/WetRoot-ask.png). NW, drank one from the skin, [drew at the repaired ring](SecondLook/WetRoot-well.png). Two north, [3/3](SecondLook/WetRoot-farm.png), [still trusted](SecondLook/WetRoot-Nella.png), [one seed](SecondLook/WetRoot-donated.png). [Rain had run its course for this bed](SecondLook/WetRoot-marlbed.png). [One water](SecondLook/WetRoot-wet.png), [one round left](SecondLook/WetRoot-one.png), [two clods and seed](SecondLook/WetRoot-ripe.png). Left the pitchpod, [replanted wheat dry](SecondLook/WetRoot-rain.png). Two south, SE. [Wrapped](SecondLook/WetRoot-done.png), [one meal](SecondLook/WetRoot-bowl.png). [30 XP](SecondLook/WetRoot-paid.png), [empty on reopening](SecondLook/WetRoot-twice.png). [Pan still repaired](SecondLook/WetRoot-fixed.png). WetRoot4490. Drawing that water changed my plan for a wet day. |
+| Withdrawal2320 · Stormcaller 193670353 · Untouched · 1 min | SE. [Split pan](SecondLook/Untouched-crack.png) still required two clay. West to the yard. [Remains](SecondLook/Untouched-spent.png) without old loot. One step in, [a live scrabbler on the sack](SecondLook/Untouched-iron.png). [Left it there](SecondLook/Untouched-out.png), back north at full health. |
+| Cache4216 · Breaker 194765750 · PryBar → NewOwner · 4 min | See below. |
+| Roast15000 · Bombardier 196660964 · ColdCatch · 1 min | [One roast, bid 2](SecondLook/ColdCatch-open.png), [trade](SecondLook/ColdCatch-shelf.png). Two 10-dram sleeps, [weir gave at 21000 or earlier](SecondLook/ColdCatch-late.png). [Same roast at 9, bid 5](SecondLook/ColdCatch-remains.png). [Bought it and sold one fresh fish](SecondLook/ColdCatch-empty.png). Paid ten again. [Dawn shelf](SecondLook/ColdCatch-morning.png) has the raw perch, no new roast. From 51 to 17. [Dovrin still remembered the third hand](SecondLook/ColdCatch-news.png). |
+| Two different rumors · same Bombardier · about 1 min | [Directions](SecondLook/ColdCatch-leads.png), SE then south, two short waits totaling 21 turns. [Tovren Halm](SecondLook/ColdCatch-listen2.png) knew the copyist had received the third hand. Separately, Sheet24739 → FordVoice, calmed a snake in Gantry, south two, east twelve. [Kess Ballow at 24849](SecondLook/FordVoice-heard.png) knew about the payment to the Concord. No bearer or private agreement named. |
+
+## A sack worth keeping
+
+Breach3736 included other runs. Continue picked 1320 via the still-valid last character preference, including after another launch. Copied just the complete 194765750 save directory unmodified into an isolated profile, Only3736. [Entrance at 3736](SecondLook/PryBar-rub.png). Went east to cook. I missed [the snake just west of me](SecondLook/PryBar-track.png), ran into the wall and [died](SecondLook/PryBar-guest.png). L from death, [a tonic](SecondLook/PryBar-strong.png), held still, [Conk for 14](SecondLook/PryBar-conk.png). Took just the meat. Built a fire instead of trying the kitchen again. [Spent the second timber from the yard](SecondLook/PryBar-stoke.png), [cooked](SecondLook/PryBar-roast.png), [rested to 42](SecondLook/PryBar-warm.png).
+
+West. [Other meat still there](SecondLook/PryBar-there.png), [first timber holding](SecondLook/PryBar-jam.png), [rubble](SecondLook/PryBar-gap.png) south. Walked over both unharmed. [Sack empty](SecondLook/PryBar-cache.png), [beam clear of opening](SecondLook/PryBar-drag.png). Stored my meal. Accidentally [stored the mushrooms](SecondLook/PryBar-store.png) first, then [got them back](SecondLook/PryBar-separate.png). F5, Quit, Continue. [Only the cooked meat](SecondLook/NewOwner-stash.png). This was the best return. The same find solved two problems and the emptied sack is now my pantry.
+
+## Unresolved at Sumphold
+
+Duelist 212250636 · ReedSong then HeaveNow, about four minutes. Mended17390, [holding](SecondLook/ReedSong-proof.png), NE and east. [Asked to help](SecondLook/ReedSong-alarm.png), accepted and followed [“over there”](SecondLook/ReedSong-lift.png). [Q](SecondLook/ReedSong-pin.png) said Strength 18. Searched the [shrine](SecondLook/ReedSong-identify.png), a crate, oven and [boat frame](SecondLook/ReedSong-wheel.png). Walked east and back. Lost the villager. Source check after the search revealed a conversation feat. Guided replay from Mended17390. [Followed them](SecondLook/HeaveNow-chase.png) [into the inn](SecondLook/HeaveNow-inside.png). Mill17770. Had to [reopen](SecondLook/HeaveNow-plea.png) to [try](SecondLook/HeaveNow-now.png). [Released](SecondLook/HeaveNow-decline.png), then [pleaded again](SecondLook/HeaveNow-after.png). Fix the handoff, preserve retaking, check completion.
+
+**Checks** · MarginGate1 14/14, MarginGate2 29/29, MarginGate3 570/570. Still open for revised play, remaining sites and final gate.
+
+**Mill test** · Can I help straight away, leave without committing, or return after getting stronger? Misleading handoff to an absent object. Keep the conversation feat and the existing price of entry. Use the same villager for the attempt and report. Reuse the lift fact, stage and spoken refusal. Fail if I have to hunt for the stone, rescue twice, lose a way out, or get paid twice.
+
+## In one conversation
+
+Guided with two earned characters at 1024×640. Crank, MarginNote, about three minutes. Cache4216 → four NE, north. [Conked a snake and leveled](SecondLook/Crank-strike.png). Followed a badge to a merchant in the east, then found the [panicked villager in the west](SecondLook/Crank-west.png). F5 Crank5556. Accept, exit, [reopen](SecondLook/Crank-work.png), [lift](SecondLook/Crank-lifted.png), exit. [A second rescue offered](SecondLook/Crank-redo.png) without even moving. F5 Lifted5556 preserves the lag between the dialogue fact and the objective check.
+
+Pry dca97b64f44a6f22058ca39170210782d2d8bded, CinderBar and OldWheel, about a minute. [Lift](SecondLook/CinderBar-effort.png) and [free](SecondLook/CinderBar-free.png) in one chat. Deferred the purse, [repeated the objective message](SecondLook/CinderBar-react.png) and [paid once](SecondLook/CinderBar-receipt.png). [Old save still offered Lift](SecondLook/OldWheel-stuck.png) with the daughter already free. Two failures on MillRed. MillGreen caught a missing explicit active gate on both spoken releases. MillChoice 46/46. MillPast failed for both Strength 16 and 20 on the older state.
+
+### Fulcrum replay
+
+Assets 9a8429a693a1591b0aae4b31c92cdacdf859cc7f. About two active minutes. Same forks.
+
+* SawFix, Lifted5556, NW. [She is free](SecondLook/SawFix-past.png). No second attempt. [One report](SecondLook/SawFix-received.png), [next chat](SecondLook/SawFix-thanks.png).
+* FaintGrip, Mill17770, west. Accept → [brace](SecondLook/FaintGrip-grip.png), [slip](SecondLook/FaintGrip-weak.png), [Q](SecondLook/FaintGrip-where.png), [withdraw](SecondLook/FaintGrip-declined.png). [The bar again](SecondLook/FaintGrip-back.png). Still no rescue or pay for the Duelist.
+* GritBar, Crank5556, NW. [Take her weight](SecondLook/GritBar-bar.png), [freed](SecondLook/GritBar-pull.png), [defer](SecondLook/GritBar-keep.png). F5 Purse5556, Quit, Continue as KeepAside at 1280×800. [Return](SecondLook/KeepAside-purse.png) → [ask about her](SecondLook/KeepAside-ask.png). The greeting stays put as choices change. The objective message no longer fires twice. [Collect](SecondLook/KeepAside-once.png) 160 XP, 50 drams, 8 standing. [No more money](SecondLook/KeepAside-paid.png). This felt like helping the person I was talking to. No disembodied second errand.
+* MillPastGreen 73/73. No new errors in the four native logs. The rescue remains a narrated Strength feat. The quest role label remains “panicked villager” even after the danger passes.

@@ -60,7 +60,8 @@ namespace CavesOfOoo.Core
 
             if (!HouseDramaRuntime.IsDramaActive(_dramaId))
             {
-                HouseDramaRuntime.RegisterDrama(data);
+                if (!HouseDramaRuntime.IsDramaRegistered(_dramaId))
+                    HouseDramaRuntime.RegisterDrama(data);
                 HouseDramaRuntime.ActivateDrama(_dramaId);
             }
 
@@ -97,6 +98,8 @@ namespace CavesOfOoo.Core
                     NpcId   = role.Id,
                 };
                 npc.AddPart(part);
+                if (!string.IsNullOrWhiteSpace(role.DisplayName) && npc.GetPart<RenderPart>() is RenderPart render)
+                    render.DisplayName = role.DisplayName;
 
                 var conv = npc.GetPart<ConversationPart>();
                 if (conv != null)

@@ -22,6 +22,25 @@
 
 ---
 
+## Campaign update · recruiting on the road
+
+Joining releases the recruit's seat. Followers travel on successful descent
+from the world map when they are still at the last surface you left. Stay
+keeps them there. They do not occupy world map cells. A full landing can
+still strand a companion at the departure point.
+
+The shop stays open. Pay for the recruit's stock through Trade. You can
+inspect personal gear, lend your own items, fit the equipment you lent
+and take your items back. A loan is tied to the two actors, including when
+a stack splits on equip. Get it back before parting. Loans cannot enter the
+shop, replenish a counter or merge into a restock. Saved items predating
+this change have no loan record and remain the trader's property. Ordinary
+non-trading companions still share their existing supplies.
+
+The interaction list groups repeated transfers and gear choices under the
+same selection and turn rules as other grouped actions. Looking and backing
+out remain free.
+
 ## Table of contents
 
 - [Historical status banner](#historical-status-banner-may-2026)

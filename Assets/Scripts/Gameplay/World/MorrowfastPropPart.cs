@@ -16,8 +16,11 @@ namespace CavesOfOoo.Core
                 var a=e.GetParameter<InventoryActionList>("Actions");
                 if (Clearable)
                 {
-                    if (HoldsGuestServing) a?.AddDisabled("Clear", "remove component", "dry-hem-stove-holds-serving", ServingInStove, 'r', 15);
-                    else a?.AddAction("Clear", "remove component", ClearCommand, 'r', 15);
+                    // Keep permanent removal below Examine when it is the only other action.
+                    const string remove = "remove permanently";
+                    const int priority = -5;
+                    if (HoldsGuestServing) a?.AddDisabled("Clear", remove, "dry-hem-stove-holds-serving", ServingInStove, 'r', priority);
+                    else a?.AddAction("Clear", remove, ClearCommand, 'r', priority);
                 }
                 if(Spec?.kind=="roof")a?.AddAction("Roof","lift / lower roof",RoofCommand,'r',15);
             }

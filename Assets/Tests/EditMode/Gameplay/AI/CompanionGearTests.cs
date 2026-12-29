@@ -26,6 +26,206 @@ namespace CavesOfOoo.Tests
         {var e=new Entity{ID=id,BlueprintName=id};e.AddPart(new PhysicsPart{Takeable=true,Weight=2});e.AddPart(new RenderPart{DisplayName=id});e.AddPart(new EquippablePart{Slot=slot});Assert.True(Pack.AddObject(e));return e;}
         string Choice(string prefix, Entity item=null) => WorldInteractionSystem.GatherActions(follower,leader).FirstOrDefault(a=>a.Command.StartsWith(prefix+"|"+(item==null?"":Uri.EscapeDataString(item.ID)+"|"),StringComparison.Ordinal))?.Command;
         bool Run(string command)=>InventorySystem.PerformAction(leader,follower,command,zone);
+        // Keep the normal menu and command path. Each club looks identical on a shelf.
+        Entity Club(Entity holder, string id, int count = 1)
+        {
+            var item = new Entity { ID = id, BlueprintName = "Club" };
+            item.AddPart(new PhysicsPart { Takeable = true, Weight = 2 });
+            item.AddPart(new RenderPart { DisplayName = "club" });
+            item.AddPart(new EquippablePart { Slot = "Hand" });
+            item.AddPart(new CommercePart { Value = 5 });
+            item.AddPart(new StackerPart { StackCount = count });
+            Assert.True(holder.GetPart<InventoryPart>().AddObject(item));
+            return item;
+        }
+
+        void Recruit(string blueprint)
+        {
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(System.IO.Path.Combine(
+                UnityEngine.Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
+            follower.GetEffect<RecruitedEffect>().Dismiss(leader);
+            Assert.True(zone.RemoveEntity(follower));
+            var trader = TraderPart.Factory;
+            var loadout = LoadoutPart.Factory;
+            try
+            {
+                TraderPart.Factory = LoadoutPart.Factory = null;
+                follower = factory.CreateEntity(blueprint);
+            }
+            finally { TraderPart.Factory = trader; LoadoutPart.Factory = loadout; }
+            Assert.True(zone.AddEntity(follower, 11, 10));
+            follower.GetPart<BrainPart>().CurrentZone = zone;
+            body = follower.GetPart<Body>();
+            Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
+        }
+
+        [TestCase("Merchant"), TestCase("Villager")]
+        public void JoiningDoesNotGiveAwayStockAndPaidGoodsCanBeLentAndSoldBack(string blueprint)
+        {
+            Recruit(blueprint);
+            TradeSystem.SetDrams(leader, 500);
+            var club = Club(follower, "club");
+            Assert.Contains(club, TradeSystem.GetTraderStock(follower));
+            Assert.True(Run(Choice("CompanionCompare", club)));
+            Assert.Null(Choice("CompanionTake", club));
+            Assert.Null(Choice("CompanionEquip", club));
+            Assert.Null(Choice("CompanionUnequip", club));
+            Assert.False(Run("CompanionTake|club|1"));
+            Assert.True(TradeSystem.BuyFromTrader(leader, follower, club, out var reason), reason);
+            Assert.Less(TradeSystem.GetDrams(leader), 500);
+            Assert.True(Run(Choice("CompanionGive", club)));
+            var take = Choice("CompanionTake", club);
+            var equip = Choice("CompanionEquip", club);
+            Assert.NotNull(equip);
+            Assert.True(Run(take));
+            Assert.True(TradeSystem.SellToTrader(leader, follower, club, out reason), reason);
+            Assert.Contains(club, TradeSystem.GetTraderStock(follower));
+            Assert.False(Run(take), "Old loan command after sale");
+            Assert.False(Run(equip));
+            Assert.Contains(club, Pack.Objects);
+        }
+
+        [TestCase("counter"), TestCase("talker"), TestCase("specials"), TestCase("earned")]
+        public void OpeningShopInvalidatesEarlierFreeCommands(string kind)
+        {
+            var club = Club(follower, "stock");
+            var take = Choice("CompanionTake", club);
+            var equip = Choice("CompanionEquip", club);
+            Assert.NotNull(take);
+            Assert.NotNull(equip);
+            if (kind == "counter") follower.Properties[TraderRestockSystem.ShopStockTableProp] = "VillagerStock";
+            if (kind == "talker") follower.AddPart(new ConversationPart { ConversationID = "Villager" });
+            if (kind == "specials") follower.AddPart(new MerchantStockPart());
+            if (kind == "earned") follower.AddPart(new EarnedStockPart());
+            Assert.False(Run(equip));
+            Assert.False(Run(take));
+            Assert.Null(Choice("CompanionTake", club));
+            Assert.Null(Choice("CompanionEquip", club));
+            Assert.AreSame(follower, club.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [TestCase(true), TestCase(false)]
+        public void SilentNonTraderSharesExistingGoods(bool animal)
+        {
+            if (animal) Recruit("Reedfrog");
+            var original = Club(follower, "carried");
+            Assert.True(Run(Choice("CompanionTake", original)));
+            Assert.Contains(original, leader.GetPart<InventoryPart>().Objects);
+            Assert.True(Run(Choice("CompanionGive", original)));
+            Assert.Contains(original, Pack.Objects);
+        }
+
+        [Test]
+        public void ALoanCannotDisplacePersonalEquipment()
+        {
+            var personal = Gear("personal");
+            var hand = body.GetPartsByType("Hand")[0];
+            Assert.True(InventorySystem.Equip(follower, personal, hand));
+            var club = Club(follower, "loan");
+            var remove = Choice("CompanionUnequip", personal);
+            var replace = Choice("CompanionEquip", club);
+            Assert.NotNull(remove);
+            Assert.True(Run(Choice("CompanionTake", club)));
+            follower.AddPart(new TraderPart());
+            Assert.True(Run(Choice("CompanionGive", club)));
+            Assert.Null(Choice("CompanionUnequip", personal));
+            Assert.False(Run(remove));
+            Assert.False(Run(replace));
+            Assert.AreSame(personal, hand._Equipped);
+            Assert.True(Run(Choice("CompanionEquip", club)), "The other hand remains free");
+        }
+
+        [Test]
+        public void ALoanCannotBeSoldToItsLenderOrMergedIntoRestockedGoods()
+        {
+            follower.AddPart(new TraderPart());
+            TradeSystem.SetDrams(leader, 500);
+            var loan = Club(leader, "loan", 3);
+            Assert.True(Run(Choice("CompanionGive", loan)));
+            Assert.False(new BarterDeal(leader, follower).SetTake(loan, 1));
+            Assert.False(TradeSystem.BuyFromTrader(leader, follower, loan));
+            Assert.AreEqual(500, TradeSystem.GetDrams(leader));
+            Assert.Zero(TradeSystem.GetDrams(follower));
+            var shelf = Club(follower, "stock", 2);
+            CollectionAssert.AreEqual(new[] { shelf }, TradeSystem.GetTraderStock(follower));
+            Assert.AreEqual(3, loan.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, shelf.GetPart<StackerPart>().StackCount);
+        }
+
+        [Test]
+        public void BothPiecesOfLoanSurviveEquipSaveAndReturnBesideIdenticalStock()
+        {
+            follower.AddPart(new TraderPart());
+            var shelf = Club(follower, "shelf", 2);
+            var loan = Club(leader, "loan", 3);
+            Assert.True(shelf.GetPart<StackerPart>().CanStackWith(loan));
+            Assert.True(Run(Choice("CompanionGive", loan)));
+            Assert.False(shelf.GetPart<StackerPart>().CanStackWith(loan));
+            Assert.True(Run(Choice("CompanionEquip", loan)));
+            var splitId = body.GetPartsByType("Hand")[0]._Equipped.ID;
+            Assert.AreNotEqual(loan.ID, splitId);
+
+            follower = PartRoundTripHelper.RoundTripEntityViaTokenGraph(follower);
+            leader = follower.GetEffect<RecruitedEffect>().Recruiter;
+            zone = new Zone("loaded-companion-gear");
+            foreach (var actor in new[] { leader, follower })
+            {
+                actor.GetPart<BrainPart>().CurrentZone = zone;
+                int x = actor == leader ? 10 : 11;
+                Assert.True(zone.AddEntity(actor, x, 10));
+                zone.GetCell(x, 10).IsVisible = zone.GetCell(x, 10).Explored = true;
+            }
+            var split = follower.GetPart<Body>().GetPartsByType("Hand")[0]._Equipped;
+            Assert.AreEqual(splitId, split.ID);
+            var rest = Pack.Objects.Single(item => item.ID == "loan");
+            Assert.True(Run(Choice("CompanionUnequip", split)));
+            Assert.AreEqual("shelf", TradeSystem.GetTraderStock(follower).Single().ID);
+            Assert.True(Run(Choice("CompanionTake", rest)));
+            Assert.True(Run(Choice("CompanionTake", split)));
+            CollectionAssert.AreEquivalent(new[] { rest, split }, leader.GetPart<InventoryPart>().Objects);
+            Assert.AreEqual(2, rest.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(1, split.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(2, Pack.Objects.Single().GetPart<StackerPart>().StackCount);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AbortedTransferRestoresTheOriginalLoanRights(bool retrieving)
+        {
+            follower.AddPart(new TraderPart());
+            var club = Club(leader, "supply");
+            if (retrieving) Assert.True(Run(Choice("CompanionGive", club)));
+            string command = Choice(retrieving ? "CompanionTake" : "CompanionGive", club);
+            Assert.NotNull(command);
+            var abort = new Callback { Event = "AfterInventoryAction", Change = () => throw new InvalidOperationException("transfer rollback") };
+            leader.AddPart(abort);
+            Assert.False(Run(command));
+            leader.RemovePart(abort);
+            Assert.AreSame(retrieving ? follower : leader, club.GetPart<PhysicsPart>().InInventory);
+            Assert.False(TradeSystem.GetTraderStock(follower).Contains(club));
+            Assert.True(Run(command));
+        }
+
+        [Test]
+        public void DismissalCannotTransferTheLendersClaim()
+        {
+            follower.AddPart(new TraderPart());
+            var club = Club(leader, "loan");
+            Assert.True(Run(Choice("CompanionGive", club)));
+            var take = Choice("CompanionTake", club);
+            var first = leader;
+            follower.GetEffect<RecruitedEffect>().Dismiss(first);
+            leader = Creature("other", 12, 10);
+            Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
+            Assert.False(Run(take));
+            Assert.Null(Choice("CompanionTake", club));
+            follower.GetEffect<RecruitedEffect>().Dismiss(leader);
+            leader = first;
+            Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
+            Assert.True(Run(Choice("CompanionTake", club)));
+        }
+
         [Test] public void MenuDeliberatelyReplacesChosenHandAndLeavesOldGearInCompanionPack()
         {
             var old=Gear("old");var hand=body.GetPartsByType("Hand")[0];Assert.True(InventorySystem.Equip(follower,old,hand));var item=Gear();

@@ -23,12 +23,23 @@ namespace CavesOfOoo.Core
     public static class WorldAffordanceQuery
     {
         internal static readonly string[] Commands={"Harvest","OpenContainer",DoorPart.OpenCommand,DoorPart.CloseCommand,"Examine",HandlingPart.HaulCommand,HandlingPart.ReleaseCommand,TrapJammingPart.JamCommand};
-        internal static readonly string[] MenuPrefixes={"C, Y: menu / ","C, W: menu / ","C, U: menu / ","C, A: menu / ","C, .: menu / ",
-            "C, D: menu / ","C, B: menu / ","C, S: menu / ","C, N: menu / ","Enter: menu / "};
+        // Row-major, as in At. Keep the compact Focus glyph and spell out Period in prose.
+        internal static readonly string[] DirectionKeys = { "Y", "W", "U", "A", "Period", "D", "B", "S", "N" };
+        internal static readonly string[] MenuPrefixes = BuildPrefixes();
+        internal static int DirectionIndex(int dx, int dy) => (dy + 1) * 3 + dx + 1;
+        private static string[] BuildPrefixes()
+        {
+            var labels = new string[10];
+            for (int i = 0; i < DirectionKeys.Length; i++)
+                labels[i] = "C then " + (i == 4 ? "." : DirectionKeys[i]) + " for actions / ";
+            labels[9] = "Enter for actions / ";
+            return labels;
+        }
+        internal static readonly string[] Verbs={"harvest","open","open door","close door","read","haul","let go","jam trap"};
         internal static readonly string[] Hints=BuildHints();
         private static string[] BuildHints()
         {
-            var verbs=new[]{"harvest","open","open door","close door","read","haul","let go","jam trap"};
+            var verbs=Verbs;
             var rows=new string[verbs.Length*10];
             for(int v=0;v<verbs.Length;v++)for(int d=0;d<10;d++)rows[v*10+d]=MenuPrefixes[d]+verbs[v];
             return rows;
@@ -88,7 +99,9 @@ namespace CavesOfOoo.Core
         }
         private static WorldAffordance? At(Entity actor,Zone zone,Cell standing,int x,int y,bool focused)
         {
-            if(!zone.InBounds(x,y)||Math.Abs(x-standing.X)>1||Math.Abs(y-standing.Y)>1)return null;
+            if(!zone.InBounds(x,y))return null;
+            bool distant=Math.Abs(x-standing.X)>1||Math.Abs(y-standing.Y)>1;
+            if(distant&&!focused)return null;
             var cell=zone.GetCell(x,y,standing.Level);
             if(cell==null||!cell.IsVisible||!cell.Explored)return null;
             Entity best=null;int verb=-1,layer=int.MinValue;string harvestLabel=null;
@@ -98,14 +111,17 @@ namespace CavesOfOoo.Core
             {
                 var owner=occupants[i];
                 if(owner==actor||!OwnerCurrent(owner,zone,cell))continue;
-                int candidate=Verb(actor,zone,owner,out var label);
+                // Look can examine visible writing at a distance. Never run
+                // physical offers (opening, hauling, harvesting) beyond reach.
+                string label=null;
+                int candidate=distant ? ReadVerb(owner) : Verb(actor,zone,owner,out label);
                 if(candidate<0)continue;
                 int ownerLayer=owner.GetPart<RenderPart>().RenderLayer;
                 if(best==null||ownerLayer>layer||(ownerLayer==layer&&string.CompareOrdinal(owner.ID,best.ID)<0))
                 {best=owner;verb=candidate;layer=ownerLayer;harvestLabel=label;}
             }
             return best==null?(WorldAffordance?)null:new WorldAffordance(best,cell,verb,
-                focused?9:(y-standing.Y+1)*3+x-standing.X+1,harvestLabel);
+                focused?9:DirectionIndex(x-standing.X,y-standing.Y),harvestLabel);
         }
         private static bool OwnerCurrent(Entity owner,Zone zone,Cell cell)
         {
@@ -127,6 +143,13 @@ namespace CavesOfOoo.Core
                 &&harvest.YieldMin>=1&&harvest.YieldMax>=harvest.YieldMin&&harvest.YieldMax<=HarvestablePart.MaximumYieldCount
                 &&harvest.YieldChance>=0&&harvest.YieldChance<=100&&HarvestablePart.CanCreateYield(HarvestablePart.Factory,harvest.YieldBlueprint))
             {
+                // Prefer moving a beam intact. Chopping requires a tool and
+                // destroys the owner. Let go must also stay visible mid-haul.
+                if (harvest.IsTimberChop && owner.HasPart<HandlingPart>())
+                {
+                    int move = HaulVerb(actor, owner);
+                    if (move >= 0) return move;
+                }
                 if(!string.IsNullOrWhiteSpace(harvest.ActionText)&&harvest.ActionText!="harvest")
                     harvestLabel=harvest.ActionText;
                 return 0;
@@ -145,10 +168,15 @@ namespace CavesOfOoo.Core
                     if(other!=owner&&!DoorPart.IsBareGround(other))return -1;
                 return 3;
             }
+            int read=ReadVerb(owner);
+            return read>=0 ? read : HaulVerb(actor,owner);
+        }
+        private static int ReadVerb(Entity owner)
+        {
             var examine=owner.GetPart<ExaminablePart>();var sign=owner.GetPart<RegionalSignpostPart>();
             if(examine!=null&&examine.GetType()==typeof(ExaminablePart)&&examine.ParentEntity==owner
                 &&((sign!=null&&sign.ParentEntity==owner)||owner.BlueprintName=="Signpost"||owner.BlueprintName=="GroveSign"))return 4;
-            return HaulVerb(actor,owner);
+            return -1;
         }
         private static int HaulVerb(Entity actor,Entity owner)
         {

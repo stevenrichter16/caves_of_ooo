@@ -36,7 +36,7 @@ namespace CavesOfOoo.Core
         public string DescribeState(DescribeContext context) =>
             context.Owner == ParentEntity && Vacancy(context.Zone) is { } job
                 ? $"Vacant. Stand beside the {ParentEntity.GetDisplayName()} and press C to hire a new {LocalRecipe.For(Goods).Occupation} for {job.Price} drams."
-                : null;
+                : DescribeOilWork(context);
 
         IEnumerable<RouteWorkMenu.Entry> Offers(Entity actor, Zone zone, InventoryActionList rows)
         {

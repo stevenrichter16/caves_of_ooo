@@ -161,7 +161,7 @@ namespace CavesOfOoo.Core
 
         /// <summary>
         /// Human-readable one-line description of what a player sees in a cell.
-        ///   - 2+ non-terrain entities → "A pile of items, including: a, b, c."
+        ///   - 2+ non-terrain entities → a pile for items, otherwise name the occupants together.
         ///   - 1 non-terrain entity    → "You see a {name}."
         ///   - Only terrain            → "You see the {top terrain name}."
         ///   - Empty or null cell      → "You see nothing here."
@@ -192,20 +192,26 @@ namespace CavesOfOoo.Core
                 InsertByRenderLayer(nonTerrain, e);
             }
 
-            if (nonTerrain.Count >= 2)
-            {
-                var sb = new StringBuilder("A pile of items, including: ");
-                for (int i = 0; i < nonTerrain.Count; i++)
-                {
-                    if (i > 0) sb.Append(", ");
-                    sb.Append(nonTerrain[i].GetDisplayName());
-                }
-                sb.Append('.');
-                return sb.ToString();
-            }
+            if (nonTerrain.Count >= 2) return DescribeGroup(nonTerrain);
 
             return DescribeEntity(nonTerrain.Count == 1 ? nonTerrain[0] : topTerrain)
                 ?? "You see nothing here.";
+        }
+
+        // Both readers supply their own visible occupants in display order.
+        internal static string DescribeGroup(IReadOnlyList<Entity> occupants)
+        {
+            bool pile = occupants.All(e => !e.HasTag("Creature")
+                && (e.HasTag("Item") || e.GetPart<PhysicsPart>()?.Takeable == true));
+            var text = new StringBuilder(pile ? "A pile of items, including: " : "You see ");
+            for (int i = 0; i < occupants.Count; i++)
+            {
+                if (i > 0) text.Append(!pile && i == occupants.Count - 1 ? " and " : ", ");
+                string name = occupants[i].GetDisplayName();
+                if (!pile) text.Append(GetArticle(name, terrain: true));
+                text.Append(name);
+            }
+            return text.Append('.').ToString();
         }
 
         internal static string DescribeEntity(Entity entity, Cell cell = null)
@@ -309,6 +315,47 @@ namespace CavesOfOoo.Core
                 }
             }
             return row == null ? null : find;
+        }
+
+        /// <summary>Open the resident's ordinary menu over their own passive work
+        /// surface. Leave the surface in Everything here and real piles alone.</summary>
+        internal static Entity WorkingResident(Cell cell, Entity actor)
+        {
+            var zone = actor?.SpatialZone;
+            if (!CellStatusReadout.IsDisclosedCell(zone, cell)) return null;
+            Entity worker = null, station = null;
+            foreach (var owner in cell.Occupants)
+            {
+                if (owner == actor || !IsQueryable(owner) || IsStructure(owner)) continue;
+                if (!LocalGatheringClaims.Ground(owner, zone) || LocalPorterReservationPart.Blocks(owner)) return null;
+                if (owner.HasTag("Creature"))
+                {
+                    if (worker != null) return null;
+                    worker = owner;
+                }
+                else
+                {
+                    if (station != null) return null;
+                    station = owner;
+                }
+            }
+            if (worker == null || station == null || !worker.HasPart<ExaminablePart>()
+                || !LocalGatheringClaims.Alive(worker) || !LocalGatheringClaims.Friendly(worker, actor)
+                || !WorldResourceActions.Nearby(actor, worker, zone) || !LocalLabor.AtStation(worker, station)
+                || station.GetPart<PhysicsPart>().Solid || station.Parts.Any(p => p?.ParentEntity != station
+                    || p is not (RenderPart or PhysicsPart or ExaminablePart or ProductionBenchPart
+                        or InventoryPart or LocalYieldPart or DryingRackPart))) return null;
+
+            if (station.HasPart<DryingRackPart>())
+                return RabbitWorkReadout.Rack(worker) == station ? worker : null;
+            if (station.GetPart<ProductionBenchPart>() is { } bench
+                && worker.GetPart<LocalProducerPart>() is { } job
+                && !string.IsNullOrEmpty(job.MerchantID) && job.MerchantID == bench.MerchantID
+                && !string.IsNullOrEmpty(job.Goods) && job.Goods == bench.Goods) return worker;
+            return station.GetPart<LocalYieldPart>() is { StoreOnSite: true } crop
+                && crop.Keeper == worker && crop.KeeperID == worker.ID
+                && worker.Parts.OfType<ArrivalMealPart>().Any(meal => meal.Pantry == station && meal.Goods == crop.Goods)
+                ? worker : null;
         }
 
         /// <summary>When a resident and their seat share a cell, open the resident's
@@ -626,6 +673,10 @@ namespace CavesOfOoo.Core
                 '\0', choices.Max(row => row.Priority)) { Hint = "Choose what to use to start the fire." });
         }
 
+        internal static InventoryAction PourGroupRow(int priority) =>
+            new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + ToolGroups.Pour, 'p', priority)
+                { Hint = "Choose which liquid to pour and how much." };
+
         static InventoryAction GroupRow(string heading, List<(InventoryAction row, Entity item)> members)
         {
             int priority = members.Max(member => member.row.Priority);
@@ -635,9 +686,7 @@ namespace CavesOfOoo.Core
             if (heading == ToolGroups.Cook)
                 return new InventoryAction("ToolGroup", "cook >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose what to cook." };
-            if (heading == ToolGroups.Pour)
-                return new InventoryAction("ToolGroup", "pour >>", ToolGroupPrefix + heading, '\0', priority)
-                    { Hint = "Choose which liquid to pour and how much." };
+            if (heading == ToolGroups.Pour) return PourGroupRow(priority);
             if (heading == ToolGroups.Fill)
                 return new InventoryAction("ToolGroup", $"{heading} ({members.Count}) >>", ToolGroupPrefix + heading, '\0', priority)
                     { Hint = "Choose which vessel to fill from this tile." };

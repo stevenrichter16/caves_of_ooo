@@ -60,7 +60,7 @@ namespace CavesOfOoo.Core
             if (demand == null || !demand.Finite || !demand.Accepts(sample?.BlueprintName)
                 || Units < 0 || Staked || settlements == null || zone == null
                 || !settlements.TryGetExistingSite(zone.ZoneID, SiteId, out var site)
-                || site.Stage >= RepairStage.TemporarilyPurified) return 0;
+                || site.Stage >= RepairStage.TemporarilyPurified || demand.HasPendingContract(settlements, zone.ZoneID)) return 0;
             return Math.Max(0, demand.Need - Units);
         }
 
@@ -128,7 +128,7 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>A compass word from one entity to another in the same zone, or "".</summary>
-        private static string Bearing(Zone zone, Entity from, Entity to)
+        internal static string Bearing(Zone zone, Entity from, Entity to)
         {
             var here = from == null ? null : zone.GetEntityCell(from);
             var there = to == null ? null : zone.GetEntityCell(to);
@@ -151,27 +151,48 @@ namespace CavesOfOoo.Core
         /// perch it is not catching -- so standing at the broken thing is where a player
         /// can learn there is a living in either.
         /// </summary>
-        public static List<string> PointerLines(Zone zone, Entity origin, string siteId)
+        public static List<string> PointerLines(Zone zone, Entity origin, string siteId, bool includeSupplyLead = false)
         {
             var lines = new List<string>();
             if (zone == null || string.IsNullOrEmpty(siteId)) return lines;
+            string lead = null;
             foreach (var other in zone.GetAllEntities().OrderBy(item => item?.ID, StringComparer.Ordinal))
             {
                 var demand = other?.GetPart<PlaceDemandPart>();
                 if (demand == null || demand.SiteId != siteId || !demand.IsShort()) continue;
-                string pointer = demand.Definition()?.Pointer;
+                var definition = demand.Definition();
+                string pointer = definition?.Pointer;
                 if (string.IsNullOrEmpty(pointer)) continue;
                 // Two counters can be carrying one need -- a part left on an outranked
                 // trader by an older save, say. The need is still one need: say it once.
                 if (lines.Any(line => line.StartsWith(pointer, StringComparison.Ordinal))) continue;
                 string way = Bearing(zone, origin, other);
                 lines.Add(pointer + (way == "" ? "" : way == "close by" ? " They are close by." : " They are somewhere " + way + " of here."));
+                if (includeSupplyLead) lead ??= TimberLead(zone, definition);
             }
+            if (lead != null) lines.Add(lead);
             return lines;
+        }
+
+        // Directions follow the open timber order. Never load the works or look up what remains there.
+        private static string TimberLead(Zone zone, PlaceDemandDefinition demand)
+        {
+            if (zone?.ZoneID != TineCompositionPlan.ZoneID || demand.SiteId != SettlementManager.WeirSiteId
+                || demand.Wants != "SalvagedTimber") return null;
+            var world = WorldLocationContext.For(zone);
+            if (world?.ActiveZone != zone || world.SettlementManager != SettlementManager.Current
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.StopZoneID)
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.CrossingZoneID)
+                || !SoddenDistrict.Eligible(world, SoddenDistrictPlan.WorksZoneID)) return null;
+            return "Try the old peat works with a sound hatchet. Two stretches east to Sella's dressing shelter, then two more across Cutbank.";
         }
 
         /// <summary>Whether this counter is still short.</summary>
         public bool IsShort() => Remaining > 0;
+
+        private string ContractTerms(PlaceDemandDefinition demand)
+            => demand.Finite && SettlementManager.Current?.WeirContractStatus(ParentEntity?.SpatialZone?.ZoneID, SiteId) is string booked
+                ? $"{booked} Only the counter rate for {demand.WantsName} now." : null;
 
         /// <summary>
         /// A keeper who is short says so when you talk to them. Found in play on
@@ -179,18 +200,84 @@ namespace CavesOfOoo.Core
         /// timber in conversation, and only his examine text carried the need.
         /// </summary>
         public static string AppendText(string original, Entity speaker, string nodeId)
+            => AppendText(original, speaker, nodeId, null);
+
+        public static string AppendText(string original, Entity speaker, string nodeId, Entity listener)
         {
             if (nodeId != "Start") return original;
             var demand = Of(speaker);
-            string ask = demand?.Definition()?.Asks;
-            if (demand == null || string.IsNullOrEmpty(ask) || !demand.IsShort()) return original;
+            var definition = demand?.Definition();
+            if (definition == null) return original;
             int left = demand.Remaining;
+            string ask = left > 0 ? definition.Asks : demand.ContractTerms(definition) ?? definition.SuppliedAsk;
+            if (string.IsNullOrEmpty(ask)) return original;
             // Replace, never string.Format: a stray brace in authored content would throw
             // inside the conversation's own text property, which renders every frame.
+            if (left == 1) ask = ask.Replace("{0} more lengths", "1 more length");
             string said = ask.Replace("{0}", left == int.MaxValue ? "" : left.ToString());
-            var terms = demand.BarterTerms(demand.Definition(), left);
+            if (left > 0) said += definition.PatchDuration;
+            if (!definition.Finite && !string.IsNullOrEmpty(definition.ShelfMeal))
+                said += demand.CounterLine(definition, listener);
+            if (left > 0 && listener?.SpatialZone == speaker.SpatialZone
+                && PlaceConsequences.InstalledSite(speaker.SpatialZone, definition.Place, definition.SiteId) is { } site)
+            {
+                string way = Bearing(speaker.SpatialZone, listener, site);
+                if (way.Length > 0) said += $" The {demand.SiteName()} is {way}" + (way == "close by" ? "." : " of here.");
+                if (TimberLead(speaker.SpatialZone, definition) is string lead) said += "\n" + lead;
+            }
+            var terms = demand.BarterTerms(definition, left);
             if (!string.IsNullOrEmpty(terms)) said += " " + terms;
             return string.IsNullOrEmpty(original) ? said : original + "\n\n" + said;
+        }
+
+        // A patch can fail before the last meal sells, or be finished before the
+        // next lot arrives. Looking never reconciles the stock or stages a sale.
+        private string CounterLine(PlaceDemandDefinition demand, Entity listener)
+        {
+            var keeper = ParentEntity;
+            var shelf = keeper.GetPart<InventoryPart>();
+            if (shelf == null) return "";
+            long count = 0;
+            string dish = null;
+            foreach (var item in shelf.Objects)
+            {
+                if (item?.BlueprintName != demand.ShelfMeal || item.GetPart<PhysicsPart>()?.InInventory != keeper
+                    || EarnedStockPart.Committed(keeper, item) || !TradeSystem.CanBeTraded(item, listener, keeper, "Buy")) continue;
+                count += BarterDeal.Units(item);
+                dish = InventoryPart.GetUnitDisplayName(item);
+            }
+            string line = count > 0 ? $" On the shelf: {count} {dish}." : "";
+            if (listener?.SpatialZone != keeper.SpatialZone || listener?.GetPart<InventoryPart>() is not { } pack
+                || Tender.For(keeper) == TenderKind.Barter) return line;
+            if (demand.Accepts(FishBladeActions.Fish) && FishBladeActions.Blades(listener).Any())
+                line += ThawLead(keeper.SpatialZone);
+            foreach (var lot in pack.Objects)
+            {
+                if (!demand.Accepts(lot?.BlueprintName) || lot.GetPart<CommercePart>() == null
+                    || lot.GetPart<PhysicsPart>()?.InInventory != listener
+                    || !TradeSystem.CanBeTraded(lot, listener, keeper, "Sell")) continue;
+                int units = TradeSystem.GetCashLimit(listener, keeper, lot, buying: false).Units;
+                if (units <= 0) return line + " I can't settle that catch in cash today.";
+                int price = TradeSystem.GetSellPrice(lot, TradeSystem.GetTradePerformance(listener), keeper, units);
+                if (price > 0) return line + $" For your {InventoryPart.GetUnitDisplayName(lot)} ×{units}, {price} "
+                    + (price == 1 ? "dram." : "drams.");
+            }
+            return line;
+        }
+
+        // A route to a public oven, never a claim to know the heat or stock there.
+        private static string ThawLead(Zone zone)
+        {
+            const string kitchen = KitchenBatchPart.KitchenZoneID;
+            var world = WorldLocationContext.For(zone);
+            if (world?.Exploration is not { Enabled: true } plan || world.ActiveZone != zone
+                || !plan.TryGetPlacement(world, kitchen, out var entry)
+                || entry.Family != SpreadExplorationFamily.WaysideKitchen || plan.DispositionFor(kitchen) == 1
+                || !WorldMap.IsOverworldZoneID(zone.ZoneID) || zone.ZoneID == kitchen) return "";
+            var from = WorldMap.FromZoneID(zone.ZoneID);
+            var to = WorldMap.FromZoneID(kitchen);
+            var steps = RegionalGuidance.MapSteps(to.x - from.x, to.y - from.y);
+            return $" Thaw that blade first. Try the public oven at the Wayside kitchen, {steps} on the map.";
         }
 
         public string DescribeState(DescribeContext context)
@@ -203,6 +290,7 @@ namespace CavesOfOoo.Core
             int left = Remaining;   // syncs
             var site = Site();
             string history = (Rounds <= 0 ? "" : $" Travellers have supplied this repair {Rounds} time{(Rounds == 1 ? "" : "s")}.") + bought;
+            if (ContractTerms(demand) is string booked) return booked + history;
             if (site == null || site.Stage >= RepairStage.StableRepair) return demand.Supplied + history;
             if (site.Stage == RepairStage.TemporarilyPurified)
             {
@@ -220,7 +308,7 @@ namespace CavesOfOoo.Core
                 + (Units > 0 ? $" ({Units} of {demand.Need} set aside)" : $" ({demand.Need} in all)")
                 + $" {demand.Use}, at what it is worth here; any past that fetches the counter rate.";
             string barterTerms = BarterTerms(demand, left);
-            return want + (barterTerms == "" ? "" : " " + barterTerms) + Carrying(demand, context.Viewer, left) + history;
+            return want + demand.PatchDuration + (barterTerms == "" ? "" : " " + barterTerms) + Carrying(demand, context.Viewer, left) + history;
         }
 
         private Entity ShelfGood(PlaceDemandDefinition demand)

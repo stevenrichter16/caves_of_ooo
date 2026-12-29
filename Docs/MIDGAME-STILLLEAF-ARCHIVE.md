@@ -149,8 +149,10 @@ All execution in the independent clone; the user's editor stays open. Guard chec
 
 **Status:** shipped. RED gate `SA4-red` (CS0103, `StillleafCustody` did not exist); focused GREEN `SA4-green` 887/888, the one failure a self-contradictory setup of mine (below); full EditMode suite in the clone: 15,083 tests, 15,083 passed (`SA4-full`).
 
+At custody, the journal remembers the bearer’s own terms. The offer at Quillhold distinguishes a promise to file from a promise to bring the book. The sealed original keeps its portable book art. [Field trials](Verification/FirstTenHours/Promise.md).
+
 **What the player can now do.** With the register in hand — or deliberately left inside — the player enacts one of the three testimonies, physically and once:
-- **Deliver it to Quillhold.** Through Hollin's conversation the register leaves the pack and lies sealed at her desk (`Takeable` off, "(sealed)" in its name, examine text saying who sealed it and that nobody will say what the entries said). Standing with the Recension rises by 10. If Curation was promised the record, that promise is broken in words and in standing: −10 for *agreed*, −4 for *custody not promised*, nothing if nothing was promised or the request was refused.
+- **Deliver it to Quillhold.** Through Hollin's conversation the register leaves the pack and lies sealed at her desk (`Takeable` off, "(sealed)" in its name, examine text saying who sealed it and that nobody will say what the entries said). Standing with the Recension rises by 10. Curation loses ten points of regard for a broken agreement to file, four for delivery after bargaining, none for a refusal or no terms. A bearer who promised only a visit can first show Teodra the original in person. She measures the spine once, without taking the book. This records `StillleafCoverSeen` on the traveler. It leaves the report, rewards and all custody choices open. A later delivery still costs four points. The log and her report distinguish the visit from an unsigned space. Old saves without a witness have no recorded sighting. [Two visits, three resolutions](Verification/FirstTenHours/Visit.md).
 - **File it at the Salt-Vault.** Through the Indexer's conversation it goes into the salt file beside its keeper, unread; the drawer locks again; Curation standing rises by 10. Hollin promised nothing for its absence and loses nothing.
 - **Reseal it in place.** At the opened vault door — a real [C] world action the door advertises only while open — with the keeper's key carried, the register inside and the player outside beside the door, the lock and the door's solidity return; it costs a turn's labour and pays no one. Each refusal names its reason (`no_key`, `carrying_register`, `register_not_inside`, `not_beside_the_door`, `doorway_occupied`, `already_sealed`, `custody_decided`) and changes nothing.
 
@@ -206,3 +208,23 @@ Whoever did not receive the record can be told the truth, once, unpaid and unpun
 
 **Publication.** GAME-STATE checkpoint and RELEASE-STABILIZATION R5 entry record the chain as shipped with these bounds; roadmap step 3 is met for one chain — "only then multiply large arcs."
 
+
+## First ten hours · 21 December 2026
+
+Hollin teaches the words out loud. The drawer no longer supplies the answer on inspection. Halm can consult the ledger even when the drawer has been broken. Only an actual locked file with its original key permits terms. An earlier key counts when the journal reaches that objective. An ended custody decision cannot start another search. See [the before and after playthrough](Verification/FirstTenHours/Records.md).
+
+New Salt-Vault offices prefer a side of the original file where a visitor on foot can speak and open the drawer from one square even if the room's chair is taken. This preserves the chosen building and the file's position. If no such side exists, the original accessible pair stands. [Occupied chair and walk-up comparison](Verification/FirstTenHours/Bank.md)
+
+## First ten hours · Phase 3 · [The keeper's slate](Verification/FirstTenHours/Paving.md)
+
+The journal gives bearings from both places where a traveler could learn them. The open iron is the first invitation to settle custody in place. The entity name and Examine read the lock without rewriting saved text. Read the door before turning the key. Leave the original anywhere on archive paving, clear the doorway and step outside. No need to pick up the register or carry it back to its precise starting slab.
+
+The old separation test was symmetric. StillleafCustody now checks which floor each party stands on before checking separation. The same reusable key can still open the iron later. That cannot renew a choice or its payment. Each recipient hears a past decision and can distinguish a book now in hand or a subsequent loss. The [world menu](LOCK-AND-KEY.md) pays for turning the key just as a bump does. Cases in StillleafIndexerTests and StillleafCustodyTests exercise a loaded journal, alternate slab, reversed parties, threshold, open description, subsequent removal and testimony.
+
+### Occupied drawers and broken seals
+
+[The handover](Verification/FirstTenHours/Custody.md) uses the same register and cabinet throughout. A filer with other belongings in the drawer can ask why the seal must wait. Ordinary withdrawal restores the offer. The original keeper's key may stay. StillleafCustody checks the drawer again on commitment and leaves contents, capacity, standing and promises unchanged on refusal. Asking for help is read-only.
+
+Witnessing a filing supersedes the previous empty visit. ContainerPart also suppresses that stale observation in older saves for the traveler who filed it. No reading of unseen contents is required. The inscription is on the drawer. A spilled register keeps its slate. ExaminablePart can recover exactly the old overwritten cover from the local world's blueprint. Hollin can hear of a breach or destruction without a new delivery. The cases in StillleafArchiveAdversarialTests include a withdrawn offer, a spare item, the original key, an old cover and both kinds of loss.
+
+[Returning after a decision](Verification/FirstTenHours/ByHand.md) reads the receipt or that speaker's own report from StillleafCustody. The recipient has no Told flag. Teodra knows her own terms, including a promised visit and a witnessed cover. Hollin only needs the destination she heard about. Their recollections do not locate the original. Look at the paving, the book or the file for that. A report cannot pay or transfer custody again.

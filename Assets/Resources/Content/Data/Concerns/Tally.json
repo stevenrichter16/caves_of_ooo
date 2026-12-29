@@ -7,18 +7,19 @@
       "Faction": "SaccharineConcord",
       "Tier": 1,
       "Title": "An Outstanding Account",
-      "Pitch": "Small matter, friend. Sill’s farmer bought seed two seasons ago. Carry our notice to her and bring back her answer. She still owes the drams. Or pay 25 drams here and I’ll clear her account. The shops in Sill give slightly better prices once it’s cleared.",
-      "DecisionNote": "Deliver the notice and bring back the farmer’s answer. The debt stays unpaid. Pay 25 drams here to clear it, and prices in Sill ease a little.",
+      "Pitch": "Two seasons since Sill’s farmer bought seed, friend. Ask me about the account again and I’ll seal the notice.",
+      "DecisionNote": "Don’t leave for Sill without the notice in your pack. A letter leaves the debt unpaid. Clear it here for 25 drams and Sill’s prices ease.",
       "Thanks": "That takes care of your errand, friend. Ten drams to you, as agreed.",
       "Approaches": [
         {
           "Id": "notice",
           "Kind": "Carry",
-          "Label": "Carry the Concord's notice of account to the farmer at Sill.",
-          "Objective": "Carry Tally's notice of account to the farmer at Sill",
+          "Label": "Take my notice to Sill’s farmer. Bring me her answer.",
+          "Objective": "Collect the notice from Tally's elder, then give it to Sill's farmer",
           "Carry": {
             "Item": "SealedLetter",
             "ItemName": "the Concord's notice of account",
+            "InPackObjective": "Give the sealed notice in your pack to Sill's farmer",
             "Place": "Sill",
             "Recipient": "Farmer",
             "Handover": "This is from Tally. It's about the seed account.",
@@ -34,8 +35,8 @@
         {
           "Id": "settle",
           "Kind": "Settle",
-          "Label": "Settle the farmer's account yourself: twenty-five drams.",
-          "Objective": "Settle the Sill farmer's account at Tally",
+          "Label": "Pay her debt here instead.",
+          "Objective": "Pay Tally's elder 25 drams to clear the debt and ease prices in Sill",
           "Triggers": [
             {
               "Key": "IfFact",

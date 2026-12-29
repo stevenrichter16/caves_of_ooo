@@ -25,6 +25,22 @@ namespace CavesOfOoo.Core
         /// <summary>NPC ID — matches the Id field in NpcRoleData in the drama JSON.</summary>
         public string NpcId;
 
+        // Older saves can still have a generic occupation on the borrowed
+        // body. Read the authored identity without rewriting a saved name.
+        internal string DisplayName(string fallback)
+        {
+            if (ParentEntity == null || !string.Equals(fallback, ParentEntity.BlueprintName,
+                    System.StringComparison.OrdinalIgnoreCase) || string.IsNullOrEmpty(DramaID)
+                || string.IsNullOrEmpty(NpcId) || ParentEntity.GetTag("DramaNpcId") != NpcId
+                || ParentEntity.GetTag("DramaID") != DramaID) return fallback;
+            var roles = Data.HouseDramaLoader.Get(DramaID)?.NpcRoles;
+            if (roles != null)
+                foreach (var role in roles)
+                    if (role?.Id == NpcId && role.Role == NpcRole && role.Alive && !string.IsNullOrWhiteSpace(role.DisplayName))
+                        return role.DisplayName;
+            return fallback;
+        }
+
         public override void Initialize()
         {
             if (ParentEntity == null) return;

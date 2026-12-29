@@ -29,6 +29,81 @@ namespace CavesOfOoo.Tests
             return lines;
         }
 
+        [TestCase(false)] [TestCase(true)]
+        public void DeskReadersLeadToTheScribeThenToBorrowingTheFlame(bool full)
+        {
+            var world = new OverworldZoneManager(QuillholdCompositionTests.Factory(), CopyHallSeed);
+            var zone = world.GetZone(Id);
+            var desk = DeskAt(zone, 13);
+            string Read() => string.Join(" ", DeskState(zone, desk, full));
+            Assert.That(Read(), Does.StartWith("The desk lamp is out.").And.Contain("scribe")
+                .And.Contain("oil").And.Not.Contain("torch"));
+            Assert.False(world.SettlementManager.HasExistingCondition(Id, DesksLit));
+            world.SettlementManager.SetCondition(Id, DesksLit, true);
+            string lit = Read();
+            Assert.That(lit, Does.StartWith("The desk lamp is lit.").And.Contain("torch").And.Contain("wickrush candle"));
+            Assert.That(lit, Does.Contain("dry").And.Contain("unlit").And.Contain("fuel"));
+            Assert.That(lit, Does.Contain("equip").IgnoreCase.And.Contain("nearby").And.Contain("Light").And.Contain("menu"));
+        }
+
+        [TestCase("Torch", true)] [TestCase("WickrushCandle", false)]
+        public void DeskLightWorksFromTheItemMenuOnlyInReachWithUsableFuel(string blueprint, bool equipped)
+        {
+            var factory = QuillholdCompositionTests.Factory();
+            var world = new OverworldZoneManager(factory, CopyHallSeed);
+            world.SetActiveZone(Id);
+            var zone = world.ActiveZone;
+            var desk = DeskAt(zone, 13);
+            var player = factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(player, 13, 19));
+            foreach (var cell in new[] { zone.GetEntityCell(desk), zone.GetEntityCell(player), zone.GetCell(14, 19) })
+                cell.IsVisible = cell.Explored = true;
+            world.SettlementManager.SetCondition(Id, DesksLit, true);
+            var item = factory.CreateEntity(blueprint);
+            InventoryAction Choice() => InventorySystem.GetActions(player, item)
+                .SingleOrDefault(row => row.Name == "LightTorchAtWick");
+            if (equipped)
+            {
+                Assert.True(player.GetPart<InventoryPart>().AddObject(item));
+                Assert.True(InventorySystem.PerformAction(player, item, "ExtinguishTorch", zone));
+                Assert.IsNull(Choice(), "A stowed torch cannot reach the wick.");
+                Assert.True(InventorySystem.Equip(player, item));
+            }
+            else Assert.True(zone.AddEntity(item, 14, 19));
+            var row = Choice();
+            Assert.NotNull(row);
+            Assert.That(row.Display, Does.Contain("light").And.Contain("desk lamp"));
+            if (equipped)
+                Assert.That(WorldInteractionSystem.GatherCellActions(desk, zone.GetEntityCell(desk), player)
+                    .Any(a => a.Via == item && a.Command == row.Command));
+            var fuel = item.GetPart<FuelPart>();
+            float initial = fuel.FuelMass;
+            fuel.FuelMass = 0;
+            Assert.IsNull(Choice());
+            Assert.False(InventorySystem.PerformAction(player, item, row.Command, zone));
+            fuel.FuelMass = initial;
+            Assert.True(InventorySystem.PerformAction(player, item, Choice().Command, zone));
+            Assert.True(item.GetPart<TorchLightPart>().ControlledFlameActive);
+            Assert.AreEqual(initial, fuel.FuelMass);
+            Assert.IsNull(Choice());
+            Assert.True(InventorySystem.PerformAction(player, item, "ExtinguishTorch", zone));
+            Assert.True(item.ApplyEffect(new WetEffect()));
+            Assert.IsNull(Choice());
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void DeskReadersDoNotOfferAFlameFromAWetOrFrozenDesk(bool frozen)
+        {
+            var world = new OverworldZoneManager(QuillholdCompositionTests.Factory(), CopyHallSeed);
+            var zone = world.GetZone(Id);
+            var desk = DeskAt(zone, 13);
+            world.SettlementManager.SetCondition(Id, DesksLit, true);
+            Assert.True(desk.ApplyEffect(frozen ? new FrozenEffect() : new WetEffect()));
+            string state = string.Join(" ", DeskState(zone, desk, true));
+            Assert.That(state, Does.StartWith("The desk lamp is lit.").And.Contain(frozen ? "thaw" : "dry")
+                .And.Not.Contain("menu"));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void ATravelerCanBorrowAFlameOnlyFromTheSuppliedDeskTheyAreBeside(bool putOut)
@@ -91,8 +166,8 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(before, light.GetBrightness(17, 20), 0.0001f);
                 Assert.AreNotEqual(tint, light.GetTint(13, 19));
                 Assert.Greater(light.GetTint(13, 19).r, light.GetTint(13, 19).b);
-                Assert.Contains("The desk lamp is lit.", DeskState(zone, left, false));
-                Assert.Contains("The desk lamp is lit.", DeskState(zone, right, true));
+                StringAssert.StartsWith("The desk lamp is lit.", DeskState(zone, left, false).First());
+                StringAssert.StartsWith("The desk lamp is lit.", DeskState(zone, right, true).First());
                 Assert.AreSame(left, DeskAt(zone, 13));
                 Assert.AreSame(right, DeskAt(zone, 24));
                 world.SettlementManager.SetCondition(Id, DesksLit, true);
@@ -161,7 +236,12 @@ namespace CavesOfOoo.Tests
             light.Compute(zone);
             Assert.AreEqual(zone.AmbientLevel, light.GetBrightness(13, 19), 0.0001f);
             Assert.AreEqual(zone.AmbientLevel, light.GetBrightness(24, 21), 0.0001f);
-            Assert.Contains("The desk lamp is out.", DeskState(zone, DeskAt(zone, 13), true));
+            foreach (var full in new[] { false, true })
+            {
+                string line = DeskState(zone, DeskAt(zone, 13), full).First();
+                StringAssert.StartsWith("The desk lamp is out.", line);
+                Assert.That(line, Does.Contain("report").IgnoreCase.And.Not.Contain("oil").IgnoreCase);
+            }
         }
 
         [TestCase("destroyed")] [TestCase("moved")] [TestCase("duplicate")]
@@ -175,6 +255,7 @@ namespace CavesOfOoo.Tests
             if (alteration == "moved") Assert.True(zone.MoveEntity(desk, 14, 20));
             if (alteration == "duplicate") Assert.True(zone.AddEntity(factory.CreateEntity("QuillholdCopyDesk"), 13, 20));
             world.SettlementManager.SetCondition(Id, DesksLit, true);
+            Assert.False(DeskState(zone, desk, true).Any(line => line.Contains("desk lamp")));
             var light = new LightMap();
             light.Compute(zone);
             Assert.AreEqual(zone.AmbientLevel, light.GetBrightness(13, 19), 0.0001f);

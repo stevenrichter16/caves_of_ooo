@@ -86,7 +86,7 @@ namespace CavesOfOoo.Core
                 var actor = e.GetParameter<Entity>("Actor");
                 if (CanOfferJam(actor, actor?.SpatialZone))
                     e.GetParameter<InventoryActionList>("Actions")?.AddActionWithHint("JamTrap", "jam mechanism", JamCommand,
-                        "Uses " + WedgeBill + ". Timber first. The wedge stays spent.", 'j', 20, time: ActionTime.OneAction);
+                        WedgeHint(actor), 'j', 20, time: ActionTime.OneAction);
                 return true;
             }
             if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != JamCommand) return true;
@@ -171,6 +171,41 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // Read only on an explicit menu request. A preview cannot reserve
+        // the wedge. Re-select it after action vetoes and claim it at payment.
+        private Entity FindWedge(Entity actor, Zone zone, out MaterialProcessItemState haft)
+        {
+            var owner = ParentEntity;
+            var inventory = actor.GetPart<InventoryPart>();
+            var wedge = inventory.Objects.FirstOrDefault(item => CarriedWedge(item, actor, owner, inventory, TimberBlueprint));
+            haft = null;
+            if (wedge == null && inventory.Objects.Any(item => item?.BlueprintName == HaftBlueprint))
+            {
+                var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
+                var template = MaterialProcessTemplate.Capture(factory, HaftBlueprint);
+                if (template != null)
+                    foreach (var item in inventory.Objects)
+                    {
+                        if (!CarriedWedge(item, actor, owner, inventory, HaftBlueprint)) continue;
+                        haft = template.Snapshot(item);
+                        if (haft == null) continue;
+                        wedge = item;
+                        break;
+                    }
+            }
+            return wedge;
+        }
+
+        private string WedgeHint(Entity actor)
+        {
+            var wedge = FindWedge(actor, actor.SpatialZone, out _);
+            if (wedge == null)
+                return "No usable wedge. Bring " + WedgeBill + ". A sound hatchet cuts timber from a fallen beam.";
+            return wedge.BlueprintName == TimberBlueprint
+                ? "Would spend 1 salvaged timber before any field haft. The jam is permanent."
+                : "Would spend 1 rough field haft. Salvaged timber takes priority. The jam is permanent.";
+        }
+
         private bool Apply(Entity actor, Zone zone, InventoryTransaction transaction)
         {
             string reason = Context(actor, zone);
@@ -185,22 +220,7 @@ namespace CavesOfOoo.Core
             if (reason != null) return Reject(actor, reason);
             if (!CurrentIdentities(actor, owner, zone)) return Reject(actor, "ambiguous-identity");
             var inventory = actor.GetPart<InventoryPart>();
-            var wedge = inventory.Objects.FirstOrDefault(item => CarriedWedge(item, actor, owner, inventory, TimberBlueprint));
-            MaterialProcessItemState haft = null;
-            if (wedge == null)
-            {
-                var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
-                var template = MaterialProcessTemplate.Capture(factory, HaftBlueprint);
-                if (template != null)
-                    foreach (var item in inventory.Objects)
-                    {
-                        if (!CarriedWedge(item, actor, owner, inventory, HaftBlueprint)) continue;
-                        haft = template.Snapshot(item);
-                        if (haft == null) continue;
-                        wedge = item;
-                        break;
-                    }
-            }
+            var wedge = FindWedge(actor, zone, out var haft);
             if (wedge == null) return Reject(actor, "missing-material");
             if (!inventory.CanConsumeOne(wedge) || !transaction.TryClaim(wedge, actor, JamCommand)
                 || !MaterialProcessService.ReserveInput(wedge, transaction)) return Reject(actor, "material-busy");

@@ -302,6 +302,40 @@ namespace CavesOfOoo.Tests
             var box=Sack().GetPart<ContainerPart>();var salt=Carry("SilverSand",1);var target=box.Contents.Single(e=>e.BlueprintName=="SilverSand");int before=target.GetPart<StackerPart>().StackCount;
             OpenAction(salt,"put_container",out int action);Call("ExecuteItemAction",action);Assert.IsNull(Get("_itemActionPopup"));Assert.IsTrue(string.IsNullOrEmpty(Status));Assert.AreEqual(6,box.Contents.Count);Assert.AreEqual(before+1,target.GetPart<StackerPart>().StackCount);
         }
+        [Test] public void DisassemblyStaysOffAnOrdinaryDaggerMenuWithoutTinkering()
+        {
+            Assert.True(Player.RemovePart(Player.GetPart<BitLockerPart>()));
+            var dagger=Carry("Dagger",1);
+            Assert.True(UI.ReopenItemActionPopupFor(dagger));
+            var actions=((IList)Field(Get("_itemActionPopup"),"Actions")).Cast<object>()
+                .Select(row=>(string)Field(row,"Command")).ToArray();
+            CollectionAssert.DoesNotContain(actions,"disassemble");
+            CollectionAssert.Contains(actions,"equip_auto");
+            CollectionAssert.Contains(actions,"throw");
+            Assert.IsNull(Player.GetPart<BitLockerPart>());
+            Assert.True(Inventory.Contains(dagger));
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void DisassemblyLetterChecksCurrentAccessBeforeSpendingOneDagger(bool stale)
+        {
+            var dagger=Carry("Dagger",2);
+            var locker=Player.GetPart<BitLockerPart>();
+            int before=locker.GetBitCount('B');
+            var popup=OpenAction(dagger,"disassemble",out int index);
+            if(stale) Assert.True(Player.RemovePart(locker));
+            Call("ExecuteItemActionWithActivationKey",index,KeyCode.A+index);
+            Assert.AreEqual(stale?2:1,dagger.GetPart<StackerPart>().StackCount);
+            Assert.AreEqual(before+(stale?0:1),locker.GetBitCount('B'));
+            if(stale)
+            {
+                Assert.AreSame(popup,Get("_itemActionPopup"));
+                Assert.IsNull(Player.GetPart<BitLockerPart>());
+                Assert.That(Status,Does.Contain("tinkering").IgnoreCase.And.Not.Contain("BitLocker"));
+            }
+            else Assert.IsNull(Get("_itemActionPopup"));
+        }
+
         [TestCase("Dagger","equip_auto")] [TestCase("Dagger","drop")] [TestCase("Dagger","disassemble")] [TestCase("SteelBladeComponent","toggle_craftmark")] [TestCase("CandyCarrotSeed","PlantSeed")]
         public void StaleActionKeepsItsContextAndCannotConsumeAnotherItem(string bp,string command)
         {

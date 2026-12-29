@@ -356,3 +356,7 @@ Expected total: ~120 lines of new code + ~250 lines of new tests +
 After this ship, the next natural Tier-2 candidates are PressurePlate
 (the trap-furniture ship had this deferred — pairs with traps now)
 and Hunger/Food (gameplay loop pacing).
+
+## First ten hours · Phase 3 · A turn of the key
+
+The [archive replay](Verification/FirstTenHours/Paving.md) exposed a discrepancy in world menus. Bumping with a key spent an action. Choosing Unlock on the same iron was free. InputHandler now checks the selected cell after the normal reach gate and lets the existing LockPart handle its own key. Only a locked to unlocked transition spends the action. A changed target, missing key or stale row cannot clear collision for free. This does not open an independent container seal or spend the key. DensityDoorInputTests covers the archive, keyed door, chest and stale rows as well as the movement path.

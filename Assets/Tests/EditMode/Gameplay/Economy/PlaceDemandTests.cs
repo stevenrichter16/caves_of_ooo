@@ -119,6 +119,25 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void OnlyAnIcedCatchPromptsDirectionsToThePublicOvenWithoutVisitingIt()
+        {
+            var (zone, player, inn) = Tine();
+            var world = WorldLocationContext.For(zone);
+            string Ask() => PlaceDemandPart.AppendText("", inn, "Start", player);
+            Perch(player, 1);
+            Assert.That(Ask(), Does.Not.Contain("public oven"));
+            var blade = factory.CreateEntity(FishBladeActions.Blade);
+            Assert.True(player.GetPart<InventoryPart>().AddObject(blade));
+            var words = Ask();
+            Assert.That(words, Does.Contain("public oven").And.Contain("1 west, 4 south").And.Contain("lake perch"));
+            Assert.That(Ask(), Is.EqualTo(words));
+            Assert.False(world.CachedZones.ContainsKey(KitchenBatchPart.KitchenZoneID));
+            Assert.True(player.GetPart<InventoryPart>().Objects.Contains(blade));
+            Assert.True(zone.RemoveEntity(player));
+            Assert.That(Ask(), Does.Not.Contain("public oven"));
+        }
+
+        [Test]
         public void TinesInnBuysBothFreshPerchInOneLotAndLeavesTheFrozenBladeToItsOwner()
         {
             var (zone, player, inn) = Tine();

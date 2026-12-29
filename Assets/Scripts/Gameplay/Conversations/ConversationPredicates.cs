@@ -262,7 +262,7 @@ namespace CavesOfOoo.Core
             Register("IfLocalSettlementSiteStage", (speaker, listener, arg) =>
             {
                 var zone = speaker?.SpatialZone;
-                if (zone == null || listener?.SpatialZone != zone || ResolveSettlementId(speaker) != zone.ZoneID
+                if (zone == null || listener?.SpatialZone != zone || SettlementRuntime.SpeakerSettlement(speaker, zone) != zone.ZoneID
                     || string.IsNullOrEmpty(arg)) return false;
                 var world = WorldLocationContext.For(zone);
                 if (world?.ActiveZone != zone) return false;
@@ -283,7 +283,7 @@ namespace CavesOfOoo.Core
                 if (parts.Length != 2)
                     return false;
 
-                string settlementId = ResolveSettlementId(speaker);
+                string settlementId = SettlementRuntime.SpeakerSettlement(speaker, listener?.SpatialZone);
                 if (string.IsNullOrEmpty(settlementId))
                     return false;
 
@@ -301,6 +301,7 @@ namespace CavesOfOoo.Core
             // C1 (Docs/PLACE-WORK-AND-PROGRESSION.md): a place's repair site by place name,
             // usable from quest objectives. "Sill:MainWell:StableRepair" = at least that stage;
             // IfPlaceSiteMethod "Sill:MainWell:Contracted" = repaired that way.
+            Register("IfReadCanSettle", (speaker, listener, arg) => CavesOfOoo.Concerns.ConcernConversation.ReadCanSettle(listener, arg));
             Register("IfPlaceSiteStage", (speaker, listener, arg) => CavesOfOoo.Concerns.PlaceSites.StageAtLeast(arg));
             Register("IfPlaceSiteMethod", (speaker, listener, arg) => CavesOfOoo.Concerns.PlaceSites.ResolvedBy(arg));
             // C3a: "Blueprint:Count" — at least that many carried units (stacks count each unit).
@@ -320,6 +321,14 @@ namespace CavesOfOoo.Core
                 var parts = arg.Split(':');
                 if (parts.Length < 3) return false;
                 return HouseDramaRuntime.GetPressurePointState(parts[0], parts[1]) == parts[2];
+            });
+
+            Register("IfPathOpen", (speaker, listener, arg) =>
+            {
+                var parts = arg.Split(':');
+                return parts.Length == 3 && HouseDramaRuntime.GetPressurePointState(parts[0], parts[1]) == "active"
+                    && Data.HouseDramaLoader.Get(parts[0])?.GetPath(parts[1], parts[2]) != null
+                    && !HouseDramaRuntime.IsPathClosed(parts[0], parts[1], parts[2]);
             });
 
             // arg: "DramaID:PointID:ExpectedPathID"
@@ -482,17 +491,6 @@ namespace CavesOfOoo.Core
                 int now = TurnManager.Active?.TickCount ?? 0;
                 return (now - state.EnteredStageAtTurn) <= maxTurns;
             });
-        }
-
-        private static string ResolveSettlementId(Entity speaker)
-        {
-            if (speaker == null)
-                return null;
-
-            string settlementId;
-            return speaker.Properties.TryGetValue("SettlementId", out settlementId)
-                ? settlementId
-                : null;
         }
 
         public static void Reset()

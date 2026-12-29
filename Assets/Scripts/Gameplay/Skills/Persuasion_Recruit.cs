@@ -156,12 +156,14 @@ namespace CavesOfOoo.Skills
             if (target.GetEffect<RecruitedEffect>() != null)
             {
                 EmitSkillRejectedDiag(ctx, "already_recruited");
+                if (actor.HasTag("Player")) MessageLog.Add("They've already joined a party.");
                 return false;
             }
 
             if (WorkerCalendarPart.Booked(target))
             {
                 EmitSkillRejectedDiag(ctx, "committed_to_work");
+                if (actor.HasTag("Player")) MessageLog.Add("They've promised to stay for work.");
                 return false;
             }
 
@@ -171,6 +173,7 @@ namespace CavesOfOoo.Skills
             if (brain.PartyLeader != null && brain.PartyLeader != actor)
             {
                 EmitSkillRejectedDiag(ctx, "follows_another");
+                if (actor.HasTag("Player")) MessageLog.Add("They already follow someone else.");
                 return false;
             }
 
@@ -197,6 +200,7 @@ namespace CavesOfOoo.Skills
             if (FactionManager.GetFeelingUnfloored(target, actor) <= FactionManager.HOSTILE_THRESHOLD)
             {
                 EmitSkillRejectedDiag(ctx, "target_hostile");
+                if (actor.HasTag("Player")) MessageLog.Add("There's still too much mistrust to travel together.");
                 return false;
             }
 
@@ -217,6 +221,7 @@ namespace CavesOfOoo.Skills
             if (currentRecruits >= limit)
             {
                 EmitSkillRejectedDiag(ctx, "at_companion_limit");
+                if (actor.HasTag("Player")) MessageLog.Add("You have no room for another recruit.");
                 return false;
             }
 

@@ -485,7 +485,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(expected, before - hp.BaseValue);
             Assert.AreEqual(1, taken.Before);
             Assert.AreEqual(expected > 0 ? 1 : 0, taken.Taken);
-            bool credited = kind != "acid" && kind != "electric shock" && kind != "fungal infection";
+            bool credited = kind != "acid" && kind != "fungal infection";
             Assert.AreSame(credited ? source : null, taken.Source);
             Assert.AreEqual(expected > 0 && credited ? 1 : 0, dealt.Dealt);
             bool quiet = expected == 0 && (kind == "electric shock" || kind == "poison gas" || kind == "fungal infection");
@@ -666,12 +666,13 @@ namespace CavesOfOoo.Tests
             Assert.False(MessageLog.GetMessages().Exists(m => m.Contains("can move again") || m.Contains("killed by something")));
         }
 
+        [TestCase("hidden", "electric shock", "electric shock")]
         [TestCase("near", "observer")]
         [TestCase("hidden", "poison")]
         [TestCase("invisible", "poison")]
         [TestCase("elsewhere", "poison")]
         [TestCase("unseen victim", null)]
-        public void FatalAilment_KeepsCreditWithoutGivingAwayTheSource(string placement, string expected)
+        public void FatalAilment_KeepsCreditWithoutGivingAwayTheSource(string placement, string expected, string kind = "poison")
         {
             var zone = new Zone("Death");
             var other = placement == "elsewhere" ? new Zone("Elsewhere") : zone;
@@ -687,7 +688,7 @@ namespace CavesOfOoo.Tests
             other.GetCell(2, 3).IsVisible = placement != "hidden";
             var witness = new DeathWitness();
             victim.AddPart(witness);
-            var fatal = Tick("poison", author);
+            var fatal = Tick(kind, author);
             Assert.True(victim.ApplyEffect(fatal, author, zone));
             RunTick(fatal, victim, zone);
             Assert.AreSame(author, witness.Killer);

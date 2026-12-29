@@ -132,6 +132,18 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void AnUnsaltedPairSuggestsTwoSourcesBeforeLeavingTheBank()
+        {
+            var lake = Carry("LakePerch");
+            string Need() => Actions(lake).Single(a => a.Name == "SaltCure").DisabledReason;
+            Assert.That(Need(), Does.Not.Contain("Wellmeet"));
+            Carry("CutlassPerch");
+            Assert.That(Need(), Does.Contain("1 pale-salt").And.Contain("Wellmeet").And.Contain("ore caches"));
+            Carry("PaleSalt");
+            Assert.False(Actions(lake).Single(a => a.Name == "SaltCure").IsDisabled);
+        }
+
+        [Test]
         public void NameOnlyTheActualShortageAndDoNotAcceptGlacierSalt()
         {
             var ice = Carry("GlacierSalt");

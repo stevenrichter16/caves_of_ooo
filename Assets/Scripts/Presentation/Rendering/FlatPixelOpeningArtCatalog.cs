@@ -52,7 +52,17 @@ namespace CavesOfOoo.Rendering
         private readonly Sprite[] _worksProductSprites;
         private readonly Tile[] _longSwordTiles;
         private readonly Sprite[] _longSwordSprites;
+        private Tile[] _storeTiles;
+        private Sprite[] _storeSprites;
         private bool _disposed;
+
+        // Only the ordinary resource-backed catalog opts in. Borrow the descending
+        // arch from the existing stair sheet without building its other nine frames.
+        internal void LoadStoreSteps()
+        {
+            _storeTiles = BuildFrames(Resources.Load<Texture2D>(FlatPixelGrovelandsMaterialsCatalog.StepsPath),
+                10, "store", out _storeSprites, firstOnly: true);
+        }
 
         public FlatPixelOpeningArtCatalog() : this(Resources.Load<Texture2D>(ResourcePath),
             Resources.Load<Texture2D>(CastResourcePath), Resources.Load<Texture2D>(AnchorsResourcePath),
@@ -139,10 +149,11 @@ namespace CavesOfOoo.Rendering
             _longSwordTiles = BuildFrames(longSwordAtlas, 1, "long-sword", out _longSwordSprites);
         }
 
-        private static Tile[] BuildFrames(Texture2D atlas, int count, string group, out Sprite[] sprites)
+        private static Tile[] BuildFrames(Texture2D atlas, int count, string group, out Sprite[] sprites, bool firstOnly = false)
         {
             sprites = null;
             if (atlas == null || atlas.width != Width * count || atlas.height != Height) return null;
+            if (firstOnly) count = 1;
             var tiles = new Tile[count];
             sprites = new Sprite[count];
             for (int i = 0; i < count; i++)
@@ -187,6 +198,15 @@ namespace CavesOfOoo.Rendering
             frame = AnchorFrameOf(owner, render.VisualID);
             if (frame >= 0)
             {
+                if (frame == 4 && _storeTiles != null && owner.GetProperty(GleanersDistrict.RoleKey) == "stairs"
+                    && ReferenceGladePlan.IsActive(owner.SpatialZone)
+                    && owner.SpatialZone.GetCell(x,y) is { IsVisible:true, Explored:true } cell
+                    && FlatPixelFallbackCatalog.CurrentOwner(owner.SpatialZone,cell,owner,out _)
+                    && FlatPixelGrovelandsMaterialsCatalog.StairFrame(owner) == 0)
+                {
+                    tile = _storeTiles[0];
+                    return tile != null;
+                }
                 tile = _anchorTiles == null ? null : _anchorTiles[frame];
                 return tile != null;
             }
@@ -736,6 +756,8 @@ namespace CavesOfOoo.Rendering
             if (_sprites != null) foreach (var sprite in _sprites) DestroyOwned(sprite);
             if (_castTiles != null) foreach (var tile in _castTiles) DestroyOwned(tile);
             if (_castSprites != null) foreach (var sprite in _castSprites) DestroyOwned(sprite);
+            if (_storeTiles != null) foreach (var tile in _storeTiles) DestroyOwned(tile);
+            if (_storeSprites != null) foreach (var sprite in _storeSprites) DestroyOwned(sprite);
             if (_anchorTiles != null) foreach (var tile in _anchorTiles) DestroyOwned(tile);
             if (_anchorSprites != null) foreach (var sprite in _anchorSprites) DestroyOwned(sprite);
             if (_stateTiles != null) foreach (var tile in _stateTiles) DestroyOwned(tile);

@@ -322,6 +322,21 @@ namespace CavesOfOoo.Tests
             return string.Join("\n", document.Sections.Select(section => section.Text));
         }
 
+        [TestCase(true)]
+        [TestCase(false)]
+        public void DryRowExplainsTheWaterSourceItAccepts(bool prepared)
+        {
+            var owner = Planted(prepared: prepared, standing: false);
+            var skin = Vessel();
+            string read = ExamineVisibleCrop(owner);
+            Assert.That(read, Does.Contain("Conjure Rain"));
+            Assert.AreEqual(prepared, read.Contains("clean water"));
+            Assert.AreEqual(!prepared, read.Contains("no prepared bed"));
+            Assert.AreEqual(prepared, Rows(owner).Any(x => x.Command == Command(skin) && !x.IsDisabled));
+            Assert.AreEqual(3, Units(skin));
+            Assert.AreEqual(0, Clock.TickCount);
+        }
+
         [Test]
         public void WorldExamineAndWaterQuoteProjectTheSameEarnedWetTimeWithoutAdvancingIt()
         {

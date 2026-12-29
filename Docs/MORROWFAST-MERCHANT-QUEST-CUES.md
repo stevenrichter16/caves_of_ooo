@@ -1,5 +1,7 @@
 # Morrowfast merchant renewal and native quest cues
 
+At the Long Loop, C toward the worktable now selects Examine first. R still removes it permanently. Orrit sells the mended fish trap nearby. Both guest beds at the Dry Hem offer free rest from beside the bed. Full health can still leave the traveler missing a limb. Nearby threats still prevent rest. Their names only appear when visible. [The trap and the guesthouse](Verification/FirstTenHours/Shore.md)
+
 Status: implemented and verified. All 60 owned cases pass in CG17/CG18.
 CGN04/CGN06 captures verify the corrected cue at the gameplay camera, and
 CGN06 records 60 seconds of aggregate native editor performance.

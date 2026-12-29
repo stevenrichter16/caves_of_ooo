@@ -141,7 +141,7 @@ namespace CavesOfOoo.Skills
             if (targets.Count == 0)
             {
                 Reject(caster, "no_target");
-                MessageLog.Add(caster.GetDisplayName() + "'s rite finds no mark.");
+                MessageLog.Add(caster.GetDisplayName() + "'s rite finds no target.");
                 return false;
             }
 
@@ -164,6 +164,7 @@ namespace CavesOfOoo.Skills
             grimoire.TrySpend();
 
             int marks = 0;
+            int directDamage = 0;
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
@@ -178,8 +179,15 @@ namespace CavesOfOoo.Skills
                     // The resonance school is not necessarily the damage type:
                     // Shattered Rime remains untyped. Conditional mastery sees
                     // only marks left AFTER this rite spent its chosen statuses.
-                    SpellDamageHelpers.ApplySpellDamageWithAttributes(
-                        target, amount, Element, caster, zone, DamageAttributes);
+                    // Name a witnessed ally at contact. Only this hit's committed
+                    // HP loss can speak, even if a reaction damages the same body.
+                    var loss = (Shape is RiteShape.Radius or RiteShape.Cone)
+                        && caster.HasTag("Player") && target != caster && BrainPart.ArePartyAligned(caster, target)
+                        && zone.GetEntityCell(caster) != null && MessageLog.CanObserve(target)
+                        ? CombatSystem.DamageLossText.ForSkill(caster, target, zone, "rite", "ally")
+                        : default;
+                    directDamage += SpellDamageHelpers.ApplySpellDamageWithAttributes(
+                        target, amount, Element, caster, zone, DamageAttributes, loss);
                 }
 
                 OnTargetResolved(target, res, zone);
@@ -205,7 +213,13 @@ namespace CavesOfOoo.Skills
                 });
 
             string msg = CastMessage(caster, targets, marks);
-            if (!string.IsNullOrEmpty(msg)) MessageLog.Add(msg);
+            if (!string.IsNullOrEmpty(msg))
+            {
+                // Report the resolved blow separately from marks and delayed effects.
+                if (directDamage > 0 && caster.HasTag("Player"))
+                    msg += " " + directDamage + " damage.";
+                MessageLog.Add(msg);
+            }
 
             ctx.BlocksTurnAdvance = true;
             return true;

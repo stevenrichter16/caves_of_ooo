@@ -208,10 +208,21 @@ namespace CavesOfOoo.Storylets
             End(questId, ClosureState.Closed);
         }
 
-        /// <summary>End an active act by a spoken no: it leaves the journal, is not
-        /// a failure, and the ledger records it as <see cref="ClosureState.Refused"/>.
-        /// Every enacted refusal (release, refuse, a reported loss) goes through here;
-        /// <see cref="RemoveActiveQuest"/> is the silent drop it is not.</summary>
+        /// <summary>Record a spoken no at the pitch, before any quest was accepted.
+        /// Keep the giver and place without notifying quest-start listeners.</summary>
+        internal bool DeclineOffer(string questId, Entity giver, Entity actor)
+        {
+            if (string.IsNullOrEmpty(questId) || giver == null || GuidedLesson.IsLesson(questId)
+                || IsQuestActive(questId) || IsQuestCompleted(questId) || IsQuestFailed(questId)) return false;
+            var entry = GetClosure(questId);
+            if (entry != null && !entry.IsOpen) return false;
+            if (entry == null) _ledger[questId] = new ClosureEntry { QuestId = questId, State = ClosureState.Open };
+            SetGiver(questId, giver, giver.SpatialZone);
+            return RecordRefusal(questId, actor, declined: true);
+        }
+
+        /// <summary>End an active act by a spoken no. A silent drop via
+        /// <see cref="RemoveActiveQuest"/> leaves the ledger entry open.</summary>
         public bool RefuseQuest(string questId, Entity actor = null)
         {
             if (string.IsNullOrEmpty(questId)) return false;
@@ -219,8 +230,14 @@ namespace CavesOfOoo.Storylets
             { EmitQuestRejected("RefuseQuest", "quest_not_active", questId, actor: actor); return false; }
             _quests.Remove(questId);
             _failedQuests.Remove(questId);
+            return RecordRefusal(questId, actor, declined: false);
+        }
+
+        private bool RecordRefusal(string questId, Entity actor, bool declined)
+        {
             End(questId, ClosureState.Refused);
-            MessageLog.Add($"Ended aloud: {DisplayNameFor(questId)}.");
+            string title = DisplayNameFor(questId);
+            MessageLog.Add(declined ? $"You declined {title}." : $"Ended aloud: {title}.");
             if (CavesOfOoo.Diagnostics.Diag.IsChannelEnabled("quest"))
                 CavesOfOoo.Diagnostics.Diag.Record(category: "quest", kind: "Refused", actor: actor, payload: new { questId });
             FireQuestEvent("QuestRefused", questId);

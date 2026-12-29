@@ -59,6 +59,31 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(47, LoadGraph(SaveGraph(worker), factory).GetStat("Hitpoints").Max);
         }
 
+        [TestCase("LampOil", 9, 0, 999, 20)]
+        [TestCase("LampOil", 0, 0, 999, 20)]
+        [TestCase("InkVial", 25, 0, 999, 25)]
+        [TestCase("IronSpikeComponent", 19, 5, 999, 24)]
+        [TestCase("LampOil", 9, 0, 47, 47)]
+        [TestCase(null, 20, 0, 999, 999)]
+        public void ContinueRepairsOnlyTheGenericProducerLimit(string goods, int health, int bonus, int limit, int expected)
+        {
+            var factory = CinderholdCompositionTests.Factory();
+            var actor = factory.CreateEntity("Creature");
+            actor.SetTag("Faction", "Villagers");
+            if (goods != null) actor.AddPart(new LocalProducerPart { MerchantID = "shop", Goods = goods });
+            var hp = actor.GetStat("Hitpoints");
+            hp.BaseValue = health;
+            hp.Bonus = bonus;
+            hp.Max = limit;
+            var restored = LoadGraph(SaveGraph(actor), factory);
+            Assert.AreEqual(actor.ID, restored.ID);
+            Assert.AreEqual(goods, restored.GetPart<LocalProducerPart>()?.Goods);
+            var loaded = restored.GetStat("Hitpoints");
+            Assert.AreEqual(hp.BaseValue, loaded.BaseValue);
+            Assert.AreEqual(hp.Value, loaded.Value);
+            Assert.AreEqual(expected, loaded.Max);
+        }
+
         static Entity LoadGraph(byte[] bytes, EntityFactory factory)
         {
             using var stream = new MemoryStream(bytes);

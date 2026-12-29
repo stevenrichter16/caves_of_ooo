@@ -2,7 +2,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>
     /// Electrified: short-duration charge that stuns creatures on apply,
-    /// chains along conductive materials on each turn start, and is
+    /// chains along conductive materials on each turn end, and is
     /// amplified by moisture. Drives lightning_plus_conductor reactions.
     /// </summary>
     public class ElectrifiedEffect : Effect
@@ -16,6 +16,10 @@ namespace CavesOfOoo.Core
 
         /// <summary>Joules-equivalent charge. Higher = longer chain and stronger zap.</summary>
         public float Charge;
+
+        /// <summary>First applied source, retained across refreshes and conductive hops.
+        /// Ambient charge and older saves have no source.</summary>
+        public Entity DamageSource;
 
         /// <summary>The fraction of the contact stun that gets through the target's electric resistance (1 = all of it); set where the effect is applied (<see cref="ElementalStatusResistance"/>).</summary>
         public float StunScale = 1f;
@@ -101,15 +105,8 @@ namespace CavesOfOoo.Core
             var damage = new Damage(amount);
             damage.AddAttribute("Lightning");
 
-            // Source is null — the original electrifier (player who threw a
-            // tonic, ThunderHammer wielder) isn't threaded through to the
-            // Effect today. Killing-blow attribution falls back to "killed by
-            // the electrified status" rather than the player. Tracked as a
-            // 🔵 follow-up; mirrors BurningEffect's IgnitionSource pattern
-            // when we wire StatusTonicPart / OnHitEffectFactory to thread
-            // the original source.
             Zone zone = context?.GetParameter<Zone>("Zone");
-            ApplyPeriodicDamage(target, damage, null, zone, "electric shock", reportZero: false);
+            ApplyPeriodicDamage(target, damage, DamageSource, zone, "electric shock", reportZero: false);
         }
 
         public override void OnRemove(Entity target)
@@ -130,6 +127,7 @@ namespace CavesOfOoo.Core
             chain.SetParameter("Charge", (object)Charge);
             chain.SetParameter("Zone", context?.GetParameter<Zone>("Zone"));
             chain.SetParameter("Source", (object)target);
+            chain.SetParameter("DamageSource", (object)DamageSource);
             target.FireEvent(chain);
             chain.Release();
 

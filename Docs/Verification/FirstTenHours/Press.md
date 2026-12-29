@@ -1,0 +1,39 @@
+# Who filled the bottle?
+
+[Campaign and launch](README.md) · Phase 3 D, Sill · Before on [RivetLast](Rivet.md), 0b61e2665.
+
+## A counter hidden in a pile
+
+FreshOil. New Stormcaller 221906539 at 1280×800 on the private keyboard bridge, Dec 21 13:11–13:21 UTC. Roughly five active minutes exploring and two checking the shift around code and test work. I knew to look for oil at Sill. Followed [Learn](Press/FreshOil-learn.png) west, [heard the word](Press/FreshOil-arrival.png) and [read the well](Press/FreshOil-well.png). Hit a vine wall trying to go southwest. The oven and [witness-book](Press/FreshOil-book.png) were in water. Took [one hearthbulb](Press/FreshOil-water.png). [Needed a guide and clay](Press/FreshOil-ruin.png) for the oven itself.
+
+Followed a fight north. C northeast in the east stall gave me [a pile](Press/FreshOil-worker.png). [X repeated the list](Press/FreshOil-press.png). Everything here let me pick out the [worker](Press/FreshOil-hand.png) and [press](Press/FreshOil-mill.png), each pointing at the other. One east and [another pile](Press/FreshOil-rack.png). [Nerrel among the fruit](Press/FreshOil-apple.png). [Three suppers](Press/FreshOil-greet.png) and [two lights for a descent](Press/FreshOil-best.png). Nothing about the press.
+
+[First page of Trade](Press/FreshOil-trade.png). Spent [seven](Press/FreshOil-torch.png) on a torch. F1 on oil mentioned [flame, stills and slipping](Press/FreshOil-oil.png). [41 for three](Press/FreshOil-page.png). Bought them, leaving [two drams](Press/FreshOil-shelf.png) and a chance to wonder about the shade awning at 159. F5 Oil800.
+
+Found [Perret's body](Press/FreshOil-dead.png) with three cooked meats, then [Rowan at the watch post](Press/FreshOil-other.png). I don't know what killed them. Left both. Went west to the [campfire](Press/FreshOil-fire.png), [roasted supper](Press/FreshOil-supper.png), rested to Height. Looked east. First rabbits, [then the other hedge](Press/FreshOil-beyond.png). [The gate named the worker](Press/FreshOil-farm.png) and said the frogs were ready. F5 Hinge3740.
+
+## A bottle on the last page
+
+Guided by prior knowledge of the departure time. Waited in the approach. [F5 Gate5520](Press/FreshOil-late.png). [Dusk](Press/FreshOil-blocked.png), still closed and [still ready](Press/FreshOil-miss.png) at 6450. [At the press](Press/FreshOil-waited.png) by 6740. F5 Miss6740. Back to the fire and slept to Dark and Dawn. [Nell in the aisle](Press/FreshOil-aisle.png). Swapped and [asked again](Press/FreshOil-inside.png). Oil absent [on page one](Press/FreshOil-lateoil.png). [One for sale on page two](Press/FreshOil-last.png) at 12420. Same purse of 246. F5 Empty12420, despite what that name suggests.
+
+BeforeStock, guided at 1024×640, under a minute. Reopened Oil800. [There was a fourth bottle all along](Press/BeforeStock-fourth.png). Nothing here establishes a pressing.
+
+Make the worker the first person I reach on their own press, keep the machine one level down. Same for the provisioner at their own espalier. Ask about real oil without losing the line about suppers. Follow the physical load, read the schedule and distinguish a press record from a shop count. If the fruit becomes unreachable, the worker gets credit on a missed walk or the counter offers freight, the change fails.
+
+## Following the strainer
+
+OilHands on 0b61e2665, Assets 9d6741098a52ad9189dbcb30188090968026e281. Guided return from Gate5520 at 1024×640, exploring the walk in both directions. Wicks, under two minutes from 13:23. [Person immediately](Press/Wicks-look.png) but a worrying 20/999 HP. Separate correction. [Empty and east](Press/Wicks-empty.png). [The press](Press/Wicks-mill.png) is still in Everything here. [Nerrel first](Press/Wicks-greet.png), Chat then B. [One spare, Dusk, end of Dark, Quillhold](Press/Wicks-stock.png). [Espalier still accessible](Press/Wicks-fruit.png). F5 Press5870. [Worker left at Dusk](Press/Wicks-walking.png), [south](Press/Wicks-turn.png), [east](Press/Wicks-tail.png), [turned north when I went south](Press/Wicks-corner.png). [Caught by the hedge](Press/Wicks-dash.png). [Recovering](Press/Wicks-gone.png) by 6390. This established a harvest, but I wanted to see it.
+
+Gourd, same Gate5520. Stepped one south. [Saw them approaching from the west](Press/Gourd-watch.png). [Empty at 6250](Press/Gourd-arrive.png), [opened the gate](Press/Gourd-door.png), [entered](Press/Gourd-threshold.png) at 6270. F5 Gate6270. [Gathered two](Press/Gourd-gather.png), [backed out carrying two](Press/Gourd-load.png), [shut the gate](Press/Gourd-shut.png) at 6300. Followed [west](Press/Gourd-lane.png), [around the wall](Press/Gourd-bend.png), and [back to the press](Press/Gourd-returned.png). F5 Filled6550. I could follow the worker back where I had failed to follow them out. The missing turn was at the alchemy shelf.
+
+Sold four gladroot seeds for five, both dried meats for six and two emberwheat seeds for four. [17 drams](Press/Gourd-more.png). Bought the fourth bottle for 14. [None left to spare](Press/Gourd-dry.png). F5 Dry6560. Rested to Dark at the campfire. [Both gourds still there](Press/Gourd-still.png) at 9410.
+
+Gourd continued, about four minutes in all, 13:25–13:30. Waited [through closing](Press/Gourd-closing.png) at the press. [Still full](Press/Gourd-before.png) just before Dawn. F5 Mill11990. One period and [a real batch](Press/Gourd-process.png). [Hands empty](Press/Gourd-spent.png). [The press said yesterday](Press/Gourd-pressed.png), technically true and very odd a moment afterwards. [One to spare](Press/Gourd-dawn.png). Sold the [watering grimoire](Press/Gourd-grimoire.png) for 13. Paid [14](Press/Gourd-bottle.png) for [the fifth bottle](Press/Gourd-bought.png). F5 Five12010. [No spare](Press/Gourd-offer.png). [After Continue](Press/Trim-last.png) the press remembered the shift. Traffic other than me can change the purse.
+
+Spillage, under a minute. Same build and view, Continue Empty12420. [Empty hands](Press/Spillage-west.png) again. [This time no batch](Press/Spillage-none.png). [Still one spare](Press/Spillage-still.png). Counting bottles alone would have told the wrong story.
+
+## Last night
+
+LastNight, Assets df165c25292bce7350c86f0c8e64eb8f87a14d90 on 0b61e2665, same bridge and 1024×640. Guided, about a minute across 13:36–13:38. NightRun continued Mill11990. [20/20 and two gourds](Press/NightRun-hands.png), [the pressing](Press/NightRun-process.png), [last night](Press/NightRun-pressed.png), [one spare and the way to Quillhold](Press/NightRun-today.png). [Sold the book](Press/NightRun-book.png), [found the bottle](Press/NightRun-buy.png) and [paid](Press/NightRun-deal.png). F5 Bottles12010. QuietGate continued Empty12420. [No batch](Press/QuietGate-none.png), [same offer](Press/QuietGate-stock.png), [empty hands](Press/QuietGate-hand.png). Misjudged closing Examine, struck the wall on the way out. Discarded those turns. AfterShift continued Bottles12010. [Last batch](Press/AfterShift-log.png), [five bottles and two drams](Press/AfterShift-bag.png).
+
+**Checks.** No controlled play. OilHands and LastNight built with zero errors and four warnings each. No exception or assertion in these replay logs. CounterMenuRed 6/8, Green 253/253. SillOilShopRed three intended failures, first compile during edits failed on access, Green2 10/10. WicksRed two reader failures, WicksTrial 14/14. OilHandsGreen 552/552 including world interactions, commercial stock, authored concerns and examination. ProducerHealthRed 2/8, Green 110/110 including saved injuries and hundred-day production. NightPressRed failed the clock wording, NightPressGreen 61/61 including pile access, press, quote, restored worker and pen persistence. Overlapping fixtures. No proof that a particular bottle originated at this press, no change to production or reservations. The main reward of following the worker is understanding where to stand tomorrow.

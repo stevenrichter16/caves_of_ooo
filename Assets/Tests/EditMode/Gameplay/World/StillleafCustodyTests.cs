@@ -4,6 +4,7 @@ using CavesOfOoo.Core.Inventory.Commands;
 using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Storylets;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -62,7 +63,7 @@ namespace CavesOfOoo.Tests
         private bool Reseal(out int cost) => StillleafCustody.TryWorldAction(door, player, vault, StillleafCustody.ResealCommand, out cost);
         private bool DoorOffersReseal()
         {
-            var list = new InventoryActionList(); var ev = GameEvent.New("GetInventoryActions"); ev.SetParameter("Actions", (object)list);
+            var list = new InventoryActionList(); var ev = GameEvent.New("GetInventoryActions"); ev.SetParameter("Actions", (object)list); ev.SetParameter("Actor", player);
             door.FireEventAndRelease(ev); return list.Actions.Any(a => a.Command == StillleafCustody.ResealCommand);
         }
         private int Choice(string actionValue)
@@ -78,6 +79,88 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════
         //   Deliver to Quillhold
         // ════════════════════════════════════════════════════════════
+
+        [TestCase(StillleafSaltVault.TermsAgreed, "agreed to file", "promised to file")]
+        [TestCase(StillleafSaltVault.TermsBargained, "custody open", "promised to bring")]
+        [TestCase(StillleafSaltVault.TermsRefused, "declined", "Here is")]
+        [TestCase(0, null, "Here is")]
+        public void TheTravelerCanRecallTheirOwnTermsBeforeDelivery(int terms, string reminder, string offer)
+        {
+            AtCustodyStage(); Go(quillhold, searcher); CarryRegister();
+            if (terms != 0) player.SetIntProperty(StillleafSaltVault.Terms, terms);
+            var journal = StoryletPart.Current;
+            string Note(StoryletPart source) => QuestLogStateBuilder.Build(source).Active.Single().CurrentObjectives.Single().Text;
+            var other = new StoryletPart();
+            other.StartQuest(new QuestState { QuestId = StillleafArchiveContent.QuestId, CurrentStageIndex = 3 });
+            var note = Note(journal);
+            StringAssert.Contains("resealed", note);
+            if (reminder == null) Assert.AreEqual(Note(other), note);
+            else
+            {
+                StringAssert.Contains(reminder, note);
+                StringAssert.DoesNotContain(reminder, Note(other));
+            }
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            var row = ConversationManager.VisibleChoices.Single(c => c.Target == "Delivered");
+            StringAssert.Contains(offer, row.Text);
+            ConversationManager.EndConversation();
+            Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+            Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.AreEqual(terms, player.GetIntProperty(StillleafSaltVault.Terms));
+            Assert.Zero(Rep(StillleafCustody.CurationFaction));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AVisitNeedsTheOriginalAndLeavesCustodyOpen(bool show)
+        {
+            AtCustodyStage(); Go(salt, indexer);
+            player.SetIntProperty(StillleafSaltVault.Terms, StillleafSaltVault.TermsBargained);
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+            CarryRegister();
+            if (show)
+            {
+                Assert.True(ConversationManager.StartConversation(indexer, player));
+                Assert.GreaterOrEqual(Choice("file"), 0);
+                Assert.GreaterOrEqual(Choice("show"), 0);
+                ConversationManager.SelectChoice(Choice("show"));
+                ConversationManager.EndConversation();
+                Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+                Assert.True(StillleafCustody.CanConversation(indexer, player, "file"));
+                Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+                Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+                Assert.Zero(player.GetIntProperty(StillleafCustody.ToldIndexer));
+                Assert.Zero(Rep(StillleafCustody.CurationFaction));
+                Assert.AreEqual(3, Stage);
+                StringAssert.Contains("showed", StillleafSaltVault.CustodyReminder(player));
+            }
+            Go(quillhold, searcher);
+            Assert.False(StillleafArchiveContent.TryConversation(searcher, player, "show"));
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            int i = Choice("deliver");
+            StringAssert.Contains(show ? "has seen" : "promised to bring", ConversationManager.VisibleChoices[i].Text);
+            ConversationManager.SelectChoice(i);
+            ConversationManager.EndConversation();
+            Assert.AreEqual(StillleafCustody.CurationBrokenBargain, Rep(StillleafCustody.CurationFaction));
+            Assert.AreEqual(StillleafCustody.RecensionForTheRecord, Rep(StillleafCustody.RecensionFaction));
+            StringAssert.Contains(show ? "cover seen" : "no visit recorded", string.Join(" ", MessageLog.GetRecent(8)));
+            Go(salt, indexer);
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+            StringAssert.Contains(show ? "saw the cover" : "no sighting", MessageLog.GetRecent(1).Single());
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+        }
+
+        [TestCase(0)]
+        [TestCase(StillleafSaltVault.TermsAgreed)]
+        [TestCase(StillleafSaltVault.TermsRefused)]
+        public void AVisitCannotRewriteOtherTerms(int terms)
+        {
+            Go(salt, indexer); CarryRegister();
+            player.SetIntProperty(StillleafSaltVault.Terms, terms);
+            Assert.False(StillleafArchiveContent.TryConversation(indexer, player, "show"));
+            Assert.AreEqual(terms, player.GetIntProperty(StillleafSaltVault.Terms));
+            Assert.AreSame(register, StillleafCustody.CarriedRegister(player));
+        }
 
         [Test]
         public void DeliverToQuillhold_SealsTheRegisterBesideHollin_PaysRecension_AndCompletesTheJournal()
@@ -98,6 +181,44 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1, Count("StillleafArchiveApplied"));
         }
 
+        private string Greet(Entity person)
+        {
+            Assert.IsTrue(ConversationManager.StartConversation(person, player));
+            string line = ConversationManager.CurrentText;
+            ConversationManager.EndConversation();
+            return line;
+        }
+
+        [TestCase(0, false, "never promised")]
+        [TestCase(StillleafSaltVault.TermsRefused, false, "said no")]
+        [TestCase(StillleafSaltVault.TermsAgreed, false, "promised me the book")]
+        [TestCase(StillleafSaltVault.TermsBargained, true, "saw the cover")]
+        [TestCase(StillleafSaltVault.TermsBargained, false, "promised me a look")]
+        public void OnlyTheRecipientKnowsUntilTold(int terms, bool seen, string memory)
+        {
+            player.SetIntProperty(StillleafSaltVault.Terms, terms);
+            if (seen) player.SetIntProperty(StillleafCustody.CoverSeen, 1);
+            Go(salt, indexer);
+            string before = Greet(indexer);
+            Go(quillhold, searcher);
+            CarryRegister();
+            Assert.True(StillleafArchiveContent.TryConversation(searcher, player, "deliver"));
+            Assert.AreEqual(0, player.GetIntProperty(StillleafCustody.ToldSearcher));
+            StringAssert.Contains("your name", Greet(searcher));
+            Go(salt, indexer);
+            Assert.AreEqual(before, Greet(indexer));
+            int standing = Rep(StillleafCustody.CurationFaction);
+            Assert.True(ConversationManager.StartConversation(indexer, player));
+            ConversationManager.SelectChoice(Choice("report"));
+            StringAssert.Contains("Quillhold", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+            string log = string.Join("|", MessageLog.GetRecent(8));
+            StringAssert.Contains(memory, Greet(indexer));
+            Assert.AreEqual(log, string.Join("|", MessageLog.GetRecent(8)));
+            Assert.False(StillleafCustody.CanConversation(indexer, player, "report"));
+            Assert.AreEqual(standing, Rep(StillleafCustody.CurationFaction));
+        }
+
         [TestCase(StillleafSaltVault.TermsAgreed, StillleafCustody.CurationBrokenAgreement)]
         [TestCase(StillleafSaltVault.TermsBargained, StillleafCustody.CurationBrokenBargain)]
         [TestCase(StillleafSaltVault.TermsRefused, 0)]
@@ -115,6 +236,49 @@ namespace CavesOfOoo.Tests
         // ════════════════════════════════════════════════════════════
         //   File at the Salt-Vault
         // ════════════════════════════════════════════════════════════
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TheSaltFileExplainsItsSealWithoutOfferingADeadUnlockCommand(bool filed)
+        {
+            var drawer = cabinet.GetPart<ContainerPart>();
+            var at = salt.GetEntityCell(cabinet);
+            at.IsVisible = at.Explored = true;
+            var key = drawer.Contents.Single();
+            if (filed)
+            {
+                Go(quillhold, searcher);
+                Assert.True(StillleafArchiveContent.TryConversation(searcher, player, "accept"));
+                Go(salt, indexer);
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "retrieve"));
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "refuse"));
+                Assert.True(StillleafSaltVault.TryConversation(indexer, player, "bargain"));
+                Go(salt, cabinet);
+                var open = WorldMenuLayout.Target(cabinet, at, player);
+                Assert.True(open.Any(a => a.Command == "OpenContainer" && !a.IsDisabled));
+                Assert.False(open.Any(a => a.Name == "Unlock"));
+                Assert.True(InventorySystem.ExecuteCommand(new TakeFromContainerCommand(cabinet, key), player, salt).Success);
+                CarryRegister();
+                Go(salt, indexer);
+                Assert.True(StillleafCustody.TryConversation(indexer, player, "file"));
+            }
+
+            Go(salt, cabinet);
+            Assert.True(drawer.Locked);
+            var rows = WorldMenuLayout.Target(cabinet, at, player);
+            Assert.False(rows.Any(a => a.Command == "Unlock" || a.Command == "OpenContainer"));
+            var row = rows.Single(a => a.Name == "Unlock");
+            Assert.True(row.IsDisabled);
+            Assert.AreEqual('u', row.Key);
+            Assert.That(row.DisabledReason, Does.Contain("seal").IgnoreCase);
+            Assert.That(row.DisabledReason, Does.Not.Contain(StillleafArchiveContent.LastWords));
+            CavesOfOoo.Rendering.WorldActionMenuUI.ReportDisabled(row);
+            StringAssert.Contains(row.DisabledReason, MessageLog.GetRecent(1).Last());
+            Assert.True(drawer.Locked);
+            Assert.AreSame(filed ? register : key, drawer.Contents.Single());
+            Assert.AreEqual(filed ? StillleafCustody.OutcomeFiled : 0, player.GetIntProperty(StillleafCustody.Outcome));
+            if (!filed) Assert.Zero(player.GetIntProperty(StillleafArchiveContent.WordsKnown));
+        }
 
         [Test]
         public void FileAtTheSaltVault_LocksTheRegisterBesideItsKeeper_PaysCuration_AndCompletesTheJournal()
@@ -178,14 +342,65 @@ namespace CavesOfOoo.Tests
             // Both are told, once each, and nothing is paid for the telling.
             Go(quillhold, searcher);
             Assert.IsTrue(ConversationManager.StartConversation(searcher, player)); int report = Choice("report"); Assert.GreaterOrEqual(report, 0);
-            ConversationManager.SelectChoice(report); ConversationManager.EndConversation();
+            ConversationManager.SelectChoice(report);
+            StringAssert.DoesNotContain("which shelf", ConversationManager.CurrentText,
+                "the register can be lying on the paving");
+            StringAssert.Contains("key", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
+            StringAssert.Contains("shelf numbers", Greet(searcher));
             Assert.AreEqual(1, player.GetIntProperty(StillleafCustody.ToldSearcher)); Assert.IsFalse(StillleafCustody.CanConversation(searcher, player, "report"));
             StringAssert.Contains("Sealed again", string.Join("\n", MessageLog.GetRecent(6)));
             Go(salt, indexer);
             Assert.IsTrue(StillleafArchiveContent.TryConversation(indexer, player, "report"));
             Assert.IsFalse(StillleafCustody.CanConversation(indexer, player, "report"));
             StringAssert.Contains("correct, by other means", string.Join("\n", MessageLog.GetRecent(6)));
+            StringAssert.Contains("turned the key", Greet(indexer));
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction)); Assert.AreEqual(0, Rep(StillleafCustody.CurationFaction));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ResealRequiresTheBookOnArchivePavingAndTheTravelerOutside(bool reversed)
+        {
+            AtCustodyStage(); GoOutsideTheDoor(); CarryKey();
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            var (x, y) = vault.GetEntityPosition(door);
+            if (reversed) Assert.True(vault.MoveEntity(player, x + 1, y));
+            Assert.True(vault.MoveEntity(register, reversed ? x - 1 : x, y));
+
+            Assert.False(Reseal(out int cost), "separation alone is not custody");
+            Assert.Zero(cost);
+            Assert.False(door.GetPart<LockPart>().IsLocked);
+            Assert.False(door.GetPart<PhysicsPart>().Solid);
+            Assert.Zero(player.GetIntProperty(StillleafCustody.Outcome));
+            Assert.AreEqual((reversed ? x - 1 : x, y), vault.GetEntityPosition(register));
+
+            Assert.True(vault.MoveEntity(register, x + 2, y));
+            if (reversed)
+            {
+                Assert.False(Reseal(out cost), "both inside");
+                Assert.Zero(cost);
+                Assert.True(vault.MoveEntity(player, x - 1, y));
+            }
+            Assert.True(Reseal(out cost), "a different slab inside is fine");
+            Assert.AreEqual(StillleafCustody.ResealCost, cost);
+        }
+
+        [Test]
+        public void OpenDoorExplainsCustodyAndOnlyOffersItOnce()
+        {
+            GoOutsideTheDoor(); CarryKey();
+            var face = door.GetPart<ExaminablePart>();
+            string shut = face.GetDescriptionText();
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            StringAssert.Contains("unlock the sealed archive door", string.Join(" ", MessageLog.GetRecent(4)));
+            StringAssert.Contains("open archive door", door.GetDisplayName());
+            Assert.That(face.GetDescriptionText(), Does.Contain("archive paving").And.Contain("outside").And.Contain("keeper's key"));
+            Assert.True(Reseal(out _));
+            Assert.AreEqual(shut, face.GetDescriptionText());
+            Assert.False(MovementSystem.TryMove(player, vault, 1, 0));
+            Assert.False(DoorOffersReseal());
+            StringAssert.DoesNotContain("reseal", face.GetDescriptionText());
         }
 
         [TestCase("already_sealed")] [TestCase("no_key")] [TestCase("carrying_register")] [TestCase("not_beside_the_door")]
@@ -244,8 +459,28 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(Reseal(out _));
             CarryRegister(); Go(quillhold, searcher);
             Assert.IsFalse(StillleafCustody.CanConversation(searcher, player, "deliver"), "the choice was made");
+            Assert.True(StillleafArchiveContent.TryConversation(searcher, player, "report"));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("brought it out").And.Not.Contain("it waits"));
             Go(salt, indexer); Assert.IsFalse(StillleafCustody.CanConversation(indexer, player, "file"));
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "report"));
+            Assert.That(MessageLog.GetRecent(1).Single(), Does.Contain("in hand").And.Not.Contain("sealed in place"));
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction)); Assert.AreEqual(0, Rep(StillleafCustody.CurationFaction));
+        }
+
+        [Test]
+        public void AFormerFilingIsNotACurrentAddress()
+        {
+            Go(salt, indexer); CarryRegister(); cabinet.GetPart<ContainerPart>().Locked = false;
+            Assert.True(StillleafArchiveContent.TryConversation(indexer, player, "file"));
+            Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Destroy(cabinet, player, salt, "test"));
+            Assert.True(salt.RemoveEntity(register));
+            Assert.True(player.GetPart<InventoryPart>().AddObject(register));
+            Go(quillhold, searcher);
+            Assert.True(ConversationManager.StartConversation(searcher, player));
+            ConversationManager.SelectChoice(Choice("report"));
+            StringAssert.Contains("salt file", ConversationManager.CurrentText);
+            StringAssert.DoesNotContain("its address", ConversationManager.CurrentText);
+            ConversationManager.EndConversation();
         }
 
         [Test]
@@ -254,9 +489,11 @@ namespace CavesOfOoo.Tests
             Go(salt, indexer); CarryRegister(); cabinet.GetPart<ContainerPart>().Locked = false;
             Assert.IsTrue(StillleafArchiveContent.TryConversation(indexer, player, "file"));
             Assert.IsFalse(StillleafCustody.CanConversation(indexer, player, "report"));
+            StringAssert.Contains("filed it unread", Greet(indexer));
             Go(quillhold, searcher); Assert.IsTrue(StillleafCustody.CanConversation(searcher, player, "report"));
             Assert.IsTrue(StillleafArchiveContent.TryConversation(searcher, player, "report"));
             StringAssert.Contains("Filed beside its keeper", string.Join("\n", MessageLog.GetRecent(6)));
+            StringAssert.Contains("salt file", Greet(searcher));
             Assert.AreEqual(0, Rep(StillleafCustody.RecensionFaction), "telling the truth is not paid and not punished");
         }
 

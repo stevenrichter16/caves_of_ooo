@@ -18,6 +18,14 @@ namespace CavesOfOoo.Core
         public bool Occupied;
         private SittingEffect _reservation;
 
+        // The shared kitchen cot takes short naps. Its existing role survives
+        // Continue. Paid guest rolls and household beds have their own terms.
+        internal bool ShortNap => string.IsNullOrEmpty(Owner)
+            && ParentEntity?.GetProperty("ConnectedSpread.Role") == "cot";
+
+        internal bool Napping(SittingEffect effect) => Occupied && _reservation == effect
+            && effect?.Owner != null && !effect.Owner.HasTag("Player") && ShortNap;
+
         public override void FinalizeLoad(SaveReader reader)
         {
             var bed = ParentEntity;

@@ -32,6 +32,30 @@ namespace CavesOfOoo.Tests
             return total;
         }
 
+        [Test]
+        public void SillWellCourtKeepsTheThreeFreightRoutesOpen()
+        {
+            Open(64, networkRounds: 3);
+            var town = map.GetZone(TradeFounding.Sill);
+            var workers = town.GetEntitiesWithTag("Creature")
+                .Where(e => (e.BlueprintName is "WellKeeper" or "Elder") && e.GetProperty("SettlementId") == town.ZoneID)
+                .Select(e => CargoRoutePlanner.Point(town.GetEntityCell(e))).ToArray();
+            Assert.AreEqual(2, workers.Length);
+            var roads = world.GetPart<EstablishedRoadPart>();
+            foreach (var id in new[] { TradeFounding.FirstRoad, TradeFounding.RationRoad, TradeFounding.OilRoad })
+            {
+                Assert.True(roads.TryGet(id, out var road), Report());
+                Assert.IsEmpty(road.Outward.Concat(road.Home).Intersect(workers), id);
+            }
+            clock.AdvanceClock(2 * WorldClock.DayLengthTicks - 1);
+            foreach (var id in new[] { TradeFounding.FirstRoad, TradeFounding.RationRoad, TradeFounding.OilRoad })
+            {
+                var line = Line(id);
+                Assert.AreEqual(1, line.Departures, Report());
+                Assert.AreEqual(CommercialPhase.Accepted, FreightStopsPart.Order(line.Away, line.LastOrderID).Phase, Report());
+            }
+        }
+
         [TestCase(3, false)] [TestCase(15, true)] [TestCase(50, false)]
         public void AllSixTradeAcrossTheSameCalendar(int rounds, bool reverse)
         {

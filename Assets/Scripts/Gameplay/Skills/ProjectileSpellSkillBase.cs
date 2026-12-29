@@ -104,6 +104,7 @@ namespace CavesOfOoo.Skills
             if (target != null)
             {
                 SpellFxCapture.TargetOnPath(ctx.Zone, target);
+                ReportContact(actor, target);
                 int damage = DiceRoller.Roll(DamageDice, ctx.Rng);
                 if (damage > 0)
                 {
@@ -157,6 +158,9 @@ namespace CavesOfOoo.Skills
             // the dispatcher applies the cooldown off this true.
             return true;
         }
+
+        // Contact includes inert objects that never qualify for an on-hit effect.
+        protected virtual void ReportContact(Entity actor, Entity target) { }
 
         /// <summary>Element-specific on-hit (ignite, chill, charge…).
         /// Only called while the target is still standing.</summary>

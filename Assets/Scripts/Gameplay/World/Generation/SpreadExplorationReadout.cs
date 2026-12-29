@@ -11,7 +11,9 @@ namespace CavesOfOoo.Core
    {
     var pool=owner.GetPart<LiquidPoolPart>();var physics=owner.GetPart<PhysicsPart>();
     if(pool==null||pool.ParentEntity!=owner||physics.Takeable||pool.LiquidId!="water"||pool.Volume<0)return null;
-    return pool.Volume==0?"The draw point is empty. The surrounding wet ground supplies no further drinks.":"The draw point holds "+pool.Volume+" drink"+(pool.Volume==1?"":"s")+" of water. Drawing it reduces that supply.";
+    if(pool.Volume==0)return "The draw point is empty. The surrounding wet ground supplies no further drinks."
+        +GleanersDistrict.BasinInscription(owner,zone);
+    return "The draw point holds "+pool.Volume+" drink"+(pool.Volume==1?"":"s")+" of water. Drawing it reduces that supply.";
    }
    return DescribeResident(owner);
   }

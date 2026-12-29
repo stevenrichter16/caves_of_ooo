@@ -124,7 +124,7 @@ namespace CavesOfOoo.Core
                 Merchant.AddPart(new LocalShipmentSearchPart { Shelf = shelf, OrderID = ExpectedOrderID });
         }
 
-        private bool HasAgreement(LocalPorterLedgerPart order) => order.ParentEntity == Ledger
+        internal bool HasAgreement(LocalPorterLedgerPart order) => order.ParentEntity == Ledger
             && order.Shelf == ParentEntity && !string.IsNullOrEmpty(ExpectedOrderID)
             && ExpectedOrderID == order.OrderID && ExpectedByTick >= 0;
 

@@ -1,0 +1,37 @@
+# The broken peat track
+
+[Campaign and launch](README.md) · [First wet and dry choices](BankWalk.md) · Phase 3 C · Dec 21 UTC. Guided to the banks with prior layout knowledge. Native keyboard at 1024×640. Measured routes, improvised in pursuit. About four active minutes on Bend between 12:32 and 12:39 and six on Ridge from 12:40 to 12:48. Excludes editing and builds. Both include the [counter fix](Booking.md). Bend Assets fae00a661714f4bee47bef76900ea511a427d508. Ridge Assets 5acd61539b2cec70ea9f02fafc66cf4f7657ed3b on a34ed0639. Build warnings four each, zero errors. No assertions or exceptions in nine players.
+
+## The first attempt
+
+Bend. Duelist 212250636, West7400. [East from the shelter](Ridge/Bend-edge.png). [Read the notice](Ridge/Bend-notice.png). F5 Bend7610 in the rain before choosing. [Stop at the bend](Ridge/Bend-turn.png), [watcher](Ridge/Bend-reads.png), [post](Ridge/Bend-mark.png). Four each way. [49 actions out](Ridge/Bend-east.png) then [48 back](Ridge/Bend-back.png) with a diagonal exit. The South copy passed [below the frog](Ridge/South-below.png) in [54 each](Ridge/South-far.png) [direction](Ridge/South-unseen.png). No injury.
+
+Acid. Same save. [C east, X](Ridge/Acid-acid.png) gave one damage per turn and minus two Agility. [Five steps](Ridge/Acid-wade.png), five HP. [Pursuit](Ridge/Acid-following.png). [Rain spell](Ridge/Acid-wash.png) tried watering crops. Dodged the frog, which [died chasing me](Ridge/Acid-islet.png). A tonic gave 13. [Its island](Ridge/Acid-ground.png) got me out of the water but the acid still bit. [East bank](Ridge/Acid-land.png) at 8050 with 7 HP and a coating of 899. [Drench](Ridge/Acid-splash.png) spent [one water](Ridge/Acid-drench.png) and I [died](Ridge/Acid-price.png) six steps later. L restored 7610. Tried [trespassing](Ridge/Acid-warning.png), [withdrew](Ridge/Acid-out.png). Thirty-nine consecutive contacts on the shortest route made it a trap. Try five exposed cuts between narrow strips of grass. Keep the bite, caustic skin, accumulated damage, cover on both dry detours and escape on foot.
+
+OldWalk. Continue Lip7610 from before the changes. [Old notice](Ridge/OldWalk-oldsign.png), [original watcher](Ridge/OldWalk-guard.png), [old post and straight span](Ridge/OldWalk-legacy.png). Paid, miscounted by one and [waded beside the eastern boards](Ridge/OldWalk-unchanged.png). [Dried with 6 HP left](Ridge/OldWalk-dry.png). Crossed the edge. Read the [tally](Ridge/OldWalk-tally.png), [stripped the frame](Ridge/OldWalk-rack.png), [bare floor](Ridge/OldWalk-gone.png). The [tally still asserts stock](Ridge/OldWalk-stale.png). F5 Frame9000 for correction.
+
+## Replay from the same landing
+
+Ridge from West7400. [Directions](Ridge/Ridge-directions.png). F5 [Ridge7610](Ridge/Ridge-lip.png) at 20,12. All three copies started here at 41 HP, 48 lb and 25 drams, raining. Each returned from 60,12. One regional day is 12000 ticks. No clock advances for reading.
+
+| Choice | Out | Home | Actual payment |
+|---|---|---|---|
+| North | [Ask northeast](Ridge/North-toll.png) then [8090](Ridge/North-crossed.png) | [Ask northwest](Ridge/North-price.png) then [8570](Ridge/North-round.png) | 48 actions including payment each way, 25 → 21 → 17 drams, no damage |
+| BankSouth | [Sheltered from view](Ridge/BankSouth-low.png), [8150](Ridge/BankSouth-free.png) | [8690](Ridge/BankSouth-left.png) | 54 actions both ways. No damage or fee |
+| Ridge | [8020](Ridge/Ridge-saved.png) in 41 actions | [8440](Ridge/Ridge-return.png) in 40 steps after two preparation actions | 34 HP outward, 20 back, no drams. A salted perch and a tonic made the return possible |
+
+**Boards.** Two north, northeast, 18 east. C northeast, A. Two north, northeast over the post's corner, southeast, south and southeast, 17 east, southeast, two south. Mirror on the way back. **Bank.** Seven south, two southeast, 36 east, two northeast and seven north. Mirror on the way back. Both dry routes leave the frog alive.
+
+**Track.** [Read the first gap](Ridge/Ridge-mire.png), [dry again by the second](Ridge/Ridge-first.png). [Bitten](Ridge/Ridge-frog.png). [Looked at its bands](Ridge/Ridge-skin.png), [stepped around](Ridge/Ridge-pass.png) using the grassy shoulder. It kept biting. [Flurry](Ridge/Ridge-strike.png) seared me twice and cost standing with wild beasts. I stepped across its abandoned nest and thus avoided a fifth contact. F5 Seven8020. No acid left. The [salted fish](Pinch.md) and one tonic [restored 23 HP](Ridge/Ridge-healthy.png). Used the [same island](Ridge/Ridge-nest.png) westbound. Four contacts at five HP each. F5 Ten8440. Saving six actions for four drams looks better when returning injured. South still buys two dressings' worth of savings.
+
+## Two animals in pursuit
+
+Tread on Ridge. Bombardier 196660964, Drenched23259 from [Sella](Shelter.md). [Map one east](Ridge/Tread-map.png), dark, rain, 45 lb, 33/40 and 10 drams. F5 Sari23299. [Vaulted the first gap](Ridge/Tread-vault.png). [The snake followed through the mire](Ridge/Tread-pursuit.png). [Calm east](Ridge/Tread-quiet.png) worked. I [bumped the frog](Ridge/Tread-stuck.png) and killed it. A level gain restored my health. Calm west [broke under the acid](Ridge/Tread-snake.png) and the [snake died](Ridge/Tread-lighter.png). F5 Bomb23709.
+
+Hush. Same Sari23299. [Calmed the frog](Ridge/Hush-peace.png), stepped northeast then southeast, [slipped past both](Ridge/Hush-sneak.png), vaulted the fourth gap. [23 HP](Ridge/Hush-unbloodied.png) in 39 actions at 23689, still level one. F5 Peace23689. Best moment of the trip. The narrow projection was enough for a peaceful exit. [Walked through the edge](Ridge/Hush-arrived.png) to the works. Missed a Calm, another snake [caught me](Ridge/Hush-brace.png). [9 HP](Ridge/Hush-snake.png). Calmed it and [stripped four lengths](Ridge/Hush-took.png). Tonic. Missed the gap in the wall, got out on a diagonal. Left the [two-length workshop](Ridge/Hush-rig2.png) with its [clay repair](Ridge/Hush-machine.png). Took the [locker contents](Ridge/Hush-kit.png), F5 Hush24639.
+
+The [apron](Ridge/Hush-apron.png) warns that one-point acid still hurts. [Equipped](Ridge/Hush-gear.png) it and the boots. World map west [returned me to the western landing](Ridge/Hush-return.png). [One wet step](Ridge/Hush-acid.png), turned back, [lost five](Ridge/Hush-loss.png). F5 Wounded24786. [Warning](Ridge/Hush-stop.png), [withdrawal and payment](Ridge/Hush-retreat.png), [back across unhurt](Ridge/Hush-safe.png) at 90 lb with both animals still visible. 50 actions including the incursion and retreat took 527 ticks with the apron speed penalty. F5 Heavy25313.
+
+## Regression evidence
+
+ChannelRed 7 failures then ChannelGreen 151/151. RibbonRed 3 failures then RibbonGreen 85/85. BanksRed 4 failures. BanksGreen on Bend 1263/1268. RidgeRed 3 failures at 39 wet contacts. RidgeGreen 1266/1271. Matched BanksBase on a34ed0639 1250/1255. All three larger runs share the WildBanksLeaveNamedSitesAndOtherLevelsAlone failure for 12,3 and GeneratedDistrictRetainsAModelForEveryActualVisibleOwner for the rig and still case at 17,7. Three inconclusive WarmRegionalAuthorityLookup allocation counters missed their positive controls on all three. No allocation claim. Filter `Cutbank|SoddenDistrict|SecondExploration|LocalPassage|TerritorySelfDefense|ExamineDocumentTests|FlatPixelSoddenTravel|PeatWorksRelief`. Overlap across filters. No natural gas ignition observed in these trips.

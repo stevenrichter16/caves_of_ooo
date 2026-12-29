@@ -59,12 +59,12 @@ namespace CavesOfOoo.Rendering
                     else{Close();return;}
                 }
             }
-            if(changed||lastGamepad!=NativeGamepadInput.IsConnected)Render();
+            if(changed||lastGamepad!=NativeGamepadInput.ShowHints)Render();
         }
         void Render()
         {
             if (!open) return;
-            lastGamepad = NativeGamepadInput.IsConnected;
+            lastGamepad = NativeGamepadInput.ShowHints;
             if (UseLedgerView)
             {
                 ClearRegion();

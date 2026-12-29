@@ -148,6 +148,157 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void IntakeCounterSupply()
+        {
+            using var log = new StreamWriter("counter-supply.csv") { AutoFlush = true };
+            log.WriteLine("seed,staffed,window,hold,lot,retained,playerEarned,counterPaid,localSales,resumedDepartures,batches,change");
+            foreach (int seed in Environment.GetEnvironmentVariable("STUDY_SEEDS").Split(',').Select(int.Parse))
+            {
+                Open(seed, false, 50, true, renewable: true);
+                TradeServicePart Line() => world.Parts.OfType<TradeServicePart>()
+                    .SingleOrDefault(s => s.ServiceID == TradeFounding.IntakeRoad);
+                if (Line() == null)
+                {
+                    Assert.IsNull(world.GetPart<PreservationPart>());
+                    log.WriteLine($"{seed},0,,unavailable,,0,0,0,0,0,0,0");
+                    continue;
+                }
+
+                var counter = Line().Away;
+                var total = Money();
+                var away = player.SpatialZone;
+                var stack = scope.Factory.CreateEntity("PaleSalt");
+                stack.GetPart<StackerPart>().StackCount = 2;
+                Assert.True(player.GetPart<InventoryPart>().AddObject(stack));
+                Assert.True(TradeOperations.SetEnabled(world, TradeFounding.SaltRoad, false));
+                clock.AdvanceClock(Line().NextTick);
+                int tick = clock.TickCount;
+                var hold = Line().Hold;
+                Assert.AreEqual(ServiceHold.NoSurplus, hold, $"seed {seed}");
+                int wallet = TradeSystem.GetDrams(player), till = TradeSystem.GetDrams(counter);
+                Meet(counter);
+                var row = WorldInteractionSystem.GatherActions(counter, player)
+                    .SingleOrDefault(a => a.Command.StartsWith("CounterBid|", StringComparison.Ordinal));
+                Assert.NotNull(row, $"seed {seed}");
+                var action = new CavesOfOoo.Core.Inventory.Commands.PerformInventoryActionCommand(counter, row.Command);
+                Assert.True(InventorySystem.ExecuteCommand(action, player, counter.SpatialZone).Success, $"seed {seed}");
+                int earned = TradeSystem.GetDrams(player) - wallet, paid = till - TradeSystem.GetDrams(counter);
+                Assert.AreEqual(14, earned);
+                Assert.AreEqual(earned, paid);
+                Assert.AreEqual(1, Units(player, "PaleSalt"));
+                string lot = ForwardStockPart.Unused(counter, Line().Use).LotID;
+                Assert.AreNotEqual(stack.ID, lot);
+                Assert.True(counter.SpatialZone.TryTransferEntityTo(player, away, 2, 2));
+                map.SetActiveZone(away);
+                SettlementRuntime.ActiveZone = away;
+                Reload();
+                clock.AdvanceClock(2 * RenewalDay - clock.TickCount);
+                var work = world.GetPart<PreservationPart>();
+                Assert.AreEqual(lot, LocalExportPart.Find(work.Counter, work.Sale).LastInput, $"seed {seed}");
+                Assert.Zero(Line().Departures);
+                Assert.True(TradeOperations.SetEnabled(world, TradeFounding.SaltRoad, true));
+                clock.AdvanceClock(12 * RenewalDay);
+                int local = work.Counter.GetPart<CounterBidPart>().Purchases;
+                log.WriteLine($"{seed},1,{tick},{hold},{lot},{Units(player, "PaleSalt")},{earned},{paid},{local},{Line().Departures},{work.Batches},{Money() - total}");
+                Assert.AreEqual(1, local);
+                Assert.AreEqual(6, Line().Departures, $"seed {seed}");
+                Assert.AreEqual(7, work.Batches, $"seed {seed}");
+                Assert.AreEqual(total, Money());
+            }
+        }
+
+        [Test]
+        public void IntakeOutletRecovery()
+        {
+            Open(64, true, 50, true, renewable: true);
+            Assert.True(TradeOperations.SetEnabled(world, TradeFounding.SaltRoad, false));
+            long total = Money();
+            using var log = new StreamWriter("backlog.csv") { AutoFlush = true };
+            log.WriteLine("seed,day,localMeasures,localSpent,localMerchant,scribe,tally,curer,sill,meals,batches,freight,sillDepartures,barter,tallyShelf,sillShelf,rack,change");
+            PreservationPart Work() => world.GetPart<PreservationPart>();
+            Entity Merchant() => Work().Counter.SpatialZone.GetReadOnlyEntities().Single(e => e.BlueprintName == "Merchant");
+            int Drams(Entity person) => TradeSystem.GetDrams(person);
+            int Waiting(Entity person, string use) => ForwardStockPart.Unused(person, use) == null ? 0 : 1;
+            TradeServicePart Route(string id) => world.Parts.OfType<TradeServicePart>().Single(s => s.ServiceID == id);
+
+            // Four independent offers during an eighteen-day break. Leave
+            // rejected units with the trader. Normal service resumes on day 19.
+            for (int day = 1; day <= 730; day++)
+            {
+                if (day == 19) Assert.True(TradeOperations.SetEnabled(world, TradeFounding.SaltRoad, true));
+                if (day is 1 or 5 or 9 or 13)
+                    Assert.True(Merchant().GetPart<InventoryPart>().AddRetrievedObject(scope.Factory.CreateEntity("PaleSalt")));
+                clock.AdvanceClock(RenewalDay);
+                if (day is 18 or 120 or 365) Reload();
+                if (day > 40 && day % 30 != 0 && day != 365 && day != 730) continue;
+                var work = Work();
+                var bid = work.Counter.GetPart<CounterBidPart>();
+                var outlet = world.Parts.OfType<LocalPurchasePart>().Single(p => p.Purpose == "market.supper");
+                var salt = Route(TradeFounding.IntakeRoad);
+                var food = Route(TradeFounding.RationRoad);
+                var swap = world.GetPart<BarterCircuitPart>();
+                int full = LocalExportPart.Find(work.Counter, work.Sale).Full ? 1 : 0;
+                log.WriteLine($"64,{day},{bid.Purchases},{bid.Spent},{Drams(Merchant())},{Drams(work.Counter)},"
+                    + $"{Drams(salt.Home)},{Drams(outlet.Client)},{Drams(outlet.Counter)},{outlet.Bought},{work.Batches},"
+                    + $"{salt.Departures},{food.Departures},{swap.Departures},{Waiting(salt.Home, work.Sale)},"
+                    + $"{Waiting(outlet.Counter, outlet.Purpose)},{full},{Money()-total}");
+                Assert.AreEqual(total, Money());
+                if (day < 18) continue;
+                Assert.AreEqual(2, bid.Purchases);
+                Assert.AreEqual(2, Units(Merchant(), "PaleSalt"));
+                Assert.AreEqual((day - 18) / 2, salt.Departures);
+                Assert.AreEqual(bid.Purchases + salt.Departures, work.Batches);
+            }
+        }
+
+        [Test]
+        public void IntakeShortage()
+        {
+            using var log = new StreamWriter("intake-closure.csv") { AutoFlush = true };
+            log.WriteLine("seed,staffed,blocked,closedDays,waitingSalt,closedHarvest,closedBatches,reopenedDays,births,culled,held,preserved,sold,change");
+            foreach (int seed in Environment.GetEnvironmentVariable("STUDY_SEEDS").Split(',').Select(int.Parse))
+            {
+                Open(seed, false, 50, true, renewable: true);
+                var funds = Money();
+                PreservationPart Job() => world.GetPart<PreservationPart>();
+                GatheringShiftPart Shift() => world.Parts.OfType<GatheringShiftPart>().SingleOrDefault(s => s.Worker == Job()?.Customer);
+                int staffed = Job() == null ? 0 : 1;
+                Assert.AreEqual(staffed > 0, Shift()?.Source.HasPart<BreedingPenPart>() == true, $"Missing or orphaned pen in seed {seed}");
+                bool closePen = seed % 2 == 0;
+                void Close(bool closed)
+                {
+                    if (staffed == 0) return;
+                    if (closePen) Shift().Crop.Closed = closed;
+                    else Assert.True(TradeOperations.SetEnabled(world, TradeFounding.IntakeRoad, !closed));
+                }
+                Close(true);
+                clock.AdvanceClock(6 * RenewalDay - 1);
+                Assert.AreEqual(funds, Money());
+                Reload();
+                var work = Job();
+                var shift = Shift();
+                var stock = shift?.Source.GetPart<BreedingPenPart>();
+                int waiting = work != null && ForwardStockPart.Unused(work.Counter, work.Purpose) != null ? 1 : 0;
+                int closedHarvest = shift?.Crop.Gathered ?? 0, closedBatches = work?.Batches ?? 0;
+                Assert.AreEqual(closePen ? staffed : 0, waiting, $"seed {seed}");
+                Assert.Zero(closedHarvest);
+                Assert.Zero(closedBatches);
+                Assert.Zero(stock?.Births ?? 0);
+                Assert.Zero(Units(work?.Customer, "RawMeat"));
+                Close(false);
+                clock.AdvanceClock(12 * RenewalDay);
+                int held = Units(work?.Customer, "RawMeat"), batches = work?.Batches ?? 0;
+                int sold = work == null ? 0 : LocalExportPart.Find(work.Counter, work.Sale).Sold;
+                string blocked = staffed == 0 ? "none" : closePen ? "pen" : "salt";
+                log.WriteLine($"{seed},{staffed},{blocked},6,{waiting},{closedHarvest},{closedBatches},12,{stock?.Births ?? 0},{stock?.Culled ?? 0},{held},{batches},{sold},{Money() - funds}");
+                Assert.AreEqual(6 * staffed, batches, $"seed {seed}");
+                Assert.AreEqual(batches + held, stock?.Culled ?? 0);
+                Assert.AreEqual(batches, sold);
+                Assert.AreEqual(funds, Money());
+            }
+        }
+
+        [Test]
         public void RabbitShortage()
         {
             using var log = new StreamWriter("rabbit-closure.csv") { AutoFlush = true };

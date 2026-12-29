@@ -174,10 +174,52 @@ namespace CavesOfOoo.Tests
             {
                 Assert.AreEqual("Hydromancy_ConjureRain", copies[0].GetPart<GrimoirePart>().SkillClassName);
                 Assert.AreEqual(full, _zone.GetEntityCell(copies[0]) != null);
-                if (full) Assert.IsTrue(_messages.Any(m => m.Contains("at your feet")));
+                if (full)
+                {
+                    Assert.IsTrue(_messages.Any(m => m.Contains("at your feet")));
+                    Inventory.MaxWeight = -1;
+                    _player.Statistics["Strength"] = new Stat { Name = "Strength", BaseValue = 16, Min = 1, Max = 50 };
+                    Assert.True(InventorySystem.Pickup(_player, copies[0], _zone));
+                }
+                Assert.False(TradeSystem.CanBeTraded(copies[0], _player, Speaker("Scribe_1"), "Sell"));
             }
             else Assert.IsFalse(_messages.Any(m => m.Contains("You receive")));
         }
+        [Test]
+        public void FreeStudyCopiesCanBeReadAndTaughtButCannotFundTheNextPurchase()
+        {
+            var original = Carry("PurifyWaterGrimoire");
+            Assert.True(ConversationManager.StartConversation(Speaker("Scribe_1"), _player));
+            ChooseTarget("CopyConfirm"); ChooseTarget("AfterCopy"); ChooseTarget("Start");
+            ChooseTarget("CopyConfirm"); ChooseTarget("AfterCopy");
+            ConversationManager.EndConversation();
+            var copies = Inventory.Objects.Where(i => i.HasTag("GrimoireCopy")).ToArray();
+            Assert.AreEqual(2, copies.Sum(i => i.GetPart<StackerPart>().StackCount));
+            var merchant = _factory.CreateEntity("Merchant");
+            TradeSystem.SetDrams(merchant, 200);
+            var deal = new BarterDeal(_player, merchant);
+            Assert.True(deal.SetGive(original, 1));
+            foreach (var copy in copies)
+            {
+                Assert.False(SecondExplorationActions.Special(copy), "A study copy can still change hands outside a sale.");
+                Assert.True(ItemExamineService.TryDescribeDetails(copy, out string details));
+                StringAssert.Contains("study mark", details);
+                Assert.False(deal.SetGive(copy, 1));
+                Assert.False(TradeSystem.SellToTrader(_player, merchant, copy));
+                Assert.True(Inventory.Objects.Contains(copy));
+                Assert.False(TradeSystem.CanBeTraded(PartRoundTripHelper.RoundTripEntity(copy), _player, merchant, "Sell"));
+            }
+            Assert.AreEqual(200, TradeSystem.GetDrams(merchant));
+            Assert.True(InventorySystem.PerformAction(_player, copies[0], "ReadGrimoire", _zone));
+            Assert.True(_player.Properties.ContainsKey("KnowsPurifyWater"));
+            _manager.GetSite(SettlementId, "VillageOven").Stage = RepairStage.StableRepair;
+            Assert.True(ConversationManager.StartConversation(Speaker("Farmer_1"), _player));
+            ChooseTarget("TeachBaker"); ChooseTarget("AfterTeachBaker");
+            Assert.AreEqual(RepairStage.ImprovedWithCaretaker, _manager.GetSite(SettlementId, "VillageOven").Stage);
+            Assert.AreEqual(1, Inventory.Objects.Single(i => i.HasTag("GrimoireCopy")).GetPart<StackerPart>().StackCount);
+            Assert.True(Inventory.Objects.Contains(original));
+        }
+
         [TestCase("IfHaveItem", "SilverSand", "SilverSand", 0)]
         [TestCase("IfHaveItem", "SilverSand", "SilverSand", 1)]
         [TestCase("IfHaveItemWithTag", "GrimoireCopy", "GrimoireCopy", 0)]

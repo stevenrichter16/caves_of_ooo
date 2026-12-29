@@ -65,9 +65,10 @@ namespace CavesOfOoo.Tests
             Assert.False(menu.IsOpen, "Native A must execute and close the actual menu.");
             State(new GamepadState());
         }
-        Entity Carry(Entity owner, bool gear = false)
+        Entity Carry(Entity owner, bool gear = false, string id = "menu-supplies", int count = 1)
         {
-            var item = new Entity { ID = "menu-supplies", BlueprintName = "MenuSupplies" };
+            var item = new Entity { ID = id, BlueprintName = id };
+            if (count > 1) item.AddPart(new StackerPart { StackCount = count });
             item.AddPart(new RenderPart { DisplayName = "supplies" }); item.AddPart(new PhysicsPart { Takeable = true, Weight = 2 });
             if (gear) item.AddPart(new EquippablePart { Slot = "Hand" });
             Assert.True(owner.GetPart<InventoryPart>().AddObject(item)); return item;
@@ -90,6 +91,76 @@ namespace CavesOfOoo.Tests
             Assert.Contains(item,follower.GetPart<InventoryPart>().Objects); Assert.False(player.GetPart<InventoryPart>().Objects.Contains(item));
             AssertCost(tick,energy,speed,1);
         }
+        [Test] public void FullPacksLeaveOrdersAccessibleAndGroupOnlyRepeatedChoices()
+        {
+            var cell = zone.GetEntityCell(follower);
+            var empty = WorldMenuLayout.Target(follower, cell, player);
+            foreach (string title in new[] { "give to companion", "retrieve from companion", "companion gear" })
+                Assert.False(empty.Any(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == title));
+            for (int i = 0; i < 48; ++i)
+                Carry(player, id: "field|" + i, count: i == 47 ? 3 : 1);
+            Carry(follower, true, "sword");
+            Carry(follower, true, "knife");
+            Carry(follower, id: "apple", count: 2);
+
+            var root = WorldMenuLayout.Target(follower, cell, player);
+            Assert.True(root.Any(r => r.Command == "CompanionPack"));
+            Assert.True(root.Any(r => r.Command == CompanionOrders.StayCommand));
+            Assert.True(root.Any(r => r.Command == "CompanionStepAside"));
+            var raw = WorldInteractionSystem.GatherActions(follower, player);
+            var managed = raw.Where(r => r.Command.StartsWith("Companion", StringComparison.Ordinal)
+                && r.Command.Contains("|")).Select(r => r.Command).ToArray();
+            Assert.False(root.Any(r => managed.Contains(r.Command)));
+            var visible = new System.Collections.Generic.List<string>();
+            foreach (string title in new[] { "give to companion", "retrieve from companion", "companion gear" })
+            {
+                var group = root.Single(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == title);
+                var rows = WorldMenuLayout.Children(cell, player, title, follower, false);
+                Assert.AreEqual(WorldInteractionSystem.ToolGroupBackPrefix + title, rows.Last().Command);
+                StringAssert.Contains("(" + (rows.Count - 1) + ")", group.Display);
+                visible.AddRange(rows.Take(rows.Count - 1).Select(r => r.Command));
+                if (title == "give to companion")
+                {
+                    Assert.AreEqual(49, rows.Count);
+                    Assert.AreEqual(48, rows.Take(48).Select(r => (r.Display, r.WorldMenuAside)).Distinct().Count());
+                    Assert.True(rows.Any(r => r.Display.Contains("x3") || r.WorldMenuAside?.Contains("x3") == true));
+                }
+            }
+            CollectionAssert.AreEquivalent(managed, visible);
+            follower.GetEffect<RecruitedEffect>().Dismiss(player);
+            Assert.AreEqual(1, WorldMenuLayout.Children(cell, player, "give to companion", follower, false).Count);
+        }
+
+        [TestCase(false)] [TestCase(true)]
+        public void GroupedGiveRestoresHighlightOnBackThenChecksExactStackBeforePaying(bool changeQuantity)
+        {
+            var first = Carry(player, id: "first");
+            var second = Carry(player, id: "c|two", count: 3);
+            var group = WorldMenuLayout.Target(follower, zone.GetEntityCell(follower), player)
+                .Single(r => WorldInteractionSystem.ToolGroupHeading(r.Command) == "give to companion");
+            int tick = input.TurnManager.TickCount, energy = input.TurnManager.GetEnergy(player), speed = input.TurnManager.GetSpeed(player);
+            void Press(GamepadButton button)
+            {
+                State(new GamepadState().WithButton(button));
+                State(new GamepadState());
+            }
+            Open(true);
+            menu.RestoreHighlight(group);
+            Press(GamepadButton.South);
+            Assert.AreEqual("give to companion", menu.ToolGroupHeading);
+            Press(GamepadButton.East);
+            Assert.True(menu.IsOpen);
+            Assert.AreEqual(group.Command, menu.HighlightedAction.Command);
+            Press(GamepadButton.South);
+            Select("CompanionGive|" + Uri.EscapeDataString(second.ID) + "|3");
+            AssertCost(tick, energy, speed, 0);
+            if (changeQuantity) second.GetPart<StackerPart>().StackCount = 2;
+            Confirm();
+            Assert.Contains(first, player.GetPart<InventoryPart>().Objects);
+            Assert.Contains(second, (changeQuantity ? player : follower).GetPart<InventoryPart>().Objects);
+            AssertCost(tick, energy, speed, changeQuantity ? 0 : 1);
+        }
+
         [Test] public void PackReaderIsFreeAndStaleTransferIsFree()
         {
             var item=Carry(player); int tick=input.TurnManager.TickCount, energy=input.TurnManager.GetEnergy(player), speed=input.TurnManager.GetSpeed(player);

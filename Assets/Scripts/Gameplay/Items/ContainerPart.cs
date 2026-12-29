@@ -92,7 +92,13 @@ namespace CavesOfOoo.Core
                 || !WorldResourceActions.Ground(context.Viewer, context.Zone)
                 || !WorldResourceActions.DisclosedGroundOccupant(ParentEntity, context.Zone, context.Cell))
                 return null;
-            return context.Viewer.Properties.ContainsKey(EmptyVisitKey) ? "Empty when you last checked." : null;
+            if (!context.Viewer.Properties.ContainsKey(EmptyVisitKey)) return null;
+            // Older files retained the prior visit after the player witnessed filing.
+            // Use that viewer's decision, never the hidden contents of the drawer.
+            if (ParentEntity.ID == StillleafSaltVault.CabinetId && StillleafFilePart.IsSealedFile(ParentEntity)
+                && context.Viewer.GetIntProperty(StillleafCustody.Outcome) == StillleafCustody.OutcomeFiled)
+                return null;
+            return "Empty when you last checked.";
         }
 
         public void AppendMenuStatus(DescribeContext context, List<string> lines)
@@ -230,6 +236,12 @@ namespace CavesOfOoo.Core
                 ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(owner),"Basket fill");
         }
 
+        // A delivery parcel must be on the ground for either transfer. Hand
+        // storage (satchels, baskets) has its own carried inventory view.
+        private const string SetDownParcel = "Drop the box, then interact underfoot to pack or unpack it.";
+        private bool CarriedParcel => ParentEntity?.HasPart<DeliveryStoragePart>() == true
+            && ParentEntity.GetPart<PhysicsPart>()?.InInventory != null;
+
         public override bool HandleEvent(GameEvent e)
         {
             if(!CampBoxWork.Handle(ParentEntity,e))return false;
@@ -245,7 +257,12 @@ namespace CavesOfOoo.Core
                     {
                         // The key-based lock contributes its own Unlock action.
                         if (ParentEntity?.GetPart<LockPart>()?.IsLocked != true && ParentEntity?.HasPart<GuestLockerPart>() != true)
-                            actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
+                        {
+                            if (StillleafFilePart.IsSealedFile(ParentEntity))
+                                actions.AddDisabled("Unlock", "unlock", "stillleaf-sealed", "The Indexer's salt seal holds the drawer shut.", 'u', 10);
+                            else
+                                actions.AddAction("Unlock", "unlock", "Unlock", 'u', 10);
+                        }
                     }
                     else if (OffersStorageView && LocalPorterReservationPart.Blocks(ParentEntity))
                     {
@@ -254,7 +271,9 @@ namespace CavesOfOoo.Core
                             actions.AddDisabled("Open", "open", "pickup-reserved",
                                 "This container is reserved for a delivery. Its contents stay here until pickup or cancellation.", 'o', 30);
                     }
-                    else if (AllowsCleanAccess)
+                    else if (CarriedParcel && WorldResourceActions.Carried(e.GetParameter<Entity>("Actor"), ParentEntity))
+                        actions.AddDisabled("Open", "open", "parcel-needs-ground", SetDownParcel, 'o', 30);
+                    else if (AllowsCleanAccess && !CarriedParcel)
                     {
                         if (OffersStorageView)
                             actions.AddActionWithHint("Open", "open", "OpenContainer", "View the contents or store items from your pack.", 'o', 30);
@@ -284,6 +303,12 @@ namespace CavesOfOoo.Core
                         MessageLog.Add($"The {ParentEntity.GetDisplayName()} is locked.");
                         e.Handled = true;
                         return false;
+                    }
+
+                    if (CarriedParcel)
+                    {
+                        if (WorldResourceActions.Carried(actor, ParentEntity)) MessageLog.Add(SetDownParcel);
+                        return true;
                     }
 
                     // Fire OpenContainer event for extensibility

@@ -78,6 +78,101 @@ namespace CavesOfOoo.Tests
             typeof(TradeUI).GetField(panel == 0 ? "_leftCursor" : "_rightCursor", Private).SetValue(ui, index);
         }
 
+        [Test]
+        public void ShopAndExamineDistinguishBlankTeachingPaperFromAnInscribedCopy()
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var blank = Give(trader, "GrimoireCopy");
+            ui.Open(trader);
+            Assert.That(ScreenText(ui), Does.Contain("blank grimoire copy"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("baker").And.Contain("lantern warden"));
+            Command(ui, "ShowConfirmation");
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("blank grimoire copy"));
+            Assert.That(PartRoundTripHelper.RoundTripEntity(blank).GetDisplayName(), Is.EqualTo("blank grimoire copy"));
+            Assert.AreEqual(20, TradeSystem.GetItemValue(blank));
+            Assert.True(TradeSystem.CanBeTraded(blank, player, trader, "Buy"));
+        }
+
+        [TestCase("KnowsPurifyWater", "")]
+        [TestCase("", "Hydromancy_ConjureRain")]
+        public void InscribedCopiesKeepTheirTitlesAndNeverClaimToBeBlank(string knowledge, string skill)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            var book = Give(trader, "GrimoireCopy");
+            book.GetPart<GrimoirePart>().KnowledgeProperty = knowledge;
+            book.GetPart<GrimoirePart>().SkillClassName = skill;
+            Assert.AreEqual("grimoire copy", book.GetDisplayName());
+            book.GetPart<RenderPart>().DisplayName = "Silt's field notes";
+            ui.Open(trader);
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("Silt's field notes").And.Not.Contain("blank"));
+            Assert.True(TradeSystem.CanBeTraded(book, player, trader, "Buy"));
+        }
+
+        static Entity BorrowNet(Entity player)
+        {
+            var net = Give(player, "KnotflaxCastNet");
+            net.GetPart<StackerPart>().MaxStack = 1;
+            net.SetTag("Rentable");
+            net.SetTag("FieldToolLoan");
+            net.AddPart(new RentalPart { InkPaid = 3, LessorBlueprintName = "Quartermaster" });
+            return net;
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoanShowsTheReturnInsteadOfAQuote(bool compose)
+        {
+            var (_, player, trader, ui) = Screen(Spread);
+            BorrowNet(player);
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (compose) ui.DealKey(KeyCode.D);
+            else Command(ui, "Render");
+            Assert.True(TradeLedgerTestReader.VisibleLabels(ui).Any(label => label.text == "On loan"));
+            Assert.That(ScreenText(ui), Does.Contain("1 Ink back").And.Not.Contain("[Enter] Sell").And.Not.Contain("Add one"));
+            Assert.That(ui.SelectedDecisionDetails(), Does.Contain("knotflax cast net").And.Contain("quartermaster")
+                .And.Contain("1 Ink back").And.Not.Contain("Price:").And.Not.Contain("For one:"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void LoanRefusedBeforeCheckoutButTheSameNetCanBeSoldOnceOwned(bool barter)
+        {
+            var (_, player, trader, ui) = Screen(barter ? Deep : Spread);
+            var net = BorrowNet(player);
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (barter)
+            {
+                ui.DealKey(KeyCode.Return);
+                ui.DealKey(KeyCode.RightArrow);
+                ui.DealKey(KeyCode.A);
+                Assert.True(ui.Deal.IsEmpty);
+            }
+            else
+            {
+                Command(ui, "ShowConfirmation");
+                Assert.AreEqual(false, typeof(TradeUI).GetField("_confirmActive", Private).GetValue(ui));
+            }
+            Assert.That(ui.StatusMessage, Does.Contain("loan"));
+            Assert.True(player.GetPart<InventoryPart>().Contains(net));
+            // Buying out a loan removes the part. Its rack tags are not a trade veto.
+            net.RemovePart(net.GetPart<RentalPart>());
+            ui.Open(trader);
+            Select(ui, 1, 0);
+            if (barter)
+            {
+                ui.DealKey(KeyCode.Return);
+                Assert.AreEqual(1, ui.Deal.Giving(net));
+            }
+            else
+            {
+                Command(ui, "ShowConfirmation");
+                Command(ui, "ConfirmTrade");
+                Assert.True(trader.GetPart<InventoryPart>().Contains(net));
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void ADramDealShowsWhoIsShortBeforeTheOffer(bool playerPays)
