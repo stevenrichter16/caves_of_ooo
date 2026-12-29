@@ -7,13 +7,15 @@ This is the handoff between production sessions. Read the [director's workflow](
 | Field | Current value |
 | --- | --- |
 | Scope | Wildlife pilot, ten existing creatures in two batches of five |
-| Starting point | Native wildlife, lighting and walking fixes are present at `bb1d8be2f`. Start from current `origin/main` with these docs. |
-| Production branch | `art/wildlife-pilot` on first start. Resume this branch on later runs. |
-| Progress | 0 of 10 audited for this pilot. No assets changed or approved by this tracker. |
-| Next action | Capture a native-size lineup and baseline gameplay for the ten subjects. Rank the observed problems and begin batch A. |
-| Last checkpoint | None yet. Record the tested revision and evidence path after the first pass. |
+| Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for both batches. |
+| Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
+| Progress | 0/10 through the live review. Unlabeled source and baseline test passes recorded. |
+| Next action | Capture the baseline in an isolated standalone player. Start W01–W05, then W06–W10. |
+| Last checkpoint | [First look](ArtReviews/Wildlife/Baseline/README.md) at `c2bdd13ec`. No assets changed. |
 
 These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
+
+**Persistent goal.** Audit all 100 existing idles, correct demonstrated misreads, verify native gameplay, save isolation and frame pacing, and publish evidence for both groups of five on this branch. Continue through both groups without routine sign-off. Stop at verified or retained rows, or document each independently irreducible blocker. Creative approval and a merge to `main` remain with the user.
 
 ## Wildlife queue
 
