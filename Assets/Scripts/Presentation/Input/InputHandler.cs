@@ -74,6 +74,7 @@ namespace CavesOfOoo.Rendering
         // A menu shortcut such as S (sleep) must be released before the
         // same held key can become ordinary movement after the menu closes.
         private KeyCode _worldActionKeyToRelease = KeyCode.None;
+        private float _fxWaitStartedAt;
         // Initialized to large-negative so the first tap of `.` fires
         // instantly (Time.time - (-999) always exceeds WaitHoldDelay).
         private float _lastWaitTime = -999f;
@@ -302,6 +303,7 @@ namespace CavesOfOoo.Rendering
 
         private void Update()
         {
+            if (SpellFxSettingsPanel.IsOpen) return;
             using (PerformanceMarkers.Input.Update.Auto())
             {
                 if (PlayerEntity == null || CurrentZone == null || TurnManager == null)
@@ -1968,14 +1970,22 @@ namespace CavesOfOoo.Rendering
             {
                 // DIAG [Phase4d] — upstream-most log. Click detected in look mode.
                 int clickX = -1, clickY = -1;
+                Entity sceneOwner = null;
+                bool pickedSceneOwner = ZoneRenderer != null &&
+                    ZoneRenderer.TryScreenToSceneOwner(Input.mousePosition, Camera.main, out sceneOwner, out clickX, out clickY);
                 bool screenResolved = ZoneRenderer != null &&
-                    ZoneRenderer.ScreenToZoneCell(Input.mousePosition, Camera.main, out clickX, out clickY);
+                    (pickedSceneOwner || ZoneRenderer.ScreenToZoneCell(Input.mousePosition, Camera.main, out clickX, out clickY));
                 if (screenResolved)
                 {
                     _worldCursorState.SetPosition(clickX, clickY);
                     ClampLookCursorToVisibleFrame();
                     RefreshLookSnapshot();
-                    OpenWorldActionMenuOrThrow(_worldCursorState.X, _worldCursorState.Y);
+                    if (pickedSceneOwner)
+                    {
+                        _worldActionMenuReturnState = InputState.LookMode;
+                        OpenWorldActionMenuFor(sceneOwner, CurrentZone.GetCell(clickX, clickY), includeBackRow: false);
+                    }
+                    else OpenWorldActionMenuOrThrow(_worldCursorState.X, _worldCursorState.Y);
                     _lastMoveTime = Time.time;
                     return;
                 }
@@ -2077,7 +2087,7 @@ namespace CavesOfOoo.Rendering
 
             _lastLookMousePosition = mouse;
 
-            if (!ZoneRenderer.ScreenToZoneCell(mouse, Camera.main, out int x, out int y))
+            if (!ZoneRenderer.ScreenToLookCell(mouse, Camera.main, out int x, out int y))
                 return;
 
             if (x == _worldCursorState.X && y == _worldCursorState.Y)
@@ -2290,6 +2300,7 @@ namespace CavesOfOoo.Rendering
 
             ExitThrowTargetingToNormal();
             _inputState = InputState.WaitingForFxResolution;
+            _fxWaitStartedAt = Time.realtimeSinceStartup;
         }
 
         private void CancelThrowTargeting()
@@ -2396,6 +2407,24 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            // Contact cells containing real props or loose items retain the
+            // normal individual/pile picker. Bare terrain at a large object's
+            // side resolves to that footprint's actual owner instead.
+            bool hasLocalObject = false;
+            foreach (var occupant in cell.Objects)
+            {
+                if (occupant != null && !WorldInteractionSystem.IsTerrain(occupant))
+                {
+                    hasLocalObject = true;
+                    break;
+                }
+            }
+            var footprintOwner = MorrowfastSceneRuntime.BlockingOwner(cell);
+            if (!hasLocalObject && footprintOwner != null && footprintOwner.HasPart<MorrowfastPropPart>())
+            {
+                OpenWorldActionMenuFor(footprintOwner, CurrentZone.GetEntityCell(footprintOwner), includeBackRow: false);
+                return;
+            }
             Entity target = WorldInteractionSystem.ResolveTarget(cell);
             if (target == null)
             {
@@ -2415,7 +2444,8 @@ namespace CavesOfOoo.Rendering
                 var pileRows = WorldInteractionSystem.BuildPileSummaryActions(cell, PlayerEntity);
                 if (pileRows.Count > 0)
                 {
-                    WorldActionMenuUI.Open(PlayerEntity, target, cell, pileRows, CurrentZone);
+                    WorldActionMenuUI.Open(PlayerEntity, target, cell, pileRows, CurrentZone,
+                        isPileSummary: true);
                     _inputState = InputState.WorldActionMenuOpen;
                     EnterCenteredPopupOverlayView();
                     return;
@@ -2690,8 +2720,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
-            // Special case: pile-cell Examine → cell description rather than
-            // target's individual Examine.
+            // Only the pile SUMMARY examines the whole cell. A selected owner's
+            // menu uses its own Examine even when it shares that same cell.
             if (isPileCell && action.Command == "Examine")
             {
                 MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
@@ -2733,6 +2763,41 @@ namespace CavesOfOoo.Rendering
                     EndTurnAndProcess();
                     RequestZoneRedraw("Inventory.Pickup");
                 }
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Clearing is a real turn only on successful simulation mutation. The
+            // generic inventory event path deliberately has no turn cost, so this
+            // belongs beside Take/Break and cannot be dispatched through that path.
+            if (MorrowfastQuests.IsWorldCommand(action.Command))
+            {
+                if (MorrowfastQuests.TryWorldAction(target, PlayerEntity, CurrentZone, action.Command, out int cost) && cost > 0)
+                    EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                RequestZoneRedraw("Morrowfast.QuestAction");
+                return;
+            }
+            if (action.Command == MorrowfastPropPart.ClearCommand || action.Command == MorrowfastPropPart.RoofCommand
+                || action.Command == MorrowfastDoorPart.OpenCommand || action.Command == MorrowfastDoorPart.CloseCommand)
+            {
+                bool changed = false;
+                if (action.Command == MorrowfastPropPart.ClearCommand)
+                    changed = target.GetPart<MorrowfastPropPart>()?.TryRemove(PlayerEntity, CurrentZone) == true;
+                else if (action.Command == MorrowfastPropPart.RoofCommand)
+                {
+                    var prop = target.GetPart<MorrowfastPropPart>();
+                    changed = prop != null && prop.TrySetRoofLifted(PlayerEntity, CurrentZone, !MorrowfastSceneRuntime.IsRoofLifted(CurrentZone, prop.ComponentId));
+                }
+                else changed = target.GetPart<MorrowfastDoorPart>()?.TrySetOpen(PlayerEntity, CurrentZone, action.Command == MorrowfastDoorPart.OpenCommand) == true;
+                if (changed) EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+            if (action.Command == FellingScenePropPart.ClearCommand)
+            {
+                if (target.GetPart<FellingScenePropPart>()?.TryClear(PlayerEntity, CurrentZone) == true)
+                    EndTurnAndProcess();
                 _inputState = _worldActionMenuReturnState;
                 return;
             }
@@ -3290,8 +3355,10 @@ namespace CavesOfOoo.Rendering
 
         private void HandleWaitingForFxResolution()
         {
-            if (ZoneRenderer != null && ZoneRenderer.HasBlockingFx)
+            bool timedOut = Time.realtimeSinceStartup - _fxWaitStartedAt >= WorldFxPlayback.HardTimeoutSeconds;
+            if (!timedOut && ZoneRenderer != null && ZoneRenderer.isActiveAndEnabled && ZoneRenderer.HasBlockingFx)
                 return;
+            if (timedOut) ZoneRenderer?.CancelWorldFx();
 
             _inputState = InputState.Normal;
             _pendingAbility = null;
@@ -3335,6 +3402,7 @@ namespace CavesOfOoo.Rendering
             if (blocksTurnAdvance)
             {
                 _inputState = InputState.WaitingForFxResolution;
+                _fxWaitStartedAt = Time.realtimeSinceStartup;
                 _lastMoveTime = Time.time;
                 SyncHotbarState();
                 return;

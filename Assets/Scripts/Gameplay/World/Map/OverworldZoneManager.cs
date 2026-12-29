@@ -45,6 +45,13 @@ namespace CavesOfOoo.Core
             if (!WorldMap.InBounds(wx, wy))
                 return base.GetPipelineForZone(zoneID);
 
+            if (zoneID == MultiCellPilotRuntime.ZoneID)
+            {
+                var pilot = new ZoneGenerationPipeline();
+                pilot.AddBuilder(new MultiCellPilotBuilder());
+                return pilot;
+            }
+
             BiomeType biome = WorldMap.GetBiome(wx, wy);
             var poi = WorldMap.GetPOI(wx, wy);
 
@@ -56,7 +63,12 @@ namespace CavesOfOoo.Core
             // the POI, and a sinkhole's own descent and floor generated
             // as generic caves.
             if (poi != null && poi.Type == POIType.Sinkhole)
+            {
+                if (GinmereCompositionPlan.IsSupportedZone(zoneID) && poi.Name == "Ginmere"
+                    && SinkholeArchetypes.ForSite(poi) == SinkholeArchetype.DrownedSima)
+                    return CreateGinmerePipeline(biome, wz, GetTierForCoords(wx, wy));
                 return CreateSinkholePipeline(biome, poi, wx, wy, wz);
+            }
 
             // Underground zones use a dedicated pipeline
             if (wz > 0)
@@ -106,13 +118,13 @@ namespace CavesOfOoo.Core
                 // authored map ships walkable, not that it ships
                 // finished.
                 case BiomeType.Spread:
-                    return CreateSpreadPipeline(tier);
+                    return CreateSpreadPipeline(tier, composed: SpreadCompositionPlan.IsWildernessZone(zoneID));
                 case BiomeType.Sodden:
-                    return CreateSoddenPipeline(tier);
+                    return CreateSoddenPipeline(tier, composed: SoddenCompositionPlan.IsWildernessZone(zoneID));
                 case BiomeType.Beating:
                     if (zoneID == TenthFireZoneID)
                         return CreateTenthFirePipeline(tier);
-                    return CreateBeatingPipeline(tier, zoneID);
+                    return CreateBeatingPipeline(tier, zoneID, composed: BeatingCompositionPlan.IsWildernessZone(zoneID));
                 case BiomeType.Grovelands:
                 {
                     // W4.4 SM-D (R8): the Bloom-front registers HERE —
@@ -130,14 +142,14 @@ namespace CavesOfOoo.Core
                     // fauna, which belongs.
                     if (zoneID == WovenDollZoneID)
                         return CreateWovenDollPipeline(tier);
-                    var grove = CreateGrovelandsPipeline(tier);
+                    var grove = CreateGrovelandsPipeline(tier, composed: true);
                     grove.AddBuilder(new BloomFrontBuilder());
                     return grove;
                 }
                 case BiomeType.Overwrit:
-                    return CreateOverwritPipeline(tier);
+                    return CreateOverwritPipeline(tier, zoneID);
                 case BiomeType.Stump:
-                    return CreateStumpPipeline(tier, StumpBands.BandAt(wx, wy));
+                    return CreateStumpPipeline(tier, StumpBands.BandAt(wx, wy), composed: StumpCompositionPlan.IsWildernessZone(zoneID));
 
                 case BiomeType.Cave:
                 default:
@@ -229,6 +241,32 @@ namespace CavesOfOoo.Core
         /// not the generic <c>depth/3 + 1</c> the anonymous cave stack
         /// uses. The two formulas would have disagreed; this is the one
         /// that holds for holes.</para></summary>
+        private ZoneGenerationPipeline CreateGinmerePipeline(BiomeType biome, int depth, int surfaceTier)
+        {
+            var pipeline=new ZoneGenerationPipeline();
+            pipeline.AddBuilder(new GinmereCompositionBuilder(WorldSeed));
+            string floor=depth==0?"Grass":"SandstoneFloor";
+            pipeline.AddBuilder(new ConnectivityBuilder { FloorBlueprint=floor });
+            if(depth==0) pipeline.AddBuilder(new SinkholeMouthBuilder(this));
+            else
+            {
+                pipeline.AddBuilder(new StairsUpBuilder(this));
+                pipeline.AddBuilder(new StairsDownBuilder(this));
+                pipeline.AddBuilder(new StairConnectorBuilder(floor));
+            }
+            pipeline.AddBuilder(new GinmereArrivalReservationBuilder());
+            pipeline.AddBuilder(new HazardTerrainBuilder(depth==0?biome:BiomeType.Cave,underground:depth>0));
+            if(depth==2)pipeline.AddBuilder(new PopulationBuilder(PopulationTable.StumpSima()));
+            pipeline.AddBuilder(new PopulationBuilder(depth==0?PopulationTable.GetBiomeTable(biome,surfaceTier)
+                :PopulationTable.UndergroundTier(depth)) { HabitatFilter=StumpFaunaHabitat.Allows });
+            pipeline.AddBuilder(new ContainerBuilder(depth==0?biome:BiomeType.Cave,
+                depth==0?surfaceTier:System.Math.Min(surfaceTier+1,8),
+                depth==0?ContainerPlacementService.ZoneKind.Wilderness:ContainerPlacementService.ZoneKind.Underground));
+            if(depth==0)pipeline.AddBuilder(new TradeStockBuilder());
+            if(depth==2)pipeline.AddBuilder(new GinmereNestFinalizer());
+            return pipeline;
+        }
+
         private ZoneGenerationPipeline CreateSinkholePipeline(
             BiomeType biome, PointOfInterest poi, int wx, int wy, int wz)
         {
@@ -429,8 +467,9 @@ namespace CavesOfOoo.Core
         /// that started the overhaul: every Spread chunk used to be the
         /// same clearing with the grass moved around.</para>
         /// </summary>
-        private ZoneGenerationPipeline CreateSpreadPipeline(int tier = 1)
+        private ZoneGenerationPipeline CreateSpreadPipeline(int tier = 1, bool composed = false)
         {
+            if (composed) return CreateSurfacePipeline(BiomeType.Spread, tier, new SpreadCompositionBuilder(WorldSeed));
             var pipeline = CreateSurfacePipeline(BiomeType.Spread, tier,
                 new JungleBuilder { SeedChance = 40, TreeChance = 0.04f });
             pipeline.AddBuilder(new SpreadFormationBuilder());
@@ -448,8 +487,9 @@ namespace CavesOfOoo.Core
         /// <summary>The Sodden — the flood's country. Wetter and more
         /// choked than the Spread; W3 brings the mires and the
         /// Bog-Taken.</summary>
-        private ZoneGenerationPipeline CreateSoddenPipeline(int tier = 1)
+        private ZoneGenerationPipeline CreateSoddenPipeline(int tier = 1, bool composed = false)
         {
+            if (composed) return CreateSurfacePipeline(BiomeType.Sodden, tier, new SoddenCompositionBuilder(WorldSeed));
             var pipeline = CreateSurfacePipeline(BiomeType.Sodden, tier,
                 new JungleBuilder { SeedChance = 52, TreeChance = 0.14f });
             // W3.1 (Docs/FELLING-W3-PLAN.md): the anti-sameness machine
@@ -491,8 +531,9 @@ namespace CavesOfOoo.Core
         public static readonly string[] AuthoredWildernessZoneIDs =
             { TenthFireZoneID, WovenDollZoneID };
 
-        private ZoneGenerationPipeline CreateBeatingPipeline(int tier = 1, string zoneID = null)
+        private ZoneGenerationPipeline CreateBeatingPipeline(int tier = 1, string zoneID = null, bool composed = false)
         {
+            if (composed) return CreateSurfacePipeline(BiomeType.Beating, tier, new BeatingCompositionBuilder(WorldSeed));
             var pipeline = CreateSurfacePipeline(BiomeType.Beating, tier,
                 new DesertBuilder { WallThreshold = 0.88f, RockChance = 0.06f });
             // W2.1 (Docs/FELLING-W1-W2-PLAN.md §7.6): the anti-sameness
@@ -552,13 +593,18 @@ namespace CavesOfOoo.Core
 
         /// <summary>The Grovelands — Choir country. Dense growth with
         /// open cathedral floors between.</summary>
-        private ZoneGenerationPipeline CreateGrovelandsPipeline(int tier = 1)
+        private ZoneGenerationPipeline CreateGrovelandsPipeline(int tier = 1, bool composed = false)
         {
-            var pipeline = CreateSurfacePipeline(BiomeType.Grovelands, tier,
-                new JungleBuilder { SeedChance = 50, TreeChance = 0.16f });
-            // W4.1 (Docs/FELLING-W4-PLAN.md): the anti-sameness machine
-            // reaches Choir country — groves, fens, walls, the fields.
-            pipeline.AddBuilder(new GrovelandsFormationBuilder());
+            if (!composed)
+            {
+                var legacy = CreateSurfacePipeline(BiomeType.Grovelands, tier,
+                    new JungleBuilder { SeedChance = 50, TreeChance = 0.16f });
+                legacy.AddBuilder(new GrovelandsFormationBuilder());
+                return legacy;
+            }
+            var composition = new GrovelandsCompositionBuilder(WorldSeed);
+            var pipeline = CreateSurfacePipeline(BiomeType.Grovelands, tier, composition);
+            pipeline.AddBuilder(new GrovelandsFormationBuilder { Composition = composition });
             return pipeline;
         }
 
@@ -568,15 +614,41 @@ namespace CavesOfOoo.Core
         /// should be FULL. W7 adds the bleeds; the emptiness is already
         /// the point.
         /// </summary>
-        private ZoneGenerationPipeline CreateOverwritPipeline(int tier = 1)
-            => CreateSurfacePipeline(BiomeType.Overwrit, tier,
-                new DesertBuilder { WallThreshold = 0.97f, RockChance = 0.005f });
+        private ZoneGenerationPipeline CreateOverwritPipeline(int tier = 1, string zoneID = null)
+        {
+            if (!OverwritCompositionPlan.IsWildernessZone(zoneID))
+                return CreateSurfacePipeline(BiomeType.Overwrit, tier,
+                    new DesertBuilder { WallThreshold = 0.97f, RockChance = 0.005f });
+            var pipeline = new ZoneGenerationPipeline();
+            var terrain=new OverwritCompositionBuilder(WorldSeed);
+            pipeline.AddBuilder(terrain);
+            pipeline.AddBuilder(new ConnectivityBuilder { FloorBlueprint = "OverwritGround" });
+            // Existing underground entry remains at the rim. The Blank stays
+            // flat; native ruins circulation remains outside this surface scope.
+            if (OverwritCompositionPlan.IsRimZone(zoneID))
+                pipeline.AddBuilder(new CaveEntranceBuilder(this) { PlacementFilter=(zone,cell)=>
+                    terrain.Plan!=null&&terrain.Plan.IsRim(cell.X,cell.Y)
+                    &&!terrain.Plan.IsApproach(cell.X,cell.Y)&&!zone.GenReservedCells.Contains((cell.X,cell.Y)) });
+            return pipeline;
+        }
 
         /// <summary>The Stump — the petrified tepui. Rock and
         /// fissure.</summary>
         private ZoneGenerationPipeline CreateStumpPipeline(
-            int tier = 1, StumpBand band = StumpBand.None)
+            int tier = 1, StumpBand band = StumpBand.None, bool composed = false)
         {
+            if (composed)
+            {
+                var terrain = new StumpCompositionBuilder(WorldSeed);
+                var composedPipeline = CreateSurfacePipeline(BiomeType.Stump, tier, terrain);
+                composedPipeline.RemoveBuilders<LandmarkBuilder>();
+                composedPipeline.AddBuilder(new LandmarkBuilder(BiomeType.Stump, tier,
+                    StumpCompositionBuilder.CreateLandmarkCatalog()));
+                composedPipeline.RemoveBuilders<PopulationBuilder>();
+                composedPipeline.AddBuilder(new StumpHabitatPopulationBuilder(terrain,
+                    PopulationTable.GetStumpTable(band, tier)));
+                return composedPipeline;
+            }
             // W6.2a — the W0 placeholder (CaveBuilder 50/0.44, "rock
             // and fissure") produced ~86% wall and zones that often
             // could not be crossed at all (probe: open=245 of 1794,
@@ -645,6 +717,11 @@ namespace CavesOfOoo.Core
         private ZoneGenerationPipeline CreateVillagePipeline(BiomeType biome, PointOfInterest poi, string zoneID)
         {
             var pipeline = new ZoneGenerationPipeline();
+            if (zoneID == MorrowfastSceneRuntime.ZoneID && poi.Profile == "Morrowfast")
+            {
+                pipeline.AddBuilder(new MorrowfastBuilder());
+                return pipeline;
+            }
             bool isStartingTown = zoneID == VillagePopulationBuilder.StartingVillageZoneId;
             pipeline.AddBuilder(new VillageBuilder(biome, poi, SettlementManager, largeTown: isStartingTown));
 
@@ -807,6 +884,8 @@ namespace CavesOfOoo.Core
             SetTurnProvider(turnProvider);
         }
 
+        protected override void OnZoneAttached(Zone zone) => AreaCompositionScope.Attach(zone,WorldMap);
+
         protected override void OnZoneGenerated(Zone zone, string zoneID)
         {
             if (!WorldMap.IsOverworldZoneID(zoneID))
@@ -850,6 +929,13 @@ namespace CavesOfOoo.Core
 
             if (!WorldMap.InBounds(wx, wy))
                 return;
+
+            if (zoneID == MultiCellPilotRuntime.ZoneID)
+            {
+                zone.AmbientTint = StumpBands.BaseTint;
+                zone.AmbientLevel = Zone.DefaultAmbientLevel;
+                return;
+            }
 
             zone.AmbientTint = GetBiomeTint(WorldMap.GetBiome(wx, wy));
             zone.AmbientLevel = Zone.DefaultAmbientLevel;
@@ -942,6 +1028,14 @@ namespace CavesOfOoo.Core
 
         protected override void PrepareZoneForAccess(string zoneID)
         {
+            if (zoneID == MultiCellPilotRuntime.ZoneID)
+            {
+                WorldMap.RehydrateMultiCellPilot();
+                if (CachedZones.TryGetValue(zoneID, out var cachedPilot))
+                    MultiCellPilotRuntime.UpgradeCachedZone(cachedPilot, Factory);
+                return;
+            }
+
             if (!WorldMap.IsOverworldZoneID(zoneID))
                 return;
 
@@ -970,10 +1064,22 @@ namespace CavesOfOoo.Core
                 return;
 
             var poi = WorldMap.GetPOI(wx, wy);
+            // Authored scenery upgrades a previously cached legacy site without
+            // regenerating unrelated saved occupants or changing the travel route.
+            if (poi?.Type == POIType.FellingSite && zoneID == FellingSiteBuilder.ZoneID
+                && CachedZones.TryGetValue(zoneID, out var cachedFelling))
+                FellingSceneRuntime.UpgradeCachedZone(cachedFelling, Factory);
             if (poi == null || poi.Type != POIType.Village)
                 return;
 
             SettlementManager.GetOrCreateSettlement(zoneID, poi);
+            // Authored owners, finite stock and house state must survive visits.
+            if (zoneID == MorrowfastSceneRuntime.ZoneID && poi.Profile == "Morrowfast")
+            {
+                if (CachedZones.TryGetValue(zoneID, out var morrowfast))
+                    MorrowfastSceneRuntime.UpgradeCachedZone(morrowfast, Factory);
+                return;
+            }
             bool changed = SettlementManager.AdvanceSettlement(zoneID, GetCurrentTurn());
             if (changed && (ActiveZone == null || ActiveZone.ZoneID != zoneID))
                 UnloadZone(zoneID);

@@ -1,6 +1,10 @@
 # Overwrit — the Blank and its Rim
 
-Status: complete and installed. Final targeted gate 396/396. Full suite 12,570 total / 12,538 passed / 32 unchanged baseline failures / zero C# errors. All 307 new feature cases pass; the suite also adds one surrounding equipment countercontrol.
+Status: native plan, content, manager integration and adversarial specifications
+are implemented; refinement and final verification are in progress. AR02 API
+RED, AR04 circulation RED and AR05 rim-placement RED are recorded. No final
+GREEN claim yet. CoO-original composition, no Qud parity claim. This is ordinary
+physical surface work, not W7's authored bleed/underreading feature.
 
 ## Scope and verification sweep
 
@@ -19,7 +23,6 @@ all underground addresses remain outside composition routing.
 | Selecting a rim world address keeps its stairs in the physical margin | A rim chunk still contains a large blank interior. AR05 found stairs in that interior at three seeds. The existing CaveEntranceBuilder receives a scoped cell filter requiring the actual eight-cell rim strip and clear approaches/aprons; default callers retain their previous placement behavior. Underground and excluded routes remain unchanged. |
 | A non-null factory result proves valid content | Parts and parameter assignment fail softly. Missing Render/Physics or contradictory fields can produce non-null, invisible or obstructing owners. AR10 confirmed all 27 corruption cases returned false success. Every exact staged owner now receives part/field contract validation before any native owner or reservation is committed. |
 | World manager seed 0 is an explicit deterministic zero | Its constructor treats zero as an Environment.TickCount request. AR09 exposed a fixture comparing that actual world against a literal-zero pure plan. Manager-backed cases now use 2048; pure-plan zero coverage remains. No production seed behavior changed. |
-| Address eligibility proves a managed graph belongs to this composition | A runtime village/camp at an eligible address owns its own native pipeline. AR10 proved the renderer still claimed it. AreaCompositionScope now attaches each managed graph to its own world map, checks current POI authority and is reattached on restore/cache access without a saved marker. Standalone test graphs retain finite-address authority. |
 | Benches promise resting or underreading | New pilgrimage fixtures are physical examinable objects only. No Restable, Harvestable, underreading, conversation, or invented historical inscription. |
 
 Read: CLAUDE.md; PERF-FOUNDATION.md; Lore/10_Bible.md; Lore/Design/THE-OVERWRIT.md;
@@ -80,40 +83,28 @@ the Unsaying or guarantee a field-scribe encounter in every world seed.
 
 ## Performance and honesty
 
-Only fresh generation allocates plans and staging collections. Runtime address
-and facing checks use cached dictionaries; the managed-graph scope check uses
-a weak zone-keyed context and the current map's biome/POI lookup. Existing
-dirty-cell ownership and mesh batches handle rendering; no runtime voxel
-construction, per-voxel GameObjects or new per-frame generators/allocations.
-Static previews establish composition, not live feel, animation or measured
-frame rate. No save migration is requested.
+Only fresh generation allocates plans and staging collections. Runtime scope
+and facing checks are cached dictionary lookups. Existing dirty-cell ownership
+and mesh batches handle rendering; no runtime voxel construction, per-voxel
+GameObjects or new per-frame work. Static previews will establish composition,
+not live feel, animation or measured frame rate. No save migration is requested.
 
 ## Self-review and deferred work
 
 - 🟡 Corrected after observed RED: ordinary rim-world routing still admitted
   cave stairs into the blank interior; scoped cell filtering now protects the
-  physical margin. AR17 verifies the correction.
+  physical margin. Verification of that correction is pending.
 - 🟡 Corrected after observed RED: removing ordinary library stamps made an
   already missing shop entry material to circulation. Drying Breeze is now
-  in ArcanistStock; native renewal passes in AR09 and AR17.
+  in ArcanistStock; the AR09 renewal case passes, with final regression pending.
 - 🟡 Corrected after observed RED: all 27 malformed non-null native owner
   hypotheses in AR10 falsely succeeded. Exact-instance staging now checks
-  semantic contracts before committing terrain or reservations; AR17 GREEN.
-- 🟡 Corrected after observed RED: runtime POI graphs at eligible addresses
-  could inherit presentation authority. The zone-local map hook now vetoes
-  them, releases an already bound surface, and permits a later valid Bind to
-  recover without regenerating any native owner. Restore/cache and separate-
-  world counterchecks pass in AR17.
+  semantic contracts before committing terrain or reservations; GREEN pending.
 - 🔵 Fixture correction: actual world seed 0 and literal pure-plan seed 0 were
   different worlds by existing constructor contract. Native world comparisons
   now use explicit seed 2048, preserving pure-plan zero coverage.
-- 🟡 Corrected after independent review and AR16 RED: movable Ginmere family
-  variants still included their zone address, rerolling an unchanged torch or
-  frog across the descent. The fix removes that component only for movable
-  new-family owners. All five cross-depth regressions and static-scenery
-  counterchecks pass in AR17; generic single-body aliases remain symmetry pins.
-- 🧪 Final full-suite comparison is pending; AR17 covers the targeted feature
-  and surrounding manager/sinkhole tests, not the entire game.
+- 🟡 Pending verification: all 22 complete native routes, fixture presentation,
+  destruction, cave reciprocity on the rim, native loot and full regression.
 - 🔵 Corrected: named-place checks alone miss the Unsaying; old library comments
   overstate exclusive circulation because ArcanistStock now has most entries.
 - ⚪ No authored Unsaying, threshold triggers, bleed mask, held bleed, deep
@@ -121,33 +112,6 @@ frame rate. No save migration is requested.
 - 🧪 Live input feel and runtime performance need separate live evidence.
 - ⚪ The render/source contracts are CoO-original. The review reference for
   the art/composition pass is the game's Overwrit canon, not a Qud parity port.
-
-### Independent final cold-eye review
-
-Re-read current shared scope and movable variant integration after AR17. No
-remaining material bug found within the reviewed lifecycle, ownership and
-movement surfaces. The scope hook covers new generation, cached access,
-SetActiveZone and ReplaceLoadedState. Actual save decoding replaces the map
-before attaching restored graphs. No new saved field or gameplay re-creation
-is involved. Rejected presentation releases its owned surface, equipment views
-and patch meshes while leaving borrowed assets and native owners intact.
-
-Inspected all 21 images in `AR18-final-native-preview` at seeds 64, 1729 and
-729490642: four Overwrit compositions and three Ginmere levels. Overwrit stays
-flat, stoneless and nearly empty; equal-height shoots cluster in the appropriate
-margin. Green/Dry/Pilgrimage are adjacency roles, not permission to invent
-different busy ecologies. The three sampled pilgrimage views have no benches;
-rare fixture presence, accessible aprons, inward orientation and destruction
-are established by separate native/mesh tests rather than claimed from these
-screenshots. Ginmere's broad cliffs, connected terrace spaces and irregular
-water-bank frog placement read distinctly, with no remaining material visual
-regression observed. The hole is still native cell/void presentation, not a new
-physical height simulation.
-
-Can verify: native identities, exact scope, targeted tests, current mesh
-ownership, static geometry and composition. Cannot verify from these captures:
-live movement feel, animation quality, long-session performance, every seed or
-authored W7 mysteries that this feature intentionally does not implement.
 
 ## Implementation log
 
@@ -195,39 +159,13 @@ authored W7 mysteries that this feature intentionally does not implement.
   Changed only manager-backed zero seed attributes to 2048. Current code is
   ready for focused GREEN verification; final native previews/full suite remain
   pending.
-- 2026-09-15 AR16/AR17: Independent shared integration review found the
-  cross-depth movable-body reroll and authored a separate 20-case rendering
-  adversarial fixture. AR16 was 307 total / 302 pass / five fail: the five
-  cross-depth Ginmere families were actual RED, while within-zone movement,
-  shared single-model roles and static coordinate variation remained correct.
-  Root then removed the zone component only from movable new-family variant
-  keys. AR17 is 350 total / 350 pass / zero fail / zero C# errors, including
-  43 surrounding manager/sinkhole cases. Native malformed-content, circulation,
-  rim, scope-lifecycle, art and rendering gates are now GREEN.
-- 2026-09-15 final review: Inspected the final AR18 image set directly after
-  it became available (21 native views), plus current scope and cross-depth
-  production. No remaining material finding in this bounded review. Honest
-  visual/lifecycle limits are recorded above; full-suite close-out is pending.
 
 ## Files owned by this implementation
 
 - NEW OverwritCompositionPlan.cs and Builders/OverwritCompositionBuilder.cs.
 - NEW OverwritCompositionTests.cs and OverwritCompositionAdversarialTests.cs,
   with metadata.
-- NEW AreaCompositionRenderingAdversarialTests.cs, with metadata, for the
-  independent shared-rendering movement review.
 - Surgical Objects.json native identities and LootTables.json ArcanistStock
   correction.
 - This living document. Root owns manager/rendering integration; the art agent
   owns the reusable voxel kit. No unrelated edits, staging or commits here.
-
-## Final close-out
-
-AR21 targeted:396/396. AR22 full:12,570 total,12,538 pass,32 failures whose
-names and messages exactly match AR01; zero new failures and zero C# errors.
-All307 new feature cases pass, plus one added surrounding equipment control.
-Final AR18 native gallery contains21 views with zero missing meshes and zero
-unmodeled visible owners. Main-project art is installed;405 source/art files
-match the isolated copy and196 task metadata GUIDs have no collisions. Static
-captures do not establish live input/HUD/lighting feel or sustained FPS. See
-`OVERWRIT-GINMERE-COMPOSITION-PLAN.md` for the exact mixed-file commit boundary.

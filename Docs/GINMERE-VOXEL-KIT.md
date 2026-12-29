@@ -1,6 +1,6 @@
 # Ginmere voxel art kit
 
-Status: complete and installed. Final targeted gate 396/396. Full suite 12,570 total / 12,538 passed / 32 unchanged baseline failures / zero C# errors. All 307 new feature cases pass; the suite also adds one surrounding equipment countercontrol.
+Status: all64 models rebuilt in isolated AR12 and expanded art/native rendering cases pass AR13, 2026-09-15. Final combined regression and native preview review remain with the parent. CoO-original visual composition, not a Qud source port.
 
 Ginmere's sixty-four models form sixteen four-variant families. Broad gray strata enclose low dry shelves and continuous dark water. Small indigenous fauna and an expedition's ordinary supplies give the descent readable activity without disguising native travel or collision. The kit is reusable source generation, not a manually arranged preview scene.
 
@@ -67,14 +67,3 @@ Build entry point is `CavesOfOoo.Editor.GinmereVoxelKitBuilder.Run`, writing `As
 - AR12 rebuilt the expanded64-model Ginmere kit alongside Overwrit (80 total), zero C# errors. AR13 art/rendering run reports138 total,137 pass and only the unrelated intended Overwrit source-color RED; all four appended Ginmere families, native-owner census and runtime-POI veto cases pass. Final full regression and final-layout previews remain parent-owned.
 
 - Final source/metadata cold-eye: checked every new family against exact native alias/height/ownership rules, connected limb/support geometry, one-cell bounds, two-color budget and strict library failure paths. No additional notable source finding remains after the growth/color corrections. Read-only audit of the AR12 isolated resource directory found64 meshes,64 prefabs and129 unique asset metadata entries, plus the unique folder metadata. Every prefab contains exactly one GameObject, Transform, MeshFilter and MeshRenderer; no extra component, collider, script or transform offset. All new resource/folder GUIDs occur once across isolated Assets. The original project resource export remains parent-owned. This audit precedes the final neutral-floor rebuild and does not claim final live visuals/performance.
-
-## Final close-out
-
-AR21 targeted:396/396. AR22 full:12,570 total,12,538 pass,32 failures whose
-names and messages exactly match AR01; zero new failures and zero C# errors.
-All307 new feature cases pass, plus one added surrounding equipment control.
-Final AR18 native gallery contains21 views with zero missing meshes and zero
-unmodeled visible owners. Main-project art is installed;405 source/art files
-match the isolated copy and196 task metadata GUIDs have no collisions. Static
-captures do not establish live input/HUD/lighting feel or sustained FPS. See
-`OVERWRIT-GINMERE-COMPOSITION-PLAN.md` for the exact mixed-file commit boundary.

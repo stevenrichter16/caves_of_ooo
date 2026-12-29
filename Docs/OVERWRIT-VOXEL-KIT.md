@@ -1,6 +1,6 @@
 # Overwrit voxel art kit
 
-Status: complete and installed. Final targeted gate 396/396. Full suite 12,570 total / 12,538 passed / 32 unchanged baseline failures / zero C# errors. All 307 new feature cases pass; the suite also adds one surrounding equipment countercontrol.
+Status: rebuilt16-model kit and uniform growth pass AR13. Final neutral floor source change follows the sole sampled-color RED; final rebuild is pending, 2026-09-15. CoO-original visual composition, not a Qud source port.
 
 The kit expresses deliberate absence with sixteen models in four families. Ground is one uninterrupted muted surface. New growth shares one height. The rare rim furnishings have useful silhouettes but no inscriptions, invented religious symbols, glow, or decorative rubble. Native placement keeps stone posts and benches at the rim; the art library never creates them in the blank interior.
 
@@ -50,14 +50,3 @@ Authoring runs offline in `CavesOfOoo.Editor.OverwritVoxelKitBuilder.Run`, writi
 - AR12 rebuilt all80 models across both kits with zero C# errors. AR13 reports138 total,137 passed and exactly one expected color failure: source swatch4 chroma0.129411787 exceeds0.09. All upward-growth-tip and native ownership cases pass. Changed only Overwrit Ground's constant swatch4→35=(166,174,155), preserving geometry, height, material, variant count and shared palette files. The source-color test samples the real texture, so this fixes a measured yellow/sandy appearance rather than renaming the region. Final rebuild/verification remains with the parent.
 
 - Final source/metadata cold-eye: checked every new family against exact native alias/height/ownership rules, connected limb/support geometry, one-cell bounds, two-color budget and strict library failure paths. No additional notable source finding remains after the growth/color corrections. Read-only audit of the AR12 isolated resource directory found16 meshes,16 prefabs and33 unique asset metadata entries, plus the unique folder metadata. Every prefab contains exactly one GameObject, Transform, MeshFilter and MeshRenderer; no extra component, collider, script or transform offset. All new resource/folder GUIDs occur once across isolated Assets. The original project resource export remains parent-owned. This audit precedes the final neutral-floor rebuild and does not claim final live visuals/performance.
-
-## Final close-out
-
-AR21 targeted:396/396. AR22 full:12,570 total,12,538 pass,32 failures whose
-names and messages exactly match AR01; zero new failures and zero C# errors.
-All307 new feature cases pass, plus one added surrounding equipment control.
-Final AR18 native gallery contains21 views with zero missing meshes and zero
-unmodeled visible owners. Main-project art is installed;405 source/art files
-match the isolated copy and196 task metadata GUIDs have no collisions. Static
-captures do not establish live input/HUD/lighting feel or sustained FPS. See
-`OVERWRIT-GINMERE-COMPOSITION-PLAN.md` for the exact mixed-file commit boundary.
