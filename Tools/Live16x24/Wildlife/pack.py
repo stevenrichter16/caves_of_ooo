@@ -368,14 +368,29 @@ def stalker(s, body, i, t):
     elif i == 2:
         brace = hit(t, 0.24, 0.65, width=0.12)
         flight = arch(t, 0.28, 0.605)
+        # Stage the paw contacts in ground space. Reach beyond the jaw,
+        # plant the front toes a beat early, then step back one foot at a time.
+        x = round(4 * hold(t, 0.28, 0.5, 0.68, 0.96))
+        y = round(-6 * flight)
+        reach = hold(t, 0.28, 0.46, 0.78, 0.91)
+        # Keep tracking the escaping cricket, so the muzzle lifts clear
+        # of the outstretched wrist as the shoulder takes the weight.
+        look = hold(t, 0.49, 0.58, 0.68, 0.80)
+        plant = min(-y, 2 * arch(t, 0.51, 0.62))
+        fore_x = round(11 + 6 * reach + 3 * arch(t, 0.28, 0.57))
+        fore_y = round(15 + y + plant - 2 * arch(t, 0.78, 0.91))
+        rear_x = round(4 + 4 * hold(t, 0.40, 0.61, 0.69, 0.80) - 2 * flight)
+        rear_y = round(15 + y - 2 * flight - 2 * arch(t, 0.68, 0.80))
+        stepping = 0.12 < t < 0.91
         pose.update(
-            x=4 * hold(t, 0.28, 0.5, 0.68, 0.96),
-            y=-6 * flight,
+            x=x,
+            y=y,
             hind=2 * brace,
             fore=2 * brace - flight,
-            nod=0.25 * brace + 0.34 * flight,
-            front=(3 * flight, -flight),
-            rear=(-3 * flight, -2 * flight),
+            nod=0.25 * brace + 0.34 * flight - 0.28 * look,
+            lift=-look,
+            front=(fore_x - x - 12, fore_y - y - 15) if stepping else (0, 0),
+            rear=(rear_x - x - 5, rear_y - y - 15) if stepping else (0, 0),
             tip=2 * brace - 3 * flight,
             swing=-flight,
             reach=flight,
@@ -506,10 +521,16 @@ def stalker(s, body, i, t):
         y = 4 + 2 * waves(t, 4) - 12 * ramp(t, 0.76, 0.96)
         insect(s, t, x, y, "#fdcf4b")
     elif i == 2:
+        if reach > 0.18:
+            s.path([(fore_x + 1, fore_y - 2), (fore_x + 2, fore_y - 1)], "#161b18")
+            s.path([(fore_x, fore_y - 1), (fore_x + 1, fore_y - 1)], "#d8b26a")
         k = ramp(t, 0.07, 0.37)
-        x, y = 26 - 9 * k + 10 * ramp(t, 0.53, 0.75), 14 - 10 * arch(t, 0.49, 0.77)
-        s.path([(x - 2, y), (x, y - 1), (x + 1, y + 1)], "#2a3322")
-        s.dot((x - 1, y), "#c6da55")
+        x, y = 26 - 9 * k + 10 * ramp(t, 0.43, 0.67), 14 - 10 * arch(t, 0.51, 0.79)
+        # Keep the antenna out of view until the cricket enters.
+        if point((x - 1, y))[0] < s.im.width:
+            s.path([(x - 2, y), (x, y - 1), (x + 1, y + 1)], "#2a3322")
+            s.dot((x - 1, y), "#c6da55")
+            s.dot((x, y), "#ebee8a")
     elif i == 5:
         flecks(s, t, [0.22, 0.36, 0.5], (11, 14), dirt, -1.5)
         flecks(s, t, [0.71], face(15, 10), dirt, 0.9, 4, 0.19)

@@ -173,8 +173,8 @@ def draw(species, index, t, body, dusk=False):
     # Each action has its own preparation, contact and release.
     if index == 0:
         bow = beat(0.04, 0.29, 0.48, 0.64)
-        nod = bow * 3 - 2 * arc(t, 0.53, 0.78)
-        lean = 2 * bow - arc(t, 0.5, 0.77)
+        nod = bow - 2 * arc(t, 0.53, 0.78)
+        lean = 2 * bow - beat(0.31, 0.44, 0.54, 0.65) - arc(t, 0.5, 0.77)
         chew = beat(0.56, 0.61, 0.87, 0.97)
     elif index == 1:
         fold = beat(0.05, 0.27, 0.74, 0.93)
@@ -252,15 +252,6 @@ def draw(species, index, t, body, dusk=False):
         w = round(3 * lift)
         pen.line((9 + w, 25, 21 - w, 25), fill=rgba(ink, 125 - round(lift * 64)))
         pen.line((11 + w, 26, 19 - w, 26), fill=rgba(ink, 74 - round(lift * 48)))
-    if index == 0:
-        # The three leaves are pulled taut in turn, then swing from the lip.
-        root = beat(0.0, 0.14, 0.54, 0.56)
-        if root > 0.08:
-            top = 25 - round(root * 4)
-            line(0x23352B, (26, 25), (26, top), (24, top - 1))
-            line(0x7BAE46, (27, 24), (27, top), (28, top - 2))
-            dot(24, top - 2, 0xD4EF74)
-            dot(28, top - 1, 0xE3F994)
     if index == 7 and 0.105 < t < 0.835:
         u = ease(t, 0.10, 0.85)
         vx = round(2 + 27 * u)
@@ -271,7 +262,7 @@ def draw(species, index, t, body, dusk=False):
         dot(vx + 2, vy - 1)
         dot(vx + 3, vy, 0xFF9C80)
     # Four knees fold separately. Keep the rear two planted when reaching.
-    fore = round(bow * (4 if index == 9 else 3))
+    fore = round(bow * (4 if index == 9 else 2 if index == 0 else 3))
     for j in range(4):
         near = j % 2 == 0
         a = [2, 5, 8, 11][j] if regional else [2, 5, 10, 12][j]
@@ -293,7 +284,8 @@ def draw(species, index, t, body, dusk=False):
             dx = round((6 if near else 5) * bow)
         base = y + end - round(fall) - dy
         upper = y + start + round(fore * max(0, (a - 3) / 8))
-        if not (dy or dx or round(fall) or fore or fold > 0.2):
+        # The nose works against the stem while all four hooves stay planted.
+        if index == 0 or not (dy or dx or round(fall) or fore or fold > 0.2):
             im.alpha_composite(
                 feet.crop((left, start, right, 22)), (x + left, y + start)
             )
@@ -376,13 +368,30 @@ def draw(species, index, t, body, dusk=False):
     if index == 5 and 0.4 < t < 0.74:
         dot(hx + 14, hy + 14, 0xE6B454)
         line(ink, (hx + 10, hy + 12), (hx + 12, hy + 12))
+    if index == 0 and 0 < t < 0.56:
+        # The folded leaf catches on the lip. The bend straightens as the
+        # muzzle pulls back, then the broken tip travels with the jaw.
+        catch = ease(t, 0.12, 0.25)
+        tip = round(27 + (hx + 15 - 27) * catch)
+        level = round(25 - 5 * ease(t, 0, 0.14) + (hy + 15 - 20) * catch)
+        bend = round(1 - ease(t, 0.35, 0.49))
+        middle = (round((29 + tip) / 2), round((25 + level) / 2) + bend)
+        line(0x23352B, (29, 26), (middle[0], middle[1] + 1), (tip, level + 1))
+        line(0x9BCA44, (29, 25), middle, (tip, level))
+        line(0xD4EF74, (tip, level), (tip + 1, level - 1))
+        line(0x7BAE46, (tip + 1, level), (tip + 3, level - 1))
+        dot(tip + 1, level - 2, 0x9BCA44)
+        dot(tip + 2, level - 2, 0xE3F994)
+        if t < 0.21:
+            dot(tip - 1, level - 1, 0xD4EF74)
     if chew > 0.05:
-        length = round(4 * chew * (1 - ease(t, 0.61, 0.97)))
+        length = round(4 * (1 - ease(t, 0.61, 0.97)))
         m = hy + 15 + round(0.7 * sin(49 * t))
         line(ink, (hx + 12, m + 1), (hx + 15, m + 1))
         line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
         if length > 1:
             dot(hx + 15 + length, m + length // 2 - 1, milk)
+            dot(hx + 14 + length, m + length // 2, 0xD4EF74)
     if index == 2 and 0.05 < t < 0.86:
         fx = round(1 + 12 * arc(t, 0.05, 0.7) - 3 * arc(t, 0.46, 0.8))
         fy = round(13 - 4 * sin(16 * t) + 2 * cos(25 * t))
@@ -393,6 +402,10 @@ def draw(species, index, t, body, dusk=False):
         bx = round(3 + 9 * ease(t, 0.02, 0.30) + 17 * ease(t, 0.70, 0.94))
         by = round((7 if regional else 13) + back - 5 * (1 - bird) - arc(t, 0.27, 0.35))
         flap = 0 if bird > 0.95 else round(2 * sin(t * 51))
+        if regional:
+            # Skim above the reeds without cropping the beak or raised wing.
+            by = max(5, by)
+            flap = min(flap, by - 4)
         line(
             ink, (bx - 3, by - 3), (bx - 1, by - 1), (bx + 2, by - 1), (bx + 2, by - 3)
         )

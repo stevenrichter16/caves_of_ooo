@@ -4,7 +4,7 @@ Landmarks are in each native sprite's own coordinates. The 8 px margin is
 for reach, never counted in the creature's footprint. Positive y is down.
 """
 
-from math import cos, pi, radians, sin
+from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
 
@@ -211,13 +211,33 @@ def frog(p, b, i, t):
     elif i == 2:
         air = hold(t, 0.02, 0.26, 0.66, 0.96)
         swell = air * (0.77 + 0.23 * cos(t * tau * 4))
-        pose(lift=-3 * air, leg=air, blink=2 * (0.52 < t < 0.75))
+        shut = 0.52 < t < 0.75
+        x, lip = pose(lift=-2 * air, blink=2 * shut)
         if swell > 0.08:
-            cy = 9 + round(air)
-            p.oval(7, cy, 2 + 4 * swell, 1 + 5 * swell, "#b09a62", INK)
-            p.oval(7, cy - 1, 1 + 4 * swell, 5 * swell, "#edcf7d")
-            p.oval(6, cy - 1, 3 * swell, 3 * swell, "#ffeaac")
-            p.line(LIGHT, (4, cy), (5, cy - 2), (7, cy - 3))
+            # Use the actual mouth on the native and Marsh bodies.
+            # Grow down from the lip, stopping at the planted toe line.
+            if not b.getpixel((3, 3))[3] and not shut and air > 0.33:
+                for eye in (4, 10):
+                    p.dot(eye, lip - 3, "#d6dec8")
+            p.line(INK, (x - 3, lip), (x + 3, lip))
+            depth = 1 + round(7 * swell)
+            span = 1 + round(3 * swell)
+            if depth <= 3:
+                p.line("#edcf7d", (x - span, lip + 1), (x + span, lip + 1))
+                return
+            for row in range(1, depth + 1):
+                y = lip + row
+                r = min(span, 1 + row, depth - row + 2)
+                p.line(INK, (x - r, y), (x + r, y))
+                if row == depth:
+                    break
+                p.line("#b09a62", (x - r + 1, y), (x + r - 1, y))
+                if row + 1 < depth:
+                    p.line("#edcf7d", (x - r + 1, y), (x + max(0, r - 2), y))
+                    if r >= 2 and 2 <= row <= 4:
+                        p.line("#ffeaac", (x - r + 1, y), (x - 1, y))
+            if depth >= 5:
+                p.dot(x - 2, lip + 3, LIGHT)
     elif i == 3:
         for s, j in [(-1, 0.02), (1, 0.45)]:
             if j + 0.025 < t < j + 0.465:
@@ -433,33 +453,119 @@ def wagtail(p, x, y, t, flying):
     p.line("#8895ad", (x, y - 1), (x + 2, y - 2 + wing))
 
 
+def basking_jaw(p, b, opening, blink=False, carry=0):
+    # Keep the plated back and planted feet. The lower jaw fans down from
+    # the cheek, marked by a pale edge below a darker tongue. A hatchling
+    # rides on this same ledge, never crossing the parent's brow.
+    up, down = round(2.4 * opening + carry), round(3.4 * opening - carry)
+    if not (up or down):
+        warden_rig(p, b, blink=blink)
+        return
+    p.piece(b, (6, 8, 16, 14))
+    p.piece(b, (4, 14, 16, 16))
+    tip = -round(2 * opening)
+    roof = 12 - up
+    chin = 12 + down
+    # The hinge never travels. Keep the outer third of each lip broad
+    # instead of turning both jaws into a pointed beak.
+    for a in range(tip, 7):
+        span = min(1, (6 - a) / 6)
+        top = 12 - round(up * span)
+        low = 12 + round(down * span)
+        if a > tip:
+            p.line("#8d3240", (a, top), (a, low))
+        p.line(INK, (a, top - 2), (a, top))
+        p.dot(a, top - 1, "#526846")
+        p.dot(a, top, "#9fa26f" if a < 4 else "#72734a")
+        p.dot(a, low + 1, INK)
+        p.dot(a, low, LIGHT if a < 2 else "#bbab79")
+        if low - top > 2 and a > tip + 1:
+            p.dot(a, low - 1, PINK)
+    p.dot(tip, roof - 1, INK)
+    p.dot(tip + 1, roof - 2, "#9caa77")
+    p.dot(tip, roof - 2, INK)
+    ex, ey = 3, roof - 2
+    p.line(INK, (ex - 2, ey), (ex - 1, ey - 1), (ex + 1, ey - 1), (ex + 2, ey + 1))
+    p.dot(ex, ey, "#857d55" if blink else GOLD)
+    p.dot(ex + 1, ey, "#526846")
+    if opening > 0.42:
+        p.line(LIGHT, (tip + 1, roof), (tip + 1, roof + 1))
+        p.dot(tip + 3, roof, "#fff3c0")
+        p.dot(tip, chin - 1, "#cfc28b")
+        p.dot(tip + 1, chin, "#fff8db")
+
+
+def surface_watch(p, b, t, depth):
+    # The animal still occupies its cell. The eye, nostril and three scutes
+    # break the surface even when the rest is hidden by the waterline.
+    drop = round(4 * depth)
+    warden_rig(p, b, y=drop)
+    if depth:
+        p.d.rectangle((0, 23, 31, 31), fill=(0, 0, 0, 0))
+        if drop >= 2:
+            y = min(13, 10 + drop)
+            p.line(INK, (-2, y + 1), (-2, y), (0, y), (1, y + 1), (4, y + 1))
+            p.dot(-1, y, "#ca974e")
+            p.line("#aeaa72", (-1, y + 1), (1, y + 1))
+            p.line(INK, (1, y), (2, y - 2), (4, y - 2), (6, y))
+            p.line("#97a55b", (2, y - 1), (4, y - 1))
+            p.dot(2, y, LIGHT)
+            p.dot(3, y, "#e2b444")
+            for x in (8, 10, 12):
+                p.dot(x, 9 + drop, "#a4ae78")
+                p.dot(x + 1, 10 + drop, "#435c42")
+        ripple = round(2 * depth + sin(15 * t))
+        for x in (-2 - ripple, 13 + ripple):
+            p.line(WET, (x, 15), (x + 2, 15))
+            p.dot(x + 1, 16, "#387875")
+        p.line("#33796c", (4, 15), (6, 15))
+        p.dot(9 + ripple, 15, WET)
+        if 0.35 < t < 0.59:
+            p.dot(1 - 6 * ease(t, 0.35, 0.59), 16, GLINT)
+    flecks(p, (t - 0.68) / 0.28, 8, 15, 11, 5, (GLINT, WET))
+
+
+def carry_young(p, b, t):
+    # A slow, voluntary approach and an unbroken sight of the small head
+    # distinguish this from the snap and swallow of Silver Catch.
+    gap = hold(t, 0.37, 0.52, 0.75, 0.87)
+    lift = hold(t, 0.53, 0.63, 0.69, 0.8)
+    basking_jaw(p, b, 0.74 * gap, blink=0.74 < t < 0.82, carry=2 * lift)
+    if not 0.045 < t < 0.96:
+        return
+    enter = ease(t, 0.045, 0.54)
+    leave = ease(t, 0.75, 0.96)
+    x = round(-8 + 6 * enter - 8 * leave)
+    y = round(15 - 2 * enter + 2 * leave - 2 * lift + 0.75 * sin(26 * t) * (1 - gap))
+    # It turns the snout outwards as it settles, then wriggles clear.
+    turn = ease(t, 0.35, 0.52)
+    snout = x + round(2 - 4 * turn)
+    tail = x - round((4 - 8 * turn) * (1 - 0.45 * gap))
+    p.line(INK, (tail, y - 1 + sin(32 * t)), (x, y), (snout, y))
+    p.line("#9bb861", (x - 1, y), (x + 1, y))
+    p.line(INK, (x - 1, y - 1), (x + 1, y - 1))
+    p.dot(x, y - 2, "#99ae67")
+    p.dot(round((x + snout) / 2), y - 1, GOLD)
+    p.dot(snout, y, LIGHT)
+    for dx in (-1, 1):
+        p.dot(x + dx, y + 1, INK)
+
+
 def caiman(p, b, i, t):
     def pose(**kw):
         return warden_rig(p, b, **kw)
 
     if i == 0:
         gasp = hold(t, 0.06, 0.38, 0.66, 0.91)
-        puff = sin(23 * t) * gasp
-        _, y = pose(
-            lift=2 * gasp + puff * 0.46,
-            jaw=8 * gasp + 0.64 * puff,
-            blink=0.52 < t < 0.65,
-        )
+        basking_jaw(p, b, gasp + 0.06 * sin(23 * t) * gasp, blink=0.52 < t < 0.65)
         if 0.4 < t < 0.72:
-            # A thread of spit stretches off one tooth and breaks.
-            p.line(WET, (2, y + 1), (1, y + 3 + 2 * sin(13 * t)))
-            p.dot(1, y + 4 + 2 * sin(13 * t), GLINT)
+            # One thread pulls away from the tooth, clear of the lower jaw.
+            drop = ease(t, 0.59, 0.72)
+            if not drop:
+                p.line(WET, (-2, 11), (-3, 12 + sin(13 * t)))
+            p.dot(-3, 12 + sin(13 * t) + 6 * drop, GLINT)
     elif i == 1:
-        depth = hold(t, 0.04, 0.26, 0.63, 0.93)
-        pose(y=5 * depth, lift=3.5 * depth, blink=0.19 < t < 0.27 or 0.6 < t < 0.69)
-        if depth:
-            p.d.rectangle((0, 8 + 15, 31, 31), fill=(0, 0, 0, 0))
-            wake(p, 7, 16, t, 7 + 3 * depth + 2 * sin(t * 15))
-            p.line("#408881", (1, 15), (14, 15))
-            p.dot(2, 15, GLINT)
-            if depth > 0.75:
-                p.dot(0, 14, INK)
-        flecks(p, (t - 0.68) / 0.28, 8, 15, 11, 5, (GLINT, WET))
+        surface_watch(p, b, t, hold(t, 0.04, 0.26, 0.63, 0.93))
     elif i == 2:
         coil = hold(t, 0.06, 0.19, 0.32, 0.4)
         catch = hold(t, 0.32, 0.43, 0.56, 0.87)
@@ -574,30 +680,7 @@ def caiman(p, b, i, t):
         flecks(p, (t - 0.19) / 0.34, 10, 15, 13, 10, (WET, GLINT))
         flecks(p, (t - 0.67) / 0.31, 6, 15, 12, 8, (WET, GLINT))
     elif i == 7:
-        # One hatchling swims up to the parent and shelters in its jaws.
-        follow = hold(t, 0.16, 0.34, 0.47, 0.66)
-        open_mouth = hold(t, 0.4, 0.54, 0.69, 0.86)
-        pose(
-            x=2 * follow,
-            lift=-follow + open_mouth,
-            jaw=7 * open_mouth,
-            blink=0.68 < t < 0.86,
-        )
-        if 0.045 < t < 0.8:
-            z = unit((t - 0.05) / 0.47)
-            w = ease(t, 0.54, 0.78)
-            u, v = -9 + 6 * z + 8 * w, 16 - 2 * z + sin(26 * t) - 5 * w - 3 * arch(w)
-            p.oval(u, v, 2, 1, "#8c9e54", INK)
-            p.line(INK, (u - 2, v), (u - 4, v - 1 + sin(32 * t)))
-            p.dot(u + 1, v - 1, GOLD)
-            p.dot(u + 2, v, LIGHT)
-            p.dot(u, v - 2, INK)
-            p.dot(u - 1, v - 2, INK)
-            p.dot(u + 1, v + 2, INK)
-            p.dot(u - 1, v + 2, INK)
-            if w < 0.24:
-                p.line(WET, (u - 5, v + 2), (u - 3, v + 2))
-        flecks(p, (t - 0.5) / 0.26, -2, 14, 6, 4, (GLINT, WET), 4)
+        carry_young(p, b, t)
     elif i == 8:
         breath = hold(t, 0.03, 0.19, 0.64, 0.89)
         pose(lift=-2 * breath + sin(41 * t) * breath, blink=breath > 0.8)
@@ -748,16 +831,41 @@ def gecko(p, b, i, t):
                 if 0.07 < z < 0.87:
                     p.dot(xx + 2, yy + 4 + 3 * z, LIGHT)
     elif i == 3:
-        # An erratic tail movement brings a tiny winged insect quite close.
+        # Keep the hip planted. The narrow hooked tip follows the heavy
+        # base by one frame, then a small visitor tracks the last flick.
         z = hold(t, 0.02, 0.19, 0.68, 0.95)
-        angle = (58 + 32 * sin(28 * t)) * z
-        pose(tail=angle, lift=-1.5 * z, reach=-z, brace=2 * z)
+        flick = sin(28 * t)
+        follow = sin(28 * t - 0.8)
+        if z < 0.25:
+            pose(tail=(58 + 32 * flick) * z)
+        else:
+            # Draw behind the torso, replacing only the original tail cutout.
+            body = b.copy()
+            body.paste((0, 0, 0, 0), (0, 2, 6, 11))
+            root = (5, 9)
+            bend = (2 - 2 * z, 7 + z)
+            curl = (2 - z * (5 + 0.35 * flick), 5 + z * (0.5 + flick))
+            hook = (2 - z * (4 + 0.5 * flick), 3 + 1.5 * z * flick)
+            end = (2 - z * (1.5 - 1.1 * follow), 2 + z * (1.8 * flick - 1))
+            path = [root, (3, 9), bend, curl, hook, end]
+            for u, v in path[:3]:
+                p.oval(u, v, 2, 2, INK)
+            for dx, dy in ((-1, 0), (1, 0), (0, 1), (0, -1)):
+                p.line(INK, *((u + dx, v + dy) for u, v in path))
+            p.line(NAVY, *((u, v + 1) for u, v in path[:4]))
+            p.line(BLUE, *path)
+            p.line(SKY, *((u, v - 1) for u, v in path[:3]))
+            p.line(SKY, curl, hook, end)
+            p.line(GLINT, (end[0] - 1, end[1] + 1), end)
+            gecko_rig(p, body, lift=-1.5 * z, reach=-z, brace=2 * z)
         if 0.03 < t < 0.93:
             s = hold(t, 0.04, 0.42, 0.64, 0.94)
-            a = radians(angle)
-            x = 5 - 3 * cos(a) - 5 * sin(a)
-            y = 8 + 3 * sin(a) - 5 * cos(a)
-            bug(p, -10 + (x + 10) * s, y - 5 + 1.5 * sin(22 * t), t)
+            drift = sin(28 * t - 1.6)
+            x = -7 + (5 + drift) * s
+            y = -2 + (drift - 3) * s
+            p.line(INK, (x, y), (x + 1, y))
+            p.dot(x + 1, y, AMBER)
+            p.dot(x + int(t * 35) % 2, y - 1, GLINT)
     elif i == 4:
         coil = hold(t, 0.05, 0.28, 0.39, 0.49)
         snap = hold(t, 0.39, 0.5, 0.58, 0.76)
