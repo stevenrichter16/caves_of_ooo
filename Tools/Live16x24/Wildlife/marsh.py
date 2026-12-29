@@ -520,29 +520,35 @@ def basking_jaw(p, b, opening, blink=False):
     tip = -round(3 * opening)
     roof = 11 - up
     chin = 13 + down
+    # The tooth hangs in the open air. A notch under it keeps the wet
+    # palate inside the jaw even when the animal blinks.
     for a in range(tip, 8):
         span = min(1, (7 - a) / 7)
         top = 11 - round(up * span)
         low = 13 + round(down * span)
-        if a > tip:
+        if a > tip + 2 or (a > tip and low - top < 4):
             p.line("#982c4e", (a, top), (a, low))
+        elif a == tip + 2:
+            p.line("#6d1e3b", (a, top), (a, low))
+            if low - top > 4:
+                p.dot(a, top + 2, (0, 0, 0, 0))
+                p.dot(a, top + 3, (0, 0, 0, 0))
         p.line(INK, (a, top - 2), (a, top))
         p.dot(a, top - 1, "#fffab8" if a < 5 else "#86bea4")
-        if a < 5 and a != tip:
+        if a < 5 and a not in (tip, tip + 2):
             p.dot(a, top - 2, "#9cc6a1")
         p.dot(a, low + 1, INK)
         p.dot(a, low, "#ffe9ac" if a < 3 else "#86bea4")
         if low - top > 2 and a > tip + 1:
             p.dot(a, low - 1, "#ffa574")
+    p.dot(tip + 1, roof - 3, INK)
     p.dot(tip, roof - 1, INK)
     p.dot(tip + 1, roof - 2, "#c0f0cc")
     p.dot(tip, roof - 2, INK)
     # Fill the near cheek between the mouth and the first dorsal plate.
     p.line(INK, (5, 8), (6, 6), (8, 6), (9, 8))
-    p.line(INK, (6, 4), (8, 4))
-    p.line("#afdcbb", (6, 5), (8, 5))
-    p.line("#284645", (6, 7), (6, 8), (8, 8))
-    p.line("#e7f4c6", (6, 6), (8, 6))
+    p.piece(b, (5, 4, 10, 8))
+    p.line("#12161a", (6, 8), (8, 8))
     p.dot(7, 7, INK if blink else "#ffffef")
     p.dot(8, 7, INK if blink else "#ffda50")
     p.line(LIGHT, (tip + 1, roof), (tip + 1, roof + 1))
@@ -551,6 +557,8 @@ def basking_jaw(p, b, opening, blink=False):
     if opening > 0.42:
         p.dot(tip, chin - 1, "#cfc28b")
         p.dot(tip + 1, chin, "#fff8db")
+        p.dot(tip + 3, chin - 1, "#fff4b3")
+        p.dot(tip + 3, roof + 1, "#fff4bf")
 
 
 def surface_watch(p, b, t, depth):
