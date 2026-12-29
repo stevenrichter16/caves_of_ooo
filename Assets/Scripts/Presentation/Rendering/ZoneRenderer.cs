@@ -826,11 +826,17 @@ namespace CavesOfOoo.Rendering
             using (PerformanceMarkers.Zone.MarkDirty.Auto())
             {
                 PerformanceDiagnostics.RecordMarkDirty(source);
-                _fullDirty = true;
+                // Scheduled visitors also open doors in other zones. The hook
+                // is global, but a local door always advances our zone's version.
+                bool trackedDoor = TrackedDoorChange(source);
+                if (!trackedDoor || CurrentZone.DoorOcclusionVersion != _paintedDoorVersion ||
+                    _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps() ||
+                    CurrentZone.GetEntityCell(PlayerEntity) != _walkOrigin)
+                    _fullDirty = true;
                 // Tracked moves publish both endpoints. Ordinary doors have a
                 // separate occlusion version and a bounded list of apertures.
                 // Never downgrade a pending structural or bulk invalidation.
-                if (source != "Move.Player" && !TrackedDoorChange(source))
+                if (source != "Move.Player" && !trackedDoor)
                 {
                     _nativeGeometryFullDirty = true;
                     // A paid world action can change visibility and geometry.
