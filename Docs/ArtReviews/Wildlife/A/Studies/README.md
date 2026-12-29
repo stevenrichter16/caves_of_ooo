@@ -1,6 +1,6 @@
 # From the sketchbook · Volume A
 
-[First three gameplay reviews](../Iteration.md) · [Starting point](../../Baseline/README.md)
+[Gameplay reviews](../Iteration.md) · [Starting point](../../Baseline/README.md)
 
 These pages record trials. Drawings are native pixel art. Enlargements use nearest-neighbor scaling. The marked terrain studies place proposed drawings over recorded scenery with estimated lighting. They cannot demonstrate Unity’s occlusion, motion or final color.
 
@@ -77,3 +77,21 @@ The first row or column in each study gives the earlier drawing or capture. Sour
 The western fish leapt through a neighboring animal. A low turn put the minnow directly against the jaw. A high toss crossed the brow. A deeper dip kept the contact below the mouth but hid the eye for too long. Let the minnow swim into view from the right, turn up under the muzzle at 12, disappear from the nose back and leave its fork visible through 19. Lift the chin into the swallow. The short version is a fourth row on the shared sheet. All four preserve the original gesture IDs, speed, body scale and resting frames.
 
 In the natural gorge, bright exposed water changed to a dark tile under a swimmer. The original spray bed was the dark one. At seed 64 only three of 206 observed spray cells retained a basin in memory. The uncovered cells used a different ground layer. Restoring the gorge's existing painter also removed a false shoreline during entry and exit. Leave generic fishing water elsewhere alone. Only observed terrain updates its memory.
+
+## Room for the visitor
+
+[The calf and the herd](GrazerRoom.png) · [Following the sweep](TailSweep.png)
+
+**W01 · Nose to Nose.** A calf facing the adult can land inside the next adult’s flank from 9 through 27. A fixed crop kept stray calf pixels. A crop that followed the head placed part of the rump on the other animal. A motionless pose erased the nuzzle. Use a short dip when a visible animal on the muzzle side is too close. The muzzle points right in the Field and left in Common. Keep the visit when the space is free.
+
+The early geometry proposal shown here compiled but failed five Unity cases. The candidate uses a smaller view of the same 32 × 32 cel. Its pivot stays on the original center and its scale remains 16 pixels per unit. The view keeps 16 columns or 15 at the deepest part of the nod. Hold rest at entry and exit while the calf would be behind the body. Do not use the coordinates of that held image to count elapsed poses. Read the logical tile name. On the common animal with a free muzzle, tuck the tail during the rock back. Only three pixels change in each of poses 11–27.
+
+**W04 · Tail Sweep.** At the high bend each scale’s dark outline cut into the next one. The tip looked like a loose reed. A broad edge suggested a second jaw. A pale hard ridge flashed on the fold. Carry a single cooler green band through the dark base and limit the crest to one accent. This leaves the silhouette and motion in place. Only 382 pixels across the fifth action change.
+
+## A lizard among the stems
+
+[Lateral drawings](Lateral.png) · [Cave and dust trials](LateralSites.png) · [Unlabelled study](SixthLure.png) · [Six motion trials](LowStance.png)
+
+A side view kept the chest low, but the legs dissolved on rock. The thinnest design spent only 76 opaque pixels compared with 131 in the sixth candidate. The projected overhead animal was more substantial. Its open space behind the hip helped one blind viewer follow the direction. The widest pads became long ears. The deepest shoulder hid the amber throat. All are working drawings over sampled ground.
+
+The blind viewer of the six-row motion study saw all six lower, lengthen to the left and return while facing right. They picked rows two and six for facing and read six as a low, slinking lizard. They described a rearing rodent in the stills and missed the insect in every row. Rows three and six use the same body. Six moves the head less. Keep that quieter brace. Give the visitor two separate pale wings, a dark point under the abdomen and a pursuit that changes direction two poses after the tail. In the open flight it occupies 11 or 13 source pixels from 2 through 32, with at least one clear pixel between it and the animal. Preserve the tighter sequence under the hip in a crowd.

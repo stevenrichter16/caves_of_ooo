@@ -153,3 +153,35 @@ An art director, animator and pixel artist independently inspected ordered gamep
 - The wider run passed 1,668 of 1,672 selected cases with zero failures, one skip and three inconclusive controls. Two gorge cases subsequently failed on the uncovered bed. The terrain correction passed 251 rendering cases and 36 focused follow-ups. Two loops of the corrected sleeping brood, the solo ride and the crowded ride held in the player at `3a399065c`. The expanded wildlife checks failed 10 cases before the short catch and contact correction. All 103 then passed.
 
 No user verdict was inferred from these reviews.
+
+## Sixth integrated review
+
+[First look](Studies/SixthLook.png) · [Ordered samples](Studies/SixthMotion.png) · [Further trials](Studies/README.md#room-for-the-visitor)
+
+The player at `cde23d908` used a higher brush, a clearer hatchling, a fourth short action and a record of the last open pose. One new reviewer received unlabelled images in order, then a 2× view and finally the brief. Three informed specialists separately reviewed the five ten-action runs. Recognition here means identification from captured images. These are individual observations.
+
+### First impressions
+
+In the stills the guesses were a curled-tail mouse with a pink nose, a green frog, an upright-eared deer or hare, a splashing grey fish with a yellow glint and an orange spiky insect.
+
+| Row | At 1× | With more pixels on screen |
+| --- | --- | --- |
+| 1 · W05 | A purple rat sniffs the ground. The tail unrolls to the left. No target seen. | An upright rodent with orange in its hands. |
+| 2 · W03 | The front-facing frog puffs up and deflates. | The throat is distinct. |
+| 3 · W01 | A sprig is grazed on the right, then the head lifts. | The chew is visible. |
+| 4 · W04 | A crocodile opens a pink mouth on the left. It holds and shuts without prey. | Same reading. |
+| 5 · W02 | A fox jumps right onto a yellow-green speck. | The speck escapes up and right. |
+| 6 · W04 | Sinks, eyes and rings, resurfaces. | Same sequence. |
+| 7 · W01 | A small blue thing overhead, no clear touch. | Lands on the spike and flies right. |
+| 8 · W04 | A frog-like leap to the left. Unclear whether a yellow speck or a head is striking. | A small olive passenger enters from the right and leaves to the left. No prey. |
+
+The pounce read in the right direction at 1× for the first time in three rounds. The animal under the rider remained harder to parse in a still than during a gape. The moving hook and the head of the gecko separated, but the insect needed a stronger silhouette.
+
+### Informed inspection and play
+
+- The three specialists kept the five principal gestures. In the moving comparison the red hunter’s brush left the ankle clear. The second frog now settled on the first. On the short strike the little fork went under the jaw. The young animal rode a closed mouth. The common criticisms were a nearly upright gecko, the end of the caiman’s tail breaking into reeds and a calf vanishing into the next adult's belly. No new apparent attack or lasting pickup emerged.
+- Each filmed subject submitted its full 360-pose sequence. Four additional regional sets covered 1,440 poses. Seventeen habitat or lighting cases, seven principal groups of three, thirteen more groups and eight one-sided groups each ran for two cycles. The fish stayed on its high course with an actor to the east. It turned up under the chin with an actor to the west. Contact with another frog’s outline on a shuffle left both faces clear.
+- Four insertions per hunt at samples 8, 18, 20 and 24 and one paid step at 18 gave twenty two-cycle replays. The real step reached the expected cell at tick 3620. A repaint between samples 17 and 18 could choose the short row on the same body step that drew the long catch. The stalk resumed its swallow after the hold. A surprise arrival before a catch never generated a second strike.
+- At the gorge, all 206 visible and explored spray beds out of 290 in the captured zone recorded the basin material, including three occupied cells. A swimmer had the same underlying surface as the four exposed stock-40 pools around it. The wider selection passed 1,928 of 1,932 cases with no failures. One skipped and three inconclusive checks missed known allocations in their controls.
+
+The seventh candidate addresses the social overlap, tail continuity and flight path. Neither the retention advice nor the proposed changes constitute creative approval.
