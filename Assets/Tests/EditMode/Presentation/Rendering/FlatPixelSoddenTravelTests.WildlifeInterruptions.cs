@@ -7,6 +7,81 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Riverwarden")]
+        [TestCase("GlasspaneFrog")]
+        public void WildlifeSwimmingKeepsTheDisclosedGorgeBedAndItsNeighbors(string swimmer)
+        {
+            zone = Attach("Overworld.3.1.0");
+            Assert.True(PeatWorksRelief.IsGorge(zone));
+            Add("TepuiStone");
+            Add("TepuiStone", X + 1);
+            var pool = Add("SprayPool");
+            Add("SprayPool", X + 1);
+            var liquid = pool.GetPart<LiquidPoolPart>();
+            int volume = liquid.Volume;
+            Assert.Greater(volume, 0);
+            using var paint = new Paint(world, zone);
+            int Frame(int x)
+            {
+                var sprite = paint.GroundAt(x, Y).sprite;
+                Assert.AreEqual("Peat Works relief", sprite.texture.name);
+                return PeatWorksPalette.LocalFrame(sprite.rect);
+            }
+            void AssertWater(int x, int mask)
+            {
+                int frame = Frame(x);
+                Assert.That(frame, Is.InRange(PeatWorksPalette.Spray, PeatWorksPalette.QuietSpray - 1));
+                Assert.AreEqual(mask, (frame - PeatWorksPalette.Spray) / 4 % 16);
+                Assert.AreEqual(SeenTerrain.CaveBasin, zone.LastSeenTerrain[Y * Zone.Width + x]);
+            }
+            void UpdatePool()
+            {
+                paint.Dirty(X, Y);
+                paint.Step();
+            }
+
+            paint.Step();
+            AssertWater(X, 13);
+            AssertWater(X + 1, 7);
+            var before = zone.TileState.ToSaveString();
+            var creature = Add(swimmer);
+            UpdatePool();
+            Assert.NotNull(paint.At(X, Y));
+            AssertWater(X, 13);
+            AssertWater(X + 1, 7);
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            AssertWater(X, 13);
+            AssertWater(X + 1, 7);
+
+            zone.GetCell(X, Y).IsVisible = false;
+            UpdatePool();
+            AssertWater(X + 1, 15);
+            liquid.Volume = 0;
+            UpdatePool();
+            AssertWater(X + 1, 15);
+            Assert.AreEqual(SeenTerrain.CaveBasin, zone.LastSeenTerrain[Y * Zone.Width + X]);
+            zone.GetCell(X, Y).IsVisible = true;
+            UpdatePool();
+            Assert.AreEqual(PeatWorksPalette.QuietSpray + 13, Frame(X));
+            Assert.AreEqual(SeenTerrain.CaveBasin, zone.LastSeenTerrain[Y * Zone.Width + X]);
+            AssertWater(X + 1, 7);
+            liquid.Volume = volume;
+            Assert.True(zone.RemoveEntity(creature));
+            UpdatePool();
+            AssertWater(X, 13);
+            AssertWater(X + 1, 7);
+            Assert.AreEqual(before, zone.TileState.ToSaveString());
+
+            // Remember the material, independent of the animal or stock.
+            var saved = PeatWorksMap.BindForSave(manager, null);
+            Assert.NotNull(saved);
+            zone.LastSeenTerrain = null;
+            PeatWorksMap.Restore(manager, saved);
+            Assert.AreEqual(SeenTerrain.CaveBasin, zone.LastSeenTerrain[Y * Zone.Width + X]);
+            Assert.AreEqual(SeenTerrain.CaveBasin, zone.LastSeenTerrain[Y * Zone.Width + X + 1]);
+        }
+
         [Test]
         public void WildlifeRiverwardenRespondsToTheRealBedWithoutMoving()
         {

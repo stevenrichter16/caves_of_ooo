@@ -417,9 +417,10 @@ namespace CavesOfOoo.Rendering
             // Join its banks just as we do when a walker covers that body.
             else if (!flat.Remembered
                 && (!flat.RepresentedBrine || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone))
-                // A gorge spray pool also qualifies as a fishing pond. If
-                // its native water was rejected, leave the fallback wave intact.
-                && !(flat.Owner?.BlueprintName == FishPond.LegacyBlueprint && !flat.LocalGround && PeatWorksRelief.IsGorge(zone))
+                // An uncovered spray pool can also qualify as a fishing
+                // pond. Keep the same gorge bed and banks under swimmers,
+                // and leave rejected pools on their fallback wave.
+                && !(flat.Owner?.BlueprintName == FishPond.LegacyBlueprint && PeatWorksRelief.IsGorge(zone))
                 && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
             {
                 _peatWorks ??= new PeatWorksRelief();
