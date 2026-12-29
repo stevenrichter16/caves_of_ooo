@@ -57,6 +57,28 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("GinFrog-Marsh")]
+        [TestCase("GinFrog-Marsh-Night")]
+        public void WildlifeShuffleMovesTheMarshShadowAndSpringKeepsItGrounded(string sheet)
+        {
+            using var art = new FieldBehaviorArt();
+            using var body = new BodySample();
+            int ShadowStart(int row, int step)
+            {
+                Assert.True(body.Read(art.Pose(sheet, row * FieldBehaviorArt.Frames + step).sprite));
+                // Lowest strip is clear of toes even when both feet are down.
+                for (int x = 0; x < body.Width; ++x)
+                    if (body.Pixel(x, 4).a is > 0 and < 255) return x;
+                Assert.Fail($"Missing ground shadow on {sheet} {row}/{step}");
+                return -1;
+            }
+
+            int rest = ShadowStart(9, 0);
+            Assert.AreEqual(rest - 5, ShadowStart(9, 15));
+            Assert.AreEqual(rest, ShadowStart(9, 35));
+            Assert.AreEqual(rest, ShadowStart(4, 15));
+        }
+
         [TestCase("ReedbackGrazer", "12.11", "")]
         [TestCase("ReedbackGrazer", "11.3", "-Field")]
         [TestCase("ReedbackGrazer", "11.3", "-Field-Night")]

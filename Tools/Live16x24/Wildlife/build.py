@@ -33,11 +33,14 @@ ACTORS = {
 def pond(draw, local, i, t):
     image = Image.new("RGBA", (32, 32))
     pen = ImageDraw.Draw(image)
+    # Follow the sideways step. The vertical jump keeps its takeoff shadow.
+    dx = round(marsh.shuffle_x(t)) if i == 9 else 0
     for y, (x, w, a) in enumerate(
         [(3, 10, 82), (1, 14, 148), (2, 12, 194), (4, 10, 125)]
     ):
         pen.line(
-            (8 + x, 24 + y, 7 + x + w, 24 + y), fill=regional.rgba(regional.INK, a)
+            (8 + x + dx, 24 + y, 7 + x + w + dx, 24 + y),
+            fill=regional.rgba(regional.INK, a),
         )
     image.alpha_composite(draw("GinFrog", i, t, local), (0, 3))
     return image

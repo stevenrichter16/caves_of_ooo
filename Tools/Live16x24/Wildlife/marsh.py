@@ -185,6 +185,10 @@ def frog_rig(p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, steps=None, left=0,
     return 7 + u, (9 if copse else 8) + v
 
 
+def shuffle_x(t):
+    return -5 * hold(t, 0.09, 0.35, 0.56, 0.88)
+
+
 def frog(p, b, i, t):
     def pose(**kw):
         return frog_rig(p, b, **kw)
@@ -325,6 +329,8 @@ def frog(p, b, i, t):
             x, y = -8 + 10 * vx, 14 - 4 * kick - 6 * arch(u)
             p.line("#341638", (x, y), (x - 2, y - 1 - sin(48 * t)), (x - 4, y))
             p.line("#b05168", (x - 1, y - 1), (x - 3, y - 1 - sin(48 * t)))
+            # Give the wet back a short, connected rim against the dark mire.
+            p.line("#ffb098", (x - 1, y - 1), (x - 2, y - 1 - sin(48 * t)))
         flecks(p, (t - 0.49) / 0.33, 1, 11, 6, 4, (WET, GLINT), 4)
     elif i == 7:
         shake = hold(t, 0.39, 0.46, 0.67, 0.78)
@@ -356,7 +362,6 @@ def frog(p, b, i, t):
             p.dot(dx, dy - 1, GLINT)
         flecks(p, (t - 0.33) / 0.23, 12, 4, 7, 4, (WET, GLINT), 4)
     else:
-        side = hold(t, 0.09, 0.35, 0.56, 0.88)
         run = hold(t, 0.01, 0.09, 0.32, 0.42) - hold(t, 0.48, 0.56, 0.87, 0.98)
         s = sin(t * tau * 4) * run
         # Keep each toe pad fixed between lifts, including the pause at -5.
@@ -365,7 +370,7 @@ def frog(p, b, i, t):
         left += 4 * ease(f, 22, 27) + ease(f, 30, 34)
         right = -5 * ease(f, 4, 9) + 2 * ease(f, 18, 22) + 3 * ease(f, 26, 31)
         pose(
-            x=-5 * side,
+            x=shuffle_x(t),
             lean=-2 * run,
             lift=-abs(s),
             steps=(left, right),
