@@ -48,7 +48,7 @@ namespace CavesOfOoo.Rendering
                 var render=owner.GetPart<RenderPart>();
                 if(render==null || render.ParentEntity!=owner || !render.Visible) continue;
                 if(owner.GetPart<CropPart>()!=null || owner.GetPart<FieldHarvestPart>()!=null
-                    || owner.GetPart<LiquidPoolPart>()!=null || owner.GetPart<GasPoolPart>()!=null
+                    || owner.GetPart<LiquidPoolPart>()!=null || BloomSporeArt.BlocksGround(owner)
                     || owner.BlueprintName=="RoadStone" || owner.BlueprintName=="Floor" || owner.BlueprintName=="CropRow") return false;
                 if(owner.BlueprintName=="Grass" && owner.HasTag("Plantable") && PlainTerrain(owner)) grass=true;
                 if(!IsFloor(owner)) continue;

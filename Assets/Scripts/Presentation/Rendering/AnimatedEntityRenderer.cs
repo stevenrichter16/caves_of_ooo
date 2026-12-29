@@ -17,9 +17,25 @@ namespace CavesOfOoo.Rendering
         public const int ShadowSortingOrder = 5;
         public const int BodySortingOrder = 6;
         internal EntityMovedVisualHandler TileActorMoved;
+        private SharedWoundArt _filaments;
+        private SaintsLaceArt _lace;
+        private MyceliumStrikeArt _mycelium;
+        private CriticalStrikeArt _criticals;
+
+        internal bool WaitingForVisibleContact(Entity target, Cell cell)
+            => WaitingForMeleeContact(target,cell) || _filaments?.Pending(target,cell) == true
+                || FallFor(target) is { BeforeSpellHit: true } f && f.Cell == cell
+                || _lace?.HoldingBlock(target,cell) == true;
+
+        // A complete block has no HP loss, so it never sets _meleeHit.
+        internal bool BeforeWardContact(Entity source, Entity target, Cell cell)
+            => _meleeSequence == null && _meleeActor != null && _meleeActor.Entity == source &&
+                target == _meleeTarget && cell == _meleeTargetCell && BeforeMeleeContact;
 
         internal Vector3 CameraOffset(Zone zone, Entity player)
         {
+            if (zone == _zone && _presentationVisible && isActiveAndEnabled && _meleeActor?.Entity == player &&
+                _skillOffset != Vector3.zero) return _skillOffset;
             return zone == _zone && _presentationVisible && isActiveAndEnabled
                 && _views.TryGetValue(player, out var view) && view.IsMoving && view.Stride.Active
                 ? view.RootTransform.position - view.MoveEnd : Vector3.zero;
@@ -95,6 +111,8 @@ namespace CavesOfOoo.Rendering
             _initialized = true;
             _tintProvider = tintProvider;
             _worldTilemap = worldTilemap;
+            _filaments = new SharedWoundArt(transform,this);
+            _lace = new SaintsLaceArt(transform,this);
             _shadowSprite = Resources.Load<Sprite>("Sprites/Actors/actor_shadow");
 
             Shader shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Lit-Default");
@@ -112,9 +130,14 @@ namespace CavesOfOoo.Rendering
             EntityVisualHooks.ToolCallback += OnTool;
             EntityVisualHooks.PumpCallback += OnPump;
             EntityVisualHooks.MovedCallback += OnMoved;
+            EntityVisualHooks.SlipCallback += OnSlip;
             EntityVisualHooks.AttackCallback += OnAttack;
+            EntityVisualHooks.WeaponHitCallback += OnWeaponHit;
+            EntityVisualHooks.MeleeSequenceCallback += OnMeleeSequence;
             EntityVisualHooks.CastCallback += OnCast;
             EntityVisualHooks.DamageCallback += OnDamage;
+            EntityVisualHooks.DismemberCallback += OnDismember;
+            EntityVisualHooks.FatalHitCallback += OnFatalHit;
             EntityVisualHooks.DeathCallback += OnDeath;
         }
 
@@ -215,6 +238,13 @@ namespace CavesOfOoo.Rendering
 
         public void ClearViews()
         {
+            _filaments?.Clear();
+            _lace?.Clear();
+            _mycelium?.Clear();
+            _criticals?.Clear();
+            foreach (var f in _falls) ReleaseFall(f);
+            foreach (var flight in _limbFlights) ReleaseLoss(flight);
+            ClearRemains();
             _releaseScratch.Clear();
             foreach (Entity entity in _views.Keys)
                 _releaseScratch.Add(entity);
@@ -236,15 +266,30 @@ namespace CavesOfOoo.Rendering
             if (float.IsNaN(deltaTime) || float.IsInfinity(deltaTime)) return;
             deltaTime = Mathf.Max(0f, deltaTime);
             ReconcileFlatViews();
-            if (!_initialized || !_presentationVisible || _views.Count == 0)
-                return;
+            if (!_initialized || !_presentationVisible) return;
 
             // Resolve the contact time before either participant is sampled.
             float attackDelta = 0f;
             if (_meleeTarget != null)
             {
-                attackDelta = _meleeVisual.SwingDelta(_meleeTime, Mathf.Max(0, strideDelta));
+                attackDelta = _meleeSequence != null ? Mathf.Max(0, strideDelta)
+                    : _meleeVisual.SwingDelta(_meleeTime, Mathf.Max(0, strideDelta));
                 AdvanceMeleeContact(attackDelta);
+            }
+            if (_flatPixelMode)
+            {
+                if (WorkTerrain) WorkTerrain.Filaments = _filaments;
+                _filaments?.Advance(_zone, Mathf.Max(0,strideDelta));
+                _mycelium?.Advance(Mathf.Max(0,strideDelta));
+                _criticals?.Advance(_zone, Mathf.Max(0, strideDelta));
+            }
+            AdvanceLosses(Mathf.Max(0, strideDelta));
+            if (_flatPixelMode) AdvanceFalls(Mathf.Max(0, strideDelta));
+            if (_flatPixelMode) RefreshRemains();
+            if (_views.Count == 0)
+            {
+                if (_flatPixelMode) _lace?.Advance(_zone, Mathf.Max(0,strideDelta));
+                return;
             }
             _releaseScratch.Clear();
             foreach (var pair in _views)
@@ -256,27 +301,39 @@ namespace CavesOfOoo.Rendering
                     view.BodyTransform.localPosition = Vector3.zero;
                 // Keep the attack state and weapon on a single clock, including
                 // frame captures where wall time differs from simulation time.
+                if (_meleeSequence?.Pushes != null && DrawPushedActor(view)) continue;
                 bool attacking = view == _meleeActor;
                 bool receiver = _meleeHit && view.Entity == _meleeTarget &&
                     (view.Dying || (view.State == EntityVisualState.Hurt || view == _meleeReceiver &&
                     view.State == EntityVisualState.Idle) && _zone.GetEntityCell(view.Entity) == _meleeTargetCell);
-                if (receiver && BeforeMeleeContact)
+                if (receiver && BeforeMeleeContact || WaitingForSweep(view.Entity, null) ||
+                    view.Dying && FallFor(view.Entity)?.BeforeSpellHit == true ||
+                    view.Flat && (view.State == EntityVisualState.Hurt || view.Dying) &&
+                    _filaments?.Reacting == true && _filaments.Pending(view.Entity,
+                        view.Dying ? FallFor(view.Entity)?.Cell : _zone.GetEntityCell(view.Entity)))
                 {
-                    view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, 0);
+                    view.Body.sprite = InjuredFrame(view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, 0),
+                        receiver ? _priorLoss : LimbSilhouette.Missing(view.Entity));
                     view.Body.color = Color.white;
                     view.BodyTransform.localPosition = Vector3.zero;
                     continue;
                 }
-                float frameTime = attacking ? attackDelta : receiver || view.IsMoving && view.Stride.Active
+                bool falling = view.Dying && PushFor(view.Entity) != null;
+                float frameTime = attacking ? attackDelta : receiver || falling || view.IsMoving && view.Stride.Active
                     ? Mathf.Max(0, strideDelta) : deltaTime;
+                if (receiver && view.Dying && _meleeSequence != null)
+                    frameTime = !_meleeBeat.Last || _meleeBeat.Progress < _impactPose.Clear ? 0 :
+                        frameTime * DeathDuration / ((_meleeBeat.End - _meleeBeat.Clear) * ToolFieldGuide.MeleePlaybackRate);
                 // A lethal overhead blow holds the victim through the wrench.
                 // Start the fall on release, keeping the boots planted until then.
                 if (receiver && view.Dying && _impactPose.Overhead)
                     frameTime = _impactPose.Progress < _impactPose.Clear ? 0 : frameTime * DeathDuration /
                         ((1 - _impactPose.Clear) * _meleeVisual.Duration * ToolFieldGuide.MeleePlaybackRate);
+                if (view.Dying && FallFor(view.Entity) != null) frameTime = 0;
                 TickView(view, receiver ? frameTime * ToolFieldGuide.MeleePlaybackRate : frameTime);
-                if (receiver && !BendMeleeReceiver(view))
-                    view.BodyTransform.localPosition += (Vector3)MeleeRecoil(_meleeTime / _meleeVisual.Duration) / PixelsPerWorldUnit;
+                bool bent = receiver && BendMeleeReceiver(view);
+                if (receiver && !bent)
+                    view.BodyTransform.localPosition += (Vector3)_impactPose.Shift / PixelsPerWorldUnit;
                 var active = view.Dying ? BodyAffliction.None : AfflictionPose.ForLivingActor(view.Entity);
                 var pose = AfflictionPose.Sample(active, afflictionStep);
                 if (pose.Offset != Vector3.zero) view.BodyTransform.localPosition += pose.Offset;
@@ -284,6 +341,17 @@ namespace CavesOfOoo.Rendering
                 var scale = view.Stride.Active ? Vector3.Scale(view.Stride.Scale, pose.Scale) : pose.Scale;
                 if (view == _worker) AdvanceWork(Mathf.Max(0, strideDelta), ref scale, ref rotation);
                 else if (view == _meleeActor) AdvanceMeleeSwing();
+                if (view.Flat && !bent)
+                    view.Body.sprite = InjuredFrame(view.Body.sprite, LimbSilhouette.Missing(view.Entity));
+                if (view.Flat && !bent && !receiver && view != _worker && view != _meleeActor)
+                    ApplyWoundedPose(view, afflictionStep);
+                if (view.Flat && !view.Dying && !receiver && !view.IsMoving && _filaments?.Reacting == true &&
+                    _filaments.Recoil(view.Entity,_zone.GetEntityCell(view.Entity),out var jolt))
+                {
+                    rotation = jolt.rotation * rotation;
+                    scale = Vector3.Scale(scale,jolt.lossyScale);
+                    view.BodyTransform.localPosition += (Vector3)jolt.GetColumn(3);
+                }
                 if (_worker == null && _meleeActor == null && view.Flat && view.Entity.HasTag("Player"))
                     CarryLight(view);
                 if (!view.BodyTransform.localRotation.Equals(rotation)) view.BodyTransform.localRotation = rotation;
@@ -296,7 +364,12 @@ namespace CavesOfOoo.Rendering
             }
             for (int i = 0; i < _releaseScratch.Count; i++)
                 ReleaseView(_releaseScratch[i]);
-            if (_flatPixelMode) FlushFlatRepaints();
+            if (_flatPixelMode)
+            {
+                FlushFlatRepaints();
+                if (_garland != null) DrawGarlands();
+                _lace?.Advance(_zone, Mathf.Max(0,strideDelta));
+            }
         }
 
         private void TickView(EntityView view, float deltaTime)
@@ -505,6 +578,7 @@ namespace CavesOfOoo.Rendering
             QueueFlatRepaint(view);
             _views.Remove(entity);
             view.HasPendingReaction = false;
+            view.Stride = default;
             view.Entity = null;
             view.Asset = null;
             view.Dying = false;
@@ -523,6 +597,9 @@ namespace CavesOfOoo.Rendering
                 DestroyOwned(view.Root);
         }
 
+        internal bool BeforePlant(Entity actor, float leadSeconds) => _views.TryGetValue(actor, out var view)
+            && view.IsMoving && view.Stride.BeforePlant(view.StateTime + leadSeconds);
+
         private void OnMoved(
             Entity entity,
             Zone zone,
@@ -535,7 +612,12 @@ namespace CavesOfOoo.Rendering
             if (_flatPixelMode)
             {
                 if (_packWork.Actor == entity) _packWork = default;
-                if (entity == _meleeTarget && zone == _zone && MeleeHold > 0 &&
+                if (TrackPush(entity, zone, oldX, oldY, newX, newY, forced)) return;
+                if (!forced && FollowDefeatedTarget(entity, zone, newX, newY)) return;
+                // Both sprite views and actors painted directly on a tile disturb the surface.
+                if (!forced && zone == _zone && _presentationVisible && enabled && WorkTerrain)
+                    WorkTerrain.TerrainStep(entity, zone, oldX, oldY, newX, newY, this);
+                if (entity == _meleeTarget && zone == _zone && (MeleeHold > 0 || _meleeSequence != null) &&
                     (newX != _meleeTargetCell.X || newY != _meleeTargetCell.Y))
                     BeginState(_meleeActor, EntityVisualState.Idle, 0f);
                 if (TryFlatEventView(entity, zone, false, out var flatView))
@@ -575,6 +657,9 @@ namespace CavesOfOoo.Rendering
                 {
                     flatView.Facing = attacker.GetPart<RenderPart>().VisualFacing;
                     SetFlatFacing(flatView);
+                    // Charging Strike still emits the ordinary attack event for other observers.
+                    if (_meleeSequence?.Ability == MeleeAbility.ChargingStrike && _meleeTime == 0 &&
+                        _meleeTarget == defender && _meleeActor == flatView) return;
                     if (!TryStartMeleeSwing(attacker, defender, zone, flatView))
                         RequestFlatReaction(flatView, EntityVisualState.Attack);
                 }
@@ -603,12 +688,28 @@ namespace CavesOfOoo.Rendering
         {
             if (_flatPixelMode)
             {
+                if (amount > 0 && _meleeTime == 0 && zone == _zone && PushFor(target) is { } push &&
+                    source == _meleeSequence.Actor)
+                {
+                    CatchPushDamage(push, lethal);
+                    return;
+                }
+                if (amount > 0 && _meleeSequence?.Sweep != null && source == _meleeSequence.Actor && zone == _zone)
+                    CatchSweepHit(target, lethal);
                 if (amount > 0 && _meleeTarget != null && _meleeTarget == target && _meleeActor.Entity == source && zone == _zone)
                 {
+                    // Backstab and Charging Strike resolve a bonus inside a child damage
+                    // scope after the direct roll. Match only that committed loss.
+                    if (_meleeSequence is { Ability: MeleeAbility.Backstab or MeleeAbility.ChargingStrike, Count: 1 } &&
+                        MeleeStrikeScope.Current.Origin == MeleeStrikeOrigin.BonusDamage &&
+                        MeleeStrikeScope.Current.ParentStrikeId == _meleeSequence[0].Provenance.StrikeId)
+                        _meleeSequence.FlankStrikeId = MeleeStrikeScope.Current.StrikeId;
+                    if (lethal && _meleeSequence?.Ability == MeleeAbility.FollowThrough)
+                        RememberVictim(target, _meleeTargetCell, MeleeBeat.ImpactTime(MeleeAbility.FollowThrough, 0));
                     _meleeHit = true;
                     if (MeleeHold > 0) _meleeActor.StateDuration = _meleeVisual.Duration * (1 + MeleeHold);
                     if (WorkTerrain) WorkTerrain.HoldMeleeHit(target, _meleeTargetCell, lethal);
-                    LocateMeleeEntry();
+                    if (_meleeLoss == 0) LocateMeleeEntry();
                 }
                 if (amount > 0 && _packWork.Actor == target) _packWork = default;
                 if (amount > 0 && _meleeActor != null && _meleeActor.Entity == target) EndMeleeSwing();
@@ -654,14 +755,34 @@ namespace CavesOfOoo.Rendering
             if (_flatPixelMode)
             {
                 // Native death emits while the dead owner is still in its cell.
+                var fall = zone == _zone ? FallFor(target) : null;
+                if (fall != null) CommitFall(fall);
+                if (zone == _zone && PushFor(target) is { Lethal: true } push) RecordPushDrops(push);
+                if (_meleeHit && target == _meleeTarget && zone == _zone)
+                    _meleeDeath = true;
+                else if (target != null && zone != null && zone == _zone && _presentationVisible &&
+                    (target.HasTag("Creature") || target.HasTag("Player")) &&
+                    zone.GetEntityCell(target) is { Explored: true, IsVisible: true } deathCell &&
+                    deathCell.GetTopVisibleObject() == target && MeleeImpact.Surface(target) == ThrustMaterial.Flesh)
+                    Bloodstain.Add(deathCell, fall?.Art.Style switch
+                    {
+                        DeathStyle.Burn => 0x372222,
+                        DeathStyle.Freeze => 0x416476,
+                        DeathStyle.Dissolve => 0x59672a,
+                        DeathStyle.Poison => 0x552036,
+                        _ => MeleeImpact.Blood(target.GetTag("BloodColor", "&r"))
+                    }, fall?.Art.Style == DeathStyle.Poison ? 2 : 5, 0);
                 if (!TryFlatEventView(target, zone, true, out var flatView)
                     || !ValidFlatOwner(target, x, y, true)) return;
                 flatView.CellX = x; flatView.CellY = y;
                 flatView.RootTransform.position = CellAnchor(x, y,flatView.Entity);
                 flatView.HasPendingReaction = false;
-                BeginState(flatView, EntityVisualState.Hurt, DeathDuration);
+                BeginState(flatView, fall?.Spell != null ? EntityVisualState.Idle : EntityVisualState.Hurt, DeathDuration);
                 flatView.Dying = true;
                 flatView.Shadow.enabled = false;
+                // BeginState resets the local pose. Restore the launch cell
+                // before the first render of a lethal throw.
+                if (_meleeSequence?.Pushes != null) DrawPushedActor(flatView);
                 UpdateSortingDepth(flatView);
                 return;
             }
@@ -833,13 +954,30 @@ namespace CavesOfOoo.Rendering
             EntityVisualHooks.ToolCallback -= OnTool;
             EntityVisualHooks.PumpCallback -= OnPump;
             DisposeWork();
+            foreach (var held in _heldVictims) if (held.Plane) DestroyOwned(held.Plane.gameObject);
+            _heldVictims.Clear();
+            _landingSheet?.Dispose();
+            if (_slamLanding) DestroyOwned(_slamLanding.gameObject);
             EntityVisualHooks.MovedCallback -= OnMoved;
+            EntityVisualHooks.SlipCallback -= OnSlip;
             EntityVisualHooks.AttackCallback -= OnAttack;
+            EntityVisualHooks.WeaponHitCallback -= OnWeaponHit;
+            EntityVisualHooks.MeleeSequenceCallback -= OnMeleeSequence;
             EntityVisualHooks.CastCallback -= OnCast;
             EntityVisualHooks.DamageCallback -= OnDamage;
+            EntityVisualHooks.DismemberCallback -= OnDismember;
+            EntityVisualHooks.FatalHitCallback -= OnFatalHit;
             EntityVisualHooks.DeathCallback -= OnDeath;
 
             ClearViews();
+            _filaments?.Dispose();
+            _lace?.Dispose();
+            _mycelium?.Dispose();
+            _criticals?.Dispose();
+            DisposeLosses();
+            _woundArt?.Dispose();
+            foreach (var f in _falls) { f.Art.Dispose(); DestroyOwned(f.Plane.gameObject); }
+            _falls.Clear();
             while (_pool.Count > 0) DestroyOwned(_pool.Pop().Root);
             _meleeBody?.Dispose();
             _northPeat?.Dispose();
@@ -851,6 +989,7 @@ namespace CavesOfOoo.Rendering
             _peatChop?.Dispose();
             _openingChop?.Dispose();
             _peatFigures?.Dispose();
+            _garland?.Dispose();
             _peatFigures = null;
             _walkingBlink?.Dispose();
             _flatMotionCatalog?.Dispose();

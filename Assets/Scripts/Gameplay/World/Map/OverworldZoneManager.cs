@@ -252,6 +252,9 @@ namespace CavesOfOoo.Core
                 // finished.
                 case BiomeType.Spread:
                     var spread = CreateSpreadPipeline(tier, composed: SpreadCompositionPlan.IsWildernessZone(zoneID));
+                    if (zoneID == MarketLandingSite.ZoneID && poi == null && MarketLandingSite.Supports(Factory))
+                        foreach (var builder in spread.Builders)
+                            if (builder is SpreadCompositionBuilder land) land.MarketLanding = true;
                     if (RareEncounters?.Selects(this, zoneID) == true)
                         foreach (var builder in spread.Builders)
                             if (builder is PopulationBuilder population && population.Table?.Name == "SpreadTier1")

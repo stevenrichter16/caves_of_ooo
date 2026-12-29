@@ -66,6 +66,11 @@ namespace CavesOfOoo.Editor
         [MenuItem("Caves Of Ooo/Scenes/Open The Felling")]
         private static void OpenFelling() => OpenSavedScene(FellingScenePath);
 
+        internal const string MarketLandingScenePath = "Assets/Scenes/Studies/MarketLanding.unity";
+
+        [MenuItem("Caves Of Ooo/Scenes/Open Market Landing")]
+        private static void OpenMarketLanding() => OpenSavedScene(MarketLandingScenePath);
+
         [MenuItem("Caves Of Ooo/Scenes/Open 16x24 Seed Keeper Study")]
         private static void OpenPixelStudy() => OpenSavedScene(PixelStudyScenePath);
 
@@ -88,7 +93,7 @@ namespace CavesOfOoo.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode) return;
             string active = SceneManager.GetActiveScene().path;
             string selected = active == GladeScenePath || active == PixelStudyScenePath || active == PixelClearingScenePath
-                || active == FellingScenePath || active == ToolGuideScenePath
+                || active == FellingScenePath || active == ToolGuideScenePath || active == MarketLandingScenePath
                 ? active : SampleScenePath;
             if (!File.Exists(selected)) return;
 

@@ -46,6 +46,8 @@ namespace CavesOfOoo.Core
                 var brain = other.GetPart<BrainPart>();
                 if (brain == null || brain.IsPersonallyHostileTo(attacker)) continue;
                 brain.SetPersonallyHostile(attacker, alertAllies: false);
+                EntityVisualHooks.EmitWildlife(other, zone,
+                    other.BlueprintName == "SimaSteward" ? WildlifeGesture.Flare : WildlifeGesture.Bristle, self);
                 raised++;
             }
             if (raised > 0 && LastAlarmTick != tick)

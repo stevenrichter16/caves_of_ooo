@@ -63,6 +63,7 @@ namespace CavesOfOoo.Skills
             var actorPos = ctx.Zone.GetEntityPosition(actor);
             if (actorPos.x < 0) { EmitSkillRejectedDiag(ctx, "actor_not_in_zone"); return false; }
 
+            var origin = ctx.Zone.GetEntityCell(actor);
             int x = actorPos.x, y = actorPos.y;
             int cellsMoved = 0;
             for (int step = 0; step < DISENGAGE_DISTANCE; step++)
@@ -88,6 +89,9 @@ namespace CavesOfOoo.Skills
 
             if (cellsMoved == 0) { EmitSkillRejectedDiag(ctx, "no_movement"); return false; }
 
+            if (actor.GetStatValue("Hitpoints", 1) > 0 && ctx.Zone.GetEntityPosition(actor) == (x, y))
+                EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity, ctx.Zone.GetEntityCell(actor),
+                    MeleeAbility.Disengage, origin);
             MessageLog.Add(actor.GetDisplayName() + " disengages " + cellsMoved + " cell"
                 + (cellsMoved == 1 ? "" : "s") + ".");
         

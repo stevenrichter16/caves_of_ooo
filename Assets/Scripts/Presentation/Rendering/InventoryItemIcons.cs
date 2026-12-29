@@ -54,7 +54,7 @@ namespace CavesOfOoo.Rendering
                     Frames.TryAdd(row.Blueprint, row.Frame);
         }
 
-        static Sprite bedroll;
+        static Sprite bedroll, timberDoor, timberPanel;
 
         public static Sprite For(Entity item)
         {
@@ -66,6 +66,16 @@ namespace CavesOfOoo.Rendering
         // The field guide depicts known equipment without creating inventory entities.
         internal static Sprite ForBlueprint(string blueprint, bool allowFallback=false)
         {
+            if (blueprint == "HingedTimberDoor")
+            {
+                if (timberDoor == null) timberDoor = FlatPixelWildFaunaCatalog.PropIcon("RepairWoodenGate", "closed");
+                if (timberDoor != null) return timberDoor;
+            }
+            if (blueprint == "TimberWallPanel")
+            {
+                if (timberPanel == null) timberPanel = FlatPixelWildFaunaCatalog.PropIcon("GantryTimberWall");
+                if (timberPanel != null) return timberPanel;
+            }
             if (blueprint == "CampBedroll")
             {
                 if (bedroll == null) bedroll = FlatPixelWildFaunaCatalog.PropIcon("Bedroll");

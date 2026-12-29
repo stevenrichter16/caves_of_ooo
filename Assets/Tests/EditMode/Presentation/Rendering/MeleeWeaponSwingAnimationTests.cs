@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
@@ -13,7 +14,7 @@ using Object = UnityEngine.Object;
 namespace CavesOfOoo.Tests.Presentation.Rendering
 {
     [TestFixture]
-    public sealed class MeleeWeaponSwingAnimationTests
+    public sealed partial class MeleeWeaponSwingAnimationTests
     {
         const BindingFlags AnyMember = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
 
@@ -36,15 +37,16 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         static float AuthoredSeconds(ToolFieldGuide.MeleeWeaponVisual visual) => visual.Motion switch
         {
             ToolFieldGuide.MeleeMotion.QuickJab when visual.Geometry == ToolFieldGuide.MeleeGeometry.Dagger => .350f,
-            ToolFieldGuide.MeleeMotion.QuickJab => .300f,
-            ToolFieldGuide.MeleeMotion.BladeArc => .370f,
+            ToolFieldGuide.MeleeMotion.QuickJab => .300f / .70f,
+            ToolFieldGuide.MeleeMotion.BladeArc when visual.Geometry == ToolFieldGuide.MeleeGeometry.FishCutlass => .460f,
+            ToolFieldGuide.MeleeMotion.BladeArc => visual.Length <= 10 ? .430f : .490f,
             ToolFieldGuide.MeleeMotion.HeavyCleave => .610f,
             ToolFieldGuide.MeleeMotion.AxeChop => .600f,
             ToolFieldGuide.MeleeMotion.SpearThrust => .380f,
-            ToolFieldGuide.MeleeMotion.PolearmSweep => .440f,
-            ToolFieldGuide.MeleeMotion.BluntSwing => .390f,
+            ToolFieldGuide.MeleeMotion.PolearmSweep => .520f,
+            ToolFieldGuide.MeleeMotion.BluntSwing => visual.Geometry == ToolFieldGuide.MeleeGeometry.Mace ? .390f : .440f,
             ToolFieldGuide.MeleeMotion.HammerSmash => .610f,
-            ToolFieldGuide.MeleeMotion.UnarmedStrike => .320f,
+            ToolFieldGuide.MeleeMotion.UnarmedStrike => .390f,
             _ => throw new ArgumentOutOfRangeException(nameof(visual))
         };
 
@@ -305,6 +307,7 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         [TestCase("Spear")]
         [TestCase("Greatsword")]
         [TestCase("Hatchet")]
+        [TestCase("Mace")]
         public void LethalEffectsWaitForTheVictimEvenWhenLandingOnAnotherTile(string blueprint)
         {
             using var f = new MeleeFixture();
@@ -510,6 +513,712 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
             Assert.IsFalse(f.Actors.IsMeleeSwingActive);
             Assert.AreEqual(flipped,f.Body.flipX);
             Assert.AreEqual((8,9),f.Zone.GetEntityPosition(f.Player));
+        }
+
+        static IEnumerable<string> MeleeLoadouts()
+        {
+            yield return "Unarmed";
+            foreach (var blueprint in AllConcreteMeleeWeapons) yield return blueprint;
+        }
+
+        [TestCaseSource(nameof(MeleeLoadouts))]
+        public void EveryLoadoutReachesTheMarkedSurfaceAndRecoversInEightDirections(string blueprint)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(blueprint == "Unarmed" ? null : f.EquipWeapon(blueprint));
+            var flipped = f.Body.flipX;
+            foreach (var (dx, dy) in new[] { (0,-1), (1,-1), (1,0), (1,1), (0,1), (-1,1), (-1,0), (-1,-1) })
+            {
+                var foe = f.SpawnFoe(8 + dx, 9 + dy);
+                foe.AddPart(new MaterialPart { MaterialID = "Flesh" });
+                foreach (bool hit in new[] { true, false })
+                {
+                    EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+                    if (hit) EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+                    Assert.AreEqual(blueprint, f.Actors.ActiveMeleeWeaponKey);
+                    var art = ReadField<object>(f.Actors, "_work");
+                    var contact = SecondsAt(v, v.Contact);
+                    var total = SecondsAt(v, 1) + (hit ? ExtraLodgedSeconds(v) : 0);
+                    float elapsed = 0;
+                    Vector2 Point(string joint) => ReadField<Vector2>(art, joint);
+                    void Pose(float time)
+                    {
+                        f.Tick(time - elapsed);
+                        elapsed = time;
+                        AssertMeleeFacing(f, dx == 0 && dy < 0);
+                        if (dx != 0) Assert.AreEqual(dx < 0, f.Body.flipX);
+                        if (blueprint != "Hatchet") AssertArticulatedArms(art);
+                        if (v.Motion == ToolFieldGuide.MeleeMotion.PolearmSweep)
+                        {
+                            var shaft = Point("meleeEdge") - Point("farHand");
+                            var grip = Point("farHand") - Point("meleeHand");
+                            Assert.Greater(grip.magnitude, 3);
+                            Assert.Greater(Vector2.Dot(shaft.normalized, grip.normalized), .999f);
+                        }
+                        if (blueprint is "Greatsword" or "Claymore" or "Battleaxe" or "Warhammer"
+                            or "DissolutionMaul" or "CounterweightMaul")
+                        {
+                            // The lead hand may slide, but the rear hand and
+                            // edge stay the same distance apart throughout.
+                            var grip = Point("farHand") - Point("meleeHand");
+                            var span = Point("meleeEdge") - Point("meleeHand");
+                            bool sword = v.Motion == ToolFieldGuide.MeleeMotion.HeavyCleave;
+                            float extension = sword ? 2.5f : blueprint == "Battleaxe" ? 4 : 2.75f;
+                            Assert.That(grip.magnitude, Is.InRange(3.99f, 7.01f));
+                            Assert.That(Vector2.Dot(span, grip.normalized), Is.EqualTo(v.Length + extension).Within(.02f));
+                            Assert.That(Mathf.Abs(Vector2.Dot(span, Vector2.Perpendicular(grip.normalized))),
+                                Is.EqualTo(sword ? 1 : 3).Within(.02f));
+                        }
+                        if (!hit || time < contact)
+                        {
+                            Assert.Zero(LodgeDepth(art));
+                            Assert.Zero(ThrustDepth(art));
+                        }
+                    }
+
+                    Pose(contact * .54f);
+                    Pose(Mathf.Floor(contact * 60) / 60);
+                    if (hit && (v.Motion is ToolFieldGuide.MeleeMotion.BladeArc or ToolFieldGuide.MeleeMotion.PolearmSweep
+                        or ToolFieldGuide.MeleeMotion.UnarmedStrike || v.Geometry is ToolFieldGuide.MeleeGeometry.Stiletto
+                        or ToolFieldGuide.MeleeGeometry.ChoirSpine))
+                    {
+                        var target = new Vector2(ReadField<int>(f.Actors, "_meleeX"), ReadField<int>(f.Actors, "_meleeY"));
+                        Assert.Greater(Vector2.Distance(Point("meleeEdge"), target), 1.5f, $"Early contact toward ({dx},{dy})");
+                    }
+                    Pose(contact + .0001f);
+                    var pose = ReadField<object>(f.Actors, "_impactPose");
+                    Assert.AreEqual(hit, ReadField<bool>(pose, "Active"));
+                    if (hit)
+                    {
+                        Assert.That(ReadField<float>(pose, "Contact"), Is.EqualTo(v.Contact).Within(.0001f));
+                        AssertContact(f, v);
+                    }
+                    Pose(contact + .07f * v.Duration);
+                    if (hit) Assert.Greater(ReadField<float>(ReadField<object>(f.Actors, "_impactPose"), "Compression"), 0);
+                    Pose(contact + .18f * v.Duration);
+                    Pose(total - .02f);
+                    Assert.Zero(LodgeDepth(art));
+                    Assert.Zero(ThrustDepth(art));
+                    f.Tick(.022f);
+                    Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+                    Assert.AreEqual(flipped, f.Body.flipX);
+                    Assert.AreEqual((8,9), f.Zone.GetEntityPosition(f.Player));
+                }
+            }
+        }
+
+        [TestCase(1, 0)]
+        [TestCase(-1, 0)]
+        [TestCase(0, -1)]
+        public void SwordRecoilBracesOnceAndLeavesTheNorthHipsPlanted(int dx, int dy)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon("LongSword"));
+            var foe = f.SpawnFoe(8 + dx, 9 + dy);
+            foe.AddPart(new MaterialPart { MaterialID = "Flesh" });
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            float previous = 0;
+            Vector2 lastBody = Vector2.zero, lastShoulders = Vector2.zero;
+            for (int i = 1; i < 60; ++i)
+            {
+                float u = i / 60f;
+                f.Tick((u - previous) * v.Duration);
+                previous = u;
+                var hit = ReadField<object>(f.Actors, "_impactPose");
+                var body = ReadField<Vector2>(hit, "Shift");
+                var shoulders = ReadField<Vector2>(hit, "SwordShoulders");
+                if (dy < 0) Assert.AreEqual(Vector2.zero, body);
+                if (u <= .70f)
+                {
+                    Assert.GreaterOrEqual(body.sqrMagnitude, lastBody.sqrMagnitude);
+                    Assert.GreaterOrEqual(shoulders.sqrMagnitude, lastShoulders.sqrMagnitude);
+                }
+                else
+                {
+                    Assert.LessOrEqual(body.sqrMagnitude, lastBody.sqrMagnitude);
+                    Assert.LessOrEqual(shoulders.sqrMagnitude, lastShoulders.sqrMagnitude);
+                }
+                if (u > .54f && u < .70f)
+                {
+                    Assert.AreEqual(2 * dx, body.x);
+                    Assert.AreEqual(dx == 0 ? -3 : 3 * dx, shoulders.x);
+                }
+                lastBody = body;
+                lastShoulders = shoulders;
+            }
+            Assert.AreEqual(Vector2.zero, lastBody);
+            Assert.AreEqual(Vector2.zero, lastShoulders);
+        }
+
+        [TestCase("ShortSword", true)]
+        [TestCase("LongSword", false)]
+        [TestCase("FrozenCutlassPerch", false)]
+        [TestCase("TemperedLongSword", false)]
+        public void SwordChecksInTheWoundThenReturnsToGuard(string blueprint, bool rising)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon(blueprint));
+            var foe = f.SpawnFoe(9,9);
+            foe.AddPart(new MaterialPart { MaterialID = "Flesh" });
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            var art = ReadField<object>(f.Actors, "_work");
+            Vector2 Point(string joint) => ReadField<Vector2>(art, joint);
+            object Hit() => ReadField<object>(f.Actors, "_impactPose");
+            float elapsed = 0;
+            Vector2 Pose(float at)
+            {
+                f.Tick(v.Duration * (at - elapsed));
+                elapsed = at;
+                AssertArticulatedArms(art);
+                var blade = Point("meleeEdge") - Point("meleeHand");
+                Assert.That(blade.magnitude, Is.EqualTo(v.Length).Within(.01f));
+                if (!rising && at >= v.Contact)
+                {
+                    Assert.GreaterOrEqual(blade.y, -.001f, "The wrist dropped below horizontal");
+                    Assert.LessOrEqual(Point("meleeElbow").y, Mathf.Max(Point("shoulder").y, Point("meleeHand").y),
+                        "The elbow flipped over the hilt");
+                    if (at <= ReadField<float>(Hit(), "Pull"))
+                        Assert.That(blade.y, Is.EqualTo(0).Within(.001f), "Keep the blade level in the wound");
+                }
+                return Point("meleeEdge");
+            }
+            var wind = Pose(v.Contact * .65f);
+            var contact = Pose(v.Contact + .0001f);
+            Assert.That(contact.x - wind.x, Is.GreaterThan(14));
+            AssertContact(f, v);
+            var braced = Pose(v.Contact + .052f);
+            var folded = ReadField<Vector2>(Hit(), "Shift");
+            Assert.Greater(ReadField<float>(Hit(), "Depth"), 3);
+            Assert.Greater(ReadField<float>(Hit(), "Compression"), 1);
+            Assert.GreaterOrEqual(folded.x, 2);
+            Assert.That(Vector2.Distance(braced, Pose(v.Contact + .115f)), Is.LessThan(.01f));
+            Assert.AreEqual(folded, ReadField<Vector2>(Hit(), "Shift"));
+            Pose(ReadField<float>(Hit(), "Pull"));
+            Assert.Greater(ReadField<float>(Hit(), "Tug"), .95f);
+            float clear = ReadField<float>(Hit(), "Clear");
+            Pose((elapsed + clear) * .5f);
+            var through = Pose(clear);
+            if (rising) Assert.Greater(through.y - braced.y, 5);
+            else
+            {
+                Assert.Less(through.x, contact.x - 1, "Withdraw before raising the sword");
+                Assert.Greater(through.y, braced.y);
+            }
+            Assert.Zero(ReadField<float>(Hit(), "Depth"));
+            Assert.Greater(ReadField<float>(Hit(), "Recoil"), .9f);
+            for (float u = clear + .02f; u < .98f; u += .02f)
+            {
+                var edge = Pose(u);
+                if (!rising) Assert.Greater(edge.y, braced.y);
+            }
+            Pose(.99f);
+            Assert.Zero(ReadField<int>(art, "thrustStain"));
+        }
+
+        [Test]
+        public void KnifeDrawsBackAndHidesTheBladeUntilWithdrawal(
+            [Values("EchoKnife", "ChoirSpine", "GlassblownStiletto", "TemporalShard")] string blueprint,
+            [Values(-1, 1)] int dx, [Values(-1, 0, 1)] int dy)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon(blueprint));
+            Assert.That(v.Duration, Is.EqualTo(.612245f).Within(.00001f));
+            var foe = f.SpawnFoe(8 + dx, 9 + dy);
+            foe.AddPart(new MaterialPart { MaterialID = "Flesh" });
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            var art = ReadField<object>(f.Actors, "_work");
+            Vector2 Point(string joint) => ReadField<Vector2>(art, joint);
+            var target = new Vector2(ReadField<int>(f.Actors, "_meleeX"), ReadField<int>(f.Actors, "_meleeY"));
+            var tex = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>().sprite.texture;
+            bool BladeVisible(bool outsideCoat = false)
+            {
+                // The pommel behind the wrist uses the blade's highlight
+                // too. Inspect only solid pixels forward of the guard.
+                var hand = Point("meleeHand");
+                var axis = (Point("meleeEdge") - hand).normalized;
+                int count = 0;
+                int coat = ReadField<int>(art, "actorX") - 6;
+                var pixels = tex.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    var p = pixels[i];
+                    if (p.a != 255) continue;
+                    int color = p.r << 16 | p.g << 8 | p.b;
+                    if (color != v.PrimaryColor && color != v.HighlightColor) continue;
+                    var pixel = new Vector2(i % tex.width, i / tex.width);
+                    if (outsideCoat && pixel.x >= coat) continue;
+                    if (Vector2.Dot(pixel - hand, axis) > 2.5f) count++;
+                }
+                return count >= (outsideCoat ? 6 : 1);
+            }
+            f.Tick(.5f * v.Contact * v.Duration);
+            Assert.LessOrEqual(Point("meleeHand").x, 70, "Draw the knife behind the hip");
+            Assert.IsTrue(BladeVisible(outsideCoat: dy != 0), "Show the diagonal blade outside the coat");
+            f.Tick(.5f * v.Contact * v.Duration);
+            AssertContact(f, v);
+            Assert.IsTrue(BladeVisible());
+            float thrust = v.Contact * (blueprint == "ChoirSpine" ? .35f : .31f);
+            float plunge = thrust / .80f;
+            var pose = ReadField<object>(f.Actors, "_impactPose");
+            Assert.That(ReadField<float>(pose, "Stop") - v.Contact, Is.EqualTo(plunge).Within(.0001f));
+            f.Tick(.5f * plunge * v.Duration);
+            Assert.IsTrue(BladeVisible(), "Leave the base of the blade exposed during entry");
+            f.Tick((.5f * plunge + .025f) * v.Duration);
+            pose = ReadField<object>(f.Actors, "_impactPose");
+            var shift = ReadField<Vector2>(pose, "Shift");
+            var entry = target + new Vector2(shift.x * dx, shift.y);
+            Assert.That(Vector2.Distance(entry, Point("meleeHand")), Is.EqualTo(2).Within(.25f));
+            Assert.Greater(Vector2.Distance(entry, Point("meleeEdge")), 5.5f);
+            Assert.IsFalse(BladeVisible(), "No bright steel through the defender");
+            f.Tick(.20f * v.Duration);
+            Assert.IsTrue(BladeVisible(), "The blade should emerge as the wrist pulls back");
+        }
+
+        [Test]
+        public void BladeBloodFollowsTheHitAndClearsOnRecovery(
+            [Values("EchoKnife", "LongSword", "ShortSword")] string blueprint,
+            [Values("Flesh", "Steel", "Bone", "Bloodless", "Miss")] string surface)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon(blueprint));
+            var foe = f.SpawnFoe(9, 9);
+            foe.Tags["BloodColor"] = "&G";
+            if (surface == "Bloodless") foe.Tags["Bloodless"] = "true";
+            foe.AddPart(new MaterialPart { MaterialID = surface is "Steel" or "Bone" ? surface : "Flesh" });
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            if (surface != "Miss") EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            var art = ReadField<object>(f.Actors, "_work");
+            var tex = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>().sprite.texture;
+            float elapsed = 0;
+            float BloodRadius(float u)
+            {
+                f.Tick((u - elapsed) * v.Duration);
+                elapsed = u;
+                var origin = new Vector2(ReadField<int>(f.Actors, "_meleeX"), ReadField<int>(f.Actors, "_meleeY"));
+                var pixels = tex.GetPixels32();
+                float radius = -1;
+                for (int i = 0; i < pixels.Length; i++)
+                {
+                    var p = pixels[i];
+                    if (p.a == 0) continue;
+                    int rgb = p.r << 16 | p.g << 8 | p.b;
+                    if (rgb is 0x9f3231 or 0xaa1825) Assert.Fail("Generic red debris on a green-blooded target");
+                    if (rgb != 0x67882f) continue;
+                    radius = Mathf.Max(radius, Vector2.Distance(origin, new Vector2(i % tex.width, i / tex.width)));
+                }
+                return radius;
+            }
+            Assert.Negative(BloodRadius(v.Contact - .01f));
+            float seated = BloodRadius(.59f);
+            Assert.Zero(ReadField<int>(art, "thrustStain"));
+            float clear = BloodRadius(.78f);
+            if (surface == "Flesh")
+            {
+                if (blueprint == "EchoKnife")
+                {
+                    Assert.That(seated, Is.InRange(0f, 4f), "Keep blood at the puncture during the plunge");
+                    Assert.Greater(clear, seated, "Drops should leave with the point");
+                }
+                else Assert.Greater(seated, 5, "The spray should lead the withdrawal");
+                Assert.AreEqual(0x67882f, ReadField<int>(art, "thrustStain"));
+            }
+            else
+            {
+                Assert.Negative(seated);
+                Assert.Negative(clear);
+                Assert.Zero(ReadField<int>(art, "thrustStain"));
+            }
+            Assert.Negative(BloodRadius(.97f));
+            Assert.Zero(ReadField<int>(art, "thrustStain"));
+        }
+
+        [TestCase("Head", 0)]
+        [TestCase("Arm", Laterality.LEFT)]
+        [TestCase("Arm", Laterality.RIGHT)]
+        [TestCase("Hand", Laterality.LEFT)]
+        [TestCase("Hand", Laterality.RIGHT)]
+        [TestCase("Feet", 0)]
+        [TestCase("Feet", Laterality.LEFT | Laterality.FORE)]
+        [TestCase("Feet", Laterality.RIGHT | Laterality.MID)]
+        [TestCase("Feet", Laterality.LEFT | Laterality.HIND)]
+        [TestCase("Wing", Laterality.RIGHT | Laterality.FORE)]
+        [TestCase("Wing", Laterality.LEFT | Laterality.FORE)]
+        [TestCase("Tail", 0)]
+        [TestCase("Tendril", 0)]
+        public void SeveredPartWaitsForContactThenPlaysThreeDistinctFlights(string kind, int side)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon("LongSword"));
+            var poses = new HashSet<int>();
+            for (int i = 0; i < 3; i++)
+            {
+                var foe = f.SpawnFoe(9,9);
+                var body = new Body();
+                var root = AnatomyFactory.CreatePart("Body");
+                var part = AnatomyFactory.CreatePart(kind,side);
+                root.AddPart(part);
+                body.SetBody(root);
+                foe.AddPart(body);
+                EntityVisualHooks.EmitAttack(f.Player,foe,f.Zone);
+                EntityVisualHooks.EmitDamage(foe,f.Player,f.Zone,3,false);
+                Assert.IsTrue(body.Dismember(part,f.Zone,f.Player));
+                Assert.IsFalse(body.Dismember(part,f.Zone,f.Player));
+                Assert.AreEqual(1,body.DismemberedParts.Count);
+                var plane = f.Actors.transform.Find("Severed part").GetComponent<SpriteRenderer>();
+                f.Tick(v.Duration*v.Contact-.01f);
+                Assert.IsFalse(plane.enabled);
+                f.Tick(.18f);
+                Assert.IsTrue(plane.enabled);
+                var pixels = plane.sprite.texture.GetPixels32();
+                int signature = 0, count = 0;
+                for (int p = 0; p < pixels.Length; p++)
+                    if (pixels[p].a > 128)
+                    {
+                        signature = unchecked(signature * 31 + p);
+                        count++;
+                    }
+                Assert.Greater(count, 8);
+                Assert.IsTrue(poses.Add(signature), "Expected a different silhouette in each take");
+                f.Tick(.24f);
+                Assert.IsTrue(plane.enabled, "The limb should outlive the swing");
+                f.Tick(.65f);
+                Assert.IsFalse(plane.enabled);
+                Assert.AreEqual(i + 1, GroundCount(f, "Resting limb"));
+                f.Tick(12);
+                Assert.AreEqual(i + 1, GroundCount(f, "Resting limb"), "Idle time must not erase a pickup");
+                if (f.Zone.GetEntityCell(foe) != null) f.Zone.RemoveEntity(foe);
+            }
+        }
+
+        private static int GroundCount(MeleeFixture f, string name)
+            => Array.FindAll(f.Actors.GetComponentsInChildren<SpriteRenderer>(),
+                p => p.name == name && p.enabled && p.sortingOrder < AnimatedEntityRenderer.BodySortingOrder).Length;
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RemainsShareThePickupCellAndLeaveThePoolWhenCollected(bool blocked)
+        {
+            using var f = new MeleeFixture();
+            var foe = f.SpawnFoe(9, 9);
+            if (blocked) f.SpawnFoe(10, 9);
+            var body = new Body();
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            foe.AddPart(body);
+            f.EquipWeapon("LongSword");
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 4, false);
+            Assert.True(body.Dismember(body.GetPartByType("Arm"), f.Zone, f.Player));
+            var drop = f.Zone.GetReadOnlyEntitiesWithPart<SeveredLimbPart>()[0];
+            var cell = f.Zone.GetEntityCell(drop);
+            Assert.AreEqual(blocked ? 9 : 10, cell.X);
+            f.Tick(.05f);
+            Assert.Zero(GroundCount(f, "Resting limb"));
+            Assert.Zero(GroundCount(f, "Blood pool"));
+            f.Tick(1.4f);
+            var piece = f.Actors.transform.Find("Resting limb").GetComponent<SpriteRenderer>();
+            Assert.True(Array.Exists(piece.sprite.texture.GetPixels32(), p => p.a > 200));
+            Assert.AreEqual(blocked ? 1 : 2, GroundCount(f, "Blood pool"));
+            var position = piece.transform.position;
+            f.Frame();
+            f.Tick(60);
+            Assert.AreSame(piece, f.Actors.transform.Find("Resting limb").GetComponent<SpriteRenderer>());
+            Assert.AreEqual(position, piece.transform.position);
+            cell.IsVisible = false;
+            f.Tick(.01f);
+            Assert.Zero(GroundCount(f, "Resting limb"));
+            Assert.AreEqual(blocked ? 0 : 1, GroundCount(f, "Blood pool"));
+            cell.IsVisible = true;
+            f.Tick(.01f);
+            Assert.AreEqual(1, GroundCount(f, "Resting limb"));
+            Assert.IsTrue(f.Zone.RemoveEntity(drop));
+            f.Tick(.01f);
+            Assert.Zero(GroundCount(f, "Resting limb"));
+            Assert.AreEqual(blocked ? 1 : 2, GroundCount(f, "Blood pool"));
+            Assert.True(f.Zone.AddEntity(drop, 6, 9));
+            f.Tick(.01f);
+            Assert.Less(f.Actors.transform.Find("Resting limb").position.x, position.x);
+            Assert.AreEqual(blocked ? 1 : 2, GroundCount(f, "Blood pool"));
+        }
+
+        [Test]
+        public void RestingLimbAndPoolSurviveZoneReentryAndSessionSave()
+        {
+            using var f = new MeleeFixture();
+            var session = HotbarSaveFixture.MakeState(0);
+            var zone = session.ZoneManager.ActiveZone;
+            var player = session.Player;
+            player.AddPart(new RenderPart { RenderString = "@", RenderLayer = 10 });
+            var body = new Body();
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            player.AddPart(body);
+            var cell = zone.GetEntityCell(player);
+            cell.Explored = cell.IsVisible = true;
+            f.Actors.SetZone(zone);
+            Assert.True(body.Dismember(body.GetPartByType("Arm"), zone));
+            f.Tick(1.5f);
+            Color32[] Pixels(string name) => f.Actors.transform.Find(name).GetComponent<SpriteRenderer>().sprite.texture.GetPixels32();
+            var pixels = Pixels("Resting limb");
+            var stain = Pixels("Blood pool");
+            f.Actors.SetZone(f.Zone);
+            f.Tick(.02f);
+            Assert.Zero(GroundCount(f, "Resting limb"));
+            Assert.Zero(GroundCount(f, "Blood pool"));
+            f.Actors.SetZone(zone);
+            f.Tick(.02f);
+            CollectionAssert.AreEqual(pixels, Pixels("Resting limb"));
+            var loaded = HotbarSaveFixture.RoundTrip(session);
+            var restored = loaded.ZoneManager.ActiveZone;
+            f.Actors.SetZone(restored);
+            f.Tick(.02f);
+            CollectionAssert.AreEqual(pixels, Pixels("Resting limb"));
+            CollectionAssert.AreEqual(stain, Pixels("Blood pool"));
+            restored.RemoveEntity(restored.GetReadOnlyEntitiesWithPart<SeveredLimbPart>()[0]);
+            var afterPickup = HotbarSaveFixture.RoundTrip(loaded);
+            f.Actors.SetZone(afterPickup.ZoneManager.ActiveZone);
+            f.Tick(.02f);
+            Assert.Zero(GroundCount(f, "Resting limb"));
+            CollectionAssert.AreEqual(stain, Pixels("Blood pool"));
+        }
+
+        [Test]
+        public void SeveranceSprayRespectsTheVictimsBloodAndMaterial(
+            [Values("Flesh", "Bloodless", "Steel", "Bone")] string surface)
+        {
+            using var f = new MeleeFixture();
+            var foe = f.SpawnFoe(9, 9);
+            var body = new Body();
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            foe.AddPart(body);
+            foe.Tags["BloodColor"] = "&G";
+            if (surface == "Bloodless") foe.Tags["Bloodless"] = "true";
+            foe.AddPart(new MaterialPart { MaterialID = surface == "Bloodless" ? "Flesh" : surface });
+            Assert.IsTrue(body.Dismember(body.GetPartByType("Arm"), f.Zone));
+            f.Tick(.18f);
+            var plane = f.Actors.transform.Find("Severed part").GetComponent<SpriteRenderer>();
+            Assert.IsTrue(plane.enabled);
+            var pixels = plane.sprite.texture.GetPixels32();
+            Assert.AreEqual(surface == "Flesh",
+                Array.Exists(pixels, p => p.a != 0 && p.r == 0x67 && p.g == 0x88 && p.b == 0x2f));
+            Assert.IsFalse(Array.Exists(pixels, p => p.a != 0 && p.r == 0xaa && p.g == 0x18 && p.b == 0x25));
+            f.Tick(2);
+            Assert.AreEqual(1, GroundCount(f, "Resting limb"));
+            Assert.AreEqual(surface == "Flesh" ? 1 : 0, GroundCount(f, "Blood pool"));
+        }
+
+        [Test]
+        public void RegrowingFeetRestoresTheOriginalPlayerFrame()
+        {
+            using var f = new MeleeFixture();
+            f.Tick(.001f);
+            var original = f.Body.sprite;
+            var body = f.Player.GetPart<Body>();
+            Assert.IsTrue(body.Dismember(body.GetPartByType("Feet"), f.Zone));
+            f.Tick(0);
+            var cut = f.Body.sprite;
+            Assert.AreNotSame(original, cut);
+            Assert.AreEqual(original.pivot, cut.pivot);
+            f.Tick(0);
+            Assert.AreSame(cut, f.Body.sprite, "An idle frame should not be cut twice");
+            Assert.IsTrue(body.RegenerateLimb("Feet"));
+            f.Tick(0);
+            Assert.AreSame(original, f.Body.sprite);
+        }
+
+        [Test]
+        public void InterruptedStrikeDiscardsItsDelayedSeverance()
+        {
+            using var f = new MeleeFixture();
+            f.EquipWeapon("LongSword");
+            var foe = f.SpawnFoe(9, 9);
+            var body = new Body();
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            foe.AddPart(body);
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            Assert.IsTrue(body.Dismember(body.GetPartByType("Arm"), f.Zone, f.Player));
+            f.Tick(.05f);
+            EntityVisualHooks.EmitDamage(f.Player, foe, f.Zone, 1, false);
+            f.Tick(.34f);
+            Assert.IsFalse(f.Actors.transform.Find("Severed part").GetComponent<SpriteRenderer>().enabled);
+        }
+
+        [Test]
+        public void DetachedPartsRespectVisibilityAndMultipleLosses()
+        {
+            using var f = new MeleeFixture();
+            var foe = f.SpawnFoe(9,9);
+            var body = new Body();
+            body.SetBody(AnatomyFactory.CreateHumanoid());
+            foe.AddPart(body);
+            var cell = f.Zone.GetEntityCell(foe);
+            var hands = body.GetParts().FindAll(p => p.Type == "Hand");
+            var arms = body.GetParts().FindAll(p => p.Type == "Arm");
+            cell.IsVisible = false;
+            Assert.IsTrue(body.Dismember(hands[0],f.Zone));
+            Assert.IsNull(f.Actors.transform.Find("Severed part"));
+            cell.IsVisible = true;
+            Assert.IsTrue(body.Dismember(arms[0],f.Zone));
+            Assert.IsTrue(body.Dismember(arms[1],f.Zone));
+            int Count() => Array.FindAll(f.Actors.GetComponentsInChildren<SpriteRenderer>(),
+                p => p.name == "Severed part" && p.enabled).Length;
+            f.Tick(.1f);
+            Assert.AreEqual(2,Count());
+            cell.IsVisible = false;
+            f.Tick(.01f);
+            Assert.Zero(Count());
+            cell.IsVisible = true;
+            f.Tick(.01f);
+            Assert.Zero(Count());
+        }
+
+        static float MaceWaveRadius(MeleeFixture f)
+        {
+            var tex = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>().sprite.texture;
+            var center = new Vector2(ReadField<int>(f.Actors, "_meleeX"), ReadField<int>(f.Actors, "_meleeY"));
+            var pixels = tex.GetPixels32();
+            float radius = 0;
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                // The wave is pale and translucent. Ignore solid steel and the brown impact chips.
+                var p = pixels[i];
+                if (p.a == 0 || p.a == 255 || p.r < 220 || p.b < 190) continue;
+                radius = Mathf.Max(radius, Vector2.Distance(center, new Vector2(i % tex.width, i / tex.width)));
+            }
+            return radius;
+        }
+
+        [TestCase(0,-1)] [TestCase(1,-1)] [TestCase(1,0)] [TestCase(1,1)]
+        [TestCase(0,1)] [TestCase(-1,1)] [TestCase(-1,0)] [TestCase(-1,-1)]
+        public void MaceChecksAgainstTheMovingTargetAndReboundsWithoutLodging(int dx, int dy)
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon("Mace"));
+            Assert.AreEqual(.465f, v.Contact);
+            var foe = f.SpawnFoe(8 + dx, 9 + dy);
+            foe.AddPart(new MaterialPart { MaterialID = "Flesh" });
+            bool flipped = f.Body.flipX;
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            var art = ReadField<object>(f.Actors, "_work");
+            Vector2 Point(string field) => ReadField<Vector2>(art, field);
+            Vector2 Feet() => new(ReadField<int>(art, "actorX"), ReadField<int>(art, "actorY"));
+            var target = new Vector2(ReadField<int>(f.Actors, "_meleeX"), ReadField<int>(f.Actors, "_meleeY"));
+            float elapsed = 0;
+            Vector2 At(float u)
+            {
+                f.Tick((u - elapsed) * v.Duration);
+                elapsed = u;
+                AssertMeleeFacing(f, dx == 0 && dy < 0);
+                if (dx != 0) Assert.AreEqual(dx < 0, f.Body.flipX);
+                AssertArticulatedArms(art);
+                Assert.That(Vector2.Distance(Point("meleeHand"), Point("meleeEdge")), Is.EqualTo(11).Within(.01f));
+                Assert.Zero(ThrustDepth(art));
+                Assert.Zero(LodgeDepth(art));
+                return Point("meleeEdge");
+            }
+
+            float frame = 1 / (60 * v.Duration);
+            for (int i = 1; i <= 15; i++)
+                Assert.Greater(Vector2.Distance(At(i * frame), target), 2f, $"Early impact on frame {i}");
+            Assert.Zero(MaceWaveRadius(f));
+            Assert.Less(Vector2.Distance(At(.466f), target), .5f);
+            float wave = MaceWaveRadius(f);
+            Assert.That(wave, Is.InRange(1f, 4f));
+            var front = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
+            var face = front.sprite.texture.GetPixel((int)target.x, (int)target.y);
+            Assert.Greater(face.a, .99f, "The striking face disappeared behind the target");
+            Assert.Greater(face.b, face.r, "Expected steel at the point of contact");
+            var planted = Feet();
+            var pressed = At(.545f);
+            Assert.Greater(MaceWaveRadius(f), wave);
+            var shift = ReadField<Vector2>(ReadField<object>(f.Actors, "_impactPose"), "Shift");
+            Assert.Greater(shift.magnitude, 1);
+            shift.x *= ReadField<int>(f.Actors, "_meleeFacing");
+            Assert.Less(Vector2.Distance(pressed, target + shift), .5f);
+            Assert.AreEqual(planted, Feet());
+            Assert.Less(Vector2.Distance(At(.57f), pressed), .1f);
+            Assert.Greater(Vector2.Distance(At(.70f), pressed), 5f);
+            Assert.Zero(MaceWaveRadius(f), "The wave should fade during rebound");
+            Assert.AreEqual(planted, Feet());
+            At(.97f);
+            Assert.AreEqual(new Vector2(76,44), Feet());
+            f.Tick(.031f * v.Duration);
+            Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+            Assert.AreEqual(flipped, f.Body.flipX);
+            Assert.AreEqual((8,9), f.Zone.GetEntityPosition(f.Player));
+        }
+
+        [Test]
+        public void MaceBouncesEarlyOnSteelAndSwingsThroughAMiss()
+        {
+            using var f = new MeleeFixture();
+            var v = ToolFieldGuide.ResolveMeleeWeapon(f.EquipWeapon("Mace"));
+            var foe = f.SpawnFoe(9, 9);
+            foe.AddPart(new MaterialPart { MaterialID = "Steel" });
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 2, false);
+            var art = ReadField<object>(f.Actors, "_work");
+            Vector2 Edge() => ReadField<Vector2>(art, "meleeEdge");
+            f.Tick(v.Contact * v.Duration);
+            AssertContact(f, v);
+            var contact = Edge();
+            f.Tick(.11f * v.Duration);
+            Assert.Less(Edge().y, contact.y - 2, "The head should already be bouncing off steel");
+            f.Tick(v.Duration);
+            Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+
+            Vector2 Miss(Entity target)
+            {
+                EntityVisualHooks.EmitAttack(f.Player, target, f.Zone);
+                f.Tick(v.Contact * v.Duration);
+                var miss = Edge();
+                f.Tick(.10f * v.Duration);
+                Assert.Greater(Edge().y, miss.y + 3, "An unchecked swing should continue upwards");
+                Assert.Zero(MaceWaveRadius(f));
+                Assert.IsFalse(ReadField<bool>(ReadField<object>(f.Actors, "_impactPose"), "Active"));
+                f.Tick(.44f * v.Duration);
+                Assert.IsFalse(f.Actors.IsMeleeSwingActive);
+                return miss;
+            }
+            Assert.AreEqual(Miss(foe), Miss(f.SpawnFoe(7, 9)), "Mirror the actor, not the local swing");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void OnlyAMaceHitChecksTheHeadWhenTheOtherHandAlsoAttacks(bool maceHit)
+        {
+            using var f = new MeleeFixture();
+            using var audio = new WorldAudioPlayer(f.Actors.transform, new WorldAudioLibrary());
+            using var router = new WorldAudioEventRouter(audio);
+            typeof(WorldAudioEventRouter).GetField("CombatActors", AnyMember).SetValue(router, f.Actors);
+            router.SetWorld(f.Zone, f.Player, true);
+            var mace = f.EquipWeapon("Mace");
+            var v = ToolFieldGuide.ResolveMeleeWeapon(mace);
+            var foe = f.SpawnFoe(9, 9);
+            EntityVisualHooks.EmitAttack(f.Player, foe, f.Zone);
+            var swing = WorldAudioCombat.Begin(f.Player, foe, mace.GetPart<MeleeWeaponPart>(), f.Zone);
+            if (maceHit)
+            {
+                WorldAudioCombat.Impact(swing, 3);
+                EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 3, false);
+            }
+            var fist = WorldAudioCombat.Begin(f.Player, foe, null, f.Zone);
+            WorldAudioCombat.Impact(fist, 1);
+            EntityVisualHooks.EmitDamage(foe, f.Player, f.Zone, 1, false);
+            Assert.AreEqual(WorldAudioCue.SwingBlunt, ReadField<WorldAudioCue?>(f.Actors, "_swingCue"));
+            Assert.AreEqual(maceHit ? WorldAudioCue.HitBlunt : WorldAudioCue.HitNatural,
+                ReadField<WorldAudioCue?>(f.Actors, "_impactCue"));
+            f.Tick(v.Contact * v.Duration);
+            var art = ReadField<object>(f.Actors, "_work");
+            Vector2 Edge() => ReadField<Vector2>(art, "meleeEdge");
+            var atContact = Edge();
+            f.Tick(.1f * v.Duration);
+            Assert.AreEqual(maceHit, MaceWaveRadius(f) > 0, "Only the mace can trigger its impact wave");
+            if (maceHit) Assert.Less(Vector2.Distance(atContact, Edge()), 3);
+            else Assert.Greater(Vector2.Distance(atContact, Edge()), 6);
         }
 
         [Test]
@@ -1006,8 +1715,12 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 var tool = EntityVisualHooks.ToolCallback;
                 var moved = EntityVisualHooks.MovedCallback;
                 var attack = EntityVisualHooks.AttackCallback;
+                var blades = EntityVisualHooks.MeleeSequenceCallback;
                 var damage = EntityVisualHooks.DamageCallback;
+                var weaponHit = EntityVisualHooks.WeaponHitCallback;
+                var dismember = EntityVisualHooks.DismemberCallback;
                 var cast = EntityVisualHooks.CastCallback;
+                var fatal = EntityVisualHooks.FatalHitCallback;
                 var death = EntityVisualHooks.DeathCallback;
                 var interaction = EntityVisualHooks.InteractionCallback;
                 var selfUse = EntityVisualHooks.SelfUseCallback;
@@ -1019,8 +1732,12 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                     EntityVisualHooks.ToolCallback = tool;
                     EntityVisualHooks.MovedCallback = moved;
                     EntityVisualHooks.AttackCallback = attack;
+                    EntityVisualHooks.MeleeSequenceCallback = blades;
                     EntityVisualHooks.DamageCallback = damage;
+                    EntityVisualHooks.WeaponHitCallback = weaponHit;
+                    EntityVisualHooks.DismemberCallback = dismember;
                     EntityVisualHooks.CastCallback = cast;
+                    EntityVisualHooks.FatalHitCallback = fatal;
                     EntityVisualHooks.DeathCallback = death;
                     EntityVisualHooks.InteractionCallback = interaction;
                     EntityVisualHooks.SelfUseCallback = selfUse;
@@ -1068,6 +1785,19 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 Assert.IsTrue(inv.AddObject(item), $"Failed adding {blueprint} to inventory");
                 Assert.IsTrue(InventorySystem.Equip(Player, item), $"Failed equipping {blueprint}");
                 return item;
+            }
+
+            public EntityFactory Factory => content.Factory;
+
+            public Entity SpawnResident()
+            {
+                var foe = content.Factory.CreateEntity("Warden");
+                Assert.NotNull(foe);
+                foe.Statistics["Hitpoints"] = new Stat { Name = "Hitpoints", BaseValue = 20, Min = 0, Max = 20 };
+                Assert.True(Zone.AddEntity(foe, 9, 9));
+                Renderer.MarkCellDirty(9, 9, "resident");
+                Frame();
+                return foe;
             }
 
             public Entity SpawnFoe(int x, int y)

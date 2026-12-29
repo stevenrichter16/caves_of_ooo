@@ -5,7 +5,8 @@ namespace CavesOfOoo.Core
     /// <see cref="WanderDurationGoal"/> so the NPC visibly paces / moves
     /// around for <see cref="Effect.Duration"/> turns — the Innkeeper
     /// pacing nervously after a tavern brawl, Scribes looking shaken
-    /// after a fight in the square, etc.
+    /// after a fight in the square, etc. Trade workers at their posts
+    /// spend those turns shaken in place.
     ///
     /// Applied by <c>CombatSystem.BroadcastDeathWitnessed</c> on every
     /// death event; only Passive NPCs within 8 cells + LOS of the death
@@ -48,6 +49,9 @@ namespace CavesOfOoo.Core
         // Null when OnApply was a no-op (brain absent, or goal already
         // present from another source).
         private WanderDurationGoal _pushedGoal;
+        // The save stores goals separately from effects. Record when the
+        // existing goal belonged to somebody else, even after Continue.
+        public bool BorrowedPace;
 
         // `Effect` has no constructor taking a duration — the base class
         // exposes `Duration` as a public field. Assign it in the body
@@ -68,21 +72,42 @@ namespace CavesOfOoo.Core
             // system), don't add a second. The effect itself sticks around
             // for its Duration, but _pushedGoal stays null so OnRemove
             // won't accidentally remove the OTHER system's goal.
-            if (brain.HasGoal<WanderDurationGoal>()) return;
+            BorrowedPace = brain.HasGoal<WanderDurationGoal>();
+            if (BorrowedPace) return;
 
             // Pass "shaken" as the pacing thought so the Phase 10 inspector
             // shows why the witness is pacing. Without this the inspector
             // was blank during the 20-turn pace, even though MessageLog
             // said "X looks shaken" at the moment of application.
-            _pushedGoal = new WanderDurationGoal(Duration, thought: "shaken");
+            _pushedGoal = new WanderDurationGoal(Duration, thought: "shaken")
+                { StayInPlace = TradePosts.HoldsPosition(target) };
             brain.PushGoal(_pushedGoal);
             ReportOnset(target, target.GetDisplayName() + " looks shaken.");
         }
 
+        // Older saves retain the pacing goal and its thought but lose the
+        // private reference. Scheduled workers never run the idle AI's
+        // goal cleanup, so this effect must retire its own saved goal.
+        public override void OnTurnStart(Entity target) => RestorePace(target);
+
+        void RestorePace(Entity target)
+        {
+            if (_pushedGoal == null && !BorrowedPace
+                && target?.GetPart<BrainPart>()?.FindGoal<WanderDurationGoal>() is { Thought: "shaken" } pace)
+            {
+                _pushedGoal = pace;
+                pace.StayInPlace = TradePosts.HoldsPosition(target);
+            }
+        }
+
         public override void OnRemove(Entity target)
         {
+            RestorePace(target);
             if (_pushedGoal == null) return;
             var brain = target?.GetPart<BrainPart>();
+            if (_pushedGoal.StayInPlace && brain?.PeekGoal() is WanderRandomlyGoal { Acted: true } step
+                && step.ParentHandler == _pushedGoal)
+                brain.RemoveGoal(step);
             // RemoveGoal is safe if the goal already popped naturally
             // (WanderDurationGoal.Finished() returns true when
             // _ticksTaken >= Duration, at which point BrainPart's

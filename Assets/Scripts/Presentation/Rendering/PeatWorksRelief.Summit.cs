@@ -50,6 +50,7 @@ namespace CavesOfOoo.Rendering
             if(flat.LocalGround && Frame(ground,stumpStone,out int slab) && slab<4)
             {
                 ground=At(PeatWorksPalette.SummitFloor(x,y,rim));
+                SummitGrass=true;
                 seen=SeenTerrain.StoneFloor;
             }
             var owner=flat.Owner;
@@ -86,6 +87,7 @@ namespace CavesOfOoo.Rendering
                     int u=x+dx,v=y+row;
                     var e=VisibleSource(zone,u,v,"Tree");
                     if(e?.BlueprintName!="Tree" || FlatPixelStumpMaterialsCatalog.DryFrame(e,u,v)!=0)continue;
+                    BranchRow=row;
                     ForegroundBranch=At(PeatWorksPalette.SummitTree(u,v,rim)+3*(1-row)+1-dx);
                     if(row==1 && dx==0 && !IsActor(flat))WatchRow=1;
                     break;

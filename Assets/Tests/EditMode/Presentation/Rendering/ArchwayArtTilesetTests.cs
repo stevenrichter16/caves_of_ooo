@@ -144,6 +144,33 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
             }
         }
 
+        [Test]
+        public void NativeMaterialsReachTheGpuAndLeaveTheLowerRoadIntact()
+        {
+            var previous = ArchwayArt.PlatformSetting;
+            Color32[] Pixels(Tile tile)
+            {
+                var s = tile.sprite;
+                return ReadRegion(s.texture,(int)s.rect.x,(int)s.rect.y,16,48);
+            }
+            try
+            {
+                using var scope = new DensityLootTestScope();
+                var zone = OverworldZoneManager.CreateDetached(scope.Factory,65,true).GetZone("Overworld.8.7.0");
+                ArchwayArt.PlatformSetting = PlatformArtMode.Original;
+                using var original = new ArchwayArt(zone);
+                ArchwayArt.PlatformSetting = PlatformArtMode.Native;
+                using var native = new ArchwayArt(zone);
+                CollectionAssert.AreEqual(Pixels(original.Floor[(39,20)]),Pixels(native.Floor[(39,20)]));
+                CollectionAssert.AreNotEqual(Pixels(original.Floor[(39,19)]),Pixels(native.Floor[(39,19)]));
+                var a = Pixels(original.Floor[(43,18)]);
+                var b = Pixels(native.Floor[(43,18)]);
+                CollectionAssert.AreNotEqual(a,b);
+                for (int i=0;i<16*ArchwayArt.Lift;i++) Assert.AreEqual(a[i],b[i]);
+            }
+            finally { ArchwayArt.PlatformSetting = previous; }
+        }
+
         static void AssertTileMatchesSlot(Texture2D sheet, Sprite sprite, Color32[] atlasPx, int slotCol, int slotUnityRowY, string label)
         {
             var actualPx = ReadRegion(sheet, (int)sprite.rect.x, (int)sprite.rect.y, 16, 48);

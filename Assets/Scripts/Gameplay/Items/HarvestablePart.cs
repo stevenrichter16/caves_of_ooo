@@ -16,6 +16,8 @@ namespace CavesOfOoo.Core
     {
         public override string Name => "Harvestable";
         public static EntityFactory Factory;
+        // Preserve the disclosed source cell even when picking removes the plant.
+        internal static event Action<Cell, Entity, string> Picked;
         public string YieldBlueprint = "";
         /// <summary>Saved world/inventory menu label; the action still uses the
         /// existing Harvest command and defaults to the ordinary harvest verb.</summary>
@@ -664,6 +666,8 @@ namespace CavesOfOoo.Core
 
                 receipt = inventory == null ? null : InventoryTransferSnapshot.Capture(inventory, products);
                 var fixedRecipients = fixedStock || brush || looseTimber ? new List<Entity>(products.Length) : null;
+                bool showPick = count > 0 && !carried && Picked != null && sourceCell.ShowsOccupant(source)
+                    && (source.BlueprintName, product) is ("Beehive", "Honeycomb") or ("BerryBush", "WildBerries");
                 int packed = 0;
                 bool Transfer()
                 {
@@ -738,6 +742,8 @@ namespace CavesOfOoo.Core
                 string yieldName = count > 0 && products.Length > 0 && products[0] != null ? products[0].GetDisplayName(includeStackCount: false) : product;
                 if (hatchet != null && count > 0 && !carried)
                     transaction.AfterCommit(() => EntityVisualHooks.EmitTool(actor, zone, sourceCell, ToolGesture.Chop));
+                if (showPick)
+                    transaction.AfterCommit(() => Picked?.Invoke(sourceCell, actor, product));
                 transaction.AfterCommit(()=>audio?.Publish());
                 transaction.AfterCommit(() =>
                 {

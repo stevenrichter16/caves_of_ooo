@@ -72,6 +72,64 @@ namespace CavesOfOoo.Tests
         bool Produce(LocalSupplyPart supply) =>
             Attempt(tx => supply.TryProduce(Factory, WorldClock.CurrentTick, tx));
 
+        [TestCase(0, 2), TestCase(1, 10), TestCase(2, 18)]
+        public void StrainerUsesOwnOilFirstAndIsPaidOnlyForLaborAndPersonalInputs(int gathered, int fee)
+        {
+            var job = Open("LampOil", 0);
+            var merchant = job.ParentEntity;
+            var counter = merchant.GetPart<InventoryPart>();
+            var worker = job.Worker.GetPart<InventoryPart>();
+            for (int i = 0; i < gathered; i++) Assert.True(worker.AddObject(Factory.CreateEntity("FrogOil")));
+            for (int i = 0; i < 2; i++) Assert.True(TradeSystem.SellToTrader(Actor, merchant, Carry("FrogOil")));
+            int cash = TradeSystem.GetDrams(job.Worker);
+            TradeSystem.SetDrams(merchant, fee);
+            Assert.True(Produce(job));
+            Assert.AreEqual(gathered, counter.Objects.Count(i => i.BlueprintName == "FrogOil"));
+            Assert.IsEmpty(worker.Objects);
+            Assert.AreEqual(cash + fee, TradeSystem.GetDrams(job.Worker));
+            Assert.Zero(TradeSystem.GetDrams(merchant));
+            Assert.AreEqual(job.Target, CommercialStock.Read(merchant, "LampOil").Ordinary);
+        }
+
+        [Test]
+        public void ShopOilSurvivesShortageReservationCapacityFailureAndLateRollback()
+        {
+            var job = Open("LampOil", 0);
+            var merchant = job.ParentEntity;
+            var shop = merchant.GetPart<InventoryPart>();
+            var worker = job.Worker.GetPart<InventoryPart>();
+            var first = Carry("FrogOil");
+            Assert.True(TradeSystem.SellToTrader(Actor, merchant, first));
+            Assert.False(Produce(job));
+            var second = Carry("FrogOil");
+            Assert.True(TradeSystem.SellToTrader(Actor, merchant, second));
+            var original = shop.Objects.ToArray();
+            int cash = TradeSystem.GetDrams(merchant);
+            var reservation = new LocalPorterReservationPart();
+            second.AddPart(reservation);
+            Assert.False(Produce(job));
+            second.RemovePart(reservation);
+            int max = worker.MaxWeight;
+            worker.MaxWeight = 1;
+            Assert.False(Produce(job));
+            worker.MaxWeight = max;
+            var tx = new InventoryTransaction();
+            try
+            {
+                Assert.True(job.TryProduce(Factory, WorldClock.CurrentTick, tx));
+                tx.BeforeCommit(() => false);
+                Assert.Throws<InvalidOperationException>(tx.Commit);
+            }
+            finally { tx.Rollback(); }
+            CollectionAssert.AreEqual(original, shop.Objects);
+            Assert.IsEmpty(worker.Objects);
+            Assert.AreSame(merchant, first.GetPart<PhysicsPart>().InInventory);
+            Assert.AreSame(merchant, second.GetPart<PhysicsPart>().InInventory);
+            Assert.Zero(job.BatchesMade);
+            Assert.AreEqual(cash, TradeSystem.GetDrams(merchant));
+            Assert.True(Produce(job));
+        }
+
         void Day(int d) => Clock.RestoreSavedState(d * WorldClock.DayLengthTicks, true, Actor, Clock.GetSavedEntries());
 
         [TestCase("LampOil", 18, 2)]

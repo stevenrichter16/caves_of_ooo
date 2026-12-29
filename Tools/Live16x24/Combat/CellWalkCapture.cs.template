@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using CavesOfOoo.Core;
+using Anatomy = CavesOfOoo.Core.Anatomy;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
 using Unity.Collections;
@@ -19,7 +20,8 @@ namespace CavesOfOoo.Editor
 {
     // The ordinary bootstrap, keyboard, turn manager, AI and game cameras run in Play Mode.
     // Stage the seed, position and inventory in an isolated save between takes.
-    // During filming only game input drives the action.
+    // During filming use game input. The death review also has labelled
+    // Element beats for a controlled, isolated CombatSystem damage event.
     [InitializeOnLoad]
     public static class CellWalkCapture
     {
@@ -142,7 +144,13 @@ namespace CavesOfOoo.Editor
                 if(c!=null)o.WriteLine($"{c.X} {c.Y} {e.BlueprintName} {c.IsVisible} {e.GetPart<BrainPart>()!=null}");
             }
         }
-        static Entity rival;
+        static Entity rival, loan, flanker;
+        static readonly System.Collections.Generic.List<Entity> perimeter = new();
+        static Cell stagedCell;
+        static readonly System.Collections.Generic.List<Entity> stagedDrops = new();
+        static readonly System.Collections.Generic.HashSet<Entity> originalFloor = new();
+        static bool deathStudy, gaitStudy, loreStudy;
+        static readonly System.Collections.Generic.HashSet<Entity> originalSpores = new();
         static Zone arena;
         static AnimatedEntityRenderer active;
         static void WatchBlow(Entity a,Entity d,Zone z)
@@ -151,38 +159,263 @@ namespace CavesOfOoo.Editor
         }
         static void WatchDamage(Entity d,Entity a,Zone z,int amount,bool lethal)
         {
-            if(d==input.PlayerEntity || d==rival)
+            if(d==input.PlayerEntity || d==rival || perimeter.Contains(d))
                 Debug.Log($"[Duel] damage {frame} {d?.BlueprintName} {amount} lethal={lethal}");
+        }
+        static void WatchLoss(Entity d,Entity a,Zone z,Anatomy.BodyPart part,Entity drop)
+        {
+            if(d==rival && drop!=null) stagedDrops.Add(drop);
+            if(d==rival) Debug.Log($"[Duel] severed {frame} {d.BlueprintName} {part.Type} {part.GetLaterality()}");
+        }
+        static void WatchDeath(Entity d,Entity a,Zone z,int x,int y)
+        {
+            if(!deathStudy || d!=rival || z!=arena || z.GetCell(x,y)!=stagedCell) return;
+            // Loot can sit above a corpse. Clean both between takes, leaving
+            // all of the tile's pre-existing contents intact.
+            foreach(var item in stagedCell.Occupants)
+                if(item!=d && !originalFloor.Contains(item) && !stagedDrops.Contains(item))
+                    stagedDrops.Add(item);
+            Debug.Log($"[Death] {frame} {d.BlueprintName} at {x},{y} drops={stagedDrops.Count}");
+        }
+        // Only for the explicitly staged severance reel. Use a favourable
+        // percentile roll. Hit, damage threshold, vetoes and the actual
+        // Body.Dismember call still go through the game's combat system.
+        sealed class SeveranceRoll : System.Random
+        {
+            public SeveranceRoll(int seed) : base(seed) { }
+            public override int Next(int maxValue) => maxValue==100 ? 0 : base.Next(maxValue);
         }
         static void Worksite(string action)
         {
             var actor=input.PlayerEntity; var z=input.CurrentZone; var pack=actor.GetPart<InventoryPart>();
+            foreach(var extra in perimeter) if(arena.GetEntityCell(extra)!=null) arena.RemoveEntity(extra);
+            perimeter.Clear();
+            if(flanker!=null){
+                if(arena.GetEntityCell(flanker)!=null) arena.RemoveEntity(flanker);
+                flanker=null;
+            }
             if(rival!=null) {
                 input.TurnManager.RemoveEntity(rival);
                 if(arena.GetEntityCell(rival)!=null) arena.RemoveEntity(rival);
                 rival=null;
             }
+            // A severed pickup may skid to the next square. Reset only
+            // the previous rehearsal, keeping unrelated items in place.
+            if(stagedCell!=null){
+                var marks=typeof(Zone).GetField("Bloodstains",BindingFlags.NonPublic|BindingFlags.Instance)
+                    ?.GetValue(arena) as IDictionary;
+                marks?.Remove(stagedCell);
+                foreach(var e in stagedDrops)
+                {
+                    if(arena.GetEntityCell(e) is not Cell landed) continue;
+                    marks?.Remove(landed);
+                    arena.RemoveEntity(e);
+                    ZoneRenderHooks.MarkCellDirty(landed,"Rehearsal reset");
+                }
+                stagedDrops.Clear();
+                stagedCell=null;
+            }
+            // A drifting daughter cloud can outlive the prior take. Leave
+            // pre-existing gas and every unrelated hazard alone.
+            if(loreStudy)
+            {
+                foreach(var e in arena.GetReadOnlyEntitiesWithPart<GasPoolPart>().ToArray())
+                    if(!originalSpores.Contains(e) && e.GetPart<GasPoolPart>().GasId=="bloom-spores")
+                        arena.RemoveEntity(e);
+                originalSpores.Clear();
+            }
+            deathStudy=gaitStudy=loreStudy=false;
+            originalFloor.Clear();
             if(action=="Clear"){ZoneRenderHooks.MarkFullDirty("Capture end");return;}
             if(action=="Light"){input.TurnManager.AdvanceClock(WorldClock.DayLengthTicks/4);ZoneRenderHooks.MarkFullDirty("Light");return;}
             var p=action.Split(':');
-            typeof(InputHandler).GetField("_combatRng",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(input,new System.Random(p.Length>4?int.Parse(p[4]):64));
+            bool bestiary=p[0]=="Bestiary";
+            loreStudy=p[0]=="Lore";
+            if(p[0]=="Fatal" || p[0]=="Gait" || loreStudy || bestiary)
+            {
+                // Keep the same stretch of floor clear for both walk takes,
+                // including after the reputation losses from lethal attacks.
+                foreach(var resident in z.GetReadOnlyEntities()
+                    .Where(e=>e.BlueprintName=="PeatCutter" && e.GetPart<BrainPart>()!=null).ToList())
+                    input.TurnManager.RemoveEntity(resident);
+                if(!z.MoveEntity(actor,49,7)) throw new InvalidOperationException("No rehearsal space");
+                actor.GetPart<RenderPart>().VisualFacing=EntityVisualFacing.East;
+                input.CameraFollow?.SnapToPlayer();
+                if(p[0]=="Gait")
+                {
+                    gaitStudy=true;
+                    var healthStat=actor.GetStat("Hitpoints");
+                    healthStat.BaseValue=Math.Max(1,healthStat.Max*int.Parse(p[1])/100);
+                    Debug.Log($"[Gait] player hp={healthStat.Value}/{healthStat.Max}");
+                    ZoneRenderHooks.MarkFullDirty("Walk rehearsal");
+                    return;
+                }
+                deathStudy=true;
+                // Stage the rare opportunity only. The renderer still checks
+                // the body, effect and hit, and deals every variation itself.
+                if(!bestiary)
+                {
+                    const BindingFlags fields=BindingFlags.Instance|BindingFlags.NonPublic;
+                    var choices=typeof(AnimatedEntityRenderer).GetField("_deathVariants",fields).GetValue(active);
+                    choices.GetType().GetField("untilKnot",fields).SetValue(choices,loreStudy?1:int.MaxValue);
+                }
+                if(loreStudy)
+                    foreach(var e in z.GetReadOnlyEntitiesWithPart<GasPoolPart>())
+                        if(e.GetPart<GasPoolPart>().GasId=="bloom-spores") originalSpores.Add(e);
+                p=p.Skip(1).ToArray();
+            }
+            // PrepShank:Dagger:... or PrepFlurry:ChoirSpine:... . Bind only
+            // between takes. The recorded hotbar and direction keys do the rest.
+            bool flank=p[0]=="BackstabFlank";
+            if(flank) p[0]="Backstab";
+            // Full class names select the weapon skill rehearsal. Return to a
+            // clear stretch of the hall and clear only the previous take's buffs.
+            string lesson = p[0].Contains("_") ? p[0] : null;
+            if(lesson!=null)
+            {
+                // Avoid an unrelated bystander walking through a filmed sweep.
+                foreach(var resident in z.GetReadOnlyEntities().Where(e=>e.BlueprintName=="PeatCutter").ToList())
+                    input.TurnManager.RemoveEntity(resident);
+                actor.RemoveEffect<EnGardeEffect>();
+                actor.RemoveEffect<BerserkEffect>();
+                // In the west bay, the north wall catches a straight slam.
+                // The diagonal take has a second guard at the stopping point.
+                int row = lesson=="Cudgel_Slam" && p[3]=="0" ? 6 :
+                    lesson=="Cudgel_GroundPound" && p[3]=="0" ? 5 : 7;
+                if(!z.MoveEntity(actor,49,row)) throw new InvalidOperationException("No rehearsal space");
+                actor.GetPart<RenderPart>().VisualFacing=int.Parse(p[3])==0
+                    ? (int.Parse(p[4])<0 ? EntityVisualFacing.North : EntityVisualFacing.South)
+                    : (int.Parse(p[3])<0 ? EntityVisualFacing.West : EntityVisualFacing.East);
+                input.CameraFollow?.SnapToPlayer();
+                p[0]=lesson=="Axe_Berserk" ? "AxeBerserk" : lesson.Split('_')[1];
+            }
+            if(lesson!=null || p[0] is "Shank" or "Flurry" or "Backstab" or "Lunge")
+            {
+                var skills=actor.GetPart<CavesOfOoo.Skills.SkillsPart>();
+                var skillName=lesson ?? (p[0]=="Lunge" ? "LongBlades_" : "ShortBlades_")+p[0];
+                if(!skills.HasSkill(skillName) && !skills.AddSkill(skillName))
+                    throw new InvalidOperationException("Cannot stage "+skillName);
+                var abilities=actor.GetPart<ActivatedAbilitiesPart>();
+                var ability=abilities.AbilityList.Single(a=>a.Command=="Command"+p[0]);
+                abilities.AssignAbilityToSlot(ability.ID,0);
+                ability.CooldownRemaining=0;
+                Debug.Log("[Blade] Bound "+ability.Command+" to slot 1");
+                p=p.Skip(1).ToArray();
+            }
+            int seed=p.Length>4?int.Parse(p[4]):64;
+            typeof(InputHandler).GetField("_combatRng",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(input,
+                p.Length>8 && p[8]=="sever" ? new SeveranceRoll(seed) : new System.Random(seed));
             if(p.Length<4)return;
             foreach(var held in pack.EquippedItems.Values.Distinct().Where(x=>x!=null && x.HasPart<MeleeWeaponPart>()).ToList())
                 if(!InventorySystem.UnequipItem(actor,held)) Debug.LogError("[Duel] Cannot remove "+held.BlueprintName);
+            // Return the recorder's previous loan after unequipping it. A
+            // long review must not fill the backpack with spare weapons.
+            if(loan!=null && pack.Objects.Contains(loan)) pack.RemoveObject(loan);
+            loan=null;
             Entity item=null;
             if(p[0]!="Unarmed"){
                 item=pack.Objects.FirstOrDefault(x=>x.BlueprintName==p[0]);
                 if(item==null){
                     item=input.EntityFactory.CreateEntity(p[0]);
                     if(!pack.AddObject(item)){ Debug.LogError("[Duel] bag failure "+p[0]);return; }
+                    if(p.Length>5) loan=item;
                 }
                 if(!InventorySystem.Equip(actor,item)){Debug.LogError("[Duel] equip failure "+p[0]);return;}
             }
             var pos=z.GetEntityCell(actor);
             var dest=z.GetCell(pos.X+int.Parse(p[2]),pos.Y+int.Parse(p[3]));
-            arena=z; rival=input.EntityFactory.CreateEntity(p[1]);
+            arena=z;
+            if(deathStudy) foreach(var occupant in dest.Occupants) originalFloor.Add(occupant);
+            if(lesson is "LongBlades_EnGarde" or "Axe_Berserk" or "ShortBlades_Disengage")
+            {
+                ZoneRenderHooks.MarkFullDirty("Stance rehearsal");
+                Debug.Log($"[Duel] ready {p[0]} player=({pos.X},{pos.Y})");
+                return;
+            }
+            rival=input.EntityFactory.CreateEntity(p[1]);
+            if(loreStudy || bestiary) rival.SetTag("NoXP"); // Keep the level-up dialog out of the shot.
+            // Optional profile and one-based take for the separate reuse
+            // comparison. The thirty ordinary bestiary takes omit both.
+            if(bestiary && p.Length==8)
+            {
+                rival.Properties["DeathAnimation"]=p[6];
+                rival.SetIntProperty("DeathAnimationTake",int.Parse(p[7]));
+            }
+            // Optional rehearsal target. Leave the normal guard untouched
+            // unless the session requests extra health to show the full recoil.
+            if(p.Length>5 && rival.GetStat("Hitpoints") is { } health)
+                health.Max=health.BaseValue=int.Parse(p[5]);
+            // Exercise a real inventory drop over the corpse on the wall kill.
+            if(lesson=="Cudgel_Slam" && p.Length>5 && p[5]=="1")
+            {
+                var ration=input.EntityFactory.CreateEntity("DriedMeat");
+                if(!rival.GetPart<InventoryPart>().AddObject(ration))
+                    throw new InvalidOperationException("Cannot prepare dropped loot");
+                stagedDrops.Add(ration);
+            }
+            // Optional rehearsal hit location. Only weight the specified
+            // appendage during setup, before the recorded keyboard attack.
+            if(!bestiary && p.Length>6)
+            {
+                var body=rival.GetPart<Body>();
+                int side=p.Length>7?int.Parse(p[7]):0;
+                var part=body.GetParts().FirstOrDefault(q=>q.Type==p[6] && q.GetLaterality()==side);
+                if(part==null && p[6]=="Tendril")
+                {
+                    // A registered appendage without a stock creature template.
+                    part=Anatomy.AnatomyFactory.CreatePart("Tendril",side);
+                    body.GetBody().AddPart(part);
+                }
+                if(part==null || !part.IsSeverable()) throw new InvalidOperationException(action);
+                foreach(var q in body.GetParts()) q.TargetWeight=q==part?10:0;
+            }
             if (dest==null || dest.BlocksMovement() || !z.AddEntity(rival,dest.X,dest.Y)){
                 Debug.LogWarning("[Duel] Target blocked");return;
+            }
+            if(p.Length>5){
+                stagedCell=dest;
+            }
+            if(flank){
+                var behind=z.GetCell(2*dest.X-pos.X,2*dest.Y-pos.Y);
+                flanker=input.EntityFactory.CreateEntity("PetDog");
+                if(behind==null || behind.BlocksMovement() || !z.AddEntity(flanker,behind.X,behind.Y))
+                    throw new InvalidOperationException("No space for the flanking dog");
+            }
+            if(lesson=="Cudgel_Disarm")
+            {
+                var inventory=rival.GetPart<InventoryPart>();
+                if(inventory==null){inventory=new InventoryPart{MaxWeight=160};rival.AddPart(inventory);}
+                if(rival.GetPart<Body>()==null)
+                {
+                    var body=new Body();
+                    rival.AddPart(body);
+                    body.SetBody(Anatomy.AnatomyFactory.CreateHumanoid());
+                }
+                var prize=input.EntityFactory.CreateEntity(int.Parse(p[2])==0 ? "Hatchet" : "ShortSword");
+                if(!inventory.AddObject(prize) || !InventorySystem.Equip(rival,prize))
+                    throw new InvalidOperationException("Cannot prepare disarm");
+                stagedDrops.Add(prize);
+            }
+            if(lesson is "Axe_Whirlwind" or "Cudgel_GroundPound" or "Cudgel_Slam")
+            {
+                void Other(int dx,int dy)
+                {
+                    var extra=input.EntityFactory.CreateEntity(p[1]);
+                    var hp=extra.GetStat("Hitpoints");
+                    hp.Max=hp.BaseValue=80;
+                    if(!z.AddEntity(extra,pos.X+dx,pos.Y+dy)) throw new InvalidOperationException("No perimeter space");
+                    extra.GetPart<BrainPart>()?.SetPersonallyHostile(actor,false);
+                    perimeter.Add(extra);
+                }
+                if(lesson=="Cudgel_Slam")
+                {
+                    if(dest.X>pos.X && dest.Y<pos.Y) Other(3,-3);
+                }
+                else if(lesson=="Cudgel_GroundPound" && dest.X==pos.X){Other(-1,0);Other(1,0);}
+                else if(lesson=="Cudgel_GroundPound" && dest.X<pos.X){Other(1,-1);Other(1,1);}
+                else if(dest.Y==pos.Y){Other(-1,0);Other(0,-1);}
+                else if(dest.X==pos.X){Other(-1,1);Other(1,1);}
+                else {Other(-1,-1);Other(0,1);}
             }
             var brain=rival.GetPart<BrainPart>();
             if(brain!=null){
@@ -190,7 +423,9 @@ namespace CavesOfOoo.Editor
                 brain.Rng=new System.Random(64+dest.X+dest.Y*Zone.Width);
                 if(!FactionManager.IsHostile(actor,rival))brain.SetPersonallyHostile(actor,false);
             }
-            input.TurnManager.AddEntity(rival);
+            // Keep these practice defenders stationary between the hotbar
+            // press and recovery, including on the two-cell charge.
+            if(lesson==null && !deathStudy) input.TurnManager.AddEntity(rival);
             var v=ToolFieldGuide.ResolveMeleeWeapon(item);
             Debug.Log($"[Duel] setup {v.Key} {v.Motion} duration={v.Duration} player=({pos.X},{pos.Y}) hp={actor.GetStatValue("Hitpoints")} {p[1]}=({dest.X},{dest.Y}) hp={rival.GetStatValue("Hitpoints")} visible={dest.IsVisible} hostile={FactionManager.IsHostile(actor,rival)}");
             ZoneRenderHooks.MarkFullDirty("Duel setup");
@@ -249,6 +484,8 @@ namespace CavesOfOoo.Editor
                 EntityVisualHooks.PumpCallback+=ObservedPump;
                 EntityVisualHooks.AttackCallback+=WatchBlow;
                 EntityVisualHooks.DamageCallback+=WatchDamage;
+                EntityVisualHooks.DismemberCallback+=WatchLoss;
+                EntityVisualHooks.DeathCallback+=WatchDeath;
                 active=Object.FindFirstObjectByType<AnimatedEntityRenderer>();
                 Snapshot();
                 Report();
@@ -282,8 +519,9 @@ namespace CavesOfOoo.Editor
                     }
                     else
                     {
-                        bool record=commands.StartsWith("film ");
-                        if(record) commands=commands.Substring(5);
+                        bool closeup=commands.StartsWith("closeup ");
+                        bool record=closeup || commands.StartsWith("film ");
+                        if(record) commands=commands.Substring(closeup ? 8 : 5);
                         string take = Folder + "/take-" + id;
                         Directory.CreateDirectory(take);
                         using var swings=new StreamWriter(take+"/swing.tsv"){AutoFlush=true};
@@ -314,6 +552,15 @@ namespace CavesOfOoo.Editor
                             string[] fields=beat.Split('/');
                             Key key=Key.None;
                             if(fields[0].StartsWith("Prep") && !record) Worksite(fields[0].Substring(4));
+                            else if(record && deathStudy && fields[0].StartsWith("Element:"))
+                            {
+                                var element=fields[0].Substring(8);
+                                if(element is not ("Cold" or "Heat" or "Acid" or "Electric") ||
+                                    arena.GetEntityCell(rival)!=stagedCell || !stagedCell.IsVisible)
+                                    throw new InvalidOperationException("Invalid element rehearsal");
+                                Debug.Log($"[Element] {frame} {element} on {rival.BlueprintName}");
+                                CombatSystem.ApplyDamage(rival,10,element,null,arena);
+                            }
                             else key=(Key)Enum.Parse(typeof(Key),fields[0]);
                             if(key!=Key.None) keys.WriteLine(frame+" "+key);
                             int count=int.Parse(fields[1]);
@@ -324,11 +571,37 @@ namespace CavesOfOoo.Editor
                                 yield return end;
                                 if(record)
                                 {
+                                    // Observe actual body frames, not just the combat event.
+                                    if((deathStudy || gaitStudy) && active!=null)
+                                        foreach(var plane in active.GetComponentsInChildren<SpriteRenderer>())
+                                        {
+                                            if(!plane.enabled || !plane.sprite) continue;
+                                            var atlas=plane.sprite.texture;
+                                            if(deathStudy && atlas.name.StartsWith("Falling body",StringComparison.Ordinal))
+                                                log.WriteLine($"fall {frame} {atlas.updateCount}{atlas.name.Substring("Falling body".Length)}");
+                                            if(gaitStudy && plane.name=="Body" && plane.transform.parent.name=="Visual_Player")
+                                                log.WriteLine($"gait {frame} {atlas.GetInstanceID()} {atlas.name=="Wounded pose"}");
+                                        }
                                     if(active!=null && active.IsMeleeSwingActive)
                                         {
                                         swings.WriteLine(frame+" "+active.ActiveMeleeWeaponKey);
                                         object Read(object o, string key)=>o?.GetType().GetField(key,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance)?.GetValue(o);
                                         var work=Read(active,"_work");
+                                        var stroke=Read(active,"_meleeBeat");
+                                        if(Read(active,"_meleeSequence")!=null && stroke!=null)
+                                            log.WriteLine($"blade {frame} {Read(stroke,"Index")} {Read(stroke,"Hit")} {Read(stroke,"Blocked")} {Read(work,"thrustDepth")}");
+                                        if(Read(stroke,"Ability") is object skill && Read(active,"_meleeSequence")!=null &&
+                                            (float)Read(active,"_meleeTime")>0)
+                                            log.WriteLine($"skill {frame} {skill} {Read(stroke,"Flank")} {input.CurrentZone.GetEntityPosition(input.PlayerEntity)}");
+                                        if(Read(active,"_meleeSequence") is object move)
+                                            log.WriteLine($"move {frame} {Read(move,"Ability")} {Read(move,"Rider")} {Read(active,"_followStep")} {Read(active,"_skillOffset")} {input.CurrentZone.GetEntityPosition(input.PlayerEntity)}");
+                                        if(Read(Read(active,"_meleeSequence"),"Pushes") is IEnumerable pushes)
+                                            foreach(var push in pushes)
+                                            {
+                                                var start=(Cell)Read(push,"From");
+                                                var stop=(Cell)Read(push,"To");
+                                                log.WriteLine($"push {frame} {start.X},{start.Y} {stop.X},{stop.Y} {Read(push,"Secondary")} {Read(push,"Collision")} {Read(push,"Stunned")} {Read(push,"Damaged")} {Read(push,"Cancelled")}");
+                                            }
                                         var sound=Read(active,"_meleeAudio");
                                         var cues=Read(sound,"sounds") is AudioSource[] audio ? string.Join(",",audio.Where(a=>a!=null&&a.clip!=null).Select(a=>a.clip.name)) : "-";
                                         trace.WriteLine($"{frame} {Read(active,"_meleeTime")} {Read(active,"_meleeX")} {Read(active,"_meleeY")} {Read(active,"_impactMaterial")} {Read(work,"lodgeDepth")} {Read(work,"meleeEdge")} {Read(work,"meleeHand")} {Read(work,"farHand")} {Read(work,"meleeElbow")} {Read(work,"farElbow")} {Read(work,"actorX")} {Read(work,"actorY")} {Read(work,"meleePhase")} {cues}");
@@ -352,11 +625,14 @@ namespace CavesOfOoo.Editor
                         EntityVisualHooks.MovedCallback-=Movement;
                         if(record) {
                             var oldrt=RenderTexture.active;
-                            var buf=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+                            // A paired review needs only the play area around
+                            // the combatants. Keep the original game resolution.
+                            var area=closeup ? new Rect(488,140,480,520) : new Rect(0,0,Screen.width,Screen.height);
+                            var buf=new Texture2D((int)area.width,(int)area.height,TextureFormat.RGB24,false);
                             Debug.Log("[Duel] Complete. Writing "+idx+" frames to "+take);
                             for(int j=0;j<idx;j++){
                                 RenderTexture.active=shots[j];
-                                buf.ReadPixels(new Rect(0,0,Screen.width,Screen.height),0,0,false);
+                                buf.ReadPixels(area,0,0,false);
                                 RenderTexture.active=oldrt;
                                 File.WriteAllBytes($"{take}/{j:D4}.png",buf.EncodeToPNG());
                                 shots[j].Release();
@@ -379,6 +655,8 @@ namespace CavesOfOoo.Editor
                 EntityVisualHooks.PumpCallback-=ObservedPump;
                 EntityVisualHooks.AttackCallback-=WatchBlow;
                 EntityVisualHooks.DamageCallback-=WatchDamage;
+                EntityVisualHooks.DismemberCallback-=WatchLoss;
+                EntityVisualHooks.DeathCallback-=WatchDeath;
                 EntityVisualHooks.MovedCallback-=Movement;
                 if(sampling) AudioRenderer.Stop();
                 Time.captureDeltaTime=oldDelta;

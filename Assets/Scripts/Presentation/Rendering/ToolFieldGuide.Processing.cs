@@ -73,7 +73,12 @@ namespace CavesOfOoo.Rendering
 
                 // Solve the grip from the blade's cutting edge. A longer
                 // sword bears on its middle, a dagger near its tip.
-                if(t>=3.9f)return;
+                if(t>=3.9f)
+                {
+                    var rest = shoulder+new Vector2(3,-3);
+                    Grip(Vector2.Lerp(rest,shoulder+new Vector2(3,-5),stow));
+                    return;
+                }
                 float draw=S(.72f,1.37f)*S(3.9f,3.33f);
                 float angle=Mathf.Lerp(58,-29,cut)-69*(1-draw);
                 Vector2 edge=Rotate(Vector2.right,angle);
@@ -122,7 +127,7 @@ namespace CavesOfOoo.Rendering
                 var mesh=pan+new Vector2(shake*Wave(2,22),4+hold*(frame?(above?0:2):5)+shake*Wave(1,14));
                 if(frame) mesh=Vector2.Lerp(shoulder+new Vector2(6,-4),mesh,load);
                 int px=R(pan.x), py=R(pan.y);
-                var catchHand=Vector2.Lerp(pan+Vector2.left*3,shoulder+Vector2.down*4,lift);
+                var catchHand=Vector2.Lerp(pan+Vector2.left*3,shoulder+new Vector2(3,-4),lift);
                 var pile=frame?Vector2.Lerp(pan,catchHand+Vector2.up*2,lift):pan;
                 if(!frame)
                 {
@@ -173,7 +178,7 @@ namespace CavesOfOoo.Rendering
                     if(drift) {dest+=7; b+=2;}
                     front.Box(L(a,dest,u),L(b,R(pile.y)+1+i%2,u*u),i%4==0?2:1,1,color,drift?R(255*(1-u)):255);
                 }
-                Grip(Vector2.Lerp(palm,catchHand,S(3.24f,3.56f)));
+                Grip(Vector2.Lerp(palm,catchHand,S(3.12f,3.69f)));
             }
 
             // Offset is relative to the installed rim, in the same local pixel

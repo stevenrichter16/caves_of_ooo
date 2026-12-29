@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using UnityEngine;
+using static CavesOfOoo.Rendering.WeatherPixels;
+
+namespace CavesOfOoo.Rendering
+{
+    // The world supplies the weather and visible sources. A separate,
+    // seekable clock animates them while the game waits for player input.
+    internal sealed partial class RegionalAtmosphere : IDisposable
+    {
+        const int W = 16, H = 24, Count = Zone.Width * Zone.Height;
+        const int Width = W * Zone.Width, Height = H * Zone.Height;
+        const int FramesPerSecond = 24;
+        readonly Transform grid;
+        readonly EnvironmentSpriteRenderer vegetation;
+        readonly Color32[] exposure = new Color32[Count];
+        readonly byte[] leaves = new byte[Count];
+        readonly List<Source> sources = new(96);
+        Zone current;
+        BiomeType region;
+        StumpBand mountain;
+        DayBand band;
+        bool raining, active, outside;
+        int window;
+        long lastFrame;
+        double seconds;
+        Vector2 breeze;
+        uint salt;
+        WeatherPixels pixels;
+
+        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks }
+        readonly struct Source
+        {
+            internal readonly int X, Y;
+            internal readonly uint Seed;
+            internal readonly Detail Kind;
+            internal readonly Flora Plant;
+            internal Source(int x, int y, uint seed, Detail kind, Flora plant)
+            { X = x; Y = y; Seed = seed; Kind = kind; Plant = plant; }
+        }
+
+        internal RegionalAtmosphere(Transform grid, EnvironmentSpriteRenderer vegetation = null)
+        {
+            this.grid = grid;
+            this.vegetation = vegetation;
+            HarvestablePart.Picked += OnPicked;
+        }
+
+        internal void Hide()
+        {
+            picks.Clear();
+            pixels?.Hide();
+            if (vegetation) vegetation.HideWind();
+            if (sky) sky.enabled = false;
+            current = null;
+            lastFrame = -1;
+        }
+
+        void Enter(Zone zone)
+        {
+            Hide();
+            current = zone;
+            var map = WorldLocationContext.For(zone)?.WorldMap;
+            var p = WorldMap.FromZoneID(zone.ZoneID);
+            active = map != null && p.z >= 0 && WorldMapAuthoring.InBounds(p.x, p.y);
+            if (!active) return;
+            outside = p.z == 0;
+            region = outside ? map.GetBiome(p.x, p.y) : BiomeType.Cave;
+            // Only an authored bleed can break the silence of the Overwrit.
+            active = region != BiomeType.Overwrit;
+            mountain = region == BiomeType.Stump ? StumpBands.BandAt(p.x, p.y) : StumpBand.None;
+            salt = Mix((uint)(p.x + p.y * WorldMap.Width + 1) ^ (uint)map.Seed * 131u);
+            window = -1;
+        }
+
+        internal void Present(Zone zone, int tick, double time, bool worldPainted)
+        {
+            if (zone == null) { Hide(); return; }
+            if (zone != current) { Enter(zone); worldPainted = true; }
+            if (!active) return;
+
+            int next = tick / RegionalWeather.WindowTicks;
+            DayBand hour = WorldClock.GetBand(tick);
+            if (next != window || hour != band)
+            {
+                window = next;
+                band = hour;
+                raining = outside && RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion).Raining;
+                worldPainted = true;
+            }
+            long frame = (long)(time * FramesPerSecond);
+            if (!worldPainted && lastFrame == frame) return;
+            seconds = frame / (double)FramesPerSecond;
+            lastFrame = frame;
+            if (worldPainted) Observe();
+
+            if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
+            if (outside && vegetation) vegetation.WindFrame((float)seconds);
+            if (!outside && sources.Count == 0) { pixels?.Hide(); return; }
+            // Air clears the raised masonry (4). Characters and targeting
+            // stay in front. The visibility mask applies to every stroke.
+            pixels ??= new WeatherPixels(grid, "Regional atmosphere", AnimatedEntityRenderer.BodySortingOrder - 1);
+            pixels.Begin();
+            if (outside) Air();
+            if (outside && vegetation) vegetation.Dust.Draw(this, tick);
+            foreach (var source in sources)
+            {
+                int x = source.X, y = source.Y;
+                uint seed = source.Seed;
+                switch (source.Kind)
+                {
+                    case Detail.Bubbles: Bubbles(x, y, seed); break;
+                    case Detail.Spray: Cascade(x, y, seed); break;
+                    case Detail.Drip: Drip(x, y, seed); break;
+                    case Detail.Sparks: Sparks(x, y, seed); break;
+                    case Detail.Hearth: Hearth(x, y, seed); break;
+                    default: AnimatePlant(source.Plant, x, y, seed); break;
+                }
+            }
+            DrawPicks();
+            pixels.Submit();
+        }
+
+        // This runs after the FOV pass, never on an idle animation frame.
+        void Observe()
+        {
+            int direction = current.CurrentWindSpeed > 0 ? GasSystem.WindDirectionToIndex(current.CurrentWindDirection) : -1;
+            if (direction < 0) breeze = new Vector2(-.98f, .20f); // Match the slant of the regional rain.
+            else
+            {
+                float angle = direction * Mathf.PI / 4;
+                breeze = new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle));
+            }
+
+            sources.Clear();
+            if (outside) LeafCover.Project(current, leaves);
+            bool canopies = outside && current.GetReadOnlyEntitiesWithPart<ShadePart>().Count > 0;
+            bool changed = false, any = false;
+            for (int y = 0; y < Zone.Height; ++y)
+            for (int x = 0; x < Zone.Width; ++x)
+            {
+                var cell = current.GetCell(x, y);
+                int key = y * Zone.Width + x;
+                int slot = (Zone.Height - 1 - y) * Zone.Width + x;
+                var deck = current.GetCell(x, y, WalkLevel.Upper);
+                bool open = outside
+                    ? leaves[key] == 0 && Exposed(current, cell, canopies)
+                        && (deck == null || Exposed(current, deck, canopies))
+                    : cell.IsVisible && cell.Explored;
+                byte a = open ? (byte)255 : (byte)0;
+                if (exposure[slot].a != a)
+                {
+                    exposure[slot].a = a;
+                    changed = true;
+                }
+                if (!open) continue;
+                any = true;
+                // Water below a span must never bubble through its planks.
+                ObserveSource(deck ?? cell, key);
+            }
+            UpdateSky(changed, any);
+            if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
+        }
+
+        void ObserveSource(Cell cell, int key)
+        {
+            var owner = cell.GetTopVisibleObject();
+            if (owner == null) return;
+            var plant = Plant(owner);
+            Detail kind = owner.BlueprintName switch
+            {
+                "MirePool" when region == BiomeType.Sodden && Flowing(owner, "bog-mire") => Detail.Bubbles,
+                "PeatBog" when region == BiomeType.Sodden && Flowing(owner, "water") => Detail.Bubbles,
+                "SprayPool" when region == BiomeType.Stump && Flowing(owner, "water") => Detail.Spray,
+                "Stalagmite" or "IceStalactite" when !outside => Detail.Drip,
+                "HearthPatch" when !outside && owner.GetPart<LightSourcePart>() is { Enabled: true, Intensity: > 0, Radius: > 0 } => Detail.Hearth,
+                "Campfire" when owner.GetPart<CampfirePart>() is { FiniteCooking: false }
+                    && owner.GetPart<ThermalPart>() is { IsAflame: true }
+                    && owner.GetPart<FuelPart>() is { IsExhausted: false } => Detail.Sparks,
+                _ => Detail.None
+            };
+            if (kind == Detail.None && plant == Flora.None) return;
+            if (owner.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
+                || !FlatPixelFallbackCatalog.CurrentOwner(current, cell, owner, out _)) return;
+            // Static items on a deck do not have the actors' foot inset.
+            int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
+            sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, Mix(salt ^ (uint)key), kind, plant));
+        }
+
+        internal static bool Flowing(Entity owner, string liquid)
+        {
+            var pool = owner.GetPart<LiquidPoolPart>();
+            if (pool is not { Volume: > 0 } || pool.ParentEntity != owner || pool.LiquidId != liquid
+                || owner.HasEffect<FrozenEffect>()) return false;
+            var thermal = owner.GetPart<ThermalPart>();
+            return thermal == null || thermal.Temperature > thermal.FreezeTemperature && !thermal.IsAflame;
+        }
+
+        static int R(float value) => Mathf.RoundToInt(value);
+        void Dot(int x, int y, int rgb, int alpha) => Ink(x, y, 1, 1, rgb, alpha);
+
+        // Split at tile boundaries. A plume crossing a roof or a sightline
+        // can never mark even a single pixel of the undisclosed cell.
+        void Ink(int x, int y, int w, int h, int rgb, int alpha)
+        {
+            if (alpha <= 0) return;
+            var color = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, (byte)Math.Min(255, alpha));
+            int right = Math.Min(Width, x + w), bottom = Math.Min(Height, y + h);
+            for (int top = Math.Max(0, y), end; top < bottom; top = end)
+            {
+                end = Math.Min(bottom, (top / H + 1) * H);
+                int row = (Zone.Height - 1 - top / H) * Zone.Width;
+                for (int left = Math.Max(0, x), stop; left < right; left = stop)
+                {
+                    stop = Math.Min(right, (left / W + 1) * W);
+                    if (exposure[row + left / W].a > 0)
+                        pixels.Rect(left, top, stop - left, end - top, color);
+                }
+            }
+        }
+
+        public void Dispose()
+        {
+            HarvestablePart.Picked -= OnPicked;
+            Hide();
+            pixels?.Dispose();
+            if (sky) Release(sky.gameObject);
+            if (skySprite) Release(skySprite);
+            if (skyMaterial) Release(skyMaterial);
+            if (mask) Release(mask);
+            if (noise) Release(noise);
+        }
+    }
+}

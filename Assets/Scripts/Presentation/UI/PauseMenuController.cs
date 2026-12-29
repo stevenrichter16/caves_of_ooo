@@ -31,9 +31,12 @@ namespace CavesOfOoo.Rendering
         public const int WorldDetailIndex = 7;
         public const int SpellEffectsIndex = 8;
         public const int PlatformArtIndex = 9;
-        public const int ItemIconsIndex = 10;
-        public const int GraphicsBackIndex = 11;
-        public const int GraphicsItemCount = 12;
+        public const int HoneyBankIndex = 10;
+        public const int GrovelandsIndex = 11;
+        public const int BeatingIndex = 12;
+        public const int ItemIconsIndex = 13;
+        public const int GraphicsBackIndex = 14;
+        public const int GraphicsItemCount = 15;
         private static readonly float[] ResolutionChoices = { 1f, .75f, .5f };
         private static readonly string[] MainLabels = { "Save game", "Load game", "Controls", "Graphics", "Audio", "Quit" };
 
@@ -129,7 +132,17 @@ namespace CavesOfOoo.Rendering
                 case WorldShadowsIndex: return (flat ? "Previous shadows: " : "World shadows: ") + (Village3DSettings.ShadowsEnabled ? "On" : "Off");
                 case WorldDetailIndex: return (flat ? "Previous detail: " : "World detail: ") + (Village3DSettings.LowDetail ? "Low" : "Full");
                 case SpellEffectsIndex: return "Spell effects: " + SpellFxSettings.Mode;
-                case PlatformArtIndex: return "Platforms: " + (ArchwayArt.PreviewEnabled ? "Polished" : "Original");
+                case PlatformArtIndex: return ArchwayArt.PlatformSetting switch
+                {
+                    PlatformArtMode.Polished => "Platforms: Polished",
+                    PlatformArtMode.Native => "Platforms: Native 16x48",
+                    PlatformArtMode.Pastoral => "Platforms: Pastoral",
+                    PlatformArtMode.PastoralForms => "Platforms: Pastoral II",
+                    _ => "Platforms: Original"
+                };
+                case HoneyBankIndex: return "Honey Bank: " + ArchwayArt.HoneyLabel;
+                case GrovelandsIndex: return "Grovelands: " + (PeatWorksPalette.PolishedGrove ? "Polished" : "Original");
+                case BeatingIndex: return "The Beating: " + (BeatingRelief.Polished ? "Polished" : "Original");
                 case ItemIconsIndex: return "Item icons: " + (InventoryIconSettings.Enabled ? "On" : "Off");
                 default: return "Back";
             }
@@ -320,8 +333,23 @@ namespace CavesOfOoo.Rendering
             switch (SelectedIndex)
             {
                 case PlatformArtIndex:
-                    ArchwayArt.PreviewEnabled = !ArchwayArt.PreviewEnabled;
+                    ArchwayArt.CyclePlatforms(direction);
                     ZoneRenderHooks.MarkFullDirty("Platforms.Preview");
+                    ViewRevision++;
+                    return;
+                case HoneyBankIndex:
+                    ArchwayArt.CycleHoneyStyle(direction);
+                    ZoneRenderHooks.MarkFullDirty("HoneyBank.Preview");
+                    ViewRevision++;
+                    return;
+                case GrovelandsIndex:
+                    PeatWorksPalette.PolishedGrove = !PeatWorksPalette.PolishedGrove;
+                    ZoneRenderHooks.MarkFullDirty("Grovelands.Preview");
+                    ViewRevision++;
+                    return;
+                case BeatingIndex:
+                    BeatingRelief.Polished = !BeatingRelief.Polished;
+                    ZoneRenderHooks.MarkFullDirty("Beating.Preview");
                     ViewRevision++;
                     return;
                 case ItemIconsIndex:

@@ -104,7 +104,7 @@ namespace CavesOfOoo.Skills
             }
 
             // The selected cell decides which creature's debuffs to exploit.
-            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
+            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out var contact);
 
             if (target == null)
             {
@@ -118,6 +118,7 @@ namespace CavesOfOoo.Skills
             // Effect.cs:31). The WSP6.16 backfill on every standard CoO
             // debuff makes this query honest.
             int negCount = CountNegativeEffects(target);
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.Shank);
 
             // Compute + thread the pen bonus through the swing. The
             // finally block guarantees we reset even if PerformSingleAttack
@@ -125,11 +126,12 @@ namespace CavesOfOoo.Skills
             try
             {
                 _activePenBonus = PEN_PER_NEG_EFFECT * negCount;
-                CombatSystem.PerformSingleAttack(
+                var strike = CombatSystem.PerformSingleAttack(
                     attacker: actor, defender: target,
                     weapon: weapon, isPrimary: true,
                     zone: ctx.Zone, rng: ctx.Rng,
                     attackSourceDesc: "(Shank)");
+                animation?.Record(strike);
             }
             finally
             {

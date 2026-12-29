@@ -134,6 +134,7 @@ namespace CavesOfOoo.Rendering
         public WorldFxCoordinator WorldFx => _worldFxCoordinator;
         private CampfireEmberRenderer _campfireEmberRenderer;
         private RegionalRain _rain;
+        private RegionalAtmosphere _atmosphere;
         private AmbientMotesRenderer _ambientMotesRenderer;     // Round 5
         private WorldCursorRenderer _worldCursorRenderer;
         private NearbyInteractionCues _nearbyCues;
@@ -426,14 +427,19 @@ namespace CavesOfOoo.Rendering
                 GameplayRenderLayers.SetLayerRecursive(entityVisualObj, GameplayRenderLayers.WorldLayer);
                 _entityVisualRenderer = entityVisualObj.AddComponent<AnimatedEntityRenderer>();
                 _entityVisualRenderer.Init(ResolveEntityVisualTint, _tilemap);
+                _worldFxCoordinator.SpellScheduled = _entityVisualRenderer.ScheduleSpellFalls;
                 _entityVisualRenderer.TileActorMoved = _envSpriteRenderer.MoveTileActor;
                 if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
-                _asciiFxRenderer.WaitingForContact = _entityVisualRenderer.WaitingForMeleeContact;
+                _asciiFxRenderer.WaitingForContact = _entityVisualRenderer.WaitingForVisibleContact;
+                _asciiFxRenderer.DrawsDeathParticles = _entityVisualRenderer.DrawsDeathParticles;
                 _asciiFxRenderer.WaitingForMiss = _entityVisualRenderer.WaitingForMeleeMiss;
+                _asciiFxRenderer.WaitingForStrike = _entityVisualRenderer.WaitingForSkillStrike;
+                _asciiFxRenderer.SkillReadoutBelow = _entityVisualRenderer.SkillReadoutBelow;
                 _entityVisualRenderer.SetSourceEntityPredicate(IsSourceSceneBody);
                 _envSpriteRenderer.SetEntityVisualPredicate(_entityVisualRenderer.CanRender);
                 _envSpriteRenderer.SetFlatActorObserver(_entityVisualRenderer.ObserveFlatCell);
+                _envSpriteRenderer.WaitingForPushRemains = _entityVisualRenderer.WaitingForRemains;
                 _entityVisualRenderer.WorkTerrain = _envSpriteRenderer;
                 // Quest cues over whoever has something to ask, in the flat world only.
                 var questCueObj = new GameObject("FlatQuestCueLayer");
@@ -448,7 +454,8 @@ namespace CavesOfOoo.Rendering
                 threatCueObj.transform.SetParent(gridParent, false);
                 GameplayRenderLayers.SetLayerRecursive(threatCueObj, GameplayRenderLayers.WorldLayer);
                 _threatCueLayer = threatCueObj.AddComponent<FlatThreatCueLayer>();
-                _threatCueLayer.Init(_tilemap, () => CurrentZone, () => !Paused && FlatPixelModeActive);
+                _threatCueLayer.Init(_tilemap, () => CurrentZone, () => !Paused && FlatPixelModeActive
+                    && (_envSpriteRenderer == null || _envSpriteRenderer.RenderingEnabled));
                 var village3DObject = new GameObject("Village3DPresenter");
                 village3DObject.transform.SetParent(gridParent, false);
                 _village3DPresenter = village3DObject.AddComponent<Village3DPresenter>();
@@ -590,6 +597,7 @@ namespace CavesOfOoo.Rendering
         private void OnDisable()
         {
             _rain?.Hide();
+            _atmosphere?.Hide();
             _hotbarRenderer?.HideLedgerView();
             _envSpriteRenderer?.ClearFlatPaintReceipts();
             _flatProjection?.Dispose();
@@ -611,6 +619,7 @@ namespace CavesOfOoo.Rendering
             ReleaseLoadingStencil();
             _hotbarRenderer?.DisposeLedgerView();
             _rain?.Dispose(); _rain = null;
+            _atmosphere?.Dispose(); _atmosphere = null;
             _nearbyCues?.Dispose(); _nearbyCues = null;
             _affordanceInput = null;
             _combatIntentRenderer?.Dispose(); _combatIntentRenderer = null;
@@ -622,6 +631,8 @@ namespace CavesOfOoo.Rendering
             _flatProjection?.Dispose();
             _flatProjection = null;
             ReleaseFilms();
+            if (_hotGround) _hotGround.Release();
+            if (_liveCoals) _liveCoals.Release();
             _eastSteamArt?.Dispose(); _eastSteamArt = null;
             _frostVentMarks?.Dispose(); _frostVentMarks = null;
             _worldFxCoordinator?.Dispose();
@@ -651,6 +662,7 @@ namespace CavesOfOoo.Rendering
             ZoneTileStateSystem.BindRenderHook(zone);
             ClearWorldAffordance();
             _rain?.Hide();
+            _atmosphere?.Hide();
             CurrentZone = zone;
             _fieldOpportunityPaintTick = int.MinValue;
             _broodMarks.Clear();
@@ -1115,6 +1127,7 @@ namespace CavesOfOoo.Rendering
                 if (Paused)
                 {
                     _rain?.Hide();
+                    _atmosphere?.Hide();
                     ClearWorldAffordance();
                     _fellingScenePresenter?.SetPresentationVisible(false);
                     _fellingDressingPresenter?.SetPresentationVisible(false);
@@ -1202,6 +1215,8 @@ namespace CavesOfOoo.Rendering
                     _worldFxCoordinator.Update(Time.unscaledDeltaTime,
                         _envSpriteRenderer == null || _envSpriteRenderer.RenderingEnabled);
                 else _asciiFxRenderer?.Update(Time.unscaledDeltaTime);
+                if (FlatPixelModeActive && _entityVisualRenderer)
+                    _entityVisualRenderer.ResolveSpellImpacts();
                 if (_asciiFxRenderer != null)
                 {
                     PerformanceDiagnostics.RecordAsciiFxCounts(
@@ -1292,12 +1307,14 @@ namespace CavesOfOoo.Rendering
                     }
                 }
 
-                if (FlatPixelModeActive && CurrentZone != null)
+                if (_flatGraphCurrent)
                 {
                     _rain ??= new RegionalRain(_tilemap.transform);
-                    _rain.Present(CurrentZone, WorldClock.CurrentTick, Time.unscaledTimeAsDouble, worldPainted);
+                    _atmosphere ??= new RegionalAtmosphere(_tilemap.transform, _envSpriteRenderer);
+                    double seconds = Time.unscaledTimeAsDouble;
+                    _rain.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
+                    _atmosphere.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                 }
-                else _rain?.Hide();
 
                 using (PerformanceMarkers.Zone.UpdateAmbientAnimations.Auto())
                     UpdateAmbientAnimations(Time.deltaTime);
@@ -1640,6 +1657,8 @@ namespace CavesOfOoo.Rendering
                 && state.Charge <= 0 && state.Heat <= 0 && state.Cold <= 0
                 && (state.Coatings.Count == 0 || state.Coatings.Count == 1 && state.Coatings[0].Id == "water")
                 && TryPaintFishMark(tilePos, cell)) return;
+            if (FlatPixelModeActive && SpellFxSettings.Mode != SpellFxMode.Off &&
+                FireGroundTile.DryFire(state) && TryFireGround(tilePos,cell,state.Residues.Count != 0)) return;
             char glyph;
             Color color;
             if (state.Cloud == "veil-mist" && state.CloudTurns > 0)
@@ -1751,6 +1770,32 @@ namespace CavesOfOoo.Rendering
                 || (_spawnRing3DPresenter != null
                     && ReferenceEquals(_spawnRing3DPresenter.CurrentZone, CurrentZone) && _spawnRing3DPresenter.ClaimsCell(x, y));
             _tileStateTilemap.SetTransformMatrix(tilePos, nativeCell ? NativeGroundMarkTransform : Matrix4x4.identity);
+        }
+
+        private FireGroundTile _hotGround, _liveCoals;
+
+        private bool TryFireGround(Vector3Int pos, Cell cell, bool coals)
+        {
+            // A depleted seep can lose its projected coating and still own
+            // a basin. Its regular hazard mark must survive that transition.
+            bool body = false;
+            foreach (var owner in cell.Occupants)
+            {
+                if (owner.HasPart<LiquidPoolPart>()) return false;
+                if (coals && AnimatedEntityRenderer.HasGroundPose(owner)) body = true;
+            }
+            if (coals && !body) return false;
+            if (_entityVisualRenderer && _entityVisualRenderer.WaitingForFire(cell))
+            {
+                _tileStateTilemap.SetTile(pos,null);
+                return true;
+            }
+            var tile = coals ? (_liveCoals ??= FireGroundTile.Create(true)) : (_hotGround ??= FireGroundTile.Create(false));
+            _tileStateTilemap.SetTile(pos,tile);
+            _tileStateTilemap.SetTileFlags(pos,TileFlags.None);
+            _tileStateTilemap.SetColor(pos,Color.white);
+            _tileStateTilemap.SetTransformMatrix(pos,Matrix4x4.identity);
+            return true;
         }
 
         private SillFishingArt _sillFishing;

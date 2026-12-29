@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
         Tile RainTip(Growth stage,int style)
         {
             if(stage==Growth.Dry)return Get(Briar+style%6);
+            if(Polished && LoadPolish())return PolishedTile(StaticFrames+((int)stage-1)*2+(style&1));
             if(!desertSheet)DrawRainTips();
             return desertTiles[((int)stage-1)*2+(style&1)];
         }

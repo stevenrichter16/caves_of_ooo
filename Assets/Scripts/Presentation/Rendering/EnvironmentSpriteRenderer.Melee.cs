@@ -22,6 +22,44 @@ namespace CavesOfOoo.Rendering
         }
 
         private StruckTile _struck;
+        private LimbSilhouette _injuredTiles;
+
+        internal Sprite DisclosedBody(Entity owner, Cell cell, bool beforeInjury = false)
+        {
+            var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+            return _staticAfflictionBodies.TryGetValue(pos, out var body) && body.Owner == owner &&
+                body.Cell == cell && body.Tile ? (beforeInjury ? body.Uninjured : body.Tile.sprite) : null;
+        }
+
+        // A rune can kill on entry, before the tilemap has painted the step.
+        // Use only the same actor's disclosed sprite on the same floor.
+        internal Sprite BodyBeforeStep(Entity owner, Cell cell)
+        {
+            if (!cell.IsVisible || !cell.Explored || cell.GetTopVisibleObject() != owner) return null;
+            for (int dy = -1; dy <= 1; dy++)
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                var pos = new Vector3Int(cell.X + dx, Zone.Height - 1 - cell.Y + dy, 0);
+                if (_staticAfflictionBodies.TryGetValue(pos, out var body) && body.Owner == owner &&
+                    body.Cell.ParentZone == cell.ParentZone && body.Cell.Level == cell.Level &&
+                    body.Cell.IsVisible && body.Cell.Explored && body.Tile) return body.Uninjured;
+            }
+            return null;
+        }
+
+        private Tile InjuredTile(Tile original, Entity owner, Cell cell)
+        {
+            // The hit pose must retain its intact source during windup.
+            if (_struck.Cell == cell && _struck.Owner == owner) return _struck.Tile;
+            var loss = LimbSilhouette.Missing(owner);
+            if (loss == 0) return original;
+            var cut = (_injuredTiles ??= new LimbSilhouette()).Cut(original.sprite, loss);
+            if (!cut) return original;
+            cut.transform = original.transform;
+            cut.color = original.color;
+            cut.flags = original.flags;
+            return cut;
+        }
 
         private MeleeTargetBody _meleeBody;
         internal MeleeTargetBody MeleeSurface => _struck.ContactPose ? _meleeBody : null;
@@ -103,12 +141,12 @@ namespace CavesOfOoo.Rendering
                 (visible == null || !visible.HasTag("Creature") && !visible.HasTag("Player"));
         }
 
-        internal void AdvanceMeleeHit(Vector2 kick, float u, float contact, MeleeImpact impact = default)
+        internal void AdvanceMeleeHit(Vector2 kick, float u, float contact, MeleeImpact impact = default, bool finalStroke = true)
         {
             if (_struck.Cell == null) return;
             float collapse = impact.Active ? impact.Clear + .08f : contact + .185f;
             var cell = _struck.Cell;
-            if ((_struck.Lethal && u >= collapse) ||
+            if ((_struck.Lethal && finalStroke && u >= collapse) ||
                 !CanHoldMeleeTile(FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell)))
             {
                 ReleaseMeleeHit();
@@ -116,8 +154,8 @@ namespace CavesOfOoo.Rendering
             }
             _struck.Kick = kick;
             _struck.Flash = impact.Active ? impact.Flash : u < contact ? 0 : Mathf.Clamp01(1 - (u - contact) * 5);
-            _struck.Fall = _struck.Lethal ? Mathf.InverseLerp(impact.Active ? impact.Clear : contact, collapse, u) : 0;
-            _struck.ContactPose = impact.Active && u >= contact && PrepareMeleeTargetBody(impact.Direction, impact.Overhead);
+            _struck.Fall = _struck.Lethal && finalStroke ? Mathf.InverseLerp(impact.Active ? impact.Clear : contact, collapse, u) : 0;
+            _struck.ContactPose = impact.Active && u >= contact && PrepareMeleeTargetBody(impact.Direction, impact.HeadStrike);
             if (_struck.ContactPose) _meleeBody.Bend(impact, _struck.Fall);
             ApplyMeleeTile();
         }

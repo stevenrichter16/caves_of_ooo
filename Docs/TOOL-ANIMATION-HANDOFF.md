@@ -2,7 +2,9 @@
 
 This handoff follows one action from the six-second field-guide lesson to a verified gameplay recording. Use the code on the current working tree. A fresh checkout of an earlier commit can be missing partial classes, their Unity metadata, and the recordings. Check `git status --short` before moving between machines. Keep other work in progress intact.
 
-**Start here.** [The five liquid actions](Verification/WorldVisualPass/ToolActions/Flow/Five-Tools-2x.mp4) show the approved pace and level of integration. Follow [the liquid flask](Verification/WorldVisualPass/ToolActions/Flow/Liquid-Flask.mp4) for a one-cell action, [the pump](Verification/WorldVisualPass/ToolActions/Flow/Hand-Pump.mp4) for a route and [the cup](Verification/WorldVisualPass/ToolActions/Flow/Greybladder-Cup.mp4) for a submenu followed by a persistent result. The [capture kit](../Tools/Live16x24/ToolActions/) preserves the recorder and instructions for running it outside the open project.
+**Start here.** [The side-by-side sleeve comparison](Verification/WorldVisualPass/ToolActions/Sleeves/Tool-Arms.mp4) shows ten work poses before and after the arm redesign. [The full gameplay reel](Verification/WorldVisualPass/ToolActions/Sleeves/Ten-Tools.mp4) includes the interaction or pack menu and the results. Earlier recordings below show the original arms.
+
+[The five liquid actions](Verification/WorldVisualPass/ToolActions/Flow/Five-Tools-2x.mp4) show the approved pace and level of integration. Follow [the liquid flask](Verification/WorldVisualPass/ToolActions/Flow/Liquid-Flask.mp4) for a one-cell action, [the pump](Verification/WorldVisualPass/ToolActions/Flow/Hand-Pump.mp4) for a route and [the cup](Verification/WorldVisualPass/ToolActions/Flow/Greybladder-Cup.mp4) for a submenu followed by a persistent result. The [capture kit](../Tools/Live16x24/ToolActions/) preserves the recorder and instructions for running it outside the open project.
 
 ## The visual contract
 
@@ -62,7 +64,7 @@ Use the operation's established success callback when it already has one. A rece
 
 ## 4. Animate contact, follow-through and recovery
 
-`ToolFieldGuide.Contact.cs` dispatches `WorldFrame`. It clears the two reusable sheets, selects the operation, then flushes the new pixels. `Reach` determines the lean, crouch, feet and shoulder. `Grip` draws the forearm and hand to the current handle. `Stroke`, `Rotate`, `Bump`, `S`, `Burst` and `Ripple` provide the small primitives. Use the hand and tool from the same transformation. Rotate a flask about its lip. For a hammer, solve from the face at impact back along the handle to the grip. Let particles leave the contact point. Avoid drawing an extra player or duplicating the station.
+`ToolFieldGuide.Contact.cs` dispatches `WorldFrame`. It clears the two reusable sheets, selects the operation, then flushes the new pixels. `Reach` determines the lean, crouch, feet and shoulder. `Grip` solves the arm from the current handle. The body renderer draws the sleeve and the foreground sheet draws the fingers. `Stroke`, `Rotate`, `Bump`, `S`, `Burst` and `Ripple` provide the small primitives. Use the hand and tool from the same transformation. Rotate a flask about its lip. For a hammer, solve from the face at impact back along the handle to the grip. Let particles leave the contact point. Avoid drawing an extra player or duplicating the station.
 
 | Timing | Value | How to use it |
 | --- | --- | --- |
@@ -73,6 +75,15 @@ Use the operation's established success callback when it already has one. A rece
 | Body release | 4.98 | Ensure a short stable result hold in the recording after work stops. |
 
 For a timestamp in guide units, estimate the frame with `round((t - 0.70) * 60 / 5.2)`. Inspect adjacent frames because the first tick and paint can differ by one frame. Play one-shot cues in `PlayWorkCues` by crossing the threshold between the previous and current times. Respect existing gameplay audio, including water-fill and work receipts. Never accelerate the output video to set the in-game speed.
+
+### Drawing a working arm
+
+Use `PeatWorksFigures.Work.cs` and `ToolFieldGuide.WorkPose.cs` together. Both the live renderer and the guide own one reusable, point-filtered work sprite. Its 32×32 texture has a (16, 2) pixel foot pivot and the same scale as the 16×24 traveler. The extra space lets a raised elbow extend past the cell. Choose the detailed traveler from the current asset in the same way as melee. The opening traveler has a smaller hood, a lighter sleeve and no dark outline.
+
+1. Start each picture with `BeginPose`. Place the implement using the contact surface, then provide its grip and optional support point. `RollShoulder` draws the socket back within the coat as the hand comes in. `WorkGrip` takes a step for the remaining distance. `WorkBend` solves the bend with two five-pixel segments. Keep the square root bounded when the vertical displacement alone exceeds the arm's reach.
+2. `SleeveAt` stores joints relative to the soles. `WorkBody.Paint` draws the supporting sleeve, coat, hood and leading sleeve in order. The knees and hem fold under the belt while the face stays at native size. Only the bedroll turns the whole figure. Do not put the stock attack pose under a working arm, since it has its own extended hand.
+3. Draw `Fingers` after the handle. The cuff and thumb turn with the forearm. A bare placement may leave just a few opaque pixels on the front sheet. Check the elbow and wrist on the body texture, then the grip on the foreground. For pumps, the socket occupies the lower part of the barrel. Test both banks and make sure the feet stay down while the piston travels.
+4. Run `EveryToolUsesTheTravelersSleevesOnBothSidesOfTheGrip`, `MountedPumpCompressesWithoutLiftingTheTraveler` and `ToolUseReusesOneBodyAndRestoresItAtRest` in Edit Mode. The first checks the 49 action frames of each gesture and material variant against the guide roster. The smith's anvil and warhammer share one live stroke. Check the dedicated still, wick and field-tool tests as well.
 
 ### Keeping the object and the moment of contact aligned
 

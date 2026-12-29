@@ -40,7 +40,7 @@ namespace CavesOfOoo.Tests.Scenarios
         public void Cases_IncludeEveryRegisteredCastableAndRequiredOutcomeVariants()
         {
             var cases = SpellFxShowcase.CreateCases();
-            Assert.AreEqual(49, cases.Select(c => c.SkillID).Distinct().Count());
+            Assert.AreEqual(53, cases.Select(c => c.SkillID).Distinct().Count());
             foreach (string school in new[] { "Pyromancy", "Cryomancy", "Galvanism", "Hydromancy", "Corrosion", "Spellcraft", "Rites" })
                 Assert.IsTrue(cases.Any(c => c.SkillID.StartsWith(school + "_")), school);
             foreach (SpellFxShowcase.Variant variant in System.Enum.GetValues(typeof(SpellFxShowcase.Variant)))
@@ -62,6 +62,12 @@ namespace CavesOfOoo.Tests.Scenarios
                     Assert.AreEqual(1, SpellFxBus.PendingCount, definition.Label + " must publish one actual resolution");
                     SpellFxSequence sequence = SpellFxBus.Drain()[0];
                     Assert.AreEqual(definition.SkillID, sequence.SpellId, definition.Label);
+                    if (definition.SkillID == nameof(Spellcraft_SaintsLace))
+                    {
+                        Assert.True(stage.Caster.HasEffect<SaintsLaceEffect>());
+                        Assert.AreEqual(stage.Caster.ID, sequence.Targets.Single().TargetId);
+                        Assert.False(stage.Targets.Any(body => body.HasEffect<SaintsLaceEffect>()));
+                    }
                     if (definition.Outcome == SpellFxShowcase.Variant.HighResonance)
                         Assert.Greater(sequence.MarksConsumed, 0, definition.Label + " must really consume staged marks");
                     if (definition.Outcome == SpellFxShowcase.Variant.ZeroMarks)

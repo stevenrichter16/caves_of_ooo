@@ -73,6 +73,9 @@ namespace CavesOfOoo.Core
         /// <summary>Exact disclosed cell captured at emission, not a coordinate
         /// permission that can transfer to a replacement cell or world.</summary>
         public Cell OriginCell;
+        // Several impacts may be committed to the same cell in one turn.
+        // Preserve their identity until presentation consumes the request.
+        internal string StrikeId;
         /// <summary>A visible lethal-at-emission receipt may briefly remain at
         /// its origin after that exact owner is removed. Never grants authority
         /// to follow a removed living owner or a replacement entity.</summary>
@@ -112,6 +115,7 @@ namespace CavesOfOoo.Core
             MoveInterval = 0f;
             Number = 0;
             OriginCell = null;
+            StrikeId = null;
             AllowOriginOnly = false;
         }
     }
@@ -160,13 +164,11 @@ namespace CavesOfOoo.Core
         /// </summary>
         private static AsciiFxRequest Rent()
         {
-            if (Pool.Count > 0)
-            {
-                var req = Pool.Pop();
-                req.Reset();
-                return req;
-            }
-            return new AsciiFxRequest();
+            var req = Pool.Count > 0 ? Pool.Pop() : new AsciiFxRequest();
+            req.Reset();
+            if (MeleeStrikeScope.Current.Origin is MeleeStrikeOrigin.ActiveAbility or MeleeStrikeOrigin.BonusDamage)
+                req.StrikeId = MeleeStrikeScope.Current.StrikeId;
+            return req;
         }
 
         /// <summary>

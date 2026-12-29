@@ -126,6 +126,58 @@ namespace CavesOfOoo.Rendering
             front.Box(x-12,y,25,3,Iron);
             front.Box(x-12,y,R(25*amount),3,color);
         }
+
+        // A fixed four-point hit shows how a single frond tears and grows back.
+        void LaceLesson(int x,int y)
+        {
+            const float hit=3.56f, mend=4.48f;
+            float grow=S(contact,contact+.65f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                bool torn=side==1 && t>=hit;
+                float fan=torn?S(mend,mend+.83f):grow;
+                int tip=torn && fan<1?Light:Gold;
+                for(int i=1;i<=R(grow*17);i++)
+                {
+                    int root=x+i*side, foot=y-3+R(2*Mathf.Cos(.32f*i));
+                    front.Dot(root,foot,White);
+                    if(i%4==1)
+                    {
+                        front.Line(root,foot,root+side*3,foot-3,Purple);
+                        front.Dot(root+side*3,foot-3,Gold);
+                    }
+                    if(i>10) continue;
+                    int top=y+25+R(4*Mathf.Sin(.31f*i));
+                    back.Line(root-side,top-1,root,top,White);
+                    if(i%3==1)
+                    {
+                        back.Line(root,top,root+side,top+3,Purple);
+                        back.Dot(root+side,top+3,Gold);
+                    }
+                }
+                for(int i=0;i<R(24*fan);i++)
+                {
+                    int a=x+side*(7+R(6*Mathf.Sin(i*.12f))), b=y+1+i;
+                    back.Dot(a+side,b,Purple);
+                    back.Dot(a,b,torn && fan<1?Light:White);
+                    if(i%4!=1) continue;
+                    back.Line(a,b,a+5*side,b+3,White);
+                    back.Line(a+3*side,b+2,a+3*side,b+5,Purple);
+                    back.Dot(a+5*side,b+3,tip);
+                    back.Dot(a+3*side,b+5,tip);
+                }
+            }
+            if(t>hit-.34f && t<hit)
+            {
+                int head=L(x+76,x+15,U(hit-.34f,hit));
+                front.Line(head,y+14,head+11,y+14,Straw);
+                front.Line(head,y+14,head+3,y+16,White);
+                front.Line(head,y+14,head+3,y+12,White);
+            }
+            Burst(x+15,y+14,hit,Purple,13,16);
+            if(t>=hit && t<mend) Tag(x+43,y+11,"BLOCK 4",GoldLight);
+        }
+
         void EnvironmentSpell(int x,int y)
         {
             float u=S(contact,contact+.51f);
@@ -156,6 +208,7 @@ namespace CavesOfOoo.Rendering
                         else front.Line(a,y+13,a+Wave(3,3,i),y+16,White);
                     }
                 }
+                else if(outcome==Effect.SaintsLace && landing) LaceLesson(x,y);
                 else if(outcome==Effect.Veil && landing) { Steam(x,y); front.Ring(x,y+12,12,15,White,146); }
                 else if(outcome==Effect.Dry && landing) Shine(x,y+15,contact,Light);
             }

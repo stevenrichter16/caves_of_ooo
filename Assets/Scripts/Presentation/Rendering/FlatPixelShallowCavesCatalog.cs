@@ -473,7 +473,7 @@ namespace CavesOfOoo.Rendering
         }
         static bool CompetingGround(Entity owner)
             => owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<TileStateSourcePart>()
+                || owner.HasPart<LiquidPoolPart>() || BloomSporeArt.BlocksGround(owner) || owner.HasPart<TileStateSourcePart>()
                 || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<FiniteLiquidFilmPart>()
                 || owner.HasPart<RootFacePart>() || owner.HasPart<SeventhPositionPart>()
                 || owner.HasPart<HearthPatchPart>() || owner.HasPart<FoundingPlumePart>()

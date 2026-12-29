@@ -18,7 +18,7 @@ namespace CavesOfOoo.Tests
                 .Where(t => new[] {"Pyromancy_","Cryomancy_","Galvanism_","Hydromancy_","Corrosion_","Spellcraft_","Rites_"}.Any(p => t.Name.StartsWith(p)))
                 .Where(t => ((BaseSkillPart)Activator.CreateInstance(t)).DeclareActivatedAbility(null) != null)
                 .Select(t => t.Name).ToArray();
-            Assert.AreEqual(49, castable.Length);
+            Assert.AreEqual(53, castable.Length);
             CollectionAssert.IsEmpty(SpellFxCatalog.ValidateCoverage(castable));
             foreach (string id in castable)
             {

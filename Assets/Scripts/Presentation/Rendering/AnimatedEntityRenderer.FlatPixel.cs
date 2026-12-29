@@ -12,6 +12,7 @@ namespace CavesOfOoo.Rendering
         private bool _flatPixelMode;
         private FlatPixelActorMotionCatalog _flatMotionCatalog;
         private PeatWorksFigures _peatFigures;
+        private OpenGarlandArt _garland;
         private FlatPixelPatchbearerMotionCatalog _flatPatchbearerMotionCatalog;
         private Material _flatMaterial;
         private readonly HashSet<int> _flatRepaintCells = new HashSet<int>();
@@ -181,6 +182,7 @@ namespace CavesOfOoo.Rendering
         public void CompleteFlatCellPass()
         {
             ReconcileFlatViews(false);
+            RefreshRemains();
             if (_packWork.Actor != null) ResumePackWork();
         }
 
@@ -229,6 +231,12 @@ namespace CavesOfOoo.Rendering
                 }
                 return true;
             }
+            if (OpenGarlandArt.Member(owner))
+            {
+                _garland ??= new OpenGarlandArt();
+                asset = _garland.Body(owner.BlueprintName);
+                return asset != null;
+            }
             if (PeatWorksFigures.IsOilStrainer(owner) || PeatWorksFigures.IsMarketWorker(owner))
             {
                 _peatFigures ??= new PeatWorksFigures();
@@ -270,6 +278,33 @@ namespace CavesOfOoo.Rendering
             if (view.Lids) view.Lids.enabled=false;
             view.Body.sprite = asset.GetFrame(state, view.Facing, frame);
             return true;
+        }
+
+        private void OnSlip(Entity actor, SlipTrail path)
+        {
+            var cell = path.End;
+            if (!_flatPixelMode || !_presentationVisible || !enabled || cell.ParentZone != _zone
+                || _zone.GetEntityCell(actor) != cell || actor.HasPart<SpatialFootprintPart>()
+                || actor.HasTag("Corpse") || CombatSystem.IsDeathHandled(actor) || PushFor(actor) != null
+                || cell.GetTopVisibleObject() != actor) return;
+            for (int i = 0; i <= path.Steps; i++)
+                if (!path.Cells[i].IsVisible || !path.Cells[i].Explored) return;
+
+            if (!TryFlatEventView(actor, _zone, false, out var view))
+            {
+                if (WorkTerrain) WorkTerrain.StartTileSlip(actor, path);
+                return;
+            }
+            if (view.State == EntityVisualState.Hurt) return;
+            view.CellX = cell.X;
+            view.CellY = cell.Y;
+            view.MoveStart = view.RootTransform.position;
+            view.MoveEnd = CellAnchor(cell.X, cell.Y, actor);
+            var pitch = CellAnchor(1, 0) - CellAnchor(0, 1);
+            view.Stride.StartSlip(path, CellStride.IsSmall(actor), pitch, view.MoveStart - view.MoveEnd);
+            BeginState(view, EntityVisualState.Walk, view.Stride.Duration);
+            ApplyStride(view);
+            UpdateSortingDepth(view);
         }
 
         private void MoveFlatView(EntityView view, int oldX, int oldY, int newX, int newY, bool forced)
@@ -424,9 +459,49 @@ namespace CavesOfOoo.Rendering
             else
             {
                 if(!FaceLanding(view)) TickIdle(view);
+                if (_garland != null && OpenGarlandArt.Member(view.Entity)) SetFlatFacing(view);
                 BlinkAtRest(view,deltaTime);
             }
             UpdateFlatContactShadow(view);
+        }
+
+        // The rim shader samples one pixel either side. Treat a shared
+        // drawing as one atlas rectangle so a held object has no inner rim.
+        internal Rect InteractionBounds(Sprite sprite)
+            => _garland?.Outline(sprite) ?? sprite.rect;
+
+        // Draw only after both normal views have advanced. Never start or
+        // sustain half a duet when one participant loses disclosure or acts.
+        private void DrawGarlands()
+        {
+            foreach (var first in _views.Values)
+            {
+                if (first.Asset != _garland.Body(OpenGarlandArt.Poppy) || !AtRest(first)) continue;
+                var cell = _zone.GetEntityCell(first.Entity);
+                var other = _zone.GetCell(cell.X + 1, cell.Y, cell.Level)?.GetTopVisibleObject();
+                if (other == null || !_views.TryGetValue(other, out var second) ||
+                    second.Asset != _garland.Body(OpenGarlandArt.Husk) || !AtRest(second) ||
+                    first.RootTransform.position.y != second.RootTransform.position.y) continue;
+
+                float elapsed = Mathf.Min(first.StateTime, second.StateTime);
+                int frame = OpenGarlandArt.At(elapsed, first.Entity.GetIntProperty("GarlandRite"));
+                first.Body.sprite = _garland.Half(frame, false);
+                second.Body.sprite = _garland.Half(frame, true);
+                first.Body.flipX = second.Body.flipX = false;
+                first.Shadow.enabled = second.Shadow.enabled = false;
+            }
+
+            bool AtRest(EntityView view)
+            {
+                if (view.Dying || view.HasPendingReaction || view.State != EntityVisualState.Idle ||
+                    view.Entity == _meleeTarget || view == _worker || view == _meleeActor ||
+                    !view.Body.enabled || !ValidFlatView(view) ||
+                    view.Body.sprite != view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, 0)) return false;
+                var e = view.Entity;
+                return e.GetPart<BrainPart>() is { Target: null, InConversation: false } && !e.HasEffect<FrozenEffect>() &&
+                    !e.HasEffect<ParalyzedEffect>() && AfflictionPose.ForLivingActor(e) == BodyAffliction.None &&
+                    LimbSilhouette.Missing(e) == 0;
+            }
         }
 
         private bool FaceLanding(EntityView view)

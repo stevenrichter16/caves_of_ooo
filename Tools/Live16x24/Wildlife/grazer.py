@@ -1,0 +1,428 @@
+"""Reedback. Articulated shoulders, muzzle, ears, ridge and four independent feet.
+Both existing costumes are choreographed facing right, then the small one is
+flipped back to its original facing. Native pixels, origin at top left.
+"""
+
+from math import cos, pi, sin
+
+from PIL import Image, ImageDraw
+from regional import INK, rgba
+
+BEHAVIORS = {
+    "ReedbackGrazer": [
+        "Clover Tug",
+        "Scratch the Cheek",
+        "Swat a Fly",
+        "The Passenger",
+        "Spring Heel",
+        "Fold for a Nap",
+        "Seed Shower",
+        "A Vole Underfoot",
+        "Nose to Nose",
+        "Foreleg Stretch",
+    ]
+}
+
+
+def ease(t, a, b):
+    u = min(1, max(0, (t - a) / (b - a)))
+    return u * u * (3 - 2 * u)
+
+
+def arc(t, a, b):
+    v = max(0, min(1, (t - a) / (b - a)))
+    return 4 * v * (1 - v)
+
+
+def layers(dusk):
+    # PeatWorksPalette.Field.ReedBack, split at the joints before composing.
+    hide, fur, straw, shade, mid, gold, pale, reed = (
+        (0x804945, 0xB6714B, 0xEAB969, 0x352331, 0xB87B5D, 0xE8A56D, 0xFFD07B, 0x33735A)
+        if dusk
+        else (
+            0x9B4D2D,
+            0xD4833D,
+            0xFFDC8D,
+            0x52292B,
+            0xC38A49,
+            0xE5AD63,
+            0xF7D384,
+            0x92A04C,
+        )
+    )
+    pieces = [Image.new("RGBA", (16, 24)) for _ in range(6)]
+    torso, ridge, head, ear, feet, tail = pieces
+
+    def box(x, y, w, h, c):
+        pic.paste(rgba(c), (x, y, x + w, y + h))
+
+    def row(x, y, w, c=INK):
+        box(x, y, w, 1, c)
+
+    def dot(x, y, c=INK):
+        row(x, y, 1, c)
+
+    pic = feet
+    for x in (2, 5, 8, 11):
+        y = 21 if x in (2, 8) else 19
+        box(x - 1, 15, 2, y - 14, INK)
+        box(x, 16, 1, y - 16, fur if y == 21 else shade)
+        dot(x + 1, y)
+    pic = torso
+    row(3, 7, 6)
+    row(2, 8, 8)
+    box(1, 9, 10, 7, INK)
+    row(2, 16, 9)
+    row(6, 17, 4)
+    row(3, 8, 6, hide)
+    box(2, 9, 8, 6, hide)
+    row(4, 15, 6, shade)
+    row(3, 10, 6, fur)
+    row(2, 11, 6, fur)
+    row(2, 12, 4, fur)
+    dot(3, 12, straw)
+    dot(5, 11, straw)
+    dot(6, 13, mid)
+    dot(2, 14, gold)
+    pic = tail
+    row(0, 10, 2)
+    dot(0, 11, hide)
+    dot(0, 12)
+    pic = ridge
+    for a, top in [(3, 6), (5, 4), (7, 3), (9, 5)]:
+        for j in range(top, 10):
+            x = a - (9 - j) // 3
+            dot(x - 1, j)
+            dot(x, j, INK if j == top else straw if j == top + 1 else reed)
+    pic = head
+    row(8, 9, 6)
+    box(8, 10, 6, 6, INK)
+    row(7, 11, 8)
+    box(9, 10, 4, 5, fur)
+    row(10, 10, 3, straw)
+    row(8, 14, 2, hide)
+    dot(9, 9)
+    dot(13, 9, gold)
+    box(11, 13, 5, 4, INK)
+    row(10, 13, 4, pale)
+    row(11, 14, 4, gold)
+    dot(13, 15, shade)
+    dot(11, 15, straw)
+    dot(11, 12)
+    dot(12, 12)
+    dot(11, 11)
+    dot(12, 11, 0xFFFFDF)
+    pic = ear
+    box(7, 7, 2, 3, INK)
+    dot(8, 8, fur)
+    row(12, 8, 2)
+    dot(14, 7)
+    return pieces
+
+
+def little_layers(body):
+    original = body.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    parts = [Image.new("RGBA", (16, 24)) for _ in range(6)]
+    for y in range(24):
+        for x in range(16):
+            i = (
+                4
+                if y >= 18
+                else 5
+                if x == 0
+                else 1
+                if y < 12 and x <= 10
+                else 3
+                if y < 12
+                else 2
+                if x >= 10 and y <= 16
+                else 0
+            )
+            parts[i].putpixel((x, y), original.getpixel((x, y)))
+    return parts
+
+
+def draw(species, index, t, body, dusk=False):
+    regional = body is None
+    torso, ridge, head, ear, feet, tail = (
+        layers(dusk) if regional else little_layers(body)
+    )
+    im = Image.new("RGBA", (32, 32))
+    pen = ImageDraw.Draw(im)
+    ink = INK if regional else 0x342E25
+    rust = 0xBC6132
+    amber = 0xFFB952
+    milk = 0xFFEFB2
+
+    def line(c, *pts):
+        pen.line([(round(a), round(b)) for a, b in pts], fill=rgba(c))
+
+    def dot(x, y, c=INK):
+        pen.point((round(x), round(y)), fill=rgba(c))
+
+    def beat(a, b, c, d):
+        return ease(t, a, b) - ease(t, c, d)
+
+    def beat2(a, b, c, d):
+        return beat(a, b, c, d) * sin(22 * t)
+
+    nod = bow = lean = shift = fall = back = ears = lash = front = rear = lift = (
+        chew
+    ) = fold = 0
+    blink = beat(0.67, 0.705, 0.72, 0.736)
+    # Each action has its own preparation, contact and release.
+    if index == 0:
+        bow = beat(0.04, 0.29, 0.48, 0.64)
+        nod = bow * 3 - 2 * arc(t, 0.53, 0.78)
+        lean = 2 * bow - arc(t, 0.5, 0.77)
+        chew = beat(0.56, 0.61, 0.87, 0.97)
+    elif index == 1:
+        fold = beat(0.05, 0.27, 0.74, 0.93)
+        rear = fold * (0.9 + 0.1 * cos(42 * t))
+        back = fold * sin(42 * t)
+        fall = 2 * fold
+        lean = -fold
+        lash = fold * 0.8
+        nod = fold
+        blink = fold
+        ears = back
+    elif index == 2:
+        ears = beat2(0.13, 0.25, 0.46, 0.7)
+        lash = beat(0.29, 0.51, 0.53, 0.76)
+        rear = arc(t, 0.48, 0.72) * 0.44
+        lean = arc(t, 0.4, 0.61)
+    elif index == 3:
+        bird = beat(0.16, 0.31, 0.69, 0.79)
+        back = arc(t, 0.29, 0.4) - arc(t, 0.68, 0.82)
+        lean = -bird
+        nod = -2 * bird
+        ears = bird
+    elif index == 4:
+        fall = 2 * beat(0.05, 0.19, 0.20, 0.275) + 3 * beat(0.635, 0.73, 0.74, 0.88)
+        lift = arc(t, 0.226, 0.706)
+        shift = 3 * lift
+        front = arc(t, 0.16, 0.58)
+        rear = arc(t, 0.34, 0.73)
+        nod = -2 * front + 2 * rear
+        back = 1.4 * sin(t * 18) * lift
+    elif index == 5:
+        nap = beat(0.03, 0.37, 0.74, 0.975)
+        fall = 4 * nap
+        fold = nap
+        nod = nap * (1.8 + 0.55 * sin(19 * t))
+        blink = nap
+        ears = -nap
+    elif index == 6:
+        shake = beat(0.10, 0.24, 0.57, 0.77)
+        shift = 1.2 * shake * sin(42 * t)
+        lean = 1.5 * shake * cos(42 * t)
+        back = 2.9 * shake * sin(42 * t - 1)
+        nod = -1.5 * shake
+        ears = -shake
+        blink = shake
+    elif index == 7:
+        front = beat(0.28, 0.41, 0.64, 0.8)
+        lean = -2 * front
+        nod = 3 * beat(0.39, 0.59, 0.76, 0.92) - 2 * arc(t, 0.26, 0.53)
+        ears = front
+        bow = beat(0.45, 0.6, 0.77, 0.89) * 0.52
+    elif index == 8:
+        visit = beat(0.16, 0.42, 0.68, 0.88)
+        shift = -visit
+        nod = visit * (3 + sin(28 * t))
+        blink = visit
+        bow = visit * 0.7
+    else:
+        bow = beat(0.02, 0.27, 0.64, 0.9)
+        front = -bow
+        nod = -1.8 * bow
+        lean = 2 * bow
+        blink = bow
+        lash = bow * 0.75
+        ears = -bow + beat2(0.2, 0.4, 0.57, 0.7)
+        back = bow * 1.65
+    x = 8 + round(shift)
+    y = 4 + round(fall - 6 * lift)
+    hx = x + round(lean)
+    hy = y + round(nod + 3 * bow)
+    if not regional:
+        hy -= round(1.2 * bow)
+    # Cast shadow stays on the ground through the spring.
+    if regional:
+        w = round(3 * lift)
+        pen.line((9 + w, 25, 21 - w, 25), fill=rgba(ink, 125 - round(lift * 64)))
+        pen.line((11 + w, 26, 19 - w, 26), fill=rgba(ink, 74 - round(lift * 48)))
+    if index == 0:
+        # The three leaves are pulled taut in turn, then swing from the lip.
+        root = beat(0.0, 0.14, 0.54, 0.56)
+        if root > 0.08:
+            top = 25 - round(root * 4)
+            line(0x23352B, (26, 25), (26, top), (24, top - 1))
+            line(0x7BAE46, (27, 24), (27, top), (28, top - 2))
+            dot(24, top - 2, 0xD4EF74)
+            dot(28, top - 1, 0xE3F994)
+    if index == 7 and 0.105 < t < 0.835:
+        u = ease(t, 0.10, 0.85)
+        vx = round(2 + 27 * u)
+        vy = 25 - round(abs(sin(31 * t)))
+        line(ink, (vx - 5, vy - 1), (vx - 2, vy), (vx + 2, vy))
+        line(0xB26859, (vx - 1, vy - 1), (vx + 2, vy - 1))
+        dot(vx, vy - 2, ink)
+        dot(vx + 2, vy - 1)
+        dot(vx + 3, vy, 0xFF9C80)
+    # Four knees fold separately. Keep the rear two planted when reaching.
+    fore = round(bow * (4 if index == 9 else 3))
+    for j in range(4):
+        near = j % 2 == 0
+        a = [2, 5, 8, 11][j] if regional else [2, 5, 10, 12][j]
+        start = 15 if regional else 18
+        end = (21 if near else 19) if regional else 20
+        k = rear if j == 0 else front if j == 2 else lift * 0.68
+        left, right = (
+            [(1, 4), (4, 7), (7, 10), (10, 13)]
+            if regional
+            else [(2, 5), (5, 6), (9, 11), (12, 13)]
+        )[j]
+        if j == 0 and index == 1 and rear > 0.05:
+            continue
+        dx = round(
+            k * (5 if j == 0 and index == 1 else -3 if j == 0 else -4 if j == 2 else 2)
+        )
+        dy = round(k * (7 if index == 1 else 4) if k > 0 else 0)
+        if index == 9 and j >= 2:
+            dx = round((6 if near else 5) * bow)
+        base = y + end - round(fall) - dy
+        upper = y + start + round(fore * max(0, (a - 3) / 8))
+        if not (dy or dx or round(fall) or fore or fold > 0.2):
+            im.alpha_composite(
+                feet.crop((left, start, right, 22)), (x + left, y + start)
+            )
+        else:
+            knee = (
+                x
+                + a
+                + round(
+                    dx * 0.35 + k * (1 if j == 0 else -1) + fold * (-2 if j < 2 else 2)
+                )
+            )
+            foot = x + a + dx
+            middle = min(25, round((upper + base) / 2))
+            line(
+                ink, (x + a, upper - 1), (knee, middle), (foot, base), (foot + 1, base)
+            )
+            if near and middle > upper:
+                line(0xBD6C38, (x + a + 1, upper), (knee + 1, middle))
+
+    def slope(col):
+        return round(fore * max(0, (col - 3) / 8))
+
+    if lash > 0.1:
+        tip = x - round(4 * lash)
+        line(
+            ink,
+            (x + 2, y + 11),
+            (tip, y + 10 - round(3 * lash)),
+            (tip - 1, y + 11 - round(4 * lash)),
+        )
+        dot(tip, y + 10 - round(3 * lash), amber)
+    else:
+        im.alpha_composite(tail, (x, y))
+    for a in range(16):
+        im.alpha_composite(torso.crop((a, 0, a + 1, 24)), (x + a, y + slope(a)))
+    # Sway tips behind the shoulder; keep their roots attached.
+    for b in range(12):
+        dx = round(back * max(0, (10 - b) / 7))
+        im.alpha_composite(ridge.crop((0, b, 16, b + 1)), (x + dx, y + b + round(bow)))
+    if abs(lean) > 0.3 or abs(hy - y) > 1:
+        line(
+            0xA97542 if not regional else 0x9B4D2D,
+            (x + 8, y + 14 + fore),
+            (hx + 11, hy + 14),
+        )
+    im.alpha_composite(ear, (hx - round(ears), hy + round(abs(ears))))
+    im.alpha_composite(head, (hx, hy))
+    if blink > 0.64:
+        if regional:
+            line(0xD4833D, (hx + 11, hy + 11), (hx + 12, hy + 11))
+        else:
+            dot(hx + 13, hy + 14, 0xC59156)
+    if index == 1 and rear > 0.05:
+        # The near hind leg passes in front of the belly to reach the jaw.
+        knee = (x + round(2 + 2 * rear), y + 19 - round(2 * rear))
+        foot = (
+            x + round(2 + 7 * rear),
+            y + 21 - round((4.8 + 1.9 * sin(t * 39)) * fold),
+        )
+        for off in (-1, 0, 1):
+            line(
+                ink if off != 0 else 0xE59F5B,
+                (x + 2 + off, y + 15),
+                (knee[0] + off, knee[1]),
+                (foot[0], foot[1] + off),
+            )
+        dot(foot[0] + 1, foot[1], ink)
+        dot(foot[0], foot[1], ink)
+    if index == 9 and bow > 0.24:
+        # Stretch through the toes, then exhale through the nostrils.
+        far = x + 8 + round(7 * bow)
+        line(ink, (x + 7, y + 18), (x + 8, y + 21), (far, y + 21))
+        line(0xC17D38, (x + 8, y + 19), (x + 9, y + 20), (far - 1, y + 20))
+        dot(far + 1, y + 21)
+        if 0.28 < t < 0.68:
+            jaw = hy + 15 + round(3 * arc(t, 0.28, 0.68))
+            line(ink, (hx + 11, hy + 15), (hx + 12, jaw), (hx + 15, jaw))
+            if jaw > hy + 16:
+                line(0xE78366, (hx + 12, jaw - 1), (hx + 14, jaw - 1))
+    if index == 5 and 0.4 < t < 0.74:
+        dot(hx + 14, hy + 14, 0xE6B454)
+        line(ink, (hx + 10, hy + 12), (hx + 12, hy + 12))
+    if chew > 0.05:
+        length = round(4 * chew * (1 - ease(t, 0.61, 0.97)))
+        m = hy + 15 + round(0.7 * sin(49 * t))
+        line(ink, (hx + 12, m + 1), (hx + 15, m + 1))
+        line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
+        if length > 1:
+            dot(hx + 15 + length, m + length // 2 - 1, milk)
+    if index == 2 and 0.05 < t < 0.86:
+        fx = round(1 + 12 * arc(t, 0.05, 0.7) - 3 * arc(t, 0.46, 0.8))
+        fy = round(13 - 4 * sin(16 * t) + 2 * cos(25 * t))
+        dot(fx, fy)
+        dot(fx + 1, fy)
+        dot(fx + 1, fy - 1 - (int(t * 35) % 2), 0xDFFFEE)
+    if index == 3 and 0.025 < t < 0.94:
+        bx = round(3 + 9 * ease(t, 0.02, 0.30) + 17 * ease(t, 0.70, 0.94))
+        by = round((7 if regional else 13) + back - 5 * (1 - bird) - arc(t, 0.27, 0.35))
+        flap = 0 if bird > 0.95 else round(2 * sin(t * 51))
+        line(
+            ink, (bx - 3, by - 3), (bx - 1, by - 1), (bx + 2, by - 1), (bx + 2, by - 3)
+        )
+        line(0x5186A5, (bx - 2, by - 2), (bx + 1, by - 2), (bx + 2, by - 4))
+        dot(bx + 3, by - 3, amber)
+        dot(bx + 1, by - 1, milk)
+        dot(bx, by)
+        dot(bx + 1, by)
+        line(0x34576B, (bx, by - 2), (bx - 2, by - 2 - flap))
+        dot(bx - 2, by - 3 - flap, 0x81D3C6)
+    if index == 6:
+        for j in range(11):
+            u = (t - 0.19 - j * 0.027) / 0.49
+            if 0 < u < 1:
+                px = round(14 + (j % 4 - 1.5) * u * 8 + 2 * sin(u * 7 + j))
+                py = round(
+                    (7 if regional else 13) - sin(pi * u) * (4 + j % 3) + 14 * u * u
+                )
+                dot(px, py, 0x964422)
+                dot(px + 1, py - 1, 0xFFDA82)
+    if index == 8 and 0.05 < t < 0.95:
+        cx = round(33 - 9 * beat(0.05, 0.37, 0.66, 0.95))
+        cy = 23 - round(visit * cos(28 * t))
+        line(ink, (cx + 2, cy), (cx + 2, 26), (cx + 3, 26))
+        line(ink, (cx + 6, cy), (cx + 6, 25))
+        pen.ellipse((cx, cy - 4, cx + 7, cy + 1), fill=rgba(rust), outline=rgba(ink))
+        line(amber, (cx + 2, cy - 3), (cx + 5, cy - 3))
+        dot(cx + 4, cy - 5, ink)
+        pen.rectangle((cx - 1, cy - 3, cx + 2, cy), fill=rgba(amber), outline=rgba(ink))
+        dot(cx - 1, cy - 4, ink)
+        dot(cx + 1, cy - 2, ink)
+        dot(cx - 1, cy - 1, milk)
+    return im if regional else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

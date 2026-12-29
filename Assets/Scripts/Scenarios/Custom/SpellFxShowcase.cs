@@ -216,6 +216,8 @@ namespace CavesOfOoo.Scenarios.Custom
                 stage.PrimaryTarget.ApplyEffect(new BurningEffect(rng: new System.Random(1729)), stage.Caster, ctx.Zone);
             if (id == "Galvanism_Overload" || id == "Hydromancy_DryingBreeze")
                 foreach (Entity target in stage.Targets) target.ApplyEffect(new WetEffect(), stage.Caster, ctx.Zone);
+            if (id == "Corrosion_CausticDraw")
+                stage.PrimaryTarget.ApplyEffect(new AcidicEffect(.5f),stage.Caster,ctx.Zone);
             if (id == "Spellcraft_WardGleam")
             {
                 var item = new Entity { BlueprintName = "ShowcaseWardItem" };
@@ -258,7 +260,7 @@ namespace CavesOfOoo.Scenarios.Custom
 
         private static Entity CreateActor(Zone zone, string label, string blueprint, string glyph, int x, int y, int hp)
         {
-            var actor = new Entity { BlueprintName = blueprint };
+            var actor = new Entity { ID = $"showcase-{x}-{y}", BlueprintName = blueprint };
             actor.Tags["Creature"] = "";
             actor.Tags["SpellFxShowcase"] = "";
             actor.AddPart(new RenderPart { DisplayName = label, RenderString = glyph, RenderLayer = 20,

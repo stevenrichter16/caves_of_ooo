@@ -22,22 +22,18 @@ namespace CavesOfOoo.Rendering
             internal void Stand(int x=77,int y=44,float bend=0,bool walk=false,bool attack=false)
             {
                 actorX=x; actorY=y; moving=walk; crouch=bend; strike=attack;
-                back.Oval(x,y+1,9,3,Ink,135);
-                back.Oval(x,y+1,6,1,Ink,150);
             }
 
-            internal void Hand(int x,int y,bool far=false)
+            internal void FootShadow()
             {
-                int sx=actorX+(far?0:3),sy=actorY+13-R(crouch*3);
-                int elbow=(sx+x)/2,ey=(sy+y)/2-2;
-                front.Line(sx,sy,elbow,ey,Ink,5);
-                front.Line(elbow,ey,x,y,Ink,4);
-                front.Line(sx,sy,elbow,ey,far?Umber:Wood,3);
-                front.Line(elbow,ey,x,y,Umber,2);
-                if(!far) front.Line(sx,sy+1,elbow,ey+1,Straw);
-                front.Box(x-2,y-1,5,4,Ink);
-                front.Box(x-1,y,3,2,Tan);
-                front.Box(x-1,y+1,2,1,GoldLight);
+                back.Oval(actorX,actorY+1,9,3,Ink,135);
+                back.Oval(actorX,actorY+1,6,1,Ink,150);
+            }
+
+            internal void Hand(int x,int y)
+            {
+                shoulder = new Vector2(actorX+2,actorY+12-2*crouch);
+                WorkGrip(new Vector2(x,y));
             }
 
             internal void Burst(int x,int y,float when,int color,int count=9,int size=17)
@@ -113,7 +109,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            internal void Swing(int x,int y,float degrees,bool hammer=false)
+            internal void Swing(int x,int y,float degrees,bool hammer=false,bool world=false)
             {
                 float a=degrees*Mathf.Deg2Rad,dx=Mathf.Cos(a),dy=Mathf.Sin(a);
                 int X(int l,int w=0) => x+R(l*dx+w*dy);
@@ -144,7 +140,8 @@ namespace CavesOfOoo.Rendering
                     }
                     front.Dot(X(reach),Y(reach),Gold);
                 }
-                Hand(x,y);
+                if (world) WorkGrip(new Vector2(x,y));
+                else Hand(x,y);
             }
 
             internal void CastNet(int pondX,int pondY,bool world)
@@ -158,11 +155,15 @@ namespace CavesOfOoo.Rendering
                     Ripple(fishX,pondY-1,Mathf.Repeat(.92f*t,1),10);
                 }
                 float fly=S(1.48f,2.36f),pull=S(2.66f,3.91f),spread=fly-pull;
-                int grip=world?84:85, home=world?87:90;
+                // Feed out the line as the net opens, then draw it back
+                // hand over hand without changing where the rim lands.
+                float haul = Bump(2.58f,3.18f,3.65f)+Bump(3.48f,3.87f,4.45f);
+                int grip=(world?84:85)+R(3*reach-2*haul), home=world?87:90;
+                int wrist=55+R(2*reach+haul);
                 int x=L(home,pondX,spread);
                 int y=53+R((pondY-53)*fly)+R(18*Mathf.Sin(fly*Mathf.PI)+(60-pondY)*pull);
                 int width=5+R((world?7:14)*spread),h=6+R((world?1:3)*spread);
-                front.Line(grip,55,x,y,Gold);
+                front.Line(grip,wrist,x,y,Gold);
                 front.Oval(x,y,width,h,Silver,50);
                 // Fewer strands at cell scale keep clear gaps in the mesh.
                 int steps=world ? 3 : 5;
@@ -179,7 +180,8 @@ namespace CavesOfOoo.Rendering
                 Ripple(pondX+1,pondY+1,(t-2.35f)*1.65f,world?14:21);
                 Burst(pondX+2,pondY+1,2.35f,Foam);
                 if(t>=3.1f) Fish(front,x,y+Wave(1,12));
-                Hand(grip,55);
+                if (pull>0 && pull<1) supportHand = new Vector2(grip+2,wrist-1);
+                Hand(grip,wrist);
                 Shine(home+1,58,3.95f);
             }
 

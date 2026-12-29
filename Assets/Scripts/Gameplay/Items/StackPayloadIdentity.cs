@@ -6,6 +6,7 @@ namespace CavesOfOoo.Core
     {
         internal static bool Same(Entity a, Entity b)
         {
+            if (a.GetIntProperty(MyceliumGraft.Property) != b.GetIntProperty(MyceliumGraft.Property)) return false;
             // Preserve order only among parts sharing a dispatch path. A temper marker's
             // position relative to an enhancement is merely crafting history.
             for (int group = 1; group <= 7; group++)

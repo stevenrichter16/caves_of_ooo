@@ -11,12 +11,17 @@ namespace CavesOfOoo.Rendering
         {
             public Cell Cell;
             public Entity Owner;
-            public Tile Tile;
+            public Tile Tile, Source;
+            public Sprite Uninjured;
+            public string Sheet;
+            public FieldBehaviorArt.Watch Watch;
+            public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
         }
 
         private readonly Dictionary<Vector3Int, StaticAfflictionBody> _staticAfflictionBodies = new();
+        private WoundedPose _woundArt;
         private sealed class TileWalk
         {
             public Cell Cell;
@@ -26,6 +31,37 @@ namespace CavesOfOoo.Rendering
         private readonly Dictionary<Entity, TileWalk> _tileWalks = new();
         private readonly List<Entity> _finishedWalks = new();
         private float _walkClock;
+        private readonly Dictionary<Entity, KnockbackPose> _knockbacks = new();
+
+        // Reuse the painted body and the interaction rim. A cell repaint
+        // between frames must also sample the current flight, not the walk.
+        internal void SetKnockback(Entity owner, KnockbackPose pose)
+        {
+            Cell cell = pose.Cell;
+            if (cell != null) _knockbacks[owner] = pose;
+            else
+            {
+                if (!_knockbacks.TryGetValue(owner, out var old)) return;
+                cell = old.Cell;
+                _knockbacks.Remove(owner);
+            }
+            var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+            if (_flatGroundDecorationTilemap && _peatWorks != null &&
+                _flatGroundDecorationTilemap.GetTile(pos) is Tile tile && _peatWorks.IsActorFooting(tile))
+                ApplyPushShadow(pos, tile, pose.Shadow);
+            if (_overlayTilemap && _staticAfflictionBodies.TryGetValue(pos, out var body) &&
+                body.Cell == cell && body.Owner == owner)
+                AdvanceStaticAfflictionBody(pos, body, AfflictionPose.ClockStep);
+        }
+
+        // Follow the horizontal throw and leave the shadow on the ground.
+        // LitFooting also contains a lamp pool, so that tile stays put.
+        private void ApplyPushShadow(Vector3Int pos, Tile tile, Vector3 offset)
+        {
+            var basis = Matrix4x4.Translate(offset) * tile.transform;
+            if (_flatGroundDecorationTilemap.GetTransformMatrix(pos) != basis)
+                _flatGroundDecorationTilemap.SetTransformMatrix(pos, basis);
+        }
 
         // A number of residents and fauna have a single painted tile. Move the
         // existing tile and eyelids together without introducing a second body.
@@ -52,12 +88,28 @@ namespace CavesOfOoo.Rendering
             walk.Cell = cell;
             walk.Started = _walkClock;
         }
+        internal void StartTileSlip(Entity owner, SlipTrail path)
+        {
+            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !_overlayTilemap
+                || _knockbacks.ContainsKey(owner)) return;
+            var start = path.Cells[0];
+            var end = path.End;
+            var pitch = _overlayTilemap.CellToLocal(new Vector3Int(1, 1, 0))
+                - _overlayTilemap.CellToLocal(Vector3Int.zero);
+            var offset = new Vector3((start.X-end.X)*pitch.x, (end.Y-start.Y)*pitch.y);
+            if (!_tileWalks.TryGetValue(owner, out var walk)) _tileWalks[owner] = walk = new TileWalk();
+            else if (walk.Cell == start) offset += walk.Stride.Offset(_walkClock - walk.Started);
+            walk.Stride.StartSlip(path, CellStride.IsSmall(owner), pitch, offset);
+            walk.Cell = end;
+            walk.Started = _walkClock;
+        }
+
         private int _lastAfflictionStep = -1;
         private FlatBlinkAtlas stillBlink;
         private Tilemap lidLayer;
         private int lidHere;
 
-        private void TrackStaticAfflictionBody(Cell cell, Entity owner, Vector3Int pos, Tile tile)
+        private void TrackStaticAfflictionBody(Cell cell, Entity owner, Vector3Int pos, Tile tile, Sprite uninjured)
         {
             if (owner == null || (!owner.HasTag("Player") && !owner.HasTag("Creature")
                 && owner.GetPart<BrainPart>() == null)) return;
@@ -87,22 +139,40 @@ namespace CavesOfOoo.Rendering
                 Cell = cell,
                 Owner = owner,
                 Tile = tile,
+                Source = tile,
+                Uninjured = uninjured,
                 Base = basis,
                 Last = _overlayTilemap.GetTransformMatrix(pos),
             };
+            body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
+            if (body.Sheet != null)
+                body.Watch = (fieldArt ??= new FieldBehaviorArt()).Observe(owner);
+            body.Lids = lidHere;
             _staticAfflictionBodies[pos] = body;
             // Full or incremental paint may replace a previously deformed tile.
             AdvanceStaticAfflictionBody(pos, body, AfflictionPose.ClockStep);
+            if (body.Tile != tile) lidHere = -1;
         }
 
         // Use one clock for the painted body and the interaction rim, independent
         // of the order in which the two LateUpdate methods run.
-        private void Update() => _walkClock = _tileWalks.Count == 0 ? 0 : _walkClock + CellStride.FrameDelta;
+        private void Update()
+        {
+            float delta = CellStride.FrameDelta;
+            _walkClock = _tileWalks.Count == 0 ? 0 : _walkClock + delta;
+            if (_bloomZone != null) AdvanceBloomSpores(delta);
+        }
 
         internal Vector3 TileActorOffset(Entity owner, Cell cell, out Quaternion rotation, out Vector3 scale)
         {
             rotation = Quaternion.identity;
             scale = Vector3.one;
+            if (_knockbacks.TryGetValue(owner, out var push) && push.Cell == cell)
+            {
+                rotation = push.Rotation;
+                scale = push.Scale;
+                return push.Centre;
+            }
             if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell) return Vector3.zero;
             Vector3 offset = walk.Stride.Offset(_walkClock - walk.Started);
             rotation = walk.Stride.Rotation;
@@ -117,6 +187,7 @@ namespace CavesOfOoo.Rendering
         private void LateUpdate()
         {
             int step = AfflictionPose.ClockStep;
+            if (AdvanceWildlife(CellStride.FrameDelta)) _lastAfflictionStep = -1;
             bool refreshAll = _lastAfflictionStep != step;
             AdvanceStaticAfflictions(step);
             if (_tileWalks.Count == 0) return;
@@ -150,8 +221,33 @@ namespace CavesOfOoo.Rendering
         private void AdvanceStaticAfflictionBody(Vector3Int pos, StaticAfflictionBody body, int step)
         {
             BodyAffliction active = AfflictionPose.ForLivingActor(body.Owner);
-            bool moving = _tileWalks.TryGetValue(body.Owner, out var walk) && walk.Cell == body.Cell;
-            if (!moving && active == BodyAffliction.None && body.Last == body.Base) return;
+            bool pushed = _knockbacks.TryGetValue(body.Owner, out var push) && push.Cell == body.Cell;
+            bool walking = _tileWalks.TryGetValue(body.Owner, out var walk) && walk.Cell == body.Cell;
+            bool moving = walking || pushed;
+            bool contact = _struck.Cell == body.Cell && _struck.Owner == body.Owner;
+            float gait = walking && walk.Stride.Active ? (_walkClock - walk.Started) / walk.Stride.Duration : -1;
+            bool west = body.Owner.GetPart<RenderPart>()?.VisualFacing == EntityVisualFacing.West;
+            var wound = pushed || contact ? WoundedPose.Posture.None :
+                WoundedPose.Select(body.Owner, step, gait, west);
+            Matrix4x4 threat = Matrix4x4.identity;
+            bool acting = !moving && !contact && FlatThreatCueLayer.HasPoses &&
+                FlatThreatCueLayer.TryPose(body.Owner, body.Cell, out threat);
+            if (!moving && !contact && Filaments?.Reacting == true &&
+                Filaments.Recoil(body.Owner, body.Cell, out var jolt))
+            {
+                threat = jolt * threat;
+                acting = true;
+            }
+            bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
+                wound == WoundedPose.Posture.None;
+            Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite) : null;
+            if (body.Watch != null)
+            {
+                var idle = IdleBehavior(body, step, free && !gesture);
+                if (idle) gesture = idle;
+            }
+            if (!moving && !acting && !gesture && active == BodyAffliction.None && body.Last == body.Base &&
+                wound == WoundedPose.Posture.None && body.Tile == body.Source) return;
             if (_overlayTilemap.GetTile(pos) != body.Tile) return;
             var zone = body.Cell.ParentZone;
             if (!body.Cell.IsVisible || !body.Cell.Explored || body.Owner.SpatialZone != zone
@@ -160,9 +256,27 @@ namespace CavesOfOoo.Rendering
             {
                 active = BodyAffliction.None;
                 moving = false;
+                acting = false;
             }
-
+            else if (!contact)
+            {
+                // The atlas frame stays immutable. A melee hit can borrow the
+                // visible wounded frame, and healing restores the same tile.
+                Tile picture = wound == WoundedPose.Posture.None ? gesture :
+                    (_woundArt ??= new WoundedPose()).Frame(body.Source.sprite, wound);
+                if (!picture) picture = body.Source;
+                if (body.Tile != picture)
+                {
+                    PaintSurfaceLayer(_overlayTilemap, pos, picture, _overlayTilemap.GetColor(pos));
+                    // A stationary eyelid must never float over a lowered head.
+                    if (body.Lids >= 0 && (picture == body.Source || body.Tile == body.Source))
+                        StationaryLids(pos, picture == body.Source ? body.Lids : -1);
+                    body.Tile = picture;
+                    body.Last = _overlayTilemap.GetTransformMatrix(pos);
+                }
+            }
             Matrix4x4 next = AfflictionPose.Sample(active, step).Matrix * body.Base;
+            if (acting) next = threat * next;
             if (moving)
             {
                 var posOffset = TileActorOffset(body.Owner, body.Cell, out var rotation, out var scale);

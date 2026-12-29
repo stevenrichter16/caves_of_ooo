@@ -38,10 +38,10 @@ namespace CavesOfOoo.Core
             if (subject.GetPart<BarterDemandPart>() is { ReceivedAt: >= 0 } swap && swap.ReceivedAt <= WorldClock.CurrentTick)
                 return $"Day {WorldClock.DayIndex(swap.ReceivedAt) + 1} · Traded salt for a ration from Tally.";
 
-            CommercialOrderPart latest = null;
+            PurchaseReceiptPart latest = null;
             foreach (var p in subject.Parts)
-                if (p is CommercialOrderPart receipt && receipt.ParentEntity == subject
-                    && receipt.Phase == CommercialPhase.Accepted && receipt.ReceivedAt >= 0
+                if (p is PurchaseReceiptPart receipt && receipt.ParentEntity == subject
+                    && receipt.Accepted && receipt.ReceivedAt >= 0
                     && receipt.ReceivedAt <= WorldClock.CurrentTick && (latest == null || receipt.ReceivedAt > latest.ReceivedAt)
                     && ShopSupplyPart.Find(subject, receipt.Purpose) is { } job && job.Site == cell.ParentZone.ZoneID)
                     latest = receipt;

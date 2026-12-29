@@ -86,6 +86,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             Fog.Dispose();
+            ReleasePolish();
             ReleaseTracks();
             if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
             Release(saltBloom);
@@ -110,6 +111,7 @@ namespace CavesOfOoo.Rendering
 
         Tile Get(int id)
         {
+            if (Polished && PolishedFrame(id) && LoadPolish()) return PolishedTile(id);
             if (tiles[id]) return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
             int index=id>=BrushFire ? Track+id-BrushFire : id;
@@ -301,8 +303,17 @@ namespace CavesOfOoo.Rendering
         }
 
         int Shape(Zone z,int x,int y,int style)
-            => Join(style,x,y,(Meets(z,x,y-1,style)?1:0)|(Meets(z,x+1,y,style)?2:0)
-                |(Meets(z,x,y+1,style)?4:0)|(Meets(z,x-1,y,style)?8:0));
+        {
+            int mask=(Meets(z,x,y-1,style)?1:0)|(Meets(z,x+1,y,style)?2:0)
+                |(Meets(z,x,y+1,style)?4:0)|(Meets(z,x-1,y,style)?8:0);
+            // Only visible art uses the continuous water run and staggered dunes.
+            // Memory and the original renderer still use the native Join variants.
+            if (Polished && style == Pool && mask == 15 && LoadPolish())
+                return Ripples + (y % 4) * 8 + x % 8;
+            if (Polished && style == Crest && LoadPolish())
+                return Join(style, x + 5 * y, y, mask);
+            return Join(style,x,y,mask);
+        }
 
         int Base(Tile tile)
         {
@@ -480,7 +491,7 @@ namespace CavesOfOoo.Rendering
             if(t==tiles[Flame] || t==tiles[BrushFire] || t==tiles[BrushFire+1] ||
                t==tiles[BrushFire+2] || t==tiles[BrushFire+3]) return Color.white;
             var source=t.sprite.texture;
-            return source==page || source==saltSheet || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
+            return source==page || source==polishedSheet || source==saltSheet || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
         }
     }
 }

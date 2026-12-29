@@ -71,12 +71,14 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(scope.Factory, map.Factory);
         }
 
-        Cell Meet(Entity person)
+        Cell Meet(Entity person, TravelPoint? stance = null)
         {
             player.SpatialZone.RemoveEntity(player);
             map.SetActiveZone(person.SpatialZone);
             SettlementRuntime.ActiveZone = map.ActiveZone;
-            var space = TradePosts.Stances(person).First(p => LocalPorterPart.ClearStep(player, map.ActiveZone, map.ActiveZone.GetCell(p.X, p.Y)));
+            bool Clear(TravelPoint p) => LocalPorterPart.ClearStep(player, map.ActiveZone, map.ActiveZone.GetCell(p.X, p.Y));
+            var space = stance ?? TradePosts.Stances(person).First(Clear);
+            Assert.True(Clear(space));
             Assert.True(map.ActiveZone.AddEntity(player, space.X, space.Y));
             var at = person.SpatialZone.GetEntityCell(person);
             at.IsVisible = at.Explored = true;

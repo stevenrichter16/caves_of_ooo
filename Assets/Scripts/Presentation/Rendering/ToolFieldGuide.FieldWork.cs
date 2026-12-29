@@ -19,6 +19,7 @@ namespace CavesOfOoo.Rendering
             // reach, where changing the bend sign would flip the elbow.
             void WorkGrip(Vector2 hand)
             {
+                RollShoulder(hand);
                 var span = hand - shoulder;
                 float y = Mathf.Clamp(span.y,-6.5f,6.5f);
                 float x = Mathf.Clamp(span.x,2.5f,Mathf.Sqrt(WorkingReach*WorkingReach-y*y));
@@ -26,19 +27,16 @@ namespace CavesOfOoo.Rendering
                 actorX += step.x;
                 actorY += step.y;
                 shoulder += (Vector2)step;
-                workWrist = hand;
-                workElbow = FireElbow(shoulder,hand);
-                armDrawn = true;
                 if (supportHand.HasValue)
                 {
                     var other = shoulder + Rotate(new Vector2(-2,1),lean);
                     var reach = supportHand.Value-other;
                     reach.x = Mathf.Max(1.5f,reach.x);
                     var palm = other+Vector2.ClampMagnitude(reach,WorkingReach);
-                    DrawSleeve(back,other,FireElbow(other,palm),palm,false);
-                    Gauntlet(front,palm,0,false,false);
+                    SleeveAt(other,WorkBend(other,palm),palm,false);
+                    Fingers(palm,false);
                 }
-                ArmTo(workElbow,hand);
+                ArmTo(WorkBend(shoulder,hand),hand);
             }
 
             // A trajectory through the selected world point. Whole-pixel
@@ -68,6 +66,7 @@ namespace CavesOfOoo.Rendering
                     case ToolGesture.SetCampFixture: case ToolGesture.LayHush: case ToolGesture.LayTrap:
                         SetFieldKit(point); break;
                     case ToolGesture.CookMeal: Roast(point); break;
+                    case ToolGesture.SaltMeat: SaltMeat(); break;
                     case ToolGesture.DirectHeat: case ToolGesture.Discharge: AimAt(point); break;
                     case ToolGesture.PlaceLantern: case ToolGesture.CrackQuartz: SetLight(point); break;
                     case ToolGesture.SleepOnRoll: SettleOnMat(); break;
@@ -82,6 +81,32 @@ namespace CavesOfOoo.Rendering
                     case ToolGesture.GroundCharge: case ToolGesture.BraceWall: case ToolGesture.PlantBoots:
                         BraceAt(point); break;
                 }
+            }
+
+            // One hand supports the board. The other scatters pale crystals
+            // across the strips, then presses them in before lowering the board.
+            void SaltMeat()
+            {
+                float lift = S(.6f, 1.4f) * S(4.6f, 3.8f);
+                float sprinkle = S(1.4f, 2.6f), press = S(2.6f, 3.1f);
+                var board = Feet + new Vector2(6 + 3 * lift, 4 + 3 * lift);
+                var pinch = board + new Vector2(-3 + 6 * (sprinkle - S(3.1f, 3.8f)), 10 - 7 * press);
+                var hand = Present(pinch, lift, 1, .45f);
+                supportHand = board + new Vector2(-2, -1);
+                int x = R(board.x), y = R(board.y);
+                front.Box(x - 6, y - 1, 13, 3, Ink);
+                front.Box(x - 5, y, 11, 1, Tan);
+                front.Box(x - 4, y + 1, 9, 3, Bark);
+                front.Box(x - 3, y + 2, 7, 1, t < 3 ? Red : Wood);
+                for (int i = 0; i < 7; i++)
+                {
+                    float age = t - (1.4f + i * .17f);
+                    if (age < 0) continue;
+                    float fall = Mathf.Clamp01(age / .38f);
+                    int h = R(5 * (1 - fall * fall));
+                    front.Dot(x - 3 + i, y + 3 + h - i % 2, i % 2 == 0 ? White : Silver);
+                }
+                WorkGrip(hand);
             }
 
             void SetFieldKit(Vector2 site)

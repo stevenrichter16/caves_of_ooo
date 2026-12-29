@@ -139,6 +139,12 @@ namespace CavesOfOoo.Core
                 case RootedEffect rt:
                     return "Rooted" + ForTurns(rt.Duration) + " - cannot walk."
                         + (rt.Owner?.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true ? "" : " Can attack in place.");
+                case SharedWoundEffect wound:
+                    return "Shared wound" + ForTurns(wound.Duration)
+                        + ". Each other linked creature takes 30% of a wound. Moving more than four cells from the first creature breaks the link.";
+                case SaintsLaceEffect lace:
+                    return $"Saint's Lace - {lace.Remaining}/{SaintsLaceEffect.Sections} fronds" + ForTurns(lace.Duration)
+                        + $". One frond absorbs up to {SaintsLaceEffect.Capacity} damage per hit. One regrows each quiet turn while any survive.";
                 case GrappledEffect grip:
                     return "Held - try to move once per turn to test Strength. You can still attack."
                         + (grip.SqueezeDamage > 0 ? " The grip deals damage each turn." : "")

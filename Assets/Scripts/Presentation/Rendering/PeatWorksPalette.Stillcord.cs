@@ -129,6 +129,7 @@ namespace CavesOfOoo.Rendering
                 if(i<10) return;
                 int x=3+N(8),y=6+N(16);
                 Span(x-2,y+1,7,g[1]);
+                bladeRoot=y;
                 for(int k=0;k<5;k++)
                 {
                     int dy=1+N(4);
@@ -136,6 +137,7 @@ namespace CavesOfOoo.Rendering
                     Dot(x-3+k,y-dy,g[3]);
                 }
                 if(i==15){Dot(x,y-4,CordLight);Dot(x+2,y-2,CordRed);}
+                bladeRoot=-1;
             }
 
             private void Paver(int x,int y,int w,int h)

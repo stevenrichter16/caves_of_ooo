@@ -1,0 +1,997 @@
+fileFormatVersion: 2
+guid: 485b3292a9e59eef0f0ebf868c6d1c10
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4672986138900454442
+    second: gleam0
+  - first:
+      213: -4274487170363883270
+    second: gleam1
+  - first:
+      213: 7653597542745377913
+    second: gleam2
+  - first:
+      213: 800294968644078202
+    second: gleam3
+  - first:
+      213: 8569516549632627783
+    second: gleam4
+  - first:
+      213: 2123946608017615190
+    second: water
+  - first:
+      213: -5347968049269174472
+    second: meadow
+  - first:
+      213: -2435661053161766648
+    second: gangway
+  - first:
+      213: 2843215856953330678
+    second: banister
+  - first:
+      213: 1656595038212042869
+    second: derrick
+  - first:
+      213: 8701923513254943373
+    second: side
+  - first:
+      213: 6567536026922246175
+    second: smoke-rack
+  - first:
+      213: 1035841487214135069
+    second: deck
+  - first:
+      213: 5594379611312054543
+    second: east-bank
+  - first:
+      213: -6349011687397840115
+    second: fall
+  - first:
+      213: 2374533091421414662
+    second: west-bank
+  - first:
+      213: -7836077828733701088
+    second: stairs
+  - first:
+      213: 8811910371526366808
+    second: causeway0
+  - first:
+      213: -8045687795902851190
+    second: causeway1
+  - first:
+      213: 2728545276951107889
+    second: causeway2
+  - first:
+      213: -8645279471413719585
+    second: rushes0
+  - first:
+      213: 6929963390595394284
+    second: rushes1
+  - first:
+      213: -6718249483633684862
+    second: rushes2
+  - first:
+      213: -2518879893333599421
+    second: straw-bale
+  - first:
+      213: 1289771391837869815
+    second: pile
+  - first:
+      213: -6575500769679209481
+    second: tea-chest
+  - first:
+      213: -7545564069459455409
+    second: smoked-cut0
+  - first:
+      213: 5640218229306342881
+    second: smoked-cut1
+  - first:
+      213: 6187047723357760037
+    second: smoked-cut2
+  - first:
+      213: 4617484664069084738
+    second: east0
+  - first:
+      213: 7637730889832440168
+    second: east1
+  - first:
+      213: 8890662550112635905
+    second: east2
+  - first:
+      213: 7783695153058207987
+    second: east3
+  - first:
+      213: 7312733883544739190
+    second: south0
+  - first:
+      213: -6516511838879194963
+    second: south1
+  - first:
+      213: 6902016601483013239
+    second: south2
+  - first:
+      213: -7211000576123438258
+    second: south3
+  - first:
+      213: 719408621269028952
+    second: north0
+  - first:
+      213: 7614358894493957858
+    second: north1
+  - first:
+      213: 6356196363185924885
+    second: north2
+  - first:
+      213: -2786739425470785773
+    second: north3
+  - first:
+      213: -6663784193885908140
+    second: porter0
+  - first:
+      213: 4474612309611356850
+    second: porter1
+  - first:
+      213: -6133516122456758129
+    second: near-bank
+  - first:
+      213: 813885793178230415
+    second: sling
+  - first:
+      213: 6832313761782245485
+    second: stanchion
+  - first:
+      213: -862452490736840433
+    second: rug
+  - first:
+      213: -4795927731911357275
+    second: grain-cask
+  - first:
+      213: -3573316527936062434
+    second: skiff
+  - first:
+      213: 6390562604963194547
+    second: handrail
+  - first:
+      213: 3894434944201563700
+    second: grain-stand
+  - first:
+      213: -3736347534847593705
+    second: bollard
+  - first:
+      213: -3079290857658578502
+    second: curb
+  - first:
+      213: -1655284470566729383
+    second: mooring
+  - first:
+      213: -3800056478007058165
+    second: wake
+  - first:
+      213: -269061832715273655
+    second: rim
+  - first:
+      213: 5339702376380863127
+    second: tuft
+  - first:
+      213: 787721231860558181
+    second: pad0
+  - first:
+      213: 909217650273086163
+    second: pad1
+  - first:
+      213: 6452473596453307599
+    second: shade
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    enableMipMap: 0
+    sRGBTexture: 1
+  isReadable: 0
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  spriteMode: 2
+  spriteExtrude: 0
+  spriteMeshType: 0
+  spritePixelsToUnits: 32
+  spriteGenerateFallbackPhysicsShape: 0
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  textureType: 8
+  textureShape: 1
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    textureFormat: -1
+    textureCompression: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: gleam0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 507
+        width: 320
+        height: 160
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 6d3a38e7dd7362fb0800000000000000
+      internalID: -4672986138900454442
+    - serializedVersion: 2
+      name: gleam1
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 507
+        width: 320
+        height: 160
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: af00f75d098fda4c0800000000000000
+      internalID: -4274487170363883270
+    - serializedVersion: 2
+      name: gleam2
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 507
+        width: 320
+        height: 160
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 97c04252a6a073a60800000000000000
+      internalID: 7653597542745377913
+    - serializedVersion: 2
+      name: gleam3
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 343
+        width: 320
+        height: 160
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: a7a0099a8083b1b00800000000000000
+      internalID: 800294968644078202
+    - serializedVersion: 2
+      name: gleam4
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 343
+        width: 320
+        height: 160
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 7441fad06e90de670800000000000000
+      internalID: 8569516549632627783
+    - serializedVersion: 2
+      name: water
+      rect:
+        serializedVersion: 2
+        x: 650
+        y: 359
+        width: 160
+        height: 144
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 65929c4df26c97d10800000000000000
+      internalID: 2123946608017615190
+    - serializedVersion: 2
+      name: meadow
+      rect:
+        serializedVersion: 2
+        x: 814
+        y: 359
+        width: 128
+        height: 144
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 83f0c29d46338c5b0800000000000000
+      internalID: -5347968049269174472
+    - serializedVersion: 2
+      name: gangway
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 215
+        width: 84
+        height: 124
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 8010a054d2bc23ed0800000000000000
+      internalID: -2435661053161766648
+    - serializedVersion: 2
+      name: banister
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 221
+        width: 28
+        height: 118
+      alignment: 9
+      pivot: {x: 0.21428571428571427, y: 1}
+      spriteID: 6fb067502c1257720800000000000000
+      internalID: 2843215856953330678
+    - serializedVersion: 2
+      name: derrick
+      rect:
+        serializedVersion: 2
+        x: 122
+        y: 231
+        width: 78
+        height: 108
+      alignment: 9
+      pivot: {x: 0.07692307692307693, y: 1}
+      spriteID: 570bd4509686df610800000000000000
+      internalID: 1656595038212042869
+    - serializedVersion: 2
+      name: side
+      rect:
+        serializedVersion: 2
+        x: 204
+        y: 236
+        width: 14
+        height: 103
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: d8a1e2e945173c870800000000000000
+      internalID: 8701923513254943373
+    - serializedVersion: 2
+      name: smoke-rack
+      rect:
+        serializedVersion: 2
+        x: 222
+        y: 242
+        width: 129
+        height: 97
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f10e74e5833942b50800000000000000
+      internalID: 6567536026922246175
+    - serializedVersion: 2
+      name: deck
+      rect:
+        serializedVersion: 2
+        x: 355
+        y: 251
+        width: 426
+        height: 88
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: d17c201385c006e00800000000000000
+      internalID: 1035841487214135069
+    - serializedVersion: 2
+      name: east-bank
+      rect:
+        serializedVersion: 2
+        x: 785
+        y: 253
+        width: 118
+        height: 86
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f0161febd9a33ad40800000000000000
+      internalID: 5594379611312054543
+    - serializedVersion: 2
+      name: fall
+      rect:
+        serializedVersion: 2
+        x: 907
+        y: 261
+        width: 5
+        height: 78
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: d0b29d14287c3e7a0800000000000000
+      internalID: -6349011687397840115
+    - serializedVersion: 2
+      name: west-bank
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 139
+        width: 199
+        height: 72
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 605659d044904f020800000000000000
+      internalID: 2374533091421414662
+    - serializedVersion: 2
+      name: stairs
+      rect:
+        serializedVersion: 2
+        x: 205
+        y: 145
+        width: 82
+        height: 66
+      alignment: 9
+      pivot: {x: 0.07317073170731707, y: 1}
+      spriteID: 024730a6bb8a04390800000000000000
+      internalID: -7836077828733701088
+    - serializedVersion: 2
+      name: causeway0
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 147
+        width: 128
+        height: 64
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 856d86f9bc13a4a70800000000000000
+      internalID: 8811910371526366808
+    - serializedVersion: 2
+      name: causeway1
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 147
+        width: 128
+        height: 64
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: a87d387d399f75090800000000000000
+      internalID: -8045687795902851190
+    - serializedVersion: 2
+      name: causeway2
+      rect:
+        serializedVersion: 2
+        x: 555
+        y: 147
+        width: 128
+        height: 64
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 1399d32197dbdd520800000000000000
+      internalID: 2728545276951107889
+    - serializedVersion: 2
+      name: rushes0
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 156
+        width: 36
+        height: 55
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: fdd886a102cc50880800000000000000
+      internalID: -8645279471413719585
+    - serializedVersion: 2
+      name: rushes1
+      rect:
+        serializedVersion: 2
+        x: 727
+        y: 156
+        width: 36
+        height: 55
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: cea66eabcfc2c2060800000000000000
+      internalID: 6929963390595394284
+    - serializedVersion: 2
+      name: rushes2
+      rect:
+        serializedVersion: 2
+        x: 767
+        y: 156
+        width: 36
+        height: 55
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 28e009f70bbf3c2a0800000000000000
+      internalID: -6718249483633684862
+    - serializedVersion: 2
+      name: straw-bale
+      rect:
+        serializedVersion: 2
+        x: 807
+        y: 156
+        width: 47
+        height: 55
+      alignment: 9
+      pivot: {x: 0.1276595744680851, y: 1}
+      spriteID: 34b1af525142b0dd0800000000000000
+      internalID: -2518879893333599421
+    - serializedVersion: 2
+      name: pile
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 159
+        width: 26
+        height: 52
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 7f615f35f3036e110800000000000000
+      internalID: 1289771391837869815
+    - serializedVersion: 2
+      name: tea-chest
+      rect:
+        serializedVersion: 2
+        x: 888
+        y: 162
+        width: 44
+        height: 49
+      alignment: 9
+      pivot: {x: 0.13636363636363635, y: 1}
+      spriteID: 7fb86f273e02fb4a0800000000000000
+      internalID: -6575500769679209481
+    - serializedVersion: 2
+      name: smoked-cut0
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 163
+        width: 19
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f421be9f475c84790800000000000000
+      internalID: -7545564069459455409
+    - serializedVersion: 2
+      name: smoked-cut1
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 163
+        width: 19
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 1edbc7da894164e40800000000000000
+      internalID: 5640218229306342881
+    - serializedVersion: 2
+      name: smoked-cut2
+      rect:
+        serializedVersion: 2
+        x: 982
+        y: 163
+        width: 19
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 52ae02fbf1fccd550800000000000000
+      internalID: 6187047723357760037
+    - serializedVersion: 2
+      name: east0
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 246d6a566d9941040800000000000000
+      internalID: 4617484664069084738
+    - serializedVersion: 2
+      name: east1
+      rect:
+        serializedVersion: 2
+        x: 38
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 861ad7227cbaef960800000000000000
+      internalID: 7637730889832440168
+    - serializedVersion: 2
+      name: east2
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 10c055d0c7af16b70800000000000000
+      internalID: 8890662550112635905
+    - serializedVersion: 2
+      name: east3
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 3f8d6fd708d350c60800000000000000
+      internalID: 7783695153058207987
+    - serializedVersion: 2
+      name: south0
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 67d95a9f8bc0c7560800000000000000
+      internalID: 7312733883544739190
+    - serializedVersion: 2
+      name: south1
+      rect:
+        serializedVersion: 2
+        x: 182
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: da06afc2203b095a0800000000000000
+      internalID: -6516511838879194963
+    - serializedVersion: 2
+      name: south2
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 77c6e35d783e8cf50800000000000000
+      internalID: 6902016601483013239
+    - serializedVersion: 2
+      name: south3
+      rect:
+        serializedVersion: 2
+        x: 254
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: e4b76097e216deb90800000000000000
+      internalID: -7211000576123438258
+    - serializedVersion: 2
+      name: north0
+      rect:
+        serializedVersion: 2
+        x: 290
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 8501817545adbf900800000000000000
+      internalID: 719408621269028952
+    - serializedVersion: 2
+      name: north1
+      rect:
+        serializedVersion: 2
+        x: 326
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 2eef5aa6213aba960800000000000000
+      internalID: 7614358894493957858
+    - serializedVersion: 2
+      name: north2
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 51ba35e6aeeb53850800000000000000
+      internalID: 6356196363185924885
+    - serializedVersion: 2
+      name: north3
+      rect:
+        serializedVersion: 2
+        x: 398
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 317dc3fd1438359d0800000000000000
+      internalID: -2786739425470785773
+    - serializedVersion: 2
+      name: porter0
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 4535197f49b7583a0800000000000000
+      internalID: -6663784193885908140
+    - serializedVersion: 2
+      name: porter1
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 87
+        width: 32
+        height: 48
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 2b2a9f52034091e30800000000000000
+      internalID: 4474612309611356850
+    - serializedVersion: 2
+      name: near-bank
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 36
+        width: 640
+        height: 47
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f8865d8559f51eaa0800000000000000
+      internalID: -6133516122456758129
+    - serializedVersion: 2
+      name: sling
+      rect:
+        serializedVersion: 2
+        x: 646
+        y: 36
+        width: 36
+        height: 47
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f8e102611d08b4b00800000000000000
+      internalID: 813885793178230415
+    - serializedVersion: 2
+      name: stanchion
+      rect:
+        serializedVersion: 2
+        x: 686
+        y: 39
+        width: 30
+        height: 44
+      alignment: 9
+      pivot: {x: 0.2, y: 1}
+      spriteID: d682b0dca2141de50800000000000000
+      internalID: 6832313761782245485
+    - serializedVersion: 2
+      name: rug
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 40
+        width: 87
+        height: 43
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: f01daf57704f704f0800000000000000
+      internalID: -862452490736840433
+    - serializedVersion: 2
+      name: grain-cask
+      rect:
+        serializedVersion: 2
+        x: 811
+        y: 42
+        width: 43
+        height: 41
+      alignment: 9
+      pivot: {x: 0.13953488372093023, y: 1}
+      spriteID: 5ac8af24321717db0800000000000000
+      internalID: -4795927731911357275
+    - serializedVersion: 2
+      name: skiff
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 46
+        width: 106
+        height: 37
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: e1cb652dc87096ec0800000000000000
+      internalID: -3573316527936062434
+    - serializedVersion: 2
+      name: handrail
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 2
+        width: 72
+        height: 30
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 3b6e9bf94d6dfa850800000000000000
+      internalID: 6390562604963194547
+    - serializedVersion: 2
+      name: grain-stand
+      rect:
+        serializedVersion: 2
+        x: 78
+        y: 3
+        width: 84
+        height: 29
+      alignment: 9
+      pivot: {x: 0.07142857142857142, y: 1}
+      spriteID: 43e900ab2ffcb0630800000000000000
+      internalID: 3894434944201563700
+    - serializedVersion: 2
+      name: bollard
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 6
+        width: 28
+        height: 26
+      alignment: 9
+      pivot: {x: 0.21428571428571427, y: 1}
+      spriteID: 713b00c86b3d52cc0800000000000000
+      internalID: -3736347534847593705
+    - serializedVersion: 2
+      name: curb
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 12
+        width: 193
+        height: 20
+      alignment: 9
+      pivot: {x: 0.031088082901554404, y: 1}
+      spriteID: ab9072d97492445d0800000000000000
+      internalID: -3079290857658578502
+    - serializedVersion: 2
+      name: mooring
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 12
+        width: 18
+        height: 20
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 95946a94b8f3709e0800000000000000
+      internalID: -1655284470566729383
+    - serializedVersion: 2
+      name: wake
+      rect:
+        serializedVersion: 2
+        x: 417
+        y: 14
+        width: 112
+        height: 18
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: b01a7fd44cc734bc0800000000000000
+      internalID: -3800056478007058165
+    - serializedVersion: 2
+      name: rim
+      rect:
+        serializedVersion: 2
+        x: 533
+        y: 16
+        width: 76
+        height: 16
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 94af36e40b9144cf0800000000000000
+      internalID: -269061832715273655
+    - serializedVersion: 2
+      name: tuft
+      rect:
+        serializedVersion: 2
+        x: 613
+        y: 17
+        width: 19
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 7929d76350f6a1a40800000000000000
+      internalID: 5339702376380863127
+    - serializedVersion: 2
+      name: pad0
+      rect:
+        serializedVersion: 2
+        x: 636
+        y: 17
+        width: 22
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 569e41f694c8eea00800000000000000
+      internalID: 787721231860558181
+    - serializedVersion: 2
+      name: pad1
+      rect:
+        serializedVersion: 2
+        x: 662
+        y: 17
+        width: 22
+        height: 15
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: 3daea0cb2a03e9c00800000000000000
+      internalID: 909217650273086163
+    - serializedVersion: 2
+      name: shade
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 22
+        width: 27
+        height: 10
+      alignment: 9
+      pivot: {x: 0, y: 1}
+      spriteID: fc4cf2f9c8acb8950800000000000000
+      internalID: 6452473596453307599
+    nameFileIdTable:
+      gleam0: -4672986138900454442
+      gleam1: -4274487170363883270
+      gleam2: 7653597542745377913
+      gleam3: 800294968644078202
+      gleam4: 8569516549632627783
+      water: 2123946608017615190
+      meadow: -5347968049269174472
+      gangway: -2435661053161766648
+      banister: 2843215856953330678
+      derrick: 1656595038212042869
+      side: 8701923513254943373
+      smoke-rack: 6567536026922246175
+      deck: 1035841487214135069
+      east-bank: 5594379611312054543
+      fall: -6349011687397840115
+      west-bank: 2374533091421414662
+      stairs: -7836077828733701088
+      causeway0: 8811910371526366808
+      causeway1: -8045687795902851190
+      causeway2: 2728545276951107889
+      rushes0: -8645279471413719585
+      rushes1: 6929963390595394284
+      rushes2: -6718249483633684862
+      straw-bale: -2518879893333599421
+      pile: 1289771391837869815
+      tea-chest: -6575500769679209481
+      smoked-cut0: -7545564069459455409
+      smoked-cut1: 5640218229306342881
+      smoked-cut2: 6187047723357760037
+      east0: 4617484664069084738
+      east1: 7637730889832440168
+      east2: 8890662550112635905
+      east3: 7783695153058207987
+      south0: 7312733883544739190
+      south1: -6516511838879194963
+      south2: 6902016601483013239
+      south3: -7211000576123438258
+      north0: 719408621269028952
+      north1: 7614358894493957858
+      north2: 6356196363185924885
+      north3: -2786739425470785773
+      porter0: -6663784193885908140
+      porter1: 4474612309611356850
+      near-bank: -6133516122456758129
+      sling: 813885793178230415
+      stanchion: 6832313761782245485
+      rug: -862452490736840433
+      grain-cask: -4795927731911357275
+      skiff: -3573316527936062434
+      handrail: 6390562604963194547
+      grain-stand: 3894434944201563700
+      bollard: -3736347534847593705
+      curb: -3079290857658578502
+      mooring: -1655284470566729383
+      wake: -3800056478007058165
+      rim: -269061832715273655
+      tuft: 5339702376380863127
+      pad0: 787721231860558181
+      pad1: 909217650273086163
+      shade: 6452473596453307599

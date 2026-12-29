@@ -26,17 +26,39 @@ namespace CavesOfOoo.Rendering
                 new(.43f,-5,14,96), new(.56f,-7,19,132), new(.65f,-6,20,144),
                 new(.73f,-2,21,134), new(.81f,3,20,111)
             };
-            static readonly StrokeKey[] LongChop =
+            // The sword rolls around the back shoulder. The axe keeps the
+            // head outside the body and slides the forward hand down the haft.
+            static readonly StrokeKey[] SwordLift =
             {
-                new(0,4,11,74,4), new(.14f,3,9,68,4), new(.29f,2,11,84,4),
-                new(.43f,0,16,100,4), new(.56f,-4,18,128,4), new(.65f,-5,19,140,4),
-                new(.73f,-1,21,128,4), new(.81f,4,20,100,4)
+                new(0,4,12,59,4), new(.13f,2,10,48,4), new(.25f,0,11,81,4),
+                new(.39f,-2,14,119,4), new(.51f,-6,15,173,4), new(.64f,-6,16,192,4),
+                new(.73f,-3,19,178,4), new(.81f,2,21,148,4)
             };
+            static readonly StrokeKey[] AxeLift =
+            {
+                new(0,4,10,74,6), new(.16f,3,8,62,6), new(.30f,2,11,84,6),
+                new(.42f,0,16,100,6), new(.51f,-3,18,132,6), new(.64f,-6,17,163,5.5f),
+                new(.72f,-1,20,156,5), new(.81f,4,21,123,4.5f)
+            };
+            static readonly StrokeKey[] WedgeLift =
+            {
+                new(0,1,10,38), new(.12f,-1,9,61), new(.23f,-4,10,106),
+                new(.36f,-6,12,143), new(.49f,-7,14,179), new(.58f,-7,15,183),
+                new(.71f,-5,17,184), new(.79f,0,18,148)
+            };
+            // Lift the maul close to the chest. It hangs almost vertically
+            // until the leading knee drops. A hammer travels in a wider loop.
             static readonly StrokeKey[] MaulDrop =
             {
-                new(0,3,10,77,6), new(.14f,3,8,70,6), new(.29f,3,10,63,6),
-                new(.43f,2,15,81,6), new(.56f,0,19,97,6), new(.65f,-2,20,117,6),
-                new(.73f,1,21,109,5.5f), new(.81f,5,20,92,5)
+                new(0,4,11,78,7), new(.14f,3,8,62,7), new(.28f,4,9,58,7),
+                new(.44f,4,14,71,7), new(.56f,3,18,87,6), new(.65f,1,20,103,6),
+                new(.76f,1,21,109,5), new(.85f,4,21,99,4.5f)
+            };
+            static readonly StrokeKey[] HammerDrop =
+            {
+                new(0,3,10,54,6), new(.12f,1,8,42,6), new(.26f,-1,10,76,6),
+                new(.38f,-2,14,107,6), new(.51f,-4,17,134,6), new(.61f,-4,18,141,6),
+                new(.71f,-2,20,141,5.5f), new(.80f,3,21,118,5)
             };
             static readonly StrokeKey[] RearChop =
             {
@@ -47,14 +69,26 @@ namespace CavesOfOoo.Rendering
             static readonly StrokeKey[] RearCleave =
             {
                 new(0,3,14,53,4), new(.14f,3,12,39,4), new(.29f,4,12,20,4),
-                new(.43f,4,13,-10,4), new(.56f,4,14,-28,4), new(.65f,4,16,-21,4),
-                new(.73f,4,18,3,4), new(.81f,3,19,34,4)
+                new(.43f,4,13,-10,4), new(.56f,5,13,-63,4), new(.66f,6,15,-59,4),
+                new(.73f,6,17,-36,4), new(.81f,4,19,9,4)
             };
             static readonly StrokeKey[] RearSmash =
             {
                 new(0,3,14,61,6), new(.14f,4,11,46,6), new(.29f,5,12,22,6),
                 new(.43f,5,14,8,6), new(.56f,4,15,-9,6), new(.65f,4,16,-12,6),
                 new(.73f,4,18,5,5.5f), new(.81f,4,19,31,5)
+            };
+            static readonly StrokeKey[] RearAxe =
+            {
+                new(0,4,14,64,6), new(.16f,5,11,38,6), new(.30f,6,10,8,6),
+                new(.42f,6,12,-21,6), new(.51f,6,14,-47,6), new(.62f,6,16,-42,5.5f),
+                new(.70f,5,17,-15,5), new(.78f,3,19,26,4.5f)
+            };
+            static readonly StrokeKey[] RearMaul =
+            {
+                new(0,4,13,63,7), new(.14f,4,11,52,7), new(.28f,5,11,38,7),
+                new(.44f,5,13,18,7), new(.56f,5,14,3,6), new(.65f,5,16,6,6),
+                new(.77f,4,19,6,5), new(.85f,3,20,30,4.5f)
             };
             static int OverheadPose(float lift, float after, float recovery, bool hit)
             {
@@ -73,10 +107,22 @@ namespace CavesOfOoo.Rendering
 
             void OverheadFrame(Vector2 target, MeleeWeaponVisual v, MeleeImpact impact, int facing, bool landed)
             {
-                bool one = v.Geometry == MeleeGeometry.Hatchet;
+                bool hatchet = v.Geometry == MeleeGeometry.Hatchet;
                 bool hammer = v.Motion == MeleeMotion.HammerSmash;
-                var path = meleeNorth ? (one ? RearChop : hammer ? RearSmash : RearCleave)
-                    : (one ? HandChop : hammer ? MaulDrop : LongChop);
+                bool maul = v.Geometry == MeleeGeometry.Maul;
+                bool axe = v.Geometry == MeleeGeometry.Battleaxe;
+                bool sword = v.Geometry == MeleeGeometry.Greatsword;
+                bool slice = sword && landed && impact.Material != ThrustMaterial.Metal;
+                bool one = hatchet || v.Geometry == MeleeGeometry.Cleaver || v.Key == "ThunderHammer";
+                var path = v.Geometry switch
+                {
+                    MeleeGeometry.Greatsword => meleeNorth ? RearCleave : SwordLift,
+                    MeleeGeometry.Battleaxe => meleeNorth ? RearAxe : AxeLift,
+                    MeleeGeometry.Cleaver => meleeNorth ? RearChop : WedgeLift,
+                    MeleeGeometry.Maul => meleeNorth ? RearMaul : MaulDrop,
+                    MeleeGeometry.Warhammer when !one => meleeNorth ? RearSmash : HammerDrop,
+                    _ => meleeNorth ? RearChop : HandChop
+                };
                 float u = impact.Progress, lift = Mathf.Min(1, u / v.Contact), after = u - v.Contact;
                 float recovery = Mathf.InverseLerp(landed ? impact.Clear : v.Contact + .13f, 1, u);
                 meleePhase = OverheadPose(lift, after, recovery, landed);
@@ -94,30 +140,31 @@ namespace CavesOfOoo.Rendering
                 float drive = Mathf.InverseLerp(b.Time, 1, lift);
                 if (i != path.Length - 2) drive = 0;
                 float throwHand = drive * (1.48f - .48f * drive);
-                float swing = drive * (.45f + .55f * drive);
+                float lead = maul ? .12f : sword ? .28f : axe ? .22f : .45f;
+                float swing = drive * (lead + (1 - lead) * drive);
                 float strain = landed ? Smooth(impact.Push, impact.Pull, u) : 0;
                 float free = landed ? Smooth(impact.Clear - .008f, impact.Clear + .058f, u) : 0;
                 float catchUp = Smooth(.18f, .71f, recovery);
                 float reset = Smooth(.62f, 1, recovery);
 
-                Vector2 Joint(int phase, bool far) => one ? Hatchet.Shoulder(phase, far, meleeNorth)
+                Vector2 Joint(int phase, bool far) => hatchet ? Hatchet.Shoulder(phase, far, meleeNorth)
                     : Socket(v.Motion, phase, far);
                 Vector2 EdgeOffset(float degrees, float spacing)
                 {
-                    float shaft = one ? 7 : Exposed(v, spacing);
+                    float shaft = hatchet ? 7 : Exposed(v, spacing);
                     return Rotate(new Vector2(shaft, HeadOffset(v) * (meleeNorth ? 1 : -1)), degrees);
                 }
 
                 var line = target - Feet - Vector2.up * 19;
                 float bearing = Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg;
-                float pitch = meleeNorth ? (one ? 79 : hammer ? 82 : 91) :
-                    Mathf.Clamp(bearing + (one ? 50 : hammer ? 38 : 30), -77, 82);
+                float pitch = meleeNorth ? (one ? 79 : maul ? 88 : hammer ? 82 : axe ? 85 : 91) :
+                    Mathf.Clamp(bearing + (hatchet ? 50 : maul ? 44 : hammer ? 38 : axe ? 35 : sword ? 22 : 28), -77, 82);
                 float spread = one ? 0 : 4;
                 var driving = Rotate(Vector2.right, pitch);
                 var desired = target - Feet - EdgeOffset(pitch, spread);
                 var step = desired - ReachGrip(desired, Joint(5, false), Joint(5, true), driving * spread);
                 if (step.sqrMagnitude > 1) step += step.normalized * .82f;
-                float plant = Smooth(.28f, .96f, lift) * (1 - Smooth(.08f, .84f, recovery));
+                float plant = Smooth(.28f, hatchet ? .96f : .86f, lift) * (1 - Smooth(.08f, .84f, recovery));
                 actorX = R(Feet.x + step.x * plant);
                 actorY = R(Feet.y + step.y * plant);
                 var pivot = new Vector2(actorX, actorY);
@@ -127,11 +174,23 @@ namespace CavesOfOoo.Rendering
                 float drop = landed ? Smooth(v.Contact, impact.Stop, u) : Smooth(v.Contact, v.Contact + .13f, u);
                 float seated = pitch + (meleeNorth ? 1 : -1) *
                     (drop * (landed ? (hammer ? 5 : 9) : 54) - 6 * strain);
-                float angle = Mathf.LerpAngle(Mathf.Lerp(a.Angle, b.Angle, arc), seated, swing);
+                // On the row below a wide cut can exceed half a turn.
+                // Keep the falling edge travelling over the shoulder.
+                float liftAngle = Mathf.Lerp(a.Angle, b.Angle, arc);
+                float angle = hatchet ? Mathf.LerpAngle(liftAngle, seated, swing) : Mathf.Lerp(liftAngle, seated, swing);
                 float space = Mathf.Lerp(Mathf.Lerp(a.Spacing, b.Spacing, arc), spread, throwHand);
-                float wrench = meleeNorth ? 31 : one ? 110 : hammer ? 87 : 101;
-                angle = Mathf.LerpAngle(angle, wrench, free);
-                angle = Mathf.LerpAngle(angle, meleeNorth ? 16 : 82, catchUp);
+                float wrench = meleeNorth ? (sword ? 8 : axe ? 19 : maul ? 55 : 31)
+                    : one ? 110 : maul ? 69 : hammer ? 95 : sword ? 133 : 119;
+                // The heavy sword rips across the front of the knee.
+                // A hammer springs off the crown and the axe wrenches up.
+                if (slice)
+                    wrench = meleeNorth ? 176 : -44;
+                angle = hatchet ? Mathf.LerpAngle(angle, wrench, free) : Mathf.Lerp(angle, wrench, free);
+                float catchAngle = meleeNorth ? (axe ? -17 : maul ? 43 : 16)
+                    : hatchet ? 82 : sword ? 110 : axe ? 84 : maul ? 48 : 61;
+                if (slice)
+                    catchAngle = meleeNorth ? 108 : -21;
+                angle = Mathf.LerpAngle(angle, catchAngle, catchUp);
                 angle = Mathf.LerpAngle(angle, path[0].Angle, reset);
                 space = Mathf.Lerp(space, path[0].Spacing, catchUp);
 
@@ -142,11 +201,23 @@ namespace CavesOfOoo.Rendering
                 var edge = entry + (landed ? into * impact.Depth : into * (8 * drop));
                 var grip = pivot + Vector2.Lerp(a.Point, b.Point, arc);
                 grip = Vector2.Lerp(grip, edge - EdgeOffset(seated, spread), throwHand);
-                var haul = meleeNorth ? new Vector2(one ? 9 : 5, 18) : new Vector2(one ? 1 : 2, 18);
-                var check = meleeNorth ? new Vector2(one ? 8 : 4, 11) : new Vector2(0, 11);
+                var haul = meleeNorth ? new Vector2(one ? 9 : 5, maul ? 16 : 18)
+                    : sword ? new Vector2(-2, 16) : new Vector2(one ? 1 : 3, maul ? 14 : 18);
+                var check = meleeNorth ? new Vector2(one ? 8 : 4, 11)
+                    : hammer ? new Vector2(3, 9) : new Vector2(0, 11);
+                if (slice)
+                {
+                    haul = meleeNorth ? new Vector2(-2, 18) : new Vector2(7, 12);
+                    // Tuck the handle to the rear hip before turning the
+                    // point back up. Otherwise it cuts through the target
+                    // a second time on the way back to guard.
+                    check = meleeNorth ? new Vector2(3, 14) : new Vector2(-3, 10);
+                }
                 grip = Vector2.Lerp(grip, pivot + haul, free);
                 grip = Vector2.Lerp(grip, pivot + check, catchUp);
                 grip = Vector2.Lerp(grip, pivot + path[0].Point, reset);
+                if (slice && !meleeNorth)
+                    grip.x -= 3 * Mathf.Sin(reset * Mathf.PI);
                 var separation = Rotate(Vector2.right * space, angle);
                 grip = ReachGrip(grip, shoulder, farShoulder, separation);
                 meleeHand = grip - separation;
@@ -154,11 +225,21 @@ namespace CavesOfOoo.Rendering
                 meleeElbow = ElbowAt(shoulder, meleeHand, true, fixedBend: true);
                 farElbow = ElbowAt(farShoulder, farHand, false, fixedBend: true);
                 meleeEdge = grip + EdgeOffset(angle, space);
-                if (one) { chopEdge = meleeEdge; chopHand = meleeHand; chopElbow = meleeElbow; }
-                if (!one || meleeNorth) DrawSleeve(back, farShoulder, farElbow, farHand, false);
-                if (one && meleeNorth) Gauntlet(back, farHand, 65, false, false);
+                if (hatchet) { chopEdge = meleeEdge; chopHand = meleeHand; chopElbow = meleeElbow; }
+                if (!hatchet && swing > 0 && lift < 1)
+                {
+                    if (hammer) EdgeTrace(grip, Exposed(v, space), angle, b.Angle, drive, v.TrailColor);
+                    else SwordTrace(grip, angle, Exposed(v, space), meleeNorth ? 1 : -1,
+                        v.TrailColor, Smooth(.35f, .88f, drive));
+                }
+                if (hammer && landed)
+                    StrikeBurst(target, Vector2.down, impact, maul ? 13 : 10);
+                if (sword && landed && impact.Material == ThrustMaterial.Flesh && u >= impact.Clear && u < .94f)
+                    thrustStain = impact.Stain;
+                if (!hatchet || meleeNorth) DrawSleeve(back, farShoulder, farElbow, farHand, false);
+                if (one && (!hatchet || meleeNorth)) Gauntlet(back, farHand, 65, false, false);
                 DrawSleeve(front, shoulder, meleeElbow, meleeHand, true);
-                if (one) PaintHandAxe(grip, angle);
+                if (hatchet) PaintHandAxe(grip, angle);
                 else
                 {
                     float length = Exposed(v, space);
@@ -190,6 +271,17 @@ namespace CavesOfOoo.Rendering
                         if (contactSurface != null && !contactSurface.Covers(dx * facing, dy)) continue;
                         front.Erase(x + dx, y + dy);
                     }
+                }
+                if (v.Motion == MeleeMotion.HammerSmash)
+                {
+                    MeleeDebris(v, entry, -90, hit.Elapsed, hit.Material == ThrustMaterial.Metal);
+                    return;
+                }
+                if (v.Geometry != MeleeGeometry.Hatchet)
+                {
+                    var origin = entry - new Vector2(hit.Shift.x * facing, hit.Shift.y);
+                    CutImpact(v, hit, origin, into, facing);
+                    return;
                 }
                 if (!flesh || v.Element != MeleeElement.None)
                     MeleeDebris(v, entry, 0, hit.Elapsed, hit.Material == ThrustMaterial.Metal);

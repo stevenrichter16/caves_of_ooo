@@ -35,20 +35,30 @@ namespace CavesOfOoo.Rendering
             {
                 internal static readonly StrokeKey[] Knife = RearPath(KnifePath,
                     new(7,12,76),new(9,8,31),new(8,15,71),118,new(0,1,115),new(8,16,99),new(9,11,78));
-                internal static readonly StrokeKey[] Sword = RearPath(SabrePath,
-                    new(6,11,33),new(7,9,-12),new(8,13,32),108,new(-6,-3,138),new(2,16,149),new(8,15,97));
+                internal static readonly StrokeKey[] Needle = RearPath(NeedlePath,
+                    new(7,13,72),new(9,10,39),new(9,14,69),112,new(0,0,112),new(8,12,98),new(9,12,65));
+                internal static readonly StrokeKey[] Spine = RearPath(SpinePath,
+                    new(7,11,59),new(9,8,-15),new(10,11,21),118,new(0,0,127),new(6,16,147),new(8,12,103));
                 internal static readonly StrokeKey[] Glaive = RearPath(SweepPath,
-                    new(3,13,48),new(4,10,-16),new(4,14,27),89,new(-8,-3,134),new(-5,14,163),new(-2,15,113));
-                internal static readonly StrokeKey[] Club = RearPath(HookPath,
-                    new(7,12,64),new(8,9,-18),new(10,15,35),111,new(-1,-1,123),new(9,16,81),new(8,12,39));
+                    new(4,14,51),new(5,10,-62),new(7,12,-45),89,new(-9,-2,162),new(-4,14,170),new(-1,16,124));
+                internal static readonly StrokeKey[] Club = RearPath(ClubPath,
+                    new(7,12,64),new(9,11,-43),new(10,16,-11),111,new(3,-3,95),new(10,16,61),new(8,12,32));
+                internal static readonly StrokeKey[] Pipe = RearPath(PipePath,
+                    new(7,11,49),new(9,9,-78),new(10,11,-51),111,new(3,-3,91),new(10,14,82),new(8,10,17));
+                internal static readonly StrokeKey[] Rake = RearPath(RakePath,
+                    new(7,11,67),new(10,9,-17),new(9,13,35),103,new(-6,-6,132),new(5,10,114),new(8,11,65));
                 internal static readonly StrokeKey[] Fist = RearPath(CrossPath,
-                    new(7,14,78),new(8,11,50),new(8,15,70),94,new(1,1,94),new(7,16,95),new(8,13,86));
-                internal static StrokeKey[] Path(MeleeWeaponVisual v) => v.Motion switch
+                    new(7,14,78),new(10,8,8),new(10,10,34),94,new(0,0,94),new(7,14,95),new(8,13,86));
+
+                internal static StrokeKey[] Path(MeleeWeaponVisual v) => v.Geometry switch
                 {
-                    MeleeMotion.QuickJab => Knife,
-                    MeleeMotion.BladeArc => Sword,
-                    MeleeMotion.PolearmSweep => Glaive,
-                    MeleeMotion.BluntSwing => Club,
+                    MeleeGeometry.Dagger => Knife,
+                    MeleeGeometry.Stiletto => Needle,
+                    MeleeGeometry.ChoirSpine => Spine,
+                    MeleeGeometry.Glaive => Glaive,
+                    MeleeGeometry.Cudgel => Club,
+                    MeleeGeometry.Pipe => Pipe,
+                    MeleeGeometry.SaltRake => Rake,
                     _ => Fist
                 };
             }

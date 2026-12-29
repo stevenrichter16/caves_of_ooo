@@ -39,7 +39,7 @@ namespace CavesOfOoo.Rendering
 
         internal void GroundLight(int x,int y,in FlatPixelGreyboxCell flat,Tile ground,ref Tile detail,ref Color tint)
         {
-            if(trackCount>0 && !flat.Remembered && !detail && ground && ground.sprite && ground.sprite.texture==page)
+            if(trackCount>0 && !flat.Remembered && !detail && ground && ground.sprite && IsBaseGround(ground.sprite))
             {
                 int index=tracks[y*Zone.Width+x];
                 if(index!=0)
@@ -50,7 +50,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(!outlying || Step==0 || detail || flat.Remembered || !ground || !ground.sprite
-                || ground.sprite.texture!=page || flat.Owner?.HasTag("Wall")==true)return;
+                || !IsBaseGround(ground.sprite) || flat.Owner?.HasTag("Wall")==true)return;
             var patch=poolsOfLight[y*Zone.Width+x];
             if(patch.strength<=0)return;
             detail=Get(patch.slice);

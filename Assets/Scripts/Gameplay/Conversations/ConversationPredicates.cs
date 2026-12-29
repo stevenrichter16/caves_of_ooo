@@ -107,6 +107,11 @@ namespace CavesOfOoo.Core
             Register("IfHaveTag", (speaker, listener, arg) =>
                 listener != null && listener.HasTag(arg));
 
+            Register("IfCanLearnSkill", (speaker, listener, arg) =>
+                listener?.GetPart<CavesOfOoo.Skills.SkillsPart>() is { } skills
+                && CavesOfOoo.Skills.SkillRegistry.HasEntry(arg) && !skills.HasSkill(arg));
+            Register("IfCanGraftMycelium", MyceliumGraft.Offered);
+
             // Property checks (on listener/player)
             Register("IfHaveProperty", (speaker, listener, arg) =>
                 listener != null && listener.Properties.ContainsKey(arg));

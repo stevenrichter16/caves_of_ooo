@@ -86,6 +86,8 @@ namespace CavesOfOoo.Rendering
             return result;
         }
 
+        internal bool OnCampCourt(int x,int y) => camp && CourtFrame(x,y) >= 0;
+
         int CourtFrame(int x,int y)
         {
             int dx=x-courtX,dy=y-courtY;

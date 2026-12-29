@@ -122,7 +122,9 @@ namespace CavesOfOoo.Rendering
                     selectedRender = render;
                     topLayer = layer;
                 }
-                if (render.RenderLayer < backgroundLayer) continue;
+                // Bloom floats above the existing tile even when another
+                // occupant wins the foreground. Keep the underlying color.
+                if (render.RenderLayer < backgroundLayer || BloomSporeArt.Animated(candidate)) continue;
                 Color authoredBackground = QudColorParser.ParseBackground(render.BackgroundColor);
                 if (authoredBackground.a <= 0) continue;
                 background = QudColorParser.DarkenForBackground(authoredBackground);

@@ -76,6 +76,41 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(texture, portrait.texture);
         }
 
+        [TestCase("Arcanist", true)]
+        [TestCase("Arcanist", false)]
+        [TestCase("CaveBear", false)]
+        public void FireAndPoisonKeepTheLiveSpriteForDeath(string blueprint, bool fire)
+        {
+            var actor = Put(blueprint);
+            Assert.True(Native(actor, out var healthy));
+            Effect dose = fire ? new BurningEffect(2f) : new PoisonedEffect();
+            Assert.True(actor.ApplyEffect(dose));
+            Assert.True(Native(actor, out var sick));
+            Assert.AreSame(healthy, sick);
+        }
+
+        [TestCase("Arcanist")]
+        [TestCase("CaveBear")]
+        public void AcidKeepsTheLiveBodyAloneAndWithPoison(string blueprint)
+        {
+            var actor = Put(blueprint);
+            Assert.True(Native(actor, out var healthy));
+            Assert.True(actor.ApplyEffect(new AcidicEffect()));
+            Assert.True(Native(actor, out var etched));
+            Assert.AreSame(healthy, etched);
+            Assert.True(actor.ApplyEffect(new PoisonedEffect()));
+            Assert.True(Native(actor, out var both));
+            Assert.AreSame(healthy, both);
+        }
+
+        [Test] public void PoisonDoesNotBorrowAnEarlierFrozenTint()
+        {
+            var actor = Put("Arcanist");
+            Assert.True(actor.ApplyEffect(new FrozenEffect()));
+            Assert.True(actor.ApplyEffect(new PoisonedEffect()));
+            Assert.False(Native(actor, out _));
+        }
+
         [Test] public void ARecolouredOrDeadOneKeepsItsGlyph()
         {
             var recoloured = Put("PaleStalker"); recoloured.GetPart<RenderPart>().ColorString = "&R";

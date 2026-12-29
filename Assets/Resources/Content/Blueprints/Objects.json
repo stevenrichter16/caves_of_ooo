@@ -13658,6 +13658,28 @@
       ]
     },
     {
+      "Name": "GarlandDancer",
+      "Inherits": "Creature",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "garland dancer"}, {"Key": "RenderString", "Value": "@"}, {"Key": "ColorString", "Value": "&R"}]},
+        {"Name": "Brain", "Params": [{"Key": "Wanders", "Value": "false"}, {"Key": "WandersRandomly", "Value": "false"}, {"Key": "Staying", "Value": "true"}, {"Key": "Passive", "Value": "true"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Poppies pinned into a braid. Fresh petals cling to the soles of the dancer’s bare feet. A red cord slips freely through the bronze rings at each wrist."}]}
+      ],
+      "Stats": [{"Name": "Hitpoints", "Value": 20, "Min": 0, "Max": 20}],
+      "Tags": [{"Key": "Faction", "Value": "OpenGarland"}]
+    },
+    {
+      "Name": "GarlandTender",
+      "Inherits": "Creature",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "garland tender"}, {"Key": "RenderString", "Value": "@"}, {"Key": "ColorString", "Value": "&C"}]},
+        {"Name": "Brain", "Params": [{"Key": "Wanders", "Value": "false"}, {"Key": "WandersRandomly", "Value": "false"}, {"Key": "Staying", "Value": "true"}, {"Key": "Passive", "Value": "true"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": "Two halves of a seed husk bound in brass crown the tender’s head. A pollen brush and a folded length of cradle linen hang from a sea-green sash."}]}
+      ],
+      "Stats": [{"Name": "Hitpoints", "Value": 20, "Min": 0, "Max": 20}],
+      "Tags": [{"Key": "Faction", "Value": "OpenGarland"}]
+    },
+    {
       "Name": "Villager",
       "Inherits": "Creature",
       "Parts": [
@@ -38082,6 +38104,28 @@
       "Tags": [ { "Key": "Faction", "Value": "Villagers" } ]
     },
     {
+      "Name": "LiveCatch",
+      "Inherits": "PhysicalObject",
+      "Tags": [ { "Key": "Item", "Value": "" }, { "Key": "NoTrade", "Value": "" } ],
+      "Parts": [
+        { "Name": "Render", "Params": [
+          { "Key": "DisplayName", "Value": "live catch" },
+          { "Key": "RenderString", "Value": "u" },
+          { "Key": "ColorString", "Value": "&G" },
+          { "Key": "RenderLayer", "Value": "1" }
+        ] },
+        { "Name": "Physics", "Params": [
+          { "Key": "Takeable", "Value": "true" },
+          { "Key": "Weight", "Value": "1" },
+          { "Key": "Solid", "Value": "false" }
+        ] },
+        { "Name": "LiveCatch", "Params": [] },
+        { "Name": "Examinable", "Params": [
+          { "Key": "Description", "Value": "A small living animal tucked safely away. Bring it to a matching pen gate or release it on clear ground." }
+        ] }
+      ]
+    },
+    {
       "Name": "Reedfrog",
       "Inherits": "Creature",
       "Parts": [
@@ -38136,6 +38180,8 @@
         { "Key": "Faction", "Value": "Beasts" },
         { "Key": "Tier", "Value": "1" },
         { "Key": "AllowIdleBehavior", "Value": "" },
+        { "Key": "HandCatchable", "Value": "reedfrog" },
+        { "Key": "CatchHabitat", "Value": "the Sodden" },
         { "Key": "BloodColor", "Value": "&G" }
       ]
     },

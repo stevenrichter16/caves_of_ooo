@@ -8,6 +8,23 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class ArchwayArt
     {
+        // These studies override only Honey Bank. Index zero follows the
+        // regular platform selector, including its native-size preview.
+        static readonly (string label, string sheet)[] HoneyStyles =
+        {
+            ("Default", null),
+            ("Woodcut", "woodcut"),
+            ("Folklore", "folklore"),
+            ("Pastoral", "pastoral"),
+            ("Miniatures", "miniatures"),
+            ("Fossil", "fossil"),
+            ("Hybrid", "hybrid")
+        };
+        internal static int HoneySetting { get; private set; }
+        internal static string HoneyLabel => HoneyStyles[HoneySetting].label;
+        internal static void CycleHoneyStyle(int direction) =>
+            HoneySetting = (HoneySetting + direction + HoneyStyles.Length) % HoneyStyles.Length;
+        internal readonly int HoneyStyle = HoneySetting;
         HoneyBankGoods honey;
 
         // The four stair edges are permanent. The hive that originally
@@ -24,20 +41,34 @@ namespace CavesOfOoo.Rendering
                     break;
                 }
             if (west < 0 || north < 0) return false;
-            var atlas = Resources.Load<Texture2D>("Sprites/Live16x24/honey-bank-terraces");
-            if (!atlas || atlas.width != 18*64 || atlas.height != 9*128) return false;
+            const string path = "Sprites/Live16x24/honey-bank-terraces";
+            string study = HoneyStyles[HoneyStyle].sheet;
+            bool native = study == null && Style == PlatformArtMode.Native;
+            int ppu = native ? 16 : 32;
+            int width = ppu, height = 3*ppu;
+            float pivot = .25f;
+            var atlas = study != null ? Resources.Load<Texture2D>(path + "-" + study)
+                : native ? Resources.Load<Texture2D>(path + "-native") : null;
+            if (!atlas || atlas.width != 18*width || atlas.height != 9*height)
+            {
+                // The original composition has extra space around each cell.
+                width = 64;
+                height = 128;
+                pivot = 44f/height;
+                ppu = 32;
+                atlas = Resources.Load<Texture2D>(path);
+                if (!atlas || atlas.width != 18*width || atlas.height != 9*height) return false;
+            }
             foreach (var p in plan.Supports)
             {
                 if ((uint)(p.Key.x-west-1) >= 16 || (uint)(p.Key.y-north) >= 9) return false;
                 if (plan.TryStair(p.Key.x,p.Key.y,out var end) && end.y < p.Key.y) return false;
             }
 
-            // Overscan around each 32 x 48 cell holds the projecting timbers
-            // and shadows. Keep the ground pivot, including the 18px lift.
             void Add(int x, int y)
             {
-                var rect = new Rect((x-west)*64, (8-y+north)*128, 64, 128);
-                var sprite = Sprite.Create(atlas, rect, new Vector2(.5f, 44f/128), 32, 0, SpriteMeshType.FullRect);
+                var rect = new Rect((x-west)*width, (8-y+north)*height, width, height);
+                var sprite = Sprite.Create(atlas, rect, new Vector2(.5f, pivot), ppu, 0, SpriteMeshType.FullRect);
                 sprite.hideFlags = HideFlags.HideAndDontSave;
                 var tile = Make(sprite);
                 tiles.Add(tile);

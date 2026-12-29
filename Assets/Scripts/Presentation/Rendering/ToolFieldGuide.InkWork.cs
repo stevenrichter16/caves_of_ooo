@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
                 shoulder = Feet + Rotate(new Vector2(2, 12 - 2 * crouch), lean);
                 var socket = Feet + Rotate(new Vector2(2, 11 - 2 * crouch), lean);
                 var palm = socket + Vector2.ClampMagnitude(support - socket, WorkingReach);
-                DrawSleeve(back, socket, ElbowAt(socket, palm, false, fixedBend: true), palm, false);
+                SleeveAt(socket,WorkBend(socket,palm),palm,false);
                 return palm;
             }
 
@@ -60,7 +60,7 @@ namespace CavesOfOoo.Rendering
                 var bottle = wrist + new Vector2(2, 1);
                 var lip = bottle + Rotate(Vector2.up, -112 * roll) * 5;
                 InkGlass(receiver, mouth, S(1.84f, 3.15f), Silver);
-                Gauntlet(front, palm, 0, false, false);
+                Fingers(palm,false);
 
                 // The player inverts a gold-rimmed stock vial over the open
                 // writing vial. Catch the leading drop before its level rises.
@@ -75,12 +75,11 @@ namespace CavesOfOoo.Rendering
                     var bead = Vector2.Lerp(start, end, Mathf.Repeat(3 * t, 1));
                     front.Dot(R(bead.x), R(bead.y), White);
                 }
-                if (t < 3.95f)
-                {
-                    DrawSleeve(front, shoulder, ElbowAt(shoulder, wrist, true, fixedBend: true), wrist, true);
-                    InkGlass(bottle, lip, 1 - S(1.64f, 2.94f), Gold);
-                    Gauntlet(front, wrist, 0, true, false);
-                }
+                // Keep the sleeve at the belt after stowing the empty vial.
+                RollShoulder(wrist);
+                SleeveAt(shoulder,WorkBend(shoulder,wrist),wrist,true);
+                if (t < 3.95f) InkGlass(bottle, lip, 1 - S(1.64f, 2.94f), Gold);
+                Fingers(wrist,true);
                 if (t >= 3.35f)
                 {
                     front.Box(R(mouth.x) - 1, R(mouth.y) + 1, 3, 2, Wood);
@@ -119,7 +118,7 @@ namespace CavesOfOoo.Rendering
                     front.Dot(x, y + 1, t < 2 ? Ink : Purple);
                 }
 
-                Gauntlet(front, palm + Vector2.left, 0, false, false);
+                Fingers(palm + Vector2.left,false);
 
                 // Lay each stroke under the actual nib. Lift the tip clear
                 // on the return so it never leaves a diagonal ink trail.
@@ -140,20 +139,33 @@ namespace CavesOfOoo.Rendering
                 float draw = S(1.31f, 1.86f);
                 var axis = Rotate(Vector2.right, Mathf.Lerp(-120, -44, draw) - 12 * S(2.18f, 3) - 9 * lift);
                 var wrist = shoulder + Vector2.ClampMagnitude(nib - axis * 6.5f - shoulder, WorkingReach);
+                float stow = S(3.84f,4.59f);
+                wrist = Vector2.Lerp(wrist,shoulder+new Vector2(2,-5),stow);
+                RollShoulder(wrist);
+                var elbow = WorkBend(shoulder,wrist);
+                SleeveAt(shoulder,elbow,wrist,true);
+                // Expose the near sleeve over the left page. The nib and
+                // feather cross that sleeve, and the supporting hand stays below.
+                for (int i=0; i<6; i++)
+                {
+                    var p = Vector2.Lerp(elbow,wrist,i/5f);
+                    front.Erase(R(p.x),R(p.y));
+                    front.Erase(R(p.x),R(p.y)+1);
+                }
                 if (t < 4.34f)
                 {
                     // Flex the feather up over the hand as the nib bears down.
                     var root = wrist - axis * 2;
                     var tail = root - Rotate(axis, -23 * draw) * 6;
-                    DrawSleeve(front, shoulder, ElbowAt(shoulder, wrist, true, fixedBend: true), wrist, true);
+                    nib = Vector2.Lerp(nib,wrist+axis*6,stow);
                     Stroke(root, nib, Ink, 3);
                     Stroke(root, nib, Tan);
                     Stroke(root, tail, Ink, 3);
                     Stroke(Vector2.Lerp(root, tail, .3f), Vector2.Lerp(root, tail, .8f), Silver, 3);
                     Stroke(root, tail, White);
                     front.Dot(R(nib.x), R(nib.y), Plum);
-                    Gauntlet(front, wrist, 0, true, false);
                 }
+                Fingers(wrist,true);
                 float charge = Bump(3.32f, 3.71f, 4.09f);
                 front.Glow(x + 4, y + 1, 8, Purple, R(170 * charge));
                 Shine(x + 5, y + 2, 3.42f, Purple);

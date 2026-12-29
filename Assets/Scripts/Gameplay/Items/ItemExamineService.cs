@@ -141,6 +141,8 @@ namespace CavesOfOoo.Core
                 if (elements.Count > 0) overview += "\nDamage type: " + string.Join(", ", elements) + ".";
                 result.Add(new AnnouncementSection("Combat", string.Join("\n", lines),
                     AnnouncementTone.Normal, overview));
+                if (MyceliumGraft.Name(MyceliumGraft.Read(item)) is string pattern)
+                    result.Add(new AnnouncementSection("Mycelium", pattern + " blooms on impact. The pattern is cosmetic."));
             }
             var armor = item.GetPart<ArmorPart>();
             if (armor != null)

@@ -67,7 +67,7 @@ namespace CavesOfOoo.Skills
                 EmitSkillRejectedDiag(ctx, "no_zone");
                 return false;
             }
-            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
+            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out var contact);
             if (target == null)
             {
                 MessageLog.Add(actor.GetDisplayName() + " swings at nothing.");
@@ -76,13 +76,18 @@ namespace CavesOfOoo.Skills
             }
 
             // The targeted rider survives natural misses, but a full parry stops contact.
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.Conk);
             var result = CombatSystem.PerformSingleAttack(
                 attacker: actor, defender: target,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
                 attackSourceDesc: "(Conk)");
-            if (result.AllowsContactRider && target.GetStatValue("Hitpoints")>0 && actor.GetStatValue("Hitpoints")>0)
-            target.ApplyEffect(new StunnedEffect(STUN_DURATION), actor, ctx.Zone);
+            animation?.Record(result);
+            if (result.AllowsContactRider && target.GetStatValue("Hitpoints") > 0 && actor.GetStatValue("Hitpoints") > 0)
+            {
+                bool applied = target.ApplyEffect(new StunnedEffect(STUN_DURATION), actor, ctx.Zone);
+                if (animation != null) animation.Rider = applied;
+            }
         
             return true;
         }

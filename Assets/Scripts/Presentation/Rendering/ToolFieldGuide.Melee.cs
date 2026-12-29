@@ -10,6 +10,10 @@ namespace CavesOfOoo.Rendering
         // use the simulation clock, independent of these authored durations.
         internal const float MeleePlaybackRate = .70f;
 
+        // These four short blades play at 70% of their earlier speed.
+        // Stretch the authored stroke so contact and recoil stay in phase.
+        private const float KnifeDuration = .30f / .70f;
+
         public enum MeleeMotion : byte
         {
             QuickJab,
@@ -66,10 +70,22 @@ namespace CavesOfOoo.Rendering
             public readonly MeleeMotion Motion;
             public readonly MeleeGeometry Geometry;
             public readonly MeleeElement Element;
+            public readonly MyceliumKind Mycelium;
             public readonly float Length;
             public readonly float Duration;
             internal bool IsOverhead => Motion is MeleeMotion.AxeChop or MeleeMotion.HeavyCleave or MeleeMotion.HammerSmash;
-            internal bool HasContactPose => IsThrust || IsOverhead;
+            internal bool IsMace => Geometry == MeleeGeometry.Mace;
+            internal bool IsSword => Motion == MeleeMotion.BladeArc;
+            internal bool RisingCut => IsSword && Length <= 10;
+            internal bool IsKnife => Geometry is MeleeGeometry.Stiletto or MeleeGeometry.ChoirSpine;
+            // Diagonal steel loses pixels when rasterized against the
+            // sleeve. Keep the same projection through entry and withdrawal.
+            internal float KnifeExtension(Vector2 direction)
+                => IsKnife && Mathf.Abs(direction.x) > .28f && Mathf.Abs(direction.y) > .45f ? 2.5f : 0;
+            internal float KnifeDepth(Vector2 direction) => Length + KnifeExtension(direction) - 2;
+            // On the row below, the helmet is nearer than the ribs. Keep the
+            // player above the defender instead of stepping into their sprite.
+            internal bool AimsHigh(Vector2 direction) => IsOverhead || !IsThrust && direction.y < -.5f;
             internal bool IsSpear => Motion == MeleeMotion.SpearThrust;
             internal bool IsThrust => IsSpear || Geometry == MeleeGeometry.Dagger;
             internal float WindupRate => Geometry == MeleeGeometry.Hatchet ? 3f : 1f;
@@ -124,12 +140,14 @@ namespace CavesOfOoo.Rendering
                 int highlightColor,
                 int guardColor,
                 int haftColor,
-                int trailColor)
+                int trailColor,
+                MyceliumKind mycelium = MyceliumKind.None)
             {
                 Key = key;
                 Motion = motion;
                 Geometry = geometry;
                 Element = element;
+                Mycelium = mycelium;
                 Length = length;
                 // The extra authored time adds a full lift and resisted release.
                 float extra = motion is MeleeMotion.AxeChop or MeleeMotion.HeavyCleave or MeleeMotion.HammerSmash ? .16f : 0;
@@ -150,7 +168,7 @@ namespace CavesOfOoo.Rendering
             {
                 return new MeleeWeaponVisual(
                     "Unarmed", MeleeMotion.UnarmedStrike, MeleeGeometry.Unarmed, MeleeElement.None,
-                    6f, 0.32f, Tan, GoldLight, Wood, Wood, White);
+                    6f, .39f, Tan, GoldLight, Wood, Wood, White);
             }
 
             string bp = weapon.BlueprintName ?? "";
@@ -159,7 +177,7 @@ namespace CavesOfOoo.Rendering
             {
                 return new MeleeWeaponVisual(
                     "Unarmed", MeleeMotion.UnarmedStrike, MeleeGeometry.Unarmed, MeleeElement.None,
-                    6f, 0.32f, Tan, GoldLight, Wood, Wood, White);
+                    6f, .39f, Tan, GoldLight, Wood, Wood, White);
             }
             var mw = weapon.GetPart<MeleeWeaponPart>();
             string attrs = mw?.Attributes ?? "";
@@ -179,51 +197,51 @@ namespace CavesOfOoo.Rendering
                         7.5f, MeleeImpact.DaggerDuration, Green, Light, Iron, Bark, Light);
                 case "ChoirSpine":
                     return new MeleeWeaponVisual(bp, MeleeMotion.QuickJab, MeleeGeometry.ChoirSpine, MeleeElement.Spore,
-                        8.5f, 0.30f, Light, White, Green, Bark, Light);
+                        8.5f, KnifeDuration, Light, White, Green, Bark, Light);
                 case "EchoKnife":
                     return new MeleeWeaponVisual(bp, MeleeMotion.QuickJab, MeleeGeometry.Stiletto, MeleeElement.Sonic,
-                        8.0f, 0.30f, Foam, White, Blue, Deep, Foam);
+                        8.0f, KnifeDuration, Foam, White, Blue, Deep, Foam);
                 case "GlassblownStiletto":
                     return new MeleeWeaponVisual(bp, MeleeMotion.QuickJab, MeleeGeometry.Stiletto, MeleeElement.Fire,
-                        8.5f, 0.30f, Red, GoldLight, Fire, Umber, Red);
+                        8.5f, KnifeDuration, Red, GoldLight, Fire, Umber, Red);
                 case "TemporalShard":
                     return new MeleeWeaponVisual(bp, MeleeMotion.QuickJab, MeleeGeometry.Stiletto, MeleeElement.Arcane,
-                        9.0f, 0.30f, Water, Foam, Purple, Deep, Foam);
+                        9.0f, KnifeDuration, Water, Foam, Purple, Deep, Foam);
 
                 // --- Short & Long Swords ---
                 case "ShortSword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.None,
-                        10.0f, 0.37f, Silver, White, Tan, Wood, White);
+                        10.0f, .43f, Silver, White, Tan, Wood, White, MyceliumGraft.Read(weapon));
                 case "LongSword":
                 case "LoanerLongsword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.None,
-                        12.0f, 0.37f, Silver, White, Gold, Wood, White);
+                        12.0f, .49f, Silver, White, Gold, Wood, White, MyceliumGraft.Read(weapon));
                 case "TemperedLongSword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.None,
-                        12.5f, 0.37f, Foam, White, GoldLight, Bark, White);
+                        12.5f, .49f, Foam, White, GoldLight, Bark, White, MyceliumGraft.Read(weapon));
                 case "FlamingSword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.Fire,
-                        12.5f, 0.37f, Fire, GoldLight, Red, Bark, Fire);
+                        12.5f, .49f, Fire, GoldLight, Red, Bark, Fire);
                 case "IceSword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.Ice,
-                        12.5f, 0.37f, Foam, White, Water, Deep, Foam);
+                        12.5f, .49f, Foam, White, Water, Deep, Foam);
                 case "Sporeblade":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.Spore,
-                        12.0f, 0.37f, Green, Light, Leaf, Bark, Leaf);
+                        12.0f, .49f, Green, Light, Leaf, Bark, Leaf, MyceliumGraft.Read(weapon));
                 case "PalimpsestBlade":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.Arcane,
-                        12.5f, 0.37f, Purple, GoldLight, Gold, Plum, Purple);
+                        12.5f, .49f, Purple, GoldLight, Gold, Plum, Purple);
                 case "SeveranceEdge":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, MeleeElement.Ice,
-                        12.0f, 0.37f, Foam, White, Steel, Deep, White);
+                        12.0f, .49f, Foam, White, Steel, Deep, White);
                 case "FrozenCutlassPerch":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.FishCutlass, MeleeElement.Ice,
-                        10.5f, 0.37f, Water, Foam, Silver, Blue, Foam);
+                        10.5f, .46f, Water, Foam, Silver, Blue, Foam);
 
                 // --- Heavy Two-Handed Swords ---
                 case "Greatsword":
                     return new MeleeWeaponVisual(bp, MeleeMotion.HeavyCleave, MeleeGeometry.Greatsword, MeleeElement.None,
-                        14.5f, 0.45f, Foam, White, Steel, Deep, Foam);
+                        14.5f, 0.45f, Foam, White, Steel, Deep, Foam, MyceliumGraft.Read(weapon));
                 case "Claymore":
                     return new MeleeWeaponVisual(bp, MeleeMotion.HeavyCleave, MeleeGeometry.Greatsword, MeleeElement.Arcane,
                         15.0f, 0.45f, Silver, White, Purple, Plum, Purple);
@@ -252,21 +270,21 @@ namespace CavesOfOoo.Rendering
                         15.5f, 0.38f, Foam, White, Water, Blue, Foam);
                 case "FirstRootGlaive":
                     return new MeleeWeaponVisual(bp, MeleeMotion.PolearmSweep, MeleeGeometry.Glaive, MeleeElement.Spore,
-                        15.0f, 0.44f, Leaf, White, Green, Wood, Light);
+                        15.0f, .52f, Leaf, White, Green, Wood, Light);
 
                 // --- Clubs, Maces, Pipes & Improvised Blunt ---
                 case "Cudgel":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BluntSwing, MeleeGeometry.Cudgel, MeleeElement.None,
-                        10.0f, 0.39f, Wood, Straw, Bark, Tan, Straw);
+                        10.0f, .44f, Wood, Straw, Bark, Tan, Straw);
                 case "Mace":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BluntSwing, MeleeGeometry.Mace, MeleeElement.None,
                         11.0f, 0.39f, Steel, White, Iron, Wood, Silver);
                 case "OldWorldPipe":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BluntSwing, MeleeGeometry.Pipe, MeleeElement.None,
-                        11.5f, 0.39f, Iron, Steel, Umber, Deep, Silver);
+                        11.5f, .44f, Iron, Steel, Umber, Deep, Silver);
                 case "CurationSaltRake":
                     return new MeleeWeaponVisual(bp, MeleeMotion.BluntSwing, MeleeGeometry.SaltRake, MeleeElement.Salt,
-                        12.5f, 0.39f, White, Foam, Straw, Tan, White);
+                        12.5f, .44f, White, Foam, Straw, Tan, White);
 
                 // --- Warhammers & Mauls ---
                 case "Warhammer":
@@ -311,7 +329,7 @@ namespace CavesOfOoo.Rendering
             if (attrs.Contains("Axe", StringComparison.OrdinalIgnoreCase) || displayName.Contains("axe", StringComparison.OrdinalIgnoreCase) || displayName.Contains("hatchet", StringComparison.OrdinalIgnoreCase))
                 return new MeleeWeaponVisual(bp, MeleeMotion.AxeChop, MeleeGeometry.Battleaxe, elem, 11.5f, 0.44f, Silver, White, Gold, Wood, trail);
             if (attrs.Contains("Glaive", StringComparison.OrdinalIgnoreCase) || displayName.Contains("glaive", StringComparison.OrdinalIgnoreCase))
-                return new MeleeWeaponVisual(bp, MeleeMotion.PolearmSweep, MeleeGeometry.Glaive, elem, 14.5f, 0.44f, Silver, White, Gold, Wood, trail);
+                return new MeleeWeaponVisual(bp, MeleeMotion.PolearmSweep, MeleeGeometry.Glaive, elem, 14.5f, .52f, Silver, White, Gold, Wood, trail);
             if (displayName.Contains("spear", StringComparison.OrdinalIgnoreCase) || displayName.Contains("lance", StringComparison.OrdinalIgnoreCase))
                 return new MeleeWeaponVisual(bp, MeleeMotion.SpearThrust, MeleeGeometry.Spear, elem, 14.0f, 0.38f, Silver, White, Gold, Tan, trail);
             if (displayName.Contains("hammer", StringComparison.OrdinalIgnoreCase) || displayName.Contains("maul", StringComparison.OrdinalIgnoreCase))
@@ -323,7 +341,7 @@ namespace CavesOfOoo.Rendering
             if (displayName.Contains("great", StringComparison.OrdinalIgnoreCase) || displayName.Contains("claymore", StringComparison.OrdinalIgnoreCase))
                 return new MeleeWeaponVisual(bp, MeleeMotion.HeavyCleave, MeleeGeometry.Greatsword, elem, 14.5f, 0.45f, Silver, White, Gold, Bark, trail);
 
-            return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, elem, 11.5f, 0.37f, Silver, White, Gold, Wood, trail);
+            return new MeleeWeaponVisual(bp, MeleeMotion.BladeArc, MeleeGeometry.Sword, elem, 11.5f, .49f, Silver, White, Gold, Wood, trail);
         }
 
         public sealed class MeleeStudyCanvas : IDisposable
@@ -380,22 +398,22 @@ namespace CavesOfOoo.Rendering
                 thrustDepth = 0;
                 thrustStain = 0;
                 lodgeDepth = 0;
-                if (v.IsOverhead)
+                // Study frames and the two-handed miss paths also need
+                // the same authored clock as a live combat receipt.
+                if (!impact.Active && (landed || v.IsOverhead || v.IsSpear))
                 {
-                    if (!impact.Active)
-                        impact = new MeleeImpact(u, (target - Feet - Vector2.up * 19).normalized, north,
-                            metal ? ThrustMaterial.Metal : ThrustMaterial.Flesh, MeleeImpact.Blood(null), v);
-                    OverheadFrame(target, v, impact, facing, landed);
+                    var direction = (target - Feet - Vector2.up * (v.IsOverhead ? 19 : 11)).normalized;
+                    impact = new MeleeImpact(u, direction, north,
+                        metal ? ThrustMaterial.Metal : ThrustMaterial.Flesh, MeleeImpact.Blood(null), v);
                 }
-                else if (v.IsSpear || landed && v.IsThrust)
-                {
-                    if (!impact.Active)
-                        impact = new MeleeImpact(u, (target - Feet - Vector2.up * 11).normalized,
-                            north, metal ? ThrustMaterial.Metal : ThrustMaterial.Flesh, MeleeImpact.Blood(null), v);
-                    if (v.IsSpear) SpearFrame(target, v, impact, facing, landed);
-                    else DaggerFrame(target, v, impact, facing);
-                }
-                else ArticulatedMelee(target, v, u, landed, metal);
+                if (v.IsOverhead) OverheadFrame(target, v, impact, facing, landed);
+                else if (v.IsMace) MaceFrame(target, v, u, impact, facing, landed);
+                else if (v.IsSword) SwordFrame(target, v, u, impact, facing, landed);
+                else if (v.IsSpear) SpearFrame(target, v, impact, facing, landed);
+                else if (landed && v.IsThrust) DaggerFrame(target, v, impact, facing);
+                else ArticulatedMelee(target, v, u, landed, impact, facing);
+                if (landed && v.IsThrust && v.Element != MeleeElement.None && u >= v.Contact)
+                    ThrustElement(v, impact, target, facing);
                 back.Flush();
                 front.Flush();
             }

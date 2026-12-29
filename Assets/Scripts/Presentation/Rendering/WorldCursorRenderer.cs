@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
         private ThrowPreview _drawnThrowPreview;
         public Vector2Int LandingCell { get; private set; } = new Vector2Int(-1,-1);
         Entity _vaultActor;
+        readonly System.Collections.Generic.List<Entity> _woundTargets = new(5);
         private Zone _currentZone;
 
         public bool IsVisible => _lineRenderer != null && _lineRenderer.enabled;
@@ -89,6 +90,25 @@ namespace CavesOfOoo.Rendering
                 DrawThrowPreview(state,player);return;
             }
             HideThrowPreview();
+            if (state.Mode == WorldCursorMode.SharedWound)
+            {
+                _vaultActor = null;
+                _landingRenderer.enabled = false;
+                LandingCell = new Vector2Int(-1,-1);
+                bool valid = Spellcraft_SharedWound.Preview(player,_currentZone,cell,_woundTargets);
+                float woundLift = _currentZone.LevelOf(player)==WalkLevel.Upper ? ArchwayArt.Lift/16f : 0;
+                CurrentCell = new Vector2Int(state.X,state.Y);
+                CurrentColor = valid ? QudColorParser.BrightYellow : QudColorParser.Gray;
+                _lineRenderer.widthMultiplier = .09f;
+                DrawOutline(_lineRenderer,state.X,state.Y,CurrentColor,lift:woundLift);
+                for (int i=1; valid && i<_woundTargets.Count; i++)
+                {
+                    var linked = _currentZone.GetEntityCell(_woundTargets[i]);
+                    DrawOutline(_throwAreas[i-1],linked.X,linked.Y,QudColorParser.BrightMagenta,.10f,woundLift);
+                }
+                _woundTargets.Clear();
+                return;
+            }
             if(state.Mode==WorldCursorMode.PlaceTarget)
             {
                 _vaultActor=null;_landingRenderer.enabled=false;LandingCell=new Vector2Int(-1,-1);

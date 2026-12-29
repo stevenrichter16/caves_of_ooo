@@ -58,7 +58,7 @@ namespace CavesOfOoo.Rendering
                 if (owner.ID == ownerIds[x, y] && Placed(zone, cell, owner)
                     && FlatPixelStumpMaterialsCatalog.CanonicalAuthoredWater(owner, MorrowfastSceneRuntime.TerrainTag, spec.solid))
                 { if (source != null) return false; source = owner; }
-                else if (owner.HasTag("Terrain") || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
+                else if (owner.HasTag("Terrain") || owner.HasPart<LiquidPoolPart>() || BloomSporeArt.BlocksGround(owner)
                     || owner.HasPart<TileStateSourcePart>() || owner.HasPart<FiniteLiquidFilmPart>()) return false;
             }
             return source != null;

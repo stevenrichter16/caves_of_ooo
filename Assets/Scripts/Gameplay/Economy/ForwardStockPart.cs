@@ -17,13 +17,13 @@ namespace CavesOfOoo.Core
         Entity IForwardSource.AvailableLot => Returned != null && Returned.ID == LastReturnedID
             && Returned.GetPart<PhysicsPart>()?.InInventory == ParentEntity ? Returned : null;
 
-        internal CommercialOrderPart Waiting => Unused(ParentEntity, Intake);
-        internal static CommercialOrderPart Unused(Entity owner, string purpose)
+        internal PurchaseReceiptPart Waiting => Unused(ParentEntity, Intake);
+        internal static PurchaseReceiptPart Unused(Entity owner, string purpose)
         {
-            CommercialOrderPart result = null;
+            PurchaseReceiptPart result = null;
             foreach (var part in owner.Parts)
-                if (part is CommercialOrderPart sale && sale.Purpose == purpose && sale.Buyer == owner
-                    && sale.Phase == CommercialPhase.Accepted && sale.UsedAt == -1)
+                if (part is PurchaseReceiptPart sale && sale.Purpose == purpose && sale.Buyer == owner
+                    && sale.Accepted && sale.UsedAt == -1)
                 {
                     if (result != null) return null;
                     result = sale;
@@ -34,8 +34,8 @@ namespace CavesOfOoo.Core
         internal static bool HasOutstanding(Entity owner, string purpose)
         {
             foreach (var part in owner.Parts)
-                if (part is CommercialOrderPart sale && sale.Purpose == purpose && sale.Buyer == owner
-                    && sale.Phase == CommercialPhase.Accepted && sale.UsedAt < 0) return true;
+                if (part is PurchaseReceiptPart sale && sale.Purpose == purpose && sale.Buyer == owner
+                    && sale.Accepted && sale.UsedAt < 0) return true;
             return false;
         }
 

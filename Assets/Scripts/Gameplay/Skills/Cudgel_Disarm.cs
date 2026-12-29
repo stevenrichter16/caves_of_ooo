@@ -117,6 +117,7 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.Disarm, dropped: weaponEntity);
             var disarmed = GameEvent.New("WeaponDisarmed");
             disarmed.SetParameter("Weapon", (object)weaponEntity);
             target.FireEventAndRelease(disarmed);

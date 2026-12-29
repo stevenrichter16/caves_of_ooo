@@ -438,6 +438,10 @@ namespace CavesOfOoo.Core
             var rows = new InventoryActionList();
             if (cell == null) return rows.Actions;
 
+            // An occupied workbench still serves the public side of the shop.
+            foreach (var fixture in cell.Occupants)
+                fixture.GetPart<ProductionBenchPart>()?.AddTradeAction(actor, cell.ParentZone, rows);
+
             // A lodged brace makes the door a pile. Present the same one-turn
             // action as selecting that exact object under Everything here.
             foreach (var door in cell.Occupants)

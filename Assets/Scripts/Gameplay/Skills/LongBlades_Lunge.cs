@@ -143,11 +143,13 @@ namespace CavesOfOoo.Skills
             // "(Lunge)" tag in the message log + future diag records
             // surfaces that this swing came from the active ability
             // rather than a bump-attack or AI auto-attack.
-            CombatSystem.PerformSingleAttack(
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, trace.ImpactCell, MeleeAbility.Lunge);
+            var strike = CombatSystem.PerformSingleAttack(
                 attacker: actor, defender: target,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
                 attackSourceDesc: "(Lunge)");
+            animation?.Record(strike);
         
             return true;
         }

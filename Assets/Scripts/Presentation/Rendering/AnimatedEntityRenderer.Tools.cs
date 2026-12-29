@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
         // body, with its own visibility, facing, afflictions and contact shadow.
         internal EnvironmentSpriteRenderer WorkTerrain;
         private ToolFieldGuide.WorkArt _work;
+        private PeatWorksFigures.WorkBody _workBody;
         private EntityView _worker;
         private Cell _worksite, _inlet, _fitting;
         private Cell _cloudLanding;
@@ -49,13 +50,20 @@ namespace CavesOfOoo.Rendering
             EnsureWorkPlanes(view);
             bool candle = light.BlueprintName == "WickrushCandle";
             int phase = Mathf.FloorToInt(view.StateTime * 10) % 6;
-            int frame = phase + (candle ? 6 : 0);
+            bool detailed = _peatFigures?.Traveler == view.Asset;
+            int step = view.State == EntityVisualState.Walk
+                ? 1 + FrameForNormalized(view,EntityVisualState.Walk,Mathf.Clamp01(view.StateTime/view.StateDuration)) : 0;
+            int frame = phase + (candle ? 6 : 0) + (detailed ? 12 : 0) + step*24;
             if (_wickBearer != view || _wickFrame != frame)
             {
+                _work.detailed = detailed;
                 _work.CarryWick(candle,phase);
+                _work.WorkFrame(_workBody ??= new PeatWorksFigures.WorkBody(),step);
                 _wickBearer = view;
                 _wickFrame = frame;
             }
+            if (view.Lids) view.Lids.enabled = false;
+            view.Body.sprite = _workBody.Frame;
             int facing = view.Body.flipX ? -1 : 1;
             _workFront.transform.position = view.BodyTransform.position - new Vector3(76 * facing,44,0) / PixelsPerWorldUnit;
             _workFront.transform.localScale = new Vector3(facing,1,1);
@@ -129,6 +137,7 @@ namespace CavesOfOoo.Rendering
                     _ => throw new System.ArgumentOutOfRangeException(nameof(material))
                 },
                 ToolGesture.CookMeal => Tool.CampHearth,
+                ToolGesture.SaltMeat => Tool.CampSettlingTray,
                 ToolGesture.DirectHeat => Tool.HearthNozzle,
                 ToolGesture.PlaceLantern => Tool.PeatlanternCup,
                 ToolGesture.CrackQuartz => Tool.GlowQuartz,
@@ -315,6 +324,7 @@ namespace CavesOfOoo.Rendering
             }
             _work.t = time;
             _workBack.enabled = _workFront.enabled = true;
+            _work.detailed = _peatFigures?.Traveler == view.Asset;
             _work.WorldFrame(_workX,_workY);
             if (WorkTerrain && (_work.placingFixture || _work.tool is Tool.CampSettlingTray or Tool.CampFishTrap or Tool.WovenFishTrap))
             {
@@ -329,12 +339,11 @@ namespace CavesOfOoo.Rendering
             // follows the same reach and lift as a player's.
             view.Body.sprite = PeatWorksFigures.IsOilStrainer(view.Entity) || PeatWorksFigures.IsMarketWorker(view.Entity)
                 ? view.Asset.GetFrame(EntityVisualState.Attack, view.Facing, 0)
-                : view.Asset.GetFrame(_work.strike ? EntityVisualState.Attack : EntityVisualState.Idle,
-                    EntityVisualFacing.East,0);
+                : _work.WorkFrame(_workBody ??= new PeatWorksFigures.WorkBody());
             view.BodyTransform.localPosition += new Vector3((_work.actorX - 76) * _workFacing,
                 _work.actorY - 44,0) / PixelsPerWorldUnit;
-            scale.y *= 1 - _work.crouch * .18f;
-            rotation *= Quaternion.Euler(0,0,_work.lean * _workFacing);
+            if (_work.RestAngle != 0)
+                rotation *= Quaternion.Euler(0,0,_work.RestAngle * _workFacing);
             float recovery = _work.tool is Tool.Torch or Tool.WickrushCandle ? 1f : Mathf.Clamp01((4.98f - time) / .38f);
             float opacity = Mathf.Min(Mathf.Clamp01(_workTime / .075f), recovery);
             _workBack.color = _workFront.color = new Color(1,1,1,opacity);
@@ -472,6 +481,8 @@ namespace CavesOfOoo.Rendering
         {
             EndMeleeSwing();
             EndWork();
+            _workBody?.Dispose();
+            _workBody = null;
             _work?.front.Dispose();
             _work?.back.Dispose();
             if (_workFront) DestroyOwned(_workFront.gameObject);

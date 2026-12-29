@@ -108,31 +108,40 @@ namespace CavesOfOoo.Rendering
                 float set = S(.72f,1.33f)*S(4.65f,3.99f);
                 float pulse = t < 1.34f || t >= 3.56f ? 0 : .5f-.5f*Mathf.Cos((t-1.34f)*Mathf.PI*2/.74f);
                 bool installed = tool == Tool.CampPumpIntake;
-                var foot = Feet + new Vector2(9,2+6*(1-set));
-                if (installed)
-                {
-                    foot = Vector2.Lerp(foot,mount,set);
-                    ReachFixture(mount,set*(.36f+.60f*pulse),set);
-                }
-                else Reach(foot,set*(.36f+.60f*pulse));
-                var bend = installed ? foot + Vector2.down*3 : foot + new Vector2(-7,2);
+                // Align the barrel with the socket before the first stroke.
+                // On the bank the intake already supplies the bottom eight
+                // pixels. Nest the pump in it without raising the player's feet.
+                var site = installed ? mount-Vector2.up*FlatPixelFallbackCatalog.IntakeHeight
+                                     : Feet+Vector2.right*11;
+                var stand = Vector2.Lerp(Feet,site-Vector2.right*11,set);
+                var foot = stand + new Vector2(11,2*(1-set));
+                var socket = foot+Vector2.up*(installed ? set*FlatPixelFallbackCatalog.IntakeHeight : 0);
+                crouch = set*(.36f+.60f*pulse);
+                lean = -6*crouch;
+                actorX = R(stand.x);
+                actorY = R(stand.y);
+                shoulder = new Vector2(actorX,actorY)+Rotate(new Vector2(2,12-2*crouch),lean);
+                var bend = installed ? socket + Vector2.down*3 : foot + new Vector2(-7,2);
                 var end = Vector2.Lerp(bend,intake,set);
-                Hose(foot+Vector2.up*2,bend);
+                Hose(socket+Vector2.up*2,bend);
                 Hose(bend,end);
                 back.Oval(R(end.x),R(end.y),2,2,Ink);
                 back.Oval(R(end.x),R(end.y),1,1,LiquidColor);
                 if (set>.95f) Ripple(R(intake.x),R(intake.y),Mathf.Repeat(t*1.35f,1),4);
 
-                int x=R(foot.x),y=R(foot.y);
-                front.Box(x-4,y,9,13,Ink);
-                front.Box(x-3,y+1,7,11,Wood);
-                for(int i=0;i<3;i++) front.Box(x-3,y+1+i*5,7,1,Tan);
-                front.Line(x-2,y+3,x-2,y+9,Straw);
-                var handle = foot+Vector2.up*(20-7*pulse);
+                int x=R(foot.x), y=R(foot.y), baseY=R(socket.y);
+                front.Box(x-4,baseY,9,y+13-baseY,Ink);
+                front.Box(x-3,baseY+1,7,y+11-baseY,Wood);
+                for(int row=y+11; row>baseY; row-=5) front.Box(x-3,row,7,1,Tan);
+                front.Line(x-2,baseY+1,x-2,y+9,Straw);
+                // Carry the plunger down. Extend it once on the ground,
+                // then compress the piston under the hand on each stroke.
+                var handle = foot+Vector2.up*(12+5*set*(1-pulse));
                 Stroke(foot+Vector2.up*12,handle,Ink,4);
                 Stroke(foot+Vector2.up*12,handle,Silver,2);
                 Stroke(handle-Vector2.right*5,handle+Vector2.right*4,Ink,4);
                 Stroke(handle-Vector2.right*5,handle+Vector2.right*4,Tan,2);
+                supportHand = foot+new Vector2(-4,installed ? 7+2*set : 7);
                 Grip(handle-Vector2.right*4);
                 var valve = foot + new Vector2(4,9);
                 var spout = Vector2.Lerp(valve, outlet+Vector2.up*7, set);

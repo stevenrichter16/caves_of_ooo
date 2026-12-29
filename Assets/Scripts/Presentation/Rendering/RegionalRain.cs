@@ -1,8 +1,7 @@
 using System;
-using System.Collections.Generic;
 using CavesOfOoo.Core;
 using UnityEngine;
-using Object = UnityEngine.Object;
+using static CavesOfOoo.Rendering.WeatherPixels;
 
 namespace CavesOfOoo.Rendering
 {
@@ -14,7 +13,7 @@ namespace CavesOfOoo.Rendering
     internal sealed class RegionalRain : IDisposable
     {
         const int W = 16, H = 24, Count = Zone.Width * Zone.Height;
-        enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard }
+        enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet }
         readonly Transform grid;
         readonly Surface[] surfaces = new Surface[Count];
         readonly byte[] leaves = new byte[Count];
@@ -27,19 +26,13 @@ namespace CavesOfOoo.Rendering
         int window = -1;
         long lastFrame = -1;
         bool wet;
-        MeshRenderer view;
-        Material material;
-        Mesh mesh;
-        // One reusable batch for the whole zone. Allocated on the first shower.
-        List<Vector3> vertices;
-        List<Color32> colors;
-        List<int> indices;
+        WeatherPixels drops;
 
         internal RegionalRain(Transform grid) { this.grid = grid; }
 
         internal void Hide()
         {
-            if (view && view.enabled) view.enabled = false;
+            drops?.Hide();
             if (sheet && sheet.enabled) sheet.enabled = false;
             current = null;
             wet = false;
@@ -58,7 +51,7 @@ namespace CavesOfOoo.Rendering
                 worldPainted = true;
                 if (!wet)
                 {
-                    if (view) view.enabled = false;
+                    drops?.Hide();
                     if (sheet) sheet.enabled = false;
                 }
             }
@@ -73,42 +66,12 @@ namespace CavesOfOoo.Rendering
                 wetMaterial.SetVector("_Origin",offset);
             }
             lastFrame = frame;
-            if (!view) CreateLayer();
-            vertices.Clear();
-            colors.Clear();
-            indices.Clear();
+            drops ??= new WeatherPixels(grid, "Regional rain");
+            drops.Begin();
             // Staggered, incommensurate periods keep waves of drops from
             // falling in lockstep. Each new impact moves within its cell.
             for (int i = 0; i < Count; i++) Drop(i, frame);
-            mesh.Clear(false);
-            if (vertices.Count != 0)
-            {
-                mesh.SetVertices(vertices);
-                mesh.SetColors(colors);
-                mesh.SetTriangles(indices, 0, false);
-                mesh.bounds = new Bounds(new Vector3(Zone.Width, Zone.Height * 1.5f) * .5f,
-                    new Vector3(Zone.Width, Zone.Height * 1.5f, 1));
-            }
-            view.enabled = vertices.Count != 0;
-        }
-
-        void CreateLayer()
-        {
-            var go = new GameObject("Regional rain") { layer = GameplayRenderLayers.WorldLayer };
-            go.transform.SetParent(grid, false);
-            mesh = new Mesh { name = "Rain and ripples", hideFlags = HideFlags.HideAndDontSave };
-            mesh.MarkDynamic();
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var shader = Shader.Find("Sprites/Default") ?? Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
-            material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave, mainTexture = Texture2D.whiteTexture };
-            view = go.AddComponent<MeshRenderer>();
-            view.sharedMaterial = material;
-            view.sortingOrder = 3; // Terrain below, fog, actors and targeting above.
-            view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            view.receiveShadows = false;
-            vertices = new List<Vector3>(12288);
-            colors = new List<Color32>(12288);
-            indices = new List<int>(18432);
+            drops.Submit();
         }
 
         // The mask has a single texel per tile. Only changes to disclosure,
@@ -131,7 +94,9 @@ namespace CavesOfOoo.Rendering
                     Surface.Water => new Color32(255,0,0,255),
                     Surface.Hard => new Color32(0,255,0,255),
                     Surface.Sand => new Color32(0,0,255,255),
-                    Surface.Ground => new Color32(0,0,0,255),
+                    // The painted inlet includes banks and planks within water
+                    // cells. Wash it continuously and keep the ripple impacts.
+                    Surface.Ground or Surface.Inlet => new Color32(0,0,0,255),
                     _ => default
                 };
             }
@@ -145,21 +110,7 @@ namespace CavesOfOoo.Rendering
 
         void CreateSheet()
         {
-            // Wrap the small random field, never the surface data. Sampling it
-            // at several scales avoids repeated seams between adjacent tiles.
-            grain = new Texture2D(64,64,TextureFormat.RGBA32,false,true)
-            {
-                name = "Rain wash", filterMode = FilterMode.Bilinear,
-                wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.HideAndDontSave
-            };
-            var noise = new Color32[64*64];
-            for (uint i = 0; i < noise.Length; i++)
-            {
-                uint c = Mix(17 + i);
-                noise[i] = new Color32((byte)c, (byte)(c>>8), (byte)(c>>16), (byte)(c>>24));
-            }
-            grain.SetPixels32(noise);
-            grain.Apply(false, true);
+            grain = WeatherPixels.MakeGrain("Rain wash");
             mask = new Texture2D(Zone.Width, Zone.Height, TextureFormat.RGBA32, false, true)
             {
                 name = "Rain exposure", filterMode = FilterMode.Point,
@@ -183,8 +134,7 @@ namespace CavesOfOoo.Rendering
         // A hidden canopy must not give itself away through a hole in the rain.
         static Surface Classify(Zone zone, Cell cell, bool canopies)
         {
-            if (cell == null || !cell.IsVisible || !cell.Explored || cell.IsInterior
-                || canopies && ShadePart.VisibleFixtureFromAbove(zone, cell))
+            if (!Exposed(zone, cell, canopies))
                 return Surface.Hidden;
             Surface kind = Surface.Ground;
             for (int i = 0; i < cell.Objects.Count; i++)
@@ -192,6 +142,10 @@ namespace CavesOfOoo.Rendering
                 var owner = cell.Objects[i];
                 if (owner.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner)
                     continue;
+                if (owner.BlueprintName == "WaterPuddle" && zone.ZoneID == MarketLandingSite.ZoneID
+                    && owner.GetIntProperty(MarketLandingSite.GroundKey) > 0
+                    && zone.TileState.HasCoating(cell.X, cell.Y, "water"))
+                    return Surface.Inlet;
                 if (owner.GetPart<LiquidPoolPart>() is { Volume: > 0 } pool && pool.ParentEntity == owner
                     && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
                     kind = Surface.Water;
@@ -207,18 +161,6 @@ namespace CavesOfOoo.Rendering
         {
             if ((uint)x >= W * Zone.Width || (uint)y >= H * Zone.Height) return Surface.Hidden;
             return surfaces[y / H * Zone.Width + x / W];
-        }
-
-        static uint Mix(uint value)
-        {
-            unchecked
-            {
-                value ^= value >> 16;
-                value *= 0x7feb352d;
-                value ^= value >> 15;
-                value *= 0x846ca68b;
-                return value ^ (value >> 16);
-            }
         }
 
         void Drop(int cell, long frame)
@@ -250,7 +192,7 @@ namespace CavesOfOoo.Rendering
             Surface hit = At(x, y);
             if (hit == Surface.Hidden) return;
             if (age == 0) { Mark(x - 1, y, 3, 1, strength); return; }
-            if (hit == Surface.Water)
+            if (hit is Surface.Water or Surface.Inlet)
             {
                 int radius = 1 + age / 2, rise = 1 + age / 5;
                 int alpha = strength * (11 - age) / 12;
@@ -271,17 +213,7 @@ namespace CavesOfOoo.Rendering
         {
             // A short horizontal or vertical run touches at most two cells.
             if (At(x,y) == Surface.Hidden || At(x+w-1,y+h-1) == Surface.Hidden) return;
-            float left = x / (float)W, top = (Zone.Height * H - y) / (float)W;
-            float right = left + w / (float)W, bottom = top - h / (float)W;
-            int start = vertices.Count;
-            vertices.Add(new Vector3(left, top));
-            vertices.Add(new Vector3(right, top));
-            vertices.Add(new Vector3(right, bottom));
-            vertices.Add(new Vector3(left, bottom));
-            var tint = new Color32(167, 218, 243, (byte)alpha);
-            for (int i = 0; i < 4; i++) colors.Add(tint);
-            indices.Add(start); indices.Add(start+1); indices.Add(start+2);
-            indices.Add(start); indices.Add(start+2); indices.Add(start+3);
+            drops.Rect(x, y, w, h, new Color32(167, 218, 243, (byte)alpha));
         }
 
         public void Dispose()
@@ -291,15 +223,7 @@ namespace CavesOfOoo.Rendering
             if (wetMaterial) Release(wetMaterial);
             if (mask) Release(mask);
             if (grain) Release(grain);
-            if (view) Release(view.gameObject);
-            if (material) Release(material);
-            if (mesh) Release(mesh);
-        }
-
-        static void Release(Object obj)
-        {
-            if (Application.isPlaying) Object.Destroy(obj);
-            else Object.DestroyImmediate(obj);
+            drops?.Dispose();
         }
     }
 }

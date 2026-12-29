@@ -33,6 +33,7 @@ namespace CavesOfOoo.Core
             NextTick = Interval > 0 && now <= int.MaxValue - Interval ? now + Interval : -1;
             Hold = Attempt(now);
             ReviewWatch(now);
+            if (Hold != ServiceHold.None) Away?.GetPart<CounterBidPart>()?.Review(this);
             FreightTrace.Window(Worker, Home, ServiceID, LastOrderID, RoadRevision, Windows, NextTick, Hold);
             if (Hold is ServiceHold.None or ServiceHold.NoDemand or ServiceHold.Paused) WaitingSince = -1;
             else if (WaitingSince < 0) WaitingSince = now;
@@ -62,10 +63,10 @@ namespace CavesOfOoo.Core
             {
                 var hold = item == null ? ServiceHold.NoSurplus : ServiceHold.NoDemand;
                 // Missed connections can leave a finished batch occupying
-                // the only work space for the next paid input. A dedicated
+                // the only work space for the next paid input. A waiting
                 // buyer can commission collection on the regular timetable.
                 var back = ShopSupplyPart.Find(Home, ReturnUse);
-                if (back is not { Dedicated: true, ProtectDelivery: true }) return hold;
+                if (back?.MayCollectReturn() != true) return hold;
                 var pickup = back.Request(id + ".home", Away, Worker, Wage, NextTick);
                 if (pickup == null) return hold;
                 var collection = SelectCircuit(pickup, map, road, pickupOnly: true);

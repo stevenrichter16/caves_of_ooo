@@ -6,14 +6,21 @@ namespace CavesOfOoo.Core
 {
     internal static class FieldHarvestService
     {
-        internal static bool TryHarvest(Entity actor, FieldHarvestPart harvest, Zone zone, InventoryTransaction tx)
+        internal static bool PlantableSeed(Entity seed) =>
+            CropYieldService.Fresh(seed,FieldHarvestPart.LooseSeed)
+            && seed.GetPart<SeedPart>() is { CropBlueprint:"EmberwheatCrop" } plant && plant.ParentEntity == seed;
+
+        internal static bool TryHarvest(Entity actor, FieldHarvestPart harvest, Zone zone, InventoryTransaction tx, int seedYear=0)
         {
             if (actor == null || harvest?.ParentEntity == null || zone == null)
                 return WorldResourceActions.Reject(actor, harvest?.ParentEntity, "Harvest", "invalid_harvest_context");
             var owner = harvest.ParentEntity; var cell = zone?.GetEntityCell(owner); var physical = owner?.GetPart<PhysicsPart>();
-            string blueprint = harvest?.YieldBlueprint, id = owner?.ID; int count = harvest?.YieldCount ?? 0;
+            bool strip = seedYear > 0;
+            string crop = harvest.YieldBlueprint, blueprint = strip ? FieldHarvestPart.LooseSeed : crop, id = owner.ID;
+            int count = harvest.YieldCount;
             bool Current() => harvest != null && !harvest.Harvested && owner.GetPart<FieldHarvestPart>() == harvest && harvest.ParentEntity == owner
-                && harvest.YieldBlueprint == blueprint && harvest.YieldCount == count && owner.ID == id
+                && harvest.YieldBlueprint == crop && harvest.YieldCount == count && owner.ID == id
+                && (!strip || harvest.SeedYear(zone,true) == seedYear)
                 && WorldResourceActions.Nearby(actor, owner, zone) && zone.GetEntityCell(owner) == cell
                 && owner.GetPart<PhysicsPart>() == physical && !physical.Takeable && !owner.HasTag("Creature");
             var factory = HarvestablePart.Factory;
@@ -24,7 +31,8 @@ namespace CavesOfOoo.Core
             var render = owner.GetPart<RenderPart>(); var examine = owner.GetPart<ExaminablePart>();
             string name = render?.DisplayName, glyph = render?.RenderString, color = render?.ColorString, description = examine?.Text;
             bool changed = false;
-            bool Fresh(Entity product) => CropYieldService.Fresh(product, blueprint) && !zone.GetReadOnlyEntities().Any(e => e.ID == product.ID)
+            bool Fresh(Entity product) => (strip ? PlantableSeed(product) : CropYieldService.Fresh(product, blueprint))
+                && !zone.GetReadOnlyEntities().Any(e => e.ID == product.ID)
                 && actor.GetPart<InventoryPart>()?.Objects.Any(e => e.ID == product.ID) != true;
             try
             {
@@ -53,7 +61,14 @@ namespace CavesOfOoo.Core
                     if (!receipt.ClaimChanges(tx, actor, "Harvest")) return false;
                     zone.RemoveEntity(product); packed++;
                 }
-                tx.AfterCommit(() => { ZoneRenderHooks.MarkCellDirty(cell, "FieldHarvested"); MessageLog.Add("You gather the grain: " + packed + " packed, " + (count - packed) + " left on the cut row."); workAudio?.Publish(); });
+                tx.AfterCommit(() =>
+                {
+                    ZoneRenderHooks.MarkCellDirty(cell, "FieldHarvested");
+                    MessageLog.Add(strip
+                        ? packed == 1 ? "You pack one emberwheat seed." : "Your pack is full. One emberwheat seed falls into the stubble."
+                        : "You gather the grain: " + packed + " packed, " + (count - packed) + " left on the cut row.");
+                    workAudio?.Publish();
+                });
                 if (own) tx.Commit(); return true;
             }
             finally { if (own) tx.Rollback(); }

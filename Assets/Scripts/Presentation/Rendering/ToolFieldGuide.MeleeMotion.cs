@@ -38,49 +38,73 @@ namespace CavesOfOoo.Rendering
                 new(1.36f,4,9,12), new(1.61f,0,9,20), new(1.84f,2,11,38), new(2,3,11,32)
             };
 
-            // Draw the point back past the leading knee, then rise through
-            // the ribs. The wrist rolls over and catches in a high guard.
-            static readonly StrokeKey[] SabrePath =
+            // Tempered points come out of a high, closed guard. The barbed
+            // spine scoops up from the hip and turns as the barb comes free.
+            static readonly StrokeKey[] NeedlePath =
             {
-                new(0,1,10,-17), new(.18f,-1,10,-25), new(.39f,-2,10,-33), new(.54f,-4,10,-39),
-                new(.75f,-1,9,-27), new(1,0,0,8), new(1.22f,-1,6,34),
-                new(1.42f,7,14,60), new(1.63f,6,12,71), new(1.86f,4,11,52), new(2,3,10,42)
+                new(0,3,12,57), new(.15f,2,13,52), new(.32f,-1,14,28), new(.50f,-3,14,4),
+                new(MeleeImpact.StilettoDrive,-2,13,-8), new(1,0,0,-9), new(1.14f,0,0,-9),
+                new(1.34f,-2,12,-4), new(1.57f,-1,10,17), new(1.82f,3,11,51), new(2,3,12,57)
             };
 
-            // Project the shaft into the picture plane as the pelvis turns.
-            // The hands, butt and blade shorten together when angled in depth.
+            static readonly StrokeKey[] SpinePath =
+            {
+                new(0,2,11,34), new(.16f,0,10,23), new(.31f,-2,8,-8), new(.49f,-5,7,-33),
+                new(MeleeImpact.SpineDrive,-3,7,-19), new(1,0,0,19), new(1.16f,0,0,25),
+                new(1.38f,1,12,49), new(1.60f,-1,12,72), new(1.87f,2,10,41), new(2,2,11,34)
+            };
+
+            // Foreshorten the whole pole on the backswing. The wide grip
+            // opens flat to camera for the cut and rolls away on the exit.
             static readonly StrokeKey[] SweepPath =
             {
-                new(0,3,11,55,7), new(.19f,2,10,38,7), new(.4f,0,8,17,8,.81f),
-                new(.59f,-4,8,-16,8,.61f), new(.74f,-1,9,-20,8,.78f),
-                new(1,0,0,-4,7), new(1.24f,0,4,14,7,.93f),
-                new(1.46f,7,12,21,7,.59f), new(1.64f,6,12,39,7,.72f), new(1.85f,5,10,54,7), new(2,4,11,51,7)
+                new(0,4,12,54,6), new(.16f,4,10,25,6), new(.32f,2,9,-11,7,.72f),
+                new(.48f,-1,9,-73,7,.56f), new(.73f,-2,10,-114,7,.71f),
+                new(1,0,0,6,6), new(1.27f,-3,9,62,6),
+                new(1.43f,6,14,68,7,.74f), new(1.62f,5,13,92,7,.57f), new(1.84f,4,11,67,6), new(2,4,12,54,6)
             };
 
-            // Mace and club start low. Drive the elbow up first and let the
-            // weight catch it. A hard hit checks the head and folds the wrist.
-            static readonly StrokeKey[] HookPath =
+            // A wooden club falls from behind the shoulder and checks high.
+            // The crooked pipe is slung low, then caught back at the hip.
+            static readonly StrokeKey[] ClubPath =
             {
-                new(0,2,10,57), new(.17f,0,9,31), new(.39f,-3,8,5), new(.61f,-5,10,-30),
-                new(.78f,0,9,-22), new(1,0,0,6), new(1.18f,-1,2,24),
-                new(1.38f,4,13,51), new(1.61f,0,11,29), new(1.86f,1,9,45), new(2,2,10,57)
+                new(0,2,11,57), new(.16f,0,10,69), new(.31f,-3,12,115), new(.49f,-7,15,174),
+                new(.72f,-5,17,161), new(1,0,0,-14), new(1.16f,-4,4,24),
+                new(1.38f,2,14,42), new(1.58f,-1,13,65), new(1.83f,1,10,51), new(2,2,11,57)
+            };
+
+            static readonly StrokeKey[] PipePath =
+            {
+                new(0,1,10,29), new(.17f,0,10,-6), new(.32f,-3,11,-57), new(.51f,-7,11,-153),
+                new(.73f,-5,14,-143), new(1,0,0,18), new(1.12f,-4,-3,-12),
+                new(1.36f,1,10,-8), new(1.58f,-2,10,-37), new(1.84f,0,10,14), new(2,1,10,29)
+            };
+
+            static readonly StrokeKey[] RakePath =
+            {
+                new(0,2,10,64), new(.16f,0,9,48), new(.35f,-4,11,57), new(.51f,-7,15,66),
+                new(.72f,-5,16,41), new(1,0,0,2), new(1.28f,-4,-6,-21),
+                new(1.45f,-4,8,-11), new(1.66f,-3,9,17), new(1.84f,1,10,55), new(2,2,10,64)
             };
 
             // Rear cross. Keep the opposite glove beside the chin. Turn the
             // knuckles over just before extension and immediately tuck back.
             static readonly StrokeKey[] CrossPath =
             {
-                new(0,2,13,48), new(.18f,1,13,35), new(.40f,0,12,21), new(.56f,-2,11,8),
-                new(.71f,3,12,3), new(1,0,0,0), new(1.14f,1,0,-3),
-                new(1.35f,6,12,8), new(1.57f,2,13,25), new(1.83f,1,12,40), new(2,2,13,48)
+                new(0,2,13,48), new(.18f,1,13,35), new(.37f,-1,11,26), new(.56f,-4,9,4),
+                new(.73f,-2,10,0), new(1,0,0,0), new(1.12f,0,1,8),
+                new(1.28f,2,14,42), new(1.54f,1,14,42), new(1.83f,1,12,40), new(2,2,13,48)
             };
 
-            static StrokeKey[] StrokePath(MeleeMotion style) => style switch
+            static StrokeKey[] StrokePath(MeleeWeaponVisual v) => v.Geometry switch
             {
-                MeleeMotion.QuickJab => KnifePath,
-                MeleeMotion.BladeArc => SabrePath,
-                MeleeMotion.PolearmSweep => SweepPath,
-                MeleeMotion.BluntSwing => HookPath,
+                MeleeGeometry.Dagger => KnifePath,
+                MeleeGeometry.Stiletto => NeedlePath,
+                MeleeGeometry.ChoirSpine => SpinePath,
+                MeleeGeometry.Glaive => SweepPath,
+                MeleeGeometry.Cudgel => ClubPath,
+                MeleeGeometry.Pipe => PipePath,
+                MeleeGeometry.SaltRake => RakePath,
                 _ => CrossPath
             };
 
@@ -92,7 +116,8 @@ namespace CavesOfOoo.Rendering
                 MeleeMotion.UnarmedStrike => 2,
                 MeleeMotion.PolearmSweep => v.Length - 4f,
                 MeleeMotion.HeavyCleave => v.Length - 1.5f,
-                MeleeMotion.HammerSmash => v.Length + 2.75f - spacing,
+                MeleeMotion.AxeChop when v.Geometry == MeleeGeometry.Battleaxe => v.Length + 4 - spacing,
+                MeleeMotion.HammerSmash when spacing > 0 => v.Length + 2.75f - spacing,
                 _ => v.Length
             };
 
@@ -104,23 +129,6 @@ namespace CavesOfOoo.Rendering
                 MeleeMotion.AxeChop => v.Length + 6f,
                 _ => v.Length + 3.5f
             };
-
-            internal static Vector2 MeleeKick(Vector2 target, MeleeWeaponVisual v, float u)
-            {
-                var d = (target - Feet - Vector2.up * 11).normalized;
-                float t = Mathf.InverseLerp(v.Contact, 1, u);
-                var impulse = v.Motion switch
-                {
-                    MeleeMotion.QuickJab => new Vector2(1,-1),
-                    MeleeMotion.BladeArc => new Vector2(2,-1),
-                    MeleeMotion.PolearmSweep => new Vector2(2,1),
-                    MeleeMotion.BluntSwing => new Vector2(3,1),
-                    _ => new Vector2(2,1)
-                };
-                float give = Smooth(0,.19f,t) * (1 - Smooth(.34f,.91f,t));
-                var offset = give * (d * impulse.x + Vector2.up * (impulse.y * Mathf.Abs(d.x)));
-                return new Vector2(R(offset.x),R(offset.y));
-            }
 
             const float ArmReach = 8.85f;
 
@@ -200,17 +208,21 @@ namespace CavesOfOoo.Rendering
                 return hand - feasible;
             }
 
-            void ArticulatedMelee(Vector2 target, MeleeWeaponVisual visual, float u, bool landed, bool metal)
+            void ArticulatedMelee(Vector2 target, MeleeWeaponVisual visual, float u, bool landed,
+                MeleeImpact hit, int side)
             {
                 var style = visual.Motion;
-                var path = meleeNorth ? Rear.Path(visual) : StrokePath(style);
+                var path = meleeNorth ? Rear.Path(visual) : StrokePath(visual);
+                bool fist = style == MeleeMotion.UnarmedStrike;
+                bool thrust = fist || style == MeleeMotion.QuickJab;
+                bool cut = style == MeleeMotion.PolearmSweep;
+                bool rake = visual.Geometry == MeleeGeometry.SaltRake;
+                bool metal = hit.Material == ThrustMaterial.Metal;
                 float contact = visual.Contact;
-                float pause = !landed ? 0 : style switch
-                {
-                    MeleeMotion.QuickJab or MeleeMotion.UnarmedStrike => .026f,
-                    _ => .045f
-                };
-                float beat = u < contact ? u / contact : 1 + Mathf.InverseLerp(contact + pause, 1, u);
+                // Let cutters travel across the struck row after a short check.
+                // A hard surface turns the edge straight back into the guard.
+                float release = !landed ? contact : rake ? hit.Stop : hit.Pull;
+                float beat = u < contact ? u / contact : 1 + Mathf.InverseLerp(release, 1, u);
                 int i = 0;
                 while (i < path.Length - 2 && path[i+1].Time < beat) i++;
                 StrokeKey a = path[i], b = path[i+1];
@@ -221,8 +233,31 @@ namespace CavesOfOoo.Rendering
                 var line = target - Feet - 11 * Vector2.up;
                 float direction = Mathf.Atan2(line.y, line.x) * Mathf.Rad2Deg;
                 float aim = meleeNorth ? 0 : direction;
-                var step = StrokeStep(visual, target, path[5], aim);
-                float plant = Smooth(.19f,.97f,beat) * (1 - Smooth(1.36f,1.92f,beat));
+                var approach = hit.Active ? hit.Direction : line.normalized;
+                float extension = visual.KnifeExtension(approach);
+                bool diagonal = extension > 0;
+                var reach = target - Rotate(Vector2.right * extension, aim + path[5].Angle);
+                if (visual.IsKnife && landed && !metal)
+                {
+                    // Plant for the hilt, not just the tip, keeping both arm
+                    // segments bent even on the longer diagonal approaches.
+                    float depth = hit.Material == ThrustMaterial.Flesh ? visual.KnifeDepth(approach) : 3;
+                    reach += Rotate(Vector2.right * depth, aim + path[5].Angle);
+                }
+                var step = StrokeStep(visual, reach, path[5], aim);
+                bool dagger = visual.Geometry == MeleeGeometry.Dagger;
+                if (!dagger && step.sqrMagnitude > .01f)
+                    step += step.normalized * (thrust ? 2 : 1.5f);
+                if (diagonal && landed && !metal)
+                {
+                    // Keep the hood out of the entry line. Spend more of
+                    // the step vertically and let the arm reach sideways.
+                    var end = reach - Feet - Rotate(Vector2.right * visual.Length, aim + path[5].Angle)
+                        - Socket(style, 5, false);
+                    step = end - new Vector2(6, Mathf.Sign(line.y) * 4);
+                }
+                float plant = Smooth(visual.IsKnife ? .52f : .19f, dagger ? .97f : visual.IsKnife ? 1 : .88f, beat)
+                    * (1 - Smooth(1.36f,1.92f,beat));
                 actorX = R(Feet.x + step.x * plant);
                 actorY = R(Feet.y + step.y * plant);
                 var pivot = new Vector2(actorX, actorY);
@@ -232,61 +267,150 @@ namespace CavesOfOoo.Rendering
                 // Anticipation and recovery ease into each other. On release
                 // the grip leads the tip and the blade accelerates to contact.
                 float ease = Mathf.SmoothStep(0,1,t);
-                bool thrust = style is MeleeMotion.QuickJab or MeleeMotion.UnarmedStrike;
                 float handTime = i == 4 ? (thrust ? t * (.32f + .68f * t) : t * (1.55f - .55f * t))
                     : Mathf.Lerp(t,ease,.45f);
                 float angleTime = i == 4 ? t * (.6f + .4f * t) : Mathf.Lerp(t,ease,.35f);
                 float facing = Smooth(.34f,.98f,beat) * (1 - Smooth(1.26f,1.88f,beat));
                 float angle = Mathf.Lerp(a.Angle,b.Angle,angleTime) + facing * aim;
+                // Cock the blade outside the rear shoulder. Hold the
+                // silhouette until the hand commits to the diagonal thrust.
+                float outside = diagonal ? Smooth(.06f, .44f, beat) * (1 - Smooth(path[4].Time, 1, beat)) : 0;
+                angle = Mathf.Lerp(angle, line.y > 0 ? 82 : -78, outside);
                 float spread = Mathf.Lerp(a.Spacing,b.Spacing,handTime);
                 float projection = Mathf.Lerp(a.Projection,b.Projection,handTime);
+                if (landed && metal && (cut || rake))
+                {
+                    float turn = Mathf.Sign(path[4].Angle - path[5].Angle);
+                    angle += turn * 38 * Smooth(1, 1.21f, beat) * (1 - Smooth(1.21f, 1.50f, beat));
+                }
                 var axis = Rotate(Vector2.right,angle);
                 var separation = axis * (spread * projection);
-                float length = Exposed(visual, spread) * projection;
-                float butt = Handle(visual) * projection - length;
+                float length = (Exposed(visual, spread) + extension) * projection;
+                float butt = (Handle(visual) + extension) * projection - length;
 
-                var edge = target;
+                var entry = target + new Vector2(hit.Shift.x * side, hit.Shift.y);
+                var edge = entry + axis * hit.Depth;
                 if (!landed)
                 {
-                    // A miss carries past the line without checking the wrist.
-                    float through = Smooth(.78f,1.23f,beat);
-                    var slip = style switch
+                    // The free hand may have scored the only hit of this turn.
+                    // Carry the missed weapon past the near side of the target.
+                    if (dagger) edge = target + Rotate(new Vector2(2,2) * Smooth(.78f,1.23f,beat), direction);
+                    else
                     {
-                        MeleeMotion.QuickJab or MeleeMotion.UnarmedStrike => new Vector2(2,2),
-                        MeleeMotion.BluntSwing or MeleeMotion.PolearmSweep or MeleeMotion.BladeArc => new Vector2(1,4),
-                        _ => new Vector2(-2,-4)
-                    };
-                    edge += Rotate(slip * through, direction);
+                        float turn = Mathf.Sign(path[5].Angle - path[4].Angle);
+                        var slip = new Vector2(-6, turn * Mathf.Lerp(-1, 6, Smooth(.85f,1.24f,beat)));
+                        edge = target + Rotate(slip, direction);
+                    }
                 }
 
-                Vector2 Grip(StrokeKey key) => key.Time >= 1 && key.Time <= path[6].Time
-                    ? edge + Rotate(key.Point,aim) - axis * length
-                    : pivot + key.Point;
+                Vector2 Grip(StrokeKey key)
+                {
+                    if (key.Time < 1 || key.Time > path[6].Time) return pivot + key.Point;
+                    var travel = Rotate(key.Point, aim);
+                    if (landed && metal && key.Time > 1) travel = -line.normalized * 4;
+                    return edge + travel - axis * length;
+                }
                 // During the cut the hand moves to its final grip, not all the
                 // way round a second arc opposite the turning blade.
-                var entryGrip = edge - Rotate(Vector2.right, aim + path[5].Angle) * Exposed(visual,path[5].Spacing);
+                var entryGrip = edge - Rotate(Vector2.right, aim + path[5].Angle) * (Exposed(visual, path[5].Spacing) + extension);
                 var grip = Vector2.Lerp(Grip(a), i == 4 ? entryGrip : Grip(b), handTime);
-                if (!meleeNorth && i == 4 && !thrust && style != MeleeMotion.BladeArc && style != MeleeMotion.PolearmSweep)
+                if (visual.IsKnife)
+                {
+                    float draw = Smooth(.08f, .48f, beat) * (1 - Smooth(.68f, .97f, beat));
+                    grip -= line.normalized * (4 * draw);
+                    grip = Vector2.Lerp(grip, pivot + new Vector2(-9, line.y > 0 ? 12 : 14), outside);
+                }
+                if (!meleeNorth && i == 4 && !thrust && !cut)
                     grip.x += Mathf.Sin(t * Mathf.PI) * (1.5f + 2 * Mathf.Max(0,-line.normalized.y));
                 // A point or leading knuckle must not arrive a frame before
                 // the receiver reacts. Reserve the last few pixels for entry.
-                if (i == 4 && thrust && landed)
-                    grip -= line.normalized * (1.7f * Mathf.Sin(t * Mathf.PI));
+                if (i == 4 && landed)
+                {
+                    float reserve = (thrust ? 2.5f : 1.5f) * Mathf.Sin(t * Mathf.PI);
+                    // For the last few pixels, let the wrist catch up to the
+                    // edge. Keep the solution continuous across contact.
+                    reserve += 2.6f * Smooth(.48f, .92f, t) * (1 - Smooth(.97f, 1, t));
+                    grip -= line.normalized * reserve;
+                }
                 grip = ReachGrip(grip,shoulder,farShoulder,separation);
                 meleeHand = grip - separation;
                 farHand = spread > 0 ? grip : GuardWrist(style, farShoulder, beat);
-                meleeElbow = ElbowAt(shoulder, meleeHand, true);
-                farElbow = ElbowAt(farShoulder, farHand, false);
+                if (!landed && hit.Active && spread == 0)
+                {
+                    float punch = Smooth(.26f, contact, u) * (1 - Smooth(hit.Stop, hit.Clear, u));
+                    farHand = Vector2.Lerp(farHand, farShoulder + Vector2.ClampMagnitude(entry - farShoulder, ArmReach), punch);
+                }
+                meleeElbow = ElbowAt(shoulder, meleeHand, true, fixedBend: !dagger);
+                farElbow = ElbowAt(farShoulder, farHand, false, fixedBend: !dagger);
                 meleeEdge = grip + axis * length;
 
-                bool fist = style == MeleeMotion.UnarmedStrike;
+                if (cut && i == 4)
+                    SwordTrace(grip, angle, length, 1, visual.TrailColor, Smooth(.35f, .85f, t));
+                if (landed && (fist || style == MeleeMotion.BluntSwing && !rake))
+                    StrikeBurst(target, line.normalized, hit, fist ? 7 : 9);
+                if ((cut || visual.IsKnife) && landed && u >= hit.Pull && u < .88f && hit.Material == ThrustMaterial.Flesh)
+                    thrustStain = hit.Stain;
                 DrawSleeve(back, farShoulder, farElbow, farHand, false);
                 if (spread == 0) Gauntlet(back, farHand, 48, false, fist);
                 DrawSleeve(front, shoulder, meleeElbow, meleeHand, true);
-                if (!fist) PaintMeleeWeapon(visual, grip, angle, length, butt, u);
+                if (!fist)
+                {
+                    // Only hide the part that actually crossed the moving
+                    // surface. On withdrawal the bevel emerges from the guard.
+                    float buried = landed && visual.IsKnife && hit.Depth > 0
+                        ? Mathf.Max(0, Vector2.Dot(meleeEdge - entry, axis)) : 0;
+                    PaintMeleeWeapon(visual, grip, angle, length, butt, u, buried);
+                }
                 if (spread > 0) Gauntlet(meleeNorth ? back : front, farHand, angle, false, false);
                 Gauntlet(meleeNorth && spread > 0 ? back : front, meleeHand, angle, true, fist);
-                if (landed && u >= contact) MeleeDebris(visual, target, direction, u, metal);
+                if (landed && u >= contact)
+                {
+                    if (cut)
+                    {
+                        CutImpact(visual, hit, target, Rotate(Vector2.up, aim + path[5].Angle), side);
+                        return;
+                    }
+                    MeleeDebris(visual, target, direction, u, metal);
+                    if (visual.IsKnife && hit.Material == ThrustMaterial.Flesh)
+                        KnifeBlood(hit, target, entry, side);
+                    else if (!metal && !fist && !visual.IsKnife)
+                        DrawCut(visual, hit, entry, aim, path[6].Point);
+                }
+            }
+
+            // A narrow highlight on the fast part of a sweep. Sample the
+            // turning steel, so foreshortening also shortens the highlight.
+            void EdgeTrace(Vector2 grip, float length, float angle, float start, float t, int color)
+            {
+                float arc = Mathf.Clamp(angle - start, -40, 40);
+                float glow = Smooth(.12f, .65f, t);
+                for (int j = 1; j <= 10; j++)
+                {
+                    var p = grip + Rotate(Vector2.right * length, angle - arc * j / 10);
+                    front.Dot(R(p.x), R(p.y), color, R((11 - j) * 14 * glow));
+                }
+            }
+
+            void DrawCut(MeleeWeaponVisual v, MeleeImpact hit, Vector2 entry, float aim, Vector2 travel)
+            {
+                float fade = 1 - Smooth(hit.Clear, hit.Guard, hit.Elapsed);
+                if (fade <= 0) return;
+                float slice = Smooth(hit.Stop, hit.Clear, hit.Elapsed);
+                if (v.Geometry == MeleeGeometry.SaltRake)
+                {
+                    // Two short tracks follow the teeth as they rake back.
+                    for (int i = -1; i <= 1; i += 2)
+                    {
+                        var a = entry + Rotate(new Vector2(0, i * 2), aim);
+                        var b = a + Rotate(travel * slice, aim);
+                        front.Line(R(a.x), R(a.y), R(b.x), R(b.y), White, 1, R(155 * fade));
+                    }
+                    return;
+                }
+                if (v.Motion == MeleeMotion.BluntSwing || hit.Material != ThrustMaterial.Flesh) return;
+                var end = entry + Rotate(travel * slice, aim);
+                if (hit.Elapsed > hit.Contact + .02f)
+                    front.Line(R(entry.x), R(entry.y), R(end.x), R(end.y), hit.Stain, 1, R(195 * fade));
             }
 
             static void DrawSleeve(Sheet canvas, Vector2 socket, Vector2 elbow, Vector2 wrist, bool near)
@@ -319,6 +443,48 @@ namespace CavesOfOoo.Rendering
                 sheet.Dot(R(tip.x)-1,R(tip.y)-1,0x854127);
             }
 
+            // Enchanted variants keep the same thrust. Heat rises from the
+            // entry, frost splinters across it, and liquid trails the point.
+            void ThrustElement(MeleeWeaponVisual v, MeleeImpact hit, Vector2 target, int side)
+            {
+                bool liquid = v.Element is MeleeElement.Acid or MeleeElement.Poison;
+                float t = (hit.Progress - (liquid ? hit.Pull : hit.Contact)) / (liquid ? .26f : .32f);
+                if (t <= 0 || t >= 1) return;
+                var axis = new Vector2(hit.Direction.x * side, hit.Direction.y);
+                var entry = target + new Vector2(hit.Shift.x * side, hit.Shift.y);
+                int alpha = R(220 * (1 - t * t));
+                for (int i = -2; i <= 2; i++)
+                {
+                    float speed = i % 2 == 0 ? 8 : 12;
+                    var velocity = liquid ? -axis * speed + Vector2.up * (i * 3)
+                        : v.Element == MeleeElement.Fire ? new Vector2(i * 3, speed)
+                        : Rotate(axis * speed, i * 48);
+                    var p = entry + velocity * t;
+                    if (liquid) p.y -= 9 * t * t;
+                    var tail = p - velocity * ((1 - t) * (liquid ? .1f : .28f));
+                    front.Line(R(p.x), R(p.y), R(tail.x), R(tail.y), v.PrimaryColor, 1, alpha);
+                    front.Dot(R(p.x), R(p.y), v.HighlightColor, alpha);
+                }
+            }
+
+            // A short spray of broken, outward strokes leaves the point
+            // of percussion. The weapon is drawn over the burst.
+            void StrikeBurst(Vector2 origin, Vector2 direction, MeleeImpact hit, int radius)
+            {
+                float t = (hit.Elapsed - hit.Contact) / .145f;
+                if (t < 0 || t >= 1) return;
+                bool steel = hit.Material == ThrustMaterial.Metal;
+                float spread = Mathf.Sqrt(t);
+                for (int i = -2; i <= 2; i++)
+                {
+                    var ray = Rotate(direction, i * 41);
+                    float length = radius * (i == 0 ? .85f : Mathf.Abs(i) == 1 ? 1 : .7f);
+                    var a = origin + ray * (1 + spread * length);
+                    var b = a + ray * (length * .45f * (1 - spread));
+                    front.Line(R(a.x), R(a.y), R(b.x), R(b.y), steel ? GoldLight : White, 1, R(235 * (1 - t)));
+                }
+            }
+
             // Small material fragments leave the actual hit location. A short
             // electrical discharge and embers have no visible life on a miss.
             void MeleeDebris(MeleeWeaponVisual v, Vector2 target, float aim, float u, bool metal)
@@ -340,7 +506,10 @@ namespace CavesOfOoo.Rendering
                 };
                 int count = v.Motion is MeleeMotion.UnarmedStrike or MeleeMotion.QuickJab ? 3 : 5;
                 int alpha = R(255*(1-t*t));
-                for (int i=0; i<count; i++)
+                // Knife wounds have their own palette. Keep only the even
+                // (elemental) motes unless the point has struck metal.
+                int stride = v.IsKnife && !metal ? 2 : 1;
+                for (int i=0; i<count; i+=stride)
                 {
                     float distance = t * (i%2 == 0 ? 9 : 6);
                     float fall = v.Element == MeleeElement.Fire ? -3 : 8;

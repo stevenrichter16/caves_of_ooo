@@ -28,6 +28,10 @@ namespace CavesOfOoo.Core
         // Saving the exact count preserves the time remaining after Continue.
         public int TicksTaken;
 
+        // A witness at a fixed post spends the same turns collecting
+        // themselves without stepping away from the assigned square.
+        internal bool StayInPlace;
+
         public WanderDurationGoal(int duration, string thought = null)
         {
             Duration = duration;
@@ -51,7 +55,7 @@ namespace CavesOfOoo.Core
             // for the whole pacing duration. Without this, LastThought would
             // only reflect whatever the outer context last wrote.
             if (Thought != null) Think(Thought);
-            PushChildGoal(new WanderRandomlyGoal());
+            if (!StayInPlace) PushChildGoal(new WanderRandomlyGoal());
         }
 
         public override void OnPop()

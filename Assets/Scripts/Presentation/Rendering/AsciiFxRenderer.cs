@@ -81,7 +81,12 @@ namespace CavesOfOoo.Rendering
         /// except owner is allowed through an attribution corridor, never a row.</summary>
         public Func<Zone, int, int, Entity, bool> MovingBodyOverlapsCell { get; set; }
         internal Func<Entity, Cell, bool> WaitingForContact;
+        internal Func<Entity, Cell, bool> DrawsDeathParticles;
         internal Func<int, int, bool> WaitingForMiss;
+        internal Func<string, bool> WaitingForStrike;
+        internal Func<Entity, Cell, bool> SkillReadoutBelow;
+
+        private bool PendingStrike(string id) => id != null && WaitingForStrike?.Invoke(id) == true;
 
         public AsciiFxRenderer(Tilemap tilemap)
         {
@@ -271,14 +276,17 @@ namespace CavesOfOoo.Rendering
                     break;
 
                 case AsciiFxRequestType.Particle:
+                    // A sampled death already supplies its own spray or shards.
+                    if (request.Anchor != null && DrawsDeathParticles?.Invoke(request.Anchor, request.OriginCell) == true) break;
                     bool holdHit = request.Anchor != null &&
-                        WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true;
+                        (WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId));
                     _particles.Add(new ParticleFxInstance
                     {
+                        StrikeId = request.StrikeId,
                         HitTarget = holdHit ? request.Anchor : null,
                         HitOrigin = holdHit ? request.OriginCell : null,
                         HeldMiss = request.Glyph == '-' && request.ColorString == "&y" &&
-                            WaitingForMiss?.Invoke(request.X, request.Y) == true,
+                            (WaitingForMiss?.Invoke(request.X, request.Y) == true || PendingStrike(request.StrikeId)),
                         X = request.X,
                         Y = request.Y,
                         Glyph = request.Glyph,
@@ -340,7 +348,9 @@ namespace CavesOfOoo.Rendering
                 Numeric = numeric, Number = request.Number, AllowOriginOnly = numeric && request.AllowOriginOnly,
                 // A status such as Stunned arrives in the same simulation turn
                 // as the damage that caused it. Reveal both on the impact frame.
-                Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true,
+                StrikeId = request.StrikeId,
+                BelowCell = SkillReadoutBelow?.Invoke(request.Anchor, request.OriginCell) == true ? request.OriginCell : null,
+                Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId),
                 Duration = request.Lifetime, Remaining = request.Lifetime,
                 DelayRemaining = Math.Max(0f, request.Delay)
             };
@@ -388,7 +398,7 @@ namespace CavesOfOoo.Rendering
             for (int i = _eventTexts.Count - 1; i >= 0; i--)
             {
                 var text = _eventTexts[i];
-                if (text.Held) text.Held = WaitingForContact?.Invoke(text.Anchor, text.OriginCell) == true;
+                if (text.Held) text.Held = WaitingForContact?.Invoke(text.Anchor, text.OriginCell) == true || PendingStrike(text.StrikeId);
                 float elapsed = text.Held ? 0 : delta;
                 if (text.DelayRemaining > 0f)
                 {
@@ -414,7 +424,12 @@ namespace CavesOfOoo.Rendering
             {
                 text.BaseY=cell.Y;
                 text.RecipientX=cell.X;
-                text.Below=cell.Y>0 && PeatWorksRelief.CoversLandmark(_currentZone,cell.X,cell.Y-1);
+                // A held knockback receipt can have a new landing cell.
+                // Its original visibility gate still applies to every frame.
+                if (text.Held && cell != text.OriginCell && SkillReadoutBelow?.Invoke(text.Anchor, cell) == true)
+                    text.BelowCell = cell;
+                text.Below = cell == text.BelowCell && cell.Y + 1 < Zone.Height ||
+                    cell.Y > 0 && PeatWorksRelief.CoversLandmark(_currentZone,cell.X,cell.Y-1);
                 return;
             }
             // All messages follow the same owner but retain their original visibility gate.
@@ -856,13 +871,13 @@ namespace CavesOfOoo.Rendering
                     ParticleFxInstance particle = _particles[i];
                     if (particle.HitTarget != null)
                     {
-                        if (WaitingForContact?.Invoke(particle.HitTarget, particle.HitOrigin) == true) continue;
+                        if (WaitingForContact?.Invoke(particle.HitTarget, particle.HitOrigin) == true || PendingStrike(particle.StrikeId)) continue;
                         particle.HitTarget = null;
                         particle.HitOrigin = null;
                     }
                     if (particle.HeldMiss)
                     {
-                        particle.HeldMiss = WaitingForMiss?.Invoke(particle.X, particle.Y) == true;
+                        particle.HeldMiss = WaitingForMiss?.Invoke(particle.X, particle.Y) == true || PendingStrike(particle.StrikeId);
                         if (particle.HeldMiss) continue;
                     }
 
@@ -1420,6 +1435,7 @@ namespace CavesOfOoo.Rendering
             public float Remaining;
             public float DelayRemaining;
             public bool IsAura, HeldMiss;
+            public string StrikeId;
             public Entity HitTarget;
             public Cell HitOrigin;
             // Rising particle support
@@ -1431,8 +1447,8 @@ namespace CavesOfOoo.Rendering
         private struct EventTextFxInstance
         {
             public Entity Anchor;
-            public Cell OriginCell;
-            public string Text, Color;
+            public Cell OriginCell, BelowCell;
+            public string Text, Color, StrikeId;
             public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX;
             public float Duration, Remaining, DelayRemaining;
             public bool Numeric, AllowOriginOnly, Placed, Below, Held;

@@ -322,7 +322,8 @@ namespace CavesOfOoo.Tests
             ui.Controller.Back();
             Invoke(ui, "Render");
             Assert.Less(CountTiles(ui.BgTilemap), tallBackgroundTiles);
-            Assert.AreEqual(28 * (PauseMenuController.ItemCount + 4), CountTiles(ui.BgTilemap));
+            // The hint underneath the border has its own background row.
+            Assert.AreEqual(28 * (PauseMenuController.ItemCount + 5), CountTiles(ui.BgTilemap));
             ui.Controller.Close();
             Invoke(ui, "ClearAll");
             Assert.AreEqual(0, CountTiles(ui.Tilemap));

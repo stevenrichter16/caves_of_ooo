@@ -38,9 +38,9 @@ namespace CavesOfOoo.Core
             if (assigned && (unit == null || !stock.Offers(unit, 1) || BarterDeal.Units(unit) != 1)) return false;
             if (unit == null || !tx.TryClaim(counter, customer, "Serve")
                 || !tx.TryClaim(customer, counter, "Commission") || !tx.TryClaim(unit, customer, Use)) return false;
-            CommercialOrderPart delivery = null;
+            PurchaseReceiptPart delivery = null;
             foreach (var part in counter.Parts)
-                if (part is CommercialOrderPart order && order.Phase == CommercialPhase.Accepted
+                if (part is PurchaseReceiptPart order && order.Accepted
                     && order.Cargo == unit && order.UsedAt < 0 && order.LotID == unit.ID && order.Purpose == Use)
                     delivery = order;
 

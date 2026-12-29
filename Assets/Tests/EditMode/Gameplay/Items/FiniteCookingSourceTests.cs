@@ -367,6 +367,35 @@ namespace CavesOfOoo.Tests
             Assert.That(MessageLog.GetRecent(3), Has.Some.Contains("over second fire"));
         }
 
+        [TestCase(false, false, 1)] [TestCase(false, false, 3)]
+        [TestCase(true, false, 1)] [TestCase(true, false, 3)]
+        [TestCase(false, true, 3)] [TestCase(true, true, 1)]
+        public void AFireOffersOneOrTheAdvertisedStack(bool cart, bool changed, int quantity)
+        {
+            var fire = cart ? Cart(burning: true) : Station(finite: true);
+            var raw = Raw(quantity: 3);
+            var row = WorldCookingRows(fire).Single();
+            Assert.NotNull(row.WorldMenuOptions);
+            var option = row.WorldMenuOptions.Single(choice => choice.Label == (quantity == 1 ? "One" : "All 3")).Action;
+            Assert.AreSame(raw, option.Via);
+            if (changed) raw.GetPart<StackerPart>().StackCount = 4;
+            Assert.AreEqual(!changed, InventorySystem.PerformAction(actor, raw, option.Command, zone));
+            Assert.AreEqual(changed ? 4 : 3 - quantity, Units("RawMeat"));
+            Assert.AreEqual(changed ? 0 : quantity, Units("CookedMeat"));
+        }
+
+        [Test]
+        public void PackCanCookOneAndLeaveTheOtherRawFoodForAnotherUse()
+        {
+            Station(finite: true);
+            var raw = Raw(quantity: 2);
+            var row = InventorySystem.GetActions(actor, raw).Single(action => action.Name == "CookOne");
+            Assert.True(InventorySystem.PerformAction(actor, raw, row.Command, zone));
+            Assert.AreEqual(1, Units("CookedMeat"));
+            Assert.AreEqual(1, Units("RawMeat"));
+            Assert.False(InventorySystem.GetActions(actor, raw).Any(action => action.Name == "CookOne"));
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void ASelectedAuthoredFireCannotFallBackWhenItRunsOutOfFuel(bool duringAction)

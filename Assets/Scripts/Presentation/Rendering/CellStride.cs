@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>Presentation offset from an already committed destination. Never queues a turn.</summary>
-    internal struct CellStride
+    internal partial struct CellStride
     {
         private const float Speed = 1.5f;
         private const float Settle = .072f;
@@ -17,13 +17,16 @@ namespace CavesOfOoo.Rendering
         private bool decided, linked, single;
         private float lean, press;
         public bool Active => landing > 0;
+        internal bool BeforePlant(float age) => Active && age < landing - .012f;
         public bool Bounds { get; private set; }
         public float Duration => landing + Settle;
         public int Pose { get; private set; }
         public float Lift { get; private set; }
-        public Quaternion Rotation => !Active || Bounds ? Quaternion.identity :
+        public Quaternion Rotation => slip != null ? Quaternion.Euler(0, 0, lean)
+            : !Active || Bounds ? Quaternion.identity :
             Quaternion.Euler(0, 0, -2.8f * direction.x * lean);
-        public Vector3 Scale => !Active ? Vector3.one : Bounds
+        public Vector3 Scale => slip != null ? new Vector3(1 + .54f * press, 1 - press, 1)
+            : !Active ? Vector3.one : Bounds
             ? new Vector3(1 + .052f * press, 1 - .145f * press, 1)
             : new Vector3(1, 1 + .044f * direction.y * lean, 1);
         internal static float FrameDelta => Time.captureDeltaTime > 0
@@ -45,6 +48,7 @@ namespace CavesOfOoo.Rendering
 
         public void Start(bool small, Vector3 step, Vector3 displayedOffset, float age)
         {
+            if (slip != null) this = default;
             step.z = displayedOffset.z = 0;
             Vector3 heading = step.normalized;
             float match = Vector3.Dot(direction, heading);
@@ -113,6 +117,7 @@ namespace CavesOfOoo.Rendering
         public Vector3 Offset(float age, bool closeFootDropsTorso = false)
         {
             if (!Active) return Vector3.zero;
+            if (slip != null) return Slide(age);
             if (!decided && age >= Decide)
             {
                 decided = true;

@@ -167,7 +167,7 @@ namespace CavesOfOoo.Core
             int rolledAmount = RollDamage();
             if (rolledAmount > 0)
             {
-                var fireDmg = new Damage(rolledAmount);
+                var fireDmg = new Damage(rolledAmount) { BurningTick = true };
                 fireDmg.AddAttribute("Fire");
                 ApplyPeriodicDamage(target, fireDmg, IgnitionSource, zone, "fire", damagesStructures: true);
             }

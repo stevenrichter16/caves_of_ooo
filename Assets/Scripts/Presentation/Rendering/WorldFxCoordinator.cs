@@ -34,6 +34,7 @@ namespace CavesOfOoo.Rendering
         /// updates. An ordinary frame advances once; admission may repaint once.</summary>
         public int BackendUpdatePassCount { get; private set; }
         public Action<float, float> CameraAccent { get; set; }
+        internal Action<SpellFxSequence, WorldFxPlayback> SpellScheduled;
         public int ActiveSequenceCount => _playbacks.Count;
         public SpriteSpellFxRenderer SpriteRenderer => _sprites;
         public NativeSpellFxRenderer NativeRenderer => _native;
@@ -230,8 +231,17 @@ namespace CavesOfOoo.Rendering
                 float contact = _native.LastContactSeconds;
                 Point contactCell = nativeEntry != null ? _native.LastContactCell :
                     sequence.Path.Count > 0 ? sequence.Path[sequence.Path.Count-1] : new Point(-1,-1);
+                // The flat view already grows the real, persistent threads.
+                // Keep its cast pose and turn gate without a second impact.
+                if (_spriteMode && (sequence.SpellId == nameof(CavesOfOoo.Skills.Spellcraft_SharedWound)
+                    || sequence.SpellId == nameof(CavesOfOoo.Skills.Spellcraft_SaintsLace))
+                    && _nativeSurface?.IsVisible != true)
+                {
+                    contact = definition.CastDuration;
+                    duration = definition.CastDuration + definition.ChargeDuration + definition.ImpactDuration;
+                }
                 if (duration <= 0f && _spriteMode)
-                { duration = _sprites.Play(sequence, definition); contact = _sprites.LastContactSeconds; }
+                { duration = _sprites.Play(sequence, definition, playback); contact = _sprites.LastContactSeconds; }
                 if (duration <= 0f) duration = PlayAscii(sequence, definition, out contact);
                 var facing = sequence.Path.Count > 0 ? sequence.Path[sequence.Path.Count - 1] :
                     sequence.AffectedCells.Count > 0 ? sequence.AffectedCells[0] : sequence.Source;
@@ -239,6 +249,7 @@ namespace CavesOfOoo.Rendering
                     sequence.Source.X, sequence.Source.Y, facing.X, facing.Y,
                     (nativeEntry != null ? nativeEntry.CastDuration : Mathf.Min(.24f, duration)) / SpellFxSettings.AnimationSpeed);
                 playback.Start(duration);
+                playback.ContactSeconds = contact;
                 if (duration > 0 && sequence.SpellId == "Pyromancy_EmberSpit")
                     EmberAudio.Play(sequence, contact, contactCell, nativeEntry != null);
                 else if (duration > 0)
@@ -248,6 +259,7 @@ namespace CavesOfOoo.Rendering
                 {
                     _playbacks.Add(playback);
                     if (nativeEntry != null) _nativePlaybacks.Add(playback);
+                    SpellScheduled?.Invoke(sequence, playback);
                 }
                 if (sequence.Intensity > 1f && Visible(sequence.Source))
                     CameraAccent?.Invoke(Mathf.Min(2f, sequence.Intensity - 1f) / 16f, .12f);

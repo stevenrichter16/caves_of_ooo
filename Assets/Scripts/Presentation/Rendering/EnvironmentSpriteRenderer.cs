@@ -527,9 +527,53 @@ namespace CavesOfOoo.Rendering
         private Color FlatLight(Zone zone, Color color, int x, int y)
             => _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                 ? _flatStateOwner.ApplyFlatLighting(color, x, y) : color;
+
+        private BloomSporeArt _bloom;
+        private Zone _bloomZone;
+
+        private void HideBloomSpores()
+        {
+            _bloomZone = null;
+            _bloom?.HideAfter();
+        }
+
+        internal void AdvanceBloomSpores(float delta)
+        {
+            if (_bloomZone == null || !RenderingEnabled || !FlatPixelGreyboxEnabled || !_overlayTilemap ||
+                !FlatPixelFallbackCatalog.IsCurrentGraph(_bloomZone) ||
+                _bloomZone.GetReadOnlyEntitiesWithPart<GasPoolPart>().Count == 0)
+            {
+                HideBloomSpores();
+                return;
+            }
+            _bloom ??= new BloomSporeArt();
+            if (!_bloom.Present(_bloomZone, _overlayTilemap, _flatGroundShadowMaterial, delta))
+                _bloomZone = null; // No idle work until the next world repaint.
+        }
+
+        private void OnEnable()
+        {
+            EntityVisualHooks.WildlifeCallback += OnWildlife;
+            EntityVisualHooks.InteractionCallback += OnFeeding;
+        }
+
+        private void OnDisable()
+        {
+            EntityVisualHooks.WildlifeCallback -= OnWildlife;
+            EntityVisualHooks.InteractionCallback -= OnFeeding;
+            ClearWildlife();
+            HideBloomSpores();
+            HideWind();
+        }
+
         private void OnDestroy()
         {
+            DisposeWildlife();
+            DisposeWind();
+            _bloom?.Dispose();
             _meleeBody?.Dispose();
+            _injuredTiles?.Dispose();
+            _woundArt?.Dispose();
             ReleaseFurrow();
             DisposeUpperFloor();
             DisposeFoliage();
@@ -583,6 +627,7 @@ namespace CavesOfOoo.Rendering
 
         private Func<Entity, bool> _entityVisualPredicate;
         private Func<Zone, Entity, int, int, bool> _flatActorObserver;
+        internal Func<Cell, Entity, bool> WaitingForPushRemains;
         private Func<int, int, bool> _authoredSceneClaim;
         private Func<Entity, bool> _authoredSceneEntity;
 
@@ -1288,6 +1333,8 @@ namespace CavesOfOoo.Rendering
         // visibility, claims, lighting and actor hooks.
         internal bool PrepareWorldRepaint(Zone next, Tilemap priorGround=null)
         {
+            if (next == null || next != _bloomZone || !RenderingEnabled || !FlatPixelGreyboxEnabled)
+                HideBloomSpores();
             if (next==null || next!=foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled) ClearFoliage();
             _reuseSurfaceLayers = next != null && RenderingEnabled && FlatPixelGreyboxEnabled
                 && SurfaceReliefActive && _activeFog.Tracks(next)
@@ -1329,6 +1376,8 @@ namespace CavesOfOoo.Rendering
             using var _ = s_PostRenderMarker.Auto();
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Perf.Frames++;
+            _bloomZone = zone;
+            AdvanceBloomSpores(0);
             BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             var previousFog = _activeFog;
@@ -1452,7 +1501,7 @@ namespace CavesOfOoo.Rendering
             foreach (var item in cell.Occupants)
             {
                 var render=item?.GetPart<RenderPart>();
-                if (string.IsNullOrEmpty(render?.BackgroundColor)) continue;
+                if (string.IsNullOrEmpty(render?.BackgroundColor) || BloomSporeArt.Animated(item)) continue;
                 if (item!=owner && !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,item,out _)) continue;
                 bool ordinary=item.BlueprintName switch
                 {
@@ -1477,8 +1526,12 @@ namespace CavesOfOoo.Rendering
         /// full-scan loop, extracted so the incremental path can run it
         /// per dirty cell. (x, zoneY) are ZONE coordinates; pos is the
         /// flipped TILE position (R2 mirror contract).</summary>
-        private void ResolveMaterial(Zone zone, int x, int zoneY, Vector3Int pos)
+        private void ResolveMaterial(Zone zone, int x, int zoneY, Vector3Int pos, ref Color32 plants,
+            out Stand paintedStand)
         {
+            paintedStand = default;
+            int slot = pos.y * Zone.Width + x;
+            Dust.Ground[slot] = DustSurface.None;
             Perf.CellsResolved++;
             // PASS 15 round 2 — FOG OF WAR. Unexplored cells are never
             // claimed. Remembered-not-visible cells claim TERRAIN ONLY,
@@ -1506,6 +1559,7 @@ namespace CavesOfOoo.Rendering
                     Color baseTint = flat.GroundColor;
                     Color canopyTint = Color.white;
                     int crown=0;
+                    bool summitGrass=false;
                     bool bare = _activeFog!=null && !flat.Remembered && !flat.LocalGround && !flat.AmbientBackdrop
                         && ground==_flatPixelGreybox.PresentationBackgroundTile && PlainBackdrop(zone,cell,flat.Owner);
                     if (_activeRock!=null)
@@ -1526,6 +1580,7 @@ namespace CavesOfOoo.Rendering
                             branchHere=_peatWorks.ForegroundBranch;
                             branchAlpha=_peatWorks.BranchAlpha;
                             crown=_peatWorks.WatchRow;
+                            summitGrass=_peatWorks.SummitGrass;
                             if (bare && ground==flat.GroundTile)
                             {
                                 ground = _peatWorks.BareSoil(zone,x,zoneY);
@@ -1544,7 +1599,8 @@ namespace CavesOfOoo.Rendering
                     if (afterDark && cell.IsVisible)
                         WatchStand(x,zoneY,flat,front!=null,crown);
                     if (_contact.Cell == cell && PaintUntilContact(cell,pos,flat.Owner,ground,baseTint)) return;
-                    if (!flat.Remembered && _flatStateOwner && ZoneRenderer.PouredAt(cell,flat.Owner) is { } poured)
+                    var poured = !flat.Remembered && _flatStateOwner ? ZoneRenderer.PouredAt(cell,flat.Owner) : null;
+                    if (poured != null)
                     {
                         if (flat.Owner == poured.ParentEntity) front=null;
                         // Keep the previous patch when topping up an existing pool.
@@ -1552,12 +1608,31 @@ namespace CavesOfOoo.Rendering
                         detail = arriving ? _contact.Detail : _flatStateOwner.LiquidPatch(poured.LiquidId,poured.Volume);
                         canopyTint = arriving ? _contact.DetailTint : Color.white;
                     }
+                    // Drifting spores and falling or settled remains already
+                    // have their own sprites. Keep the actual owner for actions.
+                    if (!flat.Remembered && (BloomSporeArt.Animated(flat.Owner) ||
+                        AnimatedEntityRenderer.HasGroundPose(flat.Owner) ||
+                        flat.Owner != null && WaitingForPushRemains?.Invoke(cell, flat.Owner) == true)) front = null;
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
+                            || OpenGarlandArt.Member(flat.Owner)
                             || PeatWorksFigures.IsOilStrainer(flat.Owner) || PeatWorksFigures.IsMarketWorker(flat.Owner)
                             || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
+                    bool outdoors = cell.IsVisible && !flat.Remembered && !cell.IsInterior;
+                    if (outdoors && Walker(flat.Owner)) paintedStand = new Stand(flat.Owner, null, Color.white);
+                    if (outdoors && WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
+                        && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY))))
+                        plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;
+                    else if (outdoors && !detail && (summitGrass && flat.Owner?.BlueprintName == "TepuiStone"
+                        || flat.Owner?.BlueprintName == "Grass" && flat.GroundKind == FlatPixelGreyboxGround.Ground
+                        && flat.Owner.IntProperties.Count == 0 && !flat.Owner.HasPart<LiquidPoolPart>()
+                        && (flat.LocalGround || ground != flat.GroundTile)))
+                        plants.r = Grass;
+                    else if (outdoors && flat.GroundKind == FlatPixelGreyboxGround.Ground
+                        && (flat.LocalGround || ground != flat.GroundTile) && CoveredGrass(cell, flat.Owner))
+                        plants.r = Grass;
                     if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))
                     {
                         ClaimCell(pos, _struck.Tile, _struck.Before);
@@ -1566,13 +1641,24 @@ namespace CavesOfOoo.Rendering
                     else if (!actorAccepted && front != null)
                     {
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
+                        if (outdoors && (flat.NativeForeground || replacedGlyph))
+                        {
+                            plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
+                            if (plants.g == Tree && crown < 0) plants.g = Crown;
+                        }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
+                        var uninjured = front.sprite;
+                        if (!flat.Remembered && (flat.NativeForeground || replacedGlyph || _struck.Cell == cell)
+                            && flat.Owner != null && flat.Owner.HasPart<Body>())
+                            front = InjuredTile(front, flat.Owner, cell);
                         // The well's live repair cue has already supplied its final tint.
-                        ClaimCell(pos,front,DrawingFlats && !flat.PreserveAuthoredNativeColor
-                            ? _beating.Tint(front,ink) : ink);
+                        if (DrawingFlats && !flat.PreserveAuthoredNativeColor) ink = _beating.Tint(front,ink);
+                        ClaimCell(pos,front,ink);
+                        if (plants.g == Shrub || plants.g == Rush && flat.Owner.BlueprintName == "Reeds")
+                            paintedStand = new Stand(flat.Owner, front, ink);
                         if (_contact.Cell == cell && _contact.Placing && !flat.Remembered)
                             LowerFixture(_contact.Offset);
-                        if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front);
+                        if (!flat.Remembered) TrackStaticAfflictionBody(cell, flat.Owner, pos, front, uninjured);
                         if (_struck.Cell == cell && flat.Owner == _struck.Owner && !flat.Remembered) ApplyMeleeTile();
                     }
                     else ClaimMainCellWithoutOverlay(pos);
@@ -1587,10 +1673,17 @@ namespace CavesOfOoo.Rendering
                             rockBed || bare || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : baseTint;
                     PaintBackgroundClaim(pos, ground, groundColor);
+                    if (outdoors && ground && poured == null && plants.r != WaterSurface && plants.r != InletVerge
+                        && plants.g != WaterSurface && !cell.IsFoundation)
+                        Dust.Ground[slot] = DustBed(zone, cell, flat.GroundKind, ground);
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
                     if (detail != null && _flatGroundDecorationTilemap != null)
                     {
                         PaintSurfaceLayer(_flatGroundDecorationTilemap, pos, detail, canopyTint);
+                        if (_knockbacks.Count != 0 && !flat.Remembered && flat.Owner != null &&
+                            _knockbacks.TryGetValue(flat.Owner, out var push) && push.Cell == cell &&
+                            _peatWorks != null && _peatWorks.IsActorFooting(detail))
+                            ApplyPushShadow(pos, detail, push.Shadow);
                         if (flat.GroundDecorationTile != null) _flatPixelGreybox.ObservePaintedReserveBed(zone, x, zoneY);
                     }
                     else if (_reuseSurfaceLayers) RemoveOldDecoration(pos);
@@ -1924,6 +2017,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         public void ReleaseAllClaims()
         {
+            HideBloomSpores();
             ClearFoliage();
             HidePeatFog();
             ClearFlatPaintReceipts();

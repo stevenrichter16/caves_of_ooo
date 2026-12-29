@@ -13,6 +13,11 @@ namespace CavesOfOoo.Core
         public const float MinimumFiniteCookingTemperature = 150f;
         internal const string NoReadyFire = "No usable fire within reach.";
         private const string CookAtPrefix = "CookAt|";
+        private const string PortionPrefix = "CookPortion|";
+
+        internal static bool IsPortion(string command) => command?.StartsWith(PortionPrefix, StringComparison.Ordinal) == true;
+
+        internal static string Portion(string command, int carried, int chosen) => $"{PortionPrefix}{carried}|{chosen}|{command}";
 
         public static bool TryCook(Entity actor, Entity food, Zone zone, EntityFactory factory, InventoryTransaction transaction = null)
             => TryCook(actor, food, zone, factory, transaction, null);
@@ -46,6 +51,16 @@ namespace CavesOfOoo.Core
             var foodPhysics = food?.GetPart<PhysicsPart>();
             int carriedCount = stack?.StackCount ?? 1;
             int count = exact ? 1 : carriedCount;
+            bool portion = IsPortion(command);
+            if (portion)
+            {
+                var choice = command.Split(new[] { '|' }, 4);
+                if (exact || choice.Length != 4 || !int.TryParse(choice[1], out int offered) || offered != carriedCount
+                    || offered < 2 || !int.TryParse(choice[2], out count) || (count != 1 && count != offered)
+                    || (choice[3] != "Cook" && !IsCookAt(choice[3])))
+                    return Fail("changed_portion", "The stack changed. Choose how much to cook again.");
+                command = choice[3];
+            }
             int remaining = carriedCount - count;
             if (!CurrentFood(actor, food, inventory, recipe, stack, foodPhysics) || string.IsNullOrEmpty(recipe.Into)
                 || carriedCount <= 0 || carriedCount > (stack?.MaxStack ?? 1))
@@ -59,7 +74,7 @@ namespace CavesOfOoo.Core
             if (source == null || (exact && !source.Current(actor, zone)))
                 return Fail("no_fire", selected || exact ? "That fire is no longer usable." : NoReadyFire);
             Entity station = source.Owner;
-            bool boundSource = selected || source.RequiresBoundSource || exact;
+            bool boundSource = selected || source.RequiresBoundSource || exact || portion;
             bool own = transaction == null;
             transaction ??= new InventoryTransaction();
             try

@@ -219,6 +219,9 @@ namespace CavesOfOoo.Core
 
         private void TryNotifyStatusOnset(Effect effect, Zone zone)
         {
+            // The growing filaments mark their own onset. Floating labels
+            // would cover the branches and the bodies they grow around.
+            if (effect is SharedWoundEffect or SaintsLaceEffect) return;
             // Application callbacks and lifecycle listeners may immediately cure,
             // expire or remove the status/owner. Describe only the surviving state.
             var owner = ParentEntity;
@@ -469,14 +472,22 @@ namespace CavesOfOoo.Core
         /// Returns null if no effect overrides color.
         /// First effect with a non-null override wins.
         /// </summary>
-        public string GetRenderColorOverride()
+        public string GetRenderColorOverride() => GetRenderColorOverride(out _);
+
+        // The same colour can mean poison or acid. The first contributing
+        // effect owns the cue, even when several ailments are active.
+        public string GetRenderColorOverride(out Effect source)
         {
             for (int i = 0; i < _effects.Count; i++)
             {
                 string color = _effects[i].GetRenderColorOverride();
                 if (color != null)
+                {
+                    source = _effects[i];
                     return color;
+                }
             }
+            source = null;
             return null;
         }
 

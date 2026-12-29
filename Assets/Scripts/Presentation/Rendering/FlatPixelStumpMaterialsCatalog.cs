@@ -454,7 +454,7 @@ namespace CavesOfOoo.Rendering
                 if (!VisiblePhysicalOwner(owner) || !Placed(zone, cell, owner)) continue;
                 if (owner.ID == fellingWaterOwnerIds[x, y] && CanonicalFellingWater(owner) && Placed(zone, cell, owner))
                 { if (source != null) return false; source = owner; }
-                else if (owner.HasTag("Terrain") || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>()
+                else if (owner.HasTag("Terrain") || owner.HasPart<LiquidPoolPart>() || BloomSporeArt.BlocksGround(owner)
                     || owner.HasPart<TileStateSourcePart>() || owner.HasPart<FiniteLiquidFilmPart>()) return false;
             }
             return source != null;
@@ -644,7 +644,7 @@ namespace CavesOfOoo.Rendering
         }
         static bool CompetingGround(Entity owner, int x, int y)
             => owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<TileStateSourcePart>()
+                || owner.HasPart<LiquidPoolPart>() || BloomSporeArt.BlocksGround(owner) || owner.HasPart<TileStateSourcePart>()
                 || owner.HasPart<TriggerOnStepPart>() || owner.HasPart<FiniteLiquidFilmPart>()
                 || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker")
                 || owner.HasTag("Terrain") && DryFrame(owner, x, y) < 0;

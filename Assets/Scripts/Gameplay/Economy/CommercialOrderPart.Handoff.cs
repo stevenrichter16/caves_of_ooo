@@ -4,9 +4,7 @@ namespace CavesOfOoo.Core
 {
     public sealed partial class CommercialOrderPart
     {
-        public int CollectedAt = -1, ReceivedAt = -1;
-        public int ForgeUntil = -1, UsedAt = -1;
-        public string ConsumedBy;
+        public int CollectedAt = -1, ForgeUntil = -1;
 
         // The window limits new pickups. A standing circuit that actually
         // left with this load still owes its buyer delivery after a delay.
@@ -125,12 +123,7 @@ namespace CavesOfOoo.Core
             Unspent(item?.GetPart<PhysicsPart>()?.InInventory, item) is { } receipt
                 && receipt.ForgeUntil > WorldClock.CurrentTick;
 
-        internal bool TryStageUse(int tick, string action, InventoryTransaction tx)
-        {
-            if (UsedAt >= 0 || tick < ReceivedAt || ForgeUntil > tick && action != "forge") return false;
-            tx.Do(() => { UsedAt = tick; ConsumedBy = action; }, () => { UsedAt = -1; ConsumedBy = null; });
-            tx.BeforeCommit(() => Phase == CommercialPhase.Accepted && UsedAt == tick && ConsumedBy == action);
-            return true;
-        }
+        internal override bool TryStageUse(int tick, string action, InventoryTransaction tx) =>
+            (ForgeUntil <= tick || action == "forge") && base.TryStageUse(tick, action, tx);
     }
 }

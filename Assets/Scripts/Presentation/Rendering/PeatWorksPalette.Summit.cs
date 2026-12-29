@@ -46,7 +46,9 @@ namespace CavesOfOoo.Rendering
                         for(int k=0;k<14;k++)
                         {
                             int u=x-4+N(10),v=y-3+N(6);
+                            bladeRoot=v;
                             Dot(u,v,leaf[2]);Dot(u,v-1,leaf[3+N(3)]);
+                            bladeRoot=-1;
                         }
                     }
                 }

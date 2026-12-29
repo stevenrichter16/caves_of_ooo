@@ -47,6 +47,22 @@
           "Description": "The first creature in line stops fighting for up to 50 of its turns. Recruits who see it hold back. Any HP loss breaks the peace, even from the environment. No damage. Range 6. Cooldown 20.",
           "Foreground": "M",
           "Detail": "B"
+        },
+        {
+          "Name": "The Shared Wound",
+          "Class": "Spellcraft_SharedWound",
+          "Cost": 1,
+          "Description": "Bind a creature within 6 cells to up to 4 others within 4 cells of it, including allies. For 4 turns each shares 30% of the others' wounds. Leaving the circle breaks the thread. Cooldown 30. Also taught by the Rot Choir.",
+          "Foreground": "G",
+          "Detail": "M"
+        },
+        {
+          "Name": "Saint's Lace",
+          "Class": "Spellcraft_SaintsLace",
+          "Cost": 1,
+          "Description": "Grow four fronds around yourself for 8 turns. Each hit breaks one frond to absorb up to 4 damage. Each turn without a hit restores one frond. Losing the last ends the ward. Cooldown 24. Also taught by the Rot Choir.",
+          "Foreground": "W",
+          "Detail": "M"
         }
       ]
     }

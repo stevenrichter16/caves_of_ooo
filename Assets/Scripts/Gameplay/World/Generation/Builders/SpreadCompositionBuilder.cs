@@ -20,6 +20,7 @@ namespace CavesOfOoo.Core
         /// <summary>Opt-in exact Hedge provenance for new-world FieldPassage or HeavySalvage.
         /// This must be enabled before the cold build; it grants no live rewrite authority.</summary>
         public bool CapturePassageSources;
+        internal bool MarketLanding;
         readonly Dictionary<Entity,SpreadGenerationReceipt> passageSources=new Dictionary<Entity,SpreadGenerationReceipt>();
         EntityFactory passageFactory; SpreadCompositionPlan passagePlan; int passageRevision;
         internal IReadOnlyList<SpreadGenerationReceipt> PassageSources=>passageSources.Values.ToArray();
@@ -85,6 +86,11 @@ namespace CavesOfOoo.Core
             int objects=0,water=0;
             for(int y=0;y<Zone.Height;y++)for(int x=0;x<Zone.Width;x++)
             {
+                if (MarketLanding && MarketLandingSite.Contains(x, y))
+                {
+                    if (!MarketLandingSite.PlaceGround(zone, factory, x, y)) return Reject("missing-landing-ground");
+                    continue;
+                }
                 var floor=BuilderSpawn.TryPlace(zone,factory,Plan.GroundAt(x,y),x,y);
                 if(floor==null)return Reject("missing-ground");
                 int wear=Plan.Working?.Wear(x,y)??0;
@@ -117,6 +123,7 @@ namespace CavesOfOoo.Core
                     coverSources.Add(created,new SpreadGenerationReceipt(this,zone,factory,revision,new[]{created},1));
                 objects++;
             }
+            if (MarketLanding && !MarketLandingSite.Furnish(zone, factory)) return Reject("missing-landing-fixture");
             SourceZone=zone;passageFactory=factory;passagePlan=Plan;
             Diag.Record("worldgen","SpreadCompositionPlanned",payload:new{zoneId=zone.ZoneID,seed,
                 formation=Plan.Formation.ToString(),condition=Plan.Condition,landscape=Plan.Landscape,objects,water});

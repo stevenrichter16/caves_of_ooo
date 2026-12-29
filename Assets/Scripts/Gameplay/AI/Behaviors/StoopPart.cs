@@ -140,11 +140,13 @@ namespace CavesOfOoo.Core
             if (!seen && playerTarget) MessageLog.Add("The dive is over.");
             if (ShadePart.CoversFromAbove(zone, mark))
             {
+                WildAttackHooks.Emit(self, mark, WildAttack.PullUp);
                 Record("StoopMissed", victim, "overhead-cover");
                 if (seen) MessageLog.Add("The dive breaks off at the cover.");
             }
             else if (LandBeside(zone, MarkX, MarkY) && there)
             {
+                WildAttackHooks.Emit(self, mark, WildAttack.Dive);
                 Record("StoopHit", victim, null);
                 if (seen)
                 {
@@ -157,6 +159,7 @@ namespace CavesOfOoo.Core
             }
             else
             {
+                WildAttackHooks.Emit(self, mark, there ? WildAttack.PullUp : WildAttack.Miss);
                 Record("StoopMissed", victim, there ? "no-landing" : "moved");
                 if (seen)
                 {

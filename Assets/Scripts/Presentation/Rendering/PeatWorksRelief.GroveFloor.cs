@@ -96,7 +96,7 @@ namespace CavesOfOoo.Rendering
                 if ((uint)slot<forestFrames.Length)forestFrames[slot]=original;
             }
             if (zone.TileState.Get(x,y) is not { IsEmpty:false })
-                ground=At(duff[y*Zone.Width+x]);
+                ground=atlas.GroveFloor(duff[y*Zone.Width+x], x, y, Step);
         }
 
         private static bool Herb(Entity owner) =>

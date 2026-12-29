@@ -88,10 +88,10 @@ namespace CavesOfOoo.Rendering
             // Each bone is five sprite pixels. Move the stance to bring
             // the grip within a bent arm's reach, before solving the elbow.
             // The hand stays pinned to the glass and the glass to the outlet.
-            const float ArmBone = 5f, WorkingReach = 8.4f;
             internal Vector2 stillWrist, stillElbow;
             void FitStillArm(Vector2 wrist)
             {
+                RollShoulder(wrist);
                 var span = wrist-shoulder;
                 if (span.sqrMagnitude > WorkingReach*WorkingReach)
                 {
@@ -103,11 +103,8 @@ namespace CavesOfOoo.Rendering
                     actorX += step.x;
                     actorY += step.y;
                     shoulder += (Vector2)step;
-                    span = wrist-shoulder;
                 }
-                var normal = new Vector2(span.y,-span.x).normalized;
-                float bend = Mathf.Sqrt(Mathf.Max(0,ArmBone*ArmBone-span.sqrMagnitude*.25f));
-                stillElbow = shoulder + span*.5f + normal*bend;
+                stillElbow = WorkBend(shoulder,wrist);
                 stillWrist = wrist;
             }
 

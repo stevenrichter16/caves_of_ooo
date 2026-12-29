@@ -1,3 +1,4 @@
+using CavesOfOoo.Core;
 using UnityEngine;
 
 namespace CavesOfOoo.Rendering
@@ -64,7 +65,7 @@ namespace CavesOfOoo.Rendering
                 "g............",
                 "gpppppppppp..",
                 "gpddddddddpph",
-                "ghhhhhhhhhh..",
+                "ghhhhhhhhhhh.",
                 "g............",
                 ".g...........");
 
@@ -110,12 +111,14 @@ namespace CavesOfOoo.Rendering
                 "gpppdp",
                 ".gdddp");
 
-            private static readonly WeaponProfile Flanges = new(5, 2, 0, 2,
-                "..hhp.",
-                ".spddp",
-                "gghhhp",
-                ".spddp",
-                "..ppd.");
+            private static readonly WeaponProfile Flanges = new(6, 3, 0, 3,
+                "...hh..",
+                "..hppp.",
+                ".ggdkdp",
+                "gshhhhp",
+                ".ggdkdp",
+                "..pddd.",
+                "...dd..");
 
             private static readonly WeaponProfile ElbowPipe = new(3, 1, 0, 1,
                 "shhp",
@@ -178,7 +181,7 @@ namespace CavesOfOoo.Rendering
                 _ => null
             };
 
-            private void PaintMeleeWeapon(MeleeWeaponVisual v, Vector2 grip, float degrees, float length, float butt, float u)
+            private void PaintMeleeWeapon(MeleeWeaponVisual v, Vector2 grip, float degrees, float length, float butt, float u, float penetration = 0, bool pointFirst = false)
             {
                 // Looking at the pack, the haft passes beyond the torso.
                 // Let the actual hood and pack pixels occlude it on the way out.
@@ -194,7 +197,7 @@ namespace CavesOfOoo.Rendering
                 if (meleeNorth && v.IsOverhead) up = -up;
                 var tip = grip + along * length;
                 if (v.IsOverhead) tip -= up * HeadOffset(v);
-                if (v.Geometry == MeleeGeometry.Greatsword) tip += up + along;
+                if (!pointFirst && v.Geometry == MeleeGeometry.Greatsword) tip += up + along;
                 var end = grip - along * butt;
                 bool swordGrip = v.Geometry is MeleeGeometry.Sword or MeleeGeometry.Greatsword
                     or MeleeGeometry.Dagger or MeleeGeometry.ChoirSpine or MeleeGeometry.Stiletto
@@ -234,13 +237,13 @@ namespace CavesOfOoo.Rendering
                     Stroke(Vector2.Lerp(grip, socket, .38f), Vector2.Lerp(grip, socket, .64f),
                         v.Geometry == MeleeGeometry.Pipe ? Steel : Tan);
                 }
-                if (v.Element == MeleeElement.Fire)
+                if (v.Element == MeleeElement.Fire && penetration < length - 3)
                 {
                     // Small tongues of flame remain attached to the moving edge.
                     for (int k = 0; k < 3; k++)
                     {
                         float cycle = Mathf.Repeat(u * 4 + k * .37f, 1);
-                        var root = Vector2.Lerp(grip, tip - along * thrustDepth, .45f + k * .21f);
+                        var root = Vector2.Lerp(grip, tip - along * (thrustDepth + penetration), .45f + k * .21f);
                         var flare = root + Vector2.up * (3 + 3 * cycle) - along * cycle;
                         surface.Line(R(root.x),R(root.y),R(flare.x),R(flare.y),Red,2,R(190*(1-cycle)));
                         surface.Line(R(root.x),R(root.y),R(flare.x),R(flare.y),Fire,1,R(240*(1-cycle)));
@@ -249,12 +252,15 @@ namespace CavesOfOoo.Rendering
                 }
                 // Keep the pommel behind the hood, but show the unburied
                 // point over defenders that have their own sprite renderer.
-                var blade = v.IsThrust || v.IsOverhead ? front : surface;
-                StampMeleeHead(blade, profile, v, tip, along, up, scale, u);
+                bool returning = !v.IsThrust && !v.IsOverhead && !v.IsMace && u > v.Contact + .19f;
+                if (v.Mycelium != MyceliumKind.None && u < v.Contact && penetration + thrustDepth <= 0 &&
+                    SpellFxSettings.Mode != SpellFxMode.Off)
+                    GraftWindup(surface, v, socket, tip, v.RisingCut ? -up : up, u/v.Contact);
+                StampMeleeHead(returning ? surface : front, profile, v, tip, along, up, scale, u, thrustDepth + penetration);
             }
 
             private void StampMeleeHead(Sheet surface, WeaponProfile p, MeleeWeaponVisual v, Vector2 tip,
-                Vector2 along, Vector2 up, float scale, float u)
+                Vector2 along, Vector2 up, float scale, float u, float buried)
             {
                 int width = p.Rows[0].Length, height = p.Rows.Length;
                 int x = R(tip.x), y = R(tip.y);
@@ -262,12 +268,13 @@ namespace CavesOfOoo.Rendering
                 float rise = Mathf.Max(p.EdgeY + .5f, height - p.EdgeY - .5f);
                 int rx = Mathf.CeilToInt(Mathf.Abs(along.x) * span + Mathf.Abs(up.x) * rise);
                 int ry = Mathf.CeilToInt(Mathf.Abs(along.y) * span + Mathf.Abs(up.y) * rise);
-                int shade = ((v.PrimaryColor & 0xfefefe) >> 1) + ((v.PrimaryColor & 0xfcfcfc) >> 2);
+                var ink = GraftInk(v);
+                int shade = ((ink.Face & 0xfefefe) >> 1) + ((ink.Face & 0xfcfcfc) >> 2);
 
                 // A single glint passes through the bevel as the weapon turns.
                 // Enchanted metals carry it in the inset or ridge itself.
                 int shine = Mathf.FloorToInt((u - .25f) * width / .46f);
-                int accent = v.Element switch
+                int accent = v.Mycelium != MyceliumKind.None ? ink.Bud : v.Element switch
                 {
                     MeleeElement.Fire or MeleeElement.Lightning => GoldLight,
                     MeleeElement.Ice or MeleeElement.Sonic => Foam,
@@ -291,11 +298,11 @@ namespace CavesOfOoo.Rendering
                     if (mark == '.') continue;
                     // Clip the edge and its outline at the same moving surface.
                     // Retain the original profile and grip-to-tip distance.
-                    float burial = thrustDepth + i * along.x + j * along.y;
-                    if (thrustDepth > 0 && burial > .25f) continue;
+                    float burial = buried + i * along.x + j * along.y;
+                    if (buried > 0 && burial > .25f) continue;
                     if (pass == 0)
                     {
-                        if (thrustDepth <= 0)
+                        if (buried <= 0)
                             surface.Box(x + i - 1, y + j - 1, 3, 3, Ink);
                         else
                             for (int oy = -1; oy <= 1; oy++)
@@ -306,14 +313,14 @@ namespace CavesOfOoo.Rendering
                     }
                     int color = mark switch
                     {
-                        'g' => v.GuardColor,
+                        'g' => v.Mycelium != MyceliumKind.None && row == p.EdgeY ? ink.Bud : ink.Guard,
                         's' => Steel,
-                        'h' => v.HighlightColor,
+                        'h' => ink.Edge,
                         'd' => shade,
                         'k' => Ink,
-                        _ => v.PrimaryColor
+                        _ => ink.Face
                     };
-                    if (col == shine && mark == 'p') color = v.HighlightColor;
+                    if (col == shine && mark == 'p') color = ink.Edge;
                     if (col == shine && mark == 'h') color = accent;
                     if (mark == 's' && v.Element == MeleeElement.Lightning && u > .32f && u < .64f)
                         color = White;

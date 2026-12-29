@@ -1,0 +1,103 @@
+using CavesOfOoo.Core;
+using UnityEngine;
+
+namespace CavesOfOoo.Rendering
+{
+    public partial class EnvironmentSpriteRenderer
+    {
+        // Match _StepRings in FoliageWind.shader. Keep the most recent contacts
+        // in a crowd, including several strides from the same walker.
+        const int MaxWaterSteps = 16;
+        struct WaterContact
+        {
+            internal int Slot;
+            internal float Start, Size;
+            internal Vector2 Feet;
+            internal Entity Walker;
+            internal AnimatedEntityRenderer Actors;
+        }
+        readonly WaterContact[] steps = new WaterContact[MaxWaterSteps];
+        readonly Vector4[] rings = new Vector4[MaxWaterSteps];
+        int stepCount, shownSteps;
+
+        bool WetSlot(int slot)
+        {
+            var art = windArt[slot];
+            return art.r == WaterSurface || art.r == InletVerge || art.g == WaterSurface;
+        }
+
+        void WaterStep(Entity actor, int source, int destination, int dx, int dy, AnimatedEntityRenderer actors)
+        {
+            bool leaving = !WetSlot(destination);
+            int slot = leaving ? source : destination;
+            if (leaving && !WetSlot(source)) return;
+            bool small = CellStride.IsSmall(actor);
+            var feet = new Vector2(slot % Zone.Width * 16 + 8, slot / Zone.Width * 24 + 3);
+            // A planted foot presses just behind the centre. A departing
+            // foot pulls a smaller eddy towards the bank as it lifts.
+            feet += new Vector2(dx,dy) * (leaving ? 2 : -1);
+            if (stepCount == MaxWaterSteps)
+            {
+                stepCount--;
+                System.Array.Copy(steps, 1, steps, 0, stepCount);
+            }
+            steps[stepCount++] = new WaterContact
+            {
+                Slot = slot, Feet = feet, Size = (small ? .72f : 1f) * (leaving ? .68f : 1f),
+                Walker = leaving ? null : actor, Actors = actors, Start = -1
+            };
+        }
+
+        // A stride can slow down on a long frame, or be interrupted by the
+        // next step. Only wait while this walker is still approaching this cell.
+        internal bool BeforePlant(Entity walker, AnimatedEntityRenderer actors, int slot, float leadSeconds = 0)
+        {
+            if (walker == null) return false;
+            var cell = foliageZone.GetEntityCell(walker);
+            if (cell == null || (Zone.Height-1-cell.Y)*Zone.Width + cell.X != slot) return false;
+            if (actors && actors.BeforePlant(walker, leadSeconds)) return true;
+            return _tileWalks.TryGetValue(walker, out var walk) && walk.Cell == cell
+                && walk.Stride.BeforePlant(_walkClock - walk.Started + leadSeconds);
+        }
+
+        void AdvanceWaterSteps(float time)
+        {
+            if (stepCount == 0) return;
+            int kept = 0, visible = 0;
+            for (int i = 0; i < stepCount; ++i)
+            {
+                var step = steps[i];
+                if (!WetSlot(step.Slot)) continue;
+                if (step.Start < 0)
+                {
+                    if (BeforePlant(step.Walker, step.Actors, step.Slot))
+                    {
+                        steps[kept++] = step;
+                        continue;
+                    }
+                    step.Start = time;
+                    step.Walker = null;
+                    step.Actors = null;
+                }
+                float age = (time - step.Start) / (.42f + .40f*step.Size);
+                if (age >= 1) continue;
+                steps[kept++] = step;
+                float radius = step.Size * (3.5f + 11.5f * age * (2 - age));
+                float strength = step.Size * (1 - Mathf.SmoothStep(0, 1, age));
+                rings[visible++] = new Vector4(step.Feet.x, step.Feet.y, radius, strength);
+            }
+            if (kept < stepCount) System.Array.Clear(steps, kept, stepCount-kept);
+            stepCount = kept;
+            ShowSteps(visible);
+        }
+
+        void ShowSteps(int count)
+        {
+            if (count == 0 && shownSteps == 0) return;
+            shownSteps = count;
+            turfWind.Ripples(rings, count);
+            plantWind.Ripples(rings, count);
+            vergeWind.Ripples(rings, count);
+        }
+    }
+}

@@ -54,6 +54,9 @@ namespace CavesOfOoo.Core
         /// <param name="chainDepth">Slides already taken in this
         /// originating move; ≥ <see cref="MAX_SLIDE_CHAIN"/> ⇒ no roll.</param>
         public static bool ResolveAfterMove(Entity mover, Zone zone, Cell landed, int chainDepth = 0)
+            => ResolveSlide(mover, zone, landed, chainDepth, null);
+
+        internal static bool ResolveSlide(Entity mover, Zone zone, Cell landed, int chainDepth, SlipTrail trail)
         {
             if (mover == null || zone == null || landed == null) return false;
             if (chainDepth >= MAX_SLIDE_CHAIN) return false;
@@ -102,9 +105,18 @@ namespace CavesOfOoo.Core
             // Illegal destination ⇒ the slip happened, nothing moved.
             int d = rng.Next(DirX.Length);
             int nx = landed.X + DirX[d], ny = landed.Y + DirY[d];
+            // Recursive slides resolve in a single turn. Publish one complete
+            // path after the last landing, without making any extra rolls.
+            bool outer = trail == null;
+            if (outer && chainDepth >= 0 && EntityVisualHooks.SlipCallback != null) trail = new SlipTrail(landed);
             bool displaced = false;
             if (zone.CanPlaceFootprint(mover, nx, ny) && !BodyHasOtherCreature(zone, mover, nx, ny))
-                displaced = MovementSystem.ForceMoveTo(mover, zone, nx, ny, slipChain: chainDepth + 1);
+                displaced = MovementSystem.Slide(mover, zone, nx, ny, chainDepth + 1, trail);
+            if (trail != null)
+            {
+                if (!displaced) { trail.BlockedX = DirX[d]; trail.BlockedY = DirY[d]; }
+                if (outer && zone.GetEntityCell(mover) == trail.End) EntityVisualHooks.EmitSlip(mover, trail);
+            }
 
             if (Diag.IsChannelEnabled("liquid"))
             {

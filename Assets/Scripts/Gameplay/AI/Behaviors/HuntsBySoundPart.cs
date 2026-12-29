@@ -42,6 +42,7 @@ namespace CavesOfOoo.Core
             int index = Find(sounds, source);
             if (index >= 0) sounds[index].Tick = WorldClock.CurrentTick;
             else sounds.Add(new HeardSound { Source = source, Tick = WorldClock.CurrentTick });
+            EntityVisualHooks.EmitWildlife(ParentEntity, ParentEntity?.SpatialZone, WildlifeGesture.Listen, source);
         }
 
         internal void Forget(Entity source)

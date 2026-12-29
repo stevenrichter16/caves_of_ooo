@@ -102,6 +102,7 @@ namespace CavesOfOoo.Skills
             // encountered (one cell SHORT of them, so we can swing).
             // Stop on first solid wall (one cell short, so we don't
             // walk into it). Otherwise advance.
+            var origin = ctx.Zone.GetEntityCell(actor);
             int x = actorPos.x;
             int y = actorPos.y;
             Entity hitTarget = null;
@@ -159,17 +160,23 @@ namespace CavesOfOoo.Skills
                     else if (MessageLog.Revision == beforeMove) MessageLog.Add("You cannot charge that way.");
                 }
                 else if (moved) MessageLog.Add(actor.GetDisplayName() + " finishes charging.");
+                if (moved)
+                    EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity, ctx.Zone.GetEntityCell(actor),
+                        MeleeAbility.ChargingStrike, origin);
                 return moved;
             }
 
             // Swing with bonus damage. Snapshot HP, fire normal attack,
             // measure damage dealt, apply bonus = +50% of dealt damage.
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, hitTarget, weapon.ParentEntity, contact,
+                MeleeAbility.ChargingStrike, origin);
             var strike = CombatSystem.PerformSingleAttack(
                 attacker: actor, defender: hitTarget,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
                 attackSourceDesc: "(Charging Strike)",
                 emitAttackVisual: actor.HasTag("Player") && contact.ShowsOccupant(hitTarget));
+            animation?.Record(strike);
 
             if (hitTarget.GetStatValue("Hitpoints") > 0 && actor.GetStatValue("Hitpoints")>0 && actor.SpatialZone==ctx.Zone)
             {

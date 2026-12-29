@@ -464,6 +464,112 @@ namespace CavesOfOoo.Tests
             f.Idle();
         }
 
+        [TestCase(1)]
+        [TestCase(-1)]
+        public void MountedPumpCompressesWithoutLiftingTheTraveler(int side)
+        {
+            using var f = new Fixture();
+            var bank = f.Zone.GetCell(8+side,9);
+            EntityVisualHooks.EmitPump(f.Actor,f.Zone,f.Zone.GetCell(8+2*side,9),
+                f.Zone.GetCell(8+side,10),"bog-mire",bank);
+            var art = typeof(AnimatedEntityRenderer).GetField("_work",I).GetValue(f.Actors);
+            var hand = art.GetType().GetField("workWrist",I);
+            float low = float.PositiveInfinity, high = float.NegativeInfinity;
+            for (int n=1;n<=49;n++)
+            {
+                f.Tick(1f/60);
+                Assert.AreEqual(0,f.Body.transform.localPosition.y,.001f,$"feet at frame {n}");
+                Assert.AreEqual(side < 0,f.Body.flipX);
+                if (n<10 || n>32) continue;
+                var wrist = (Vector2)hand.GetValue(art);
+                low = Mathf.Min(low,wrist.y);
+                high = Mathf.Max(high,wrist.y);
+            }
+            Assert.Greater(high-low,4.5f,"The plunger must still travel through the hand stroke.");
+        }
+
+        [Test]
+        public void EveryToolUsesTheTravelersSleevesOnBothSidesOfTheGrip()
+        {
+            using var f = new Fixture();
+            var tools = new HashSet<string>();
+            var site = f.Zone.GetCell(9,9);
+            Sprite workSprite = null;
+            foreach (ToolGesture gesture in Enum.GetValues(typeof(ToolGesture)))
+            {
+                // Only a commissioned intake provisioner can salt meat at
+                // the rack. SetTray and GatherTray cover the traveller's tray.
+                if (gesture == ToolGesture.SaltMeat)
+                {
+                    EntityVisualHooks.EmitTool(f.Actor,f.Zone,f.Zone.GetEntityCell(f.Actor),gesture,"PaleSalt");
+                    f.Tick(1f/60);
+                    f.Idle();
+                    Assert.AreNotSame(workSprite,f.Body.sprite);
+                    continue;
+                }
+                var materials = gesture switch
+                {
+                    ToolGesture.SetCampFixture => new[] { "CampHearth","CampAwning","CampBedroll","CampGuard",
+                        "CampBox","BaseChest","TimberWallPanel","HingedTimberDoor" },
+                    ToolGesture.FillGourd => new[] { "RaingourdCup","SunbladderShell","DrawgourdShell" },
+                    ToolGesture.SetFishTrap or ToolGesture.TakeTrapFish => new[] { "CampFishTrap","WovenFishTrap" },
+                    ToolGesture.DrinkGourd => new[] { "SunbladderShell" },
+                    ToolGesture.LightTorch or ToolGesture.LightCandle => new[] { "Campfire" },
+                    ToolGesture.BrewWardOil => new[] { "LampOil" },
+                    ToolGesture.CookMeal => new[] { "CutlassPerch" },
+                    ToolGesture.StrikeFlint => new[] { "oil" },
+                    _ => new string[] { null }
+                };
+                foreach (var material in materials)
+                {
+                    if (gesture is ToolGesture.PumpMire or ToolGesture.HandPump)
+                        EntityVisualHooks.EmitPump(f.Actor,f.Zone,f.Zone.GetCell(7,9),site,"water",
+                            gesture == ToolGesture.PumpMire ? f.Zone.GetCell(8,10) : null);
+                    else EntityVisualHooks.EmitTool(f.Actor,f.Zone,site,gesture,material);
+                    var art = typeof(AnimatedEntityRenderer).GetField("_work",I).GetValue(f.Actors);
+                    var type = art.GetType();
+                    var near = type.GetField("leading",I);
+                    var far = type.GetField("supporting",I);
+                    var tool = type.GetField("tool",I).GetValue(art).ToString();
+                    tools.Add(tool);
+                    // An anvil uses the same hammer stroke and receipt.
+                    if (gesture == ToolGesture.DressWithHammer) tools.Add("SmithAnvil");
+
+                    for (int n=1;n<=49;n++)
+                    {
+                        f.Tick(1f/60);
+                        var first = near.GetValue(art);
+                        var second = far.GetValue(art);
+                        string at = $"{tool} {gesture}, frame {n}";
+                        Assert.True(first != null || second != null,at);
+                        Check(first,at);
+                        Check(second,at);
+                        workSprite ??= f.Body.sprite;
+                        Assert.AreSame(workSprite,f.Body.sprite,at);
+                        Assert.AreEqual(Vector3.one,f.Body.transform.localScale,at);
+                        if (gesture == ToolGesture.HandPump)
+                            Assert.Less(Mathf.Abs(f.Body.transform.localPosition.y),.001f,at);
+                    }
+                    f.Tick(1f/60);
+                    f.Idle();
+                }
+            }
+            CollectionAssert.AreEquivalent(Enumerable.Range(0,ToolFieldGuide.Count)
+                .Select(i => ToolFieldGuide.Chapter(i).Split('\t')[0]),tools);
+
+            static void Check(object arm,string at)
+            {
+                if (arm == null) return;
+                Vector2 Joint(string name) => (Vector2)arm.GetType().GetField(name,I).GetValue(arm);
+                var root = Joint("Shoulder");
+                var elbow = Joint("Elbow");
+                var hand = Joint("Hand");
+                Assert.AreEqual(5,Vector2.Distance(root,elbow),.01,at);
+                Assert.AreEqual(5,Vector2.Distance(elbow,hand),.01,at);
+                Assert.Less(Vector2.Distance(root,hand),9.2f,at);
+            }
+        }
+
         [TestCase(ToolGesture.BrewWardOil, 1,0)]
         [TestCase(ToolGesture.BrewWardOil,-1,0)]
         [TestCase(ToolGesture.BrewWardOil,0,-1)]
@@ -677,7 +783,19 @@ namespace CavesOfOoo.Tests
             f.Tick(.22f);
             var layer = f.Actors.transform.Find("Tool action").GetComponent<SpriteRenderer>();
             Assert.True(layer.enabled);
-            Assert.That(layer.sprite.texture.GetPixels32().Count(p => p.a != 0), Is.GreaterThan(24));
+            // Only the grip crosses a fixture. The sleeve is part of the
+            // player sprite, so check the actual joint on both layers.
+            var art = typeof(AnimatedEntityRenderer).GetField("_work",I).GetValue(f.Actors);
+            var hand = (Vector2)art.GetType().GetField("workWrist",I).GetValue(art);
+            var elbow = (Vector2)art.GetType().GetField("workElbow",I).GetValue(art);
+            int Foot(string key) => (int)art.GetType().GetField(key,I).GetValue(art);
+            Vector2 Local(Vector2 joint) => joint-new Vector2(Foot("actorX"),Foot("actorY"))+body.sprite.pivot;
+            bool Opaque(Texture2D sheet,Vector2 point) =>
+                sheet.GetPixel(Mathf.RoundToInt(point.x),Mathf.RoundToInt(point.y)).a > .99f;
+            Assert.True(Opaque(layer.sprite.texture,hand),"Missing grip on the implement.");
+            Assert.True(Opaque(body.sprite.texture,Local(hand)),"Sleeve missed the wrist.");
+            Assert.True(Opaque(body.sprite.texture,Local(elbow)),"Missing bend in the sleeve.");
+            Assert.AreEqual(Vector3.one,body.transform.localScale);
             if (dx != 0) Assert.AreEqual(dx < 0, body.flipX);
             Assert.AreSame(body, f.Body);
             Assert.AreEqual(1, f.Actors.ActiveViewCount);
@@ -944,6 +1062,51 @@ namespace CavesOfOoo.Tests
                 Assert.False(f.Shadow.enabled);Assert.AreEqual(Color.white,f.Body.color);
             }
         }
+        [Test] public void SaintsLaceHoldsTheFanUntilContactEvenWhenNoHpIsLost()
+        {
+            using var f = new Fixture();
+            var target = Actor("warded","MarlbackScrabbler");
+            Assert.True(f.Zone.AddEntity(target,9,9));
+            f.Frame();
+            f.Tick(.01f);
+            Assert.True(target.ApplyEffect(new SaintsLaceEffect(),target,f.Zone));
+            f.Tick(1.25f);
+            var fan = f.ActorRoot.transform.Find("Saint's Lace • fans").GetComponent<MeshFilter>().sharedMesh;
+            int full = fan.vertexCount;
+            Assert.Greater(full,0);
+            EntityVisualHooks.EmitAttack(f.Actor,target,f.Zone);
+            CombatSystem.ApplyDamage(target,3,f.Actor,f.Zone);
+            Assert.AreEqual(20,target.GetStatValue("Hitpoints"));
+            var at = f.Zone.GetEntityCell(target);
+            Assert.True(f.Actors.WaitingForVisibleContact(target,at));
+            f.Tick(.02f);
+            Assert.AreEqual(full,fan.vertexCount);
+            f.Tick(.95f);
+            Assert.False(f.Actors.WaitingForVisibleContact(target,at));
+            f.Tick(.8f);
+            Assert.That(fan.vertexCount,Is.InRange(1,full-1));
+            // The west fan faced the attacker and was lost.
+            Assert.Greater(fan.vertices.Min(p=>p.x),8.3f);
+        }
+
+        [Test] public void SaintsLaceFollowsTheDisplayedFeetDuringAStride()
+        {
+            using var f = new Fixture();
+            f.Tick(.01f);
+            Assert.True(f.Actor.ApplyEffect(new SaintsLaceEffect(),f.Actor,f.Zone));
+            f.Tick(1.5f);
+            var fan = f.ActorRoot.transform.Find("Saint's Lace • fans").GetComponent<MeshFilter>().sharedMesh;
+            // WeatherPixels keeps a fixed world-sized culling box.
+            float Center() => (fan.vertices.Min(p=>p.x)+fan.vertices.Max(p=>p.x))*.5f;
+            float start = Center();
+            Assert.That(start,Is.EqualTo(8.5f).Within(.1f));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Tick(.04f);
+            Assert.That(Center(),Is.EqualTo(f.View.position.x).Within(.1f));
+            f.Tick(.25f);
+            Assert.That(Center(),Is.EqualTo(start+1).Within(.1f));
+        }
+
         [Test] public void NativeAcceptedMissShowsAttackButBeforeMeleeAttackVetoDoesNot()
         {
             using(var f = new Fixture())

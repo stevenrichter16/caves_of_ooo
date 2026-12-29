@@ -94,6 +94,11 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity,
+                contact, MeleeAbility.Slam);
+            var push = animation?.WatchPush(target);
+            if (push != null) push.Moving = true;
+
             // Push target up to SLAM_DISTANCE cells in slamDir.
             // Stop early if blocked by solid terrain or another creature.
             int cellsPushed = 0;
@@ -130,6 +135,11 @@ namespace CavesOfOoo.Skills
                 cellsPushed++;
             }
 
+            if (push != null)
+            {
+                push.Moving = false;
+                push.Collision = wallHits != 0;
+            }
             // Entry reactions may remove or kill the pushed owner.
             if (ctx.Zone.GetEntityCell(target) == null || target.GetStatValue("Hitpoints", 1) <= 0)
                 return true;
@@ -163,6 +173,8 @@ namespace CavesOfOoo.Skills
             // The obstruction suffers one physical impact, not a second melee swing or recursive launch.
             if (collisionOwner != null && collisionOwner.SpatialZone == ctx.Zone && !string.IsNullOrEmpty(weapon.BaseDamage))
             {
+                if (push is { Cancelled: false } && collisionOwner.HasTag("Creature"))
+                    animation.WatchPush(collisionOwner, secondary: true);
                 var impact = new Damage(DiceRoller.Roll(weapon.BaseDamage, ctx.Rng));
                 impact.AddAttribute("Bludgeoning");
                 var loss = CombatSystem.DamageLossText.ForSkill(actor, collisionOwner, ctx.Zone, "collision",
@@ -199,7 +211,8 @@ namespace CavesOfOoo.Skills
             // capped at 4 turns even on a chain-of-walls slam.
             int stunDuration = System.Math.Max(1,
                 System.Math.Min(MAX_STUN_DURATION, cellsPushed + wallHits));
-            target.ApplyEffect(new StunnedEffect(stunDuration), actor, ctx.Zone);
+            bool stunned = target.ApplyEffect(new StunnedEffect(stunDuration), actor, ctx.Zone);
+            if (push != null) push.Stunned = stunned;
 
             return true;
         }

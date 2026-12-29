@@ -378,6 +378,7 @@ namespace CavesOfOoo.Core
             World = SpreadWayhousePlan.BindForSave(ZoneManager, World);
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
+            World = Bloodstain.BindForSave(ZoneManager, World);
             WorldClock.SaveCalendar(TurnManager, World ?? Player);
             bool upper=false;
             if (ZoneManager!=null)
@@ -475,6 +476,7 @@ namespace CavesOfOoo.Core
 
             LairStacks.Restore(state.ZoneManager, state.World);
             PeatWorksMap.Restore(state.ZoneManager, state.World);
+            Bloodstain.Restore(state.ZoneManager, state.World);
             WorldClock.LoadCalendar(state.TurnManager, state.World ?? state.Player);
             if (state.ZoneManager != null)
             {

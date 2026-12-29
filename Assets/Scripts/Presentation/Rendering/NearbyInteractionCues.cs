@@ -128,7 +128,7 @@ namespace CavesOfOoo.Rendering
                 flipped[index]=flip;
                 if (rim)
                 {
-                    var rect=sprite.rect;
+                    var rect=actor ? motion.InteractionBounds(sprite) : sprite.rect;
                     properties.SetVector(Box,new Vector4(rect.x,rect.y,rect.width,rect.height));
                     properties.SetVector(Flip,new Vector4(flip?-1:1,1,0,0));
                 }

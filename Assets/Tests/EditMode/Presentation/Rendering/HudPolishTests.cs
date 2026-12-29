@@ -28,6 +28,8 @@ namespace CavesOfOoo.Tests
         [TestCase("Galvanism_GroundSurge", SkillHudIcon.GroundSurge)]
         [TestCase("Cryomancy_RimeGrip", SkillHudIcon.RimeGrip)]
         [TestCase("Spellcraft_Calm", SkillHudIcon.Calm)]
+        [TestCase("Spellcraft_SharedWound", SkillHudIcon.SharedWound)]
+        [TestCase("Spellcraft_SaintsLace", SkillHudIcon.SaintsLace)]
         public void ActualPowerIdentitySelectsDistinctIcon(string power, SkillHudIcon expected)
         {
             var player = Player("Wrong display name", power, out var ability);

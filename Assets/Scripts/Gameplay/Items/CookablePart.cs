@@ -12,11 +12,12 @@ namespace CavesOfOoo.Core
         public string Into = "";
 
         public bool OwnsInventoryReceipt(string command)
-            => ParentEntity?.GetPart<CookablePart>() == this && (CookingService.IsCookAt(command) || SaltCuring.IsCommand(command));
+            => ParentEntity?.GetPart<CookablePart>() == this
+                && (CookingService.IsCookAt(command) || CookingService.IsPortion(command) || SaltCuring.IsCommand(command));
 
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
-            guide.How.Add("Choose Cook in your pack to cook the whole stack.");
+            guide.How.Add("Choose Cook beside a fire. With a stack, you can cook one or all of it.");
             if (SaltCuring.Accepts(MaterialReactionResolver.Factory, ParentEntity))
             {
                 guide.Notes.Add(SaltCuring.Instructions);
@@ -57,8 +58,11 @@ namespace CavesOfOoo.Core
                 var zone = e.GetParameter<Zone>("Zone");
                 var cell = e.GetParameter<Cell>("Cell");
                 foreach (var fire in CookingService.AuthoredFiresAt(actor, zone, cell))
-                    actions.AddAction("Cook", CookOverLabel(fire), CookingService.CookAt(zone, fire), '\0', 19, time: ActionTime.OneAction)
+                {
+                    var row = actions.AddAction("Cook", CookOverLabel(fire), CookingService.CookAt(zone, fire), '\0', 19, time: ActionTime.OneAction)
                         .InGroup(ToolGroups.Cook).AtVisibleEntity(zone, fire);
+                    OfferWorldPortions(row);
+                }
                 return true;
             }
             if (e.ID == "GetInventoryActions")
@@ -79,7 +83,7 @@ namespace CavesOfOoo.Core
                 e.Handled = true;
                 return false;
             }
-            if (command != "Cook" && !CookingService.IsCookAt(command)) return true;
+            if (command != "Cook" && !CookingService.IsCookAt(command) && !CookingService.IsPortion(command)) return true;
             // Bootstrap already wires the real content factory for food transformations.
             if (!CookingService.TryCook(e.GetParameter<Entity>("Actor"), ParentEntity, e.GetParameter<Zone>("Zone"),
                 MaterialReactionResolver.Factory, e.GetParameter<InventoryTransaction>("InventoryTransaction"), command)) return true;
@@ -107,9 +111,11 @@ namespace CavesOfOoo.Core
                 {
                     if (station.HasPart<CampfirePart>())
                     {
-                        authored ??= actions.AddAction("Cook", CookNearbyLabel, "Cook", 'c', 19)
+                        if (authored != null) continue;
+                        authored = actions.AddAction("Cook", CookNearbyLabel, "Cook", 'c', 19)
                             .AsRecipe(PackRecipeCategory.Food, title, result, preview.Details,
                                 highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName);
+                        AddPackPortion(authored, null);
                         key = '\0';
                         continue;
                     }
@@ -120,10 +126,35 @@ namespace CavesOfOoo.Core
                     key = '\0';
                     foreach (var cell in zone.GetOccupiedCells(station))
                         if (CookingService.VisibleContact(actor, cell)) row.AtCell(cell.X, cell.Y);
+                    OfferWorldPortions(row);
+                    AddPackPortion(row, station);
                 }
+            }
+
+            void AddPackPortion(InventoryAction whole, Entity fire)
+            {
+                if (count < 2) return;
+                whole.WithRecipeVariant("All " + count);
+                var one = actions.AddAction("CookOne", fire == null ? "cook one beside a fire" : "cook one over " + fire.GetDisplayName(),
+                    CookingService.Portion(whole.Command, count, 1), '\0', 18, time: ActionTime.OneAction);
+                one.AsRecipe(PackRecipeCategory.Food, title, title, preview.Details,
+                    highlights: preview.Highlights, purpose: preview.Purpose, recipeId: "cook:" + ParentEntity.BlueprintName).WithRecipeVariant("One");
             }
         }
 
         private static string CookOverLabel(Entity fire) => "cook this stack over " + fire.GetDisplayName();
+
+        private void OfferWorldPortions(InventoryAction whole)
+        {
+            int count = ParentEntity?.GetPart<StackerPart>()?.StackCount ?? 1;
+            if (count < 2) return;
+            InventoryAction Portion(int quantity)
+                => new InventoryAction("Cook", whole.Display, CookingService.Portion(whole.Command, count, quantity), '\0', whole.Priority)
+                {
+                    Via = ParentEntity, Time = ActionTime.OneAction, VisibleWorldTarget = whole.VisibleWorldTarget,
+                    Hint = quantity == 1 ? "Cook one and keep the rest raw." : $"Cook all {count} together."
+                };
+            whole.WorldMenuOptions = new[] { ("One", Portion(1)), ("All " + count, Portion(count)) };
+        }
     }
 }

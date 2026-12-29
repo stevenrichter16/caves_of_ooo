@@ -135,6 +135,8 @@ namespace CavesOfOoo.Core
                         MovementSystem.TryMoveTo(self, zone, them.X, them.Y);
                 }
                 Record("Dragged", target, 0);
+                if (zone.GetEntityCell(target) == next)
+                    WildAttackHooks.Emit(self, next, WildAttack.Haul, target);
                 string who = MessageLog.CanObserve(self) ? MessageLog.CombatName(self, target, zone) : "Something";
                 MessageLog.AddObserved(target, who + (target.HasTag("Player") ? " drags you toward the water!" : " drags " + target.GetDisplayName() + " toward the water!"));
                 return true;

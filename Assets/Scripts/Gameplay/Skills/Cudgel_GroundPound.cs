@@ -90,6 +90,9 @@ namespace CavesOfOoo.Skills
             if (MessageLog.CanObserve(actor))
                 MessageLog.Add(actor.HasTag("Player") ? "You pound the ground!" : actor.GetDisplayName() + " pounds the ground!");
 
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity,
+                ctx.Zone.GetEntityCell(actor), MeleeAbility.GroundPound);
+
             // Damage roll per target (independent rolls keep the per-
             // hit RNG variance honest — a low-roll target still gets
             // stunned + knocked back, which is the real value).
@@ -99,6 +102,7 @@ namespace CavesOfOoo.Skills
                 var target = targets[i];
                 if (ctx.Zone.GetEntityCell(target) == null || target.GetStatValue("Hitpoints") <= 0) continue;
 
+                var push = animation?.WatchPush(target);
                 // Roll the weapon's base damage, scale to 75%, floor at 1.
                 int rolled = !string.IsNullOrEmpty(weapon.BaseDamage)
                     ? DiceRoller.Roll(weapon.BaseDamage, ctx.Rng)
@@ -114,7 +118,7 @@ namespace CavesOfOoo.Skills
                 // Stun + knockback (only if defender survived).
                 if (target.GetStatValue("Hitpoints") > 0)
                 {
-                    target.ApplyEffect(new StunnedEffect(STUN_DURATION),
+                    bool stunned = target.ApplyEffect(new StunnedEffect(STUN_DURATION),
                         actor, ctx.Zone);
 
                     // Push 1 cell away from actor. SPELLCRAFT SM1
@@ -124,7 +128,13 @@ namespace CavesOfOoo.Skills
                     // copies. Behaviour is unchanged: same solid check,
                     // same creature-occupancy check, same re-resolve of
                     // the target's current position.
+                    if (push != null)
+                    {
+                        push.Stunned = stunned;
+                        push.Moving = true;
+                    }
                     SkillCombatHelpers.TryPush(actor, target, ctx.Zone);
+                    if (push != null) push.Moving = false;
                 }
             }
 

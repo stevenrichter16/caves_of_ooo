@@ -69,6 +69,9 @@ namespace CavesOfOoo.Core
                 brain.SetPersonallyHostile(actor);
                 TurnManager.Active.AddEntity(defender);
             }
+            EntityVisualHooks.EmitWildlife(actor, zone, WildlifeGesture.Litter);
+            foreach (var defender in defenders)
+                EntityVisualHooks.EmitWildlife(defender, zone, WildlifeGesture.Emerge, actor);
             MessageLog.Add("Sixteen pricklebrows spill from the litter around the disturbed nest!");
             if (Diag.IsChannelEnabled("worldgen"))
                 Diag.Record("worldgen", "PricklebrowNestDisturbed", ParentEntity, actor,

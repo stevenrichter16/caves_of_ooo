@@ -9,9 +9,11 @@ namespace CavesOfOoo.Skills
         public override bool OnCommand(SkillEventContext ctx)
         {
             var actor=ctx?.Attacker;
-            if(actor==null||ctx.Zone?.GetEntityCell(actor)==null||actor.HasEffect<EnGardeEffect>()
-                ||BladeDefense.FindLongBlade(actor)==null)return false;
-            return actor.ApplyEffect(new EnGardeEffect(),actor,ctx.Zone);
+            if (actor == null || ctx.Zone?.GetEntityCell(actor) is not Cell cell || actor.HasEffect<EnGardeEffect>()
+                || BladeDefense.FindLongBlade(actor) is not MeleeWeaponPart weapon) return false;
+            if (!actor.ApplyEffect(new EnGardeEffect(), actor, ctx.Zone)) return false;
+            EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity, cell, MeleeAbility.EnGarde);
+            return true;
         }
     }
 }

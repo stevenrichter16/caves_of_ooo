@@ -137,7 +137,7 @@ namespace CavesOfOoo.Rendering
             {
                 released=true;
                 var def=SpellFxCatalog.Find(power.Id);
-                if(def!=null)
+                if(def!=null && outcome!=Effect.SharedWound && outcome!=Effect.SaintsLace)
                 {
                     float duration=effects.Play(sequence,def);
                     if(duration>0) contact=Release+effects.LastContactSeconds;
@@ -217,7 +217,9 @@ namespace CavesOfOoo.Rendering
             int x=L(X(target.Cell),X(end),move),y=L(Y(target.Cell),Y(end),move);
             bool sliding=target.Moved && move>0 && move<1;
             bool passive=shape==Pattern.Miss && t>1.41f && t<1.91f;
-            bool hurt=landing && t<contact+.27f && outcome!=Effect.Peace;
+            float woundTime = contact + (index==0 ? .66f : 1.05f);
+            bool hurt=outcome==Effect.SharedWound ? t>=woundTime && t<woundTime+.19f :
+                landing && t<contact+.27f && outcome!=Effect.Peace;
             var state=passive?EntityVisualState.Attack:hurt?EntityVisualState.Hurt:
                 sliding?EntityVisualState.Walk:EntityVisualState.Idle;
             var art=people.LocalAsset(PeatWorksFigures.Watch+index);
@@ -230,6 +232,33 @@ namespace CavesOfOoo.Rendering
             if(!landing || outcome==Effect.Flare || outcome==Effect.Cool || outcome==Effect.Volt
                 || outcome==Effect.Drain && shape!=Pattern.Shot) Mark(x,y,power.Before);
             if(!landing) return;
+            if (outcome == Effect.SharedWound)
+            {
+                if (index > 0)
+                {
+                    var anchor = sequence.Targets[0].Cell;
+                    int a=X(anchor), b=Y(anchor)+3;
+                    int side = y>b ? 1 : -1;
+                    float growth = S(contact,contact+.4f);
+                    float pulse = U(contact+.66f,woundTime);
+                    for (int j=0; j<=R(24*growth); j++)
+                    {
+                        float u=j/24f;
+                        int px=L(a,x,u)+R(2*Mathf.Sin(j*.39f));
+                        int py=b+j*side;
+                        bool hot=pulse>0 && pulse<1 && Mathf.Abs(pulse-u)<.15f;
+                        back.Dot(px,py,hot?Red:Light);
+                        if (j%6==3)
+                        {
+                            int tip=px+(j%12==3 ? 4 : -4);
+                            back.Line(px,py,tip,py+side*2,hot?Red:Purple);
+                            back.Dot(tip,py+side*2,Leaf);
+                        }
+                    }
+                }
+                if (hurt) Tag(x,y+22,index==0?"-10":"-3",Red);
+                return;
+            }
             Burst(x,y+12,contact,tint,11,16);
             if(outcome!=Effect.Last || index==sequence.Targets.Count-1) Mark(x,y,outcome);
             if(outcome==Effect.Bleed) Mark(actorX,actorY,Effect.Bleed);

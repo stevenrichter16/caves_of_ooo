@@ -359,7 +359,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(zone.HasDunePass || zone.HasFirebreak) MakeDuneTiles(pixels,layout);
-            if (Preview && !zone.HasHoneyBank) BuildPlatformPreview(zone, pixels);
+            if (Style!=PlatformArtMode.Original && !zone.HasHoneyBank) BuildPlatformPreview(zone, pixels);
             sheet.SetPixels32(pixels);
             sheet.Apply(false,true);
         }

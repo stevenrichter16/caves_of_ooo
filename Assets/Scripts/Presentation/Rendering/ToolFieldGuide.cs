@@ -32,6 +32,7 @@ namespace CavesOfOoo.Rendering
         string counter;
 
         PeatWorksFigures people;
+        PeatWorksFigures.WorkBody workingBody;
         PeatWorksPalette land;
         FlatBlinkAtlas eyes;
         Material paper;
@@ -166,6 +167,7 @@ namespace CavesOfOoo.Rendering
             hud.Clear();
             Air();
             player.transform.localRotation=Quaternion.identity;
+            work.BeginPose(true);
             actorX=77; actorY=44;
             moving=false; crouch=0; strike=false;
             if (magic) CastLesson(); else DrawLesson();
@@ -186,6 +188,7 @@ namespace CavesOfOoo.Rendering
             Destroy(paper);
             effects?.Dispose();
             spellSound?.Dispose();
+            workingBody?.Dispose();
             people?.Dispose();
             land?.Dispose();
             eyes?.Dispose();

@@ -67,6 +67,7 @@ namespace CavesOfOoo.Rendering
                     int x=3+N(10), y=6+N(17), leaves=3+N(4);
                     bool bloom = damp > 0 && N(3)==0;
                     Span(x-3,y,6,turf[1]); Span(x-1,y+1,4,turf[2]);
+                    bladeRoot=y;
                     for (int k=0;k<leaves;k++)
                     {
                         int dx=N(6)-3, sx=x+dx/2, tx=x+dx+N(3)-1;
@@ -80,6 +81,7 @@ namespace CavesOfOoo.Rendering
                         }
                         else if (N(3)==0) Dot(tx,y-height,g[6]);
                     }
+                    bladeRoot=-1;
                 }
             }
 

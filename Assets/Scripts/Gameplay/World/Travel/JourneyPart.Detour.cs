@@ -84,7 +84,15 @@ namespace CavesOfOoo.Core
                 bool persistent = !player && yieldingHere && permit.ReviewAfter > 0;
                 permit.Decision = WalkResponse.Yield;
                 permit.Refuge = Cursor;
-                permit.ReviewAfter = player ? 0 : Retry(persistent ? 600 : 120);
+                // Head-on walkers that both replan on the same turn can
+                // choose the same side lane forever. Give one the first
+                // survey by stable worker ID. Both still try the direct
+                // step every turn, and either may find a way around.
+                bool second = !player && !persistent && people?.Any(e => e != actor
+                    && e.GetPart<JourneyPart>() is { Enrolled: true } other
+                    && other.Next is { } next && next.Equals(Current)
+                    && string.CompareOrdinal(WorkerID, other.WorkerID) > 0) == true;
+                permit.ReviewAfter = player ? 0 : Retry(persistent ? 600 : second ? 240 : 120);
                 if (!persistent) return;
             }
             else

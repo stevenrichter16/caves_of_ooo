@@ -250,12 +250,20 @@ def impact(s,f,resisted):
 
 FAMILIES={
  'Projectile':'Kindle IceLance ArcBolt Quench AcidSpray Calm EmberSpit',
- 'Beam':'EmberVein RailSpike', 'Chain':'Overload', 'GroundLine':'GroundSurge Oilmark Undertow',
+ 'Beam':'EmberVein RailSpike', 'Chain':'Overload', 'GroundLine':'GroundSurge Oilmark Undertow CausticTrail',
  'Cone':'FlameJet Backdraft JetBlast ShatteredRime', 'Lob':'DrenchLob ConjureWater',
  'Ring':'Conflagration RimeNova Thunderclap ColdSnap BacklashCoil StormAnvil RenderedSteam VerdigrisBloom SunderingWord',
  'Field':'GlacialWall Hearthwarm ConjureRain ScaldingVeil',
- 'Inscription':'Pyroclasm Frostbind RimeGrip HangingBolt StillHeart HollowCoin BloodletterLedger Fulmination KindleFlame FlamingHands',
- 'Ward':'HeartFlame Hibernate ArcaneSurge LeyTap WardGleam ChillDraft DryingBreeze',
+ 'Inscription':'Pyroclasm Frostbind RimeGrip HangingBolt StillHeart HollowCoin BloodletterLedger Fulmination KindleFlame FlamingHands CausticDraw SharedWound',
+ 'Ward':'HeartFlame Hibernate ArcaneSurge LeyTap WardGleam ChillDraft DryingBreeze SaintsLace',
+}
+# Authored variants don't advance the original rotation. The Choir's cast
+# timings also drive the turn gate while the native fungal art grows.
+AUTHORED = {
+    'Corrosion_CausticTrail': dict(Variant=2),
+    'Corrosion_CausticDraw': dict(Variant=3, ReverseTravel=True),
+    'Spellcraft_SharedWound': dict(Variant=3, CastDuration=.2, ImpactDuration=.32),
+    'Spellcraft_SaintsLace': dict(Variant=2, CastDuration=.2, ImpactDuration=.42),
 }
 SCHOOLS=dict(zip(('Pyromancy','Cryomancy','Galvanism','Hydromancy','Corrosion','Spellcraft','Rites'),PALETTES))
 RITE_IMPACT={'StormAnvil':'lightning','HangingBolt':'lightning','RenderedSteam':'water','ScaldingVeil':'water','Fulmination':'lightning','ShatteredRime':'ice','StillHeart':'ice','VerdigrisBloom':'acid'}
@@ -282,7 +290,14 @@ def main():
         dest=OUT/f'{s}_impact.png'; sheet.save(dest); metadata(dest)
         cd.text((6,y*64+4),s,fill=PALETTES[s][2]); contact.alpha_composite(sheet,(112,y*64))
         for f in range(6): contact.alpha_composite(detail(s,2,f),(6+f*16,y*64+24))
+    definitions=spell_definitions()
+    dest=ROOT/'Assets/Resources/Content/Data/SpellVisuals.json'; dest.write_text(json.dumps({'Definitions':definitions},indent=2)+'\n'); metadata(dest)
+    preview=ROOT/'Docs/SpellFx-atlas-preview.png'; contact.resize((contact.width*3,contact.height*3),Image.Resampling.NEAREST).save(preview)
+    print(f'Generated {len(definitions)} spell definitions and 14 registered pixel sheets.')
+
+def spell_definitions():
     definitions=[]
+    variant=0
     for prefix,school in SCHOOLS.items():
         data=json.loads((ROOT/f'Assets/Resources/Content/Data/Skills/{prefix}.json').read_text())
         for tree in data['Skills']:
@@ -293,11 +308,14 @@ def main():
                 if family is None: raise ValueError('Explicit family required: '+cls)
                 domestic=spell in ('KindleFlame','Hearthwarm','ChillDraft','ConjureWater','DryingBreeze','WardGleam')
                 rite=prefix=='Rites'; payoff=RITE_IMPACT.get(spell,school) if rite else school
-                definitions.append(dict(ID=cls,School=school,Family=family,DetailSheet=f'Sprites/SpellFx/{school}_detail',ImpactSheet=f'Sprites/SpellFx/{payoff}_impact',CastDuration=.08 if domestic else .12,ChargeDuration=.05 if domestic else .18 if rite else .1,StepDuration=.025,ImpactDuration=.14 if domestic else .25 if rite else .2,AftermathDuration=.1 if domestic else .18,Domestic=domestic,IsRite=rite,ReverseTravel=spell=='Undertow',Variant=len(definitions)%6))
+                row=dict(ID=cls,School=school,Family=family,DetailSheet=f'Sprites/SpellFx/{school}_detail',ImpactSheet=f'Sprites/SpellFx/{payoff}_impact',CastDuration=.08 if domestic else .12,ChargeDuration=.05 if domestic else .18 if rite else .1,StepDuration=.025,ImpactDuration=.14 if domestic else .25 if rite else .2,AftermathDuration=.1 if domestic else .18,Domestic=domestic,IsRite=rite,ReverseTravel=spell=='Undertow',Variant=variant)
+                if cls in AUTHORED:
+                    row.update(AUTHORED[cls])
+                else:
+                    variant=(variant+1)%6
+                definitions.append(row)
     for cls,school in [('Pyromancy_ScorchRetort','fire'),('Cryomancy_FrostRetort','ice'),('Galvanism_ShockRetort','lightning'),('Corrosion_AcidRetort','acid')]:
         definitions.append(dict(ID=cls,School=school,Family='Inscription',DetailSheet=f'Sprites/SpellFx/{school}_detail',ImpactSheet=f'Sprites/SpellFx/{school}_impact',CastDuration=0,ChargeDuration=0,StepDuration=.025,ImpactDuration=.12,AftermathDuration=.06,Domestic=True))
-    dest=ROOT/'Assets/Resources/Content/Data/SpellVisuals.json'; dest.write_text(json.dumps({'Definitions':definitions},indent=2)+'\n'); metadata(dest)
-    preview=ROOT/'Docs/SpellFx-atlas-preview.png'; contact.resize((contact.width*3,contact.height*3),Image.Resampling.NEAREST).save(preview)
-    print(f'Generated {len(definitions)} spell definitions and 14 registered pixel sheets.')
+    return definitions
 
 if __name__=='__main__': main()

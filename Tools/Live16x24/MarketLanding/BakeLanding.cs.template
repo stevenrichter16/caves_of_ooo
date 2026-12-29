@@ -1,0 +1,74 @@
+// Optional authoring tool. Only needed to regenerate the original scene layout.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CavesOfOoo.Rendering;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+namespace CavesOfOoo.Editor
+{
+    public static class BakeLanding
+    {
+#pragma warning disable CS0649 // JSON
+        [Serializable] class Stamp { public string group, name, role; public int x, y, order; }
+        [Serializable] class Layout { public Stamp[] items; }
+#pragma warning restore CS0649
+        public static void Build()
+        {
+            const string sheet = "Assets/Art/MarketLanding/Quayside.png";
+            var sprites = AssetDatabase.LoadAllAssetsAtPath(sheet).OfType<Sprite>().ToDictionary(s => s.name);
+            var layout = JsonUtility.FromJson<Layout>(File.ReadAllText("Library/MarketLanding.json"));
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var camera = new GameObject("Market Landing") { tag = "MainCamera" };
+            camera.transform.position = new Vector3(0, 0, -10);
+            var view = camera.AddComponent<Camera>();
+            view.orthographic = true;
+            view.orthographicSize = 426 / 64f;
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = new Color32(1,67,59,255);
+            view.allowHDR = view.allowMSAA = false;
+            camera.AddComponent<AudioListener>();
+            var landing = camera.AddComponent<MarketLanding>();
+            var material = AssetDatabase.GetBuiltinExtraResource<Material>("Sprites-Default.mat");
+            var groups = new Dictionary<string, Transform>();
+            var floating = new List<SpriteRenderer>();
+            var reflections = new List<SpriteRenderer>();
+            foreach (var item in layout.items)
+            {
+                if (!groups.TryGetValue(item.group, out var group))
+                    groups.Add(item.group, group = new GameObject(item.group).transform);
+                var obj = new GameObject(item.name);
+                obj.transform.SetParent(group);
+                obj.transform.position = MarketLanding.Position(item.x, item.y);
+                var renderer = obj.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprites[item.name];
+                renderer.sharedMaterial = material;
+                renderer.sortingOrder = item.order;
+                switch (item.role)
+                {
+                    case "hero": landing.traveler = renderer; break;
+                    case "feet": landing.shadow = renderer; break;
+                    case "porter": landing.porter = renderer; break;
+                    case "load": landing.load = renderer; break;
+                    case "rope": landing.rope = renderer; break;
+                    case "glints": reflections.Add(renderer); break;
+                    case "float": floating.Add(renderer); break;
+                }
+            }
+            Sprite[] Frames(string name, int count) => Enumerable.Range(0, count).Select(i => sprites[name+i]).ToArray();
+            landing.dockhand = Frames("porter", 2);
+            landing.north = Frames("north", 4);
+            landing.east = Frames("east", 4);
+            landing.south = Frames("south", 4);
+            landing.glints = Frames("gleam", 5);
+            landing.reflections = reflections.ToArray();
+            landing.floating = floating.ToArray();
+            if (!EditorSceneManager.SaveScene(scene, DefaultSceneLoader.MarketLandingScenePath))
+                throw new IOException("Could not save Market Landing");
+            Debug.Log($"Market Landing saved with {sprites.Count} sprites and {layout.items.Length} objects.");
+        }
+    }
+}

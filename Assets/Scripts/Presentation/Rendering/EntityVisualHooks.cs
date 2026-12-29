@@ -2,6 +2,8 @@ using System;
 
 namespace CavesOfOoo.Core
 {
+    internal enum WildlifeGesture { Listen, Graze, Tear, Bristle, Flare, Emerge, Litter }
+
     public enum ToolGesture
     {
         CastNet, Chop, Till, Scrape, FillSkin,
@@ -14,7 +16,7 @@ namespace CavesOfOoo.Core
         SetCampFixture, CookMeal, DirectHeat, PlaceLantern, CrackQuartz, SleepOnRoll,
         StoreInBox, StoreInChest, AssignGuard, SwingDoor, SpikeDoor, WedgeDoor, FitSled,
         SoundFloor, MarkTrail, PushCloud, FanCloud, ChargeRod, Discharge, GroundCharge,
-        BraceWall, PlantBoots, LayHush, LoadTrap, LayTrap
+        BraceWall, PlantBoots, LayHush, LoadTrap, LayTrap, SaltMeat
     }
 
     internal static class ToolPlacement
@@ -23,6 +25,16 @@ namespace CavesOfOoo.Core
             or ToolGesture.SetFishTrap or ToolGesture.SetIntake or ToolGesture.SetBench
             or ToolGesture.SetStill or ToolGesture.SetTrough or ToolGesture.SetCampFixture
             or ToolGesture.CrackQuartz or ToolGesture.LayHush or ToolGesture.LayTrap;
+    }
+
+    // A slide can turn a corner or come back to its starting cell. Preserve
+    // the actual landings, including the direction of a failed last attempt.
+    internal sealed class SlipTrail
+    {
+        internal readonly Cell[] Cells = new Cell[LiquidSlipSystem.MAX_SLIDE_CHAIN + 1];
+        internal int Steps, BlockedX, BlockedY;
+        internal Cell End => Cells[Steps];
+        internal SlipTrail(Cell start) { Cells[0] = start; }
     }
 
     public delegate void EntityMovedVisualHandler(
@@ -42,6 +54,94 @@ namespace CavesOfOoo.Core
         int sourceX, int sourceY, int targetX, int targetY, float duration);
     public delegate void EntityDamageVisualHandler(Entity target, Entity source, Zone zone, int amount, bool lethal);
     public delegate void EntityDeathVisualHandler(Entity target, Entity killer, Zone zone, int x, int y);
+
+    internal enum MeleeAbility
+    {
+        Shank, Flurry, Backstab, Lunge, Disengage, EnGarde, FollowThrough,
+        Berserk, HookAndDrag, RendArmor, Whirlwind, Conk, Disarm, ChargingStrike,
+        Slam, GroundPound
+    }
+
+    // The simulation resolves all strikes before the next frame. Capture the
+    // disclosed contact up front, then append only the direct rolls the skill
+    // actually made. A reactive attack never adds a beat to the sequence.
+    internal sealed class MeleeSequence
+    {
+        internal readonly Entity Actor, Target, Weapon;
+        internal readonly Cell Contact, Origin;
+        internal readonly Entity Dropped;
+        internal bool Rider;
+        internal bool Self => Actor == Target;
+        internal bool EffectOnly => Ability is MeleeAbility.RendArmor or MeleeAbility.Disarm;
+        internal bool RequiresRoll => !Self && !EffectOnly && Ability != MeleeAbility.Slam;
+
+        // Both cudgel pushes resolve without a to-hit roll. Track each
+        // disclosed owner through its own committed forced movement.
+        internal sealed class Knockback
+        {
+            internal Entity Target;
+            internal Cell From, To;
+            internal bool Moving, Collision, Secondary, Stunned, Lethal, Damaged, Cancelled;
+            internal int Distance => System.Math.Max(System.Math.Abs(To.X - From.X), System.Math.Abs(To.Y - From.Y));
+        }
+        internal readonly System.Collections.Generic.List<Knockback> Pushes;
+
+        internal Knockback WatchPush(Entity target, bool secondary = false)
+        {
+            var cell = Contact.ParentZone.GetEntityCell(target);
+            if (cell == null || !cell.IsVisible || !cell.Explored || !cell.ShowsOccupant(target)) return null;
+            var push = new Knockback { Target = target, From = cell, To = cell, Secondary = secondary };
+            Pushes.Add(push);
+            return push;
+        }
+
+        // A spin may resolve in a different order from the visible sweep.
+        // Keep its recipients separate from Flurry's successive hand strikes.
+        internal sealed class SweepContact
+        {
+            internal Entity Target;
+            internal Cell Cell;
+            internal MeleeStrikeResult Result;
+        }
+        internal readonly System.Collections.Generic.List<SweepContact> Sweep;
+
+        internal SweepContact Watch(Entity target)
+        {
+            var cell = SpatialQuery.ClosestCell(Contact.ParentZone, target, Contact.X, Contact.Y);
+            if (cell == null || !cell.IsVisible || !cell.Explored || !cell.ShowsOccupant(target)) return null;
+            var cut = new SweepContact { Target = target, Cell = cell };
+            Sweep.Add(cut);
+            return cut;
+        }
+        internal readonly MeleeAbility Ability;
+        internal string FlankStrikeId;
+        private readonly MeleeStrikeResult[] strikes;
+        internal int Count { get; private set; }
+        internal MeleeStrikeResult this[int index] => strikes[index];
+
+        internal MeleeSequence(Entity actor, Entity target, Entity weapon, Cell contact, MeleeAbility ability,
+            Cell origin = null, Entity dropped = null)
+        {
+            Actor = actor;
+            Target = target;
+            Weapon = weapon;
+            Contact = contact;
+            Ability = ability;
+            Origin = origin ?? contact.ParentZone?.GetEntityCell(actor);
+            Dropped = dropped;
+            if (ability == MeleeAbility.Whirlwind)
+                Sweep = new System.Collections.Generic.List<SweepContact>(8);
+            if (ability is MeleeAbility.Slam or MeleeAbility.GroundPound)
+                Pushes = new System.Collections.Generic.List<Knockback>(ability == MeleeAbility.Slam ? 2 : 8);
+            strikes = new MeleeStrikeResult[ability == MeleeAbility.Flurry ? Skills.ShortBlades_Flurry.FLURRY_STRIKE_COUNT : 1];
+        }
+
+        internal void Record(MeleeStrikeResult strike)
+        {
+            if (strike.Outcome != MeleeStrikeOutcome.Cancelled && Count < strikes.Length)
+                strikes[Count++] = strike;
+        }
+    }
 
     /// <summary>
     /// Presentation-only event surface for resolved simulation actions. Gameplay calls
@@ -74,13 +174,30 @@ namespace CavesOfOoo.Core
         {
             if (ToolCallback == null || actor == null || target == null
                 || zone?.GetEntityCell(actor) is not Cell origin || !InReach(zone, origin, target, gesture == ToolGesture.Discharge ? 2 : 1)) return;
-            if (!actor.HasTag("Player"))
+            if (gesture == ToolGesture.SaltMeat)
+            {
+                if (origin != target || material != "PaleSalt" || !actor.HasTag("IntakeProvisioner")
+                    || TurnManager.World?.GetPart<PreservationPart>() is not { } work || work.Customer != actor
+                    || !LocalLabor.AtStation(actor, work.Rack)
+                    || work.Counter?.GetPart<PaidCounterWorkPart>()?.LastWorked != WorldClock.CurrentTick) return;
+            }
+            else if (!actor.HasTag("Player") && gesture == ToolGesture.BottleInk)
+            {
+                if (origin != target || material != MeasuredGrimoireInk.LiquidId
+                    || actor.GetPart<LocalProducerPart>() is not { Goods: "InkVial" } job
+                    || string.IsNullOrEmpty(job.MerchantID)
+                    || !target.Objects.Exists(e => e.GetPart<ProductionBenchPart>() is { Goods: "InkVial" } bench
+                        && bench.MerchantID == job.MerchantID)) return;
+            }
+            else if (!actor.HasTag("Player"))
             {
                 var visit = actor.GetPart<GatheringVisitPart>();
                 if (visit?.Source == null || visit.Goods != material) return;
                 bool allowed = gesture switch
                 {
                     ToolGesture.FillGourd => visit.Source.GetPart<TendedPenPart>()?.CanReach(actor) == true,
+                    ToolGesture.Till => zone.GetEntityCell(visit.Source) == target
+                        && visit.Source.GetPart<CultivatedBedPart>()?.CanReach(actor) == true,
                     ToolGesture.Scrape => zone.GetEntityCell(visit.Source) == target
                         && visit.Source.GetPart<EvaporationBedPart>()?.CanReach(actor) == true,
                     _ => false
@@ -91,12 +208,33 @@ namespace CavesOfOoo.Core
         }
 
         public static EntityMovedVisualHandler MovedCallback { get; set; }
+        internal static Action<Entity, SlipTrail> SlipCallback { get; set; }
+
+        internal static void EmitSlip(Entity mover, SlipTrail trail)
+        {
+            try { SlipCallback?.Invoke(mover, trail); }
+            catch (Exception) { /* A presentation failure cannot undo a committed slip. */ }
+        }
         public static EntityInteractionVisualHandler InteractionCallback { get; set; }
         public static EntitySelfUseVisualHandler SelfUseCallback { get; set; }
         public static EntityAttackVisualHandler AttackCallback { get; set; }
+        internal static Action<MeleeSequence> MeleeSequenceCallback { get; set; }
+
+        internal static MeleeSequence BeginMeleeSequence(Entity actor, Entity target, Entity weapon, Cell contact, MeleeAbility ability,
+            Cell origin = null, Entity dropped = null)
+        {
+            if (MeleeSequenceCallback == null || actor?.HasTag("Player") != true || weapon == null ||
+                contact == null || !contact.IsVisible || !contact.Explored || !contact.ShowsOccupant(target)) return null;
+            var attack = new MeleeSequence(actor, target, weapon, contact, ability, origin, dropped);
+            try { MeleeSequenceCallback.Invoke(attack); }
+            catch (Exception) { /* Presentation observers cannot cancel an accepted action. */ }
+            return attack;
+        }
         public static EntityCastVisualHandler CastCallback { get; set; }
         public static EntityDamageVisualHandler DamageCallback { get; set; }
+        internal static Action<Entity, Entity, Zone, Entity, bool> WeaponHitCallback { get; set; }
         public static Action<Entity, Entity, Zone, Anatomy.BodyPart, Entity> DismemberCallback { get; set; }
+        internal static Action<Entity, Entity, Zone, Damage, Entity> FatalHitCallback { get; set; }
         public static EntityDeathVisualHandler DeathCallback { get; set; }
 
         public static void EmitMoved(
@@ -184,6 +322,12 @@ namespace CavesOfOoo.Core
             CastCallback?.Invoke(caster, zone, spellID, sourceX, sourceY, targetX, targetY, duration);
         }
 
+        internal static void EmitWeaponHit(Entity attacker, Entity target, Zone zone, Entity weapon, bool critical)
+        {
+            try { WeaponHitCallback?.Invoke(attacker, target, zone, weapon, critical); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+        }
+
         public static void EmitDamage(
             Entity target,
             Entity source,
@@ -202,17 +346,30 @@ namespace CavesOfOoo.Core
         public static void EmitDismember(Entity target, Entity source, Zone zone, Anatomy.BodyPart part, Entity limb)
             => DismemberCallback?.Invoke(target, source, zone, part, limb);
 
+        internal static Action<Entity, Zone, WildlifeGesture, Entity> WildlifeCallback;
+
+        internal static void EmitWildlife(Entity actor, Zone zone, WildlifeGesture gesture, Entity source = null)
+        {
+            try { WildlifeCallback?.Invoke(actor, zone, gesture, source); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); }
+        }
+
         public static void Reset()
         {
+            WildlifeCallback = null;
             ToolCallback = null;
             PumpCallback = null;
             MovedCallback = null;
+            SlipCallback = null;
             AttackCallback = null;
+            MeleeSequenceCallback = null;
             InteractionCallback = null;
             SelfUseCallback = null;
             CastCallback = null;
             DamageCallback = null;
+            WeaponHitCallback = null;
             DismemberCallback = null;
+            FatalHitCallback = null;
             DeathCallback = null;
         }
     }

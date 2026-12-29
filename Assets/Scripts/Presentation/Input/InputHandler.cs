@@ -2481,6 +2481,7 @@ namespace CavesOfOoo.Rendering
             }
 
             if(ability.Command=="CommandVault"){BeginVaultTargeting(ability,playerCell);return;}
+            if (ability.Command == Spellcraft_SharedWound.Command) { BeginWoundTargeting(ability,playerCell); return; }
 
             // Directional ability — enter targeting mode. Same as the
             // slot-based TryActivateAbility's directional path.
@@ -2916,7 +2917,7 @@ namespace CavesOfOoo.Rendering
             _lastLookMousePosition = mouse;
 
             int x, y;
-            if (_inputState == InputState.ThrowTargeting && CurrentZone.LevelOf(PlayerEntity) == WalkLevel.Upper)
+            if ((_inputState == InputState.ThrowTargeting || IsWoundTargeting) && CurrentZone.LevelOf(PlayerEntity) == WalkLevel.Upper)
             {
                 if (!ZoneRenderer.ScreenToDeckCell(mouse, Camera.main, out x, out y)) return false;
             }
@@ -3510,6 +3511,15 @@ namespace CavesOfOoo.Rendering
             {
                 MessageLog.Add($"{reachTarget.GetDisplayName()} is out of reach.");
                 _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            if (action.Command == ProductionBenchPart.TradeCommand)
+            {
+                _inputState = _worldActionMenuReturnState;
+                if (reachTarget?.GetPart<ProductionBenchPart>()?.TradeCounter(PlayerEntity, CurrentZone) is { } shop)
+                    OpenTrade(shop);
+                else MessageLog.Add("The shop is no longer available.");
                 return;
             }
 
@@ -4352,6 +4362,7 @@ namespace CavesOfOoo.Rendering
 
             // Recognize the command too: old saved ability rows retain direction metadata.
             if(ability.Command=="CommandVault"){BeginVaultTargeting(ability,playerCell);return;}
+            if (ability.Command == Spellcraft_SharedWound.Command) { BeginWoundTargeting(ability,playerCell); return; }
 
             // Enter targeting mode
             BeginDirectionalAbility(ability);
@@ -4377,6 +4388,7 @@ namespace CavesOfOoo.Rendering
             if (_hoe != null) { HandleHoeTargeting(); return; }
             if(IsMoveTargeting){HandleMoveTargeting();return;}
             if(_pendingAbility?.Command=="CommandVault"){HandleVaultTargeting();return;}
+            if (_pendingAbility?.Command == Spellcraft_SharedWound.Command) { HandleWoundTargeting(); return; }
             // Cancel on Escape
             if (InputHelper.GetKeyDown(KeyCode.Escape))
             {
@@ -4742,7 +4754,7 @@ namespace CavesOfOoo.Rendering
         /// </summary>
         private bool GetDirectionKeyDown(out int dx, out int dy)
         {
-            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsMoveTargeting || IsHoeTargeting || IsPanelTargeting || IsPourTargeting;
+            bool cursor = _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting || IsVaultTargeting || IsWoundTargeting || IsMoveTargeting || IsHoeTargeting || IsPanelTargeting || IsPourTargeting;
             if (cursor && NativeGamepadInput.TryDirection(true, out dx, out dy)) return true;
             if (!cursor && NativeGamepadInput.GetKeyDown(KeyCode.Return)
                 && NativeGamepadInput.TrySelectedDirection(out dx, out dy)) return true;

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         private Zone upperZone;
         private ArchwayArt upperArt;
-        private Tilemap masonry, streetSteps, upperObjects, upperLids, upperShadows;
+        private Tilemap masonry, streetSteps, upperObjects, upperLids, upperShadows, upperCrowns;
         private Tile upperShade;
         private bool cutaway;
 
@@ -69,7 +69,8 @@ namespace CavesOfOoo.Rendering
         private void BeginUpperFloor(Zone zone)
         {
             if (zone?.UpperLayout==null) zone=null;
-            if (zone==upperZone && (zone==null || upperArt.Preview==ArchwayArt.PreviewEnabled)) return;
+            if (zone==upperZone && (zone==null || (upperArt.Style==ArchwayArt.PlatformSetting &&
+                (!zone.HasHoneyBank || upperArt.HoneyStyle==ArchwayArt.HoneySetting)))) return;
             DisposeUpperFloor();
             if (zone==null) return;
             upperZone=zone;
@@ -79,6 +80,11 @@ namespace CavesOfOoo.Rendering
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
             streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
+            if(upperArt.Crowns.Count!=0)
+            {
+                upperCrowns=LeafLayer("Platform crests",OverlaySortingOrder+1);
+                upperCrowns.transform.localPosition=Vector3.up*3f;
+            }
             var shade=Resources.Load<Sprite>("Sprites/Actors/actor_shadow");
             if(shade) upperShade=upperArt.Icon(shade);
             upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder);
@@ -88,14 +94,15 @@ namespace CavesOfOoo.Rendering
         private void DisposeUpperFloor()
         {
             if (upperZone==null) return;
-            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids,upperShadows,cascadeLayer})
+            foreach (var layer in new[]{masonry,streetSteps,upperObjects,upperLids,upperShadows,cascadeLayer,upperCrowns,upperGrowth,upperLeaves})
             {
                 if (!layer) continue;
                 layer.gameObject.SetActive(false);
                 if (Application.isPlaying) Destroy(layer.gameObject);
                 else DestroyImmediate(layer.gameObject);
             }
-            masonry=streetSteps=upperObjects=upperLids=upperShadows=null;
+            masonry=streetSteps=upperObjects=upperLids=upperShadows=upperCrowns=null;
+            upperGrowth=upperLeaves=null;
             EndBuildingLayers();
             upperShade=null;
             cascadeLayer=null;
@@ -166,9 +173,13 @@ namespace CavesOfOoo.Rendering
                 if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
+                if(upperCrowns && upperArt.Crowns.TryGetValue(pair.Key,out var crown))
+                    PutUpper(upperCrowns,pos,known ? crown : null,floorTint);
 
                 Entity owner=visible && deck!=null && deck.IsVisible && deck.Explored
                     ? UpperOwner(deck) : null;
+                if (owner != null && (WaitingForPushRemains?.Invoke(deck, owner) == true ||
+                    AnimatedEntityRenderer.HasGroundPose(owner))) owner = null;
                 if(buildingRoot)
                     DrawBuilding(visible && deck is { IsVisible:true,Explored:true } ? deck : null,pos,tint,ref owner);
                 Tile tile=null;
@@ -214,6 +225,13 @@ namespace CavesOfOoo.Rendering
                     upperShadows.transform.localPosition=Vector3.up*((ArchwayArt.Lift+ArchwayArt.FootInset-11)/16f);
                 }
                 if(upperShadows) PutUpper(upperShadows,pos,standing ? upperShade : null,new Color(.16f,.07f,.04f,.41f));
+                ref var plants = ref windArt[pos.y * Zone.Width + x];
+                byte profile = tile && deck is { IsInterior:false } ? PlantProfile(owner) : (byte)0;
+                var stand = profile == Shrub ? new Stand(owner,tile,tint) :
+                    Walker(owner) ? new Stand(owner,null,tint) : default;
+                PaintStand(pos, visible ? deck : null, stand, plants.a, ref profile, true);
+                windDirty |= plants.a != profile;
+                plants.a = profile;
                 if(PutUpper(upperObjects,pos,tile,tint) && tile)
                 {
                     upperObjects.SetTransformMatrix(pos,standing

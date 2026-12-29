@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
                 float hit = Bump(peat?1.56f:1.68f,1.98f,2.39f)+Bump(peat?2.86f:2.99f,3.29f,3.83f);
                 ReachFixture(face,.23f*work+.68f*hit,work);
                 lean += wind*(peat?6:9);
+                shoulder = new Vector2(actorX,actorY)+Rotate(new Vector2(2,12-2*crouch),lean);
                 var carry = shoulder+new Vector2(5,-3);
                 float set = S(.73f,1.35f);
                 float lift = S(3.65f,4.58f);
@@ -41,14 +42,17 @@ namespace CavesOfOoo.Rendering
                     front.Dot(x+5,y+1,White);
                     Shine(x,y+3,3.64f,Foam);
                 }
-                if (t < 1.33f || t > 3.86f) Grip(blank+new Vector2(-4,1));
+                var pinch = blank+new Vector2(-4,1);
+                if (t < 1.33f || t > 3.86f) Grip(pinch);
                 else
                 {
                     float angle = Mathf.Lerp(55+(peat?39:54)*wind,20,hit);
                     var contact = face+Vector2.up*(t<1.98f?3:2);
                     var ready = shoulder+new Vector2(5-3*wind,1+5*wind);
                     var hand = Vector2.Lerp(ready,contact-Rotate(new Vector2(13,-5),angle),hit);
-                    Swing(R(hand.x),R(hand.y),angle,true);
+                    float liftHammer = S(1.33f,1.62f)*S(3.86f,3.56f);
+                    hand = Vector2.Lerp(pinch,hand,liftHammer);
+                    Swing(R(hand.x),R(hand.y),angle,true,world:true);
                 }
                 Burst(R(face.x),R(face.y)+3,1.98f,peat?Straw:Gold,7,10);
                 Burst(R(face.x),R(face.y)+2,3.29f,peat?Gold:GoldLight,10,13);

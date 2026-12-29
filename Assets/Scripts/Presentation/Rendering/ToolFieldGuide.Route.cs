@@ -11,7 +11,8 @@ namespace CavesOfOoo.Rendering
             if(sand)
             {
                 float step=S(3.02f,4.02f);
-                Stand(94-R(step*19),44,reach,step>0 && step<1);
+                // Walk alongside the mark instead of reaching across the body.
+                Stand(76+R(19*S(1.24f,2.92f))-R(step*20),44,reach,step>0 && step<1);
                 int x=85+R(20*S(1.24f,2.92f)),y=44;
                 if(t>1.15f)
                 {
@@ -156,6 +157,7 @@ namespace CavesOfOoo.Rendering
             else
             {
                 int gap=3+R(2*brace);
+                Hand(actorX+6+R(2*brace),52+R(3*brace));
                 for(int j=-1;j<=1;j+=2)
                 {
                     int x=actorX+gap*j;
@@ -171,9 +173,10 @@ namespace CavesOfOoo.Rendering
         {
             bool trap=tool==Tool.SpringTrap;
             float step=S(2.23f,3.77f);
-            Stand(trap?78:L(78,101,step),44,Bump(.8f,1.59f,2.22f),!trap && step>0 && step<1);
-            int x=L(87,101,S(.85f,1.86f)),y=L(54,44,S(.85f,1.86f));
-            if(t<1.69f) Hand(x-4,y+2);
+            float lower=S(.85f,1.86f), withdraw=S(1.86f,2.4f);
+            int stance=78+R(11*lower*(1-withdraw));
+            Stand(trap?stance:L(stance,101,step),44,Bump(.8f,1.75f,2.38f),!trap && step>0 && step<1);
+            int x=L(87,101,lower),y=L(54,44,lower);
             if(trap)
             {
                 WaterPatch(101,44,12,4);
@@ -206,6 +209,7 @@ namespace CavesOfOoo.Rendering
                 if(step>0 && step<.54f) back.Ring(actorX,44,R(step*17),3,Steel);
                 if(step>.8f) { front.Text(113,51,"...",Silver); Shine(113,54,3.83f,Silver); }
             }
+            if (withdraw<1) Hand(L(x-4,actorX+6,withdraw),L(y+2,53,withdraw));
         }
     }
 }

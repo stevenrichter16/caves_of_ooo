@@ -11,14 +11,30 @@ namespace CavesOfOoo.Rendering
         private const int Width = 16, Height = 24, Side = 32;
         private readonly Color32[] source = new Color32[Width * Height];
         private readonly Color32[] pose = new Color32[Side * Side];
+        private readonly BodySample sample = new();
         private readonly Texture2D texture;
         private Sprite original;
         private int foot, crown;
+        internal int SoleRows => (5 * (crown - foot) + 20) / 21;
         private Vector2 approach;
         public Vector2 Entry { get; private set; }
         public readonly Tile Tile;
         public readonly Sprite Frame;
         private bool flipped, headStrike;
+
+        internal Color32 Pixel(int x, int y) => source[y * Width + x];
+        internal bool Removed(LimbRegion loss, int x, int y)
+            => LimbSilhouette.Removed(loss, x, y, foot, crown);
+
+        internal bool ReadSilhouette(Sprite sprite)
+        {
+            if (!sprite || !sprite.texture) return false;
+            if (original == sprite) return true;
+            original = null;
+            if (!ReadFrame(sprite)) return false;
+            original = sprite;
+            return true;
+        }
 
         public MeleeTargetBody(bool tile = true)
         {
@@ -41,6 +57,7 @@ namespace CavesOfOoo.Rendering
 
         public void Dispose()
         {
+            sample.Dispose();
             if (Application.isPlaying)
             {
                 Object.Destroy(Frame);
@@ -55,61 +72,28 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // Migrated creatures can occupy a centred 16x16 frame within a
-        // 16x24 cell. Most imported creature sheets have Read/Write off.
-        // Read just the disclosed frame once when the source changes.
+        // Contact poses have a fixed 16x24 canvas. The same logical size
+        // can come from a packed or higher-density sheet.
         private bool ReadFrame(Sprite sprite)
         {
-            var rect = sprite.rect;
-            int height = (int)rect.height;
-            int start = (Height - height) / 2 * Width;
+            if (!sample.Read(sprite) || sample.Width != Width ||
+                sample.Height != 16 && sample.Height != Height) return false;
+            int start = (Height - sample.Height) / 2;
             System.Array.Clear(source, 0, source.Length);
-            var atlas = sprite.texture;
-            if (atlas.isReadable)
-            {
-                for (int y = 0; y < height; y++)
-                for (int x = 0; x < Width; x++)
-                    source[start + y * Width + x] = atlas.GetPixel((int)rect.x + x, (int)rect.y + y);
-            }
-            else
-            {
-                if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null) return false;
-                var previous = RenderTexture.active;
-                var buffer = RenderTexture.GetTemporary(Width, height, 0, RenderTextureFormat.ARGB32);
-                try
-                {
-                    var size = new Vector2(atlas.width, atlas.height);
-                    Graphics.Blit(atlas, buffer, rect.size / size, rect.position / size);
-                    RenderTexture.active = buffer;
-                    texture.ReadPixels(new Rect(0, 0, Width, height), 0, 0, false);
-                    var frame = texture.GetRawTextureData<Color32>();
-                    for (int y = 0; y < height; y++)
-                    for (int x = 0; x < Width; x++)
-                        source[start + y * Width + x] = frame[y * Side + x];
-                }
-                finally
-                {
-                    RenderTexture.active = previous;
-                    RenderTexture.ReleaseTemporary(buffer);
-                }
-            }
-
-            foot = Height;
-            crown = -1;
-            for (int i = 0; i < source.Length; i++)
-            {
-                if (source[i].a < 128) continue;
-                foot = Mathf.Min(foot, i / Width);
-                crown = i / Width;
-            }
+            for (int y = 0; y < sample.Height; ++y)
+            for (int x = 0; x < Width; ++x)
+                source[(start + y) * Width + x] = sample.Pixel(x, y);
+            foot = start + sample.Foot;
+            crown = start + sample.Crown;
             return crown - foot >= 6;
         }
 
         public bool Prepare(Sprite sprite, Vector2 direction, bool flip = false, bool overhead = false)
         {
-            if (!sprite || !sprite.texture || sprite.packed || sprite.pixelsPerUnit != 16 ||
-                sprite.rect.width != 16 || (sprite.rect.height != 24 && (Tile == null || sprite.rect.height != 16)) ||
-                sprite.pivot != new Vector2(8, Tile ? sprite.rect.height * .5f : 0)) return false;
+            if (!sprite || !sprite.texture) return false;
+            float scale = 16f / sprite.pixelsPerUnit;
+            if (sprite.pivot * scale != new Vector2(8, Tile ? sprite.rect.height * scale * .5f : 0) ||
+                !Tile && sprite.rect.height * scale != Height) return false;
             if (original == sprite && approach == direction && flipped == flip && headStrike == overhead) return true;
             flipped = flip;
             if (original != sprite)
@@ -178,29 +162,43 @@ namespace CavesOfOoo.Rendering
             float tuck = headTurn * (.85f * give * impact.Recoil - .55f * impact.Tug - 1.12f * fold);
             float dip = Mathf.Min((crown - Entry.y) * .4f, 1.4f * fold + .38f * impact.Tug);
             float collar = Mathf.Max(Entry.y + 1, crown - 1);
+            float waist = impact.Sword ? Mathf.Min(Entry.y - 1, Mathf.Lerp(foot, crown, .38f)) : foot + 2;
+            float hinge = impact.HeadStrike ? Mathf.Max(foot + 3, Entry.y - 4) : Entry.y;
+            if (impact.Sword)
+            {
+                // Keep the skull rigid above the collar. On the reverse
+                // view the struck row stays put and only the torso turns.
+                collar = Mathf.Max(Entry.y + 1, Mathf.Lerp(foot, crown, .72f));
+                tuck = impact.SwordShoulders.x - impact.Shift.x;
+                dip = impact.Shift.y - impact.SwordShoulders.y;
+            }
+            var check = CriticalStrikeArt.Reaction(impact) * give;
             System.Array.Clear(pose, 0, pose.Length);
             int last = -1;
             for (int y = foot; y <= crown; y++)
             {
-                // On an overhead blow preserve the skull as one rigid piece.
+                // On a head strike preserve the skull as one rigid piece.
                 // The knees and neck give under it. A thrust folds at the ribs.
-                float hinge = impact.Overhead ? Mathf.Max(foot + 3, Entry.y - 4) : Entry.y;
-                float body = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(foot + 2, hinge, y));
-                float head = impact.Overhead ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Entry.y, collar, y));
-                int dx = Mathf.RoundToInt(impact.Shift.x * body + tuck * head);
-                int dy = Mathf.RoundToInt(impact.Shift.y * body - dip * head - fall * (y - foot) * .42f);
-                int row = y + dy + (Side - Height) / 2;
-                int pinch = Mathf.RoundToInt(fold * head * (1 - head) * 4);
+                float body = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(waist, hinge, y));
+                float head = impact.HeadStrike ? 0 : Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Entry.y, collar, y));
+                float shoulders = impact.HeadStrike ? body : head;
+                int dx = Mathf.RoundToInt(impact.Shift.x * body + tuck * head + check.x * shoulders);
+                int dy = Mathf.RoundToInt(impact.Shift.y * body - dip * head + check.y * shoulders - fall * (y - foot) * .42f);
+                if ((impact.Loss & LimbRegion.Feet) == LimbRegion.Feet)
+                    dy -= Mathf.RoundToInt(SoleRows * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(impact.Contact, impact.Pull, impact.Progress)));
+                int row = Mathf.Clamp(y + dy + (Side - Height) / 2, 0, Side - 1);
+                int pinch = impact.Sword ? 0 : Mathf.RoundToInt(fold * head * (1 - head) * 4);
                 // Repeat only the intervening scanline when the body
                 // extends. Preserve the central seam while folding inward.
                 int first = last < 0 ? row : Mathf.Min(last + 1, row);
                 for (int x = 0; x < Width; x++)
                 {
                     Color32 ink = source[y * Width + x];
-                    if (ink.a == 0) continue;
+                    if (ink.a == 0 || Removed(impact.Loss, x, y)) continue;
                     int column = x + (Side - Width) / 2 + (flipped ? -dx : dx);
                     if (x <= 6) column += pinch;
                     else if (x >= 9) column -= pinch;
+                    if ((uint)column >= Side) continue;
                     for (int r = first; r <= row; r++) pose[r * Side + column] = ink;
                 }
                 last = row;

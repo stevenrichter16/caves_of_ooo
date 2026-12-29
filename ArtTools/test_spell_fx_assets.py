@@ -11,6 +11,13 @@ class SpellFxAssetsTests(unittest.TestCase):
     def setUp(self):
         self.defs = json.loads((ROOT/'Assets/Resources/Content/Data/SpellVisuals.json').read_text())['Definitions']
 
+    def test_regeneration_preserves_runtime_spell_timing_and_art(self):
+        if __package__:
+            from .coo_spell_fx import spell_definitions
+        else:
+            from coo_spell_fx import spell_definitions
+        self.assertCountEqual(spell_definitions(), self.defs)
+
     def test_registered_casts_are_covered(self):
         registered = set()
         for school in ('Pyromancy','Cryomancy','Galvanism','Hydromancy','Corrosion','Spellcraft','Rites'):

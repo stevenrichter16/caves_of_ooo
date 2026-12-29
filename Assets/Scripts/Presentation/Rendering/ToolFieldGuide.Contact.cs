@@ -18,9 +18,7 @@ namespace CavesOfOoo.Rendering
             {
                 back.Clear();
                 front.Clear();
-                lean=0;
-                armDrawn=false;
-                supportHand=null;
+                BeginPose(detailed);
                 Vector2 point=new(x,y);
                 if (gesture >= Core.ToolGesture.SetCampFixture) FieldAction(point);
                 else
@@ -84,17 +82,6 @@ namespace CavesOfOoo.Rendering
             private void Grip(Vector2 hand)
             {
                 WorkGrip(hand);
-            }
-
-            private void ArmTo(Vector2 elbow,Vector2 hand)
-            {
-                Stroke(shoulder,elbow,Ink,4);
-                Stroke(elbow,hand,Ink,3);
-                Stroke(shoulder,elbow,Wood,2);
-                Stroke(elbow,hand,Tan);
-                front.Oval(R(hand.x),R(hand.y),2,2,Ink);
-                front.Box(R(hand.x)-1,R(hand.y)-1,3,2,Tan);
-                front.Box(R(hand.x)-1,R(hand.y)+1,2,1,GoldLight);
             }
 
             private void StrikeAt(Vector2 spot)

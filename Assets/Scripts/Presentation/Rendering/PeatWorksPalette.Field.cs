@@ -10,6 +10,41 @@ namespace CavesOfOoo.Rendering
 
         private sealed partial class Painter
         {
+            // Only full pools reach the rim. Keep the receding puddle,
+            // damp ground and cracked bed on the existing supply frames.
+            private void FieldBasin(int mask,int band,bool salt)
+            {
+                if(band!=2){Basin(mask,band,salt);return;}
+                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+                int edge=salt ? (dusk?0x6c6878:0x857663) : (dusk?0x3f392c:0x615334);
+                int glint=salt ? (dusk?0xa5a9be:0xeee1b4) : (dusk?0x808055:0x9a9b54);
+                int shoal=salt ? (dusk?0x496c83:0x64969c) : (dusk?0x365454:0x526d5d);
+                int water=salt ? (dusk?0x2b4767:0x345f80) : (dusk?0x162c36:0x203c40);
+                int light=salt ? (dusk?0x678bab:0x8ec2c7) : (dusk?0x506d71:0x75998b);
+                for(int y=0;y<24;y++)
+                {
+                    int dy=System.Math.Min(n?24:y,s?24:23-y);
+                    int round=dy==0?4:dy==1?2:dy<4?1:0;
+                    // Keep the same depth across joined cell edges. A
+                    // short inward bend interrupts long straight banks.
+                    int left=w?0:round+(y>=9 && y<=13 ? 1 : 0);
+                    int right=e?15:15-round-(y>=5 && y<=7 ? 1 : 0);
+                    for(int x=left;x<=right;x++)
+                    {
+                        int depth=System.Math.Min(dy,System.Math.Min(w?16:x-left,e?16:right-x));
+                        int tone=depth==0 ? (N(6)==0?glint:edge) :
+                            depth==1 || depth==2 && N(3)==0 ? shoal : water;
+                        Dot(x,y,tone);
+                    }
+                }
+                // Small, staggered reflections. Never stripe the full tile.
+                int u=3+N(5),v=4+N(7);
+                Span(u,v,2+N(3),shoal);
+                Span(u+1,v,2,light);
+                Span(9-N(5),14+N(6),2+N(3),shoal);
+                if(salt)Dot(u+4,v-1,light);
+            }
+
             private void DrawFields()
             {
                 for(int i=0;i<64;i++)
@@ -30,10 +65,10 @@ namespace CavesOfOoo.Rendering
                     }
                     Start(FieldSalt+i,i+118);
                     Grassland(i%12);
-                    Basin(i%16,i/16,true);
+                    FieldBasin(i%16,i/16,true);
                     Start(FieldBog+i,i+218);
                     Grassland(i%12);
-                    Basin(i%16,i/16,false);
+                    FieldBasin(i%16,i/16,false);
                 }
                 for(int i=0;i<128;i++)
                 {
@@ -283,12 +318,14 @@ namespace CavesOfOoo.Rendering
                     int x=a+N(7)-3,y=b+N(5)-2,h=1+N(count);
                     int dir=j%2==0?-1:1;
                     Span(x-1,y,3,shade);
+                    bladeRoot=y;
                     for(int k=0;k<h;k++)
                     {
                         Dot(x+dir*(k/2),y-k,k==0?g[1]:g[3]);
                         Dot(x+dir*(k/2)+1,y-1-k,k==h-1 ? g[4] : g[2]);
                     }
                     if(i%12==9 && j%2==0)Dot(x+dir*(h/2)+1,y-1-h,g[6]);
+                    bladeRoot=-1;
                 }
             }
 

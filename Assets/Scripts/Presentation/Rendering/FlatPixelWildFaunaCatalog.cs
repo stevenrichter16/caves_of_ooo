@@ -282,8 +282,8 @@ namespace CavesOfOoo.Rendering
             return sprite;
         }
 
-        internal static Sprite PropIcon(string blueprint)
-            => Props.TryGet(blueprint, "", out var row)
+        internal static Sprite PropIcon(string blueprint, string state = "")
+            => Props.TryGet(blueprint, state, out var row)
                 ? IconSprite(Props, Resources.Load<Texture2D>(PropAtlasResourcePath), row, "prop", row.Frame) : null;
 
         internal bool TryBedroll(Zone zone, Entity owner, out Tile tile)
@@ -510,8 +510,16 @@ namespace CavesOfOoo.Rendering
             bool upperRole = UpperRole(owner.BlueprintName, out int upperIndex);
             if (owner.HasPart<StatusEffectsPart>())
             {
-                var e = Owned<StatusEffectsPart>(owner); var tint = e?.GetRenderColorOverride();
-                if (e == null || tint != null && !(upperRole && SharedBodies[upperIndex].Bloom && tint == SharedBodies[upperIndex].Color)) return false;
+                var e = Owned<StatusEffectsPart>(owner);
+                if (e == null) return false;
+                var tint = e.GetRenderColorOverride(out var source);
+                // These statuses already animate the live body. Retain the
+                // same sprite through the lethal tick instead of sampling a glyph.
+                bool afflicted = source is PoisonedEffect or BurningEffect or AcidicEffect && source.Owner == owner &&
+                    (source.Duration > 0 || source.Duration == Effect.DURATION_INDEFINITE) && owner.HasTag("Creature");
+                // Keep the wounded silhouette legible during the severance bleed.
+                bool severed = tint == "&r" && owner.GetEffect<BleedingEffect>() != null && LimbSilhouette.Missing(owner) != 0;
+                if (tint != null && !afflicted && !severed && !(upperRole && SharedBodies[upperIndex].Bloom && tint == SharedBodies[upperIndex].Color)) return false;
             }
             if (owner.HasPart<SpatialFootprintPart>())
             { var f = Owned<SpatialFootprintPart>(owner); if (f == null || f.Offsets.Length != 1 || f.Offsets[0] != Vector2Int.zero) return false; }

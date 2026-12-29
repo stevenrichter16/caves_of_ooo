@@ -159,6 +159,12 @@ namespace CavesOfOoo.Core
             _source = new Point(p.Item1, p.Item2);
         }
         private static SpellFxCapture In(Zone zone) => _current != null && (zone == null || _current._zone == zone) ? _current : null;
+
+        // A fatal hit is reported during resolution, before the committed
+        // sequence becomes available. Never reuse the previous cast.
+        internal static string ResolvingSpell(Zone zone, Entity caster) =>
+            zone != null && caster != null && In(zone) is { } c && c._caster == caster ? c._spellId : null;
+
         public static void PathCell(Zone zone, int x, int y)
         {
             var c = In(zone); if (c == null || x < 0 || y < 0) return;

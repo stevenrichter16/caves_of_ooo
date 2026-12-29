@@ -120,7 +120,8 @@ namespace CavesOfOoo.Core
         protected override void OnTrigger(Entity actor, Zone zone)
         {
             MessageLog.Add($"The {ParentEntity.GetDisplayName()} flares beneath {actor.GetDisplayName()}!");
-            CombatSystem.ApplyDamage(actor, Damage, ParentEntity, zone);
+            var hit = new Damage(Damage) { FatalAffliction = BodyAffliction.Burning };
+            CombatSystem.ApplyDamage(actor, hit, ParentEntity, zone);
             actor.ApplyEffect(new SmolderingEffect(SmolderDuration), ParentEntity, zone);
         }
     }
@@ -163,7 +164,8 @@ namespace CavesOfOoo.Core
         protected override void OnTrigger(Entity actor, Zone zone)
         {
             MessageLog.Add($"The {ParentEntity.GetDisplayName()} hisses as {actor.GetDisplayName()} steps on it!");
-            CombatSystem.ApplyDamage(actor, Damage, ParentEntity, zone);
+            var hit = new Damage(Damage) { FatalAffliction = BodyAffliction.Poison };
+            CombatSystem.ApplyDamage(actor, hit, ParentEntity, zone);
             actor.ApplyEffect(new PoisonedEffect(PoisonDuration, PoisonDice), ParentEntity, zone);
         }
     }

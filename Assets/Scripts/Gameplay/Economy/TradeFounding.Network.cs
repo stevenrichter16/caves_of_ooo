@@ -58,7 +58,7 @@ namespace CavesOfOoo.Core
             using var quiet = MessageLog.WithoutObserver();
             if (!world.HasPart<RoadWearPart>()) world.AddPart(new RoadWearPart());
             if (!world.HasPart<ShortcutBookPart>()) world.AddPart(new ShortcutBookPart());
-            var first = Start(map, turns, world, true, rounds, renewable);
+            var first = Start(map, turns, world, true, rounds, gatherOil: renewable, gatherInk: renewable);
             StartGantry(map, turns, world, rounds, renewable);
             StartSouth(map, world, rounds, renewable);
             ConnectWindows(world);
@@ -82,7 +82,8 @@ namespace CavesOfOoo.Core
             if (renewable)
             {
                 RenewWorkshops(world);
-                // A failed trade approach does not erase the town's livestock.
+                // A failed trade approach leaves the town's beds and pens unstaffed.
+                if (first == null) InkGarden(world, Counter(map, Quillhold, "Scribe"), null);
                 if (first == null && !world.Parts.OfType<TradeServicePart>().Any(s => s.ServiceID == OilRoad))
                     ReedfrogPen(world, Counter(map, Sill, "Provisioner"), staffed: false);
                 RenewSouth(world);

@@ -295,7 +295,11 @@ namespace CavesOfOoo.Core
             Entity limbEntity = null;
             if (zone != null && ParentEntity != null && !part.Abstract)
             {
-                limbEntity = CreateSeveredLimb(part, zone);
+                limbEntity = CreateSeveredLimb(part, zone, source);
+                // Capture the disclosed cell before a mortal cut removes its
+                // owner. Cascading equipment slots do not get a second effect.
+                if (part.IsSeverable())
+                    EntityVisualHooks.EmitDismember(ParentEntity, source, zone, part, limbEntity);
             }
 
             // Post event
@@ -329,17 +333,26 @@ namespace CavesOfOoo.Core
         }
 
         /// <summary>
-        /// Create a severed limb item entity and place it at the creature's position.
+        /// Drop a severed part where it lands. A neighboring attacker
+        /// knocks it one square to the side. Obstructed throws and losses
+        /// without a nearby attacker stay at the original location.
         /// </summary>
-        private Entity CreateSeveredLimb(BodyPart part, Zone zone)
+        private Entity CreateSeveredLimb(BodyPart part, Zone zone, Entity source)
         {
-            var limbEntity = SeveredLimbFactory.Create(part);
-            var pos = zone.GetEntityPosition(ParentEntity);
-            if (pos.x >= 0 && pos.y >= 0)
+            var limb = SeveredLimbFactory.Create(part);
+            var here = zone.GetEntityCell(ParentEntity);
+            if (here == null) return limb;
+            var from = source == null ? null : zone.GetEntityCell(source);
+            if (from != null && from != here && from.Level == here.Level && part.IsSeverable()
+                && Math.Abs(from.X - here.X) <= 1 && Math.Abs(from.Y - here.Y) <= 1)
             {
-                zone.AddEntity(limbEntity, pos.x, pos.y, zone.LevelOf(ParentEntity));
+                int side = from.X > here.X ? -1 : 1;
+                var landing = zone.GetCell(here.X + side, here.Y, here.Level);
+                if (landing != null && !landing.IsFoundation && !landing.BlocksMovement()
+                    && zone.AddEntity(limb, landing.X, landing.Y, landing.Level)) return limb;
             }
-            return limbEntity;
+            zone.AddEntity(limb, here.X, here.Y, here.Level);
+            return limb;
         }
 
         // --- Regeneration ---

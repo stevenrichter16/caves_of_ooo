@@ -6,28 +6,40 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    /// <summary>
-    /// P5 B3 — flat 16x24 threat cues on the ground: the Sky-Sari's shadow on the cell it
-    /// has marked (<see cref="StoopPart"/>), drawn under actor bodies so the player standing
-    /// in it reads as standing in a shadow. Only visible cells. Pooled sprites; re-evaluated
-    /// every <see cref="CadenceFrames"/> frames. Art and its editable source:
-    /// ArtSource/Live16x24/threat-cue.
-    /// </summary>
-    public sealed class FlatThreatCueLayer : MonoBehaviour
+    // Pose the original tile and draw accents in its native pixel grid.
+    // The shadow is below bodies. Talons, coils and spray pass in front.
+    [DefaultExecutionOrder(-10)]
+    public sealed partial class FlatThreatCueLayer : MonoBehaviour
     {
-        public const int CadenceFrames = 4;
-        public const int SortingOrder = 5; // above ground, below actor bodies (6)
+        public const int SortingOrder = 5;
+        const int Hz = 24;
+        const double Duration = .46;
 
-        readonly List<SpriteRenderer> pool = new List<SpriteRenderer>();
+        readonly List<SpriteRenderer> pool = new();
+        readonly Dictionary<Entity, (Cell cell, Matrix4x4 pose)> poses = new();
+        readonly List<(Entity actor, Cell from, Entity victim, Cell at, WildAttack kind, double time, Cell launch)> actions = new();
+        static FlatThreatCueLayer posing;
         Tilemap world;
         Func<Zone> zoneSource;
         Func<bool> activeSource;
         Sprite shadow;
         Material material;
-        int frame;
+        WeatherPixels ink;
+        Zone observed;
+        long frame = -1;
         int shown;
+        bool drewInk;
 
         public int ShownCount => shown;
+        internal static bool HasPoses => posing && posing.poses.Count > 0;
+
+        internal static bool TryPose(Entity owner, Cell cell, out Matrix4x4 pose)
+        {
+            pose = Matrix4x4.identity;
+            if (!posing || !posing.poses.TryGetValue(owner, out var sample) || sample.cell != cell) return false;
+            pose = sample.pose;
+            return true;
+        }
 
         public void Init(Tilemap worldTilemap, Func<Zone> zone, Func<bool> isActive)
         {
@@ -35,31 +47,130 @@ namespace CavesOfOoo.Rendering
             shadow = Resources.Load<Sprite>("Sprites/Actors/threat_stoop_shadow");
             var shader = Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
             if (shader != null) material = new Material(shader) { name = "Flat threat cues (Runtime)", hideFlags = HideFlags.DontSave };
+            Bind();
+        }
+
+        void Bind()
+        {
+            WildAttackHooks.Played -= Capture;
+            WildAttackHooks.Played += Capture;
+        }
+
+        void OnEnable() { if (zoneSource != null) Bind(); }
+        void OnDisable()
+        {
+            WildAttackHooks.Played -= Capture;
+            Clear();
+        }
+
+        void Clear()
+        {
+            if (posing == this) posing = null;
+            poses.Clear(); actions.Clear(); observed = null; frame = -1;
+            ink?.Hide();
+            for (int i = 0; i < shown; i++) pool[i].enabled = false;
+            shown = 0;
+        }
+
+        static bool Body(Entity actor, Cell cell) => cell != null && cell.ShowsOccupant(actor)
+            && cell.GetTopVisibleObject() == actor && !CombatSystem.IsDeathHandled(actor)
+            && actor.GetStatValue("Hitpoints") > 0;
+
+        void Capture(Entity actor, Cell at, WildAttack kind, Entity victim)
+        {
+            var zone = at.ParentZone;
+            if (zone == null || zone != zoneSource?.Invoke() || activeSource?.Invoke() != true
+                || !at.IsVisible || !at.Explored) return;
+            var from = zone.GetEntityCell(actor);
+            if (!Body(actor,from) || victim != null && !Body(victim,at)) return;
+            if (observed != zone) { Clear(); observed = zone; }
+            for (int i = actions.Count-1; i >= 0; --i)
+                if (actions[i].actor == actor && actions[i].victim == victim) actions.RemoveAt(i);
+            // The simulation has landed already. Start from the last hover
+            // the player actually saw, never a hidden point on the map.
+            Cell launch = null;
+            if (kind is WildAttack.Dive or WildAttack.Miss && poses.TryGetValue(actor,out var hover)
+                && hover.cell != from && ClearFlight(hover.cell,at)) launch = hover.cell;
+            actions.Add((actor,from,victim,at,kind,Time.unscaledTimeAsDouble,launch));
+            frame = -1;
         }
 
         void LateUpdate() => Sync(false);
+        public void Sync(bool force) => Present(Time.unscaledTimeAsDouble,force);
 
-        public void Sync(bool force)
+        internal void Present(double now, bool force)
         {
-            if (!force && ++frame < CadenceFrames) return;
-            frame = 0;
             var zone = zoneSource?.Invoke();
-            shown = 0;
-            if (zone != null && shadow != null && (activeSource?.Invoke() ?? false))
-                foreach (var e in zone.GetReadOnlyEntities())
+            if (zone == null || activeSource?.Invoke() != true) { Clear(); return; }
+            if (observed != zone) { Clear(); observed = zone; }
+            long next = (long)(now * Hz);
+            if (!force && frame == next) return;
+            frame = next;
+            float time = (float)(next/(double)Hz);
+            int previous = shown;
+            shown = 0; poses.Clear(); drewInk = false;
+
+            var birds = zone.GetReadOnlyEntitiesWithPart<StoopPart>();
+            for (int i = 0; i < birds.Count; i++)
+            {
+                var bird = birds[i];
+                var stoop = bird.GetPart<StoopPart>();
+                if (!stoop.IsAloft || stoop.MarkZone != zone.ZoneID) continue;
+                var cell = zone.GetCell(stoop.MarkX,stoop.MarkY,zone.LevelOf(bird));
+                if (cell is not { IsVisible:true, Explored:true } || !stoop.Shadows(zone,cell.X,cell.Y)) continue;
+                if (shadow) Place(shown++,cell,stoop.Countdown == 1,time);
+                var from = zone.GetEntityCell(bird);
+                if (Body(bird,from))
                 {
-                    var stoop = e?.GetPart<StoopPart>();
-                    if (stoop == null || !stoop.IsAloft || stoop.MarkZone != zone.ZoneID) continue;
-                    var cell = zone.GetCell(stoop.MarkX, stoop.MarkY);
-                    if (cell == null || !cell.IsVisible || !stoop.Shadows(zone, cell.X, cell.Y)) continue;
-                    Place(shown++, stoop.MarkX, stoop.MarkY);
+                    float beat = Mathf.Sin(10*time);
+                    Pose(bird,from,0,-3-beat,6*Mathf.Sin(4*time),1+.11f*beat,1-.06f*beat);
                 }
-            for (int i = shown; i < pool.Count; i++) if (pool[i].enabled) pool[i].enabled = false;
+            }
+            for (int i = shown; i < previous; i++) pool[i].enabled = false;
+
+            for (int i = actions.Count-1; i >= 0; --i)
+            {
+                var a = actions[i];
+                double age = now - a.time;
+                if (age >= Duration + (a.launch == null ? 0 : Approach) || !a.at.IsVisible || !a.at.Explored ||
+                    a.launch != null && age < Approach && !ClearFlight(a.launch,a.at) ||
+                    zone.GetEntityCell(a.actor) != a.from || !Body(a.actor,a.from)
+                    || a.victim != null && (zone.GetEntityCell(a.victim) != a.at || !Body(a.victim,a.at)))
+                    actions.RemoveAt(i);
+                else if (a.victim == null) Dive(a.actor,a.from,a.at,a.kind,(float)age,a.launch);
+            }
+
+            // The hold remains visible between turns and after loading a save.
+            // A saved hold does not replay the initial bite.
+            var holders = zone.GetReadOnlyEntitiesWithPart<GrapplePart>();
+            for (int i = 0; i < holders.Count; i++)
+            {
+                var holder = holders[i];
+                var from = zone.GetEntityCell(holder);
+                if (!Body(holder,from)) continue;
+                for (int dy=-1; dy<=1; dy++)
+                for (int dx=-1; dx<=1; dx++)
+                {
+                    var at = zone.GetCell(from.X+dx,from.Y+dy,from.Level);
+                    if (at == from || at is not { IsVisible:true,Explored:true }) continue;
+                    var target = at.GetTopVisibleObject();
+                    if (target?.GetEffect<GrappledEffect>() is not { Broken:false } grip || grip.GrapplerId != holder.ID
+                        || !Body(target,at) || !GrappledEffect.CanHold(holder,target)) continue;
+                    WildAttack kind = WildAttack.Seize;
+                    float age = 1;
+                    foreach (var a in actions)
+                        if (a.actor == holder && a.victim == target) { kind = a.kind; age = (float)(now-a.time); break; }
+                    Grip(holder,from,at,holder.GetPart<GrapplePart>().Drag,kind,age,time);
+                }
+            }
+            if (poses.Count != 0) posing = this;
+            else if (posing == this) posing = null;
+            if (drewInk) ink.Submit(); else ink?.Hide();
         }
 
-        void Place(int index, int x, int zoneY)
+        void Place(int index, Cell cell, bool near, float time)
         {
-            while (pool.Count <= index)
+            if (pool.Count <= index)
             {
                 var go = new GameObject("ThreatCue") { hideFlags = HideFlags.DontSave };
                 go.transform.SetParent(transform, false);
@@ -67,18 +178,27 @@ namespace CavesOfOoo.Rendering
                 var r = go.AddComponent<SpriteRenderer>();
                 r.sortingOrder = SortingOrder;
                 if (material != null) r.sharedMaterial = material;
+                r.sprite = shadow;
                 pool.Add(r);
             }
             var cue = pool[index];
-            if (!ReferenceEquals(cue.sprite, shadow)) cue.sprite = shadow;
-            cue.transform.position = Centre(x, zoneY);
-            if (!cue.enabled) cue.enabled = true;
+            float angle = time * (near ? 4.4f : 2.8f);
+            // Centre the warning on the ground. At chest height a standing
+            // target can mask the whole silhouette, especially broad sprites.
+            float radius = near ? 2.5f : 5;
+            float spread = (near ? 1.3f : .97f) + .08f*Mathf.Sin(angle*3);
+            cue.transform.position = Centre(cell.X,cell.Y) + new Vector3(
+                Mathf.Round(radius*Mathf.Cos(angle)), ArchwayArt.FootHeight(cell)-8+Mathf.Round(.6f*radius*Mathf.Sin(angle)),0)/16;
+            cue.transform.localRotation = Quaternion.Euler(0,0,angle*Mathf.Rad2Deg);
+            cue.transform.localScale = new Vector3(spread,near ? 1 : .8f,1);
+            cue.color = new Color(1,1,1,near ? 1 : .74f);
+            cue.enabled = true;
         }
 
         Vector3 Centre(int x, int zoneY)
         {
             int tileY = Zone.Height - 1 - zoneY;
-            if (world == null) return new Vector3(x + 0.5f, tileY + 0.75f, -zoneY * 0.001f - 0.4f);
+            if (world == null) return new Vector3(x + 0.5f, 1.5f*tileY + 0.75f, -zoneY * 0.001f - 0.4f);
             var cell = new Vector3Int(x, tileY, 0);
             Vector3 origin = world.CellToWorld(cell);
             Vector3 centre = origin + (world.CellToWorld(cell + new Vector3Int(1, 1, 0)) - origin) * 0.5f;
@@ -86,8 +206,13 @@ namespace CavesOfOoo.Rendering
             return centre;
         }
 
-        void OnDestroy()
+        void OnDestroy() => Dispose();
+
+        internal void Dispose()
         {
+            OnDisable();
+            ink?.Dispose();
+            ink = null;
             foreach (var r in pool) if (r != null) DestroyImmediate(r.gameObject);
             pool.Clear();
             if (material != null) DestroyImmediate(material);

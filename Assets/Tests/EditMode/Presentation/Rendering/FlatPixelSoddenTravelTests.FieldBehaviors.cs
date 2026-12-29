@@ -1,0 +1,159 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase("ReedbackGrazer", "11.3")]
+        [TestCase("Furrowstalker", "11.3")]
+        [TestCase("GinFrog", "16.8")]
+        [TestCase("Riverwarden", "16.8")]
+        [TestCase("PrickleBrowGecko", "2.3")]
+        [TestCase("BrittleHound", "16.13")]
+        [TestCase("SimaSteward", "2.3")]
+        [TestCase("GroveLanternMoth", "6.5")]
+        [TestCase("CaveBat", "2.3")]
+        [TestCase("GiantSpider", "6.5")]
+        public void WildIdlesPerformAllTenWithoutTimeOrMovement(string id, string address)
+        {
+            zone = Attach("Overworld." + address + ".0");
+            Add("Grass");
+            if (id == "Riverwarden") Add("WaterPuddle");
+            var actor = Add(id);
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var advance = typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions", I);
+            var original = paint.At(X,Y);
+            var before = original.sprite.texture.updateCount;
+            int clock = WorldClock.CurrentTick, version = zone.EntityVersion;
+            var saw = new bool[10];
+            int count = 0, last = -1;
+            for (int i = 0; i < 1800 && count < 10; i++)
+            {
+                advance.Invoke(env, new object[] { i + 100000 });
+                var tile = paint.At(X,Y);
+                if (tile == original) continue;
+                Assert.AreEqual(32, tile.sprite.rect.width, id);
+                Assert.AreEqual(new Vector2(16,16), tile.sprite.pivot);
+                Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
+                int frame = int.Parse(tile.name.Split(' ')[^1]);
+                if (frame%36 == 0)
+                {
+                    Assert.False(saw[frame/36], "Repeated before every behavior played");
+                    saw[frame/36] = true;
+                    ++count;
+                }
+                else Assert.AreEqual(last+1,frame,"Dropped pose");
+                last = frame;
+            }
+            Assert.AreEqual(10,count,original.sprite.texture.name);
+            Assert.AreEqual(before,original.sprite.texture.updateCount);
+            Assert.AreEqual(clock,WorldClock.CurrentTick);
+            Assert.AreEqual(version,zone.EntityVersion);
+            Assert.AreSame(zone.GetCell(X,Y),zone.GetEntityCell(actor));
+        }
+
+        [Test]
+        public void WildIdlesYieldToRealFeedingThreatsAndLostSight()
+        {
+            zone = Attach("Overworld.11.3.0");
+            Add("Grass");
+            var animal = Add("Furrowstalker");
+            var food = Add("RawMeat",X+1,Y);
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            typeof(EnvironmentSpriteRenderer).GetMethod("OnEnable",I).Invoke(env,null);
+            var original = paint.At(X,Y);
+            int step = 100000;
+            void Advance(float t = 0)
+            {
+                typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceWildlife",I).Invoke(env,new object[]{t});
+                typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions",I).Invoke(env,new object[]{++step});
+            }
+            void WaitForIdle()
+            {
+                for (int i=0; i<100 && paint.At(X,Y)==original; ++i) Advance();
+                Assert.AreEqual("Furrowstalker",paint.At(X,Y).sprite.texture.name);
+            }
+            WaitForIdle();
+            EntityVisualHooks.EmitInteraction(animal,food,zone);
+            Advance(.18f);
+            Assert.AreEqual("Wildlife pose",paint.At(X,Y).sprite.texture.name);
+            Advance(.9f);
+            Assert.AreSame(original,paint.At(X,Y));
+            WaitForIdle();
+            animal.GetPart<BrainPart>().InConversation = true;
+            Advance();
+            Assert.AreSame(original,paint.At(X,Y));
+            animal.GetPart<BrainPart>().InConversation = false;
+            WaitForIdle();
+            zone.GetCell(X,Y).IsVisible=false;
+            Advance();
+            zone.GetCell(X,Y).IsVisible=true;
+            Advance();
+            Assert.AreSame(original,paint.At(X,Y));
+        }
+
+        [Test]
+        public void WildIdlesKeepDivesOutOfTheDryBank()
+        {
+            var cell = zone.GetCell(X,Y);
+            var watch = new FieldBehaviorArt.Watch(Add("Riverwarden"));
+            var seen = new System.Collections.Generic.HashSet<int>();
+            for (int t=0;t<1600;++t)
+            {
+                int frame = watch.Sample(cell,t,0,true);
+                if (frame >= 0) seen.Add(frame/36);
+            }
+            CollectionAssert.AreEquivalent(new[]{0,3,4,5,7,9},seen);
+            Assert.AreEqual(-1, watch.Sample(cell,1600,0,false));
+        }
+
+        [TestCase("ReedbackGrazer")]
+        [TestCase("ReedbackGrazer-Field")]
+        [TestCase("ReedbackGrazer-Field-Night")]
+        [TestCase("GinFrog")]
+        [TestCase("GinFrog-Marsh")]
+        [TestCase("GinFrog-Marsh-Night")]
+        [TestCase("GroveLanternMoth")]
+        [TestCase("GroveLanternMoth-Grove")]
+        [TestCase("CaveBat")]
+        [TestCase("Furrowstalker")]
+        [TestCase("PrickleBrowGecko")]
+        [TestCase("BrittleHound")]
+        [TestCase("SimaSteward")]
+        [TestCase("Riverwarden")]
+        [TestCase("GiantSpider")]
+        public void WildIdlesMatchAtTheLoopSeam(string sheet)
+        {
+            using var art = new FieldBehaviorArt();
+            var first = art.Pose(sheet,0);
+            Assert.NotNull(first, sheet);
+            Assert.AreSame(first,art.Pose(sheet,0));
+            var texture = first.sprite.texture;
+            Assert.AreEqual(FilterMode.Point, texture.filterMode);
+            Color32[] Drawing(int frame)
+            {
+                var rect = art.Pose(sheet,frame).sprite.rect;
+                var pixels = texture.GetPixels((int)rect.x,(int)rect.y,32,32);
+                var image = new Color32[pixels.Length];
+                for (int p=0;p<pixels.Length;++p)
+                    if (pixels[p].a>0) image[p]=pixels[p];
+                return image;
+            }
+            var rest = Drawing(0);
+            for (int row=0;row<10;++row)
+            {
+                CollectionAssert.AreEqual(rest,Drawing(row*36));
+                CollectionAssert.AreEqual(rest,Drawing(row*36+35));
+                CollectionAssert.AreNotEqual(rest,Drawing(row*36+18));
+            }
+        }
+    }
+}

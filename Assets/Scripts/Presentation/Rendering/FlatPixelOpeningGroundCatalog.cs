@@ -147,7 +147,8 @@ namespace CavesOfOoo.Rendering
             if (_disposed || _tiles == null || !CurrentCell(zone, cell) || !cell.Explored || !cell.IsVisible)
                 return false;
             var owner = CultivatedSoilPart.ExactBed(zone, cell)?.ParentEntity;
-            if ((owner?.BlueprintName != "Grass" && !FlatPixelSpreadEnvironmentCatalog.PreparedStubble(owner))
+            bool garden = owner?.BlueprintName == "Floor" && owner.HasPart<CultivatedBedPart>();
+            if ((!garden && owner?.BlueprintName != "Grass" && !FlatPixelSpreadEnvironmentCatalog.PreparedStubble(owner))
                 || !CurrentTerrain(zone, cell, owner, out _)) return false;
 
             var coatings = zone.TileState.Get(cell.X, cell.Y)?.Coatings;

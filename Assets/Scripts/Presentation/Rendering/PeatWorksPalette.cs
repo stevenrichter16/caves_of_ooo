@@ -29,6 +29,7 @@ namespace CavesOfOoo.Rendering
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
         private readonly Texture2D sheet, twilight;
+        internal readonly Texture2D BladeHeights;
         private readonly Tile[] tiles = new Tile[Count * 3];
         private readonly Sprite[] sprites = new Sprite[Count * 3];
         private readonly Color32[] endpoints = new Color32[Width * Height];
@@ -37,7 +38,16 @@ namespace CavesOfOoo.Rendering
 
         internal PeatWorksPalette()
         {
-            new Painter(endpoints, false).Draw();
+            // Day, dusk and the blended page all use the same brush strokes.
+            // Record blade height while drawing, before a tip and a soil fleck
+            // of the same colour become indistinguishable.
+            BladeHeights = new Texture2D(Width, Height/2, TextureFormat.R8, false, true)
+            {
+                name = "Grass blade heights", hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat
+            };
+            new Painter(endpoints, false, BladeHeights.GetRawTextureData<byte>()).Draw();
+            BladeHeights.Apply(false, true);
             new Painter(endpoints, true).Draw();
             sheet = Sheet(Height);
             sheet.SetPixels32(endpoints);
@@ -98,6 +108,11 @@ namespace CavesOfOoo.Rendering
             var color = endpoints[(frame / Columns * H + y) * Width + frame % Columns * W + x];
             return color.a == 255 ? color : endpoints[y * Width + x];
         }
+
+        // Some paths are worn straight into a grass tile. Remember the
+        // actual material when creating each day, twilight or night frame.
+        readonly System.Collections.Generic.Dictionary<Tile,DustSurface> footing = new();
+        internal bool TryFooting(Tile tile, out DustSurface surface) => footing.TryGetValue(tile, out surface);
 
         internal Tile Get(int index)
         {
@@ -235,14 +250,26 @@ namespace CavesOfOoo.Rendering
             tile.hideFlags = HideFlags.HideAndDontSave;
             tile.colliderType = Tile.ColliderType.None;
             tile.flags = TileFlags.None;
+            if (index is >= Footpath and < FieldSteps or >= FarmLane and < FootpathEnd
+                or >= FieldLane and < FieldFence or >= BellTrail and < BellTree
+                or >= CroftTread and < CroftSoil or >= Shingle and < DrawStone
+                or >= Tracks and < Ribbon or >= CourtFoot and < CourtStone or >= CourtTrack and < CourtWall
+                or >= Rutted and < LedgerEnd or >= Packing and < Setts or >= CoalDust and < CastFloor)
+                footing[tile] = DustSurface.Path;
+            else if (index is >= CroftSoil and < CroftTree or >= Furrow and < Stubble)
+                footing[tile] = DustSurface.Soil;
+            else if (index is >= OldStone and < RoadEnd or >= Setts and < CutStone)
+                footing[tile] = DustSurface.None;
             return tiles[slot] = tile;
         }
 
         public void Dispose()
         {
+            groveArt?.Dispose();
             foreach (var tile in tiles) Release(tile);
             foreach (var sprite in sprites) Release(sprite);
             Release(twilight);
+            Release(BladeHeights);
             Release(sheet);
         }
 
@@ -263,8 +290,12 @@ namespace CavesOfOoo.Rendering
             private int frame, across, down;
             private uint seed;
 
-            internal Painter(Color32[] buffer, bool evening)
+            Unity.Collections.NativeArray<byte> heights;
+            private int bladeRoot = -1;
+
+            internal Painter(Color32[] buffer, bool evening, Unity.Collections.NativeArray<byte> heights = default)
             {
+                this.heights = heights;
                 pixels = buffer; dusk = evening; page = evening ? Count : 0;
                 g = dusk ? new[]{0x09292d,0x103938,0x154943,0x1c564a,0x24604d,0x33735a,0x5e975d,0xbbbe67}
                          : new[]{0x17382e,0x31502e,0x526e36,0x72863f,0x809246,0x92a04c,0xb3bc55,0xded875};
@@ -430,8 +461,10 @@ namespace CavesOfOoo.Rendering
                     slot += y/H*across + x/W;
                     x %= W; y %= H;
                 }
-                pixels[(slot / Columns * H + H-1-y) * Width + slot % Columns * W+x] =
-                    new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
+                int index = (slot / Columns * H + H-1-y) * Width + slot % Columns * W+x;
+                pixels[index] = new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
+                // A later stroke (a worn path, for example) erases the tag.
+                if (!dusk) heights[index] = bladeRoot > y ? (byte)Math.Min(255,(bladeRoot-y)*85) : (byte)0;
             }
             private void Span(int x,int y,int width,int rgb,byte alpha=255)
             {

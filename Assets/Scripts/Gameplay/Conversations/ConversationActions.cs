@@ -364,6 +364,8 @@ namespace CavesOfOoo.Core
                 return null;
             });
 
+            RegisterRequired("GraftMycelium", MyceliumGraft.Change);
+
             // C4: "Place:Condition" — the place changes (PlaceConditionCatalog says how).
             RegisterRequired("SetPlaceCondition", (speaker, listener, arg) =>
             {

@@ -47,6 +47,13 @@ namespace CavesOfOoo.Rendering
         private void ClearFoliage()
         {
             if (foliageZone==null) return;
+            ClearWildlife();
+            ClearWind();
+            stands.Clear();
+            if (undergrowth) undergrowth.ClearAllTiles();
+            if (upperGrowth) upperGrowth.ClearAllTiles();
+            if (lowLeaves) lowLeaves.ClearAllTiles();
+            if (upperLeaves) upperLeaves.ClearAllTiles();
             if (woodBehind) woodBehind.ClearAllTiles();
             if (leaves!=null) System.Array.Clear(leaves,0,leaves.Length);
             if (branches) branches.ClearAllTiles();
@@ -65,7 +72,7 @@ namespace CavesOfOoo.Rendering
             var map=obj.AddComponent<Tilemap>();
             var view=obj.AddComponent<TilemapRenderer>();
             view.sortingOrder=level;
-            view.sharedMaterial=_overlayTilemap.GetComponent<TilemapRenderer>().sharedMaterial;
+            view.sharedMaterial=plantWind.Base(_overlayTilemap.GetComponent<TilemapRenderer>());
             return map;
         }
 
@@ -74,7 +81,14 @@ namespace CavesOfOoo.Rendering
             woodHere=branchHere=null;
             branchAlpha=1;
             eyeHere=lidHere=-1;
-            ResolveMaterial(zone,x,zoneY,pos);
+            ref var plants = ref windArt[pos.y * Zone.Width + x];
+            var before = plants;
+            plants.r = plants.g = plants.b = 0;
+            ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand);
+            PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
+            if (!ReferenceEquals(branchHere,null) && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
+                plants.b = (byte)(Crown + _peatWorks.BranchRow);
+            windDirty |= before.r != plants.r || before.g != plants.g || before.b != plants.b;
             if (leaves==null)
             {
                 if (ReferenceEquals(branchHere,null) && eyeHere<0 && lidHere<0) return;
@@ -105,14 +119,30 @@ namespace CavesOfOoo.Rendering
                 old.Branch=branchHere;
                 old.Alpha=branchAlpha;
             }
-            if (old.Lids!=lidHere+1)
+            StationaryLids(pos, lidHere);
+            if (old.Eye==eyeHere+1) return;
+            if (!glances)
+            {
+                glances=LeafLayer("Night foliage",AnimatedEntityRenderer.BodySortingOrder+3);
+                BuildEyes();
+            }
+            glances.SetTile(pos,eyeHere>=0 ? eyeTiles[eyeHere] : null);
+            Perf.TilemapWrites++;
+            old.Eye=eyeHere+1;
+        }
+
+        private void StationaryLids(Vector3Int pos, int lid)
+        {
+            if (leaves == null) return;
+            ref var old = ref leaves[(Zone.Height-1-pos.y)*Zone.Width+pos.x];
+            if (old.Lids!=lid+1)
             {
                 if (!lidLayer) lidLayer=LeafLayer("Stationary eyelids",OverlaySortingOrder+1);
-                lidLayer.SetTile(pos,lidHere>=0 ? stillBlink.Cycle(lidHere) : null);
+                lidLayer.SetTile(pos,lid>=0 ? stillBlink.Cycle(lid) : null);
                 Perf.TilemapWrites++;
-                old.Lids=lidHere+1;
+                old.Lids=lid+1;
             }
-            if (lidHere>=0)
+            if (lid>=0)
             {
                 // Lamp light and an affliction can change without a change of sprite.
                 var tint=_overlayTilemap.GetColor(pos);
@@ -127,15 +157,6 @@ namespace CavesOfOoo.Rendering
                     Perf.TilemapWrites++;
                 }
             }
-            if (old.Eye==eyeHere+1) return;
-            if (!glances)
-            {
-                glances=LeafLayer("Night foliage",AnimatedEntityRenderer.BodySortingOrder+3);
-                BuildEyes();
-            }
-            glances.SetTile(pos,eyeHere>=0 ? eyeTiles[eyeHere] : null);
-            Perf.TilemapWrites++;
-            old.Eye=eyeHere+1;
         }
 
         private void WatchStand(int x,int y,in FlatPixelGreyboxCell flat,bool visibleBody,int crown)
@@ -254,6 +275,8 @@ namespace CavesOfOoo.Rendering
             if (lidLayer) Drop(lidLayer.gameObject);
             stillBlink?.Dispose();
             if (woodBehind) Drop(woodBehind.gameObject);
+            if (undergrowth) Drop(undergrowth.gameObject);
+            if (lowLeaves) Drop(lowLeaves.gameObject);
             if (branches) Drop(branches.gameObject);
             if (glances) Drop(glances.gameObject);
             if (eyeTiles!=null) foreach (var tile in eyeTiles)

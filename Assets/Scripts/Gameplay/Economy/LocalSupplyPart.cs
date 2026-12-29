@@ -6,11 +6,34 @@ using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>A private preparation bench. This has no public desk commands,
-    /// player fees, or attendant. Its place and worker are fixed on enrollment.</summary>
-    public sealed class ProductionBenchPart : Part
+    /// <summary>A private workbench. Its merchant and location stay fixed across hires.</summary>
+    public sealed partial class ProductionBenchPart : Part
     {
         public string Goods, MerchantID;
+
+        // The shop's only open aisle can be occupied by its porter. Allow
+        // trade across the fixed bench, with both parties in reach of it.
+        internal const string TradeCommand = "TradeAcrossBench";
+        internal Entity TradeCounter(Entity actor, Zone zone)
+        {
+            if (actor?.HasTag("Player") != true || zone == null || !RouteWorkMenu.ActorReady(actor, zone)
+                || LocalRecipe.For(Goods)?.AcceptsShopInputs != true || Workshop(zone) is not { } job
+                || !CommercialExchange.Beside(actor, ParentEntity) || !LocalLabor.Sound(ParentEntity)) return null;
+            var at = zone.GetEntityCell(ParentEntity);
+            var shop = job.ParentEntity;
+            return at is { Level: WalkLevel.Ground } && at.X == job.X && at.Y == job.Y
+                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, at)
+                && CommercialExchange.Beside(shop, ParentEntity) && CommercialExchange.CanMeet(actor, shop)
+                && WorldResourceActions.DisclosedGroundOccupant(shop, zone, zone.GetEntityCell(shop))
+                && MerchantStockService.CounterAvailable(shop) ? shop : null;
+        }
+
+        internal void AddTradeAction(Entity actor, Zone zone, InventoryActionList rows)
+        {
+            if (TradeCounter(actor, zone) is not { } shop) return;
+            rows.AddActionWithHint("WorkshopTrade", $"trade across the {ParentEntity.GetDisplayName()}",
+                TradeCommand, shop.GetPart<LocalSupplyPart>().CounterHint(), 't', 15).AtVisibleEntity(zone, ParentEntity);
+        }
     }
 
     /// <summary>The worker's side of an exclusive workshop assignment.</summary>
@@ -23,7 +46,7 @@ namespace CavesOfOoo.Core
     /// <summary>A merchant's standing order for one kind of local product.
     /// Production is one paid action, never a timer-based inventory grant.
     /// As with other inventory operations the caller rolls back on failure.</summary>
-    public sealed class LocalSupplyPart : Part, ILocalBatch
+    public sealed class LocalSupplyPart : Part, ILocalBatch, IDescribeState, IMenuStatus
     {
         public Entity Worker, Station;
         public string MerchantID, WorkerID, StationID, Site, Goods;
@@ -32,23 +55,41 @@ namespace CavesOfOoo.Core
         Entity ILocalBatch.Producer => Worker;
         int ILocalBatch.Finished => BatchesMade;
 
+        public ReaderScope Scope => ReaderScope.Both;
+        public int Order => 25;
+        public string DescribeState(DescribeContext context)
+        {
+            var shop = ParentEntity;
+            if (shop == null || context.Owner != shop || shop.ID != MerchantID || context.Viewer?.HasTag("Player") != true
+                || !CommercialExchange.Beside(context.Viewer, shop) || !CommercialExchange.CanMeet(context.Viewer, shop)
+                || !WorldResourceActions.DisclosedGroundOccupant(shop, context.Zone, context.Cell)) return null;
+            return CounterHint();
+        }
+
+        internal string CounterHint()
+        {
+            if (Goods != "LampOil") return null;
+            var shop = ParentEntity;
+            int reserve = MerchantStockService.RetailMinimum(shop, Goods);
+            string exports = $"Lamp oil above the reserve of {reserve} can ship.";
+            if (Worker != null && CombatSystem.IsDeathHandled(Worker))
+                return $"Hire a strainer at the oil press (C) or sell finished lamp oil. {exports}";
+            int ready = LocalRecipe.For(Goods).ShopInputCount(shop, "FrogOil");
+            return $"Sell frog oil for the press ({ready} in stock, {OilStrainingPart.InputGourds} per batch). {exports}";
+        }
+
+        public void AppendMenuStatus(DescribeContext context, List<string> lines)
+        {
+            if (DescribeState(context) is { } note) lines.Add(note);
+        }
+
         static bool Open(InventoryTransaction tx) => tx != null && !tx.ActionCommitted && !tx.IsCommitted && !tx.IsRolledBack;
 
-        // The pre-play caller can protect the entire founded route, including
-        // turns through the town. Prefer corners, leaving cardinal doors clear.
-        public static bool TrySetUp(EntityFactory factory, Entity merchant, string goods, int target,
-            int batches, InventoryTransaction tx, IReadOnlyList<TravelPoint> exclude = null, Entity shopTool = null)
+        // Founding and hiring use the same resident. Only founding can grant stock.
+        internal static Entity CreateWorker(EntityFactory factory, LocalRecipe recipe)
         {
-            var recipe = LocalRecipe.For(goods);
-            var zone = merchant?.SpatialZone;
-            var origin = zone?.GetEntityCell(merchant);
-            if (recipe == null || factory == null || origin == null || !Open(tx) || target < 1 || batches < 0
-                || !MerchantStockService.CounterAvailable(merchant) || merchant.HasPart<LocalSupplyPart>()) return false;
-
             var worker = factory.CreateEntity("Creature");
-            var bench = factory.CreateEntity(recipe.UsesAnvil ? "SmithAnvil" : "PhysicalObject");
-            if (worker?.GetPart<BrainPart>() is not { } brain || bench?.GetPart<PhysicsPart>() is not { } fixture)
-                return false;
+            if (worker?.GetPart<BrainPart>() is not { } brain) return null;
             worker.SetTag("Faction", "Villagers");
             worker.GetStat("Hitpoints").BaseValue = 20;
             if (recipe.UsesAnvil || recipe.Goods == "LampOil")
@@ -63,6 +104,23 @@ namespace CavesOfOoo.Core
             worker.GetPart<ExaminablePart>().Description = "Supplies the shop and works at the " + recipe.Bench + ".";
             brain.Passive = brain.Staying = true;
             brain.Wanders = brain.WandersRandomly = false;
+            return worker;
+        }
+
+        // The pre-play caller can protect the entire founded route, including
+        // turns through the town. Prefer corners, leaving cardinal doors clear.
+        public static bool TrySetUp(EntityFactory factory, Entity merchant, string goods, int target,
+            int batches, InventoryTransaction tx, IReadOnlyList<TravelPoint> exclude = null, Entity shopTool = null)
+        {
+            var recipe = LocalRecipe.For(goods);
+            var zone = merchant?.SpatialZone;
+            var origin = zone?.GetEntityCell(merchant);
+            if (recipe == null || factory == null || origin == null || !Open(tx) || target < 1 || batches < 0
+                || !MerchantStockService.CounterAvailable(merchant) || merchant.HasPart<LocalSupplyPart>()) return false;
+
+            var worker = CreateWorker(factory, recipe);
+            var bench = factory.CreateEntity(recipe.UsesAnvil ? "SmithAnvil" : "PhysicalObject");
+            if (worker == null || bench?.GetPart<PhysicsPart>() is not { } fixture) return false;
 
             // Lightweight worktops share the operating tile. A fixed anvil
             // requires separate ground and retains its own authored body.
@@ -173,7 +231,7 @@ namespace CavesOfOoo.Core
             return recipe.Stock(factory, worker, batches, tx, shopTool);
         }
 
-        bool Ready(Entity merchant, int tick)
+        internal bool Ready(Entity merchant, int tick)
         {
             if (merchant == null || merchant.GetPart<LocalSupplyPart>() != this || merchant != ParentEntity
                 || string.IsNullOrEmpty(MerchantID) || merchant.ID != MerchantID || string.IsNullOrEmpty(WorkerID)
@@ -210,10 +268,8 @@ namespace CavesOfOoo.Core
             var worker = Worker;
             var station = Station;
             int target = Target;
-            bool Funded() => WorkEscrowPart.Spendable(merchant) >= recipe.Cost
-                && (long)TradeSystem.GetDrams(worker) + recipe.Cost <= int.MaxValue;
             var stock = CommercialStock.Read(merchant, Goods);
-            if (!Funded() || stock.Owner != merchant || stock.Ordinary >= Target
+            if (stock.Owner != merchant || stock.Ordinary >= Target
                 || !tx.TryClaimAction(worker) || !tx.TryClaim(worker, merchant, "ProduceGoods")
                 || !tx.TryClaim(station, merchant, "ProduceGoods")) return false;
 
@@ -221,7 +277,10 @@ namespace CavesOfOoo.Core
             // (ingredients, unit and payment) belong to this one transaction.
             tx.Do(() => { LastDay = day; BatchesMade = count + 1; },
                 () => { LastDay = previous; BatchesMade = count; });
-            if (!recipe.TryMake(factory, worker, station, merchant, tx, out var output)) return false;
+            if (!recipe.SupplyShortfall(worker, merchant, tx, out int payment)) return false;
+            bool Funded() => WorkEscrowPart.Spendable(merchant) >= payment
+                && (long)TradeSystem.GetDrams(worker) + payment <= int.MaxValue;
+            if (!Funded() || !recipe.TryMake(factory, worker, station, merchant, tx, out var output)) return false;
             bool Current()
             {
                 if (Worker != worker || Station != station || Goods != recipe.Goods || Target != target
@@ -231,12 +290,20 @@ namespace CavesOfOoo.Core
                 return current.Owner == merchant && current.Ordinary == stock.Ordinary + 1;
             }
             tx.BeforeCommit(Current);
-            tx.DeferCurrencyTransfer(merchant, worker, recipe.Cost);
+            tx.DeferCurrencyTransfer(merchant, worker, payment);
             if (recipe.Goods == "LampOil")
                 tx.AfterCommit(() =>
                 {
                     if (MessageLog.CanObserve(worker) && MessageLog.CanObserve(station))
                         MessageLog.Add($"The {worker.GetDisplayName()} strains {OilStrainingPart.InputGourds} gourds of frog oil into lamp oil at the {station.GetDisplayName()}.");
+                });
+            else if (recipe.Goods == "InkVial")
+                tx.AfterCommit(() =>
+                {
+                    if (!MessageLog.CanObserve(worker) || !MessageLog.CanObserve(station)) return;
+                    MessageLog.Add($"The {worker.GetDisplayName()} mixes sootroot pulp with pitchpod resin and bottles a vial of ink.");
+                    var zone = station.SpatialZone;
+                    EntityVisualHooks.EmitTool(worker, zone, zone.GetEntityCell(station), ToolGesture.BottleInk, MeasuredGrimoireInk.LiquidId);
                 });
             return Current();
         }

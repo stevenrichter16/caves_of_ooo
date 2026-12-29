@@ -39,6 +39,20 @@ namespace CavesOfOoo.Core
             return match;
         }
 
+        // A customer with an earned ticket can commission a return pickup
+        // even if the other shop still holds the last outward delivery.
+        // The quote checks actual room, supply, funds and competing bookings.
+        internal bool MayCollectReturn()
+        {
+            if (!ProtectDelivery) return false;
+            if (Dedicated) return true;
+            foreach (var part in ParentEntity.Parts)
+                if (part is PaidCounterWorkPart work && work.Use == Use && work.Completed < work.Tickets
+                    && work.Fee > 0 && CommercialExchange.Willing(ParentEntity, work.Customer)
+                    && WorkEscrowPart.Spendable(work.Customer) >= work.Fee) return true;
+            return false;
+        }
+
         internal static bool Permitted(Entity seller, Entity item, string purpose)
         {
             bool assigned = false;
@@ -78,6 +92,48 @@ namespace CavesOfOoo.Core
 
     public static class TradePosts
     {
+        // A random pacing step can strand a loaded journey or leave a
+        // worksite unattended when the player leaves before the return.
+        internal static bool HoldsPosition(Entity actor)
+        {
+            if (actor.HasPart<JourneyPart>() || actor.HasPart<LocalProducerPart>()
+                || actor.HasTag("Stockyard") || OnDuty(actor)) return true;
+            if (TurnManager.World is not { } world) return false;
+            foreach (var part in world.Parts)
+                switch (part)
+                {
+                    case TradeServicePart line when line.Worker == actor && !line.Paused:
+                    case BarterCircuitPart swap when swap.Worker == actor && !swap.Paused:
+                    case GatheringShiftPart shift when shift.Worker == actor && shift.NextTick >= 0:
+                        return true;
+                }
+            return false;
+        }
+
+        // Furniture offers can keep a resident away indefinitely. A standing
+        // order needs its actual recipient, even between the porter's visits.
+        // Read the world contracts so cancelled posts need no tag cleanup.
+        internal static bool OnDuty(Entity resident)
+        {
+            if (resident?.HasPart<TraderPart>() != true || TurnManager.World is not { } world) return false;
+            foreach (var part in world.Parts)
+                switch (part)
+                {
+                    case TradeServicePart line when line.Home == resident || line.Away == resident:
+                        if (!line.Paused || line.Worker?.GetPart<FreightStopsPart>()?.DutyID == line.LastOrderID
+                            && line.LastOrderID != null) return true;
+                        break;
+                    case BarterCircuitPart swap when swap.Home == resident || swap.Away == resident:
+                        if (!swap.Paused || swap.Worker?.GetPart<ExchangeDutyPart>()?.ID == swap.LastOrderID
+                            && swap.LastOrderID != null) return true;
+                        break;
+                    case CounterSchedulePart schedule when schedule.Merchant == resident && !schedule.Paused:
+                    case MarketSupplyPart market when market.Buyer == resident && market.NextTick >= 0:
+                        return true;
+                }
+            return false;
+        }
+
         // Candidate positions only. The walker tests the body, load and hazards.
         public static IEnumerable<TravelPoint> Stances(Entity counter)
         {

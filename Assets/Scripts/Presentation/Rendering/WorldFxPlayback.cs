@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Rendering
 {
@@ -13,6 +15,17 @@ namespace CavesOfOoo.Rendering
         public bool IsFinished => State == WorldFxPlaybackState.Completed || State == WorldFxPlaybackState.Cancelled
             || State == WorldFxPlaybackState.TimedOut;
         private float _elapsed, _played, _duration;
+        internal float ContactSeconds { get; set; }
+        internal bool BeforeContact => Before(ContactSeconds);
+        internal bool Before(float seconds) => !IsFinished && _played < seconds;
+
+        // A travelling effect can reach a fatal target before the shared burst.
+        // Keep the original burst clock for audio and other reactions.
+        private Dictionary<SpellFxTargetResult, float> _arrivals;
+        internal void RecordArrival(SpellFxTargetResult target, float seconds)
+            => (_arrivals ??= new())[target] = seconds;
+        internal float ArrivalAt(SpellFxTargetResult target)
+            => _arrivals != null && _arrivals.TryGetValue(target, out float at) ? at : ContactSeconds;
         public WorldFxPlayback(bool blocksTurnAdvance) { BlocksTurnAdvance = blocksTurnAdvance; }
         public void Start(float duration)
         {

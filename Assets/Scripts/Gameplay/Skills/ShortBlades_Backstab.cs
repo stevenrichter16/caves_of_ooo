@@ -136,11 +136,13 @@ namespace CavesOfOoo.Skills
             // overload, which skipped it entirely (the flank bonus is a
             // second hit-sized chunk of damage and deserves its own
             // on-hit proc roll, same as the base swing).
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.Backstab);
             var strike = CombatSystem.PerformSingleAttack(
                 attacker: actor, defender: target,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
                 attackSourceDesc: "(Backstab)");
+            animation?.Record(strike);
 
             if (isFlanked && target.GetStatValue("Hitpoints") > 0 && actor.GetStatValue("Hitpoints")>0 && actor.SpatialZone==ctx.Zone)
             {

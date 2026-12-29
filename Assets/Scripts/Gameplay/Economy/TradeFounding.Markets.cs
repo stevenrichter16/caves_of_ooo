@@ -6,7 +6,7 @@ namespace CavesOfOoo.Core
     public static partial class TradeFounding
     {
         static Entity LocalAccount(OverworldZoneManager map, Entity world, Entity shop, string role,
-            string materials, int units, int drams)
+            string materials, int units, int drams, System.Func<Entity, bool> canWork = null)
         {
             if (shop == null || units < 0 || units > 50 || drams < 0) return null;
             var actor = map.Factory.CreateEntity("Creature");
@@ -28,7 +28,8 @@ namespace CavesOfOoo.Core
             if (pack.GetCarriedWeight() > pack.GetMaxCarryWeight()) return null;
 
             foreach (var pos in LocalStances(world, shop, actor))
-                if (BusinessAction.Try(t => Place(actor, shop.SpatialZone, pos, t))) return actor;
+                if (BusinessAction.Try(t => Place(actor, shop.SpatialZone, pos, t)
+                    && (canWork == null || canWork(actor)))) return actor;
             return null;
         }
 
@@ -57,7 +58,7 @@ namespace CavesOfOoo.Core
             }
         }
 
-        internal static TradeServicePart StartIntake(OverworldZoneManager map, Entity world, Entity tally, int rounds)
+        internal static TradeServicePart StartIntake(OverworldZoneManager map, Entity world, Entity tally, int rounds, bool renewable = false)
         {
             if (world == null || world != TurnManager.World || WorldClock.CurrentTick != 0 || rounds < 1 || rounds > 50
                 || tally?.GetPart<ForwardStockPart>() is not { } stock || world.GetIntProperty("IntakeFounded") != 0)
@@ -66,7 +67,12 @@ namespace CavesOfOoo.Core
             var buyer = Counter(map, Marrowstye, "Scribe");
             var worker = OpenFoot(map, world, tally, buyer, "Linn", IntakeRoad, 1, 0, (10,13), (10,12), (11,12));
             if (worker == null) return null;
-            var client = LocalAccount(map, world, buyer, "Intake provisioner", "RawMeat", rounds, 14 * rounds);
+            // An empty tile next to the counter can be boxed in by furniture
+            // and residents. Try the next stance before hiring a stranded keeper.
+            var client = LocalAccount(map, world, buyer, "Intake provisioner", "RawMeat", renewable ? 0 : rounds,
+                14 * rounds, canWork: renewable
+                    ? keeper => Stockyard.Plots(world, keeper, staffed: true, plantPasture: true).Any()
+                    : null);
             if (client == null)
             {
                 world.Properties["RoadHold:" + IntakeRoad] = "No client";
@@ -106,7 +112,7 @@ namespace CavesOfOoo.Core
             if (food == null) return;
             var salt = StartSalt(map, world, food.Away, requireSupplier: true);
             if (salt == null) return;
-            StartIntake(map, world, food.Away, rounds);
+            StartIntake(map, world, food.Away, rounds, renewable);
             int initialSupply = renewable ? 0 : rounds;
             if (!StockMarket(map, world, food.Home, "meat curer", "DriedMeat", initialSupply, 5))
                 world.Properties["LocalHold:" + RationRoad] = "No supplier";

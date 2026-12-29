@@ -381,7 +381,7 @@ namespace CavesOfOoo.Skills
             // the skill and equipment callbacks after all reactions return.
             var text = CombatSystem.DamageLossText.ForSkill(attacker, target, zone, impact, impactRole);
             int hpBefore = target.GetStatValue("Hitpoints", 0);
-            CombatSystem.ApplyDamageAndGetAmount(target, damage, attacker, zone, lossText: text);
+            CombatSystem.ApplyDamageAndGetAmount(target, damage, attacker, zone, lossText: text, strikingWeapon: weapon?.ParentEntity);
             int hpAfter = target.GetStatValue("Hitpoints", 0);
             int actualDamage = System.Math.Max(0, hpBefore - hpAfter);
             CompanionCombat.AfterPlayerDirectDamage(attacker, target, zone, actualDamage);

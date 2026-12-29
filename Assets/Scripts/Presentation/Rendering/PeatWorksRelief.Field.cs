@@ -256,6 +256,8 @@ namespace CavesOfOoo.Rendering
                     return At(pocket);
                 return null;
             }
+            if(hedgerow && e.BlueprintName=="Oven" && approved.texture==bellSheet &&
+               (int)approved.rect.x/16==1)return At(PeatWorksPalette.BreadOven);
             if(!(flowerMeadow||fallow))return null;
             // Hunts and resident sites keep the original object receipts. Match
             // approved native plants without stamping or moving their owners.
@@ -312,6 +314,9 @@ namespace CavesOfOoo.Rendering
                 &&!floor.HasTag("Restable");
         }
 
+        static bool VisibleTread(ZoneTileState.TileState state) =>
+            state is not { IsEmpty:false } || FireGroundTile.DryFire(state);
+
         private Tile FieldFloor(Zone zone,int x,int y,bool bed,Entity selected=null)
         {
             if((flowerMeadow||fallow||riverMeadow)&&!bed)
@@ -330,7 +335,7 @@ namespace CavesOfOoo.Rendering
                     int mask=floor.GetIntProperty(riverMeadow?SpreadRiverMeadowBuilder.PathKey:fallow?SpreadFallowBuilder.PathKey:SpreadMeadowBuilder.PathKey);
                     int soil=fallow?floor.GetIntProperty(SpreadFallowBuilder.SoilKey):0;
                     bool trail=mask>0&&mask<16;
-                    if((trail||soil is >=1 and <=3)&&zone.TileState.Get(x,y) is not { IsEmpty:false }
+                    if((trail||soil is >=1 and <=3)&&VisibleTread(zone.TileState.Get(x,y))
                         &&AdmittedTurf(floor))
                     {
                         if(trail)
@@ -352,7 +357,7 @@ namespace CavesOfOoo.Rendering
                     if(e.BlueprintName!="Grass")continue;
                     int wear=e.GetIntProperty(SpreadFieldLayout.WearKey);
                     if((uint)wear<64 && (wear&15)!=0 && FlatPixelSillRiverCatalog.OrdinaryGrass(e)
-                        && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                        && VisibleTread(zone.TileState.Get(x,y)))
                     {
                         int variant=Pattern(x,y);
                         if(e.GetIntProperty(SpreadFarmTracksBuilder.Tread)==1)
@@ -403,7 +408,7 @@ namespace CavesOfOoo.Rendering
                 front=At(PeatWorksPalette.HandMill);
                 return;
             }
-            if (front && (riverMeadow || flowerMeadow || fallow || flat.Owner?.BlueprintName is "Hedge" or "StairsDown")
+            if (front && (riverMeadow || flowerMeadow || fallow || hedgerow && flat.Owner?.BlueprintName=="Oven" || flat.Owner?.BlueprintName is "Hedge" or "StairsDown")
                 && FieldPlant(flat.Owner,x,y,front.sprite) is Tile plant)
             {
                 front=plant;
@@ -435,7 +440,7 @@ namespace CavesOfOoo.Rendering
             else if (fieldStrips && front && flat.Owner?.BlueprintName=="Bush"
                 && Frame(front,brushSheet,out int index) && index==5)
                 front=At(PeatWorksPalette.FieldShrub+Pattern(x,y)%4);
-            else if (fieldStrips && front && flat.Owner?.BlueprintName is "Sack" or "Crate"
+            else if (fieldStrips && front && front is not MarketLandingTile && flat.Owner?.BlueprintName is "Sack" or "Crate"
                 && CutSubject(zone,flat.Owner) is int stock && flat.Owner==VisibleSource(zone,x,y))
                 front=At(stock);
         }

@@ -833,9 +833,14 @@ namespace CavesOfOoo.Core
         // only a cell repaint. Moving a wall can hide distant cells too.
         internal int WallLayoutVersion { get; private set; }
 
+        // Allocated only in zones where The Shared Wound has been cast.
+        internal List<SharedWoundEffect> WoundLinks;
+        internal bool SharingWound;
+
         private void RecordSpatialChange(Entity entity, bool changed = true)
         {
             EntityVersion++;
+            if (changed && WoundLinks is { Count: > 0 }) SharedWoundEffect.Moved(this, entity);
             // A woven screen also casts a distant shadow. Destruction marks
             // its part Gone before removal, so check the height saved on the
             // owner, not the now-open cell. Low hedges stay incremental.

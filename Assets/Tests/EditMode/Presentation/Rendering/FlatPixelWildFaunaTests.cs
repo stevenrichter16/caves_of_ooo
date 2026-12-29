@@ -41,7 +41,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.5.10.0", "Viper", "Sprites/Live16x24/north-works", 96, 24)]
         [TestCase("Overworld.0.17.0", "GlassScorpion", "Sprites/Environment/glass_scorpion", 0, 16)]
         [TestCase("Overworld.0.14.0", "RuneCultist", "Sprites/Environment/rune_cultist", 0, 16)]
-        [TestCase("Overworld.0.0.0", "Rotling", "Sprites/Environment/rotling", 0, 16)]
+        [TestCase("Overworld.1.0.0", "Rotling", "Sprites/Environment/rotling", 0, 16)]
         [TestCase("Overworld.15.18.0", "Cactus", "Sprites/Environment/cactus", 0, 16)]
         public void WildFaunaUseTheirApprovedBodies(string id, string blueprint, string resource, int rectX, int height)
         {

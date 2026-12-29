@@ -103,8 +103,16 @@ namespace CavesOfOoo.Rendering
         {
             bool bed=tool==Tool.CampBedroll;
             float open=S(.68f,1.5f),step=S(1.7f,3.13f);
-            Stand(L(75,106,step),44,0,step>0 && step<1);
+            float release = S(1.44f,1.93f);
+            float bend = Bump(.36f,.79f,bed ? 1.92f : 1.41f);
+            Stand(L(75,106,step),44,bend,step>0 && step<1);
             int x=L(88,106,open);
+            if (release<1)
+            {
+                int rim = x-(bed ? R(6+12*open) : L(4,20,open));
+                int high = bed ? 48 : L(48,60,open);
+                Hand(L(rim,actorX+6,release),L(high,53,release));
+            }
             if(bed)
             {
                 int w=R(6+12*open);
@@ -256,7 +264,12 @@ namespace CavesOfOoo.Rendering
             Timber(back,x,y+5); Timber(back,x,y+13);
             back.Line(x-6,y+2,x-6,y+22,Gold,2);
             back.Line(x+7,y+2,x+7,y+22,Gold,2);
-            if(t>1.7f) back.Line(x+13,46,x+28,54,Straw);
+            if(t>1.7f)
+            {
+                int grip = x+34-R(2*Bump(1.8f,2.2f,2.53f));
+                back.Line(x+13,46,grip,53,Straw);
+                Hand(grip,53);
+            }
             if(haul>0) for(int j=0;j<2;j++) back.Line(48,42+4*j,x-14,42+4*j,Bark,1,145);
         }
     }

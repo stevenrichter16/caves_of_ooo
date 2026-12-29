@@ -82,7 +82,7 @@ namespace CavesOfOoo.Skills
             }
 
             // Every strike stays with the creature in the chosen cell.
-            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
+            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out var contact);
 
             if (target == null)
             {
@@ -96,17 +96,21 @@ namespace CavesOfOoo.Skills
             // the message log would otherwise log "missed" for a dead
             // defender. Presence checks also stop a reactive removal from
             // leaving two phantom strikes in the same flurry.
+            MeleeSequence animation = null;
             for (int strike = 0; strike < FLURRY_STRIKE_COUNT; strike++)
             {
                 int hp = target.GetStatValue("Hitpoints");
                 if (hp <= 0 || ctx.Zone.GetEntityCell(target) == null
                     || ctx.Zone.GetEntityCell(actor) == null || actor.GetStatValue("Hitpoints") <= 0) break;
                 if(strike>0 && !BladeDefense.CanContinueStrike(actor,target,ctx.Zone,weapon))break;
-                CombatSystem.PerformSingleAttack(
+                if (strike == 0)
+                    animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.Flurry);
+                var result = CombatSystem.PerformSingleAttack(
                     attacker: actor, defender: target,
                     weapon: weapon, isPrimary: true,
                     zone: ctx.Zone, rng: ctx.Rng,
                     attackSourceDesc: "(Flurry)");
+                animation?.Record(result);
             }
         
             return true;

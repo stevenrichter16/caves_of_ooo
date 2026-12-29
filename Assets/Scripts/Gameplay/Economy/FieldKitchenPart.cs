@@ -8,7 +8,7 @@ namespace CavesOfOoo.Core
     /// commissions spits instead, one per roast. Repaired cases stay open.</summary>
     public sealed class FieldKitchenPart : Part, IWorldAppointment
     {
-        public Entity Cook, Counter;
+        public Entity Cook, Counter, Hearth;
         public string Heating, Iron, FoodExport, MetalExport;
         public int NextTick, Roasts, Reclaimed, OpeningCases;
         string IWorldAppointment.AppointmentID => "kitchen." + Counter?.ID;
@@ -92,6 +92,10 @@ namespace CavesOfOoo.Core
 
         internal bool Roast(int tick, InventoryTransaction tx)
         {
+            // Existing kitchens predate the physical station. New cooks
+            // have to bring the portion back to their own working hearth.
+            bool AtHearth() => !Cook.HasTag("FieldCook") || LocalLabor.AtStation(Cook, Hearth);
+            if (Cook == null || !AtHearth()) return false;
             var job = Job(Heating);
             var market = LocalExportPart.Find(Counter, FoodExport);
             bool spit = Iron != null && Reclaimed >= OpeningCases && Roasts >= OpeningCases;
@@ -115,7 +119,7 @@ namespace CavesOfOoo.Core
             if (food == null || !market.TrySell(Cook, food, job.LastLotID, job.Fee, tx)
                 || spit && !Recover(iron, metal, tick, tx) || !Commission(job, tick, tx)) return false;
             int count = Roasts;
-            tx.BeforeCommit(() => torch.GetPart<FuelPart>() == fuel && tools.Owned(torch)
+            tx.BeforeCommit(() => AtHearth() && torch.GetPart<FuelPart>() == fuel && tools.Owned(torch)
                 && fuel.FuelMass == before && Roasts == count && job.Completed == count + 1);
             tx.ApplyAtCommit(() => { fuel.FuelMass -= TorchRefuelPart.FuelPerMeasure; Roasts++; },
                 () => { fuel.FuelMass = before; Roasts = count; });

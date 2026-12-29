@@ -15,7 +15,7 @@ namespace CavesOfOoo.Core
         const int Day = WorldClock.DayLengthTicks;
 
         public static TradeServicePart Start(OverworldZoneManager map, TurnManager turns, Entity world,
-            bool shareOil = false, int rounds = 15, bool gatherOil = false)
+            bool shareOil = false, int rounds = 15, bool gatherOil = false, bool gatherInk = false)
         {
             if (rounds < 1 || rounds > 50 || world == null || world != TurnManager.World || !world.HasTag("WorldEntity")
                 || map?.Factory == null || turns == null || turns != TurnManager.Active || turns.TickCount != 0
@@ -46,7 +46,7 @@ namespace CavesOfOoo.Core
                 AllowDiversion = shareOil };
             if (!BusinessAction.Try(tx => Place(worker, seller.SpatialZone, avoid[0], tx)
                 && SupplyShop(map, world, seller, "LampOil", "InkVial", Records, 17, gatherOil ? 0 : 2*rounds, avoid, tx)
-                && SupplyShop(map, world, buyer, "InkVial", "LampOil", Lamp, 11, rounds, avoid, tx)))
+                && SupplyShop(map, world, buyer, "InkVial", "LampOil", Lamp, 11, gatherInk ? 0 : rounds, avoid, tx)))
             {
                 world.Properties["RoadHold:" + FirstRoad] = "Workshop";
                 return null;

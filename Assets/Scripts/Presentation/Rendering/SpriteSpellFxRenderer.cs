@@ -79,6 +79,9 @@ namespace CavesOfOoo.Rendering
 
         /// <summary>Returns bounded duration, or zero when the coordinator should fall back/release waiting.</summary>
         public float Play(SpellFxSequence sequence, SpellFxDefinition definition)
+            => Play(sequence, definition, null);
+
+        internal float Play(SpellFxSequence sequence, SpellFxDefinition definition, WorldFxPlayback playback)
         {
             if (_disposed || !_visible || _zone == null || sequence == null || sequence.Zone != _zone || definition == null
                 || SpellFxSettings.Mode == SpellFxMode.Off || !AnyVisible(sequence)
@@ -164,11 +167,26 @@ namespace CavesOfOoo.Rendering
                     break;
             }
 
+            int travelEnd = _active.Count;
             _impactCells.Clear();
             for (int i = 0; i < sequence.Targets.Count; i++)
             {
                 SpellFxTargetResult target = sequence.Targets[i];
                 if (target == null) continue;
+                if (target.Died && playback != null)
+                {
+                    // Use this cast's actual scheduled arrivals, including beams
+                    // that light their entire path before the impact flash.
+                    float first = impactAt;
+                    for (int j = before; j < travelEnd; j++)
+                    {
+                        var atom = _active[j];
+                        if (atom.Cell.X == target.Cell.X && atom.Cell.Y == target.Cell.Y &&
+                            atom.Primitive is SpellFxPrimitive.Head or SpellFxPrimitive.Beam or SpellFxPrimitive.Wave)
+                            first = Mathf.Min(first, atom.Delay);
+                    }
+                    if (first < impactAt) playback.RecordArrival(target, first);
+                }
                 _impactCells.Add(Key(target.Cell));
                 bool expanded = !reduced && !definition.Domestic;
                 bool rejectedOnly = target.Damage == 0 && target.AppliedEffects.Count == 0 && target.RejectedEffects.Count > 0;

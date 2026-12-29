@@ -31,6 +31,7 @@ namespace CavesOfOoo.Rendering
                 renderer.sprite=sprite;
             }
             internal void Clear() => Array.Clear(pixels,0,pixels.Length);
+            internal Color32 Pixel(int x, int y) => pixels[x + W*y];
             internal void Erase(int x, int y)
             {
                 if ((uint)x < W && (uint)y < H) pixels[x + y * W] = default;
@@ -133,14 +134,17 @@ namespace CavesOfOoo.Rendering
         float crouch { get => work.crouch; set => work.crouch=value; }
         void Pose()
         {
+            work.FootShadow();
             var person=people.Traveler;
             var state=moving ? EntityVisualState.Walk : strike ? EntityVisualState.Attack : EntityVisualState.Idle;
             var frame=moving ? Mathf.FloorToInt(t*2/person.Definition.MoveDuration)%2 : 0;
-            player.sprite=person.GetFrame(state,EntityVisualFacing.East,frame);
+            player.sprite=work.HasWorkPose
+                ? work.WorkFrame(workingBody ??= new PeatWorksFigures.WorkBody(), moving ? frame+1 : 0)
+                : person.GetFrame(state,EntityVisualFacing.East,frame);
             player.transform.position=At(actorX,actorY);
-            player.transform.localScale=new Vector3(1,1-crouch*.18f,1);
+            player.transform.localScale=work.HasWorkPose ? Vector3.one : new Vector3(1,1-crouch*.18f,1);
             float blink=(t+.26f)%3.26f*FlatBlinkAtlas.BlinkRate;
-            int id=state==EntityVisualState.Idle && blink<.18f?eyes.Identify(player.sprite):-1;
+            int id=!work.HasWorkPose && state==EntityVisualState.Idle && blink<.18f?eyes.Identify(player.sprite):-1;
             lids.enabled=id>=0 && !(tool==Tool.CampBedroll && t>3.3f);
             if (id>=0)
             {
@@ -150,7 +154,7 @@ namespace CavesOfOoo.Rendering
             }
         }
         void Stand(int x=77,int y=44,float bend=0,bool walk=false,bool attack=false) => work.Stand(x,y,bend,walk,attack);
-        void Hand(int x,int y,bool far=false) => work.Hand(x,y,far);
+        void Hand(int x,int y) => work.Hand(x,y);
         void Caption()
         {
             var p=hud;

@@ -4,7 +4,7 @@ using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Rendering
 {
-    public enum SkillHudIcon { Fallback, EmberSpit, FlamingHands, JetBlast, GroundSurge, RimeGrip, Calm, EnGarde, Lunge, FollowThrough }
+    public enum SkillHudIcon { Fallback, EmberSpit, FlamingHands, JetBlast, GroundSurge, RimeGrip, Calm, EnGarde, Lunge, FollowThrough, SharedWound, SaintsLace }
 
     /// <summary>Bounded display rules only. Never executes or predicts an ability.</summary>
     public static class HudHotbarPresentation
@@ -18,6 +18,8 @@ namespace CavesOfOoo.Rendering
                 case "Hydromancy_JetBlast": return SkillHudIcon.JetBlast;
                 case "Galvanism_GroundSurge": return SkillHudIcon.GroundSurge;
                 case "Cryomancy_RimeGrip": return SkillHudIcon.RimeGrip;
+                case "Spellcraft_SharedWound": return SkillHudIcon.SharedWound;
+                case "Spellcraft_SaintsLace": return SkillHudIcon.SaintsLace;
                 case "Spellcraft_Calm": return SkillHudIcon.Calm;
                 case "LongBlades_EnGarde": return SkillHudIcon.EnGarde;
                 case "LongBlades_Lunge": return SkillHudIcon.Lunge;

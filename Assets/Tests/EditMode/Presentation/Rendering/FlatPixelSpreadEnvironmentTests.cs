@@ -163,6 +163,25 @@ namespace CavesOfOoo.Tests
             var duplicate=Add("RoadStone");Assert.False(ground(zone,X,Y,out _,out _));zone.RemoveEntity(duplicate);Assert.True(ground(zone,X,Y,out _,out _));
             Assert.AreSame(actor,View().Owner);Assert.True(View().LocalGround);Assert.AreSame(Art(Road),View().GroundTile.sprite.texture);
         }
+        [TestCase("Grass")]
+        [TestCase("RoadStone")]
+        public void DryFireKeepsTheActualFloorAndYieldsToMixedHazards(string kind)
+        {
+            Create();
+            var original = Add(kind);
+            Assert.True(ground(zone,X,Y,out var tile,out _));
+            zone.TileState.AddHeat(X,Y,1);
+            Assert.True(ground(zone,X,Y,out var hot,out var floor));
+            Assert.AreSame(original,floor);
+            Assert.AreSame(tile,hot);
+            zone.TileState.Clear(X,Y);
+            zone.TileState.WriteResidue(X,Y,"embers",3);
+            Assert.True(ground(zone,X,Y,out var burnt,out _));
+            Assert.AreSame(tile,burnt);
+            zone.TileState.WriteCoating(X,Y,"oil",3);
+            Assert.False(ground(zone,X,Y,out _,out _));
+        }
+
         [Test] public void UndisclosedForeignOrCarriedCompetingOwnersDoNotRevealThemselvesThroughGround()
         {
             Create();var grass=Add("Grass");Assert.True(ground(zone,X,Y,out var tile,out _));var crop=Add("CropRow");crop.AddPart(new CultivatedSoilPart());

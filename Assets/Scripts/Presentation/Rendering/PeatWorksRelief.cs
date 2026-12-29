@@ -13,6 +13,8 @@ namespace CavesOfOoo.Rendering
         private readonly Texture2D travel = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.ResourcePath);
         private readonly Texture2D floor = Resources.Load<Texture2D>(FlatPixelCellarFloorCatalog.ResourcePath);
         private readonly PeatWorksPalette atlas = new PeatWorksPalette();
+        internal Texture2D BladeHeights => atlas.BladeHeights;
+        internal bool TryFooting(Tile tile, out DustSurface surface) => atlas.TryFooting(tile, out surface);
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
@@ -44,6 +46,22 @@ namespace CavesOfOoo.Rendering
         {
             BeginPass(true);
             ReedNurseryPart.Emerged+=Splash;
+        }
+
+        internal Tile ReedTile(Zone zone, Entity plant, int x, int y)
+        {
+            int nursery=-1;
+            if(plant.GetPart<ReedNurseryPart>() is { } bed)
+            {
+                bool first=splashed!=null && splashed.TryGetTarget(out var one) && plant==one;
+                bool second=otherSplash!=null && otherSplash.TryGetTarget(out var two) && plant==two;
+                bool splash=splashTick==WorldClock.CurrentTick && (first || second);
+                nursery=PeatWorksPalette.NurseryFrame(bed.Stage(zone,WorldClock.CurrentTick),splash);
+                if(first)splashed=null;
+                if(second)otherSplash=null;
+            }
+            return At(nursery>=0 ? nursery : PeatWorksPalette.ReedFrame(
+                plant.GetIntProperty(SoddenCompositionPlan.ReedFormKey),Pattern(x,y)));
         }
 
         private void Splash(Entity reeds)
@@ -192,7 +210,7 @@ namespace CavesOfOoo.Rendering
             _ => null
         };
 
-        private Tile At(int index) => atlas.Get(index);
+        private Tile At(int index) => grove ? atlas.GroveTile(index, Step) : atlas.Get(index);
 
         // LitFooting also carries the lamp glow, which stays fixed to the floor.
         internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
@@ -308,6 +326,8 @@ namespace CavesOfOoo.Rendering
 
         internal Tile RearWood { get; private set; }
         internal Tile ForegroundBranch { get; private set; }
+        internal int BranchRow { get; private set; }
+        internal bool SummitGrass { get; private set; }
         internal float BranchAlpha { get; private set; }
         internal int WatchRow { get; private set; }
 
@@ -315,6 +335,8 @@ namespace CavesOfOoo.Rendering
             ref Tile front, ref Tile detail, out Color detailColor)
         {
             RearWood=ForegroundBranch=null;
+            BranchRow=0;
+            SummitGrass=false;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
             if (zone.ZoneID==LampwellMouth)
@@ -362,6 +384,11 @@ namespace CavesOfOoo.Rendering
             {
                 detailColor=Color.white;
                 PaintField(zone,x,y,flat,ref ground,ref front);
+                if (ground is MarketLandingTile { Verge: true } && detail == null)
+                {
+                    detail = ground;
+                    ground = At(FieldGrass(x,y));
+                }
                 return;
             }
             if (grove)
@@ -379,6 +406,7 @@ namespace CavesOfOoo.Rendering
                     int root=OverheadRoot(zone,x,y+1);
                     if (root>=0)
                     {
+                        BranchRow=1;
                         ForegroundBranch=At(root==x ? PeatWorksPalette.RoundedCrown(x,y+1,
                             OverheadRoot(zone,x-1,y+1)==x,OverheadRoot(zone,x+1,y+1)==x)
                             : PeatWorksPalette.GroveFrame(root,y+1)+1+x-root);
@@ -411,6 +439,7 @@ namespace CavesOfOoo.Rendering
                         }
                         else if(slice!=5)
                         {
+                            BranchRow=slice<=3 ? 1 : 0;
                             ForegroundBranch=At(PeatWorksPalette.Bower+slice-1);
                             if (slice==2) WatchRow=1;
                         }
@@ -428,6 +457,10 @@ namespace CavesOfOoo.Rendering
                         ground=At(PeatWorksPalette.Plot+(flat.GroundKind==FlatPixelGreyboxGround.WetSoil?1:0));
                     front=At(body);
                 }
+                else if (PeatWorksPalette.PolishedGrove && flat.NativeForeground &&
+                    front is SeasonalStandTile apple && flat.Owner?.BlueprintName=="Tree" &&
+                    flat.Owner.GetPart<FruitingBoughPart>() is { } bough)
+                    front=atlas.GroveOrchard(apple,(int)bough.Stage(zone,out _),Step);
                 else if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
                     && !flat.Owner.HasPart<FruitingBoughPart>())
                 {
@@ -578,18 +611,7 @@ namespace CavesOfOoo.Rendering
                     case "SoddenWorksLocker": front = At(PeatWorksPalette.Locker); break;
                     case OilStrainingPart.Blueprint: front = At(PeatWorksPalette.Strainer); break;
                     case "Reeds":
-                        int nursery=-1;
-                        if(flat.Owner.GetPart<ReedNurseryPart>() is { } bed)
-                        {
-                            bool first=splashed!=null && splashed.TryGetTarget(out var one) && flat.Owner==one;
-                            bool second=otherSplash!=null && otherSplash.TryGetTarget(out var two) && flat.Owner==two;
-                            bool splash=splashTick==WorldClock.CurrentTick && (first || second);
-                            nursery=PeatWorksPalette.NurseryFrame(bed.Stage(zone,WorldClock.CurrentTick),splash);
-                            if(first)splashed=null;
-                            if(second)otherSplash=null;
-                        }
-                        front = At(nursery>=0 ? nursery : PeatWorksPalette.ReedFrame(
-                            flat.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey),variant));
+                        front = ReedTile(zone, flat.Owner, x, y);
                         break;
                     case "StoneWall":
                         surface = SeenTerrain.StoneWall;
@@ -632,6 +654,7 @@ namespace CavesOfOoo.Rendering
                     else if (kind==Source.Crown && row==1)
                         ForegroundBranch=At(SpireTree(tx,ty)+1-dx);
                     else continue;
+                    BranchRow=row;
                     if (row==1 && dx==0 && !IsActor(flat))
                     {
                         // Two of the drowned silhouettes end below the

@@ -95,7 +95,9 @@ namespace CavesOfOoo.Core
             {
                 if (guest != null && (effect is ParchedEffect || effect.GetType() == typeof(PoisonedEffect)
                     || effect is SittingEffect seat && guest.WakeTick > 0 && seat.Furniture == guest.Bed)) continue;
-                if (effect is not BleedingEffect && effect is not PoisonedByGasEffect
+                // A witness needs ordinary turns for the shock to wear off,
+                // including while the player is in another zone.
+                if (effect is not WitnessedEffect && effect is not BleedingEffect && effect is not PoisonedByGasEffect
                     && effect is not FrozenEffect && effect is not StunnedEffect) return false;
             }
             return true;

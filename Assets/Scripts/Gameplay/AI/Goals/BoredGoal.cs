@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
     /// 3. Fire AIBoredEvent → if consumed, return
     /// 4. Check WhenBoredReturnToOnce → push MoveToGoal
     /// 5. If Staying and not at home → push MoveToGoal(StartingCell)
-    /// 6. If AllowIdleBehavior → scan furniture → push MoveToGoal + DelegateGoal
+    /// 6. If off duty and AllowIdleBehavior → scan furniture → push MoveToGoal + DelegateGoal
     /// 7. If Staying and at home → push WaitGoal
     /// 8. If Wanders → push WanderRandomlyGoal
     /// 9. Else → push WaitGoal(1)
@@ -62,7 +62,7 @@ namespace CavesOfOoo.Core
                 // cleanly — otherwise the goal stack has both SittingEffect
                 // and a move-oriented goal simultaneously, which works but
                 // confuses the inspector.
-                if (!AIBoredEvent.Check(ParentEntity))
+                if (!AIBoredEvent.Check(ParentEntity) || TradePosts.OnDuty(ParentEntity))
                 {
                     ParentEntity.RemoveEffect<SittingEffect>();
                     return;
@@ -149,7 +149,7 @@ namespace CavesOfOoo.Core
             }
 
             // 6. Idle furniture query: scan zone objects for idle offers
-            if (ParentEntity.HasTag("AllowIdleBehavior"))
+            if (ParentEntity.HasTag("AllowIdleBehavior") && !TradePosts.OnDuty(ParentEntity))
             {
                 var offer = ScanForIdleOffer();
                 if (offer != null)

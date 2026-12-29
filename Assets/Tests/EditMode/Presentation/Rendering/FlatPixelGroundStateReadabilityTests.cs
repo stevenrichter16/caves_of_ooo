@@ -157,6 +157,49 @@ namespace CavesOfOoo.Tests
             Assert.That(_marks.GetTile(At), Is.SameAs(CP437TilesetGenerator.GetTile('*')));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void HotGroundUnderRemainsAnimatesOnlyWhileVisibleAndLeavesTileStateAlone(bool embers)
+        {
+            var mode = SpellFxSettings.Mode;
+            FireGroundTile tile = null;
+            try
+            {
+                SpellFxSettings.Mode = SpellFxMode.Full;
+                if (embers)
+                {
+                    var corpse = new Entity { ID = "burnt" };
+                    corpse.SetTag("Corpse");
+                    corpse.Properties[DeathArt.RestKey] = "AAH/AAE=";
+                    Assert.True(_zone.AddEntity(corpse,X,Y));
+                    _zone.TileState.WriteResidue(X,Y,"embers",3);
+                }
+                else _zone.TileState.AddHeat(X,Y,1);
+                string state = _zone.TileState.ToSaveString();
+                Paint();
+                tile = _marks.GetTile<FireGroundTile>(At);
+                Assert.NotNull(tile);
+                var animation = new TileAnimationData();
+                Assert.True(tile.GetTileAnimationData(At,null,ref animation));
+                Assert.AreEqual(8,animation.animatedSprites.Length);
+                SpellFxSettings.Mode = SpellFxMode.Reduced;
+                Assert.False(tile.GetTileAnimationData(At,null,ref animation));
+                _zone.GetCell(X,Y).IsVisible = false;
+                Paint();
+                Assert.False(_marks.HasTile(At));
+                Assert.AreEqual(state,_zone.TileState.ToSaveString());
+                _zone.GetCell(X,Y).IsVisible = true;
+                _zone.TileState.Clear(X,Y);
+                Paint();
+                Assert.False(_marks.HasTile(At));
+            }
+            finally
+            {
+                SpellFxSettings.Mode = mode;
+                if (tile) tile.Release();
+            }
+        }
+
         private void Water(int turns = 6) => _zone.TileState.WriteCoating(X, Y, "water", turns);
         private void AssertCatalogWater()
         {

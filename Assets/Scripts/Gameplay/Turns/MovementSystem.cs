@@ -245,7 +245,10 @@ namespace CavesOfOoo.Core
         internal static bool FollowOnSled(Entity load, Entity sled, Zone zone, int x, int y)
             => ForceMoveCore(load, zone, x, y, 0, sled);
 
-        static bool ForceMoveCore(Entity entity, Zone zone, int x, int y, int slipChain, Entity sled)
+        internal static bool Slide(Entity entity, Zone zone, int x, int y, int depth, SlipTrail trail)
+            => ForceMoveCore(entity, zone, x, y, depth, null, trail);
+
+        static bool ForceMoveCore(Entity entity, Zone zone, int x, int y, int slipChain, Entity sled, SlipTrail trail = null)
         {
             if (entity == null || zone == null) return false;
             if (!zone.InBounds(x, y)) return false;
@@ -258,6 +261,7 @@ namespace CavesOfOoo.Core
             int oldY = currentCell?.Y ?? -1;
             if (sled != null ? !zone.TryMoveCargo(entity, sled, targetCell) : !zone.MoveEntity(entity, x, y)) return false;
 
+            if (trail != null) trail.Cells[++trail.Steps] = targetCell;
             NotifyVisualMove(entity, zone, oldX, oldY, x, y, true);
 
             DirtyForMove(entity, oldX, oldY, x, y);
@@ -274,7 +278,7 @@ namespace CavesOfOoo.Core
             entity.FireEventAndRelease(afterMove);
 
             FireCellEnteredEvents(entity, currentCell, targetCell);
-            LiquidSlipSystem.ResolveAfterMove(entity, zone, targetCell, slipChain);
+            LiquidSlipSystem.ResolveSlide(entity, zone, targetCell, slipChain, trail);
             return true;
         }
 

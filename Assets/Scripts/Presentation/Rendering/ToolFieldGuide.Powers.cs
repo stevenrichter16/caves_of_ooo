@@ -5,7 +5,7 @@ namespace CavesOfOoo.Rendering
         enum Pattern { Shot, Oil, Cone, Line, Wood, Warm, Trail, Ring, Near, Self, Miss, Melee, Heat, Wall, Crop, Water, Cluster, Gear }
         enum Effect
         {
-            None, Burn, PushWet, Push, Ice, Wet, Peace, Warm, Oil, PushFire, Beam, Blast, Heart, Flare, Char, Cool, Hobble, Root, Sleep, Spark, Shove, Volt, Last, Dry, Pull, Acid, Drain, Reset, Boost, Tap, Clean, Stun, Pin, Steam, Veil, Ground, Break, Nap, Bloom, Broken, Triple, Sunder, Bleed
+            None, Burn, PushWet, Push, Ice, Wet, Peace, Warm, Oil, PushFire, Beam, Blast, Heart, Flare, Char, Cool, Hobble, Root, Sleep, Spark, Shove, Volt, Last, Dry, Pull, Acid, Drain, Reset, Boost, Tap, Clean, Stun, Pin, Steam, Veil, Ground, Break, Nap, Bloom, Broken, Triple, Sunder, Bleed, SharedWound, SaintsLace
         }
 
         readonly struct Power
@@ -132,6 +132,10 @@ namespace CavesOfOoo.Rendering
                 "Spend 15% of current HP", "Store 1 charge for 3 turns", "Add twice HP spent to damage"),
             new("Spellcraft_WardGleam", Pattern.Gear, Effect.Acid, Effect.Clean, "Ward Gleam",
                 "Equip a corroded item", "Cleanse the equipped gear", "Acidic and Charred removed"),
+            new("Spellcraft_SharedWound", Pattern.Cluster, Effect.None, Effect.SharedWound, "The Shared Wound",
+                "Choose a body near others", "Bind up to five for 4 turns", "30% of each wound echoes"),
+            new("Spellcraft_SaintsLace", Pattern.Self, Effect.None, Effect.SaintsLace, "Saint's Lace",
+                "Grow four fronds for 8 turns", "One absorbs up to 4 damage", "A quiet turn regrows one"),
             new("Rites_StormAnvil", Pattern.Ring, Effect.Spark, Effect.Stun, "Storm Anvil",
                 "Prime foes with charge", "Spend 1 ink on a storm ring", "Charge spent, targets stunned"),
             new("Rites_HangingBolt", Pattern.Shot, Effect.Wet, Effect.Pin, "Hanging Bolt",

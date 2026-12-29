@@ -145,7 +145,7 @@ namespace CavesOfOoo.Rendering
                 "..gggg..",".eyyyyg.",".yyyyyy.","gyyyyyyg","gg####gg",
                 "gg#ff#y.","gg#ff#y.","ggeeeee.","..bbbbb."
             };
-            static Color32 OpeningInk(char symbol)
+            internal static Color32 OpeningInk(char symbol)
             {
                 int c=symbol switch { '#' or 'k'=>0x342e25,'b'=>0x5f4830,'g'=>0xc99538,
                     'e'=>0x9c6b32,'y'=>0xe8b34b,_=>0xe4d0a0 };

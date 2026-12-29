@@ -68,6 +68,40 @@ namespace CavesOfOoo.Rendering
             "..s........YYYY." +
             "..Y........ssss." +
             "................",
+            // A drop held by the fruiting mycelium.
+            "................" +
+            "...C........W..." +
+            ".W..V......P..C." +
+            "..P.Vv....vP.P.." +
+            "...PvV..r.vPP..." +
+            "....vP.rrr.Pv..." +
+            "..C..P.roW.P..W." +
+            "...V..rYorr..P.." +
+            "....V.Worrr.P..." +
+            ".WP..PVrrrVP..C." +
+            "...PP..VWP..PP.." +
+            "..V..v..V..v..W." +
+            ".C..V...P...V..." +
+            "...W...P.P...C.." +
+            "......C...W....." +
+            "................",
+            // A frond on either side of the hood, one above, one at the feet.
+            ".......YY......." +
+            "....Y..WW..Y...." +
+            ".....WV..VW....." +
+            "..Y...IWWI...Y.." +
+            "...I.V....V.I..." +
+            ".I.WV..II..VW.I." +
+            "..IW..I..I..WI.." +
+            ".Y.W.V....V.W.Y." +
+            "..VI.I.YY.I.IV.." +
+            "...IW.I..I.WI..." +
+            ".Y..WI.II.IW..Y." +
+            "..IV.IV..VI.VI.." +
+            "....WI.WW.IW...." +
+            "..YI..I..I..IY.." +
+            ".....V.WW.V....." +
+            ".......YY.......",
         };
         public static Tile GetTile(SkillHudIcon icon)
         {
@@ -84,6 +118,7 @@ namespace CavesOfOoo.Rendering
                 case 'o': return new Color32(247, 119, 35, 255);
                 case 'Y': return new Color32(255, 225, 91, 255);
                 case 'W': return new Color32(241, 253, 255, 255);
+                case 'I': return new Color32(255, 233, 186, 255);
                 case 'b': return new Color32(28, 99, 173, 255);
                 case 'c': return new Color32(55, 184, 228, 255);
                 case 'C': return new Color32(166, 238, 250, 255);

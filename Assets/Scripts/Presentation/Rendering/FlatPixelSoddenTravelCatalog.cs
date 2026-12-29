@@ -589,7 +589,8 @@ namespace CavesOfOoo.Rendering
         }
         static bool CompetingGround(Entity owner, ZoneTileState.TileState state, int x, int y)
             => Owned<CropPart>(owner) != null || Owned<FieldHarvestPart>(owner) != null || Owned<CultivatedSoilPart>(owner) != null
-                || Owned<LiquidPoolPart>(owner) != null || Owned<GasPoolPart>(owner) != null || Owned<TileStateSourcePart>(owner) != null
+                || Owned<LiquidPoolPart>(owner) != null || Owned<TileStateSourcePart>(owner) != null
+                || (Owned<GasPoolPart>(owner) != null && !BloomSporeArt.Animated(owner))
                 || Owned<TriggerOnStepPart>(owner) != null
                 || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker")
                 || owner.HasTag("Terrain") && !owner.HasTag("Wall")

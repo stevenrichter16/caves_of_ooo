@@ -127,7 +127,9 @@ namespace CavesOfOoo.Rendering
             // Hazard marks remain on the independent higher tile-state layer. This
             // exception represents real ground under exact fixtures, never Water.
             // A conjured patch re-asserts only its own petals residue; that is not foreign live state.
-            if(state!=null&&!state.IsEmpty&&!fixture&&!(petals&&SolePetals(state)))return false;
+            // Dry heat and embers sit above the original grass or road. Keep
+            // its surface beneath a fire death instead of exposing a glyph.
+            if(state!=null&&!state.IsEmpty&&!fixture&&!(petals&&SolePetals(state))&&!FireGroundTile.DryFire(state))return false;
             // Old field soil belongs to the actual row, including row-only cells.
             // A road or any live state is not an ordinary dry field substrate.
             if(field!=null)
@@ -561,7 +563,7 @@ namespace CavesOfOoo.Rendering
         }
         static bool CompetingGround(Entity owner)
             =>owner.HasPart<CropPart>()||owner.HasPart<FieldHarvestPart>()||owner.HasPart<CultivatedSoilPart>()
-                ||owner.HasPart<LiquidPoolPart>()||owner.HasPart<GasPoolPart>()||owner.HasPart<TileStateSourcePart>()||owner.HasPart<TriggerOnStepPart>()
+                ||owner.HasPart<LiquidPoolPart>()||BloomSporeArt.BlocksGround(owner)||owner.HasPart<TileStateSourcePart>()||owner.HasPart<TriggerOnStepPart>()
                 ||owner.HasTag("WellGroundMarker")||owner.HasTag("OvenGroundMarker")||owner.HasTag("LanternGroundMarker")
                 ||owner.HasTag("Terrain")&&!owner.HasTag("Wall")
                 &&!(owner.BlueprintName=="Bush"&&EligibleBody(owner))&&!EligibleFlowers(owner);

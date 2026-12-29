@@ -288,7 +288,7 @@ namespace CavesOfOoo.Rendering
                 // Ordinary pools also write unowned water. Their bodies and
                 // source overlays remain separate from this Fen substrate pass.
                 if (owner.HasPart<LiquidPoolPart>() || owner.HasPart<WellPart>() || owner.HasPart<TileStateSourcePart>()
-                    || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>()) return false;
+                    || BloomSporeArt.BlocksGround(owner) || owner.HasPart<FiniteLiquidFilmPart>()) return false;
                 if (owner.BlueprintName == "Grass")
                 { grasses++; if (ReferenceEquals(selected.Owner, owner) && OrdinaryGrass(owner)) grass = owner; }
             }
@@ -532,7 +532,7 @@ namespace CavesOfOoo.Rendering
         static bool CompetingGround(Entity owner, Zone zone, Cell cell, int x, int y)
         {
             if (owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || owner.HasPart<LiquidPoolPart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<TileStateSourcePart>()
+                || owner.HasPart<LiquidPoolPart>() || BloomSporeArt.BlocksGround(owner) || owner.HasPart<TileStateSourcePart>()
                 || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker")) return true;
             bool namedDryOverlay = ForegroundFrame(owner, zone, cell, x, y) >= 0 || WallPlant(owner);
             return owner.HasPart<TriggerOnStepPart>() && !namedDryOverlay

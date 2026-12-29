@@ -55,6 +55,12 @@ namespace CavesOfOoo.Core
             CombatMomentum.AfflictionChance(baseline, MomentumClassPoints);
 
         [NonSerialized] public MeleeStrikeProvenance Provenance;
+        // A trap, a spell and an ongoing burn can all deal Fire on the same turn.
+        [NonSerialized] public bool BurningTick;
+        // Some runes and periodic effects intentionally deal untyped damage.
+        // Keep the origin on this hit for death art without changing resistances
+        // or letting nested hits inherit the patient's active conditions.
+        [NonSerialized] public BodyAffliction FatalAffliction;
 
         // Backing field is public for parity with Qud's _Amount, which save
         // serialization touches directly. Prefer the property in normal code.

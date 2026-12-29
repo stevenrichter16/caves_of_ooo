@@ -1,0 +1,370 @@
+Shader "Hidden/CavesOfOoo/FoliageWind"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Sprite", 2D) = "white" {}
+        _MaskTex ("Lighting mask", 2D) = "white" {}
+        _NormalMap ("Normal map", 2D) = "bump" {}
+        _Plants ("Wind surfaces by layer", 2D) = "black" {}
+        _Blades ("Painted grass tips", 2D) = "black" {}
+        _Brush ("Foliage contacts", 2D) = "black" {}
+        [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
+        _Channel ("Map channel", Vector) = (0,1,0,0)
+        _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
+        _Seconds ("Presentation clock", Float) = 0
+        [HideInInspector] _StepCount ("Water contacts", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
+        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+        Cull Off ZWrite Off
+        Pass
+        {
+            Tags { "LightMode"="Universal2D" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.0
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
+            struct Attributes { COMMON_2D_INPUTS half4 color : COLOR; };
+            struct Varyings
+            {
+                COMMON_2D_LIT_OUTPUTS
+                half4 color : COLOR;
+                float2 pixel : TEXCOORD4;
+                float onGrid : TEXCOORD5;
+            };
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Lit2DCommon.hlsl"
+
+            TEXTURE2D(_Plants);
+            SAMPLER(sampler_Plants);
+            TEXTURE2D(_Blades);
+            SAMPLER(sampler_Blades);
+            TEXTURE2D(_Brush);
+            SAMPLER(sampler_Brush);
+            float4 _MainTex_TexelSize;
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind;
+                float4x4 _WorldToMap;
+                float _Seconds;
+                float _StepCount, _NearLeaves;
+                float4 _StepRings[16]; // Map pixel centre, radius and strength.
+            CBUFFER_END
+
+            Varyings Vert(Attributes v)
+            {
+                Varyings o = CommonLitVertex(v);
+                o.color = v.color * unity_SpriteColor;
+                float3 world = TransformObjectToWorld(v.positionOS);
+                o.pixel = mul(_WorldToMap, float4(world,1)).xy * 16;
+                // A translated or rotated actor can overlap vegetation in
+                // the same tilemap. Only full, seated quads inherit the wind.
+                float2 grid = o.pixel / float2(16,24);
+                o.onGrid = all(abs(grid-round(grid)) < .0001);
+                return o;
+            }
+
+            // The same gust reaches the water, grass and tree crowns in turn.
+            float Gust(float2 p, float t, out float phase, out float across, out float eddy)
+            {
+                across = dot(p, float2(-_Wind.y, _Wind.x));
+                phase = .025*dot(p, _Wind.xy) + _Wind.w;
+                eddy = sin(.71*t - .39*phase + .017*across);
+                float front = 1.93*t - phase + .58*eddy;
+                float tail = sin(front + .42*sin(front));
+                float push = smoothstep(-.52,1,tail);
+                float swell = .70 + .30*sin(1.17*t - .79*phase - .009*across);
+                float wet = saturate((_Wind.z-.68)/.67);
+                return swell*(.98*push - .28 + .20*eddy + .15*wet);
+            }
+
+            float Bend(float2 p, float kind, float flex)
+            {
+                bool woody = kind >= 4;
+                float t = _Seconds - (woody ? .18 + .16*flex : .045*flex);
+                float phase, across, eddy;
+                float flow = Gust(p,t,phase,across,eddy);
+                float wet = saturate((_Wind.z-.68)/.67);
+                // Shorter ripples catch flexible stems and the last leaves
+                // of a crown. They do not shake the trunk or its shadow.
+                float rustle = sin((woody ? 3.1 : 4.6)*t - 1.64*phase + .061*across);
+                flow += (.11 + .08*wet)*rustle*(woody ? flex*.65 : 1);
+                return _Wind.z * (_Wind.x*flow + .35*_Wind.y*eddy);
+            }
+
+            // Broken, shallow arcs in map space. Each has a lit lip and
+            // a darker hollow just below it. Stagger the rows so adjacent
+            // tiles never share a boundary or reset the travelling ripple.
+            float Wavelets(float2 p, float2 spacing, float speed, float strength)
+            {
+                float2 field = (p - _Wind.xy * (_Seconds * speed)) / spacing;
+                field.x += .57 * floor(field.y);
+                float3 h = frac((floor(field).xyx + _Wind.w) * float3(.1031,.1030,.0973));
+                h += dot(h, h.yzx + 33.33);
+                float3 seed = frac((h.xxy + h.yzz)*h.zyx);
+                float age = _Seconds * (1.62 + seed.z) + 6.283*seed.x;
+                float life = smoothstep(-.60,.82,sin(age));
+                float2 d = (frac(field)-.5 - (seed.xy-.5)*float2(.38,.34))*spacing;
+                float span = spacing.x*(.105 + .08*seed.z + .04*strength) * (.45+.55*life);
+                float end = saturate(span + .5 - abs(d.x));
+                float y = d.y - .035*d.x*d.x + .16*sin(d.x+age);
+                float glint = saturate(1.13-abs(y));
+                float hollow = saturate(1.22-abs(y+1.18));
+                return end * life * (glint*(.62+.38*seed.y) - .37*hollow);
+            }
+
+            // A single sprite may include soil, reeds, lily pads or dock
+            // timbers. Only displace between two water-coloured texels.
+            bool WaterInk(float4 c)
+            {
+                return c.a > .95 && min(c.g,c.b) > 1.13*c.r && c.b > .42*c.g && c.g > .009;
+            }
+
+            // A foot displaces a shallow ellipse. The dark trough separates
+            // the leading rim from a weaker echo as the wave spreads out.
+            float Footprints(float2 p)
+            {
+                float wave = 0;
+                [loop] for (int k = 0; k < (int)_StepCount; ++k)
+                {
+                    float4 ring = _StepRings[k];
+                    float2 d = (p - ring.xy)*float2(1,1.85);
+                    if (max(abs(d.x), abs(d.y)) > ring.z + 2) continue;
+                    float dist = length(d);
+                    float gap = ring.z - dist;
+                    if (abs(gap-2) > 4.5) continue;
+                    float arc = sin(dot(d,float2(.61,.85)) + .3*ring.x);
+                    float lip = saturate(1.26 - abs(gap + .32*arc));
+                    float hollow = saturate(1.4 - abs(gap-1.55));
+                    float echo = saturate(1.18 - abs(gap-3.8)) * smoothstep(6,10,ring.z);
+                    wave += ring.w * (lip*(.78+.31*arc) - .24*hollow + echo*(.31-.19*arc));
+                }
+                return clamp(wave,-.32,1);
+            }
+
+            float Ripple(inout Varyings i, float2 stepUV, float margin)
+            {
+                if (!WaterInk(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv))) return 0;
+                float2 p = floor(i.pixel);
+                float phase, across, eddy;
+                float gust = Gust(p,_Seconds,phase,across,eddy);
+                float wind = saturate((_Wind.z-.68)/.67);
+                float force = _Wind.z * (.75 + .42*gust);
+                float wake = Wavelets(p, float2(27,9), 5.6, wind);
+                wake += (.12+.56*wind) * Wavelets(p+float2(53,37), float2(18,7), 8.3, wind);
+                float roll = sin(.53*p.y + .09*p.x - 2.1*_Seconds + eddy + .55*sin(2*phase+.08*across));
+                float offset = clamp(.48*force*roll,-.78,.78)*smoothstep(0,1.25,margin);
+                float2 refraction = i.uv - stepUV*offset;
+                if (WaterInk(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,refraction)))
+                    i.uv = refraction;
+                // Let the crest pick up a little sky colour. Bound the
+                // contrast where several crests cross in a strong wind.
+                float crest = clamp(force*wake,-.52,1.08);
+                i.color.rgb *= 1 + .038*force*roll + min(0,crest) + max(0,crest)*float3(1.2,1.58,1.86);
+                return Footprints(p+.5);
+            }
+
+            // The same mask covers both palette endpoints and twilight.
+            // Look back along the bend so a moving tip carries its
+            // leading edge into the empty space and vacates the old edge.
+            float GrassFlex(float2 uv, float2 stepUV, float sway, float press)
+            {
+                float2 pages = _MainTex_TexelSize.zw * _Blades_TexelSize.xy;
+                if (abs(pages.x-1) > .001 || min(abs(pages.y-1),abs(pages.y-2)) > .001) return 0;
+                float2 here = uv*pages;
+                float2 next = here - sign(sway)*stepUV*pages;
+                float tip = max(SAMPLE_TEXTURE2D(_Blades,sampler_Blades,here).r,
+                                SAMPLE_TEXTURE2D(_Blades,sampler_Blades,next).r);
+                if (press > 0)
+                {
+                    tip = max(tip,SAMPLE_TEXTURE2D(_Blades,sampler_Blades,2*next-here).r);
+                    if (abs(sway) > 2)
+                        tip = max(tip,SAMPLE_TEXTURE2D(_Blades,sampler_Blades,3*next-2*here).r);
+                }
+                return tip > 0 ? .36 + .64*tip : 0;
+            }
+
+            // Start on the side the walker touches. The nearest stems bow
+            // first and the far tips trail by roughly one pose. The roots
+            // share the wind's anchor even as two feet cross the same clump.
+            float3 Contact(float4 hit, float2 local, float side, float seed, float kind)
+            {
+                float t = _Seconds - hit.w + .021;
+                if (hit.z <= 0 || t < 0 || t >= 1) return 0;
+                bool turf = kind == 1;
+                float sweep = dot(hit.xy,(local-float2(8,12))*float2(.0028,.0018));
+                float lag = .016 + .016*side*hit.x + .009*seed*side;
+                float age = (t - (turf ? sweep : lag)) * (turf ? 1.30 : kind == 3 ? 1.13 : 1);
+                float press = hit.z*smoothstep(0,.095,age)*(1-smoothstep(.155,.45,age));
+                float spring = hit.z*smoothstep(.21,.42,age)*(1-smoothstep(.42,.91,age));
+                float recoil = sin((13.6+.65*seed)*(age-.265))*spring;
+                float lean = hit.x*(turf ? .72 : 1.18) + hit.y*(.29+.20*seed);
+                float open = press*(turf ? 2.05 : 2.42) * (1 + .10*side*seed);
+                float sway = press*lean - recoil*(.77*lean + side*(turf ? .92 : .63));
+                return float3(sway,open,press);
+            }
+
+            float3 BrushMotion(float2 cell, float2 local, float side, float seed, float kind,
+                               out float since, out float weight)
+            {
+                float2 lookup = (cell+.5)*_Plants_TexelSize.xy;
+                lookup.y = .25*(lookup.y + abs(_Channel.a));
+                float4 hit = SAMPLE_TEXTURE2D(_Brush,sampler_Brush,lookup);
+                since = _Seconds-hit.w;
+                weight = hit.z;
+                float3 pose = Contact(hit,local,side,seed,kind);
+                if (weight > 0 && since < .105)
+                {
+                    float4 last = SAMPLE_TEXTURE2D(_Brush,sampler_Brush,lookup+float2(0,.5));
+                    float3 old = Contact(last,local,side,seed,kind);
+                    pose += old*(1-smoothstep(0,.105,since));
+                }
+                return pose;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                const float2 size = float2(16,24);
+                float2 cell = floor(i.pixel/size);
+                float2 local = i.pixel - cell*size;
+                float margin = min(local.x, size.x-local.x);
+                float2 stepUV = ddx(i.uv) / max(.00001, ddx(i.pixel.x));
+                float dy = ddy(i.pixel.y);
+                float2 upUV = ddy(i.uv) / (abs(dy) > .00001 ? dy : 1);
+
+                // Honey Bank goods have off-centre pivots. A terrace bush
+                // reaches into both neighbours. Follow the actual frame,
+                // including those overhangs, and keep the hive rigid.
+                bool orchard = all(_MainTex_TexelSize.zw == float2(144,192))
+                               && (_Channel.g + _Channel.a != 0);
+                if (orchard)
+                {
+                    float2 frame = floor(i.uv*3);
+                    if (frame.y != 1 || frame.x > 1) return _NearLeaves > 0 ? 0 : CommonLitFragment(i, i.color);
+                    float2 inside = frac(i.uv*3)*float2(48,64);
+                    bool deck = _Channel.a != 0;
+                    float scale = 16.0 / (deck ? 36 : 56);
+                    float2 origin = i.pixel - (inside-float2(24,deck ? 31 : 39))*scale;
+                    cell = floor(origin/size);
+                    margin = min(inside.x,48-inside.x)*scale;
+                    local = inside * size / float2(48,64);
+                }
+                else if (i.onGrid < .999) return _NearLeaves > 0 ? 0 : CommonLitFragment(i, i.color);
+
+                float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
+                float kind = round(255 * dot(art, _Channel));
+                // A covered plant moves to the layer behind the body.
+                // The negative channel reads that plant without bending the walker.
+                bool occupied = kind == 13 || kind == 14;
+                if (_NearLeaves > 0)
+                {
+                    if (occupied) kind -= 10;
+                    if (kind != 3 && kind != 4) return 0;
+                }
+                else if (kind < 0) kind = -kind-10;
+                // The landing's outer ring lives on the decoration map
+                // (zero channel). Leave the turf beneath it untouched.
+                if (all(_Channel == 0)) kind = round(255*art.r) == 11 ? 10 : 0;
+                if (kind == 10)
+                {
+                    float foot = Ripple(i,stepUV,margin);
+                    half4 water = CommonLitFragment(i, i.color);
+                    // Borrow the local light so a wake falls into shade too.
+                    water.rgb *= 1 + 1.7*min(0,foot);
+                    water.rgb += min(.12,water.g) * max(0,foot) * half3(2.1,3.8,3.4);
+                    return water;
+                }
+                else if (kind > 0 && kind <= 9)
+                {
+                    // The trunk and upper slices share one height curve.
+                    // Low shrubs give sooner than trees. Reeds flex further.
+                    float y = floor(local.y);
+                    float flex = kind == 9 ? .34*smoothstep(9,22,y) :
+                                 kind == 2 ? .88*smoothstep(4,15,y) :
+                                 kind == 3 ? 1.26*smoothstep(4,21,y) :
+                                 kind == 4 ? .94*smoothstep(6,17,y) :
+                                 kind == 5 ? 1.02*smoothstep(9,22,y) :
+                                 kind == 1 ? 1 : 1.18*smoothstep(12,40,y+24*(kind-6));
+                    float sway = Bend(i.pixel,kind,flex);
+                    float shift = clamp(sway*flex,-1.65,1.65);
+                    float pressure = 0;
+                    if (kind == 1 || kind == 3 || kind == 4)
+                    {
+                        float seed = frac(dot(cell,float2(.38197,.75488)))*2-1;
+                        float split = 8 + .76*seed;
+                        float side = local.x < split ? -1 : 1;
+                        float since, weight;
+                        float3 brush = BrushMotion(cell,local,side,seed,kind,since,weight);
+                        pressure = saturate(brush.z);
+                        if (kind == 1)
+                        {
+                            float bend = sway + brush.x + brush.y*side;
+                            flex = GrassFlex(i.uv,stepUV,bend,pressure);
+                            float reach = .96 + 2.4*pressure;
+                            shift = clamp(bend*flex,-reach,reach);
+                        }
+                        else
+                        {
+                            // Bend the outer leaves less so the crown stays
+                            // round. Keep an uneven notch between inner leaves.
+                            float breeze = clamp(sway*flex,-1.65,1.65);
+                            float centre = split + breeze + brush.x*flex;
+                            float u = local.x-centre;
+                            float gap = brush.y*flex;
+                            float fan = 1 - .78*smoothstep(2,7,abs(u));
+                            shift = clamp(breeze + brush.x*flex + sign(u)*gap*fan,-3.8,3.8);
+                            if (pressure > 0)
+                            {
+                                float opening = gap*(.56+.21*sin(1.82*y+cell.x));
+                                i.color.a *= saturate(abs(u)-opening+.68);
+                                float dip = pressure*flex*(1.60-.65*smoothstep(1,6,abs(u)));
+                                i.uv += upUV*min(dip,max(0,23.5-local.y)*(orchard ? .42 : 1));
+                                // A darker inside face and a glint on the leaves
+                                // turning outwards. Keep berries and stems intact.
+                                float edge = smoothstep(.5,3,abs(u));
+                                i.color.rgb *= 1 + pressure*flex*lerp(-.17,.095,edge);
+                            }
+                            if (_NearLeaves > 0)
+                            {
+                                if (!occupied && (weight <= 0 || since > .38)) return 0;
+                                // Show the toe through the centre. Only the low
+                                // lobes overlap the body, clear of eyes and gear.
+                                float tooth = frac(floor(local.x)*.38197+seed);
+                                float edge = (kind == 3 ? 6 : 7) + floor(tooth*3);
+                                edge += orchard ? 2.5 : 0;
+                                if (weight < .73) edge -= 3;
+                                edge -= (2.5+pressure)*(1-smoothstep(1,4,abs(u)));
+                                if (y > edge || abs(u) < 1.4 || y < 2) return 0;
+                                // Pick out just the tips crossing the boots.
+                                i.color.rgb *= 1 + .26*saturate(1.35-edge+y)*smoothstep(.1,.8,tooth);
+                                if (!occupied) i.color.a *= 1-smoothstep(.14,.38,since);
+                            }
+                        }
+                    }
+                    // Preserve crisp texels at every zoom and taper the
+                    // outside two pixels before reaching the atlas border.
+                    float travel = shift * smoothstep(0,2.25,margin);
+                    float2 restUV = i.uv;
+                    i.uv -= stepUV * clamp(travel,-.92*margin,.92*margin);
+                    if (kind == 1 && flex > 0)
+                    {
+                        float2 pages = _MainTex_TexelSize.zw * _Blades_TexelSize.xy;
+                        // Shorten the high strokes while they lie under a foot.
+                        // Use the same coverage check on the way back up.
+                        i.uv += upUV*min(.93*pressure*flex*flex,max(0,23.5-local.y));
+                        float tip = SAMPLE_TEXTURE2D(_Blades,sampler_Blades,i.uv*pages).r;
+                        // A broad bend can jump across gaps between blades.
+                        // Leave intervening specks of soil at their original UV.
+                        if (pressure > 0 && tip == 0 && SAMPLE_TEXTURE2D(_Blades,sampler_Blades,restUV*pages).r == 0)
+                            i.uv = restUV;
+                        i.color.rgb *= 1 + (.16*abs(shift) + .60*pressure)*tip;
+                    }
+                }
+                return CommonLitFragment(i, i.color);
+            }
+            ENDHLSL
+        }
+    }
+}

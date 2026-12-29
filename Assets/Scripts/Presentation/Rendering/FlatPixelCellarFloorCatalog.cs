@@ -94,7 +94,7 @@ namespace CavesOfOoo.Rendering
         private static bool CompetingGround(Entity owner)
             => owner.GetPart<CropPart>() != null || owner.GetPart<FieldHarvestPart>() != null
                 || owner.GetPart<CultivatedSoilPart>() != null || owner.GetPart<LiquidPoolPart>() != null
-                || owner.GetPart<GasPoolPart>() != null || owner.BlueprintName == "CropRow"
+                || BloomSporeArt.BlocksGround(owner) || owner.BlueprintName == "CropRow"
                 || owner.BlueprintName == "RipeCropRow" || owner.BlueprintName == "RoadStone";
 
         private static bool OrdinaryFloor(Entity owner)

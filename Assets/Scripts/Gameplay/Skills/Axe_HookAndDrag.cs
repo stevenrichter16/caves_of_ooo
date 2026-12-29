@@ -78,7 +78,7 @@ namespace CavesOfOoo.Skills
             }
 
             // Hook the chosen creature, preserving its physical contact.
-            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out _);
+            var target = SkillCombatHelpers.FindAdjacentSkillTarget(actor, ctx.Zone, ctx.TargetCell, out var contact);
 
             if (target == null)
             {
@@ -91,16 +91,21 @@ namespace CavesOfOoo.Skills
             // procs can fire); the Hooked effect always applies (so a
             // missed swing still hooks the target — that's Qud's
             // semantic, mirrors Conk's "stun on swing regardless").
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, target, weapon.ParentEntity, contact, MeleeAbility.HookAndDrag);
             var result = CombatSystem.PerformSingleAttack(
                 attacker: actor, defender: target,
                 weapon: weapon, isPrimary: true,
                 zone: ctx.Zone, rng: ctx.Rng,
                 attackSourceDesc: "(Hook)");
 
-            if (result.AllowsContactRider && target.GetStatValue("Hitpoints")>0 && actor.GetStatValue("Hitpoints")>0)
-            target.ApplyEffect(
-                new HookedEffect(HOOK_DURATION, actor, HOOK_SAVE_TARGET, ctx.Rng),
-                actor, ctx.Zone);
+            animation?.Record(result);
+            if (result.AllowsContactRider && target.GetStatValue("Hitpoints") > 0 && actor.GetStatValue("Hitpoints") > 0)
+            {
+                bool applied = target.ApplyEffect(
+                    new HookedEffect(HOOK_DURATION, actor, HOOK_SAVE_TARGET, ctx.Rng),
+                    actor, ctx.Zone);
+                if (animation != null) animation.Rider = applied;
+            }
         
             return true;
         }

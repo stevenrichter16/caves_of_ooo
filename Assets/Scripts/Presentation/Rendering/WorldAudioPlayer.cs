@@ -208,9 +208,9 @@ namespace CavesOfOoo.Rendering
             return StartCombat(cue, pan * 2.4f, take);
         }
 
-        // The actor owns the matching release until the hatchet starts moving
+        // The actor owns the matching release until the edge starts moving
         // again. An interruption can drop it without leaving a delayed sound.
-        internal WorldAudioLibrary.Entry PlayHatchetHit(WorldAudioCue cue, float pan, ThrustMaterial material)
+        internal WorldAudioLibrary.Entry PlayCutHit(WorldAudioCue cue, float pan, ThrustMaterial material)
         {
             if (cue != WorldAudioCue.HitCutting || material == ThrustMaterial.Metal)
             {
@@ -223,7 +223,7 @@ namespace CavesOfOoo.Rendering
             return library.Hatchet(material, variant, release: true);
         }
 
-        internal bool TryPlayHatchetRelease(WorldAudioLibrary.Entry take, float pan)
+        internal bool TryPlayCutRelease(WorldAudioLibrary.Entry take, float pan)
             => take != null && CheckSources() && !AudioListener.pause && WorldAudioSettings.SfxVolume > 0
                 && TryAction(take, pan * 2.4f);
 

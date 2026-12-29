@@ -50,7 +50,9 @@ namespace CavesOfOoo.Skills
                 return false;
             }
 
-            return TryApplySelfEffect(ctx, new BerserkEffect(DURATION), "Berserk");
+            if (!TryApplySelfEffect(ctx, new BerserkEffect(DURATION), "Berserk")) return false;
+            EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity, ctx.Zone?.GetEntityCell(actor), MeleeAbility.Berserk);
+            return true;
         }
     }
 }

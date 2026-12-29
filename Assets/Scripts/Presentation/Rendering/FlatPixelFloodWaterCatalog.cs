@@ -68,7 +68,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (owner == null || owner.SpatialZone != zone) continue;
                 if (owner.HasPart<LiquidPoolPart>() || owner.HasPart<WellPart>() || owner.HasPart<TileStateSourcePart>()
-                    || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>()) return false;
+                    || BloomSporeArt.BlocksGround(owner) || owner.HasPart<FiniteLiquidFilmPart>()) return false;
                 if (owner.BlueprintName == "Grass")
                 { grasses++; if (ReferenceEquals(selected.Owner, owner) && FlatPixelSillRiverCatalog.OrdinaryGrass(owner)) grass = owner; }
             }

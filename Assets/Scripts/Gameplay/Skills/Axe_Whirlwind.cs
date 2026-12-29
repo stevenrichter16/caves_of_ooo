@@ -95,16 +95,20 @@ namespace CavesOfOoo.Skills
             // damage hooks may remove either participant. Each valid strike
             // still runs the normal on-hit pipeline (including Cleave and
             // Dismember independently for each selected owner).
+            var animation = EntityVisualHooks.BeginMeleeSequence(actor, actor, weapon.ParentEntity,
+                ctx.Zone.GetEntityCell(actor), MeleeAbility.Whirlwind);
             for (int i = 0; i < targets.Count; i++)
             {
                 if (ctx.Zone.GetEntityCell(actor) == null || actor.GetStatValue("Hitpoints") <= 0) break;
                 if (ctx.Zone.GetEntityCell(targets[i]) == null || targets[i].GetStatValue("Hitpoints") <= 0) continue;
                 if(!BladeDefense.CanContinueStrike(actor,targets[i],ctx.Zone,weapon))continue;
-                CombatSystem.PerformSingleAttack(
+                var cut = animation?.Watch(targets[i]);
+                var result = CombatSystem.PerformSingleAttack(
                     attacker: actor, defender: targets[i],
                     weapon: weapon, isPrimary: true,
                     zone: ctx.Zone, rng: ctx.Rng,
                     attackSourceDesc: "(Whirlwind)");
+                if (cut != null) cut.Result = result;
             }
         
             return true;

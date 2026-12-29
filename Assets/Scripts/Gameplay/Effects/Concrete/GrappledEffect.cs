@@ -83,6 +83,7 @@ namespace CavesOfOoo.Core
         public override void OnApply(Entity target)
         {
             var holder = FindGrappler(target);
+            WildAttackHooks.Emit(holder, target.SpatialZone?.GetEntityCell(target), WildAttack.Seize, target);
             string who = MessageLog.CanObserve(holder) ? MessageLog.CombatName(holder, target, target.SpatialZone) : "Something";
             ReportObservedOnset(target, who + (target.HasTag("Player") ? " seizes you!" : " seizes " + target.GetDisplayName() + "!"));
         }
@@ -114,6 +115,7 @@ namespace CavesOfOoo.Core
                 return true;
             }
             Record("GrippedFast", target, grappler, mine, theirs);
+            WildAttackHooks.Emit(grappler, target.SpatialZone?.GetEntityCell(target), WildAttack.Strain, target);
             MessageLog.AddObserved(target, target.HasTag("Player")
                 ? "You're still held. You can attack now or try moving next turn."
                 : target.GetDisplayName() + " strains against the grip.");
@@ -127,11 +129,15 @@ namespace CavesOfOoo.Core
             CheckContact(target, grappler);
             if (Broken || SqueezeDamage <= 0) return;
             Record("Squeezed", target, grappler, SqueezeDamage, 0);
+            WildAttackHooks.Emit(grappler, target.SpatialZone?.GetEntityCell(target), WildAttack.Squeeze, target);
             ApplyPeriodicDamage(target, new Damage(SqueezeDamage), grappler, target.SpatialZone, "constriction");
         }
 
         internal void Drown(Entity target, Entity holder, int amount)
-            => ApplyPeriodicDamage(target, new Damage(amount), holder, target.SpatialZone, "drowning");
+        {
+            WildAttackHooks.Emit(holder, target.SpatialZone?.GetEntityCell(target), WildAttack.Drown, target);
+            ApplyPeriodicDamage(target, new Damage(amount), holder, target.SpatialZone, "drowning");
+        }
 
         public override bool OnStack(Effect incoming) => true; // one grip at a time; the first holds
 

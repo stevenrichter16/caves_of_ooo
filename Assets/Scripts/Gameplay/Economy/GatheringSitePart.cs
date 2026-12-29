@@ -14,6 +14,7 @@ namespace CavesOfOoo.Core
         internal virtual void StartShift(int tick) { }
         internal abstract string Condition();
         internal abstract int Available();
+        internal virtual bool WholeYield => false;
         internal abstract bool CanReach(Entity worker);
         internal abstract bool StageHarvest(Entity worker, Entity[] products, InventoryTransaction tx);
     }

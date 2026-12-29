@@ -354,6 +354,22 @@
           "Text": "Before the Tree fell, we were just ordinary sleepy mushrooms in the dark. Then the woman who took the second strike lay down right inside us and shared everything she was, and we woke up! Been singing and gathering folks in ever since.",
           "Choices": [
             {
+              "Text": "[Learn The Shared Wound] When one of you gets hurt, do you all feel it?",
+              "Predicates": [{ "Key": "IfCanLearnSkill", "Value": "Spellcraft_SharedWound" }],
+              "Actions": [{ "Key": "TeachSkill", "Value": "Spellcraft_SharedWound" }],
+              "Target": "SharedWound"
+            },
+            {
+              "Text": "[Learn Saint's Lace] What if I can't bear another wound?",
+              "Predicates": [{ "Key": "IfCanLearnSkill", "Value": "Spellcraft_SaintsLace" }],
+              "Actions": [{ "Key": "TeachSkill", "Value": "Spellcraft_SaintsLace" }],
+              "Target": "SaintsLace"
+            },
+            {
+              "Text": "Could your threads grow on my sword?",
+              "Target": "MyceliumGraft"
+            },
+            {
               "Text": "What woke you?",
               "Target": "WhatWoke"
             },
@@ -365,6 +381,68 @@
               "Text": "Back to my other questions.",
               "Target": "Start"
             }
+          ]
+        },
+        {
+          "ID": "MyceliumGraft",
+          "Text": "Put a short sword, long sword, greatsword or sporeblade in your striking hand, walker. No loans or choir-iron, please. We'll grow a little pattern on the steel for free. It flowers when you strike. The cut stays just as deep.",
+          "Choices": [
+            {
+              "Text": "[Sporefan] Let jade fronds unfurl from the cut.",
+              "Predicates": [{ "Key": "IfCanGraftMycelium", "Value": "Sporefan" }],
+              "Actions": [{ "Key": "GraftMycelium", "Value": "Sporefan" }],
+              "Target": "Grafted"
+            },
+            {
+              "Text": "[Bloodroot] Let red veins run down into the soil.",
+              "Predicates": [{ "Key": "IfCanGraftMycelium", "Value": "Bloodroot" }],
+              "Actions": [{ "Key": "GraftMycelium", "Value": "Bloodroot" }],
+              "Target": "Grafted"
+            },
+            {
+              "Text": "[Choir Crown] Weave a crown of golden antlers.",
+              "Predicates": [{ "Key": "IfCanGraftMycelium", "Value": "ChoirCrown" }],
+              "Actions": [{ "Key": "GraftMycelium", "Value": "ChoirCrown" }],
+              "Target": "Grafted"
+            },
+            {
+              "Text": "[Fairy Ring] Grow little violet caps around their feet.",
+              "Predicates": [{ "Key": "IfCanGraftMycelium", "Value": "FairyRing" }],
+              "Actions": [{ "Key": "GraftMycelium", "Value": "FairyRing" }],
+              "Target": "Grafted"
+            },
+            {
+              "Text": "[Remove graft] Give the blade back its original pattern.",
+              "Predicates": [{ "Key": "IfCanGraftMycelium", "Value": "None" }],
+              "Actions": [{ "Key": "GraftMycelium", "Value": "None" }],
+              "Target": "AboutChoir"
+            },
+            { "Text": "I'll come back with a blade.", "Target": "AboutChoir" }
+          ]
+        },
+        {
+          "ID": "Grafted",
+          "Text": "There. That tickle in your palm is us trying out the grip.",
+          "Choices": [
+            { "Text": "Could we try a different pattern?", "Target": "MyceliumGraft" },
+            { "Text": "I had another question.", "Target": "AboutChoir" },
+            { "Text": "I'll take you for a walk. Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "SharedWound",
+          "Text": "Of course, walker. Here, hold this little cap between your fingers. Now pinch the one by your boot. Did you feel that? Oh, dear. You can let go now.",
+          "Choices": [
+            { "Text": "I think I know how you did that.", "Target": "Start" },
+            { "Text": "My fingers still hurt. Farewell.", "Target": "End" }
+          ]
+        },
+        {
+          "ID": "SaintsLace",
+          "Text": "Oh, walker. Hold out your hand. See the little frond sewing itself through your sleeve? Four of those will grow for you. Each will take a blow in your place. Give us a quiet moment between blows and we'll mend the lace. Just leave us one thread to work from.",
+          "Choices": [
+            { "Text": "There's a stitch under my skin.", "Target": "AboutChoir" },
+            { "Text": "I'll keep a thread for you. Farewell.", "Target": "End" }
           ]
         },
         {

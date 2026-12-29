@@ -531,7 +531,7 @@ namespace CavesOfOoo.Core
             //   → HandleDeath if HP <= 0 (which logs "X is killed by Y!").
             string hitVerb = naturalTwenty ? $"{CRITICAL_HIT_TAG}LY {baseHitVerb}" : baseHitVerb;
             var hitText = new DirectHitText(view.WithholdResult ? null : $"{attackerName}{srcTag} {hitVerb} {defenderName}{partDesc}", showHealth: !view.HiddenTarget);
-            var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt, directHit: hitText);
+            var committed = ApplyDamageCore(defender, damage, attacker, zone, audioAttempt, directHit: hitText, strikingWeapon: weapon?.ParentEntity);
             var result = new MeleeStrikeResult(MeleeStrikeOutcome.Hit, committed.ActualDamage, committed.Killed, provenance);
 
             // A reflection before HP loss suppresses the direct report. A later
@@ -975,8 +975,8 @@ namespace CavesOfOoo.Core
         // A cause is presentation-only and belongs to this hit. A reaction can
         // commit a different death before the original call returns.
         internal static int ApplyDamageAndGetAmount(Entity target, Damage damage, Entity source, Zone zone,
-            string periodicCause = null, DamageLossText lossText = default)
-            => ApplyDamageCore(target, damage, source, zone, default, periodicCause, lossText: lossText).ActualDamage;
+            string periodicCause = null, DamageLossText lossText = default, Entity strikingWeapon = null)
+            => ApplyDamageCore(target, damage, source, zone, default, periodicCause, lossText: lossText, strikingWeapon: strikingWeapon).ActualDamage;
 
         // A visible subject can disappear during this hit. Keep the description
         // local to this HP change so nested damage and healing cannot inherit it.
@@ -1094,7 +1094,7 @@ namespace CavesOfOoo.Core
 
         private static (int ActualDamage, bool Killed) ApplyDamageCore(Entity target, Damage damage, Entity source,
             Zone zone, WorldAudioCombatAttempt audioAttempt, string periodicCause = null,
-            DirectHitText? directHit = null, DamageLossText lossText = default)
+            DirectHitText? directHit = null, DamageLossText lossText = default, Entity strikingWeapon = null)
         {
             using (PerformanceMarkers.Combat.ApplyDamage.Auto())
             {
@@ -1241,6 +1241,10 @@ namespace CavesOfOoo.Core
                 if (!damage.HasAttribute("IgnoreResist"))
                     ApplyResistances(target, damage);
 
+                // Only damage that survives vetoes and resistance reaches the
+                // lace. A full block cannot trigger hurt flashes or retaliation.
+                bool caughtByLace = damage.Amount > 0 && target.GetEffect<SaintsLaceEffect>()?.Absorb(damage, source, zone) == true;
+
                 if (damage.Amount <= 0)
                 {
                     // Resistance fully absorbed. Surface a "fully resisted" event so
@@ -1254,7 +1258,7 @@ namespace CavesOfOoo.Core
                             kind: "DamageFullyResisted",
                             actor: source,
                             target: target,
-                            payload: new { reason = "resisted_to_zero", amountBeforeResistance = amountBeforeResistance });
+                            payload: new { reason = caughtByLace ? "saints_lace" : "resisted_to_zero", amountBeforeResistance = amountBeforeResistance });
                     }
                     var fullyResisted = GameEvent.New("DamageFullyResisted");
                     fullyResisted.SetParameter("Target", (object)target);
@@ -1264,8 +1268,8 @@ namespace CavesOfOoo.Core
                     target.FireEventAndRelease(fullyResisted);
                     // BeforeTakeDamage can already have zeroed the amount;
                     // only a positive input reduced by resistance earns that label.
-                    AsciiFxBus.EmitEventText(zone,target,amountBeforeResistance>0?"Resisted":"Blocked",
-                        amountBeforeResistance>0?"&C":"&Y");
+                    bool resisted = amountBeforeResistance > 0 && !caughtByLace;
+                    AsciiFxBus.EmitEventText(zone,target,resisted ? "Resisted" : "Blocked", resisted ? "&C" : "&Y");
                     return default;
                 }
 
@@ -1308,6 +1312,11 @@ namespace CavesOfOoo.Core
                 // can change the story. A pre-commit reflection may have killed the source.
                 if (committed.ActualDamage > 0)
                 {
+                    // This is the hand that drew blood. A miss with the main
+                    // weapon followed by an off-hand hit must not light both.
+                    if (strikingWeapon != null)
+                        EntityVisualHooks.EmitWeaponHit(source, target, zone, strikingWeapon,
+                            damage.HasAttribute("Melee") && damage.HasAttribute("Critical"));
                     if (!directHit.HasValue)
                         lossText.Report(committed.ActualDamage, target);
                     else if (directHit.Value.Launched || (source != null && !IsDeathHandled(source) && source.GetStatValue("Hitpoints", 0) > 0))
@@ -1407,11 +1416,16 @@ namespace CavesOfOoo.Core
                     }
                 }
 
+                // Retaliation such as Scalding Veil can omit the zone.
+                var woundZone = zone ?? target.SpatialZone;
+                if (woundZone?.WoundLinks is { Count: > 0 })
+                    SharedWoundEffect.Share(woundZone, target, source, committed.ActualDamage);
+
                 if (hpStat.BaseValue <= 0)
                 {
                     HandleDeath(target, source, zone,
                         announce: periodicCause == null || MessageLog.CanObserve(target),
-                        periodicCause: periodicCause);
+                        periodicCause: periodicCause, cause: damage, strikingWeapon: strikingWeapon);
                 }
                 else if (zone != null)
                 {
@@ -1577,7 +1591,7 @@ namespace CavesOfOoo.Core
             => HandleDeath(target, killer, zone, announce: true);
 
         internal static void HandleDeath(Entity target, Entity killer, Zone zone, bool announce,
-            string periodicCause = null)
+            string periodicCause = null, Damage cause = null, Entity strikingWeapon = null)
         {
             if (DebugInvincibility.Blocks(target, "death", killer)) return;
             if (IsDeathHandled(target)) return;
@@ -1588,6 +1602,9 @@ namespace CavesOfOoo.Core
             if (hp != null)
                 hp.BaseValue = Math.Min(hp.BaseValue, 0);
 
+            // Sample the actual killing blow while the victim still owns its
+            // appearance and effects. The ordinary death event follows the drops.
+            EntityVisualHooks.FatalHitCallback?.Invoke(target, killer, zone, cause, strikingWeapon);
             Inventory.InventoryTransaction.BeforeWorkerLoss(target);
             KitchenBatchPart.BeforeOwnerInvalidated(target, zone);
 

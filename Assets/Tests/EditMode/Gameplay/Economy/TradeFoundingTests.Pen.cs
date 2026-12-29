@@ -12,6 +12,72 @@ namespace CavesOfOoo.Tests
         string[] CarriedOil() => OilShift.Worker.GetPart<InventoryPart>().Objects
             .Where(i => i.BlueprintName == "FrogOil").Select(i => i.ID).ToArray();
 
+        [Test]
+        public void ReedfrogPenPlayerSalesKeepBothOilRoadsSuppliedAfterTheLastFrogDies()
+        {
+            Open(64, true, 50, true, renewable: true);
+            clock.AdvanceClock(2 * RenewalDay - 1);
+            foreach (var frog in OilShift.Source.GetPart<TendedPenPart>().Stock().ToArray())
+            {
+                frog.GetStat("Hitpoints").BaseValue = 0;
+                CombatSystem.HandleDeath(frog, null, frog.SpatialZone);
+            }
+            clock.AdvanceClock(6 * RenewalDay);
+            var shop = service.Home;
+            int batches = shop.GetPart<LocalSupplyPart>().BatchesMade;
+            int gathered = OilShift.Crop.Gathered;
+            int Received(string road)
+            {
+                var route = Line(road);
+                return CommercialHistoryPart.Ledger(route.Away, route.ServiceID, false).Count
+                    + route.Away.Parts.OfType<CommercialOrderPart>().Count(o => o.Purpose == route.Use
+                        && o.Phase == CommercialPhase.Accepted);
+            }
+            int quill = Received(TradeFounding.FirstRoad), gantry = Received(TradeFounding.OilRoad);
+            var away = player.SpatialZone;
+            // With the porter waiting and both local workers home, the shop can
+            // have no free adjacent square. The press faces the public aisle.
+            var press = shop.GetPart<LocalSupplyPart>().Station;
+            var bench = press.GetPart<ProductionBenchPart>();
+            var cell = Meet(press);
+            var counter = shop.SpatialZone.GetEntityCell(shop);
+            var here = shop.SpatialZone.GetEntityCell(player);
+            FieldOfView.Compute(shop.SpatialZone, here.X, here.Y, 6);
+            Assert.True(counter.IsVisible);
+            Assert.True(WorldInteractionSystem.IsPileCell(cell, player));
+            var action = WorldMenuLayout.Pile(cell, player).Single(a => a.Command == ProductionBenchPart.TradeCommand);
+            Assert.AreSame(press, action.VisibleWorldTarget);
+            Assert.AreSame(shop, bench.TradeCounter(player, shop.SpatialZone));
+            counter.IsVisible = false;
+            Assert.Null(bench.TradeCounter(player, shop.SpatialZone));
+            counter.IsVisible = true;
+            int cash = TradeSystem.GetDrams(player);
+            using (MerchantStockService.BeginView(shop))
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    var gourd = scope.Factory.CreateEntity("FrogOil");
+                    Assert.True(player.GetPart<InventoryPart>().AddObject(gourd));
+                    Assert.True(TradeSystem.SellToTrader(player, shop, gourd));
+                }
+            }
+            Assert.Greater(TradeSystem.GetDrams(player), cash);
+            StringAssert.Contains("4 in stock", WorldMenuLayout.Target(press, cell, player)
+                .Single(a => a.Command == ProductionBenchPart.TradeCommand).Hint);
+            Assert.True(shop.SpatialZone.TryTransferEntityTo(player, away, 2, 2));
+            Assert.Null(bench.TradeCounter(player, shop.SpatialZone));
+            map.SetActiveZone(away);
+            SettlementRuntime.ActiveZone = away;
+            Reload();
+            clock.AdvanceClock(8 * RenewalDay);
+            Assert.AreEqual(gathered, OilShift.Crop.Gathered);
+            Assert.AreEqual(batches + 2, service.Home.GetPart<LocalSupplyPart>().BatchesMade, Report());
+            Assert.IsEmpty(CarriedOil());
+            Assert.False(service.Home.GetPart<InventoryPart>().Objects.Any(i => i.BlueprintName == "FrogOil"));
+            Assert.AreEqual(quill + 1, Received(TradeFounding.FirstRoad), Report());
+            Assert.AreEqual(gantry + 1, Received(TradeFounding.OilRoad), Report());
+        }
+
         void ReachPen()
         {
             var shift = OilShift;

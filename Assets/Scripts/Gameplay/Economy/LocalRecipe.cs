@@ -7,7 +7,7 @@ using CavesOfOoo.Data;
 namespace CavesOfOoo.Core
 {
     /// <summary>One output, its actual recipe and a purchase price for each
-    /// supplied input. Labor is paid to the same worker who owns the inputs.</summary>
+    /// supplied input. A shop can issue its own materials for an opted-in recipe.</summary>
     internal sealed class LocalRecipe
     {
         internal readonly string Goods, Occupation, Bench;
@@ -22,6 +22,7 @@ namespace CavesOfOoo.Core
         static readonly LocalRecipe Point = new LocalRecipe("IronSpikeComponent", "point smith", "dressing anvil", 2,
             ("RecoveredIronBlank", 1, 8));
         internal bool UsesAnvil => this == Point;
+        internal bool AcceptsShopInputs => this == Oil;
 
         LocalRecipe(string goods, string occupation, string bench, int labor,
             params (string name, int count, int unitPrice)[] inputs)
@@ -55,6 +56,43 @@ namespace CavesOfOoo.Core
                     && item.GetPart<MaterialProcessInputPart>()?.ProcessIds == "point"
                     && item.GetPart<MaterialPart>()?.MaterialID == "Iron";
             return BotanicalInkDeskPart.CanSpend(worker, pack, item);
+        }
+
+        // Only issue individually carried ingredients. The adjacent worker takes
+        // the actual goods from the counter before doing the normal bench work.
+        // An already paid-for gourd earns no second material reimbursement.
+        internal bool SupplyShortfall(Entity worker, Entity counter, InventoryTransaction tx, out int payment)
+        {
+            payment = Cost;
+            if (!AcceptsShopInputs) return true;
+            var pack = worker.GetPart<InventoryPart>();
+            foreach (var (name, count, price) in ingredients)
+            {
+                int need = count - pack.Objects.Where(i => Ingredient(worker, i, name, price)).Take(count).Sum(BarterDeal.Units);
+                if (need <= 0) continue;
+                var issue = ShopInputs(counter, name, price).Take(need).ToArray();
+                if (issue.Length != need) return false;
+                foreach (var item in issue)
+                    if (!CommercialExchange.MoveExact(counter, worker, item, tx)) return false;
+                payment -= price * need;
+            }
+            return true;
+        }
+
+        // Frog oil has no Item tag. Use the recipe's strict carried-gourd
+        // checks without relaxing CommercialStock for any other kind of trade.
+        static IEnumerable<Entity> ShopInputs(Entity counter, string name, int price) =>
+            counter.GetPart<InventoryPart>().Objects.Where(item => Ingredient(counter, item, name, price)
+                && BarterDeal.Units(item) == 1 && !item.HasTag("NoTrade") && !item.HasTag("RegionalSituationCargo")
+                && !CommercialLotPart.Held(item) && !EarnedStockPart.Committed(counter, item)
+                && !MerchantStockService.IsSpecial(counter, item) && TradeSystem.AllowsTraderItem(counter, item, true))
+                .Skip(MerchantStockService.RetailMinimum(counter, name));
+
+        internal int ShopInputCount(Entity counter, string blueprint)
+        {
+            foreach (var (name, _, price) in ingredients)
+                if (name == blueprint) return ShopInputs(counter, name, price).Count();
+            return 0;
         }
 
         // One explicit opening endowment only. Keep stock as physical units,

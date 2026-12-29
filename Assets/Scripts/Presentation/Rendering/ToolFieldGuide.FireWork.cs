@@ -33,32 +33,31 @@ namespace CavesOfOoo.Rendering
             // The same wrist drives the shaft, its wrapping and the flame.
             Vector2 FireGrip(Vector2 desired, bool near)
             {
+                if (near) RollShoulder(desired);
                 var joint = near ? shoulder : shoulder + Rotate(new Vector2(-2,1),lean);
                 var hand = joint + Vector2.ClampMagnitude(desired - joint, WorkingReach);
-                var elbow = FireElbow(joint,hand);
+                var elbow = WorkBend(joint,hand);
                 if (near) { fireWrist = hand; fireElbow = elbow; }
-                DrawSleeve(near ? front : back,joint,elbow,hand,near);
+                SleeveAt(joint,elbow,hand,near);
                 return hand;
             }
 
-            static Vector2 FireElbow(Vector2 joint, Vector2 hand)
-            {
-                var span = hand - joint;
-                var normal = new Vector2(span.y,-span.x).normalized;
-                return joint + span*.5f + normal * Mathf.Sqrt(ArmBone*ArmBone-span.sqrMagnitude*.25f);
-            }
-
             // LightAt's settled grip at t=4.98. Only the flame moves. Idle
-            // frames leave the worker's clock, joints and back plane alone.
+            // frames do not advance the work clock or touch the back plane.
             internal void CarryWick(bool candle, int phase)
             {
                 front.Clear();
                 var joint = Feet + new Vector2(2,12);
                 var hand = joint + new Vector2(6,-2);
                 float angle = candle ? 77 : 69;
-                DrawSleeve(front,joint,FireElbow(joint,hand),hand,true);
+                BeginPose(detailed);
+                shoulder = joint;
+                actorX = (int)Feet.x;
+                actorY = (int)Feet.y;
+                crouch = 0;
+                SleeveAt(joint,WorkBend(joint,hand),hand,true);
                 var tip = DrawLight(hand,angle,candle ? 6 : 9,candle);
-                Gauntlet(front,hand,angle,true,false);
+                Fingers(hand,true);
                 WickFlame(tip,candle ? 5 : 10,candle,phase);
                 front.Flush();
             }
@@ -98,7 +97,7 @@ namespace CavesOfOoo.Rendering
                 if (heldIgniter) OfferFlame(point,approach);
                 var wrist = FireGrip(hand,true);
                 fireContact = DrawLight(wrist,angle,length,candle);
-                Gauntlet(front,wrist,angle,true,false);
+                Fingers(wrist,true);
                 if (catchFire > 0) WickFlame(fireContact,catchFire*(candle ? 5 : 10),candle);
             }
 
@@ -152,7 +151,7 @@ namespace CavesOfOoo.Rendering
                     Burst(R(point.x),R(point.y),WickContact,Gold,4,5);
                 }
                 else WickFlame(DrawLight(hand,angle,length,taper),taper ? 4 : 7,taper);
-                Gauntlet(front,hand,angle,false,false);
+                Fingers(hand,false);
             }
 
             void SparkAt(Vector2 oil)
@@ -181,11 +180,11 @@ namespace CavesOfOoo.Rendering
                 front.Ring(R(left.x)+1,R(left.y),3,2,Ink);
                 Stroke(left,lip,Iron,3);
                 Stroke(left+Vector2.up,lip,Silver);
-                Gauntlet(front,left,0,false,false);
+                Fingers(left,false);
                 Stroke(right-axis,fireContact,Ink,4);
                 Stroke(right,fireContact,Steel,2);
                 Stroke(right+Vector2.up,fireContact,White);
-                Gauntlet(front,right,angle,true,false);
+                Fingers(right,true);
 
                 for (int i=0; i<8; ++i)
                 {

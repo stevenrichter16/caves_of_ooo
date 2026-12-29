@@ -41,7 +41,8 @@ namespace CavesOfOoo.Core
             if (damage > 0)
             {
                 Zone zone = context?.GetParameter<Zone>("Zone");
-                ApplyPeriodicDamage(target, new Damage(damage), DamageSource, zone, "poison");
+                var hit = new Damage(damage) { FatalAffliction = BodyAffliction.Poison };
+                ApplyPeriodicDamage(target, hit, DamageSource, zone, "poison");
             }
         }
 
