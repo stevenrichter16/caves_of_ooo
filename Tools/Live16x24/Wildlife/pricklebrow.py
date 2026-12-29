@@ -26,8 +26,9 @@ PARTS = {
     "fore_near": (6, (8, "kaak"), (9, "ktakk"), (10, "kkacc"), (13, "ak")),
     "waist": (7, (4, "kcatk"), (4, "caatk"), (4, "kaatk"), (4, "ktcatk"), (5, "ktcatk")),
     "shoulder": (4, (7, "kack"), (5, "kcaaatk"), (4, "kcaattk"), (4, "kcatkk"), (5, "aatk")),
-    "bib": (4, (10, "kkkkk"), (9, "tsssmk"), (9, "tsmmbk"), (9, "kmbk")),
-    "head": (1, (11, "kkk"), (8, "kaaccak"), (8, "kaakekak"), (7, "kcaattkk"), (8, "at")),
+    # Keep a notch ahead of the bib under the projecting lower jaw.
+    "bib": (4, (10, "kkkkk"), (9, "tsbk"), (9, "kssbk"), (9, "kmbk")),
+    "head": (1, (10, "kk"), (8, "kaackk"), (8, "kaakekk"), (7, "kcaatacck"), (8, "at.kkkk")),
     "spine_far": (0, (9, "f"), (10, "ck"), (11, "c")),
     "spine_near": (1, (6, "f"), (7, "cc"), (9, "c")),
 }
@@ -152,7 +153,7 @@ def bridge(p, start, end, colors):
 
 
 def pose(p, *, x=0, y=0, reach=0, lift=0, bend=0, brace=0, blink=False,
-         crown=0, fan=0, tuck=0, hind=0, kick=0, scratch=None):
+         crown=0, fan=0, tuck=0, hind=0, kick=0, scratch=None, tail_cel=None):
     x, y = round(x), round(y)
     u, v = round(reach), -round(lift)
     hx, hy = x + u, y + v
@@ -160,7 +161,9 @@ def pose(p, *, x=0, y=0, reach=0, lift=0, bend=0, brace=0, blink=False,
     fore = x + round(brace)
     rear = x + round(hind)
     folded = v > 0 and u <= 0
-    if tuck:
+    if tail_cel is not None:
+        paint(p, tail_cel, x, y)
+    elif tuck:
         paint(p, TUCK[tuck], x, y)
     else:
         tail(p, x, y, bend)
@@ -257,19 +260,21 @@ def shed(p, t):
                 p.dot(u, v, "#e1dcc1")
 
 
+LURE_BENDS = (
+    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 7, 8,
+    9, 10, 11, 10, 9, 8, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
+)
+
+
 def lure(p, t):
     j = round(35 * t)
     z = hold(t, 0.02, 0.19, 0.68, 0.95)
     # One cel per step through the bend in both directions, including
     # recovery. The insect trails the light tip by one pose.
-    bends = (
-        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 10, 9, 8, 7, 7, 8,
-        9, 10, 11, 10, 9, 8, 7, 8, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0,
-    )
-    pose(p, lift=-1.5 * z, reach=-z, brace=2 * z, bend=bends[j])
+    pose(p, lift=-1.5 * z, reach=-z, brace=2 * z, bend=LURE_BENDS[j])
     if 0.03 < t < 0.93:
         follow = hold(t, 0.04, 0.42, 0.64, 0.94)
-        drift = (max(7, bends[j - 1]) - 9) / 2
+        drift = (max(7, LURE_BENDS[j - 1]) - 9) / 2
         x = round(-6 + (1 + drift) * follow)
         y = round(-3 + (7 - drift) * follow)
         p.line(INK, (x, y), (x + 1, y))
