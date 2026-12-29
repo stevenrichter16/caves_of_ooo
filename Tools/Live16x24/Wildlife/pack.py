@@ -210,7 +210,7 @@ def quadruped(s, body, dog, t, **pose):
         )
 
     def tail_part(u, v):
-        return (u <= 3 and v < 8 or u == 2 and v == 8) if dog else (u < 5 and v <= 9)
+        return (u <= 3 and v < 8 or u == 2 and v == 8) if dog else (u < 4 and v <= 11)
 
     def body_delta(u):
         k = min(1, max(0, (u - pelvis[0]) / (shoulder[0] - pelvis[0])))
@@ -258,15 +258,18 @@ def quadruped(s, body, dog, t, **pose):
             s.joint(pts, border, shade)
             s.dot(pts[-1], light)
         else:
+            # The brush hangs behind the hock, then straightens as it lifts.
+            droop = max(0, 1 - abs(raised) / 2)
             pts = [
                 root,
                 (rx - 1, ry + 1),
-                (rx - 3, ry - raised * 0.28),
-                (rx - 5 + angle * 0.3, ry - raised * 0.72),
-                (rx - 6 + angle, ry - raised),
+                (rx - 3, ry + droop - raised * 0.28),
+                (rx - 5 + angle * 0.3, ry + 2 * droop - raised * 0.72),
+                (rx - 6 + angle, ry + 2 * droop - raised),
             ]
-            s.joint(pts, border, body_fill)
-            s.dot((pts[-1][0] - 1, pts[-1][1]), border)
+            s.joint(pts, border, body.getpixel((2, 9)))
+            s.dot(pts[-1], border)
+            s.dot((pts[2][0], pts[2][1] - 1), body.getpixel((2, 8)))
 
     hx = x + anchor[0] + round(pose.get("reach", 0))
     hy = y + anchor[1] + fore + round(pose.get("lift", 0))
@@ -302,13 +305,11 @@ def quadruped(s, body, dog, t, **pose):
     if dog:
         s.part(cut(body, head), anchor, (hx, hy), nod, mirror)
     else:
-        s.part(
-            cut(body, lambda u, v: head(u, v) and (not gape or v < 10)),
-            anchor,
-            (hx, hy),
-            nod,
-            mirror,
-        )
+        # Paint the iris once at the rotated landmark below. Nearest sampling
+        # can duplicate the gold dot or leave it visible through the shut lid.
+        mask = cut(body, lambda u, v: head(u, v) and (not gape or v < 10))
+        mask.putpixel(point((11, 8)), body.getpixel((10, 8)))
+        s.part(mask, anchor, (hx, hy), nod, mirror)
 
     def face(u, v):
         return turn(
@@ -337,6 +338,38 @@ def quadruped(s, body, dog, t, **pose):
     if moved or fore or hind or gape:
         s.seal(border, y + foot_y)
     return face
+
+
+def cricket(s, t):
+    """A scouting hop, a pause on bent hind legs, then a clean escape."""
+    f = round(35 * t)
+    if not 3 <= f <= 26:
+        return
+    x = 21 + max(0, 5 - f) - round(3 * ramp(t, 0.18, 0.44))
+    y = 14 - round(2 * arch(t, 0.13, 0.31))
+    if f >= 17:
+        # Turn away from the descending toes, open the wing at the apex.
+        x, y = (
+            (19, 14), (20, 14), (22, 9), (21, 6), (20, 3),
+            (19, 2), (19, 2), (20, 3), (21, 5), (23, 8),
+        )[f - 17]
+    ink, green, wing = "#191f26", "#d7f557", "#f5ffd3"
+    if f in (19, 20):
+        # Pull the hind legs under the abdomen to clear the paw and snout.
+        s.path([(x, y - 2), (x + 1, y), (x, y + 1)], ink)
+        s.path([(x - 1, y), (x - 1, y - 1), (x, y - 2)], ink)
+        s.path([(x, y + 1), (x, y - 1)], green)
+        s.dot((x, y - 1), wing)
+        return
+    s.path([(x - 2, y), (x - 1, y - 1), (x + 1, y - 1), (x + 2, y)], ink)
+    s.path([(x - 1, y + 1), (x + 2, y + 1)], ink)
+    s.path([(x - 1, y), (x + 1, y)], green)
+    s.dot((x - 1, y), wing)
+    s.dot((x + 1, y - 2), ink)
+    s.dot((x - 2, y - (1 if 11 <= f <= 13 else 2)), ink)
+    if f in (3, 4, 10, 11, 15, 16) or f >= 21:
+        s.dot((x, y - 1), wing)
+        s.dot((x - 1, y - 2), green)
 
 
 def stalker(s, body, i, t):
@@ -524,13 +557,7 @@ def stalker(s, body, i, t):
         if reach > 0.18:
             s.path([(fore_x + 1, fore_y - 2), (fore_x + 2, fore_y - 1)], "#161b18")
             s.path([(fore_x, fore_y - 1), (fore_x + 1, fore_y - 1)], "#d8b26a")
-        k = ramp(t, 0.07, 0.37)
-        x, y = 26 - 9 * k + 10 * ramp(t, 0.43, 0.67), 14 - 10 * arch(t, 0.51, 0.79)
-        # Keep the antenna out of view until the cricket enters.
-        if point((x - 1, y))[0] < s.im.width:
-            s.path([(x - 2, y), (x, y - 1), (x + 1, y + 1)], "#2a3322")
-            s.dot((x - 1, y), "#c6da55")
-            s.dot((x, y), "#ebee8a")
+        cricket(s, t)
     elif i == 5:
         flecks(s, t, [0.22, 0.36, 0.5], (11, 14), dirt, -1.5)
         flecks(s, t, [0.71], face(15, 10), dirt, 0.9, 4, 0.19)
@@ -557,9 +584,13 @@ def stalker(s, body, i, t):
             s.dot((ex, tip), "#967846")
     elif i == 8:
         if active > 0.28:
-            paw = blend((12, 14), face(11, 7), swipe)
-            s.joint([(11, 12), (13, 12), paw], "#161b18", "#967846")
-            s.dot(paw, "#ded2b4")
+            # Fold the wrist against the dark cheek. Keep the two ochre toes
+            # over the ear and the cream jaw visible through all three swipes.
+            x, y = map(round, blend((13, 13), face(8, 5), swipe))
+            elbow = blend((12, 12), (9, 11), swipe)
+            wrist = blend((13, 13), (10, 8), swipe)
+            s.joint([elbow, wrist, (x, y)], "#161b18", "#b15b27")
+            s.path([(x, y), (x + 1, y)], "#ffc151")
         flecks(s, t, [0.55], face(11, 6), dirt, 1, 3)
 
 
