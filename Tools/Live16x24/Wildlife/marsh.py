@@ -496,12 +496,15 @@ def wagtail(p, x, y, t, flying):
     p.line(INK, (x + 1, y), (x + 1, y + 2))
     p.line(INK, (x + 1, y), (x + 4, y - 1 + sin(31 * t)))
     p.oval(x, y, 2, 1, LIGHT, INK)
-    p.oval(x - 1, y - 2, 1, 1, "#fc9959", INK)
-    p.dot(x - 1, y - 2, LIGHT)
+    p.oval(x - 1, y - 2, 1, 1, LIGHT, INK)
     p.dot(x - 3, y - 2, GOLD)
     wing = sin(t * 43) * 3 if flying else 0
     p.line(INK, (x, y), (x + 3, y - 1 + wing))
-    p.line("#8895ad", (x, y - 1), (x + 2, y - 2 + wing))
+    # Reeds behind the perch fragment isolated light pixels. Keep the
+    # breast together under the rusty chin as the wing changes angle.
+    p.dot(x - 1, y - 1, "#e5773c")
+    p.line(LIGHT, (x - 1, y), (x, y))
+    p.line("#afc9d6", (x, y - 1), (x + 2, y - 2 + wing))
 
 
 def basking_jaw(p, b, opening, blink=False):

@@ -428,10 +428,13 @@ def litter(p, t):
     pose(p, lift=-2 * work, reach=kick * 0.5, kick=kick, brace=2 * work, bend=round(work))
     if age >= 0:
         u = (0, 0, -1, -2, -3, -4, -5, -5, -5, -6)[age]
-        v = (9, 9, 9, 8, 7, 6, 6, 7, 9, 11)[age]
-        p.line("#452c28", (u - 1, v - 1), (u, v), (u + 1, v + (1 if age < 4 else -1)))
-        p.line("#91552f", (u - 1, v), (u, v + 1))
-        p.dot(u, v, "#d99b49")
+        v = (9, 9, 9, 8, 8, 7, 7, 8, 10, 11)[age]
+        # The straw edge turns over as it leaves the toes. Keep the throw
+        # low enough to separate it from the upright tufts behind it.
+        tilt = -1 if age < 4 else 1
+        p.line("#38212b", (u - 1, v + tilt), (u, v + 1), (u + 1, v - tilt))
+        p.dot(u - 1, v, "#e08739")
+        p.line("#fff8bc", (u, v), (u + 1, v - tilt))
         if 4 <= age <= 8:
             p.dot(u + 2, v + 1, "#b68146")
             p.dot(u + 1, v + 3, "#70462d")
