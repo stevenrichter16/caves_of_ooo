@@ -1179,9 +1179,9 @@ namespace CavesOfOoo.Rendering
             }
             // A lone blade bed has no fixture, foreground or covering layer.
             // Use the same native floor validation and variants, then skip the
-            // item, building and creature catalogs. The Sodden also has
-            // permanent open water on this same bed. Its own selector still
-            // checks composition, grass identity and all four live banks.
+            // item, building and creature catalogs. Each regional water
+            // resolver checks composition, grass identity and all four
+            // visible banks before suppressing the same neutral owner.
             if (paired && !local && !fallback.Remembered && owner?.BlueprintName == "Grass" &&
                 cell.Objects.Count == 1 && cell.Objects[0] == owner && cell.SpatialOwners == null &&
                 !owner.HasTag("PanRim") && !owner.HasPart<WalkingFootingPart>() &&
@@ -1189,8 +1189,10 @@ namespace CavesOfOoo.Rendering
             {
                 if (zone.TileState.Get(x, y) is { IsEmpty: false })
                 {
-                    if (catalogs.SoddenTravel != null && catalogs.FloodWater != null &&
-                        catalogs.FloodWater.TryResolveWaterGround(zone, x, y, out var water, out var represented)
+                    if ((catalogs.GrovelandsMaterials != null &&
+                         catalogs.GrovelandsMaterials.TryResolveWaterGround(zone, x, y, out var water, out var represented)
+                         || catalogs.SoddenTravel != null && catalogs.FloodWater != null &&
+                         catalogs.FloodWater.TryResolveWaterGround(zone, x, y, out water, out represented))
                         && represented == owner)
                     {
                         result = new FlatPixelGreyboxCell(water, null, Color.white, fallback.ForegroundColor, owner,

@@ -108,7 +108,7 @@ namespace CavesOfOoo.Rendering
         // The center has already validated the selector and graph. Banks
         // use the same disclosed-cell contract without resolving four
         // neighboring glyphs, backgrounds and movement rules.
-        static bool DryBank(Zone zone, int x, int y)
+        internal static bool DryBank(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);
             if (!FlatPixelFallbackCatalog.CurrentCell(zone, cell) || cell.X != x || cell.Y != y
