@@ -10,8 +10,8 @@ This is the handoff between production sessions. Read the [director's workflow](
 | Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for both batches. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
 | Progress | 10/10 recorded at baseline, 100/100 forced idles captured. 0/10 at final disposition. |
-| Next action | Test redesigned 16×16 bodies against the originals for W02–05, fix contact errors, replay Batch A and confirm movement cost. |
-| Last checkpoint | [First integrated review](ArtReviews/Wildlife/A/Iteration.md) at `8e430ef86`. All 50 live gesture sequences captured. Follow-up art and performance work in progress. |
+| Next action | Resolve W04’s hidden face and W05’s false scorpion silhouette. Retest the A revisions, crop cover, twilight and paid-step frame pacing. |
+| Last checkpoint | [Second integrated review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) of player `1e4f5254c`. Targeted regression tests through `02bdfcbc9` passed. No new approvals. |
 
 These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
 
@@ -23,11 +23,11 @@ Use the [behavior manifest](../Tools/Live16x24/Wildlife/behaviors.json) for exac
 
 | ID | Batch | Blueprint | Zone and camera mark | First gesture to inspect | What should a viewer see? | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | In production | [Second review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) |
+| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | In production | [Second review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) |
+| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | In production | [Second review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) |
+| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | In production | [Second review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) |
+| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | In production | [Second review](ArtReviews/Wildlife/A/Iteration.md#second-integrated-review) |
 | W06 | B | `BrittleHound` | `16.13.0` (40, 12) | Salt pan howl | Does a lifted muzzle and stretched throat convey a howl with sound off? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
 | W07 | B | `SimaSteward` | `2.3.0` (29, 10) | Scatter seeds | Can you trace the seeds back to the bird and distinguish them from a hazard? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
 | W08 | B | `GroveLanternMoth` | `6.5.0` (37, 9) | Shed Lantern Dust | Can you follow the wings and body through the glowing dust? | Under independent review | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |

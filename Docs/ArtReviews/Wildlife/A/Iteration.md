@@ -27,3 +27,28 @@ Seed 65 also produced unforced full idles for the grazer, stalking hunter, both 
 The larger rendering suite recorded 1,252 passes, zero failures, one skip and three inconclusive results. Four allocation counters missed their positive controls. Two initial 1080p pairs put 79 of 80 candidate wading and walking steps over 16.67 ms compared with 61 of 80 originally. These spikes involve simulation, sight and material selection. Retest in reverse order before attributing a cost to wildlife. Keep the unrecorded field timings separate.
 
 The user authorized full redesigns for sprites that fail the review. Preserve the protected source images, try separate bodies in the native renderer and check all ten actions against any changed silhouette. Continue without waiting for sign-off.
+
+## Second integrated review
+
+Player build `1e4f5254c` placed four new 16×16 drawings beside the unchanged player. The original shared textures remain available. The camera, subject, seed and 12 Hz schedule match the first trial. A fresh agent saw these two unlabeled captures in order. The rest images came first.
+
+![Second native first read](Studies/SecondLook.png)
+![Second native action sequences](Studies/SecondMotion.png)
+![Source profiles for this intermediate build](Studies/SecondProfiles.png)
+
+| Row | Unprompted first read, abridged | Decision after the three separate informed critiques |
+| --- | --- | --- |
+| 1 · W05 | Possible spider or crab. A rat-like animal raises and flicks a tail, possibly a scorpion. | Open up the limbs and tail. In the crouch, both rows of amber go missing on frames 4–29. The hook drops five pixels at 30–31. During Polish an Eye only the first pass reaches the eye for one frame. |
+| 2 · W03 | Frog facing the viewer. Round throat inflates, holds and deflates. | Preserve the throat, planted eyes and the revised tongue contact. Follow the lateral shuffle with the Marsh shadow. Pick out the near-invisible leech on 17–20. |
+| 3 · W01 | Long-eared animal sniffs or nibbles a green speck. | Keep the tug and new planted feet. Test whether the Field reeds read more clearly as a separate mass. Separate rubbing foot from dark belly. |
+| 4 · W04 | A swimming shape licks to the left. Enlargement resolves the yawning crocodile. | At full size only two columns precede the eye. All three specialists could identify the open jaws. Push the brow back and separate the tooth row from the dark water. |
+| 5 · W02 | Small mouse or rabbit crouches and leaps. Enlargement reveals a fox-like hunter and an insect. | Keep the forepaw-first landing. Separate ear, shoulder and masked face from the pasture. Track the insect clear of each paw. |
+| 6 · W04 | Eyes or pale ripples stay up through the dive. | Keep an occupied position throughout. Test the closed and submerged faces together against wet reeds. |
+| 7 · W01 | A blue butterfly passes overhead and, at larger size, lands briefly. | The arrival and departure read correctly. The species of the passenger is hard to resolve. |
+| 8 · W04 | Hardest to name. A yellow shape moves toward the jaw and then away. Possibly a bite. | The animator tracked the turn at 11–13 and exit at 29–33. The young still overlaps the lip on the way up. Give the rider a separate ledge. |
+
+The three informed agents used native strips, screen crops and adjacent frames. They knew the briefs. A separate concept test on simulated backgrounds still elicited frog and scorpion readings for the caiman and gecko. Continue with different proportions before finishing the batch.
+
+**Checks on this build.** All 1,800 primary poses and 1,440 common and night variant poses arrived in order at fixed tick. Two complete unforced performances played per animal. A separate 45-second dry bank observation selected Tail Sweep, Little Passenger, Basking Gape and Lily Blind. All six allowed bank actions were also staged for two cycles. All nine sheets returned to rest under four facing inputs. The stationary tile keeps its authored profile. All five interrupted idles dropped on loss of sight, then restarted at pose 72 for study 3. The farm route included CropRow at (13,4) and RipeCropRow at (68,5) in 11.3.0. An additional test at tick 6010 exposed a small color change on entry to the regional Field idle, where the resting renderer blends its palette.
+
+The original branch and this build both failed a pre-existing frog assertion. It expected a healthy world sprite at one hit point. The expanded test at `e13f22cd8` checks the healthy regional body, wounded world pose, stable Examine portrait and recovery. All 222 focused cases passed. At `02bdfcbc9`, 17 targeted cases also passed, including both new shadow checks. The revised leech affects 38 pixels per sheet. Only partial-alpha shadow pixels changed in the Side Shuffle rows.
