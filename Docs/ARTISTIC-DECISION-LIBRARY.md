@@ -33,6 +33,7 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 - **Study.** A 32×96 platform sheet can occupy the same space as a 16×48 sheet. Keep existing platform choices recoverable. A study does not change world height or the project's default resolution.
 - **Direction.** For anatomy-dependent effects, design around visible bounds and body landmarks. Honor an existing exact-sprite check when the drawing belongs to a specific body. Provide a suitable fallback for other bodies.
 - **Direction · 2026-12-29 wildlife pilot.** Preserve the native bodies and any performances that pass review. Prioritize silhouette, anatomical clarity and distinctive movement in the grotesque pastoral style at ordinary zoom. The [pilot backlog](ART-PRODUCTION-BACKLOG.md) tracks candidates and evidence. The user has given no new aesthetic verdict.
+- **Direction · 2026-12-29, after the first Batch A review.** The user permits a full sprite redesign when a body fails the quality check. Compare silhouettes at native resolution and protect the existing artwork in a recoverable form. This expands the range of candidates. Approval of any result still belongs to the user.
 
 ## Record the next decision
 

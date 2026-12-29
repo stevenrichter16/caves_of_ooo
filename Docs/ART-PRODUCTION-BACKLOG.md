@@ -10,8 +10,8 @@ This is the handoff between production sessions. Read the [director's workflow](
 | Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for both batches. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
 | Progress | 10/10 recorded at baseline, 100/100 forced idles captured. 0/10 at final disposition. |
-| Next action | Resolve W04 visibility in the shallows, then complete the other four A corrections before B. |
-| Last checkpoint | [Game captures](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) at `c2bdd13ec`. Rest and rediscovery fixes at `659ca2f72` passed 60 focused tests. |
+| Next action | Test redesigned 16×16 bodies against the originals for W02–05, fix contact errors, replay Batch A and confirm movement cost. |
+| Last checkpoint | [First integrated review](ArtReviews/Wildlife/A/Iteration.md) at `8e430ef86`. All 50 live gesture sequences captured. Follow-up art and performance work in progress. |
 
 These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
 
