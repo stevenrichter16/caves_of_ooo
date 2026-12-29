@@ -46,6 +46,14 @@ def at_revision(rev, path):
 
 
 def check_atlas(atlas, name, roots, compact=False):
+    # A long reach stays available with a neighbor behind the actor.
+    # Only Beetle Stalk checks both sides in Watch.CloseRow.
+    rightward = name == "Furrowstalker" or name.startswith("ReedbackGrazer-Field")
+    reaches = {
+        "Furrowstalker": (2,), "Riverwarden": (2,), "PrickleBrowGecko": (3,),
+        "ReedbackGrazer": (0, 8), "ReedbackGrazer-Field": (0, 8),
+        "ReedbackGrazer-Field-Night": (0, 8),
+    }
     for row, rest in enumerate(roots):
         for j in range(36):
             x, y = 32 * (j % 18), 64 * row + 32 * (j // 18)
@@ -58,6 +66,8 @@ def check_atlas(atlas, name, roots, compact=False):
             if compact:
                 l, t, r, b = box
                 require(l >= 8 and r <= 24 and t >= 4 and b <= 28, f"{label}: outside cell {box}")
+            elif row in reaches.get(name, ()):
+                require(box[0] >= 8 if rightward else box[2] <= 24, f"{label}: crosses rear boundary")
 
 
 def verify(export, rev):

@@ -705,7 +705,7 @@ def caiman(p, b, i, t):
         raise_chin = hold(t, 0.32, 0.44, 0.6, 0.75)
         gape = hold(t, 0.31, 0.4, 0.425, 0.49)
         _, y = pose(
-            x=coil - 4 * catch,
+            x=-4 * catch,
             lift=4 * raise_chin - coil,
             jaw=gape * 7,
             blink=0.45 < t < 0.56,

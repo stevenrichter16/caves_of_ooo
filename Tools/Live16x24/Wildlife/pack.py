@@ -272,6 +272,8 @@ def quadruped(s, body, dog, t, **pose):
             if bow:
                 curl = [(rx - 3, ry - 1), (rx - 3, ry - 4), (rx - 2 + angle, ry - 6)]
                 pts[2:] = [blend(p, q, 0.66 * bow) for p, q in zip(pts[2:], curl)]
+            if pose.get("gather"):
+                pts = [(max(2, u), v) for u, v in pts]
             s.joint(pts, border, body.getpixel((2, 9)))
             s.dot(pts[-1], border)
             s.dot((pts[2][0], pts[2][1] - 1), body.getpixel((2, 8)))
@@ -524,8 +526,9 @@ def stalker(s, body, i, t):
             lift=-look,
             front=(fore_x - x - 12, fore_y - y - 15) if stepping else (0, 0),
             rear=(rear_x - x - 5, rear_y - y - 15) if stepping else (0, 0),
-            tip=4 * brace + 2 * flight,
-            swing=4.8 * hold(t, 0.04, 0.17, 0.29, 0.54) + arch(t, 0.46, 0.65),
+            gather=True,
+            tip=4 * brace + 2 * flight + max(0, -x),
+            swing=5.6 * hold(t, 0.04, 0.17, 0.29, 0.54) + arch(t, 0.46, 0.65),
             reach=flight + 1.8 * arch(t, 0.19, 0.35),
         )
     elif i == 3:
