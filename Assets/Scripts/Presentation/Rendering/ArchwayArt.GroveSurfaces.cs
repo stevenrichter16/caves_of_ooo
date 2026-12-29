@@ -7,41 +7,33 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class ArchwayArt
     {
-        // The join between two cells shouldn't cut a growth ring in half.
-        // Give every connected piece of solid ground one set of coordinates.
-        // This plan lives only while we paint the zone's existing tile sheet.
+        // A bank shares a material, independent of its size and silhouette.
+        // All measurements below are native pixels on the 16 x 24 ground.
         sealed class GroveSurface
         {
-            enum Pattern
+            internal readonly int Variant, WorkRow, Ground, Fringe;
+
+            GroveSurface(Bank bank, int variant, int workRow)
             {
-                SplitLog, Roots, FallenLeaf, Rings,
-                Fiddlehead, ReedMat, Slate, LilyPad,
-                Stripes, SporePrint, Fans, Morel,
-                Straw, LeafMould, Furrows, PackingMat
+                Variant = variant;
+                WorkRow = workRow;
+                Ground = Mark(bank, variant).Ground;
+                Fringe = bank switch
+                {
+                    Bank.Fen => 0x496d28, Bank.Shelf => 0x984423,
+                    Bank.Loam => 0x725433, _ => 0x768631,
+                };
             }
 
-            readonly Color32[] plate, reclaimed;
-            readonly Pattern pattern;
-            readonly int quadrant, left, north, width, height, offset, slope, focusX, focusY;
-            readonly bool mirror;
-            readonly int workRow = -1;
-
+            // Cross only shared solid edges. A span separates its two banks.
+            // Take them in a stable order, ignoring fog, occupants and loot.
             internal static Dictionary<(int x,int y), GroveSurface> Map(Zone zone, Bank bank)
             {
-                string key = bank switch
-                {
-                    Bank.Spring => "grove-floor-spring", Bank.Fen => "grove-floor-fen",
-                    Bank.Shelf => "grove-floor-shelf", _ => "grove-floor-loam"
-                };
-                var plate = LoadTilesetPixels(key);
-                var reclaimed = LoadTilesetPixels("grove-floor-reclaimed");
-                if (plate == null || reclaimed == null) return null;
+                var layout = zone.UpperLayout;
                 var pending = new SortedSet<(int x,int y)>();
-                foreach (var pair in zone.UpperLayout.Supports)
+                foreach (var pair in layout.Supports)
                     if (pair.Value == UpperSupport.Solid) pending.Add(pair.Key);
 
-                // Terrain only. Revealing a pocket or harvesting a crop can't
-                // change the floor. Adjacent banks always get different cuts.
                 var result = new Dictionary<(int,int), GroveSurface>(pending.Count);
                 var cells = new List<(int x,int y)>();
                 uint seed = WorldRemarks.Hash(zone.ZoneID);
@@ -50,12 +42,16 @@ namespace CavesOfOoo.Rendering
                 {
                     cells.Clear();
                     Take(pending.Min);
+                    int workRow = -1;
                     for (int i = 0; i < cells.Count; ++i)
                     {
                         var (x,y) = cells[i];
                         Take((x-1,y)); Take((x+1,y)); Take((x,y-1)); Take((x,y+1));
+                        // The compost row sits one cell behind the side flight.
+                        if (bank == Bank.Loam && layout.TryStair(x,y,out var foot) && foot.y==y)
+                            workRow = y-1;
                     }
-                    var floor = new GroveSurface(plate, reclaimed, bank, cells, variant, seed, zone.UpperLayout);
+                    var floor = new GroveSurface(bank, variant, workRow);
                     foreach (var cell in cells) result.Add(cell, floor);
                     variant = (variant+1)%4;
                 }
@@ -67,111 +63,137 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            GroveSurface(Color32[] plate, Color32[] reclaimed, Bank bank,
-                List<(int x,int y)> cells, int variant, uint seed, UpperLevelLayout layout)
+            internal static Detail Mark(Bank bank, int variation) =>
+                FieldMarks[(int)bank*4+variation];
+
+            // Small ink drawings sit flush with the moss. One character is
+            // one native pixel, even on the widest or narrowest of the banks.
+            internal readonly struct Detail
             {
-                this.plate = plate;
-                this.reclaimed = reclaimed;
-                quadrant = ((int)bank%2)*80 + (SheetHeight-1-(int)bank/2*72)*SheetWidth;
-                pattern = (Pattern)((int)bank*4+variant);
-                int x0 = Zone.Width, x1 = 0, y0 = Zone.Height, y1 = 0;
-                int sumX = 0, sumY = 0, sumXY = 0;
-                foreach (var (x,y) in cells)
+                internal readonly int Ground, Shade, Body, Light;
+                internal readonly string[] Rows;
+                internal Detail(int ground, int shade, int body, int light, params string[] rows)
                 {
-                    x0 = Math.Min(x0,x); x1 = Math.Max(x1,x);
-                    y0 = Math.Min(y0,y); y1 = Math.Max(y1,y);
-                    sumX += x; sumY += y; sumXY += x*y;
-                    // Loamyard lays its worked strip one cell north of
-                    // the side stairs. Keep their approach quiet even after
-                    // the pocket is searched. No contents are inspected.
-                    if (bank==Bank.Loam && layout.TryStair(x,y,out var foot) && foot.y==y)
-                        workRow = (y-1)*24 + 11;
+                    Ground=ground; Shade=shade; Body=body; Light=light; Rows=rows;
                 }
-                left = x0*W; north = y0*24;
-                width = (x1-x0+1)*W; height = (y1-y0+1)*24-2;
-                focusX = W*sumX/cells.Count + W/2 - left;
-                focusY = 24*sumY/cells.Count + 11 - north;
-                int grain = (int)((seed >> 6) & 255) ^ x0*31 ^ y0*19;
-                mirror = (grain & 1) != 0;
-                offset = grain%13 - 6;
-                // Follow the bank's long diagonal. Under a straight bed keep
-                // the furrows parallel with the compost row.
-                slope = bank == Bank.Loam ? 0 : Math.Sign((long)sumXY*cells.Count - (long)sumX*sumY);
             }
 
-            // Sheet layout in Tools/Live16x24/Grovelands/pack-floors.cjs.
-            // Work in screen coordinates. Reflect the square materials at the
-            // far ends of long banks to avoid a hard seam in the narrow arms.
-            Color32 At(int x, int y) => plate[(SheetHeight-1-y)*SheetWidth+x];
-
-            static int Fold(int p, int size=80)
+            static readonly Detail[] FieldMarks =
             {
-                p = Math.Abs(p)%(2*size);
-                return p < size ? p : 2*size-1-p;
+                // Spring. Leaf litter, bark breaking through, sorrel, buttercups.
+                new(0x62622b, 0x192f17,0x906422,0xc49137,
+                    "     +.    ", " .  ++o   +", " +o oo  .+o", " oo .   oo ", " .      .  "),
+                new(0x25461d, 0x182914,0x745225,0xb38748,
+                    " .  +o     ", "  +oo.+o   ", " ooo  .oo+ ", " . .   .o  ", "      o.   "),
+                new(0x246431, 0x182e1b,0x55821f,0x9bb638,
+                    "     +o    ", " +o +oo.   ", " oo.o.  +o ", "  .o.+oo.  ", " ++ .oo  + ", " oo  .  oo ", " .      .  "),
+                new(0x476328, 0x1d3812,0x659022,0xe5c45e,
+                    "     +     ", "  +  o    +", "  o o.  o o", "o o .  +o. ", " oo.+   . o", " . o.   o. "),
+
+                // Fen. Sedge, cut reeds, flat slate and pennywort.
+                new(0x254e34, 0x0c2a23,0x517633,0x89a93f,
+                    "   +     ", "   o  +  ", "+  o o   ", " o oo  +o", "  oo. o  ", " ..o.o.  ", "  ...    "),
+                new(0x3e5b36, 0x152e20,0x72702b,0xaa9c41,
+                    "  +   .    ", "  o  +   +o", " +ooooooo. ", "  ..o..    ", "oo+o.  +o  ", " ..    .   "),
+                new(0x26574b, 0x112e29,0x466251,0x91a686,
+                    "   +++++o  ", "   oooooo. ", " +.oo... . ", "ooo.  ++++o", " ..  ooooo.", "      ...  "),
+                new(0x205541, 0x112e22,0x47762e,0x95ac38,
+                    "  +o    +oo", " +ooo   oo.", " oo.. ++. .", " .   oooo  ", " +o  oo.. +", " .    .    "),
+
+                // Fruiting wall. Rust, spores, small shelves and young pins.
+                new(0x81512a, 0x382618,0x814323,0xbc7941,
+                    " .+++   .  ", "oooooo ++o ", " .oo  oooo ", "  .   ...  "),
+                new(0x5d5829, 0x3c321c,0x815129,0xc9975d,
+                    "    o   .  ", "  +o  .  o ", " . o. ++  .", "    + . o  ", "   .  o    "),
+                new(0x704424, 0x302117,0x873e20,0xd38a48,
+                    "    oooo   ", "  +ooooo+  ", "  .+++++.  ", " ooo... +oo", " +++o  oo+.", "  ..   ..  "),
+                new(0x663533, 0x36231d,0x833a29,0xcc8055,
+                    "  ++      ", "  oo.  +  ", "  .    o. ", " o  +o    ", " .  oo. oo", "    .   . "),
+
+                // Loam. Stubble, leaf mould, fine mycelium and cuttings.
+                new(0x81522a, 0x34230f,0x906526,0xc69947,
+                    "     +    +", " +  o    o ", "  oo+o.oo. ", " oo . oo   ", " .    .    "),
+                new(0x573a24, 0x402919,0x83532c,0xb07b3c,
+                    "  oo o   ", " oo+o   o", "  o.+. oo", "   ..  . "),
+                new(0x754327, 0x302211,0x986d35,0xbfa367,
+                    "+     oo   ", " o  +o    o", "  +o .  oo ", " . o+o+o.  ", "   .   o   "),
+                new(0x6c5022, 0x3c2416,0x916331,0xb99250,
+                    " .     .   ", "  +oo   +o ", "   ..  oo. ", "oo+ooo.   o", ".  ..   oo "),
+            };
+        }
+
+        readonly partial struct Painter
+        {
+            void BankDetail(Bank form, GroveSurface floor, int x, int y,
+                bool west, bool east, bool north, bool south)
+            {
+                if ((north && west && east && south) || y==floor.WorkRow) return;
+                int roll = Fleck(x+31*floor.Variant, y+17*(int)form);
+                bool corner=(!north || !south) && (!east || !west);
+                if (corner ? roll%7==1 : roll%5!=0) return;
+                // Favor the local plant at the corners. Vary the occasional
+                // clump on the intervening tiles so the marks do not tile.
+                int variation = floor.Variant;
+                if (!corner || (roll&3)==0) variation=(variation+1+roll%3)%4;
+                var mark=GroveSurface.Mark(form,variation);
+                bool flip=(roll&8)!=0;
+                int space=W-mark.Rows[0].Length;
+                int i0=!west ? 2 : !east ? space-2 : 1+roll%(space-1);
+                // The front eight pixels of a south tile belong to the lip.
+                int j0=!north ? Lift+20-(roll>>3)%4 :
+                    !south ? Lift+8+mark.Rows.Length+roll%3 : Lift+10+roll%10;
+                for (int row=0; row<mark.Rows.Length; row++)
+                {
+                    string brush=mark.Rows[row];
+                    for (int i=0; i<brush.Length; i++)
+                    {
+                        char ink=brush[flip ? brush.Length-1-i : i];
+                        if (ink==' ') continue;
+                        int k=start+Stride*(j0-row)+i0+i;
+                        if (pixels[k].a==255)
+                            Glaze(ref pixels[k],ink=='.' ? mark.Shade : ink=='+' ? mark.Light : mark.Body,7);
+                    }
+                }
             }
 
-            internal bool WorkStrip(int row) => workRow>=0 && Math.Abs(row-workRow)<8;
-
-            internal Color32 Sample(int x, int y)
+            // Broken edges in the turf and a little wear beside an actual
+            // landing. No painted treads, holes or diagonals across the path.
+            static Color32 GroundCover(Color32 p, GroveSurface floor, Bank form, int edge,
+                int entrance, int u, int v, int patch)
             {
-                // Orient the broad shapes with the main length of the island.
-                // On a narrow arm let the material underneath come back through
-                // rather than stretching the motif all the way down the limb.
-                int u = x-left-focusX, v = y-north-focusY;
-                int w = width, h = height;
-                if (h*4 > w*5)
+                int variety = floor.Variant;
+                int scatter = Fleck(u/3,v/2);
+                int clump = Fleck((u+scatter%5)/8+7*variety,(v+scatter%3)/5);
+                int shift = (clump+patch)%3;
+                int tone = 2+shift + (form==Bank.Fen || form==Bank.Loam ? 1 : 0);
+                Glaze(ref p, floor.Ground, tone);
+                int width = 4 + (clump%6) + scatter%3;
+                if (edge < width && entrance<=0)
                 {
-                    (u,v) = (v,-u);
-                    (w,h) = (h,w);
+                    Glaze(ref p, floor.Fringe, Math.Min(4,width-edge));
+                    if (scatter%8==0)
+                        Glaze(ref p, 0x172a16, 2);
                 }
-                v -= slope*u*h/(4*w);
-                if (mirror) u = -u;
-                int s = 80 + u*160/w, t = 32 + v*64/Math.Min(h,w*4/5);
-                int a = 40 + u*80/Math.Min(w+4,140) + offset;
-                int b = 40 + v*80/Math.Min(h+4,104);
-                var ground = At(Fold(a),64+Fold(b));
-                switch (pattern)
-                {
-                    case Pattern.Roots:
-                    case Pattern.LilyPad:
-                    case Pattern.SporePrint:
-                        return ground;
-                    case Pattern.FallenLeaf:
-                        // Art has a transparent border, including the spaces
-                        // between veins. Do not cut a rectangle into the bark.
-                        int leafX = (s+offset)/2, leafY = t*5/4;
-                        if ((uint)leafX>=80 || (uint)leafY>=80) return ground;
-                        var leaf = At(80+leafX,64+leafY);
-                        return leaf.a==255 ? leaf : ground;
-                    case Pattern.SplitLog:
-                    case Pattern.Fiddlehead:
-                    case Pattern.Morel:
-                    case Pattern.LeafMould:
-                        // Preserve the round pores on very long, narrow caps.
-                        // A skeleton leaf should register as one whole leaf.
-                        if (pattern==Pattern.Morel)
-                            a=40+u*80/Math.Min(w+4,h*3/2)+offset;
-                        if (pattern==Pattern.LeafMould)
-                            a=40+u*78/w;
-                        int px=Fold(a), py=Fold(b*9/10,72);
-                        return reclaimed[quadrant+px-py*SheetWidth];
-                    case Pattern.Stripes:
-                        return At(80+Fold(a),64+Fold(b));
-                }
+                // A few low patches reach in from the exposed turf. Their
+                // scale stays constant as the bank gets longer.
+                if (form != Bank.Loam && edge>3 && patch%5==variety && clump%4!=0)
+                    Glaze(ref p, floor.Fringe, 1);
 
-                // The broad motifs have ragged, transparent edges. Project
-                // them across their supporting material, keeping a fan wide
-                // enough to read on a stubby shelf.
-                int i = pattern==Pattern.Fans && w < 2*h ? 80+u*80/h+offset : s+offset;
-                var top = (uint)i<160 && (uint)t<64 ? At(i,t) : default;
-                if (pattern==Pattern.ReedMat || pattern==Pattern.PackingMat)
+                if (form==Bank.Loam)
                 {
-                    int border = pattern==Pattern.ReedMat ? s+t/4-48 : y-workRow;
-                    if (border>0 || top.a==0 && pattern==Pattern.ReedMat)
-                        return At(80+Fold(a),64+Fold(b));
+                    // The working row is the darkest, with short tilled ridges
+                    // either side. Break up their ends in the leaf mould.
+                    int furrow = (v+variety+scatter%2)%(7+variety);
+                    if (floor.WorkRow==v/24 && Math.Abs(v%24-11)<6+scatter%3)
+                        Glaze(ref p,0x49311d,3);
+                    else if (clump%4!=0 && furrow<3)
+                        Glaze(ref p,furrow==0 ? 0x9a6c38 : 0x49321d,1+scatter%2);
+                    else if (patch%5==3 && scatter%4!=2)
+                        Glaze(ref p,0x6a7919,2);
                 }
-                if (pattern==Pattern.Straw && s>50-t/2 && s<140-t/2) return ground;
-                return top.a==255 ? top : ground;
+                if (entrance>0)
+                    Glaze(ref p,0x9c7a42,Math.Min(5,(entrance+scatter%7)/4));
+                return p;
             }
         }
     }

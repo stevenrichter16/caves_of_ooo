@@ -120,7 +120,7 @@ namespace CavesOfOoo.Rendering
                 else if (fromTileset)
                 {
                     if (materials!=null && entry.Value==UpperSupport.Solid)
-                        surface.DressBank(materials,bank,surfaces?[(x,y)],layout,x,y);
+                        surface.DressBank(materials,bank,surfaces[(x,y)],layout,x,y);
                     if (peat)
                     {
                         var grass=zone.GetCell(x,y).Objects;

@@ -1,9 +1,10 @@
-// The four material sheets keep the existing 160x144 bank format.
+// Archive only. These whole-surface studies compete with the traveler.
 // Rows 0..63 are a cutout. Below it are two 80x80 detail studies.
 // Coordinates here start at the upper left of the two locked concept sheets.
 const {execFileSync} = require('node:child_process');
 const source = 'ArtSource/Live16x24/Grovelands/';
-const dest = 'Assets/Resources/Sprites/Live16x24/UpperPlatforms/';
+const dest = source + 'FullSurfaceStudy/';
+require('node:fs').mkdirSync(dest, {recursive: true});
 // Stay inside the binding. The recess above the first yellow tie is backdrop.
 const weave = '454x176+1096+655';
 const plates = [

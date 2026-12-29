@@ -1,4 +1,6 @@
-# Walkable surfaces in the Grovelands
+# Archived full-surface study for the Grovelands
+
+**Retired after player review of `0abcee280`.** A curved figure cut to a rectangular platform obscured the traveler and made the walking surface hard to read. The [earlier banks](README.md) were clearer. The PNGs and their import settings now live in [FullSurfaceStudy](FullSurfaceStudy) outside Resources. The following notes describe that experiment. The in-game painter now uses the quieter turf and fixed-size detail along real edges.
 
 At walking speed you should see where to put a foot and what is holding you up. Cover the [sides](README.md) and you should still see the difference between the face of a split log, a whole lily pad and the pores of a cap. The dominant form needs to survive the worn stair edge, the shadow of a passing traveler and the warm light at night.
 
@@ -15,7 +17,7 @@ The [first six studies](six-floors.png) offered six different ways to organize a
 
 ## Rebuild the graphics
 
-Run `node Tools/Live16x24/Grovelands/pack-floors.cjs` from the project root. The packer reads the three PNGs here. It needs Node and ImageMagick 7 on PATH. Node 25.2.1 with ImageMagick 7.1.2-13 reproduced all five PNGs byte for byte. Reuse the existing Unity import settings in `Assets/Resources/Sprites/Live16x24/UpperPlatforms`. They are point sampled, readable, uncompressed and have no mipmaps.
+Run `node Tools/Live16x24/Grovelands/pack-floors.cjs` from the project root. The packer reads the three PNGs here. It needs Node and ImageMagick 7 on PATH. Node 25.2.1 with ImageMagick 7.1.2-13 reproduced all five PNGs byte for byte. The original Unity import settings are alongside the output in `FullSurfaceStudy`. They are point sampled, readable, uncompressed and have no mipmaps.
 
 - Each family gets a 160 × 144 sheet. At the top is a 160 × 64 cutout with a transparent perimeter. The two 80 × 80 samples underneath give the field and the detail crop. The spring detail has a cutout for the leaf. The green gap above the first reed binding is outside the weave crop.
 - The shared `grove-floor-reclaimed.png` contains four 80 × 72 studies. Read them left to right, then down, in the same order as `ArchwayArt.Bank`. Keep the enum, sheet and groups of four patterns in sync.

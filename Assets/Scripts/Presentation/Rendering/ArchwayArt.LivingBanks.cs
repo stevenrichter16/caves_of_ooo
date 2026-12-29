@@ -61,8 +61,8 @@ namespace CavesOfOoo.Rendering
             {
                 bool west=plan.TrySupport(x-1,y,out var left);
                 bool east=plan.TrySupport(x+1,y,out var right);
-                bool north=plan.TrySupport(x,y-1,out _);
-                bool south=plan.TrySupport(x,y+1,out _);
+                bool north=plan.TrySupport(x,y-1,out var up);
+                bool south=plan.TrySupport(x,y+1,out var down);
                 if (!north && !south && !west && !east) return;
                 bool stair=plan.TryStair(x,y,out var foot);
                 bool frontStair=stair && foot.y!=y;
@@ -76,100 +76,100 @@ namespace CavesOfOoo.Rendering
                 // The 160x144 sheet is four 36px strips. Its first 24 rows
                 // are the exposed face and the final 12 rows are turf.
                 int strip=(SheetHeight-36*((int)form+1))*SheetWidth;
-                int rimLight=form switch
+                int edgeTone=form switch
                 {
-                    Bank.Fen => 0x9eb266, Bank.Loam => 0xc09a50,
-                    Bank.Shelf => 0xe0a25d, _ => 0xa59446
+                    Bank.Fen => 0x618154, Bank.Loam => 0xa48849,
+                    Bank.Shelf => 0xac7d48, _ => 0x95a64b
                 };
-                int shade=form switch
+                int soil=form switch
                 {
-                    Bank.Fen => 0x183c35, Bank.Loam => 0x452919,
-                    Bank.Shelf => 0x522331, _ => 0x2b3f1e
+                    Bank.Fen => 0x204d3a, Bank.Loam => 0x73522e,
+                    Bank.Shelf => 0x533d33, _ => 0x365327
                 };
+                bool fromLeft=(west && left==UpperSupport.Span) || (stair && foot.x<x);
+                bool fromRight=(east && right==UpperSupport.Span) || (stair && foot.x>x);
+                bool landing=stair || fromLeft || fromRight ||
+                    (north && up==UpperSupport.Span) || (south && down==UpperSupport.Span);
                 for (int i=0;i<W;i++)
                 {
                     int offset=x*W+i;
                     int rim=Math.Min(west ? W : i,east ? W : W-i-1);
                     int face=FaceColumn(offset-a*W,(b+1-a)*W,pattern,form);
-                    // Cut back to the first strand of root, reed or exposed
-                    // gill. Leaving the old turf here creates a straight seam.
-                    int lip=25;
-                    if (floor!=null && !south && !frontStair)
-                    {
-                        while(lip>Lift+1)
-                        {
-                            var sample=art[strip+(lip+9)*SheetWidth+face];
-                            if (sample.g<=sample.r+12) break;
-                            --lip;
-                        }
-                    }
-                    bool join=i<7 && (west && left==UpperSupport.Span || stair && foot.x<x)
-                        || i>=W-7 && (east && right==UpperSupport.Span || stair && foot.x>x);
-                    int wave=Math.Abs((offset+7*y)%25-12);
-                    int nick=form==Bank.Shelf ? wave*wave/33 :
-                        form==Bank.Loam ? Fleck(offset/7,y)%2 : Fleck(offset/6,y)%3;
-                    int cut=north || join || floor==null ? 0 : Math.Max(nick,Math.Max(0,5-rim));
-                    // Only trim the back of an exposed shoulder. Preserve
-                    // the full width of every stair and bridge entrance.
-                    for(int j=frontStair ? Lift+5 : 2;j<Lift+26;j++)
+                    int curl=Fleck(offset/3,y)%3;
+                    int lip=26+curl;
+                    int grain=(int)(3*Math.Sin(offset*.072)+1.7*Math.Cos(offset*.16));
+                    int sideDepth=Math.Max(fromLeft ? W-1-i : 0,fromRight ? i : 0);
+                    bool join=i<7 && fromLeft || i>=W-7 && fromRight;
+                    // The front stair has moss above its last tread.
+                    for(int j=frontStair ? Lift+5 : 2;j<Lift+24;j++)
                     {
                         int k=start+Stride*j+i;
                         var p=pixels[k];
-                        int far=Lift+23-j-cut;
-                        if (cut>0 && far<0) { pixels[k]=default; continue; }
-                        if (j>=Lift+24 || p.a==0) continue;
+                        if (p.a<255 || rim==0) continue;
                         if (join && j>=Lift+2 && j<Lift+19 && p.g<=p.r) continue;
-                        if (!south && !frontStair && j<lip)
+                        if (!south && !frontStair && j<26)
                         {
-                            if (p.a<255 || rim==0) continue;
                             var v=art[strip+(j+10)*SheetWidth+face];
-                            int t=Math.Min(8,lip-j+5);
+                            int t=Math.Min(8,lip-j);
                             if (rim<3) t=Math.Min(5,t);
                             pixels[k]=MixBank(p,v,t);
                             continue;
                         }
-                        if(j<Lift || floor==null) continue;
+                        if(j<Lift) continue;
                         int row=y*24+Lift+23-j;
-                        int inset=0;
-                        if (!join && rim<6 && j>Lift+4)
+                        int n=Fleck(offset,row);
+                        int patch=Fleck((offset+row/4+n%4)/11,(row+grain+n%3)/6);
+                        int d=Math.Min(rim,north ? W : Lift+23-j);
+                        int u=(offset+y*37)%SheetWidth;
+                        p=MixBank(p,art[strip+(j%12)*SheetWidth+u],d<2 ? 1 : 4);
+                        // Keep large areas quiet. Scuff the bank ends and
+                        // carry irregular bands of peat under the working rows.
+                        if(d>=2)
                         {
-                            int curve=Math.Abs((row+7*x)%22-11);
-                            inset=form==Bank.Shelf ? curve*curve/41 : form==Bank.Loam ? 0 : curve/10;
-                            if (rim<inset) { pixels[k]=default; continue; }
+                            int wear=form==Bank.Loam ? 3+(patch%3) : patch%4;
+                            if(form==Bank.Loam && row%24>=12+grain && row%24<=18+grain)
+                                wear+=1;
+                            if (d<=3 || !south && j<=lip+1) wear++;
+                            Glaze(ref p,soil,Math.Min(6,wear));
                         }
-                        if (p.a<255) continue;
-                        int d=Math.Min(rim-inset,north ? W : far);
-                        if(!south && !frontStair) d=Math.Min(d,j-lip+1);
-                        var material=floor.Sample(offset,row);
-                        p=Glaze(material,shade,2);
-                        if (floor.WorkStrip(row))
-                            p=Glaze(p,0x382b20,4);
-                        // A narrow bevel and occasional moss along the broken
-                        // edges. Keep the actual treads and bridge contacts.
-                        if(d<=0) p=Glaze(p,0x101711,7);
-                        else if(d==1) p=Glaze(p,shade,5);
-                        else if(d==2 || d==3 && Fleck(offset/3,row/3)%4==1) p=Glaze(p,rimLight,4);
-                        // A short scuffed landing on the walked side of
-                        // the tread, never a second set of painted steps.
-                        if ((stair || join) && d>1)
+                        int edge=south || frontStair ? d : Math.Min(d,j-21);
+                        int across=frontStair ? i-8 : j-Lift-11;
+                        int depth=frontStair ? 15-(j-Lift-5) : sideDepth;
+                        int approach=depth-across*across/7;
+                        if (d>=2 || approach>0)
                         {
-                            int depth=frontStair ? j-Lift-5 :
-                                (i<7 && join || stair && foot.x<x ? i : W-1-i);
-                            int across=frontStair ? Math.Abs(i-8) : Math.Abs(j-Lift-11);
-                            int wear=8-depth-across/2+Fleck(offset/3,row/2)%3;
-                            if(wear>0) p=Glaze(p,0x96733f,Math.Min(5,wear));
+                            var cover=GroundCover(p,floor,form,edge,approach,offset,row,patch);
+                            p=south || frontStair || j>=30 ? cover : MixBank(p,cover,2*(j-26));
                         }
+                        if (d==2+(patch%2) && n%5!=0 || d<5 && n%11==1)
+                            Glaze(ref p,edgeTone,3+n%3);
+                        if (d>3 && patch%9==4 && n%10<2)
+                            Glaze(ref p,edgeTone,2+n%3);
                         pixels[k]=p;
                     }
                 }
+                if (!landing)
+                    BankDetail(form,floor,x,y,west,east,north,south);
             }
 
-            static Color32 Glaze(Color32 p,int color,int k) => MixBank(p,
-                new Color32((byte)(color>>16),(byte)(color>>8),(byte)color,255),k);
+            // All turf mixes are eighths. Shift the signed channel difference
+            // so the final rounding matches the original integer blend.
+            static byte BankChannel(int start,int end,int k) => (byte)(start+(((end-start)*k)>>3));
 
-            static Color32 MixBank(Color32 p,Color32 q,int k) => new(
-                (byte)((p.r*(8-k)+q.r*k)/8),(byte)((p.g*(8-k)+q.g*k)/8),
-                (byte)((p.b*(8-k)+q.b*k)/8),p.a);
+            static void Glaze(ref Color32 p,int color,int k)
+            {
+                p.r=BankChannel(p.r,(byte)(color>>16),k);
+                p.g=BankChannel(p.g,(byte)(color>>8),k);
+                p.b=BankChannel(p.b,(byte)color,k);
+            }
+
+            static Color32 MixBank(Color32 p,Color32 q,int k)
+            {
+                p.r=BankChannel(p.r,q.r,k);
+                p.g=BankChannel(p.g,q.g,k);
+                p.b=BankChannel(p.b,q.b,k);
+                return p;
+            }
         }
     }
 }

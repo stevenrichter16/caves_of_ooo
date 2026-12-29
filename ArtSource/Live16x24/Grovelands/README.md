@@ -1,8 +1,17 @@
 # Grovelands bank studies
 
-This study covers the supporting faces. See [Walkable surfaces](Floors.md) for the sixteen floor compositions and the packer that now supplies the tops.
+The supporting faces and turf here are the basis of the in-game banks. The [whole-surface study](Floors.md) is archived. Keep the open centers of the original turf.
 
 At play zoom the traveler should see a low bank, its material and its safe entrance. A person on the ground must never mistake an arch in a solid face for a traversable span.
+
+## Walkable tops
+
+The traveler, stair treads, bridge and usable objects should be the first legible shapes. [GroveSurfaces](../../../Assets/Scripts/Presentation/Rendering/ArchwayArt.GroveSurfaces.cs) gives each connected solid bank a material. [LivingBanks](../../../Assets/Scripts/Presentation/Rendering/ArchwayArt.LivingBanks.cs) blends it into the original moss at the same scale from one end to the other. The upper grid, occupancy and visibility stay in the game systems.
+
+- A zone ID and a stable traversal of solid supports choose one of four variations for each material. Spans break the run. The painter never consults current items, occupants, harvest state or camera visibility.
+- Spring turf carries low leaves. The fen has cool moss, reeds and slate. The fruiting wall has a russet lip with young caps. Broken furrows flank the working row in compost.
+- Each entry in `FieldMarks` pairs a ground color with a small pixel drawing. A space preserves the turf, `.` deepens it, `o` gives the local color and `+` picks out light. Use even row lengths. The current groups are 9–11 pixels wide and 4–7 pixels high. Keep the strong marks off the walkable center, stair landings and bridge approaches. Tiny banks may have no room for them.
+- To check a revision, run `ArchwayArtTilesetTests`. Inspect the 2.0.0 and 3.8.0 stairs, the 7.3.0 fen on both levels and the 6.2.0 beds under the player. Look at the corners, then compare the undisturbed center as one end grows. The [whole-surface packer](../../../Tools/Live16x24/Grovelands/pack-floors.cjs) writes only to the archive.
 
 ## Source
 

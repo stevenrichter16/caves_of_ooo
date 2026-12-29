@@ -19,11 +19,6 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
             "upper-spread-meadow",
             "upper-grovelands-moss",
             "living-banks",
-            "grove-floor-spring",
-            "grove-floor-reclaimed",
-            "grove-floor-fen",
-            "grove-floor-shelf",
-            "grove-floor-loam",
             "upper-sodden-peat",
             "upper-beating-sandstone",
         };
@@ -198,47 +193,67 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         }
 
         [Test]
-        public void GroveTopsHaveDifferentLightAndDarkPatternsWithAllWallsAndStairsHidden()
+        public void GroveTopsKeepDistinctMarginsAndQuietWalkingSpace()
         {
             var previous = ArchwayArt.PlatformSetting;
             try
             {
                 ArchwayArt.PlatformSetting = PlatformArtMode.Original;
-                var prints = new List<int[]>();
+                var moss = Resources.Load<Texture2D>("Sprites/Live16x24/UpperPlatforms/upper-grovelands-moss");
+                var nw = Array.ConvertAll(ReadRegion(moss,0,96+ArchwayArt.Lift,16,24), p=>p.a);
+                var se = Array.ConvertAll(ReadRegion(moss,9*16,96+ArchwayArt.Lift,16,24), p=>p.a);
+                var margins = new List<int[]>();
                 foreach (var flag in new[] { "HasSpringwell", "HasMossreach", "HasSporewalk", "HasLoamyard" })
                 {
                     using var painted = FourBanks(flag, false);
                     using var reordered = FourBanks(flag, true);
                     foreach (int start in new[] { 10, 18, 26, 34 })
                     {
-                        // Leave out the lips, stairs, cutouts and first and
-                        // last columns. Compare the same interior pixel areas.
-                        var signature = new List<int>();
-                        for (int x=start+1; x<start+5; x++)
+                        // The moss tiles still own the silhouette, including
+                        // the cut-away pixels at both exposed corners.
+                        CollectionAssert.AreEqual(nw,Array.ConvertAll(Top(painted,start,10),p=>p.a),flag);
+                        CollectionAssert.AreEqual(se,Array.ConvertAll(Top(painted,start+5,12),p=>p.a),flag);
+                        var interior = new List<int>();
+                        var rim = new List<int>();
+                        for (int x=start; x<start+6; x++)
                         {
-                            var tile = Top(painted,x);
-                            CollectionAssert.AreEqual(tile,Top(reordered,x),flag);
-                            for (int i=0; i<tile.Length; ++i)
+                            var edge = Top(painted,x,10);
+                            CollectionAssert.AreEqual(edge,Top(reordered,x,10),flag);
+                            for (int i=10*16; i<21*16; i++)
+                                rim.Add(Math.Sign(Luma(edge[i])-Luma(edge[i+2*16])));
+
+                            if (x==start || x==start+5) continue;
+                            var tile = Top(painted,x,11);
+                            CollectionAssert.AreEqual(tile,Top(reordered,x,11),flag);
+                            foreach (var pixel in tile)
                             {
-                                Assert.AreEqual(255,tile[i].a,flag);
-                                if (i%16<12) signature.Add(Contrast(tile[i],tile[i+4]));
-                                if (i<20*16) signature.Add(Contrast(tile[i],tile[i+4*16]));
+                                Assert.AreEqual(255,pixel.a,flag);
+                                interior.Add(Luma(pixel));
                             }
                         }
-                        // A new tint or a couple of isolated specks shouldn't
-                        // pass as an independent composition.
-                        foreach (var other in prints)
+
+                        // Reserve the strongest contrasts for real occupants.
+                        // Ignore sparse glints at either end of the distribution.
+                        interior.Sort();
+                        int tail=interior.Count/20;
+                        int spread=interior[interior.Count-1-tail]-interior[tail];
+                        Assert.LessOrEqual(spread,24,flag+" interior at "+start);
+
+                        // Variations should still differ without color or siding.
+                        foreach (var other in margins)
                         {
                             int changed=0;
-                            for (int i=0; i<signature.Count; ++i)
-                                if (signature[i]!=other[i]) ++changed;
-                            Assert.Greater(changed,signature.Count/8,flag+" at "+start);
+                            for (int i=0; i<rim.Count; ++i)
+                                if (rim[i]!=other[i]) ++changed;
+                            Assert.Greater(changed,rim.Count/8,flag+" rim at "+start);
                         }
-                        prints.Add(signature.ToArray());
+                        margins.Add(rim.ToArray());
                     }
                 }
             }
             finally { ArchwayArt.PlatformSetting = previous; }
+
+            static int Luma(Color32 p) => (3*p.r+6*p.g+p.b)/10;
 
             static ArchwayArt FourBanks(string flag, bool reverse)
             {
@@ -259,19 +274,54 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 typeof(Zone).GetProperty(flag,AnyMember).SetValue(zone,true);
                 return new ArchwayArt(zone);
             }
+        }
 
-            static Color32[] Top(ArchwayArt bank, int x)
+        [TestCase("HasSpringwell")]
+        [TestCase("HasMossreach")]
+        [TestCase("HasSporewalk")]
+        [TestCase("HasLoamyard")]
+        public void ExtendingTheOppositeEndNeverStretchesExistingGround(string flag)
+        {
+            var previous = ArchwayArt.PlatformSetting;
+            try
             {
-                var s = bank.Floor[(x,11)].sprite;
-                return ReadRegion(s.texture,(int)s.rect.x,(int)s.rect.y+ArchwayArt.Lift,16,24);
+                ArchwayArt.PlatformSetting = PlatformArtMode.Original;
+                using var small = Terrace(15,13);
+                using var wide = Terrace(25,13);
+                using var deep = Terrace(15,18);
+                // Same northwest corner and west stairs. Exclude the two
+                // boundary cells that actually change neighbors.
+                for (int x=10; x<15; ++x)
+                    for (int y=10; y<13; ++y)
+                    {
+                        var reference = Top(small,x,y);
+                        CollectionAssert.AreEqual(reference,Top(wide,x,y),$"wider at {x},{y}");
+                        CollectionAssert.AreEqual(reference,Top(deep,x,y),$"deeper at {x},{y}");
+                    }
             }
+            finally { ArchwayArt.PlatformSetting = previous; }
 
-            static int Contrast(Color32 p, Color32 q)
+            ArchwayArt Terrace(int endX, int endY)
             {
-                int d = 3*(p.r-q.r)+6*(p.g-q.g)+p.b-q.b;
-                return d > 100 ? 1 : d < -100 ? -1 : 0;
+                var zone = new Zone("Overworld.2.0.0");
+                var plan = new UpperLevelLayout();
+                for (int x=10; x<=endX; ++x)
+                    for (int y=10; y<=endY; ++y)
+                        Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+                Assert.True(plan.TryAddStair(9,12,10,12));
+                Assert.True(plan.TryAddStair(endX+1,12,endX,12));
+                Assert.True(zone.TryInstallUpperLevel(plan));
+                typeof(Zone).GetProperty(flag,AnyMember).SetValue(zone,true);
+                return new ArchwayArt(zone);
             }
         }
+
+        static Color32[] Top(ArchwayArt bank, int x, int y)
+        {
+            var s = bank.Floor[(x,y)].sprite;
+            return ReadRegion(s.texture,(int)s.rect.x,(int)s.rect.y+ArchwayArt.Lift,16,24);
+        }
+
 
         [Test]
         public void NativeMaterialsReachTheGpuAndLeaveTheLowerRoadIntact()
