@@ -284,10 +284,9 @@ def draw(species, index, t, body, dusk=False, herd=False):
         bow = beat(0.45, 0.6, 0.77, 0.89) * 0.52
     elif index == 8:
         visit = beat(0.16, 0.42, 0.68, 0.88)
-        if herd:
-            lean = -visit
-        else:
-            shift = -visit
+        # The calf can leave between two samples of this nod. Let the
+        # neck do the reaching, with the same planted stance either way.
+        lean = -visit
         nod = visit * (3 + sin(28 * t))
         blink = visit
         bow = visit * 0.7
@@ -386,9 +385,7 @@ def draw(species, index, t, body, dusk=False, herd=False):
         )
         dot(tip, y + 10 - round(3 * lash), amber)
     else:
-        # On the common grazer the hip rocks back during the nuzzle.
-        # Fold the tip under it to clear a neighbor behind the adult.
-        im.alpha_composite(tail, (8 if index == 8 and not regional else x, y))
+        im.alpha_composite(tail, (x, y))
     for a in range(16):
         im.alpha_composite(torso.crop((a, 0, a + 1, 24)), (x + a, y + slope(a)))
     # Sway tips behind the shoulder; keep their roots attached.

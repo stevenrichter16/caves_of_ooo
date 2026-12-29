@@ -8,6 +8,8 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("ReedbackGrazer", "12.11", 1, -1, 0)]
+        [TestCase("ReedbackGrazer", "12.11", 9, -1, 1)]
         [TestCase("Riverwarden", "16.8", 3, -1, 3)]
         [TestCase("Furrowstalker", "11.3", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", "2.3", 4, -1, 1)]
@@ -28,7 +30,8 @@ namespace CavesOfOoo.Tests
             var adjacent = SavedAnimal(neighbor);
             var ground = zone.TileState.ToSaveString();
             int tick = WorldClock.CurrentTick, version = zone.EntityVersion, step = 100000;
-            var shortSheet = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Context/CloseQuarters");
+            string stripName = species == "ReedbackGrazer" ? "ReedbackGrazer-Herd" : "CloseQuarters";
+            var shortSheet = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Context/" + stripName);
             Assert.NotNull(shortSheet);
             Assert.AreEqual(FilterMode.Point, shortSheet.filterMode);
             Assert.AreEqual(1, shortSheet.mipmapCount);
@@ -91,6 +94,11 @@ namespace CavesOfOoo.Tests
             var art = new FieldBehaviorArt();
             var compact = art.Pose("Furrowstalker", 90, 0, 0);
             var dusk = art.Pose("GinFrog-Marsh-Night", 17, 10);
+            var group = art.Pose("ReedbackGrazer-Field", 12, 0, FieldBehaviorArt.Herd);
+            var glow = art.Pose("ReedbackGrazer-Field", 12, 6, FieldBehaviorArt.Herd);
+            var source = group.sprite.texture;
+            var twilight = glow.sprite.texture;
+            var nod = art.Pose("ReedbackGrazer-Field", 301, 6, FieldBehaviorArt.Herd).sprite;
             var imported = compact.sprite.texture;
             var mixed = dusk.sprite.texture;
             var first = compact.sprite;
@@ -111,7 +119,8 @@ namespace CavesOfOoo.Tests
             finally { art.Dispose(); }
             art.Dispose();
             Assert.False(compact || first || dusk || second || mixed);
-            Assert.True(imported);
+            Assert.False(group || glow || twilight || nod);
+            Assert.True(imported && source);
         }
 
         [TestCase("Riverwarden", 3, -1, 3, 5, 5)]
@@ -202,6 +211,8 @@ namespace CavesOfOoo.Tests
         [TestCase("ReedbackGrazer-Field-Night", 1, 11, 0, 9)]
         [TestCase("ReedbackGrazer-Field-Night", 1, 20, 13, 9)]
         [TestCase("ReedbackGrazer", -1, 0, 8, 1)]
+        [TestCase("ReedbackGrazer", -1, 0, 6, 1)]
+        [TestCase("ReedbackGrazer", -1, 0, 7, 1)]
         [TestCase("ReedbackGrazer-Field", 1, 0, 0, 1)]
         [TestCase("ReedbackGrazer-Field", 1, 9, 13, 1)]
         [TestCase("ReedbackGrazer-Field-Night", 1, 10, 18, 1)]
@@ -221,7 +232,7 @@ namespace CavesOfOoo.Tests
             for (int phase = 0; phase < 72; ++phase)
             {
                 int index = watcher.Sample(here, 100 + phase, study, false);
-                var full = art.Pose(sheet, index, light);
+                Assert.AreEqual(first + phase % 36, index);
                 if (phase == arrival)
                 {
                     Assert.AreEqual(-1, watcher.CloseRow(sheet, ref index));
@@ -229,9 +240,13 @@ namespace CavesOfOoo.Tests
                 }
                 if (phase == arrival + 1) zone.RemoveEntity(visitor);
                 int row = watcher.CloseRow(sheet, ref index);
-                Assert.AreEqual(first + phase % 36, index);
                 bool busy = phase >= arrival && phase < 36;
+                int visible = phase % 36;
+                if (busy && study == 1 && arrival is > 0 and < 20)
+                    visible = arrival < 7 ? 35 : System.Math.Min(35, 20 + phase - arrival);
+                Assert.AreEqual(first + visible, index);
                 Assert.AreEqual(busy ? FieldBehaviorArt.Herd : -1, row);
+                var full = art.Pose(sheet, index, light);
                 var page = full.sprite.texture;
                 uint before = page.updateCount;
                 var shown = art.Pose(sheet, index, light, row);
@@ -245,7 +260,7 @@ namespace CavesOfOoo.Tests
                     Assert.AreSame(full, shown);
                     continue;
                 }
-                Assert.AreEqual((study == 1 ? 0 : 36) + phase, WildlifeIndex(shown));
+                Assert.AreEqual((study == 1 ? 0 : 36) + visible, WildlifeIndex(shown));
                 Assert.AreEqual(sheet + "-Herd", shown.sprite.texture.name);
                 Assert.AreEqual(FilterMode.Point, shown.sprite.texture.filterMode);
                 Assert.AreEqual(1, shown.sprite.texture.mipmapCount);
@@ -262,7 +277,9 @@ namespace CavesOfOoo.Tests
                     // SpriteImportPostprocessor dilates RGB under zero alpha
                     // from neighboring cels. Match opacity and every visible bit.
                     var source = open[At(full.sprite.rect)];
-                    if ((phase == 0 || phase == 35) &&
+                    if (study == 9 && c.a == 255 && !c.Equals(source))
+                        Assert.Fail($"Adult shifted under the visitor at ({x},{y}) on {phase}");
+                    if ((visible == 0 || visible == 35) &&
                         (c.a != source.a || (c.a != 0 && !c.Equals(source))))
                         Assert.Fail($"Rest changed at ({x},{y}) on {phase}");
                 }

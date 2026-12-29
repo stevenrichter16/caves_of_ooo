@@ -26,7 +26,7 @@ namespace CavesOfOoo.Rendering
             readonly int seed;
             bool onBank;
             int last, start, played, study;
-            int stagedAt, closeRow, openPhase, settleUntil;
+            int stagedAt, closeRow, openPhase, settleUntil, releaseLead;
             Cell at;
 
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
@@ -73,7 +73,7 @@ namespace CavesOfOoo.Rendering
                 {
                     stagedAt = first;
                     closeRow = openPhase = -1;
-                    settleUntil = 0;
+                    settleUntil = releaseLead = 0;
                 }
                 if (closeRow < 0)
                 {
@@ -95,6 +95,13 @@ namespace CavesOfOoo.Rendering
                     // Once a fish has leapt, never replay it beneath the jaw.
                     if (closeRow < 0)
                         openPhase = phase;
+                    else if (closeRow == Herd && index < Frames && openPhase > 0 && phase < 20)
+                    {
+                        // A standing stem cannot move to the other hoof.
+                        // Before the bite, abandon the reach. After the bite,
+                        // pull free now and finish chewing at the usual rate.
+                        releaseLead = (openPhase < 7 ? Frames - 1 : 20) - phase;
+                    }
                     else if (!opening)
                         settleUntil = closeRow switch
                         {
@@ -107,7 +114,9 @@ namespace CavesOfOoo.Rendering
                             _ => 0
                         };
                 }
-                if (phase < settleUntil)
+                if (releaseLead > 0)
+                    index = System.Math.Min(Frames-1, index + releaseLead);
+                else if (phase < settleUntil)
                 {
                     // Landing, lifted chin or a quiet stance.
                     int hold = closeRow == 0 ? 30 : settleUntil == 20 ? 20 : Frames - 1;
