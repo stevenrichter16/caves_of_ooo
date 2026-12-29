@@ -1,0 +1,67 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase(Crossing)]
+        [TestCase("Overworld.0.8.0")]
+        public void GroundResolutionMatchesUnbatchedCatalogAsGrassChanges(string address)
+        {
+            zone = Attach(address);
+            var grass = Add("Grass");
+            var cell = zone.GetCell(X, Y);
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
+            Assert.True(address == Crossing ? art.SoddenTravel != null : art.GrovelandsMaterials != null);
+
+            FlatPixelGreyboxCell Compare(string state)
+            {
+                bool resolved = world.TryResolvePresentation(zone, X, Y, out var expected);
+                Assert.AreEqual(resolved, world.TryResolvePaint(zone, X, Y, art, out var painted), state);
+                // Value equality includes owner, tile references, color, memory,
+                // movement, native material and represented liquid flags.
+                Assert.AreEqual(expected, painted, state);
+                return painted;
+            }
+
+            var plain = Compare("bare grass");
+            Assert.True(plain.LocalGround);
+            Assert.AreSame(grass, plain.Owner);
+            Assert.IsNull(plain.ForegroundTile);
+            Assert.NotNull(plain.GroundTile);
+
+            foreach (var name in new[] { "Player", "Starapple", "Tree" })
+            {
+                var cover = Add(name);
+                if (name == "Tree")
+                    cover.AddPart(new FruitingBoughPart { RootX = X, RootY = Y, Grove = address });
+                Assert.AreSame(cover, Compare(name).Owner);
+                cover.GetPart<RenderPart>().Visible = false;
+                Assert.AreSame(grass, Compare("undisclosed " + name).Owner);
+                Assert.True(zone.RemoveEntity(cover));
+                Assert.AreEqual(plain, Compare("vacated " + name));
+            }
+
+            zone.TileState.AddHeat(X, Y, 25);
+            Assert.False(Compare("heat").LocalGround);
+            zone.TileState.Clear(X, Y);
+            zone.TileState.WriteCoating(X, Y, "water", ZoneTileState.Permanent);
+            Compare("permanent water");
+            zone.TileState.Clear(X, Y);
+            Assert.AreEqual(plain, Compare("dry again"));
+
+            cell.IsVisible = false;
+            Assert.True(Compare("memory").Remembered);
+            cell.Explored = false;
+            Compare("unknown");
+            cell.Explored = cell.IsVisible = true;
+            Assert.AreEqual(plain, Compare("revealed"));
+            grass.AddPart(new WalkingFootingPart { ExtraStepEnergy = 10 });
+            Compare("costly footing");
+            grass.AddPart(new CultivatedSoilPart());
+            Assert.AreEqual(FlatPixelGreyboxGround.DrySoil, Compare("cultivated").GroundKind);
+        }
+    }
+}

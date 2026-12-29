@@ -28,56 +28,72 @@ namespace CavesOfOoo.Rendering
             view.Shadow.sprite = _shadowSprite;
             view.Shadow.transform.localPosition = view.Flat ? ContactShadowOffset : new Vector3(0f, .10f, 0f);
             view.Shadow.transform.localScale = Vector3.one;
+            view.ShadowStretched = false;
             view.Shadow.color = view.Flat ? new Color(0f, 0f, 0f, ContactShadowOpacity)
                 : new Color(.10f, .13f, .11f, .55f);
             view.Shadow.sharedMaterial = view.Flat ? _flatMaterial : _sharedMaterial;
             view.Shadow.sortingOrder = ShadowSortingOrder;
         }
 
-        private void UpdateFlatContactShadow(EntityView view)
+        private void UpdateFlatContactShadow(EntityView view, Cell validatedCell = null)
         {
-            view.Shadow.enabled = false;
+            bool show = ShouldShowFlatShadow(view, validatedCell);
+            if (view.Shadow.enabled != show) view.Shadow.enabled = show;
+        }
+
+        private bool ShouldShowFlatShadow(EntityView view, Cell validatedCell)
+        {
+            // Ordinary grounded creatures have no shadow pass. A bounding
+            // creature still needs one final scale reset when it lands.
+            bool bounding = view.IsMoving && view.Stride.Bounds;
+            bool player = view.Entity?.BlueprintName == "Player" && view.Entity.HasTag("Player");
+            if (!bounding && !player && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
-                || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return;
-            var cell=_zone?.UpperLayout!=null ? _zone.GetEntityCell(view.Entity) : null;
+                || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return false;
+            var cell = _zone?.UpperLayout != null ? validatedCell ?? _zone.GetEntityCell(view.Entity) : null;
             if(ArchwayArt.FootHeight(cell)>0)
             {
                 // Both the physical support and the occupied level must be
                 // disclosed. The shadow follows the feet even between steps.
                 if(_shadowSprite && view.Shadow.sprite==_shadowSprite &&
                     _zone.GetCell(cell.X,cell.Y) is { IsVisible:true,Explored:true } &&
-                    ValidFlatOwner(view.Entity,cell.X,cell.Y,false))
+                    (validatedCell != null || TryFlatOwnerAt(view.Entity, cell.X, cell.Y, false, out _)))
                 {
                     if(view.Shadow.color.a!=.41f) view.Shadow.color=new Color(.16f,.07f,.04f,.41f);
-                    view.Shadow.enabled=true;
+                    return true;
                 }
-                return;
+                return false;
             }
             if(view.Shadow.color.a!=ContactShadowOpacity)
                 view.Shadow.color=new Color(0f,0f,0f,ContactShadowOpacity);
-            bool bounding = view.IsMoving && view.Stride.Bounds;
-            view.Shadow.transform.localScale = bounding
-                ? new Vector3(1.15f - .07f * view.Stride.Lift, 1, 1) : Vector3.one;
-            if((!bounding && (view.Entity?.BlueprintName != "Player" || !view.Entity.HasTag("Player"))) ||
-               !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone) ||
-               !ValidFlatOwner(view.Entity, view.CellX, view.CellY, false)) return;
+            if (bounding || view.ShadowStretched)
+            {
+                var scale = bounding ? new Vector3(1.15f - .07f * view.Stride.Lift, 1, 1) : Vector3.one;
+                var shadow = view.Shadow.transform;
+                if (!shadow.localScale.Equals(scale)) shadow.localScale = scale;
+                view.ShadowStretched = bounding;
+            }
+            if ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone)) return false;
+            if (validatedCell != null
+                ? validatedCell.X != view.CellX || validatedCell.Y != view.CellY
+                : !TryFlatOwnerAt(view.Entity, view.CellX, view.CellY, false, out _)) return false;
 
             var sprite = view.Shadow.sprite;
             if (_shadowSprite == null || sprite != _shadowSprite || sprite.texture == null
                 || sprite.rect.size != new Vector2(10, 4) || sprite.pivot != new Vector2(5, 2)
-                || sprite.pixelsPerUnit != 16f || sprite.texture.filterMode != FilterMode.Point) return;
+                || sprite.pixelsPerUnit != 16f || sprite.texture.filterMode != FilterMode.Point) return false;
 
             // Check the actual displayed footprint, not just the logical destination.
             // This prevents a moving shadow remaining over a departed fog/water cell.
             Bounds bounds = view.Shadow.bounds;
             var min = _worldTilemap.WorldToCell(bounds.min + new Vector3(ReadoutBoundsEpsilon, ReadoutBoundsEpsilon, 0));
             var max = _worldTilemap.WorldToCell(bounds.max - new Vector3(ReadoutBoundsEpsilon, ReadoutBoundsEpsilon, 0));
-            if (min.x > max.x || min.y > max.y || max.x - min.x > 1 || max.y - min.y > 1) return;
+            if (min.x > max.x || min.y > max.y || max.x - min.x > 1 || max.y - min.y > 1) return false;
             for (int y = min.y; y <= max.y; y++)
                 for (int x = min.x; x <= max.x; x++)
-                    if (!FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity)) return;
-            view.Shadow.enabled = true;
+                    if (!FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity)) return false;
+            return true;
         }
     }
 }

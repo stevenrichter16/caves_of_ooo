@@ -80,6 +80,10 @@ namespace CavesOfOoo
             try
             {
                 DoStart();
+#if ENABLE_MONO && !ENABLE_IL2CPP && (UNITY_EDITOR || UNITY_STANDALONE)
+                if (Application.isPlaying && isActiveAndEnabled)
+                    StartCoroutine(MeleeCodePreparation.AfterLaunch());
+#endif
             }
             catch (Exception ex)
             {

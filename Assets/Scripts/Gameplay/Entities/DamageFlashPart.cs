@@ -24,6 +24,7 @@ namespace CavesOfOoo.Core
         public static Action<int> OnPlayerDealtDamage;
 
         private int _flashFramesRemaining;
+        internal bool HasRenderFlash => _flashFramesRemaining > 0;
 
         /// <summary>A timed impact on the visible body replaces the generic render tint.</summary>
         public void ConsumeRenderFlash() => _flashFramesRemaining = 0;

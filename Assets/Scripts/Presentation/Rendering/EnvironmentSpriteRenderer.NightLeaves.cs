@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
     {
         // Foliage layers are visual only. No occupants, light sources, action
         // targets or memory records are created by a watching tree.
-        private Tilemap woodBehind, branches, glances;
+        private Tilemap woodBehind, branches, glances, elders;
         private Texture2D eyeSheet;
         private Tile[] eyeTiles;
         private Zone foliageZone;
@@ -19,12 +19,12 @@ namespace CavesOfOoo.Rendering
         // need a GetTile, color query or transform update on a walk.
         private struct LeafStamp
         {
-            internal Tile Wood, Branch;
+            internal Tile Wood, Branch, Elder;
             internal float Alpha;
             internal int Eye, Lids;
         }
         private LeafStamp[] leaves;
-        private Tile branchHere, woodHere;
+        private Tile branchHere, woodHere, elderHere;
         private bool HasBranch(int x,int y) => leaves!=null && !ReferenceEquals(leaves[y*Zone.Width+x].Branch,null);
         private float branchAlpha;
         private int eyeHere;
@@ -55,6 +55,7 @@ namespace CavesOfOoo.Rendering
             if (lowLeaves) lowLeaves.ClearAllTiles();
             if (upperLeaves) upperLeaves.ClearAllTiles();
             if (woodBehind) woodBehind.ClearAllTiles();
+            if (elders) elders.ClearAllTiles();
             if (leaves!=null) System.Array.Clear(leaves,0,leaves.Length);
             if (branches) branches.ClearAllTiles();
             if (glances) glances.ClearAllTiles();
@@ -78,7 +79,7 @@ namespace CavesOfOoo.Rendering
 
         private void ResolveCell(Zone zone,int x,int zoneY,Vector3Int pos)
         {
-            woodHere=branchHere=null;
+            elderHere=woodHere=branchHere=null;
             branchAlpha=1;
             eyeHere=lidHere=-1;
             ref var plants = ref windArt[pos.y * Zone.Width + x];
@@ -91,10 +92,26 @@ namespace CavesOfOoo.Rendering
             windDirty |= before.r != plants.r || before.g != plants.g || before.b != plants.b;
             if (leaves==null)
             {
-                if (ReferenceEquals(branchHere,null) && eyeHere<0 && lidHere<0) return;
+                if (ReferenceEquals(branchHere,null) && ReferenceEquals(woodHere,null) && ReferenceEquals(elderHere,null) && eyeHere<0 && lidHere<0) return;
                 leaves=new LeafStamp[Zone.Width*Zone.Height];
             }
             ref var old=ref leaves[zoneY*Zone.Width+x];
+            if (!ReferenceEquals(old.Elder,elderHere))
+            {
+                if (!elders)
+                {
+                    // Keep high branches behind every occupant. Do not bind the
+                    // cell-local wind mask to a sprite spanning the whole map.
+                    elders=LeafLayer("Old growth",OverlaySortingOrder-1);
+                    var view=elders.GetComponent<TilemapRenderer>();
+                    view.detectChunkCullingBounds=TilemapRenderer.DetectChunkCullingBounds.Manual;
+                    view.chunkCullingBounds=new Vector3(3,48,0);
+                    elders.color=_peatWorks.ElderLight;
+                }
+                elders.SetTile(pos,elderHere);
+                Perf.TilemapWrites++;
+                old.Elder=elderHere;
+            }
             if (!ReferenceEquals(old.Wood,woodHere))
             {
                 if (!woodBehind) woodBehind=LeafLayer("Rear wood",OverlaySortingOrder-1);
@@ -275,6 +292,7 @@ namespace CavesOfOoo.Rendering
             if (lidLayer) Drop(lidLayer.gameObject);
             stillBlink?.Dispose();
             if (woodBehind) Drop(woodBehind.gameObject);
+            if (elders) Drop(elders.gameObject);
             if (undergrowth) Drop(undergrowth.gameObject);
             if (lowLeaves) Drop(lowLeaves.gameObject);
             if (branches) Drop(branches.gameObject);

@@ -420,14 +420,14 @@ namespace CavesOfOoo.Rendering
                 MeleeAbility.GroundPound => 25,
                 _ => throw new ArgumentOutOfRangeException(nameof(ability))
             };
-            internal Sprite Blade(MeleeAbility ability, int phase) => frames[SkillRow(ability) * Columns + phase];
+            internal Sprite Blade(MeleeAbility ability, int phase) => Frame(SkillRow(ability), phase);
 
             internal static Vector2 BladeShoulder(MeleeAbility ability, int phase, bool far, bool north)
             {
                 var p = Rows[SkillRow(ability)][phase];
                 return north ? NorthShoulder(p, far) : new Vector2(far ? p.Far : p.Near, p.ShoulderY);
             }
-            internal Sprite Dagger(int phase) => frames[StabRow * Columns + phase];
+            internal Sprite Dagger(int phase) => Frame(StabRow, phase);
 
             internal static Vector2 DaggerShoulder(int phase, bool far, bool north)
             {
@@ -473,49 +473,63 @@ namespace CavesOfOoo.Rendering
                 return new Vector2(side * (4 - roll), Mathf.Clamp(height + roll, 11, 13));
             }
 
-            private readonly Texture2D atlas;
+            // Only one stance can be visible at once. Keep all its phases on
+            // the same strip so contact and recovery never allocate sprites.
+            private readonly bool peat, north;
+            private readonly Texture2D[] strips = new Texture2D[Rows.Length];
             private readonly Sprite[] frames = new Sprite[Rows.Length * Columns];
 
             internal MeleeBodies(bool peat, bool north = false)
             {
-                const int stride = Width * Columns;
-                int height = Height * Rows.Length;
-                var pixels = new Color32[stride * height];
-                for (int row = 0; row < Rows.Length; row++)
-                    for (int phase = 0; phase < Rows[row].Length; phase++)
-                    {
-                        int center = phase * Width + Width / 2;
-                        Pose p = Rows[row][phase];
-                        if (north) PaintNorth(pixels, stride, center, row * Height, peat, p);
-                        else Paint(pixels, stride, center, row * Height, p, peat);
-                    }
+                this.peat = peat;
+                this.north = north;
+            }
 
-                atlas = new Texture2D(stride, height, TextureFormat.RGBA32, false)
+            internal Sprite this[Motion style, int phase] => Frame(RowIndex(style), phase);
+
+            private Sprite Frame(int row, int phase)
+            {
+                if (ReferenceEquals(strips[row], null)) BuildStrip(row);
+                return frames[row * Columns + phase];
+            }
+
+            private void BuildStrip(int row)
+            {
+                var poses = Rows[row];
+                int stride = Width * poses.Length;
+                var pixels = new Color32[stride * Height];
+                for (int phase = 0; phase < poses.Length; phase++)
+                {
+                    int center = phase * Width + Width / 2;
+                    if (north) PaintNorth(pixels, stride, center, 0, peat, poses[phase]);
+                    else Paint(pixels, stride, center, 0, poses[phase], peat);
+                }
+
+                var strip = new Texture2D(stride, Height, TextureFormat.RGBA32, false)
                 {
                     name = north ? "North traveler melee stances" : "Traveler melee stances",
                     filterMode = FilterMode.Point,
                     wrapMode = TextureWrapMode.Clamp,
                     hideFlags = HideFlags.HideAndDontSave
                 };
-                atlas.SetPixels32(pixels);
-                atlas.Apply(false, true);
-                for (int index = 0; index < frames.Length; index++)
+                strips[row] = strip;
+                strip.SetPixels32(pixels);
+                strip.Apply(false, true);
+                for (int phase = 0; phase < poses.Length; phase++)
                 {
-                    if (index % Columns >= Rows[index / Columns].Length) continue;
-                    var rect = new Rect(index % Columns * Width, index / Columns * Height, Width, Height);
-                    var sprite = Sprite.Create(atlas, rect, new Vector2(.5f, 0), 16, 0, SpriteMeshType.FullRect);
+                    int index = row * Columns + phase;
+                    var rect = new Rect(phase * Width, 0, Width, Height);
+                    var sprite = Sprite.Create(strip, rect, new Vector2(.5f, 0), 16, 0, SpriteMeshType.FullRect);
                     sprite.name = (north ? "North melee stance " : "Melee stance ") + index;
                     sprite.hideFlags = HideFlags.HideAndDontSave;
                     frames[index] = sprite;
                 }
             }
 
-            internal Sprite this[Motion style, int phase] => frames[RowIndex(style) * Columns + phase];
-
             public void Dispose()
             {
                 foreach (var sprite in frames) Release(sprite);
-                Release(atlas);
+                foreach (var strip in strips) Release(strip);
             }
 
             // The hood keeps its two lit eyes on the opponent as the chin

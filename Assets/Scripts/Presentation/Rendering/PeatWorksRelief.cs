@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Crown, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
+        private enum Source : byte { Unknown, None, Tree, Crown, Elder, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -152,7 +152,7 @@ namespace CavesOfOoo.Rendering
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
-        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -341,7 +341,7 @@ namespace CavesOfOoo.Rendering
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
             ref Tile front, ref Tile detail, out Color detailColor)
         {
-            RearWood=ForegroundBranch=null;
+            ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
             SummitGrass=false;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
@@ -471,8 +471,14 @@ namespace CavesOfOoo.Rendering
                 else if (front && flat.NativeForeground && flat.Owner?.BlueprintName=="Tree"
                     && !flat.Owner.HasPart<FruitingBoughPart>())
                 {
-                    if (SourceAt(zone,x,y).kind==Source.Crown) WatchRow=-1;
-                    front=At(SourceAt(zone,x,y).kind==Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
+                    var source = SourceAt(zone,x,y).kind;
+                    if (source == Source.Elder)
+                    {
+                        ElderHere = ElderAt(x, y, out front);
+                        return;
+                    }
+                    if (source == Source.Crown) WatchRow=-1;
+                    front=At(source == Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
                         : PeatWorksPalette.Woodland+Pattern(x,y)%8);
                 }
                 return;
@@ -768,9 +774,14 @@ namespace CavesOfOoo.Rendering
             if (owner != null)
             {
                 if (grove)
-                    return entry=FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y)
-                        && CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
-                            ? (Source.Crown,1f) : (Source.None,0f);
+                {
+                    if (!FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y))
+                        return entry=(Source.None,0f);
+                    if (gladeID != null && ElderIndex(x,y) >= 0 && EnsureElders())
+                        return entry=(Source.Elder,1f);
+                    return entry=CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
+                        ? (Source.Crown,1f) : (Source.None,0f);
+                }
                 if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID && owner.BlueprintName=="TepuiStone"
                     && FlatPixelSettlementGroundCatalog.MorrowfastRole(owner)==MorrowfastSceneRuntime.WallName)
                     return entry = (Source.Wall, 1f);

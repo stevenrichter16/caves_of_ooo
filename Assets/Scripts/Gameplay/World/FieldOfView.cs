@@ -96,19 +96,14 @@ namespace CavesOfOoo.Core
                     if (lSlope < endSlope)
                         break;
 
-                    // Within radius?
-                    if (dx * dx + dy * dy <= radiusSq)
+                    var cell = zone.GetCell(mapX, mapY);
+                    if (cell != null && dx * dx + dy * dy <= radiusSq)
                     {
-                        var cell = zone.GetCell(mapX, mapY);
-                        if (cell != null)
-                        {
-                            cell.IsVisible = true;
-                            cell.Explored = true;
-                        }
+                        cell.IsVisible = true;
+                        cell.Explored = true;
                     }
 
-                    var checkCell = zone.GetCell(mapX, mapY);
-                    bool isOpaque = checkCell != null && (checkCell.BlocksSight() || zone.TileState.ObscuresSight(mapX, mapY));
+                    bool isOpaque = cell != null && (cell.BlocksSight() || zone.TileState.ObscuresSight(mapX, mapY));
 
                     if (blocked)
                     {

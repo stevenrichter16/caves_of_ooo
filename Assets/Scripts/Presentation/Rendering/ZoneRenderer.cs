@@ -827,10 +827,10 @@ namespace CavesOfOoo.Rendering
             {
                 PerformanceDiagnostics.RecordMarkDirty(source);
                 _fullDirty = true;
-                // Only this proven source is a global visibility change with
-                // separately published geometry cells. Unknown/bulk edits recover
-                // all native owners. Never downgrade an earlier full request.
-                if (source != "Move.Player")
+                // Tracked moves publish both endpoints. Ordinary doors have a
+                // separate occlusion version and a bounded list of apertures.
+                // Never downgrade a pending structural or bulk invalidation.
+                if (source != "Move.Player" && !TrackedDoorChange(source))
                 {
                     _nativeGeometryFullDirty = true;
                     // A paid world action can change visibility and geometry.
@@ -870,7 +870,9 @@ namespace CavesOfOoo.Rendering
                 if (!_fullDirty && source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
                     && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
                     && _envSpriteRenderer.RetainsPool(CurrentZone,x,y)) return;
-                _dirtyCells.Add(EncodeCellKey(x, y));
+                int key = EncodeCellKey(x, y);
+                _dirtyCells.Add(key);
+                _tintOnly.Remove(key);
             }
         }
 
@@ -1295,8 +1297,8 @@ namespace CavesOfOoo.Rendering
                             // A widespread change can redraw hundreds of wet cells.
                             // Avoid a second catalog search for the same submissions.
                             // For small changes leave the full scratch page untouched.
-                            using var worksPass = (walking || _dirtyCells.Count >= 32) && _envSpriteRenderer != null && FlatPixelModeActive
-                                ? _envSpriteRenderer.ShareWorksPaint(CurrentZone) : default;
+                            using var worksPass = (walking || _dirtyCells.Count >= 12) && _envSpriteRenderer != null && FlatPixelModeActive
+                                ? _envSpriteRenderer.ShareWorksPaint(CurrentZone, tintOnly: walking ? _tintOnly : null) : default;
                             RenderDirtyCells();
                             // Pass 13 + ROUND 4: the sprite pass runs on the
                             // incremental path too, but now receives the
@@ -1376,6 +1378,7 @@ namespace CavesOfOoo.Rendering
                 RefreshFishMarks(fullRedraw: true);
                 _walkOrigin = CanTrackFlatSteps() ? CurrentZone.GetEntityCell(PlayerEntity) : null;
                 _walkLayout = _walkOrigin != null ? CurrentZone.UpperLayout : null;
+                _paintedDoorVersion = CurrentZone.DoorOcclusionVersion;
                 if (_walkOrigin != null) _walkPaint ??= new WalkPaint[Zone.Width * Zone.Height];
 
                 SyncVillagePresentation(!Paused && _envSpriteRenderer != null && _envSpriteRenderer.RenderingEnabled);
@@ -1936,9 +1939,9 @@ namespace CavesOfOoo.Rendering
 
             if (FlatPixelModeActive)
             {
-                RenderFlatCellCore(x, y, tilePos, cell);
                 if (_walkOrigin != null)
                     _walkPaint[EncodeCellKey(x,y)] = new WalkPaint(cell, _lightMap);
+                RenderFlatCellCore(x, y, tilePos, cell);
                 return;
             }
 

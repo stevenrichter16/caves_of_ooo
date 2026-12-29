@@ -100,8 +100,7 @@ namespace CavesOfOoo.Rendering
         public bool ObserveFlatCell(Zone zone, Entity owner, int x, int y)
         {
             if (!_initialized || !_flatPixelMode || !_presentationVisible || !enabled
-                || !ReferenceEquals(zone, _zone) || !ValidFlatOwner(owner, x, y, false)
-                || !TryGetFlatAsset(owner, out var asset)) return false;
+                || !ReferenceEquals(zone, _zone) || !TryFlatOwnerAt(owner, x, y, false, out var asset)) return false;
             if (_views.TryGetValue(owner, out var view) && !RefreshFlatAsset(view, asset))
             {
                 ReleaseView(owner);
@@ -117,7 +116,11 @@ namespace CavesOfOoo.Rendering
             {
                 view.CellX = x; view.CellY = y;
                 view.Facing = owner.GetPart<RenderPart>().VisualFacing;
-                if (!view.IsMoving) view.RootTransform.position = CellAnchor(x,y,owner);
+                if (!view.IsMoving)
+                {
+                    var anchor = CellAnchor(x, y, owner);
+                    if (!view.RootTransform.position.Equals(anchor)) view.RootTransform.position = anchor;
+                }
                 SetFlatFacing(view);
                 UpdateSortingDepth(view);
                 SetViewVisible(view, true);
@@ -125,31 +128,42 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        private bool ValidFlatOwner(Entity owner, int x, int y, bool allowDead)
+        private bool TryFlatOwnerAt(Entity owner, int x, int y, bool allowDead, out EntityVisualAsset asset)
         {
-            if (owner == null || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone) || owner.SpatialZone != _zone) return false;
+            asset = null;
+            if (owner == null || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone)) return false;
             var cell = _zone.GetEntityCell(owner);
-            var physical = owner.GetPart<PhysicsPart>();
-            if (cell == null || cell.ParentZone != _zone || !ReferenceEquals(_zone.GetCell(x,y,cell.Level),cell)
-                || cell.X != x || cell.Y != y || !cell.IsVisible || !cell.Explored
-                || !ReferenceEquals(cell.GetTopVisibleObject(), owner) || !cell.Objects.Contains(owner)
-                || physical == null || physical.ParentEntity != owner
-                || physical.InInventory != null || physical.Equipped != null
-                || !TryGetFlatAsset(owner, out _)) return false;
-            return allowDead || (!CombatSystem.IsDeathHandled(owner)
-                && (owner.GetStat("Hitpoints") == null || owner.GetStatValue("Hitpoints") > 0));
+            return cell != null && cell.X == x && cell.Y == y && TryFlatOwner(owner, cell, allowDead, out asset);
         }
 
-        private bool ValidFlatView(EntityView view)
+        // Callers supply a live cell lookup on the current graph. The catalog
+        // may change with stock or identity even between calls in one frame.
+        private bool TryFlatOwner(Entity owner, Cell cell, bool allowDead, out EntityVisualAsset asset)
         {
-            if (!_presentationVisible || !enabled || !_flatPixelMode
-                || !FlatPixelFallbackCatalog.IsCurrentGraph(_zone)) return false;
+            asset = null;
+            if (cell == null || owner.SpatialZone != _zone || cell.ParentZone != _zone
+                || !ReferenceEquals(_zone.GetCell(cell.X, cell.Y, cell.Level), cell)
+                || !cell.IsVisible || !cell.Explored
+                || !ReferenceEquals(cell.GetTopVisibleObject(), owner) || !cell.Objects.Contains(owner)) return false;
+            var physical = owner.GetPart<PhysicsPart>();
+            if (physical == null || physical.ParentEntity != owner
+                || physical.InInventory != null || physical.Equipped != null) return false;
+            if (!allowDead && (CombatSystem.IsDeathHandled(owner) || owner.GetStat("Hitpoints")?.Value <= 0)) return false;
+            return TryGetFlatAsset(owner, out asset);
+        }
+
+        private bool FlatViewsCurrent => _presentationVisible && enabled && _flatPixelMode
+            && FlatPixelFallbackCatalog.IsCurrentGraph(_zone);
+
+        private bool ValidFlatView(EntityView view) => FlatViewsCurrent && ValidateFlatView(view, out _);
+
+        private bool ValidateFlatView(EntityView view, out Cell current)
+        {
+            current = null;
             if (!view.Dying)
             {
-                var current = _zone.GetEntityCell(view.Entity);
-                if (current == null || !ValidFlatOwner(view.Entity, current.X, current.Y, false)
-                    || !TryGetFlatAsset(view.Entity, out var currentAsset)) return false;
-                return RefreshFlatAsset(view, currentAsset);
+                current = _zone.GetEntityCell(view.Entity);
+                return TryFlatOwner(view.Entity, current, false, out var asset) && RefreshFlatAsset(view, asset);
             }
             var cell = _zone.GetCell(view.CellX, view.CellY);
             if (cell == null || !cell.IsVisible || !cell.Explored) return false;
@@ -168,10 +182,13 @@ namespace CavesOfOoo.Rendering
         {
             if (!_flatPixelMode) return;
             _releaseScratch.Clear();
+            // No callbacks or releases until the scan finishes. Check the
+            // graph once here and check it again on every subsequent scan.
+            bool current = _views.Count != 0 && FlatViewsCurrent;
             foreach (var pair in _views)
             {
-                if (!ValidFlatView(pair.Value)) _releaseScratch.Add(pair.Key);
-                else UpdateFlatContactShadow(pair.Value);
+                if (!current || !ValidateFlatView(pair.Value, out var cell)) _releaseScratch.Add(pair.Key);
+                else UpdateFlatContactShadow(pair.Value, cell);
             }
             for (int i = 0; i < _releaseScratch.Count; i++) ReleaseView(_releaseScratch[i]);
             if (flushRepaints) FlushFlatRepaints();
@@ -211,8 +228,8 @@ namespace CavesOfOoo.Rendering
             if (!_presentationVisible || !enabled || !ReferenceEquals(zone, _zone)
                 || entity == null || !_views.TryGetValue(entity, out view) || view.Dying) return false;
             var cell = zone.GetEntityCell(entity);
-            if (cell != null && ValidFlatOwner(entity, cell.X, cell.Y, allowDead)
-                && TryGetFlatAsset(entity, out var asset) && RefreshFlatAsset(view, asset))
+            if (FlatPixelFallbackCatalog.IsCurrentGraph(zone)
+                && TryFlatOwner(entity, cell, allowDead, out var asset) && RefreshFlatAsset(view, asset))
             {
                 return true;
             }
@@ -374,15 +391,15 @@ namespace CavesOfOoo.Rendering
                 deltaTime = remaining;
             }
             view.StateTime += deltaTime;
-            view.Shadow.enabled = false;
-            view.BodyTransform.localPosition = Vector3.zero;
+            if (!view.BodyTransform.localPosition.Equals(Vector3.zero)) view.BodyTransform.localPosition = Vector3.zero;
             if (view.Dying)
             {
+                if (view.Shadow.enabled) view.Shadow.enabled = false;
                 view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Hurt, view.Facing, 0);
                 view.Body.color = new Color(1f, 1f, 1f, 1f - Mathf.Clamp01(view.StateTime / DeathDuration));
                 return;
             }
-            view.Body.color = Color.white;
+            if (!view.Body.color.Equals(Color.white)) view.Body.color = Color.white;
             if (view.State == EntityVisualState.Walk)
             {
                 float t = view.StateTime + .000001f >= view.StateDuration
@@ -557,8 +574,8 @@ namespace CavesOfOoo.Rendering
             if (!view.Flat) return;
             // All four authored canonical poses face East. North/south retain
             // their last horizontal orientation, without invented direction rows.
-            if (view.Facing == EntityVisualFacing.West) view.Body.flipX = true;
-            else if (view.Facing == EntityVisualFacing.East) view.Body.flipX = false;
+            if (view.Facing == EntityVisualFacing.West && !view.Body.flipX) view.Body.flipX = true;
+            else if (view.Facing == EntityVisualFacing.East && view.Body.flipX) view.Body.flipX = false;
         }
     }
 }

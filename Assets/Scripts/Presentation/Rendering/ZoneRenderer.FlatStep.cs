@@ -9,11 +9,17 @@ namespace CavesOfOoo.Rendering
         // visibility. Other systems can refresh visibility before LateUpdate.
         private Cell _walkOrigin;
         private UpperLevelLayout _walkLayout;
+        private int _paintedDoorVersion;
+        private readonly System.Collections.Generic.HashSet<int> _tintOnly = new System.Collections.Generic.HashSet<int>();
+
+        private bool TrackedDoorChange(string source) =>
+            (source == "Door.State" || source == "Door.LockState") &&
+            _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone;
         private WalkPaint[] _walkPaint;
 
         private readonly struct WalkPaint
         {
-            private readonly bool visible, explored;
+            private readonly bool visible, explored, dynamicTint;
             private readonly float brightness, groundWeight;
             private readonly Color tint;
             private readonly Entity owner;
@@ -24,14 +30,20 @@ namespace CavesOfOoo.Rendering
                 visible = cell.IsVisible;
                 explored = cell.Explored;
                 owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
+                dynamicTint = NeedsRender(owner);
                 brightness = light.GetBrightness(x, y);
                 tint = light.GetTint(x, y);
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
             }
 
-            internal bool Matches(in WalkPaint other) =>
-                visible == other.visible && explored == other.explored && owner == other.owner && !NeedsRender(owner) &&
-                brightness == other.brightness && tint.Equals(other.tint) && groundWeight == other.groundWeight;
+            internal bool SameSurface(in WalkPaint other) =>
+                visible == other.visible && explored == other.explored && owner == other.owner;
+
+            // Repaint once after a flash expires, including when the handler
+            // consumed the last frame as it submitted the previous tint.
+            internal bool SameTint(in WalkPaint other) =>
+                !dynamicTint && !other.dynamicTint && brightness == other.brightness &&
+                tint.Equals(other.tint) && groundWeight == other.groundWeight;
         }
 
         // Only ordinary surface travel uses this path. Upper decks share the
@@ -50,23 +62,43 @@ namespace CavesOfOoo.Rendering
             if (_walkOrigin == null || _nativeGeometryFullDirty || _groundResetRequired ||
                 _walkOrigin.ParentZone != CurrentZone || _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps()) return false;
             var next = CurrentZone.GetEntityCell(PlayerEntity);
-            if (next == null || next == _walkOrigin || next.Level != _walkOrigin.Level ||
-                !_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
-                !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
+            if (next == null || next.Level != _walkOrigin.Level) return false;
+            bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
+            if (next == _walkOrigin)
+            {
+                if (!doorsChanged) return false;
+            }
+            else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
+                     !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
 
+            // The visible door can change glyph without changing owner, light
+            // or sight at its own square. Several may turn in one NPC phase.
+            if (doorsChanged)
+            {
+                var doors = CurrentZone.GetReadOnlyEntitiesWithPart<DoorPart>();
+                if (doors.Count == 0) return false;
+                for (int i = 0; i < doors.Count; i++)
+                    foreach (var cell in CurrentZone.GetOccupiedCells(doors[i]))
+                        _dirtyCells.Add(EncodeCellKey(cell.X, cell.Y));
+            }
+
+            _tintOnly.Clear();
             RefreshSightAndLight();
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
                 int key = EncodeCellKey(x, y);
                 var current = new WalkPaint(CurrentZone.GetCell(x, y), _lightMap);
-                if (!_walkPaint[key].Matches(current)) _dirtyCells.Add(key);
+                ref readonly var prior = ref _walkPaint[key];
+                if (!prior.SameSurface(current)) _dirtyCells.Add(key);
+                else if (!prior.SameTint(current) && _dirtyCells.Add(key)) _tintOnly.Add(key);
             }
             if (_walkLayout != null)
                 foreach (var deck in CurrentZone.UpperCells)
                     if (deck.IsVisible && deck.Explored && NeedsRender(FlatPixelGreyboxCatalog.VisibleOwner(CurrentZone, deck)))
                         _dirtyCells.Add(EncodeCellKey(deck.X, deck.Y));
             _walkOrigin = next;
+            _paintedDoorVersion = CurrentZone.DoorOcclusionVersion;
             return true;
         }
 
@@ -77,7 +109,7 @@ namespace CavesOfOoo.Rendering
         {
             if (owner == null) return false;
             foreach (var part in owner.Parts)
-                if (part is DamageFlashPart or StatusEffectsPart or LightSourceFlickerPart or CampfirePart
+                if (part is DamageFlashPart { HasRenderFlash: true } or StatusEffectsPart { EffectCount: > 0 } or LightSourceFlickerPart or CampfirePart
                     or PlaceSiteObjectPart or OvenSitePart or LanternSitePart or WellSitePart
                     or CavesOfOoo.Storylets.QuestBeaconPart) return true;
             return false;

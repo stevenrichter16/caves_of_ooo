@@ -37,11 +37,12 @@ Shader "Hidden/CavesOfOoo/WetGround"
                 clip(cell.a-.5);
                 float2 dim=_MainTex_TexelSize.zw * float2(16,24);
                 float2 p=floor(i.uv*dim)+_Origin.xy;
-                float2 edge=4.0/dim;
-                half shore=max(max(tex2D(_MainTex,i.uv+float2(edge.x,0)).r,
-                                   tex2D(_MainTex,i.uv-float2(edge.x,0)).r),
-                               max(tex2D(_MainTex,i.uv+float2(0,edge.y)).r,
-                                   tex2D(_MainTex,i.uv-float2(0,edge.y)).r)) * (1-cell.r);
+                // Point-filtered mask. At four pixels of reach, only the
+                // nearer edge of each 16x24 cell can cross into water. The
+                // opposite sample always equals cell.r and cancels below.
+                float2 edge=sign(frac(i.uv*_MainTex_TexelSize.zw)-.5)*(4.0/dim);
+                half shore=max(tex2D(_MainTex,i.uv+float2(edge.x,0)).r,
+                               tex2D(_MainTex,i.uv+float2(0,edge.y)).r) * (1-cell.r);
                 // Long shallow dips catch more sky. Broken horizontal marks
                 // suggest light on a film, without drawing new pool outlines.
                 half hollow=tex2D(_Grain,p*float2(.020,.042)/64).r;

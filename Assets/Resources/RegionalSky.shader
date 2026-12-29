@@ -90,11 +90,15 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
 
                 // The moving stem and its reflection share a 3/8 Hz pulse.
                 // Offset the pool towards the roots, keeping its centre clear.
-                half3 lamp = tex2D(_MainTex,uv+float2(0,.21)*_MainTex_TexelSize.xy).rgb;
-                // Taper the last illuminated pixels before the blocker. The
-                // root offset must never move a pool onto a shadowed cell.
+                half3 lamp = 0;
                 float2 local = (uv-cell)*_MainTex_TexelSize.zw;
-                lamp *= localLight >= .5/255 ? poolEdge(cell,local) : 0;
+                // Only a lit cell can receive the offset pool. Avoid its four
+                // additional texture reads on the rest of the forest floor.
+                if (localLight >= .5/255)
+                {
+                    lamp = tex2D(_MainTex,uv+float2(0,.21)*_MainTex_TexelSize.xy).rgb;
+                    lamp *= poolEdge(cell,local);
+                }
                 float a = _Seconds * 2.35619449;
                 half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
                 half spill = (lamp.r + .17*pulse) * (.050 + .162*night + .032*wet)
@@ -127,8 +131,20 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 p=float2(uv.x,1-uv.y)*size+_Air.w;
                 float2 wind=_Seconds*_Wind.xy;
                 float2 d=float2(5,5)/size;
-                half edge=tex2D(_MainTex,uv+float2(d.x,0)).a*tex2D(_MainTex,uv-float2(d.x,0)).a
-                         *tex2D(_MainTex,uv+float2(0,d.y)).a*tex2D(_MainTex,uv-float2(0,d.y)).a;
+                half edge;
+                // Only the grove uses bilinear filtering. With a point mask
+                // the far-side samples stay inside this exposed cell (alpha 1).
+                UNITY_BRANCH
+                if (_Air.x == 3)
+                {
+                    edge=tex2D(_MainTex,uv+float2(d.x,0)).a*tex2D(_MainTex,uv-float2(d.x,0)).a
+                        *tex2D(_MainTex,uv+float2(0,d.y)).a*tex2D(_MainTex,uv-float2(0,d.y)).a;
+                }
+                else
+                {
+                    d *= sign(uv-cell);
+                    edge=tex2D(_MainTex,uv+float2(d.x,0)).a*tex2D(_MainTex,uv+float2(0,d.y)).a;
+                }
                 half a;
                 half3 rgb;
                 if (_Air.x < .5)

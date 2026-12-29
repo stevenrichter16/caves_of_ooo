@@ -273,7 +273,7 @@ namespace CavesOfOoo.Rendering
             Release(sheet);
         }
 
-        private static void Release(Object obj)
+        internal static void Release(Object obj)
         {
             if (!obj) return;
             if (Application.isPlaying) Object.Destroy(obj);

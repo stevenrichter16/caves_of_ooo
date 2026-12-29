@@ -296,6 +296,50 @@ namespace CavesOfOoo.Tests
         // Helpers
         // ====================================================================
 
+        [Test]
+        public void MovingLightsPreserveBlendOrderAcrossPartChangesAndReindexing()
+        {
+            var zone = new Zone();
+            var first = new Entity { ID="first", BlueprintName="TestLight" };
+            var second = new Entity { ID="second", BlueprintName="TestLight" };
+            var red = new LightSourcePart { LightColor="&R", Intensity=.6f };
+            var blue = new LightSourcePart { LightColor="&B", Intensity=.6f };
+            Assert.True(zone.AddEntity(first, 10, 10));
+            Assert.True(zone.AddEntity(second, 9, 10));
+            var map = new LightMap();
+            map.Compute(zone);
+            float ambient = map.GetBrightness(10, 10);
+
+            void CompareFresh()
+            {
+                var fresh = new LightMap();
+                fresh.Compute(zone);
+                map.Compute(zone);
+                for (int x=4; x<=16; ++x)
+                {
+                    Assert.AreEqual(fresh.GetTint(x,10), map.GetTint(x,10));
+                    Assert.AreEqual(fresh.GetBrightness(x,10), map.GetBrightness(x,10));
+                }
+            }
+
+            second.AddPart(blue);
+            CompareFresh();
+            Assert.Greater(map.GetBrightness(10,10), ambient);
+            first.AddPart(red);
+            CompareFresh();
+            Assert.True(zone.MoveEntity(second, 8, 10));
+            CompareFresh();
+            Assert.True(first.RemovePart(red));
+            CompareFresh();
+            first.AddPart(red);
+            zone.RebuildEntityCellsFromCells();
+            CompareFresh();
+            Assert.True(zone.RemoveEntity(second));
+            Assert.True(zone.RemoveEntity(first));
+            CompareFresh();
+            Assert.AreEqual(ambient, map.GetBrightness(10,10));
+        }
+
         private static Entity MakeWielder()
         {
             var entity = new Entity { ID = "wielder", BlueprintName = "TestWielder" };

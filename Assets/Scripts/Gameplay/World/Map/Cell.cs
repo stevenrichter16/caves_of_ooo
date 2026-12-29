@@ -188,14 +188,28 @@ namespace CavesOfOoo.Core
         private bool Barrier(bool sight)
         {
             if (MorrowfastSceneRuntime.BlockingOwner(this, opaqueOnly: true) != null) return true;
-            for (int i = 0; i < Occupants.Count; i++)
+            foreach (var o in Occupants)
             {
-                var o=Occupants[i];
-                if (o.HasTag("Wall") || o.GetPart<DoorPart>()?.IsClosed == true || o.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true
-                    || sight && TallHedge(o))
-                    return true;
+                if (o.HasTag("Wall") || ClosedBarrier(o) || sight && TallHedge(o)) return true;
             }
             return false;
+        }
+
+        // The clear-terrain case dominates both shadow casting and lamplight.
+        // Probe the two barrier types in a single pass. Keep the first part
+        // of each kind, matching GetPart even on duplicate-part fixtures.
+        private static bool ClosedBarrier(Entity owner)
+        {
+            DoorPart door = null;
+            SealedLibraryBarrierPart archive = null;
+            var parts = owner.Parts;
+            for (int i=0; i<parts.Count; ++i)
+            {
+                var part = parts[i];
+                if (part is DoorPart hinge) door ??= hinge;
+                else if (part is SealedLibraryBarrierPart seal) archive ??= seal;
+            }
+            return door?.IsClosed == true || archive?.IsClosed == true;
         }
 
         /// <summary>Specific closed-archive collision, used by movement paths

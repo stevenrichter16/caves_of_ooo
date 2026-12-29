@@ -1168,6 +1168,25 @@ namespace CavesOfOoo.Rendering
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
             var cell = zone.GetCell(x, y);
+            // A lone blade bed has no fixture, foreground or covering layer.
+            // Use the same native floor validation and variants, then skip the
+            // item, building and creature catalogs. Memory and coatings take
+            // the normal path, as does grass covered by an actor or plant.
+            if (paired && !local && !fallback.Remembered && owner?.BlueprintName == "Grass" &&
+                cell.Objects.Count == 1 && cell.Objects[0] == owner && cell.SpatialOwners == null &&
+                !owner.HasTag("PanRim") && !owner.HasPart<WalkingFootingPart>() &&
+                zone.TileState.Get(x, y) is not { IsEmpty: false } &&
+                zone.ZoneID != MarketLandingSite.ZoneID)
+            {
+                if ((catalogs.GrovelandsMaterials != null && catalogs.GrovelandsMaterials.TryResolveGround(zone, x, y, out var bed, out var grass)
+                    || catalogs.SoddenTravel != null && catalogs.SoddenTravel.TryResolveGround(zone, x, y, out bed, out grass))
+                    && grass == owner && bed != null)
+                {
+                    result = new FlatPixelGreyboxCell(bed, null, Color.white, fallback.ForegroundColor, owner,
+                        FlatPixelGreyboxKind.Ground, FlatPixelGreyboxGround.Ground, false, fallback.BlocksMovement, localGround: true);
+                    return true;
+                }
+            }
             var kind = local ? Classify(owner) : fallback.Kind;
             var ground = local ? GroundOf(zone, cell, owner, fallback.Remembered) : fallback.GroundKind;
             var groundColor = local ? GroundColor(ground) : fallback.GroundColor;

@@ -53,6 +53,7 @@ namespace CavesOfOoo.Rendering
             public Transform BodyTransform;
             public SpriteRenderer Body;
             public SpriteRenderer Shadow;
+            public bool ShadowStretched;
             public int CellX;
             public int CellY;
             public EntityVisualFacing Facing;
@@ -342,7 +343,10 @@ namespace CavesOfOoo.Rendering
                 if (view == _worker) AdvanceWork(Mathf.Max(0, strideDelta), ref scale, ref rotation);
                 else if (view == _meleeActor) AdvanceMeleeSwing();
                 if (view.Flat && !bent)
-                    view.Body.sprite = InjuredFrame(view.Body.sprite, LimbSilhouette.Missing(view.Entity));
+                {
+                    var loss = LimbSilhouette.Missing(view.Entity);
+                    if (loss != 0) view.Body.sprite = InjuredFrame(view.Body.sprite, loss);
+                }
                 if (view.Flat && !bent && !receiver && view != _worker && view != _meleeActor)
                     ApplyWoundedPose(view, afflictionStep);
                 if (view.Flat && !view.Dying && !receiver && !view.IsMoving && _filaments?.Reacting == true &&
@@ -490,9 +494,10 @@ namespace CavesOfOoo.Rendering
         private void TickIdle(EntityView view)
         {
             int count = view.Asset.Definition.GetFrameCount(EntityVisualState.Idle);
-            int frame = Mathf.FloorToInt((view.StateTime + view.IdlePhase)
+            int frame = count == 1 ? 0 : Mathf.FloorToInt((view.StateTime + view.IdlePhase)
                 * view.Asset.Definition.IdleFPS) % count;
-            view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, frame);
+            var sprite = view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, frame);
+            if (view.Body.sprite != sprite) view.Body.sprite = sprite;
         }
 
         private EntityView AcquireView(
@@ -773,7 +778,7 @@ namespace CavesOfOoo.Rendering
                         _ => MeleeImpact.Blood(target.GetTag("BloodColor", "&r"))
                     }, fall?.Art.Style == DeathStyle.Poison ? 2 : 5, 0);
                 if (!TryFlatEventView(target, zone, true, out var flatView)
-                    || !ValidFlatOwner(target, x, y, true)) return;
+                    || !TryFlatOwnerAt(target, x, y, true, out _)) return;
                 flatView.CellX = x; flatView.CellY = y;
                 flatView.RootTransform.position = CellAnchor(x, y,flatView.Entity);
                 flatView.HasPendingReaction = false;
@@ -852,9 +857,9 @@ namespace CavesOfOoo.Rendering
 
         private void SetViewVisible(EntityView view, bool visible)
         {
-            view.Root.SetActive(visible);
+            if (view.Root.activeSelf != visible) view.Root.SetActive(visible);
             if (!visible) return;
-            view.Body.enabled = true;
+            if (!view.Body.enabled) view.Body.enabled = true;
             if (view.Flat) UpdateFlatContactShadow(view);
             else view.Shadow.enabled = _shadowSprite != null;
         }
@@ -883,7 +888,9 @@ namespace CavesOfOoo.Rendering
             if(view.Body.sortingOrder!=order) view.Body.sortingOrder=order;
             if(view.Lids && view.Lids.sortingOrder!=order+1) view.Lids.sortingOrder=order+1;
             Vector3 position = view.RootTransform.position;
-            position.z = -view.CellY * 0.001f;
+            float depth = -view.CellY * 0.001f;
+            if (position.z == depth) return;
+            position.z = depth;
             view.RootTransform.position = position;
         }
 

@@ -16,6 +16,8 @@ namespace CavesOfOoo.Core
         private SettlementState _lastPlaceConditions;
         private long _lastPlaceConditionVersion;
         private int _lastPlaceLightMembership;
+        private int _lightMembership, _inventoryMembership;
+        private readonly System.Collections.Generic.List<Entity> _emitters = new System.Collections.Generic.List<Entity>();
         private int _lastEntityVersion = -1;
         private int _lastSightVersion = -1;
         private int _lastDoorOcclusionVersion = -1;
@@ -69,6 +71,10 @@ namespace CavesOfOoo.Core
             string currentDoors = zone.ZoneID == MorrowfastSceneRuntime.ZoneID ? MorrowfastSceneRuntime.GetState(zone)?.OpenDoorIds : null;
             var deskLamps = QuillholdDeskLighting.Sources(zone);
             var placeLights = zone.GetReadOnlyEntitiesWithPart<PlaceConditionLightPart>();
+            int lights = zone.GetPartMembershipVersion<LightSourcePart>();
+            int inventories = zone.GetPartMembershipVersion<InventoryPart>();
+            bool emittersChanged = !ReferenceEquals(zone, _lastZone) ||
+                lights != _lightMembership || inventories != _inventoryMembership;
             int placeLightMembership = zone.GetPartMembershipVersion<PlaceConditionLightPart>();
             var placeConditions = placeLights.Count == 0 ? null
                 : PlaceConditionLightPart.SettlementAt(zone)?.ExistingSettlement(zone.ZoneID);
@@ -76,7 +82,7 @@ namespace CavesOfOoo.Core
             // Compare the ambient inputs by VALUE, not by bumping a
             // version — the day-cycle would otherwise force a full
             // recompute every turn whether or not the light changed.
-            if (ReferenceEquals(zone, _lastZone)
+            if (!emittersChanged
                 && zone.EntityVersion == _lastEntityVersion
                 && zone.TileState.SightVersion == _lastSightVersion
                 && zone.DoorOcclusionVersion == _lastDoorOcclusionVersion
@@ -118,9 +124,20 @@ namespace CavesOfOoo.Core
             AddDeskLamp(zone, deskLamps.Left);
             AddDeskLamp(zone, deskLamps.Right);
 
-            // Accumulate light from each source — iterate _entityCells.Keys directly
-            // via the zone's entity collection to avoid allocating a temporary list.
-            //
+            // Color blending is order-sensitive. Keep the same interleaved
+            // order as the zone, including reused dictionary slots after a
+            // removal. Moving a source changes its position, not this order.
+            // Save hydration invalidates both part membership versions.
+            if (emittersChanged)
+            {
+                _lightMembership = lights;
+                _inventoryMembership = inventories;
+                _emitters.Clear();
+                foreach (var owner in zone.GetReadOnlyEntities())
+                    if (owner.HasPart<LightSourcePart>() || owner.HasPart<InventoryPart>())
+                        _emitters.Add(owner);
+            }
+
             // Two passes per entity:
             //   Pass 1 (existing): the entity itself is a light source (torch on
             //     the floor, glowing creature, lantern post).
@@ -137,7 +154,7 @@ namespace CavesOfOoo.Core
             // Pass 2 equipped lights). Equipping a glowing weapon now
             // updates the next render frame even if the wielder doesn't move.
             // Closes the T2.2 v1 🟡 finding originally documented here.
-            foreach (var entity in zone.GetReadOnlyEntities())
+            foreach (var entity in _emitters)
             {
                 // Pass 1: the entity itself is a light source.
                 var ownLight = entity.GetPart<LightSourcePart>();

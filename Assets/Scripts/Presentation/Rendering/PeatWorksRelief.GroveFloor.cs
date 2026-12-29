@@ -59,6 +59,8 @@ namespace CavesOfOoo.Rendering
                 duff[y*Zone.Width+x]=PeatWorksPalette.MossFrame(code,Pattern(x+mx*Zone.Width,y+my*Zone.Height));
             }
             gladeID=zone.ZoneID;
+            groveX = mx * Zone.Width;
+            groveY = my * Zone.Height;
             gladeSeed=seed;
             showerWindow=-1;
         }

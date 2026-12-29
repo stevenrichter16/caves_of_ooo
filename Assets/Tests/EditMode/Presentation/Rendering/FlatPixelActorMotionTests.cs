@@ -1022,6 +1022,7 @@ namespace CavesOfOoo.Tests
             f.Frame();
             var root = f.ActorRoot.transform.Find("Visual_PetDog");
             var body = root.Find("Body");
+            var shadow = root.Find("Shadow").GetComponent<SpriteRenderer>();
             var start = root.position;
             Assert.True(MovementSystem.TryMove(dog,f.Zone,1,0));
             Assert.AreEqual((11,9),f.Zone.GetEntityPosition(dog));
@@ -1030,6 +1031,7 @@ namespace CavesOfOoo.Tests
             Assert.That(root.position.x-start.x,Is.InRange(.40f,.63f));
             Assert.AreEqual(start.y,root.position.y);
             Assert.That(body.localPosition.y,Is.InRange(.28f,.32f));
+            Assert.AreNotEqual(Vector3.one, shadow.transform.localScale);
             f.Tick(BoundSeconds / 2);
             Assert.AreEqual(start.x+1,root.position.x);
             Assert.AreEqual(Vector3.zero,body.localPosition);
@@ -1037,6 +1039,8 @@ namespace CavesOfOoo.Tests
             Assert.Less(body.localScale.y,.90f);
             f.Tick(Settle-.020f);
             Assert.AreEqual(Vector3.one,body.localScale);
+            Assert.AreEqual(Vector3.one, shadow.transform.localScale);
+            Assert.False(shadow.enabled);
             Assert.AreEqual(start.x+1,root.position.x);
         }
 
@@ -1256,6 +1260,53 @@ namespace CavesOfOoo.Tests
                 Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,0,-1));Assert.False(f.Body.flipX);
             }
         }
+        [Test] public void QuietCrowdLeavesRestingTransformsUntouchedAcrossObservationAndAdvance()
+        {
+            using var f = new Fixture(sill: true);
+            var pack = new[] { "PetDog", "MarlbackScrabbler", "MarlbackGleaner" };
+            var bodies = new List<Transform> { f.View, f.Body.transform, f.Shadow.transform };
+            for (int i = 0; i < pack.Length; i++)
+            {
+                var actor = Actor("pack-" + i, pack[i]);
+                Assert.True(f.Zone.AddEntity(actor, 10 + i, 9));
+                Assert.True(f.Actors.ObserveFlatCell(f.Zone, actor, 10 + i, 9));
+                var root = f.ActorRoot.transform.Find("Visual_" + pack[i]);
+                bodies.Add(root);
+                bodies.Add(root.Find("Body"));
+                bodies.Add(root.Find("Shadow"));
+            }
+            f.Actors.AdvancePresentation(.01f);
+            foreach (var t in bodies) t.hasChanged = false;
+            Assert.True(f.Actors.ObserveFlatCell(f.Zone, f.Actor, 8, 9));
+            f.Actors.CompleteFlatCellPass();
+            for (int i = 0; i < 8; i++) f.Actors.AdvancePresentation(.01f);
+            Assert.AreEqual(4, f.Actors.ActiveViewCount);
+            foreach (var t in bodies) Assert.False(t.hasChanged, t.parent.name + "/" + t.name);
+            ContactShadow(f);
+        }
+
+        [Test] public void QuietCrowdRechecksOwnershipAndRestoresPoseWithinTheSameFrame()
+        {
+            using var f = new Fixture();
+            var dog = Actor("pack-dog", "PetDog");
+            Assert.True(f.Zone.AddEntity(dog, 10, 9));
+            Assert.True(f.Actors.ObserveFlatCell(f.Zone, dog, 10, 9));
+            f.Actors.ReconcileFlatViews();
+            dog.BlueprintName = "MarlbackGleaner";
+            f.Actors.ReconcileFlatViews();
+            Assert.AreEqual(1, f.Actors.ActiveViewCount);
+            Assert.True(f.Actors.ObserveFlatCell(f.Zone, dog, 10, 9));
+            f.Zone.GetCell(10, 9).IsVisible = false;
+            f.Body.color = Color.red;
+            f.Body.transform.localPosition = Vector3.right;
+            f.Body.sprite = null;
+            f.Actors.AdvancePresentation(0);
+            Assert.AreEqual(1, f.Actors.ActiveViewCount);
+            Assert.AreEqual(Vector3.zero, f.Body.transform.localPosition);
+            Assert.AreEqual(Color.white, f.Body.color);
+            f.Idle();
+        }
+
         [Test] public void QuietFramesAllocateNoManagedObjectsAndDoNotDiscoverUnpaintedActors()
         {
             using(var f=new Fixture())

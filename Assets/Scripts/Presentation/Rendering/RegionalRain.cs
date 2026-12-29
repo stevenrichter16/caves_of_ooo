@@ -16,7 +16,8 @@ namespace CavesOfOoo.Rendering
         enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet }
         readonly Transform grid;
         readonly Surface[] surfaces = new Surface[Count];
-        readonly byte[] leaves = new byte[Count];
+        readonly byte[] shelter = new byte[Count];
+        readonly int[] firstDrop = new int[Zone.Height], endDrop = new int[Zone.Height];
         readonly Color32[] maskPixels = new Color32[Count];
         SpriteRenderer sheet;
         Material wetMaterial;
@@ -43,7 +44,8 @@ namespace CavesOfOoo.Rendering
         {
             if (zone == null) { Hide(); return; }
             int next = tick / RegionalWeather.WindowTicks;
-            if (zone != current || window != next)
+            bool entering = zone != current || window != next;
+            if (entering)
             {
                 wet = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion).Raining;
                 current = zone;
@@ -58,34 +60,36 @@ namespace CavesOfOoo.Rendering
             if (!wet) return;
             long frame = (long)(seconds * 30);
             if (!worldPainted && frame == lastFrame) return;
-            if (worldPainted)
+            bool changed = worldPainted && RefreshSurfaces();
+            if (entering)
             {
-                RefreshSurfaces();
                 var p = WorldMap.FromZoneID(current.ZoneID);
                 var offset = new Vector4(p.x * Zone.Width * W, -p.y * Zone.Height * H, 0, 0);
                 wetMaterial.SetVector("_Origin",offset);
             }
+            if (!entering && !changed && frame == lastFrame) return;
             lastFrame = frame;
             drops ??= new WeatherPixels(grid, "Regional rain");
             drops.Begin();
             // Staggered, incommensurate periods keep waves of drops from
             // falling in lockstep. Each new impact moves within its cell.
-            for (int i = 0; i < Count; i++) Drop(i, frame);
+            for (int row = 0; row < Zone.Height; row++)
+                for (int i = firstDrop[row]; i < endDrop[row]; i++)
+                    Drop(i, frame);
             drops.Submit();
         }
 
         // The mask has a single texel per tile. Only changes to disclosure,
         // shelter or material can upload it. Rain animation never touches it.
-        void RefreshSurfaces()
+        bool RefreshSurfaces()
         {
             if (!sheet) CreateSheet();
             bool changed = false;
-            bool canopies = current.GetReadOnlyEntitiesWithPart<ShadePart>().Count != 0;
-            LeafCover.Project(current, leaves);
+            ProjectShelter(current, shelter, false);
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
-                var kind = leaves[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), canopies);
+                var kind = shelter[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), false);
                 if (surfaces[i] == kind) continue;
                 surfaces[i] = kind;
                 changed = true;
@@ -104,8 +108,59 @@ namespace CavesOfOoo.Rendering
             {
                 mask.SetPixels32(maskPixels);
                 mask.Apply(false, false);
+                FindDropRows();
             }
-            sheet.enabled = true;
+            if (!sheet.enabled) sheet.enabled = true;
+            return changed;
+        }
+
+        // An impact needs a visible origin. A falling tail can enter sight
+        // from up to 18 pixels to the left and 88 pixels below. Keep those
+        // origins too, in the original draw order, including gaps in a row.
+        void FindDropRows()
+        {
+            Array.Fill(firstDrop, Count);
+            Array.Clear(endDrop, 0, endDrop.Length);
+            for (int y = 0; y < Zone.Height; y++)
+            {
+                int first = 0, last = Zone.Width - 1, start = y * Zone.Width;
+                while (first <= last && surfaces[start + first] == Surface.Hidden) first++;
+                if (first > last) continue;
+                while (surfaces[start + last] == Surface.Hidden) last--;
+                for (int row = y; row < Zone.Height && row <= y + 4; row++)
+                {
+                    int offset = row * Zone.Width;
+                    firstDrop[row] = Math.Min(firstDrop[row], offset + Math.Max(0, first - 2));
+                    endDrop[row] = Math.Max(endDrop[row], offset + last + 1);
+                }
+            }
+        }
+
+        // ShadePart.VisibleFixtureFromAbove searches up to 25 neighbouring
+        // object lists per cell. Project each disclosed, intact fixture from
+        // its canonical anchor once instead. Rain only tests the ground.
+        internal static void ProjectShelter(Zone zone, byte[] shelter, bool includeDecks)
+        {
+            LeafCover.Project(zone, shelter);
+            var providers = zone.GetReadOnlyEntitiesWithPart<ShadePart>();
+            for (int i = 0; i < providers.Count; i++)
+            {
+                var owner = providers[i];
+                var at = zone.GetEntityCell(owner);
+                if (at == null || (!includeDecks && at.Level == WalkLevel.Upper)
+                    || owner.GetPart<ShadePart>() is not { Shading: true } shade
+                    || shade.ParentEntity != owner || !WorldResourceActions.DisclosedGroundOccupant(owner, zone, at)
+                    || !shade.IntactCanopy()) continue;
+
+                int radius = Math.Min(shade.Radius, ShadePart.MaxRadius);
+                if (radius < 0) continue;
+                for (int y = Math.Max(0, at.Y - radius); y <= Math.Min(Zone.Height - 1, at.Y + radius); y++)
+                for (int x = Math.Max(0, at.X - radius); x <= Math.Min(Zone.Width - 1, at.X + radius); x++)
+                {
+                    if (at.Level == WalkLevel.Upper && zone.GetCell(x, y, WalkLevel.Upper) == null) continue;
+                    shelter[y * Zone.Width + x] = 1;
+                }
+            }
         }
 
         void CreateSheet()

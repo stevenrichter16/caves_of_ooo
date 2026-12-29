@@ -328,6 +328,7 @@ namespace CavesOfOoo.Rendering
         private Zone _collectWorks;
         private FlatPixelGreyboxCatalog.PaintArt _paintArt;
         private bool _deferMain;
+        private HashSet<int> _tintOnly;
         internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
 
         internal readonly struct WorksPaintScope : IDisposable
@@ -337,12 +338,13 @@ namespace CavesOfOoo.Rendering
             public void Dispose() => renderer?.EndWorksPaint();
         }
 
-        internal WorksPaintScope ShareWorksPaint(Zone zone, Tilemap clearedMain = null)
+        internal WorksPaintScope ShareWorksPaint(Zone zone, Tilemap clearedMain = null, HashSet<int> tintOnly = null)
         {
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled
                 || !(PeatWorksRelief.Supports(zone) || BeatingRelief.Supports(zone) || SandstoneRelief.BedFor(zone)!=SandstoneRelief.Sheet.None)) return default;
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
+            _tintOnly = tintOnly;
             // Only RenderZoneCore supplies the freshly cleared canvas. Every
             // flat cell will be claimed before this synchronous scope ends.
             _deferMain = IsInitialized && clearedMain != null && clearedMain == _mainTilemap && _claims.Count == 0;
@@ -372,6 +374,7 @@ namespace CavesOfOoo.Rendering
             if (_collectWorks == null) return;
             _deferMain = false;
             _collectWorks = null;
+            _tintOnly = null;
             _paintArt = default;
             Array.Clear(_worksPaint, 0, _worksPaint.Length);
         }
@@ -1401,6 +1404,7 @@ namespace CavesOfOoo.Rendering
             {
                 _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
+                if (elders && elders.color != _peatWorks.ElderLight) elders.color = _peatWorks.ElderLight;
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent);
                 _activeFog = _peatWorks.Fog;
             }
@@ -1448,6 +1452,14 @@ namespace CavesOfOoo.Rendering
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
             {
+                // A light or actor tint by itself cannot change neighboring
+                // joins or fog. Real edits and sight changes still expand,
+                // even if another cause also touched the same cell.
+                if (sameSurface && _tintOnly != null && _tintOnly.Contains(key))
+                {
+                    _incrScratch.Add(key);
+                    continue;
+                }
                 int cx = key % Zone.Width;
                 int cy = key / Zone.Width;
                 if (SurfaceReliefActive && zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
@@ -1594,6 +1606,7 @@ namespace CavesOfOoo.Rendering
                         {
                             _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
                             woodHere=_peatWorks.RearWood;
+                            elderHere=_peatWorks.ElderHere;
                             branchHere=_peatWorks.ForegroundBranch;
                             branchAlpha=_peatWorks.BranchAlpha;
                             crown=_peatWorks.WatchRow;
@@ -1664,6 +1677,11 @@ namespace CavesOfOoo.Rendering
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
+                        if (!ReferenceEquals(elderHere,null))
+                        {
+                            plants.g = 0;
+                            ink *= _peatWorks.ElderLight;
+                        }
                         var uninjured = front.sprite;
                         if (!flat.Remembered && (flat.NativeForeground || replacedGlyph || _struck.Cell == cell)
                             && flat.Owner != null && flat.Owner.HasPart<Body>())

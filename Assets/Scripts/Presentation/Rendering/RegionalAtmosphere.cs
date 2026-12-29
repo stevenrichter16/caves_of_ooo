@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
         readonly Transform grid;
         readonly EnvironmentSpriteRenderer vegetation;
         readonly Color32[] exposure = new Color32[Count];
-        readonly byte[] leaves = new byte[Count];
+        readonly byte[] shelter = new byte[Count];
         readonly List<Source> sources = new(96);
         Zone current;
         BiomeType region;
@@ -139,8 +139,8 @@ namespace CavesOfOoo.Rendering
 
             sources.Clear();
             if (region == BiomeType.Grovelands) ClearColumnLight();
-            if (outside) LeafCover.Project(current, leaves);
-            bool canopies = outside && current.GetReadOnlyEntitiesWithPart<ShadePart>().Count > 0;
+            if (outside) RegionalRain.ProjectShelter(current, shelter, true);
+            bool hasDecks = current.UpperLayout != null;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
@@ -148,11 +148,11 @@ namespace CavesOfOoo.Rendering
                 var cell = current.GetCell(x, y);
                 int key = y * Zone.Width + x;
                 int slot = (Zone.Height - 1 - y) * Zone.Width + x;
-                var deck = current.GetCell(x, y, WalkLevel.Upper);
                 bool open = outside
-                    ? leaves[key] == 0 && Exposed(current, cell, canopies)
-                        && (deck == null || Exposed(current, deck, canopies))
+                    ? shelter[key] == 0 && Exposed(current, cell, false)
                     : cell.IsVisible && cell.Explored;
+                var deck = open && hasDecks ? current.GetCell(x, y, WalkLevel.Upper) : null;
+                if (outside && deck != null) open = Exposed(current, deck, false);
                 byte a = open ? (byte)255 : (byte)0;
                 if (exposure[slot].a != a)
                 {
