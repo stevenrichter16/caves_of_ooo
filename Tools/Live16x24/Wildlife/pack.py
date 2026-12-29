@@ -267,6 +267,11 @@ def quadruped(s, body, dog, t, **pose):
                 (rx - 5 + angle * 0.3, ry + 2 * droop - raised * 0.72),
                 (rx - 6 + angle, ry + 2 * droop - raised),
             ]
+            # Lift the tip clear of the sloping back in the long bow.
+            bow = pose.get("stretch", 0)
+            if bow:
+                curl = [(rx - 3, ry - 1), (rx - 3, ry - 4), (rx - 2 + angle, ry - 6)]
+                pts[2:] = [blend(p, q, 0.66 * bow) for p, q in zip(pts[2:], curl)]
             s.joint(pts, border, body.getpixel((2, 9)))
             s.dot(pts[-1], border)
             s.dot((pts[2][0], pts[2][1] - 1), body.getpixel((2, 8)))
@@ -288,6 +293,12 @@ def quadruped(s, body, dog, t, **pose):
             c = body.getpixel((u, v))
             if c[3] and not head(u, v) and not tail_part(u, v):
                 s.dot((x + u, y + v + body_delta(u)), c)
+    if pose.get("stretch", 0) > 0.4:
+        # Keep the weight over the planted rear paw while the shoulder drops.
+        s.disc((6, 9 + hind), 3, 3, border)
+        s.disc((6, 9 + hind), 2, 2, "#c44925")
+        s.path([(4, 9 + hind), (5, 8 + hind), (6, 8 + hind)], "#ffc976")
+        s.path([(5, 11 + hind), (7, 11 + hind)], "#802a23")
     if front_on:
         # A single foreshortened drawing bridges the two opposing profiles.
         # Ears and cheek marks stay on their respective sides as the nose crosses.
@@ -438,6 +449,8 @@ def stalker(s, body, i, t):
             swing=waves(t, 2) * active,
             reach=2 * stretch,
             front=(5 * stretch, 0),
+            stretch=stretch,
+            lift=-2.4 * stretch,
             nod=-0.28 * yawn,
             jaw=3 * yawn,
             blink=yawn > 0.5,
@@ -473,6 +486,13 @@ def stalker(s, body, i, t):
         roll_over = roll > 0.5
         tumbling = Stage()
         flail = waves(t, 5) * roll
+        if roll_over:
+            # Fold both ears against the crown so the body rolls on its back.
+            body = body.copy()
+            body.paste((0, 0, 0, 0), (6, 2, 12, 6))
+            body.paste("#161b18", (6, 4, 8, 6))
+            body.putpixel((7, 5), (255, 201, 118, 255))
+            body.putpixel((8, 5), (22, 27, 24, 255))
         quadruped(
             tumbling,
             body,
@@ -550,6 +570,9 @@ def stalker(s, body, i, t):
         s.dot((x - sign, y - 1), "#f89a86")
         s.dot((x + sign, y), "#ffffbd")
     elif i == 1:
+        if round(jerk):
+            # Carry the ochre foreleg through the elbow when the neck lifts.
+            s.path([(9, 9), (10, 10), (11, 10), (12, 11), (12, 13)], "#d49042")
         x = 25 - 11 * hold(t, 0.02, 0.26, 0.81, 0.97) + 2 * waves(t, 3)
         y = 4 + 2 * waves(t, 4) - 12 * ramp(t, 0.76, 0.96)
         insect(s, t, x, y, "#fdcf4b")
@@ -558,6 +581,10 @@ def stalker(s, body, i, t):
             s.path([(fore_x + 1, fore_y - 2), (fore_x + 2, fore_y - 1)], "#161b18")
             s.path([(fore_x, fore_y - 1), (fore_x + 1, fore_y - 1)], "#d8b26a")
         cricket(s, t)
+    elif i == 3 and stretch > 0.4:
+        # The lit wrist ends just above the original toe line.
+        x = 12 + round(5 * stretch)
+        s.path([(12, 13), (14, 14), (x, 14)], "#d49042")
     elif i == 5:
         flecks(s, t, [0.22, 0.36, 0.5], (11, 14), dirt, -1.5)
         flecks(s, t, [0.71], face(15, 10), dirt, 0.9, 4, 0.19)
