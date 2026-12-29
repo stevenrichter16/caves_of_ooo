@@ -70,7 +70,7 @@ namespace CavesOfOoo.Tests
             var e = Put(blueprint);
             Assert.True(FlatPixelWildFaunaCatalog.HasKnownRole(e));
             Assert.True(Native(e, out var texture), blueprint + " has a native body");
-            string root = blueprint is "Riverwarden" or "PrickleBrowGecko"
+            string root = blueprint is "Riverwarden" or "PrickleBrowGecko" or "SimaSteward"
                 ? "Sprites/Live16x24/Wildlife/Bodies/wild_" : "Sprites/Environment/";
             Assert.AreSame(Resources.Load<Texture2D>(root + resource), texture);
             var (x, y) = zone.GetEntityPosition(e);

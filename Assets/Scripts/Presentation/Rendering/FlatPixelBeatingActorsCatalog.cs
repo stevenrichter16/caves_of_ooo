@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         bool disposed;
         public FlatPixelBeatingActorsCatalog()
             : this(Resources.Load<Texture2D>("Sprites/Environment/scorpion_sand"),
-                Resources.Load<Texture2D>("Sprites/Environment/brittle_hound"),
+                Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix + "brittle_hound"),
                 Resources.Load<Texture2D>("Sprites/Environment/glassblown_drifter")) { }
         public FlatPixelBeatingActorsCatalog(Texture2D scorpion16, Texture2D hound16, Texture2D drifter16)
         {

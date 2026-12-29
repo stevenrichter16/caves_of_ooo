@@ -180,11 +180,11 @@ namespace CavesOfOoo.Rendering
                 "GinFrog" => "wild_gin_frog",
                 "Riverwarden" => "wild_riverwarden",
                 "PrickleBrowGecko" => "wild_pricklebrow_gecko",
-                "BrittleHound" => "brittle_hound",
-                "SimaSteward" => "sima_steward",
+                "BrittleHound" => "wild_brittle_hound",
+                "SimaSteward" => "wild_sima_steward",
                 "GroveLanternMoth" => "grove_lantern_moth",
                 "CaveBat" => "cave_bat",
-                "GiantSpider" => "giant_spider",
+                "GiantSpider" => "wild_giant_spider",
                 _ => null
             };
             if (name == null || !source || !owner.HasTag("Creature") || owner.HasTag("Player") ||

@@ -150,6 +150,8 @@ namespace CavesOfOoo.Rendering
                 Pair("charred_husk",3,0x452b27);
                 Square("desert_prowler",13,-1,6,0x77787c);
                 Pair("giant_spider",7,0x395a3c);
+                Pair("wild_giant_spider",9,0x171420);
+                Square("wild_sima_steward",6,-1,4,0x532639);
                 Pair("glowmaw",9,0xab783b);
                 Square("helmwood_frog",5,10,5,0x685737);
                 Square("summit_singer",5,10,5,0x5e6233);
@@ -183,6 +185,7 @@ namespace CavesOfOoo.Rendering
                 Pair("rune_cultist",4,0x32213d);
                 Pair("rotling",9,0x365138);
                 Square("brittle_hound",13,-1,6,0x85848b);
+                Square("wild_brittle_hound",10,-1,6,0x171821);
                 Pair("glassblown_drifter",4,0x682f2c);
             }
 

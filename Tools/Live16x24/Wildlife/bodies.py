@@ -7,7 +7,10 @@ shared Environment drawings intact for other owners and presentations.
 
 from PIL import Image
 
+import brine
+import orchard
 import pricklebrow
+import steward
 
 BODIES = {
     "furrowstalker": (
@@ -111,6 +114,9 @@ BODIES = {
         ),
     ),
     "pricklebrow_gecko": pricklebrow.BODY,
+    "brittle_hound": brine.BODY,
+    "sima_steward": steward.BODY,
+    "giant_spider": orchard.BODY,
 }
 
 

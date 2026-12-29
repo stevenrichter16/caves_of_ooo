@@ -67,7 +67,7 @@ def check_atlas(atlas, name, roots, compact=False):
                 # Swat a Fly needs room for the insect behind the tail, on
                 # either facing. Keep both wingtips inside the active row.
                 require(box[0] > 0 and box[2] < 32 and box[1] >= 4, f"{label}: clipped fly {box}")
-            if compact:
+            if compact or name in ("GiantSpider", "SimaSteward", "BrittleHound", "CaveBat"):
                 l, t, r, b = box
                 require(l >= 8 and r <= 24 and t >= 4 and b <= 28, f"{label}: outside cell {box}")
             elif row in reaches.get(name, ()):

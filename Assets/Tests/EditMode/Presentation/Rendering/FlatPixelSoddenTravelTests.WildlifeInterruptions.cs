@@ -198,7 +198,7 @@ namespace CavesOfOoo.Tests
                 paint.Renderer.SetZone(zone);
                 paint.Step();
                 Assert.AreSame(other, View().Owner);
-                Assert.AreEqual("giant_spider", paint.At(X, Y).sprite.texture.name);
+                Assert.AreEqual("wild_giant_spider", paint.At(X, Y).sprite.texture.name);
                 manager.SetActiveZone(home);
                 zone = home;
                 paint.Renderer.SetZone(zone);
@@ -288,7 +288,7 @@ namespace CavesOfOoo.Tests
             paint.Step();
             Assert.AreSame(rest, paint.At(X + 1, Y), "A travelling body cannot perform an idle");
             Assert.AreSame(replacement, View().Owner);
-            Assert.AreEqual("sima_steward", paint.At(X, Y).sprite.texture.name);
+            Assert.AreEqual("wild_sima_steward", paint.At(X, Y).sprite.texture.name);
         }
     }
 }

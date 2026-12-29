@@ -84,6 +84,9 @@ namespace CavesOfOoo.Tests
         [TestCase("Riverwarden", "riverwarden", 7, 7, 2)]
         [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 6, 1)]
         [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
+        [TestCase("BrittleHound", "brittle_hound", 10, 6, 1)]
+        [TestCase("SimaSteward", "sima_steward", 6, 4, 1)]
+        [TestCase("GiantSpider", "giant_spider", 6, 9, 1)]
         public void WildlifeLidsAndIdleSheetsBelongToTheExactDrawing(
             string blueprint, string name, int eyeX, int eyeY, int width)
         {
@@ -106,13 +109,17 @@ namespace CavesOfOoo.Tests
                     for (int j = 0; j < 24; j++)
                     for (int i = 0; i < 16; i++)
                     {
-                        bool overEye = j == 19 - y && i >= x && i < x + size;
+                        bool secondEye = blueprint == "GiantSpider" && i == 9;
+                        bool overEye = j == 19 - y && ((i >= x && i < x + size) || secondEye);
                         var lid = mask[j * 16 + i];
                         Assert.AreEqual(overEye ? 255 : 0, (int)lid.a, path + name);
                         if (!overEye) continue;
                         var eye = sample.Pixel(i, j - 4);
                         Assert.AreEqual(255, (int)eye.a, path + name);
-                        Assert.Greater(eye.r, lid.r, path + name);
+                        // The original hound has a cyan eye. Its red channel alone
+                        // is darker than its lid, even though its luma is higher.
+                        Assert.Greater(299 * eye.r + 587 * eye.g + 114 * eye.b,
+                            299 * lid.r + 587 * lid.g + 114 * lid.b, path + name);
                     }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(sprite); }
@@ -124,6 +131,18 @@ namespace CavesOfOoo.Tests
             if (blueprint == "Riverwarden") Check("Sprites/Environment/", false, 2, 10, 1);
             if (blueprint == "PrickleBrowGecko") Check("Sprites/Environment/", false, 11, 4, 1);
             if (blueprint == "Furrowstalker") Check("Sprites/Environment/", false, 11, 8, 1);
+            if (blueprint == "BrittleHound") Check("Sprites/Environment/", false, 13, 6, 1);
+            if (blueprint == "GiantSpider") Check("Sprites/Environment/", false, 6, 7, 1);
+            // The original bird has no separate lid. It must never borrow
+            // the new bird's poses when used as a lookalike.
+            if (blueprint == "SimaSteward")
+            {
+                var icon = Resources.Load<Texture2D>("Sprites/Environment/sima_steward");
+                Assert.NotNull(icon);
+                var old = Sprite.Create(icon, new Rect(0, 0, 16, 16), Vector2.one * .5f, 16);
+                try { Assert.IsNull(FieldBehaviorArt.Sheet(owner, old)); }
+                finally { UnityEngine.Object.DestroyImmediate(old); }
+            }
         }
 
         [TestCase("GinFrog-Marsh")]
