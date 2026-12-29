@@ -46,3 +46,57 @@ After seeing the intent, the viewer could identify the left-facing bird as the s
 - In ordinary seed 65 play at tick 3610, a hound at 7.18.0 (34,13), a steward at 2.7.2 (48,4) and a spider at 8.11.0 (74,13) each performed one complete unforced idle after 38, 43 and 68 body steps respectively. They returned to rest in place with no study property. The moth and bat use explicitly staged encounters.
 - The first full Unity run had no compilation errors or failed cases. Of 2,130 cases, 2,126 passed, one skipped and three were inconclusive. The thread allocation counter missed its positive control. The separate warmed run passed all 108 checks. Both the baseline and this capture logged an unreleased ComputeBuffer at player shutdown. Allocation tests cover managed allocations during play.
 - [Visibility and replacement](Sheets/Return.png). All five stopped on loss of sight and restarted at the opening pose after the one-step gap. Clearing the study restored the actual rendering owner. The Grove moth uses an unnamed tile, so the check verifies its 16-pixel wing texture and identity directly. A natural seed 64 spider at 8.12.0 (51,13) survived an isolated save and load with the same ID, tile, position and tick and no study property.
+
+## Second gameplay review
+
+[Unlabeled view](Studies/B2/zero.png) · [First clip](Studies/B2/a.mp4) · [Detail](Studies/B2/one.png) · [Revised comparison](Studies/B2/Comparison.png) · [Adjacent actors](Studies/B2/Neighbors.png)
+
+The second player used `73434454c` with art from `4899afeea`. The [independent director](Studies/B2/Director.md) recorded three sets of observations before learning the answers. The first was a small still. The second was an ordered inspection of the 72 frames of the unlabeled clip. The third was the contact strip and its enlargement. A continuous human viewing remains untested.
+
+| Subject | What the next viewer saw | What changed next |
+| --- | --- | --- |
+| W06 | Rabbit, cat or fox in the still. A small canine sitting and howling in motion. An open red mouth and the rightward angle held up in detail. | Keep the steeper muzzle. The backward turn reads. A gust passes the tongue during Heat pant. |
+| W07 | A brown bird facing left. The head lift suggested pecking or calling. The two crumbs became clear in detail. | Separate the husks from the toes. The 1× failure matters more than the enlarged successes. |
+| W08 | A moth or butterfly drops pale flecks. The heading stays ambiguous. | Keep the paired bars and downstroke. Mend the right feeler and test an actual visit. |
+| W09 | A bat in flight turns upside down, folds and opens. A second turn in dust is harder to read. | Keep the gripped silhouette and warm eyes. There is no visible perch over open ground. |
+| W10 | Beetle or spider in the still. A spider spreads a web in motion. The fly first looked like a short thread. | Separate the working tips, enlarge the warm flying body and bind the parcel earlier. |
+
+The [pixel specialist](Studies/B2/Pixel.md) and [animator](Studies/B2/Animator.md) separately examined the submitted frames. The reports preserve their individual priorities. They refer to the B2 files and source trials in [the sketchbook](Studies/README.md#second-pass-in-the-player). Neither judged the later B3 player.
+
+### What the camera exposed
+
+In the first summit take the cloud could hide a bat wing or reverse the apparent direction of the bird. The second pass reduces cloud strength locally for disclosed bats and stewards in the summit. It reuses an existing exposure channel. The owner is checked again at every observation. Two negative tests preceded 24 passing checks. The director saw no rectangular cutoff in the replay. A soft darker opening remains in thick dust. Wind can still cross the eye line, and both wing tips can fade before the eyes.
+
+All 6,952 B2 indexed observations matched across the reel, variants, crowded and adjacent views, night, enlarged detail and ordinary idles. The player completed 24 heading checks and 13 encounter records. The broad suite had 2,441 passes, one skip and three inconclusive allocation controls out of 2,445. All 108 warmed checks passed separately. Two defects survived those checks.
+
+1. The outline next to the player followed the previous pose. In Courtship Spiral on the first display frame of each pose, all 1,636 tested pixels unique to the old outline carried mint color and none of 2,892 unique to the current outline did. The recorder did not sample the intervening held frames. Four new regression cases failed against this build. They check the actual tile and outline on both moth turns, the hound sidestep and the bat lunge.
+2. A genuine sip interrupted the moth correctly, then left its wings stopped until a repaint. Both a selected gesture and an ordinary one stayed on feeding row 5 more than 1.3 seconds after the sip. This had no visible effect on the ten forced idle clips.
+
+## Return to flight
+
+[Matched visit and slow replay](Windfall.mp4) · [Adjacent moments](Sheets/Windfall.png)
+
+At revision `163efb2f9`, the renderer changes in `36b3349f6` use one body submission per display frame and retire visible feeding tiles through targeted cell updates. A hidden, moved or replaced endpoint loses ownership. Consuming the sip interrupts the idle watch. One moth finishing a meal cannot maroon the previous visitor. The trigger, food rules, AI, turn counters and save fields are unchanged. All 119 focused checks passed, including the four previous outline failures.
+
+A study-only harness placed the moth at (40,9) and a Starapple at (41,9) in its post-fall state, zone 6.5.0, seed 65. The player at (37,9) waited twice. The ordinary AI chose the meal at tick 27630, up from 27610. No feeding callback was injected in gameplay. The live capture was unpaced and the film resamples by elapsed time at 24 Hz. Each comparison starts at the first visible transfer, with two pre-roll frames. In each take there was exactly one meal, no change of cell and an edible apple left behind.
+
+| Route | B2 after the meal | B3 before any forced repaint |
+| --- | --- | --- |
+| Ordinary, no study | Entered on atlas frame 297. The final 430 ms check found no changed pixels exceeding 40 levels in any color channel. | Entered on frame 45. The normal hover tile returned at 851 ms. Five distinct changes of four or more pixels occurred in that window. |
+| Selected Shed Lantern Dust, study 2 | Entered on frame 45. The directional visit row persisted. | Entered on frame 45. The gesture restarted on 36 at 852 ms. It reached 42 with the game tick still fixed. |
+
+The pixel check covers 0.91 to 1.34 seconds after the visible transfer in a 16×24 cell. The study field was cleared after observation. The independent repaint at the end confirmed a normal hover, a static dust mark, no new meal, the same tick and no study property. These staged meals demonstrate a real decision path. They do not measure the chance of finding the moth or a fallen fruit in an unmodified world.
+
+## Third gameplay review
+
+[Matched reel](Comparison.mp4) · [New profiles](Sheets/Profiles.png) · [First view](Studies/B3/zero.png) · [Unlabeled clip](Studies/B3/a.mp4) · [Reveal](Studies/B3/one.png) · [Independent account](Studies/B3/Director.md) · [Pixel retest](Studies/B3/Pixel.md) · [Playback measurements](Studies/B3/Playback/REPORT.md)
+
+A new reviewer saw a right-facing canid sit back and howl, a moth scatter gold and a spider spin a web above its back. The bird first suggested a peck. In detail two tan flecks came from the bill. The small insect still read as a burst to that viewer at native size. The reviewer saw a possible wrap after enlargement. An informed pixel pass could follow the warm fly and its pale wings at 06–11. These are different results. The full-size first read is the limit on claiming recognition.
+
+The dusty summit take first suggested a bat or winged bug. The same reviewer followed the eyes under the folded wings and a separate sideways roll in the cave. The support is faint even there. The summit contact remains a test of a hard background. The cave is a useful second test of the two actions in a darker setting.
+
+At the first glint on the bird’s second drop there is now a dark divide between the seed and the claw. At 25–26 a thin dark edge still touches. The cream colors remain separate. The Grove feelers connect in all 36 poses. In the web the pale fangs stay level with the front toes. The new wheel reads in the main take, but its negative spaces fill in beside the player. The [close view](Studies/B3/Playback/Wheel.png) explains why this case needed its own correction.
+
+All 1,065 observed pose changes and 9,551 held frames in the 15 in-range takes matched the current outline sprite. There were no cues in 7,072 out-of-range observations. On the courtship crossing at 18, all 44 observed mint pixels fit the new pose. The earlier version matched 9 of 40. This measures alignment, separate from whether a correct outline masks fine detail.
+
+The full third pass used build `163efb2f9`. It passed 2,451 of 2,455 cases. One case skipped and three were inconclusive when allocation controls failed to register. All 108 separate warmed checks passed. Only four of the 50 featured gestures changed from B2. Comb the Feelers and Lantern Fold on the Grove sheet still match the original baseline byte for byte.

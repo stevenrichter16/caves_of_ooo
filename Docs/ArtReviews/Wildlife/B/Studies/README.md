@@ -73,3 +73,45 @@ A fresh reviewer sampled the first revision at two frames per second before lear
 - [Brush the Eyes](W10/clutch6.mp4). Remove the amber flecks. Each pad covers one eye for two poses, leaving the other eye lit.
 - [Balloon Silk](W10/clutch8.mp4). Let one filament lead the rising fan. Correct a one-pixel overreach at 08.
 - [Nursery Net](W10/clutch9.mp4). [Stagger the eggs](W10/clutch9-source.png) in a sling that sags under the last arrivals. Leave air below the fangs.
+
+## Second pass in the player
+
+[First view](B2/zero.png) · [Six seconds without labels](B2/a.mp4) · [Reveal](B2/one.png) · [Whole group at 1×](B2/compare-1.mp4) · [Enlarged gameplay](B2/compare-3.mp4) · [Bodies, masks and values](B2/Profiles.png)
+
+The files above use the submitted frames from revision `73434454c`. The studies below isolate the design changes. They show source art and approximate lighting unless explicitly labeled gameplay.
+
+### W06 · The fork between the jaws
+
+[Initial profiles](B2/W06/proposals.mp4) · [Ear trials](B2/W06/ear.png) · [Retest](B2/W06/retest.mp4) · [Final four](B2/W06/angle.mp4) · [Key poses](B2/W06/angle.png)
+
+A fresh reader recognized a canine howling in the retest. The first version held the best upward pitch. The second set its feet more convincingly. In the final four the third combines that stance with a steeper face, a notched ear behind the cheek and a shorter lower jaw. The two pale strokes now separate around a warm mouth. The animal faces right even at full extension. The other nine gestures keep the earlier revision.
+
+### W07 · A seed needs a point of origin
+
+[Profiles](B2/W07/options.png) · [Development](B2/W07/evolve.png) · [Value passes](B2/W07/new.png) · [Native comparison](B2/W07/new-native.png) · [Two casts](B2/W07/source.mp4) · [Key poses](B2/W07/scatter.png) · [Contact test](B2/W07/contact.txt)
+
+A foreshortened tail looked like a second snout in the blowing cloud. Blunt the folded feathers, give the ivory hook a dark lower edge and set the eye inside a deep socket. Hold the feet and draw back the neck before each release. In the second pass the feet and both seeds have separate pixels, yet the second husk touches the front toe on frames 25–26. At normal size the two highlights look like one long foot.
+
+[Third-pass motion](B3/W07/throws.mp4) · [Three versions](B3/W07/source.png). Compare the previous drop, a higher first flick with a near landing, then the chosen flick and wider second bounce. The first cut face settles at local x0–1, y12. The second begins its last bounce at x2–3, y16 and comes to rest at x1–2, y17. There is no overlap with the bird after either release. The dark base remains short. The husks disappear before the next cycle.
+
+### W08 · Keep both dancers
+
+[Native study](B2/W08/W08-turn-1x.mp4) · [Enlargement](B2/W08/W08-turn-4x.mp4) · [Turn keys](B2/W08/W08-turn-keys.png)
+
+The first pass painted nine pixels of the visitor over the leading moth on frame 18 and three on 19. Simply widening their paths took too much room at the cell edge. Tuck the leading wing on the inside of the turn. Ten poses on each sheet change. In the second pass both moths remain separate on every frame with a visitor, 02–33, with a full pixel of air even on the diagonal. In the third pass the feeler stem in Three Light Bars extends under the regional wing plane. This closes a one-pixel break without changing the common sheet.
+
+### W09 · Hang from the hands
+
+[Six silhouettes](B2/W09/six-1x.png) · [Shape detail](B2/W09/six-6x.png) · [Three bodies](B2/W09/three-6x.png) · [Finishing trials](B2/W09/polish-6x.png) · [Hanging variants](B2/W09/hang-B.png) · [Both turns](B2/W09/Comparison.mp4) · [Keys](B2/W09/Turns.png) · [All ten](B2/W09/Ten.mp4)
+
+Body 1 made two hollow scallops under each arched wrist. Body 2 gave the shoulder weight but closed into a tent. Body 4 read in flight and lost ear separation when folded. Use the first with a dark brow over paired amber eyes. The third hanging study puts the face lowest and leaves the most weight below the claws. Both claws stay on row 5 of the padded cell from 11 through 25, x12–13 and x18–19. During the roll the same wrist stays on the leading edge. The wings turn through the vertical at 13 and 23 without the long inverted hold. The [lids](B2/W09/Lids-6x.png) use the new eye positions. Support remains implied over open ground.
+
+### W10 · Make room for the working feet
+
+[Web alternatives](B2/W10/orb.mp4) · [Key poses](B2/W10/orb-source.png) · [Second pass](B2/W10/pair0.mp4) · [Silk Drop](B2/W10/pair1.mp4) · [Bundle a Fly](B2/W10/pair4.mp4) · [Carry the Brood](B2/W10/pair5.mp4) · [Brush the Eyes](B2/W10/pair6.mp4)
+
+The narrow coil suggested a hooked tail. A fresh reader preferred the broad crossed design while warning it could become an umbrella. In the second pass, the slant of the rim and the alternating feet helped. In rain the web still closed into a cap on frames 27–29. The insect could look like a flash of light.
+
+[Third-pass winding](B3/W10/lattice.mp4) · [Winding keys](B3/W10/lattice-source.png) · [Prey alternatives](B3/W10/tie.mp4) · [Prey keys](B3/W10/tie-source.png)
+
+Each movie starts with B2 on the left. The sheets put B2 at the top. The pixel artist and animator chose column 3 for the web. Its return skips alternate strands and fades before the rim folds. Keep its dark spaces and shorten the additional crouch to one pixel so the fang row stays level with the front toes. For the fly choose column 4. It travels across the back with paired pale wings, a red thorax and a honey abdomen. Ease its descent into the closing feet and give the silk parcel an ink edge. In both gestures the other six feet remain planted.

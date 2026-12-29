@@ -36,6 +36,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 - **Direction · 2026-12-29, after the first Batch A review.** The user permits a full sprite redesign when a body fails the quality check. Compare silhouettes at native resolution and protect the existing artwork in a recoverable form. This expands the range of candidates. Approval of any result still belongs to the user.
 - **Workflow direction · 2026-12-29.** The user limits iteration on one batch to two hours. At the limit, mark unfinished work **Still in progress**, preserve the evidence and move to the next batch. The [current run](ART-PRODUCTION-BACKLOG.md#current-run) records the handoff. A time limit confers no approval.
 
+- **Study · 2026-12-29, wildlife visibility.** The [moth crossing and spider web](ArtReviews/Wildlife/B/Studies/B3/Playback/REPORT.md) showed two separate problems. An interaction outline may align with the previous pose. Even a synchronized outline can fill the gaps between narrow strands. Compare an unobstructed shot and an adjacent one at the same pose. Check the sprite at the first displayed frame and through the hold. This is production evidence, with no new user verdict.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

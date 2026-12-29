@@ -1,0 +1,54 @@
+Scatter Seeds, unpadded source. The 36 samples contain one eye, one connected bird and both feet fixed through rows 13 to 15.
+Full reset to seated side profile (ignoring seeds) [0, 1, 2, 13, 14, 15, 16, 27, 28, 29, 30, 31, 32, 33, 34, 35]
+Attached to bill [5, 6, 7, 19, 20, 21]
+Airborne or landed seed pixels overwrite the body in zero frames.
+Near-toe adjacency (including diagonal) [25, 26]
+Two physically separate seed components coexist at f19 through 33.
+Both marks are settled on separate dark bases f27 through 31. The first husk darkens on f31.
+Both retain full color f27 through 30. The marks are gone by f34 and f35 respectively.
+f age right_x upper_y until_exit overlap_pixels
+5 -2 4 8 29 4
+6 -1 5 8 28 4
+7 0 5 6 27 5
+8 1 4 7 26 0
+9 2 3 7 25 0
+10 3 2 8 24 0
+11 4 2 9 23 0
+12 5 2 11 22 0
+13 6 2 14 21 0
+14 7 2 13 20 0
+15 8 2 14 19 0
+16 9 2 14 18 0
+17 10 2 14 17 0
+18 11 2 14 16 0
+19 12 2 14 15 0
+19 -2 5 8 16 4
+20 13 2 14 14 0
+20 -1 6 8 15 5
+21 14 2 14 13 0
+21 0 6 6 14 6
+22 15 2 14 12 0
+22 1 4 7 13 0
+23 16 2 14 11 0
+23 2 4 8 12 0
+24 17 2 14 10 0
+24 3 4 10 11 0
+25 18 2 14 9 0
+25 4 5 13 10 0
+26 19 2 14 8 0
+26 5 5 16 9 0
+27 20 2 14 7 0
+27 6 5 17 8 0
+28 21 2 14 6 0
+28 7 5 17 7 0
+29 22 2 14 5 0
+29 8 5 17 6 0
+30 23 2 14 4 0
+30 9 5 17 5 0
+31 24 2 14 3 0
+31 10 5 17 4 0
+32 25 2 14 2 0
+32 11 5 17 3 0
+33 26 2 14 1 0
+33 12 5 17 2 0
+34 13 5 17 1 0
