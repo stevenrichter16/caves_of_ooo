@@ -591,17 +591,18 @@ def surface_watch(p, b, t, depth):
 # The hatchling echoes the adult's gold eye and tooth row. The small
 # feet take short steps while the tail follows in a slower arc.
 YOUNG = (
-    "......k..k",
-    "...kkkskhk",
-    "..kQFkhcrk",
-    "kkhbbrrrbk",
-    "vsssvccckk",
-    "kLkLkktkk",
+    ".....kk..k",
+    "....khvkkhk",
+    "....kQFkhrrk",
+    ".kk.kktrcbkk",
+    "kvsvvhcrrkk",
+    "kLkLkmrbkk",
+    ".kssskk..k",
 )
 YOUNG_COLORS = {
-    "t": "#25363a", "k": "#162721", "r": "#8abc59", "s": "#e9f597", "b": "#446546",
-    "h": "#faffb0", "c": "#d3e888", "v": "#fffdd4", "F": "#ffbd50",
-    "Q": "#ffffef", "L": "#fff4b3",
+    "t": "#19434a", "k": "#111a23", "r": "#9ac956", "s": "#fcf9aa",
+    "b": "#24433e", "h": "#aadd9b", "c": "#bcda87", "v": "#fffcd8",
+    "F": "#ffb428", "Q": "#ffffef", "L": "#ffe5a0", "m": "#8a2834",
 }
 
 
@@ -612,27 +613,30 @@ def carry_young(p, b, t):
     dip = hold(j, 2, 7, 9, 13)
     glide = hold(j, 9, 18, 24, 34)
     rise = hold(j, 10, 15, 21, 26)
-    dx, dy = -round(3 * glide), round(2 * dip - rise)
-    warden_rig(p, b, x=dx, y=dy, step=sin(21 * t) * glide, blink=9 <= j <= 11)
+    # One shared bob after both feet touch. Keep the jaw near its bank.
+    bob = hold(j, 15, 17, 18, 20)
+    dx, dy = -round(glide), round(2 * dip - rise + bob)
+    warden_rig(p, b, x=dx, y=dy, step=sin(21 * t) * glide * 0.6, blink=9 <= j <= 11)
 
     mount = ease(j, 1, 10)
-    step = ease(j, 20, 26)
-    jump = ease(j, 25, 34)
-    x = dx + round(28 - 21 * mount - 4 * step - 19 * jump)
+    step = ease(j, 20, 25)
+    # The air paths clear the next eye in a row of resting adults.
+    jump = ease(j, 25, 33)
+    x = dx + round(29 - 22 * mount - 2 * step - 23 * jump)
     y = dy + round(
-        15 - 10 * mount - 4 * arch(mount)
-        + 4 * step - 3 * arch(step)
-        + 7 * jump - 10 * arch(jump**0.7)
+        5 - 4 * arch(mount)
+        + 3 * step - 3 * arch(step)
+        + 2 * jump - 8.5 * arch(jump**0.8)
     )
-    paw = 0 if 10 <= j <= 20 else round(sin(56 * t))
+    paw = 0 if 10 <= j <= 19 else round(sin(56 * t))
     p.line(INK, (x + 4, y - 2), (x + 6, y - 2), (x + 7, y - 3 + sin(0.75 * j)))
     p.line("#c2e87a", (x + 2, y - 3), (x + 5, y - 3), (x + 7, y - 4 + sin(0.75 * j)))
     p.line(INK, (x - 1, y - 1), (x - 1 + paw, y), (x - 2 + paw, y))
     p.line(INK, (x + 3, y - 1), (x + 3 - paw, y), (x + 2 - paw, y))
     for u in (x - 1 + paw, x + 3 - paw):
         p.dot(u, y, "#f1e385")
-    for v, row in enumerate(YOUNG, y - 6):
-        for u, key in enumerate(row, x - 4):
+    for v, row in enumerate(YOUNG, y - 7):
+        for u, key in enumerate(row, x - 5):
             if key != ".":
                 p.dot(u, v, YOUNG_COLORS[key])
 
