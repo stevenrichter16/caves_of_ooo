@@ -21,6 +21,11 @@ namespace CavesOfOoo.Rendering
         WildlifePose wildArt;
         FieldBehaviorArt fieldArt;
 
+#if UNITY_EDITOR
+        // Owned by the comparison window. Never modify a save to preview art.
+        public static bool PreviewDetailedWildlife { get; set; }
+#endif
+
         Tile IdleBehavior(StaticAfflictionBody body, int step, bool free)
         {
             var owner = body.Owner;
@@ -34,7 +39,11 @@ namespace CavesOfOoo.Rendering
             }
             bool bank = body.Sheet == "Riverwarden" && !InShallows(body.Cell);
             int frame = body.Watch.Sample(body.Cell, step, owner.GetIntProperty("WildlifeStudy"), bank);
-            return fieldArt.Pose(body.Sheet, frame);
+            int density = owner.GetIntProperty("WildlifeDetail");
+#if UNITY_EDITOR
+            if (density == 0 && PreviewDetailedWildlife && Application.isPlaying) density = 3;
+#endif
+            return fieldArt.Pose(body.Sheet, frame, density == 3);
         }
 
         static bool InShallows(Cell cell)

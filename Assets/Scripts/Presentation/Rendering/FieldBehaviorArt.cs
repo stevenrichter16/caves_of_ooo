@@ -97,13 +97,36 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
-        internal Tile Pose(string sheet, int index)
+        // Match the margin and the pivot in world units. Both resolutions
+        // use the same clock, so switching never restarts the performance.
+        internal Tile Pose(string sheet, int index, bool detailed = false)
+        {
+            if (detailed)
+            {
+                var study = sheet switch
+                {
+                    "GinFrog" or "GinFrog-Marsh" or "GinFrog-Marsh-Night" => "Detail/GinFrog",
+                    "ReedbackGrazer" or "ReedbackGrazer-Field" or "ReedbackGrazer-Field-Night" => "Detail/ReedbackGrazer",
+                    _ => null
+                };
+                if (study != null)
+                {
+                    // Hold the new resting artwork during the quiet intervals.
+                    var high = Slice(study, Mathf.Max(0, index), 3);
+                    if (high) return high;
+                }
+            }
+            return Slice(sheet, index, 1);
+        }
+
+        Tile Slice(string sheet, int index, int density)
         {
             if (index < 0) return null;
+            int side = Size * density;
             if (!sheets.TryGetValue(sheet, out var poses))
             {
                 var texture = Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/" + sheet);
-                if (!texture || texture.width != Columns*Size || texture.height != Frames*Count/Columns*Size)
+                if (!texture || texture.width != Columns*side || texture.height != Frames*Count/Columns*side)
                 {
                     sheets.Add(sheet, null);
                     return null;
@@ -114,8 +137,8 @@ namespace CavesOfOoo.Rendering
             }
             if (poses == null || poses[index]) return poses?[index];
             var atlas = textures[sheet];
-            var rect = new Rect(index%Columns*Size, atlas.height-(index/Columns+1)*Size, Size, Size);
-            var sprite = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
+            var rect = new Rect(index%Columns*side, atlas.height-(index/Columns+1)*side, side, side);
+            var sprite = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16*density, 0, SpriteMeshType.FullRect);
             var tile = ScriptableObject.CreateInstance<Tile>();
             tile.sprite = sprite;
             tile.flags = TileFlags.None;
