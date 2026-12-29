@@ -1,8 +1,8 @@
 """Pool comparable Grovelands day/night trials. Refuse any route deviation."""
 import csv
 import math
-import sys
 import statistics
+import sys
 from pathlib import Path
 
 # Tile transitions are the same ones validated by check_grove.py in the film.
@@ -23,6 +23,8 @@ def trial(folder, period, phase):
     with (folder/f"{period}-{phase}.csv").open() as f:
         for row in csv.DictReader(f):
             frame = tuple(float(row[c]) for c in ("frameMs","AirMs","lastGpuMs","ZoneMs","TurnsMs"))
+            if not all(math.isfinite(t) for t in frame) or frame[0] <= 0:
+                raise ValueError(f"{folder} {period} {phase}, invalid timing")
             actual = tuple(int(row[c]) for c in ("tick","x","y"))
             if actual != positions[index]:
                 index += 1
@@ -42,10 +44,12 @@ def pct(values, p):
 def main(paths):
     if not paths:
         raise SystemExit("supply one or more trial directories")
+    if not all((path/"done").is_file() for path in paths):
+        raise ValueError("unfinished trial")
     if len({(path/"system.txt").read_text() for path in paths}) != 1:
         raise ValueError("different hardware or settings")
-    out = csv.writer(sys.stdout, lineterminator="\n")
-    out.writerow("period phase frames fps median_ms p95_ms p99_ms max_ms over_60fps_budget over_20ms over_33ms air_p95_ms idle_gpu_p95_ms zone_p95_ms turns_p95_ms".split())
+    report = []
+    report.append("period phase frames fps median_ms p95_ms p99_ms max_ms over_60fps_budget over_20ms over_33ms air_p95_ms idle_gpu_p95_ms zone_p95_ms turns_p95_ms".split())
     for period in ("day","night"):
         samples = {"idle": [], "walk": [], "step": []}
         for path in paths:
@@ -56,10 +60,11 @@ def main(paths):
         for phase, rows in samples.items():
             frames, air, gpu, zone, turns = zip(*rows)
             fps = round(1000/statistics.mean(frames),2) if phase != "step" else ""
-            out.writerow([period, phase, len(rows), fps, pct(frames,.5), pct(frames,.95), pct(frames,.99),
+            report.append([period, phase, len(rows), fps, pct(frames,.5), pct(frames,.95), pct(frames,.99),
                           max(frames), *(sum(v>budget for v in frames) for budget in (1000/60,20,1000/30)),
                           pct(air,.95), pct([v for v in gpu if v>0],.95) if phase=="idle" else "",
                           pct(zone,.95), pct(turns,.95)])
+    csv.writer(sys.stdout, lineterminator="\n").writerows(report)
 
 
 if __name__ == "__main__":

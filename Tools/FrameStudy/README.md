@@ -77,3 +77,33 @@ python3 Tools/FrameStudy/report.py --check-paint "$check/player-1.log" "$check/r
 ```
 
 The check covers occupied and empty cells across the 80×25 world tilemaps, including tile or sprite identity, per-cell color and transform. It excludes popup maps. Shader pixels, actor poses and HUD composition need separate visual review. Each comparison refreshes the reference canvas, so use the timed runs to exercise consecutive incremental frames.
+
+## Grovelands light and motion
+
+Run the same route on both revisions using the tools in this checkout. The probe builds a standalone player with the recorded seed, its own save root and the original game controls. Keep any other Unity work and video recording separate from timing when possible.
+
+```sh
+COO_GROVE=1 Tools/FrameStudy/run.sh c2bdd13ec
+COO_GROVE=1 Tools/FrameStudy/run.sh HEAD
+```
+
+For each daylight and night pass the probe enters Overworld.6.5.0 at (35,13), then measures three seconds of rest and seven seconds of walking. The 28 keyboard commands should return to the clearing at ticks 3290 and 9290. The walk summary includes all frames. The step row counts just the frames that change the player's cell. It has no FPS column since these frames are disjoint. The GPU column uses valid samples from stationary phases only.
+
+A creature may block the path. The reporter rejects that run, including a move that costs a turn without reaching the intended cell. Reuse the same executable with a fresh destination to retry. Record the rejected run and the cause. For example, set `build` to the trial folder printed by the script and choose a unique directory below that folder.
+
+```sh
+bin=$(find "$build/Study.app/Contents/MacOS" -type f -maxdepth 1 | head -1)
+trial=$(mktemp -d "$build/trial.XXXXXX")
+COO_STUDY="$trial" COO_GROVE=1 "$bin" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$trial/player.log"
+python3 Tools/FrameStudy/grove_report.py "$trial"
+```
+
+Film in a separate process. Each take saves 384 PNGs per period at 24 fps with a trace of every command, player position and world tick. Idle holds make the recording longer than the timed route. The camera, player, route and starting time remain the same. Ambient animation and other creatures may vary. Use `COO_GROVE_STILLS=1` for a quick check with four images per period. With the same `bin` as above, run the following for each revision.
+
+```sh
+film=$(mktemp -d "$build/film.XXXXXX")
+COO_GROVE_FILM="$film" "$bin" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$film/player.log"
+python3 Tools/FrameStudy/check_grove.py "$film"
+```
+
+Pass both film directories to `check_grove.py` to compare the traces. Pool valid timing directories from one build by passing them together to `grove_report.py`.
