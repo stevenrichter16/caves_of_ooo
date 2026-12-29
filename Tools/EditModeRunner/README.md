@@ -1,7 +1,7 @@
 # EditModeRunner — EditMode tests without the Unity editor
 
 Compiles the Unity-free game core (`Assets/Scripts/Gameplay`, `Data`,
-`Shared`, `Scenarios/Core`, `Scenarios/Builders`, four small
+`Shared`, `Scenarios/Core`, `Scenarios/Builders`, five small
 `Presentation/Rendering` helpers) against a minimal `UnityEngine` stub, adds
 every EditMode test file that compiles in that setting, and runs them with
 NUnitLite on plain .NET 8.
@@ -23,8 +23,8 @@ Requires a .NET SDK (8 or later). The tracked project targets .NET 8 and
 allows a newer installed runtime when 8 is absent; record the runtime
 version with test evidence. For an isolated runner copy, set `COO_REPO`
 to the absolute checkout path before selection, build and execution.
-The four real rendering helpers compiled here are `QudColorParser`,
-`AsciiWorldRenderPolicy`, `ZoneRenderHooks` and `EntityVisualHooks`.
+The five real rendering helpers compiled here are `QudColorParser`,
+`AsciiWorldRenderPolicy`, `ZoneRenderHooks`, `EntityVisualHooks` and `WildAttackHooks`.
 
 `select_tests.py a.cs b.cs …` compiles only the named test files, which is
 faster when iterating on one suite.

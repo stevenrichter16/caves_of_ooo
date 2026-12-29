@@ -28,6 +28,7 @@
     <Compile Include="$(RepoRoot)/Assets/Scripts/Presentation/Rendering/AsciiWorldRenderPolicy.cs" />
     <Compile Include="$(RepoRoot)/Assets/Scripts/Presentation/Rendering/ZoneRenderHooks.cs" />
     <Compile Include="$(RepoRoot)/Assets/Scripts/Presentation/Rendering/EntityVisualHooks.cs" />
+    <Compile Include="$(RepoRoot)/Assets/Scripts/Presentation/Rendering/WildAttackHooks.cs" />
     <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/TestSupport/ScenarioTestHarness.cs" />
     <Compile Include="$(RepoRoot)/Assets/Tests/EditMode/TestSupport/ScenarioContextExtensions.cs" />
   </ItemGroup>

@@ -297,7 +297,15 @@ namespace UnityEngine.Pool
     public static class ListPool<T>
     {
         public static List<T> Get() => new List<T>();
+        public static Lease Get(out List<T> list) => new Lease(list = Get());
         public static void Release(List<T> l) => l.Clear();
+
+        public readonly struct Lease : IDisposable
+        {
+            private readonly List<T> list;
+            internal Lease(List<T> list) => this.list = list;
+            public void Dispose() => Release(list);
+        }
     }
     public static class HashSetPool<T>
     {
