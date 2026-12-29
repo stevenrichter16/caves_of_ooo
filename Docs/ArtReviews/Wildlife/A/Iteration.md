@@ -118,3 +118,38 @@ Their crowded shots changed the decision. In a row of three hunters the advancin
 - **Tests.** Of 1,642 selected Edit Mode cases, 1,638 passed, none failed, one was skipped and three allocation controls were inconclusive. The later technical review found that a repaint could upload the same dusk texture ten times even though an ordinary timed step uploaded it once. A separate short disable preserved a stale pose. Both warranted direct regression tests.
 
 No user decision was made during this review.
+
+## Fifth integrated review
+
+[Native stills](Studies/FifthLook.png) · [Eight short sequences](Studies/FifthMotion.png) · [Alternatives from this review](Studies/README.md#reading-the-back-of-the-animal)
+
+At `4cfe73fec` the lead question was whether five different bodies and three shorter hunts could hold their identity with another animal a single tile away. The sharper test was a player spending a turn to enter that tile partway through a gesture.
+
+### First impressions
+
+A fresh agent saw neutral images before getting the brief. The stills suggested a blue bird with orange beak and lifted wings, a green frog facing forward, a tan rabbit or dog, a dark duck with a pale bill and a reddish crustacean or insect. The frog read quickest. The last figure was the least certain. These are agent observations, paraphrased.
+
+| Sequence | Native first read | Second look at twice the size |
+| --- | --- | --- |
+| 1 · W05 | A blue bird with a long curled tail sweeps it left then tucks it in. | A long-tailed mouse or lizard. |
+| 2 · W03 | Frog with a round pale throat. | Throat pulses. |
+| 3 · W01 | Nibbling grass to the right. | A sprig pulls free and the animal chews. |
+| 4 · W04 | A red mouth or tongue moves down and left in water. | A toothy crocodile opens its mouth. |
+| 5 · W02 | A russet animal jumps up to the left with dirt behind. | A fox jumps right and the small green thing escapes. |
+| 6 · W04 | Sinks to eyes and bubbles and returns. | Crocodile. |
+| 7 · W01 | Insect overhead, turns toward the viewer. | Lands on an ear then flies right. |
+| 8 · W04 | A yellow-green shape rises and moves left. Fish or spit. | A smaller animal arrives from the right, rides the adult and leaps off. Possibly a fish or frog. |
+
+The direction reversal in row 5 recurred. The rider remained hard to identify. These led to experiments with negative space between brush and ankle and a child that shares the adult's eye, muzzle and rhythm. The gecko elicited three more front-foot studies.
+
+### Informed inspection and play
+
+An art director, animator and pixel artist independently inspected ordered gameplay images covering the 50 main gestures and sampled the running films. They kept all five bodies and all five lead actions. The common frog's toes, a dark rectangular tile below a natural swimmer and an untested strike toward a west neighbor warranted additional work.
+
+- The main film covered 1,800 body steps. Four regional sets covered another 1,440. Seventeen special cases and seven groups of three ran twice each. The three short hunts were checked again with a single actor on either side. The gecko's backward tail during the stalk needs room on both sides. Each W02 and W05 player step at pose 18 reached its neighbor on tick 3620 without moving the subject, setting a target or repeating a beat.
+- A surprise placement between samples 17 and 18 cut off the W05 swallow. The game could redraw within the pose that had just shown contact. A test reproduced a return to 179 when 171 was expected. Track the last open pose that actually appeared. Let an interrupted catch resolve only if the prey had reached the mouth. The next capture also records repaints between samples.
+- The second crowd sweep added 13 cases and 936 recorded poses. A further independent critic confirmed a false bite in Silver Catch. All 41 orange fork pixels across frames 10–19 covered opaque parts of the animal to the west in the source overlay. Shorten this one. The calf touched the next rump, a palm brushed the adjacent frog and reeds obscured the end of a tail. These remained social or incidental. The source studies explain the tradeoffs.
+- In natural play a hunter followed a target for four moves and defenders occupied the nest. No field idle covered those actions. A swimmer in the gorge completed an ordinary 36-frame gesture. Covering, uncovering and restoring this cell in a separate player run identified a defect present at baseline. See the [day and night replay](Studies/Basin.png).
+- The wider run passed 1,668 of 1,672 selected cases with zero failures, one skip and three inconclusive controls. Two gorge cases subsequently failed on the uncovered bed. The terrain correction passed 251 rendering cases and 36 focused follow-ups. Two loops of the corrected sleeping brood, the solo ride and the crowded ride held in the player at `3a399065c`. The expanded wildlife checks failed 10 cases before the short catch and contact correction. All 103 then passed.
+
+No user verdict was inferred from these reviews.

@@ -59,3 +59,21 @@ The broad warm patch on the gecko read as a primate muzzle. Pull the bib back to
 - **Stalk.** The standing strike barely shifts weight. A short hop reads, but a lateral slide hits the adjacent elbow. Center the hop and send the beetle into the gap under the far pad. It jumps at 15, catches at 17 and reaches the mouth at 21.
 
 The three 36-frame alternatives share one [small sheet](../../../../../Assets/Resources/Sprites/Live16x24/Wildlife/Context/CloseQuarters.png). They occupy the same playback slots as their open versions. All ink stays within the central 16×24 pixels.
+
+## Reading the back of the animal
+
+The first row or column in each study gives the earlier drawing or capture. Source trials use the native grid. Composites estimate the lighting from the player. Check the final films for live integration.
+
+- **W01 ·** [Clover](Clover.png) and [calf](Calf.png). A low root cleared the adjacent hoof but reduced the forked sprig to a dot before the pull. Moving the calf into the foreground merged it with the parent's belly. A brighter lower calf still ran into the far flank. Keep the open poses and the visible touch between muzzles. A row of three grazers can still obscure the calf or touch the stem.
+- **W02 ·** [Four profiles](Brush.png) and [outlines](BrushShape.png). Try leading with the muzzle, lifting the brush or increasing the travel. The raised brush opens four to six pixels of background between brush and hock at 12–18. Keep the pale nose and separate the green target from the field. The cricket still escapes at 19, the wrist arrives at 20 and the rear toes follow at 21. A second informed reader saw a rightward fox or hare. Crop cover hid the landing in one strip. The other nine actions and the compact spring are unchanged.
+- **W03 ·** [Sleeping brood](FoldedLids.png). The folded lids on the common frog leave a transparent row beneath the young. Derive the perch from the top of the painted brow. The change affects 18 common poses from 10 to 27. Both Marsh sets stay intact.
+- **W04 ·** [Rider alternatives](YoungWarden.png). Compare masks, jaw lengths and bright scales. Repeat the stepped snout, ivory edge and high eye. Set both feet on a closed mouth and let the pair dip together. Lift the paths over the neighbors and keep the parent within a pixel of its home position. The small body still crosses the brow on departure.
+- **W05 ·** [Front-foot alternatives](FrontToes.png). A broader reach strengthened the wing impression. Two bent-elbow studies closed the two- or three-pixel opening between bib and toes for 17 lure frames. Keep the wedge, bib and contact gap. A bird is still a plausible guess in a still.
+
+### A missed bite and a false bank
+
+[Silver Catch](SilverCatch.png) · [Basin comparison](Basin.png)
+
+The western fish leapt through a neighboring animal. A low turn put the minnow directly against the jaw. A high toss crossed the brow. A deeper dip kept the contact below the mouth but hid the eye for too long. Let the minnow swim into view from the right, turn up under the muzzle at 12, disappear from the nose back and leave its fork visible through 19. Lift the chin into the swallow. The short version is a fourth row on the shared sheet. All four preserve the original gesture IDs, speed, body scale and resting frames.
+
+In the natural gorge, bright exposed water changed to a dark tile under a swimmer. The original spray bed was the dark one. At seed 64 only three of 206 observed spray cells retained a basin in memory. The uncovered cells used a different ground layer. Restoring the gorge's existing painter also removed a false shoreline during entry and exit. Leave generic fishing water elsewhere alone. Only observed terrain updates its memory.
