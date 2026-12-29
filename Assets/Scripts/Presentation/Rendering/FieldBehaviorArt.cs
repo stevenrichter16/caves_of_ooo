@@ -185,32 +185,60 @@ namespace CavesOfOoo.Rendering
                 "GroveLanternMoth" => "grove_lantern_moth",
                 "CaveBat" => "wild_cave_bat",
                 "GiantSpider" => "wild_giant_spider",
+                "Viper" or "Magpie" => "north-works",
+                "SariSnake" => "wild_sari_snake",
+                "Scorpion" => "scorpion_sand",
+                "Reedfrog" => "reedfrog",
                 _ => null
             };
             if (name == null || !source || !owner.HasTag("Creature") || owner.HasTag("Player") ||
                 owner.HasTag("Corpse") || owner.HasTag("Item")) return null;
             var rect = source.rect;
-            if (source.texture.name == name && rect.width == 16 &&
-                rect.height == (name == "reedback-grazer" ? 24 : 16)) return owner.BlueprintName;
+            var texture = source.texture;
+            string atlas = texture.name;
+            if (atlas == name)
+            {
+                // North Works also carries unrelated residents. The scorpion's
+                // other four standing frames belong to its existing tail loop.
+                bool Native(int width, int x) => texture.width == width && texture.height == 24 &&
+                    rect == new Rect(x, 0, 16, 24);
+                bool matches = name switch
+                {
+                    "north-works" => Native(144, owner.BlueprintName == "Viper" ? 96 : 80),
+                    "scorpion_sand" => Native(80, 0),
+                    "reedfrog" or "wild_sari_snake" => Native(16, 0),
+                    _ => rect.width == 16 && rect.height == (name == "reedback-grazer" ? 24 : 16)
+                };
+                return matches ? owner.BlueprintName : null;
+            }
             // The other eight rows are reserved for genuine fruit visits.
-            if (name == "grove_lantern_moth" && source.texture.name == "Lantern-moth wings" && rect.y == 96)
+            if (name == "grove_lantern_moth" && atlas == "Lantern-moth wings" && rect.y == 96)
                 return "GroveLanternMoth-Grove";
-            if (source.texture.name != "Peat Works relief") return null;
+            if (atlas != "Peat Works relief" || rect.width != 16 || rect.height != 24 ||
+                rect.x % 16 != 0 || rect.y % 24 != 0) return null;
             int frame = PeatWorksPalette.LocalFrame(rect);
             bool night = PeatWorksRelief.LightStep(WorldClock.CurrentTick) >= PeatWorksRelief.DuskSteps/2;
             if (name == "reedback-grazer" && frame == PeatWorksPalette.Grazer)
                 return night ? GrazerNight : GrazerDay;
             if (name == "wild_gin_frog" && frame == PeatWorksPalette.Gin)
                 return night ? GinNight : GinDay;
+            if (owner.BlueprintName == "Viper" && frame == PeatWorksPalette.Adder)
+                return night ? AdderNight : AdderDay;
+            if (name == "reedfrog" && frame == PeatWorksPalette.ReedFrog)
+                return night ? ReedNight : ReedDay;
+            if (name == "wild_sari_snake" && frame == PeatWorksPalette.Snake)
+                return "SariSnake-Field";
             return null;
         }
 
         const string GrazerDay = "ReedbackGrazer-Field", GinDay = "GinFrog-Marsh";
         const string GrazerNight = GrazerDay + "-Night", GinNight = GinDay + "-Night";
+        const string AdderDay = "Viper-Field", AdderNight = AdderDay + "-Night";
+        const string ReedDay = "Reedfrog-Marsh", ReedNight = ReedDay + "-Night";
         const string HerdCommon = "Context/ReedbackGrazer-Herd";
         const string HerdDay = "Context/" + GrazerDay + "-Herd", HerdNight = "Context/" + GrazerNight + "-Herd";
         const int HerdActions = 2;
-        Twilight grazer, gin, herd;
+        Twilight grazer, gin, herd, adder, reed;
         bool collecting;
 
         // A simultaneous group of idles may request all ten gestures in one
@@ -223,6 +251,8 @@ namespace CavesOfOoo.Rendering
             grazer?.Upload();
             herd?.Upload();
             gin?.Upload();
+            adder?.Upload();
+            reed?.Upload();
         }
 
         static Texture2D Load(string sheet, int count = Count)
@@ -289,6 +319,8 @@ namespace CavesOfOoo.Rendering
                     GrazerDay or GrazerNight => grazer ??= new Twilight(GrazerDay, GrazerNight),
                     HerdDay or HerdNight => herd ??= new Twilight(HerdDay, HerdNight, HerdActions),
                     GinDay or GinNight => gin ??= new Twilight(GinDay, GinNight),
+                    AdderDay or AdderNight => adder ??= new Twilight(AdderDay, AdderNight),
+                    ReedDay or ReedNight => reed ??= new Twilight(ReedDay, ReedNight),
                     _ => null
                 };
                 if (page != null && page.Atlas) return page.Pose(sheet, index, original, light, collecting);
@@ -432,7 +464,9 @@ namespace CavesOfOoo.Rendering
             grazer?.Dispose();
             herd?.Dispose();
             gin?.Dispose();
-            grazer = gin = herd = null;
+            adder?.Dispose();
+            reed?.Dispose();
+            grazer = gin = herd = adder = reed = null;
         }
     }
 }

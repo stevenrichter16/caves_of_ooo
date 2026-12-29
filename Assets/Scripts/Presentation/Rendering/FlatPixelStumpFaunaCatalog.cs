@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
         public const string YellowfootWayfarerResourcePath = "Sprites/Actors/yellowfoot_wayfarer_sheet";
         public const string WardlineResourcePath = "Sprites/Actors/wardline_sheet";
         public const string SariSnakeResourcePath = "Sprites/Actors/sari_snake_sheet";
+        const string SariRest = FieldBehaviorArt.BodyPrefix + "sari_snake";
         public const string SummitSingerResourcePath = "Sprites/Environment/summit_singer";
         public const string BrocchiniaSentinelResourcePath = "Sprites/Environment/brocchinia_sentinel";
         public const string SkySariResourcePath = "Sprites/Environment/sky_sari";
@@ -30,7 +31,7 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Texture2D>(YellowfootWayfarerResourcePath), Resources.Load<Texture2D>(WardlineResourcePath),
                 Resources.Load<Texture2D>(SariSnakeResourcePath), Resources.Load<Texture2D>(SummitSingerResourcePath),
                 Resources.Load<Texture2D>(BrocchiniaSentinelResourcePath), Resources.Load<Texture2D>(SkySariResourcePath),
-                Resources.Load<Texture2D>(MawToadResourcePath)) { }
+                Resources.Load<Texture2D>(MawToadResourcePath), Resources.Load<Texture2D>(SariRest)) { }
 
         /// <summary>Optional sheets fail independently. Explicit null/malformed
         /// injection never reloads resources or changes a borrowed texture.</summary>
@@ -46,12 +47,19 @@ namespace CavesOfOoo.Rendering
         /// five/eight-input callers omit it without an implicit resource load.</summary>
         public FlatPixelStumpFaunaCatalog(Texture2D cascade, Texture2D glasspane, Texture2D yellowfoot,
             Texture2D wardlineSheet, Texture2D sari, Texture2D singer, Texture2D sentinel, Texture2D sky, Texture2D maw)
+            : this(cascade, glasspane, yellowfoot, wardlineSheet, sari, singer, sentinel, sky, maw, null) { }
+
+        FlatPixelStumpFaunaCatalog(Texture2D cascade, Texture2D glasspane, Texture2D yellowfoot,
+            Texture2D wardlineSheet, Texture2D sari, Texture2D singer, Texture2D sentinel, Texture2D sky, Texture2D maw,
+            Texture2D sariRest)
         {
             cascadeFather = Build(cascade, "CascadeFather");
             glasspaneFrog = Build(glasspane, "GlasspaneFrog");
             yellowfootWayfarer = Build(yellowfoot, "YellowfootWayfarer");
             wardline = Build(wardlineSheet, "Wardline");
-            sariSnake = Build(sari, "SariSnake");
+            sariSnake = sariRest && sariRest.width == 16 && sariRest.height == 24
+                ? BuildFrame(sariRest, new Rect(0, 0, 16, 24), "SariSnake")
+                : Build(sari, "SariSnake");
             summitSinger = BuildSquare(singer, "SummitSinger");
             brocchiniaSentinel = BuildSquare(sentinel, "BrocchiniaSentinel");
             skySari = BuildSquare(sky, "SkySari");

@@ -8,6 +8,26 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Viper", "Live16x24/north-works", 96, 80)]
+        [TestCase("Magpie", "Live16x24/north-works", 80, 96)]
+        [TestCase("Scorpion", "Environment/scorpion_sand", 0, 16)]
+        public void WildlifeUsesOnlyTheRegisteredRestingCell(string id, string path, int rest, int other)
+        {
+            var owner = Add(id);
+            var texture = Resources.Load<Texture2D>("Sprites/" + path);
+            Assert.NotNull(texture);
+            string Match(int x, int h)
+            {
+                var sprite = Sprite.Create(texture, new Rect(x, 0, 16, h),
+                    new Vector2(.5f, .5f), 16, 0, SpriteMeshType.FullRect);
+                try { return FieldBehaviorArt.Sheet(owner, sprite); }
+                finally { Object.DestroyImmediate(sprite); }
+            }
+            Assert.AreEqual(id, Match(rest, 24));
+            Assert.IsNull(Match(other, 24));
+            Assert.IsNull(Match(rest, 16));
+        }
+
         [TestCase("ReedbackGrazer", "11.3")]
         [TestCase("Furrowstalker", "11.3")]
         [TestCase("GinFrog", "16.8")]
@@ -18,6 +38,14 @@ namespace CavesOfOoo.Tests
         [TestCase("GroveLanternMoth", "6.5")]
         [TestCase("CaveBat", "2.3")]
         [TestCase("GiantSpider", "6.5")]
+        [TestCase("Viper", "16.13")]
+        [TestCase("Viper", "11.3")]
+        [TestCase("SariSnake", "2.3")]
+        [TestCase("SariSnake", "11.3")]
+        [TestCase("Scorpion", "16.13")]
+        [TestCase("Magpie", "11.3")]
+        [TestCase("Reedfrog", "2.3")]
+        [TestCase("Reedfrog", "16.8")]
         public void WildIdlesPerformAllTenWithoutTimeOrMovement(string id, string address)
         {
             zone = Attach("Overworld." + address + ".0");
@@ -172,6 +200,16 @@ namespace CavesOfOoo.Tests
         [TestCase("SimaSteward")]
         [TestCase("Riverwarden")]
         [TestCase("GiantSpider")]
+        [TestCase("Viper")]
+        [TestCase("Viper-Field")]
+        [TestCase("Viper-Field-Night")]
+        [TestCase("SariSnake")]
+        [TestCase("SariSnake-Field")]
+        [TestCase("Scorpion")]
+        [TestCase("Magpie")]
+        [TestCase("Reedfrog")]
+        [TestCase("Reedfrog-Marsh")]
+        [TestCase("Reedfrog-Marsh-Night")]
         public void WildIdlesMatchAtTheLoopSeam(string sheet)
         {
             using var art = new FieldBehaviorArt();

@@ -5,12 +5,16 @@ import sys
 from functools import partial
 from pathlib import Path
 
+import banks
 import bodies
 import close
 import grazer
 import marsh
 import pack
 import regional
+import serpents
+import shore
+import sting
 import wings
 from PIL import Image, ImageDraw
 
@@ -29,6 +33,28 @@ ACTORS = {
     "CaveBat": (wings, "Environment/cave_bat"),
     "GiantSpider": (wings, "Environment/giant_spider"),
 }
+RESIDENTS = {
+    "Viper": serpents, "SariSnake": serpents, "Scorpion": sting,
+    "Magpie": shore, "Reedfrog": shore,
+}
+
+
+def resident_bodies():
+    """Use the same native cells as the field, including the actual local shadows."""
+    def cell(path, x=0):
+        with Image.open(SPRITES / (path + ".png")) as source:
+            return source.crop((x, 0, x + 16, 24)).convert("RGBA")
+
+    yield "Viper", cell("Live16x24/north-works", 96)
+    yield "SariSnake", serpents.sari_body()
+    yield "Scorpion", cell("Environment/scorpion_sand")
+    yield "Magpie", cell("Live16x24/north-works", 80)
+    yield "Reedfrog", cell("Live16x24/reedfrog")
+    yield "SariSnake-Field", serpents.bands_body()
+    for dusk in (False, True):
+        suffix = "-Night" if dusk else ""
+        yield "Viper-Field" + suffix, banks.bank_body("Viper", dusk)
+        yield "Reedfrog-Marsh" + suffix, banks.bank_body("Reedfrog", dusk)
 
 
 def pond(draw, local, i, t):
@@ -71,6 +97,9 @@ def sheets():
         if species == "GroveLanternMoth":
             local = wings.lantern_body()
             yield species + "-Grove", partial(kit.draw, species, body=local)
+    for name, body in resident_bodies():
+        species = name.partition("-")[0]
+        yield name, partial(RESIDENTS[species].draw, species, body=body)
 
 
 def close_quarters(folder):
@@ -122,6 +151,7 @@ def build(folder):
     rest.mkdir(exist_ok=True)
     for name in bodies.BODIES:
         bodies.draw(name).save(rest / ("wild_" + name + ".png"), optimize=True)
+    serpents.sari_body().save(rest / "wild_sari_snake.png", optimize=True)
     close_quarters(folder)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))
@@ -151,6 +181,7 @@ def build(folder):
         atlas.save(folder / (name + ".png"), optimize=True)
         print(name, diversity)
     titles = {k: m.BEHAVIORS[k] for k, (m, _) in ACTORS.items()}
+    titles.update({k: m.BEHAVIORS[k] for k, m in RESIDENTS.items()})
     assert all(len(set(row)) == 10 for row in titles.values())
     path = (
         folder / "behaviors.json"

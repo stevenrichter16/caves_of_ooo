@@ -1,7 +1,7 @@
 """Rebuild native wildlife in a temporary directory and verify what Unity imports.
 
 Run with Python 3, Pillow and optionally --baseline GIT_REV for pixel counts.
-The comparison covers the ten primary sheets and their five regional variants.
+Compare all sheets present at the baseline, including regional variants.
 """
 
 import argparse
@@ -35,6 +35,7 @@ def check_import(path):
     expected = {
         "enableMipMap: 0", "filterMode: 0", "wrapU: 1", "wrapV: 1",
         "spritePixelsToUnits: 16", "textureCompression: 0",
+        "isReadable: 1",
         "spritePivot: {x: 0.5, y: 0.5}",
     }
     require(expected <= fields, f"{meta}: missing {sorted(expected - fields)}")
@@ -68,6 +69,7 @@ def check_atlas(atlas, name, roots, compact=False):
                 # either facing. Keep both wingtips inside the active row.
                 require(box[0] > 0 and box[2] < 32 and box[1] >= 4, f"{label}: clipped fly {box}")
             if (compact or name.startswith("GroveLanternMoth")
+                    or name.partition("-")[0] in build.RESIDENTS
                     or name in ("GiantSpider", "SimaSteward", "BrittleHound", "CaveBat")):
                 l, t, r, b = box
                 require(l >= 8 and r <= 24 and t >= 4 and b <= 28, f"{label}: outside cell {box}")
@@ -80,11 +82,15 @@ def verify(export, rev):
     manifest = Path(build.__file__).with_name("behaviors.json")
     names = json.loads(manifest.read_bytes())
     require((export / manifest.name).read_bytes() == manifest.read_bytes(), "Manifest differs")
-    require(list(names) == list(build.ACTORS) and len(names) == 10, "Unexpected cast or order")
+    require(len(build.ACTORS) == 10 and len(build.RESIDENTS) == 5, "Unexpected cast size")
+    require(list(names) == [*build.ACTORS, *build.RESIDENTS], "Unexpected cast or order")
     for species, actions in names.items():
         require(len(actions) == len(set(actions)) == 10, f"{species}: expected ten unique gestures")
     if rev:
-        require(manifest.read_bytes() == at_revision(rev, manifest), "Baseline behavior order changed")
+        prior_names = json.loads(at_revision(rev, manifest))
+        require(len(prior_names) in (10, 15)
+                and list(prior_names.items()) == list(names.items())[:len(prior_names)],
+                "Baseline behavior order changed")
 
     expected = {p.relative_to(export) for p in export.rglob("*.png")}
     installed = {p.relative_to(root) for p in root.rglob("*.png")}
@@ -96,19 +102,27 @@ def verify(export, rev):
             require(source.mode == "RGBA" and source.tobytes() == current.tobytes(),
                     f"{file}: installed pixels differ from generator")
             if file.parent.name == "Bodies":
-                require(source.size == (16, 16), f"{file}: unexpected body size")
+                size = (16, 24) if file.name == "wild_sari_snake.png" else (16, 16)
+                require(source.size == size, f"{file}: unexpected body size")
 
     sheets = sorted(p for p in expected if len(p.parts) == 1)
     regional = {"GinFrog-Marsh", "GinFrog-Marsh-Night", "GroveLanternMoth-Grove",
-                "ReedbackGrazer-Field", "ReedbackGrazer-Field-Night"}
+                "ReedbackGrazer-Field", "ReedbackGrazer-Field-Night",
+                "Viper-Field", "Viper-Field-Night", "Reedfrog-Marsh",
+                "Reedfrog-Marsh-Night", "SariSnake-Field"}
     require({p.stem for p in sheets} == set(names) | regional, "Unexpected primary or regional sheets")
     rest = {}
+    native = dict(build.resident_bodies())
     for file in sheets:
         name = file.stem
         atlas = decoded(root / file, (576, 640))
         rest[name] = atlas.crop((0, 0, 32, 32)).tobytes()
+        if name.partition("-")[0] in build.RESIDENTS:
+            centered = Image.new("RGBA", (32, 32))
+            centered.paste(native[name], (8, 4))
+            require(rest[name] == centered.tobytes(), f"{name}: standing body differs")
         check_atlas(atlas, name, [rest[name]] * 10)
-        if rev:
+        if rev and name.partition("-")[0] in prior_names:
             prior = decoded(BytesIO(at_revision(rev, root / file)), atlas.size)
             # Each gesture occupies two consecutive rows of 18 frames.
             counts = []
@@ -126,8 +140,10 @@ def verify(export, rev):
         check_atlas(atlas, key, [rest[n] for n in owners], compact=True)
     compact = {Path("Context") / (n + ".png") for n in contexts}
     bodies = {Path("Bodies") / ("wild_" + n + ".png") for n in build.bodies.BODIES}
+    bodies.add(Path("Bodies/wild_sari_snake.png"))
     require(set(sheets) | compact | bodies == expected, "Unexpected context or body textures")
-    print(f"Verified {len(expected)} textures, 100 gestures, 5,400 regular and 360 compact poses.")
+    print(f"Verified {len(expected)} textures, {len(names)*10} gestures, "
+          f"{len(sheets)*360:,} regular and 360 compact poses.")
 
 
 if __name__ == "__main__":

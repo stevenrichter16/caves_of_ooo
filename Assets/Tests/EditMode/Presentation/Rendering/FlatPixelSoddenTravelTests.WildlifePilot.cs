@@ -81,6 +81,31 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void SariSnakeRestCoversOnlyTheNewVerticalEyeDuringTheStationaryBlink()
+        {
+            var owner = Add("SariSnake");
+            using var catalog = new FlatPixelStumpFaunaCatalog();
+            using var lids = new FlatBlinkAtlas(false);
+            using var sample = new BodySample();
+            Assert.True(catalog.TryResolve(owner, out var tile));
+            Assert.True(sample.Read(tile.sprite));
+            int index = lids.Identify(tile.sprite);
+            Assert.GreaterOrEqual(index, 0);
+            var mask = ClosedLidPixels(lids.Pose(index, true));
+            for (int y = 0; y < 24; y++)
+            for (int x = 0; x < 16; x++)
+            {
+                bool eye = x == 6 && (y == 11 || y == 12);
+                Assert.AreEqual(eye ? 255 : 0, (int)mask[y * 16 + x].a);
+                if (!eye) continue;
+                var color = sample.Pixel(x, y);
+                Assert.AreEqual(255, (int)color.a);
+                Assert.Greater(color.r, color.g);
+                Assert.Greater(color.r, mask[y * 16 + x].r);
+            }
+        }
+
         [TestCase("Riverwarden", "riverwarden", 7, 7, 2)]
         [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 6, 1)]
         [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
@@ -186,6 +211,16 @@ namespace CavesOfOoo.Tests
         [TestCase("GroveLanternMoth", "6.5", "-Grove")]
         [TestCase("CaveBat", "2.3", "")]
         [TestCase("GiantSpider", "6.5", "")]
+        [TestCase("Viper", "16.13", "")]
+        [TestCase("Viper", "11.3", "-Field")]
+        [TestCase("Viper", "11.3", "-Field-Night")]
+        [TestCase("SariSnake", "2.3", "")]
+        [TestCase("SariSnake", "11.3", "-Field")]
+        [TestCase("Scorpion", "16.13", "")]
+        [TestCase("Magpie", "11.3", "")]
+        [TestCase("Reedfrog", "2.3", "")]
+        [TestCase("Reedfrog", "16.8", "-Marsh")]
+        [TestCase("Reedfrog", "16.8", "-Marsh-Night")]
         public void WildlifeStudyCyclesTheSubmittedBodyAndLeavesNoSaveChange(string id, string address, string variant)
         {
             // The unmodified, shorter grazer is an opening character.

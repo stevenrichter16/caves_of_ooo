@@ -10,6 +10,8 @@ namespace CavesOfOoo.Tests
     {
         [TestCase("ReedbackGrazer", "11.3", "-Field")]
         [TestCase("GinFrog", "16.8", "-Marsh")]
+        [TestCase("Viper", "11.3", "-Field")]
+        [TestCase("Reedfrog", "16.8", "-Marsh")]
         public void WildlifeTwilightMatchesThePaintedBodyAndKeepsItsPhase(string id, string address, string region)
         {
             zone = Attach("Overworld." + address + ".0");
@@ -71,6 +73,8 @@ namespace CavesOfOoo.Tests
         [TestCase("ReedbackGrazer", "11.3", 3)]
         [TestCase("ReedbackGrazer", "11.3", 1)]
         [TestCase("GinFrog", "16.8", 1)]
+        [TestCase("Viper", "11.3", 1)]
+        [TestCase("Reedfrog", "16.8", 1)]
         public void WildlifeTwilightPublishesAllActiveGesturesOncePerWorldRepaint(
             string species, string address, int spacing)
         {
@@ -122,6 +126,8 @@ namespace CavesOfOoo.Tests
         [TestCase("ReedbackGrazer-Field", -1)]
         [TestCase("ReedbackGrazer-Field", FieldBehaviorArt.Herd)]
         [TestCase("GinFrog-Marsh", -1)]
+        [TestCase("Viper-Field", -1)]
+        [TestCase("Reedfrog-Marsh", -1)]
         public void WildlifeTwilightUsesTheTwoEndpointDrawingsAtEveryLightStep(string day, int row)
         {
             using var art = new FieldBehaviorArt();

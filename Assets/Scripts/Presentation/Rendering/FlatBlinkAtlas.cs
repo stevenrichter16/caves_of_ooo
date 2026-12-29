@@ -107,6 +107,7 @@ namespace CavesOfOoo.Rendering
                 Face("yellowfoot_wayfarer_sheet",7,9,21,0x69643b);
                 Face("wardline_sheet",6,10,21,0x3e542d);
                 Face("sari_snake_sheet",6,10,21,0x50332e);
+                Register("wild_sari_snake",0,new Lid(6,-1,11,0x352633,1,2));
                 Register("scorpion_sand",0,new Lid(6,9,15,0x773927));
                 // Square icons are centered with four pixels above and below.
                 void Square(string source,int left,int right,int y,int skin,int width=1)

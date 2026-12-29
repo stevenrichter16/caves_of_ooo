@@ -1,5 +1,5 @@
-// First-five static reuse contract. Reflection allows genuine RED before the
-// optional catalog exists; public world, submitted paint and reader paths lead.
+// The field and authorized readers share one resting cell. Explicit sheet
+// injection keeps the original South-idle contract for all five species.
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -49,11 +49,19 @@ namespace CavesOfOoo.Tests
         FlatPixelGreyboxCell View(int x = X, int y = Y)
         { Assert.True(world.TryResolvePresentation(zone, x, y, out var value)); return value; }
         static Texture2D Resource(string species)
-        { int index = Array.IndexOf(Species, species); Assert.GreaterOrEqual(index, 0); var texture = Resources.Load<Texture2D>("Sprites/Actors/" + Sheets[index]); Assert.NotNull(texture); return texture; }
+        {
+            int index = Array.IndexOf(Species, species);
+            Assert.GreaterOrEqual(index, 0);
+            var path = species == "SariSnake" ? "Sprites/Live16x24/Wildlife/Bodies/wild_sari_snake"
+                : "Sprites/Actors/" + Sheets[index];
+            var texture = Resources.Load<Texture2D>(path);
+            Assert.NotNull(texture);
+            return texture;
+        }
         static void Native(Tile tile, Texture2D texture)
         {
             Assert.NotNull(tile); Assert.NotNull(tile.sprite); Assert.AreSame(texture, tile.sprite.texture);
-            Assert.AreEqual(new Rect(0, 360, 16, 24), tile.sprite.rect);
+            Assert.AreEqual(new Rect(0, texture.height == 24 ? 0 : 360, 16, 24), tile.sprite.rect);
             Assert.AreEqual(new Vector2(8, 12), tile.sprite.pivot); Assert.AreEqual(16, tile.sprite.pixelsPerUnit);
             Assert.AreEqual(Tile.ColliderType.None, tile.colliderType);
         }
@@ -76,10 +84,13 @@ namespace CavesOfOoo.Tests
         { var result = ExamineDocumentBuilder.BuildWorld(owner, zone, zone.GetEntityCell(owner), viewer); Assert.NotNull(result); Assert.True(ExamineDocumentBuilder.IsCurrentSubject(result)); return result; }
 
         [TestCase("CascadeFather")] [TestCase("GlasspaneFrog")] [TestCase("YellowfootWayfarer")] [TestCase("Wardline")] [TestCase("SariSnake")]
-        public void ActualWorldAndAuthorizedReaderShareTheExactApprovedSouthIdleCell(string species)
+        public void ActualWorldAndAuthorizedReaderShareTheExactNativeRestingCell(string species)
         {
             var owner = Add(species); var viewer = Add("Player", X - 1, Y); var events = new RenderProbe(); owner.AddPart(events);
-            var texture = Resource(species); Assert.AreEqual(64, texture.width); Assert.AreEqual(384, texture.height);
+            bool single = species == "SariSnake";
+            var texture = Resource(species);
+            Assert.AreEqual(single ? 16 : 64, texture.width);
+            Assert.AreEqual(single ? 24 : 384, texture.height);
             var view = View(); Assert.AreSame(owner, view.Owner); Assert.True(view.NativeForeground, "The actual body is still a glyph."); Native(view.ForegroundTile, texture); White(view.ForegroundColor);
             using (var paint = new Paint(world, zone)) using (var portraits = Portraits())
             {
@@ -87,11 +98,25 @@ namespace CavesOfOoo.Tests
                 Assert.True(world.TryGetPresentationSubjectSprite(zone, owner, X, Y, out var sprite, out var tint));
                 Assert.AreSame(view.ForegroundTile.sprite, sprite); White(tint);
                 var document = Document(owner, viewer); var image = portraits.GetPortrait(document, paint.Renderer);
-                Assert.AreSame(texture, image.Texture); Assert.AreEqual(new Rect(0, .9375f, .25f, .0625f), image.Uv); Assert.False(image.IsModel);
+                Assert.AreSame(texture, image.Texture);
+                Assert.AreEqual(single ? new Rect(0, 0, 1, 1) : new Rect(0, .9375f, .25f, .0625f), image.Uv);
+                Assert.False(image.IsModel);
                 Assert.AreEqual(count, events.Renders, "Readers must not dispatch a Render event.");
                 zone.GetCell(X, Y).IsVisible = false; paint.Dirty(X, Y); paint.Step();
                 Assert.IsNull(paint.At(X, Y)); Assert.IsNull(portraits.GetPortrait(document, paint.Renderer).Texture);
             }
+        }
+
+        [Test]
+        public void ExplicitLegacySariSheetKeepsItsSouthCellAndDoesNotBorrowTheNewMotion()
+        {
+            var old = Resources.Load<Texture2D>(FlatPixelStumpFaunaCatalog.SariSnakeResourcePath);
+            Assert.NotNull(old);
+            using var catalog = new FlatPixelStumpFaunaCatalog(null, null, null, null, old);
+            var owner = Owner("SariSnake");
+            Assert.True(catalog.TryResolve(owner, out var tile));
+            Native(tile, old);
+            Assert.IsNull(FieldBehaviorArt.Sheet(owner, tile.sprite));
         }
 
         [TestCase("CascadeFather")] [TestCase("GlasspaneFrog")] [TestCase("YellowfootWayfarer")] [TestCase("Wardline")] [TestCase("SariSnake")]
