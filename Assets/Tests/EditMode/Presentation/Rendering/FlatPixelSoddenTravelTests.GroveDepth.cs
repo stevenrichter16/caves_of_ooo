@@ -10,8 +10,8 @@ namespace CavesOfOoo.Tests
         [Test]
         public void GroveDepthFollowsAnElderFootAcrossFogAndIncrementalFelling()
         {
-            zone = Attach("Overworld.6.5.0");
-            const int x = 32, y = 15;
+            zone = Attach("Overworld.4.0.0");
+            const int x = 71, y = 9;
             var tree = Add("Tree", x, y);
             using var paint = new Paint(world, zone);
             paint.Step();

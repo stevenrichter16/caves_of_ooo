@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
         private readonly HashSet<int> mendleaf = new HashSet<int>();
         private int[] duff;
         private readonly Tile[] forestFrames = new Tile[4];
-        private string gladeID;
+        private Zone glade;
         private int gladeSeed;
         private bool raining;
         private int showerWindow = -1;
@@ -22,11 +22,11 @@ namespace CavesOfOoo.Rendering
         private void PrepareGrove(Zone zone)
         {
             int seed = WorldLocationContext.For(zone).WorldSeed;
-            if (gladeID == zone.ZoneID && gladeSeed == seed) return;
+            if (glade == zone && gladeSeed == seed) return;
             // An underground chamber has a root mat, never an invented surface trail.
             if (FlatPixelGrovelandsMaterialsCatalog.IsBelowSurface(zone))
             {
-                gladeID = null;
+                glade = null;
                 return;
             }
             // Authored mouths bypass wilderness. A single broad way to
@@ -58,9 +58,8 @@ namespace CavesOfOoo.Rendering
                 int code = corners[i]+3*corners[i+1]+9*corners[i+stride]+27*corners[i+stride+1];
                 duff[y*Zone.Width+x]=PeatWorksPalette.MossFrame(code,Pattern(x+mx*Zone.Width,y+my*Zone.Height));
             }
-            gladeID=zone.ZoneID;
-            groveX = mx * Zone.Width;
-            groveY = my * Zone.Height;
+            glade=zone;
+            PrepareElder(zone,plan);
             gladeSeed=seed;
             showerWindow=-1;
         }
@@ -69,7 +68,7 @@ namespace CavesOfOoo.Rendering
         // previously painted plants on that transition. No per-frame search.
         internal void CheckGroveRain(Zone zone, ZoneRenderer renderer)
         {
-            if (!grove || zone.ZoneID!=gladeID || !RefreshRain(zone)) return;
+            if (!grove || zone!=glade || !RefreshRain(zone)) return;
             foreach (int cell in mendleaf)
                 renderer.MarkCellDirty(cell%Zone.Width,cell/Zone.Width,"Mendleaf.Rain");
         }
@@ -87,7 +86,7 @@ namespace CavesOfOoo.Rendering
 
         private void GroveGround(Zone zone,int x,int y,Tile original,ref Tile ground)
         {
-            if (original is null || gladeID != zone.ZoneID) return;
+            if (original is null || glade != zone) return;
             // Most cells use the same four source tiles. Avoid crossing into
             // Unity to read the sprite and texture again for every grass cell.
             if (!ReferenceEquals(original,forestFrames[0]) && !ReferenceEquals(original,forestFrames[1])

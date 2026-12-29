@@ -92,7 +92,7 @@ namespace CavesOfOoo.Rendering
             if (!ReferenceEquals(branchHere,null) && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
                 plants.b = (byte)(Crown + _peatWorks.BranchRow);
             windDirty |= before.r != plants.r || before.g != plants.g || before.b != plants.b;
-            if (leafBiome==BiomeType.Grovelands)
+            if (leafBiome==BiomeType.Grovelands && _peatWorks?.HasElderSite==true)
             {
                 elderWood ??= new ElderWood();
                 elderWood.Observe(zone, pos, revealHere, ReferenceEquals(elderHere,null)

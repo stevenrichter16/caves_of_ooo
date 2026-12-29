@@ -87,8 +87,17 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(enemy,View(X,Y-1).Owner);
             Assert.AreSame(root,paint.At(X,Y));
             Breeze(LeafAt(paint,X,Y-1));
+            var leaves=paint.Renderer.transform.parent.Find("Foreground branches").GetComponent<Tilemap>();
+            var cell=new Vector3Int(X,Zone.Height-Y,0);
+            Assert.Greater(leaves.GetColor(cell).a,.8f,"Creatures still have cover");
             Assert.True(zone.RemoveEntity(enemy));
+            var player=Add("Player",X,Y-1);
             paint.Dirty(X,Y-1);paint.Step();
+            Assert.AreSame(top,LeafAt(paint,X,Y-1));
+            Assert.Less(leaves.GetColor(cell).a,.25f,"Keep the player's outline clear");
+            Assert.True(zone.RemoveEntity(player));
+            paint.Dirty(X,Y-1);paint.Step();
+            Assert.AreEqual(1f,leaves.GetColor(cell).a);
             Assert.AreSame(root,paint.At(X,Y));
             Assert.AreSame(top,LeafAt(paint,X,Y-1));
             zone.GetCell(X,Y).IsVisible=false;

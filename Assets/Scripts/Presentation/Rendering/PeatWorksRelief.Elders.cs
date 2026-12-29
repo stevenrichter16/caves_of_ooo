@@ -1,3 +1,4 @@
+using CavesOfOoo.Core;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -5,23 +6,82 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        // Only a visible, non-fruiting surface tree can own one. A stable
-        // lottery keeps neighboring trunks unchanged after felling or travel.
-        private const uint TreesPerElder = 6;
-        private int groveX, groveY;
+        private (int x, int y, int variant) elderSite = (-1, -1, -1);
+        internal bool HasElderSite => grove && glade != null && elderSite.variant >= 0;
         private Tile[] trunks, roots, flares;
         internal Tile ElderFlare { get; private set; }
         private bool triedElders;
         internal Tile ElderHere { get; private set; }
         internal Color ElderLight => Color.Lerp(Color.white, new Color(.49f,.56f,.73f), Step / (float)DuskSteps);
 
-        private int ElderIndex(int x, int y)
+        // The widest elder branch reaches 44 pixels from center. At 16 px
+        // per cell it grazes column three. Allow one more for a small crown.
+        private const int ElderClearance = 4;
+
+        // Rank only isolated trees in the original planting. Felling, fruit,
+        // visibility and formation clearances must never promote a replacement.
+        internal static (int x, int y, int variant) ElderSite(GrovelandsCompositionPlan plan)
         {
-            uint v = unchecked((uint)((groveX+x)*982451653 ^ (groveY+y)*961748927) ^ (uint)gladeSeed*0x9e3779b9u);
+            var site = (-1, -1, -1);
+            if (plan == null || plan.Character == "young fringe" ||
+                !GrovelandsCompositionPlan.IsWildernessZone(plan.ZoneID)) return site;
+
+            // Only the northernmost tree of a column can have an open backdrop.
+            const int lastRow = 16;
+            System.Span<int> first = stackalloc int[Zone.Width];
+            for (int x=0; x<Zone.Width; ++x)
+            {
+                int y=2;
+                while (y<=lastRow && plan.PlantingAt(x,y)!="Tree") ++y;
+                first[x]=y;
+            }
+
+            int best = 100;
+            for (int x=ElderClearance+1; x<Zone.Width-ElderClearance-1; ++x)
+            {
+                int y=first[x];
+                if (y<6 || y>lastRow) continue;
+                int rank=plan.Roll(x,y,397);
+                if (rank>=best) continue;
+                bool clear=true;
+                for (int dx=1; dx<=ElderClearance && clear; ++dx)
+                    clear=first[x-dx]>y && first[x+dx]>y;
+                // Keep the core of the trunk off the travel lanes.
+                for (int row=0; row<=y && clear; ++row)
+                    clear=!plan.IsApproach(x-1,row) && !plan.IsApproach(x,row) && !plan.IsApproach(x+1,row);
+                if (!clear) continue;
+                best=rank;
+                site=(x,y,(int)(TreeHash(plan,x,y) >> 30));
+            }
+            return site;
+        }
+
+        // Older saves may have a different planting. Leave both trees ordinary
+        // in that case, even when a smaller tree starts outside the field of view.
+        private void PrepareElder(Zone zone, GrovelandsCompositionPlan plan)
+        {
+            elderSite=ElderSite(plan);
+            if (elderSite.variant<0) return;
+            for (int y=0; y<=elderSite.y; ++y)
+            for (int x=elderSite.x-ElderClearance; x<=elderSite.x+ElderClearance; ++x)
+            {
+                if (x==elderSite.x && y==elderSite.y) continue;
+                foreach (var obj in zone.GetCell(x,y).Objects)
+                    if (obj.BlueprintName=="Tree")
+                    {
+                        elderSite=(-1,-1,-1);
+                        return;
+                    }
+            }
+        }
+
+        private static uint TreeHash(GrovelandsCompositionPlan plan, int x, int y)
+        {
+            int worldX=plan.WorldX*Zone.Width+x, worldY=plan.WorldY*Zone.Height+y;
+            uint v = unchecked((uint)(worldX*982451653 ^ worldY*961748927) ^ (uint)plan.Seed*0x9e3779b9u);
             v = unchecked((v ^ (v >> 16))*0x7feb352du);
             v = unchecked((v ^ (v >> 15))*0x846ca68bu);
-            v ^= v >> 16;
-            return v % TreesPerElder == TreesPerElder / 2 ? (int)(v >> 30) : -1;
+            return v ^ (v >> 16);
         }
 
         private bool EnsureElders()
@@ -53,9 +113,9 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        private Tile ElderAt(int x, int y, out Tile root)
+        private Tile ElderAt(out Tile root)
         {
-            int index = ElderIndex(x,y);
+            int index = elderSite.variant;
             root = roots[index];
             ElderFlare = flares[index];
             return trunks[index];

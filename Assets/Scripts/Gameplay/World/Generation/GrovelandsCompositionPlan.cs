@@ -15,8 +15,8 @@ namespace CavesOfOoo.Core
         public readonly string Character;
         private readonly bool[,] approaches = new bool[Zone.Width,Zone.Height];
         private readonly bool[,] openings = new bool[Zone.Width,Zone.Height];
-        // Grass shading reads only the approaches. Build the expensive
-        // basin geometry lazily, once per generated fen, never per render.
+        // Grass shading reads only the approaches. Build the basin lazily
+        // for plans that also need the original planting decisions.
         TendrilFenPlan fen;
         internal TendrilFenPlan Fen => Formation==Formation.TendrilFen
             ? fen ??= new TendrilFenPlan(this) : null;
@@ -124,6 +124,40 @@ namespace CavesOfOoo.Core
             return IsApproach(x,y) || Fen.Reserved(x,y)
                 || Math.Abs(x-FocalX)<7 && Math.Abs(y-FocalY)<3;
         }
+        // The original terrain, before formations clear it or a player harvests
+        // it. Keep this decision independent of entity order and of the turn RNG.
+        internal string PlantingAt(int x, int y)
+        {
+            if (x<2 || y<2 || x>=Zone.Width-2 || y>=Zone.Height-2 || IsReserved(x,y)) return null;
+            if (Field?.Margin(x,y) is string planting) return planting;
+            if (Spring!=null && Spring.TreeAt(x,y)) return "Tree";
+            if (Fen!=null && Fen.Distance(x,y)<=5)
+            {
+                int stand=Roll(x/4,(y+x/4)/3,102);
+                int roll=Roll(x,y,103);
+                if (stand<48 && roll<26) return "Tree";
+                return stand<55 && roll<51 ? "Bush" : null;
+            }
+            if (Wall!=null && Wall.Distance(x,y)<=4)
+            {
+                // Keep a clear first ring around the ends of the returning wall.
+                int patch=Roll(x/4,y/3,181);
+                int fill=Roll(x,y,182);
+                if (patch<34 && fill<19) return "Tree";
+                return patch<41 && fill<40 ? "Bush" : null;
+            }
+            if (Spring!=null && Spring.Fringe(x,y))
+            {
+                int roll=Roll(x,y,207);
+                if (roll<13) return "Tree";
+                return roll<44 ? "Bush" : null;
+            }
+            double growth=Canopy(x,y) + (Character=="young fringe" ? -.04 : Character=="reclaiming thicket" ? .04 : 0);
+            if (growth>.77 && Roll(x,y,31)<60) return "VineWall";
+            if (growth>.60 && Roll(x,y,37)<(Wall!=null || Spring!=null || Field!=null ? 14 : 18)) return "Tree";
+            return growth>.49 && Roll(x,y,41)<10+Moisture(x,y)*10 ? "Bush" : null;
+        }
+
         public double WaterDistance(int x,int y)
         {
             if(Fen!=null && InBounds(x,y))

@@ -126,7 +126,8 @@ namespace CavesOfOoo.Rendering
             hedgerow=formation==Formation.Hedgerow && zone.ZoneID!="Overworld.12.11.0";
             grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
             if(fields)Array.Clear(fieldCells,0,fieldCells.Length);
-            if(grove)
+            if(!grove) glade=null;
+            else
             {
                 PrepareGrove(zone);
                 RefreshRain(zone);
@@ -417,6 +418,10 @@ namespace CavesOfOoo.Rendering
                     if (root>=0)
                     {
                         BranchRow=1;
+                        // Returning ordinary crowns can obscure the player.
+                        // Clear only the player's tile and retain creature cover.
+                        if (flat.Kind==FlatPixelGreyboxKind.Player || flat.Owner?.HasTag("Player")==true)
+                            BranchAlpha=.18f;
                         ForegroundBranch=At(root==x ? PeatWorksPalette.RoundedCrown(x,y+1,
                             OverheadRoot(zone,x-1,y+1)==x,OverheadRoot(zone,x+1,y+1)==x)
                             : PeatWorksPalette.GroveFrame(root,y+1)+1+x-root);
@@ -477,7 +482,7 @@ namespace CavesOfOoo.Rendering
                     var source = SourceAt(zone,x,y).kind;
                     if (source == Source.Elder)
                     {
-                        ElderHere = ElderAt(x, y, out front);
+                        ElderHere = ElderAt(out front);
                         return;
                     }
                     if (source == Source.Crown) WatchRow=-1;
@@ -780,7 +785,7 @@ namespace CavesOfOoo.Rendering
                 {
                     if (!FlatPixelGrovelandsMaterialsCatalog.HasWoodlandCrown(owner,zone,x,y))
                         return entry=(Source.None,0f);
-                    if (gladeID != null && ElderIndex(x,y) >= 0 && EnsureElders())
+                    if (HasElderSite && x==elderSite.x && y==elderSite.y && EnsureElders())
                         return entry=(Source.Elder,1f);
                     return entry=CrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
                         ? (Source.Crown,1f) : (Source.None,0f);
@@ -875,7 +880,7 @@ namespace CavesOfOoo.Rendering
                 return At(lamp).sprite;
             if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int town)
                 return At(town).sprite;
-            if (grove && zone.ZoneID==gladeID && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
+            if (grove && zone==glade && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
                 && catalog.TryResolvePresentation(zone,x,y,out var subject)
                 && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner))
                 && GrovePlant(zone,x,y,owner,subject.GroundTile is FlatPixelGrovelandsMaterialsCatalog.FenTile) is int plant)

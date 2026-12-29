@@ -1615,7 +1615,7 @@ namespace CavesOfOoo.Rendering
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
                 if (ResolvePaint(zone, x, zoneY, out var flat))
                 {
-                    if (leafBiome==BiomeType.Grovelands && !flat.Remembered)
+                    if (leafBiome==BiomeType.Grovelands && _peatWorks?.HasElderSite==true && !flat.Remembered)
                     {
                         revealHere = flat.Kind is FlatPixelGreyboxKind.Actor or FlatPixelGreyboxKind.LooseItem
                             || ElderWood.Protect(flat.Owner);
