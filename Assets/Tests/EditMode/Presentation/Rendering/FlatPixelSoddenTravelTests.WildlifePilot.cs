@@ -57,6 +57,30 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        // A closed lid can be a single pixel. BodySample requires at least
+        // two occupied rows, so read the actual rendered overlay separately.
+        static Color32[] ClosedLidPixels(Sprite overlay)
+        {
+            var sheet = overlay.texture;
+            var prior = RenderTexture.active;
+            var rt = RenderTexture.GetTemporary(sheet.width, sheet.height, 0, RenderTextureFormat.ARGB32);
+            var copy = new Texture2D(16, 24, TextureFormat.RGBA32, false);
+            try
+            {
+                Assert.AreEqual(new Vector2(16, 24), overlay.rect.size);
+                Graphics.Blit(sheet, rt);
+                RenderTexture.active = rt;
+                copy.ReadPixels(overlay.rect, 0, 0, false);
+                return copy.GetPixels32();
+            }
+            finally
+            {
+                RenderTexture.active = prior;
+                RenderTexture.ReleaseTemporary(rt);
+                UnityEngine.Object.DestroyImmediate(copy);
+            }
+        }
+
         [TestCase("Riverwarden", "riverwarden", 7, 7, 2)]
         [TestCase("PrickleBrowGecko", "pricklebrow_gecko", 12, 3, 1)]
         [TestCase("Furrowstalker", "furrowstalker", 11, 8, 1)]
@@ -77,12 +101,18 @@ namespace CavesOfOoo.Tests
                     Assert.AreEqual(articulated ? blueprint : null, FieldBehaviorArt.Sheet(owner, sprite));
                     int index = lids.Identify(sprite);
                     Assert.GreaterOrEqual(index, 0);
-                    Assert.True(sample.Read(lids.Pose(index, true)));
-                    for (int j = 0; j < sample.Height; j++)
-                    for (int i = 0; i < sample.Width; i++)
+                    Assert.True(sample.Read(sprite), path + name);
+                    var mask = ClosedLidPixels(lids.Pose(index, true));
+                    for (int j = 0; j < 24; j++)
+                    for (int i = 0; i < 16; i++)
                     {
                         bool overEye = j == 19 - y && i >= x && i < x + size;
-                        Assert.AreEqual(overEye, sample.Pixel(i, j).a != 0, path + name);
+                        var lid = mask[j * 16 + i];
+                        Assert.AreEqual(overEye ? 255 : 0, (int)lid.a, path + name);
+                        if (!overEye) continue;
+                        var eye = sample.Pixel(i, j - 4);
+                        Assert.AreEqual(255, (int)eye.a, path + name);
+                        Assert.Greater(eye.r, lid.r, path + name);
                     }
                 }
                 finally { UnityEngine.Object.DestroyImmediate(sprite); }
