@@ -234,49 +234,59 @@ def moth(index, t, body):
         lift = a * 1.7 * sin(2 * wave)
         flash = a * t * 3
         feel = hold(t, 0.08, 0.21, 0.74, 0.96)
+        curl = ease(-y, 0.4, 1.6) * feel
         for s in (-1, 1):
             if feel > 0.15:
-                end = (7.5 + s * (3 + feel * 1.6), y + 1 - 4 * feel)
+                end = (7.5 + s * (3 + feel * 1.6), y + 1 - (4 - curl) * feel)
                 scene.line(INK, (7.5 + s, y + 2), end)
                 scene.glint(*end, max(0.35, 0.65 + sin(3 * wave) * 0.35))
     elif index == 1:  # Dust falls in discrete showers after each shake.
         shake = hold(t, 0.08, 0.17, 0.46, 0.59)
-        lift = 4 * shake * sin(7 * wave)
-        reach = 1 - 0.43 * shake * abs(sin(7 * wave))
+        # The downstroke is stronger. Recenter as the wings spread.
+        stroke = sin(7 * wave)
+        lift = shake * (4 * stroke - 2 * max(0, stroke) ** 4)
+        reach = 1 - 0.43 * shake * abs(stroke)
         y = -3 * hold(t, 0, 0.22, 0.55, 0.88)
-        x = shake * cos(7 * wave)
+        x = shake * cos(7 * wave) * 1.5 * abs(stroke)
         for i in range(22):
             p = (t - 0.12 - 0.016 * i) / 0.49
             if 0 < p < 1:
                 s = 1 - 2 * (i % 2)
-                px = 7.5 + s * (2 + i % 6 + 1.8 * sin(6 * p + i))
-                py = 5 + 15 * p + 0.7 * sin(10 * p + i)
+                drift = 0.9 if i % 6 == 5 else 1.8
+                px = 7.5 + s * (2 + i % 6 + drift * sin(6 * p + i))
+                py = 5 + 15 * p + 0.7 * sin(10 * p + i) - 1.25 * p**6
                 scene.dot(px, py, (GOLD, MINT, MILK)[i % 3] if p < 0.74 else EMBED)
     elif index == 2:  # Cut across the spore's path, overshoot, turn back.
 
         def trail(u):
-            return 20 - 25 * u, 1 + 4 * sin(1.45 * TAU * u + 1)
+            drop = 5 * ease(u, 0.19, 0)
+            return 13 - 13 * u, 1.5 + 3.5 * sin(1.45 * TAU * u + 1) - drop
 
         sx, sy = trail(t)
         scene.glint(sx, sy, a * (0.76 + 0.23 * cos(4 * wave)))
         if a > 0.5:
             scene.dot(sx + 1, sy - 1, EMBED)
             scene.dot(sx + 2, sy - 2, MINT)
-        x = 4 * hold(t, 0.04, 0.24, 0.3, 0.48) - 4 * hold(t, 0.45, 0.7, 0.75, 0.96)
-        y = a * (-0.75 - 2.35 * sin(wave * 1.6 - 1.7))
+        x = 2 * hold(t, 0.04, 0.24, 0.3, 0.48) - 2 * hold(t, 0.52, 0.7, 0.75, 0.96)
+        beat = sin(6 * wave)
+        bank = -x / 7 * (1 - abs(beat))
+        y = a * (1.6 - 2 * sin(wave * 1.6 - 1.7))
         tilt = a * 2 * sin(wave)
         angle = a * (-27 * cos(wave))
-        lift = a * 3 * sin(6 * wave)
-        reach = 1 - 0.46 * a * abs(sin(6 * wave))
+        lift = a * 3 * beat
+        reach = 1 - a * (0.19 + 0.27 * abs(beat))
     elif index == 3:
         # A falling bead catches on the uncoiling mouthpart.
         tongue = hold(t, 0.09, 0.33, 0.56, 0.76)
         y = -2 * a + 2 * b
         lift = a * (1.8 + sin(4 * wave))
-        reach = 1 - 0.24 * b
+        # Tuck the right wing until the drop has cleared it.
+        tuck = 0.28 * hold(t, 0, 0.085, 0.19, 0.3)
+        reach = 1 - 0.24 * b - tuck
+        bank = -tuck
         if 0.02 < t < 0.64:
-            sx = 16 - 6 * ease(t, 0.30, 0.64)
-            sy = min(15, -5 + 20 * ease(t, 0.02, 0.39)) - 4 * ease(t, 0.52, 0.68)
+            sx = 14 - 4 * ease(t, 0.38, 0.64)
+            sy = min(15, -2 + 17 * ease(t, 0.02, 0.39)) - 4 * ease(t, 0.52, 0.68)
             scene.line((100, 168, 193), (sx, sy - 2), (sx, sy + 1))
             scene.line(SILK, (sx - 1, sy), (sx + 1, sy))
             scene.dot(sx, sy - 1, MILK)
@@ -293,11 +303,11 @@ def moth(index, t, body):
                 scene.dot(*end, GOLD)
     elif index == 5:
         # Slow, asymmetric seesaw, two quick wingbeats to climb home.
-        y = -5 * hold(t, 0, 0.16, 0.22, 0.65) + 7 * hold(t, 0.28, 0.72, 0.76, 0.93)
-        x = 5 * a * sin(1.72 * wave)
+        y = -4 * hold(t, 0, 0.16, 0.22, 0.65) + 6 * hold(t, 0.28, 0.72, 0.76, 0.93)
+        x = 2.2 * hold(t, 0, 0.15, 0.85, 0.96) * sin(1.72 * wave + 0.17)
         angle = 36 * a * cos(1.72 * wave)
         lift = -a * 1.5 + 4 * sin(6 * wave) * hold(t, 0.69, 0.76, 0.89, 1)
-        bank = 0.23 * a * sin(wave)
+        bank = -x / 15
         reach = 1 - 0.26 * a
     elif index == 6:
         reach = 1 - 0.78 * b
@@ -314,37 +324,45 @@ def moth(index, t, body):
                     0.48 + 0.25 * sin(i + 3 * wave),
                 )
     elif index == 7:
-        # The visitor circles behind the far wing, then passes in front.
-        x = 3.5 * a * cos(wave)
-        y = 3 * a * sin(wave)
+        # Dip beneath the visitor on its far arc. Fold both wings
+        # inward at the east turn as the visitor passes in front.
+        beat = cos(5 * wave)
+        x = 2 * a * cos(wave)
+        bank = -x / 6 * (1 - 0.5 * abs(beat))
+        x -= hold(t, 0.45, 0.49, 0.51, 0.55)
+        y = (6 + sin(wave)) * hold(t, 0, 0.11, 0.46, 0.55)
+        y -= 1.4 * hold(t, 0.47, 0.54, 0.81, 0.98)
         angle = a * 23 * sin(wave)
-        lift = a * 3 * cos(5 * wave)
-        reach = 1 - 0.42 * a * abs(cos(5 * wave))
-        vx = 7.5 - 9 * cos(wave) - 1.25 * (1 - a)
-        vy = 6 - 9 * sin(wave) + 2 * (1 - a)
+        lift = a * 3 * beat
+        reach = 1 - 0.42 * a * abs(beat)
+        vx = 7.5 - 3 * cos(wave) + 1.5 * hold(t, 0.43, 0.49, 0.51, 0.57)
+        vy = 1 + 13 * ease(sin(wave), 0.42, -0.42) - sin(wave)
+        vy += (2 if t > 0.5 else -2) * (1 - a)
         if t <= 0.5:
             visitor(scene, vx, vy, wave, a, body)
     elif index == 8:
         gust = hold(t, 0.1, 0.29, 0.44, 0.68)
-        x = 6 * gust - 3 * hold(t, 0.53, 0.7, 0.78, 0.91)
-        y = 1.5 * a * cos(wave * 2)
+        recover = hold(t, 0.53, 0.7, 0.78, 0.91)
+        x = 3.5 * gust - 2 * recover
+        y = 1.5 * a * cos(wave * 2) + 3.5 * gust
         lift = 2 * sin(5 * wave) * a
         tilt = -3.4 * gust
-        reach = 1 - 0.35 * gust
-        bank = -0.33 * gust
+        reach = 1 - 0.35 * gust - 0.15 * recover
+        bank = -0.33 * gust + 0.14 * recover
         angle = -22 * gust
         for i in range(6):
             u = (t - 0.04 - 0.074 * i) / 0.25
             if 0 < u < 1:
-                px = -6 + 28 * u
+                px = 2 + 13 * u
                 py = -2 + (i * 7) % 20 + sin(pi * u)
-                scene.line((195, 210, 155, 188), (max(px - 3, -6), py), (px, py))
+                scene.line((195, 210, 155, 188), (px - 2, py), (px, py))
                 scene.dot(px, py - 1, LEAF)
     else:
         marks = hold(t, 0.22, 0.31, 0.7, 0.78)
         lift = 3 * marks - 3 * hold(t, 0.06, 0.15, 0.19, 0.29)
-        reach = 1 - 0.55 * hold(t, 0, 0.15, 0.2, 0.33) + 0.23 * marks
-        y = 3 * a - 5 * marks
+        # Flare to the native span, keeping the eye spots on the membrane.
+        reach = 1 - 0.55 * hold(t, 0, 0.15, 0.2, 0.33)
+        y = 3 * a - 4 * marks
         tilt = marks * 1.6 * sin(wave * 3)
     wing = flight(body, False, reach, lift, tilt, bank, fold, flash, marks, a)
     if index == 0 and 0.04 < t < 0.97:
@@ -359,7 +377,7 @@ def moth(index, t, body):
     elif index == 3 and tongue > 0.12:
         p = 7 + 8 * tongue
         wing.line(
-            INK, (7, 6), (8, p - 2), (11, p), (15 - 5 * ease(t, 0.36, 0.61), p - 1)
+            INK, (7, 6), (8, p - 2), (11, p), (14 - 4 * ease(t, 0.36, 0.61), p - 1)
         )
         wing.dot(9, p - 1, EMBED)
     elif index == 4 and a > 0.3:

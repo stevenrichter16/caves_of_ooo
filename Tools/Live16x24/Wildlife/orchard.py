@@ -330,6 +330,12 @@ def snag(f):
         u = f - 24
         line(im, fade(TWIST, 1 - u / 7), (11 - u, 14 + u // 2), (12 - u, 17), (14 - u, 16))
     body(im, x, y, legs=legs)
+    line(im, "g", legs[1, 3][0], p)
+    if 4 <= f <= 23:
+        px, py = p
+        line(im, TWIST, (px - 1, py), (px - 1, py + 2), (px + 1, py + 2), (px + 1, py))
+        dot(im, (px, py + 1), "k")
+        dot(im, (px, py + 2), ICE)
     dot(im, p, "m")
     return im
 
@@ -458,51 +464,42 @@ def bundle(f):
 
 
 def brood(f):
-    # Five green young. One turns back on the upper part of the climb.
+    # The young scramble up alternate sides. Their little backs rise
+    # together as the adult takes the load, then they spread out again.
     im = sheet()
     if f < 2 or f > 33:
         return body(im)
     y, h = path(
-        f,
-        (1, 0, 0),
-        (7, 1, 1),
-        (11, 2, 0),
-        (15, 2, -1),
-        (20, 2, 1),
-        (24, 2, 0),
-        (29, 1, -1),
-        (34, 0, 0),
+        f, (1, 0, 0), (5, 1, 0), (9, 2, 1), (13, 2, 0),
+        (16, 3, -1), (20, 2, 0), (24, 1, 1), (29, 1, 0), (34, 0, 0),
     )
     body(im, 0, y, h)
-    for i in range(5):
-        start = 1 + 2 * i
-        release = 17 + 2 * i
+    young = (
+        (2, 20, 1, 10, 5),
+        (4, 23, -1, 5, 5),
+        (7, 25, -1, 7, 1),
+    )
+    for start, release, s, x, z in young:
         if not start <= f < release + 8:
             continue
-        s = -1 if i % 2 else 1
-        at = (5, 10, 6, 9, 6)[i]
-        depth = (8, 7, 4, 4, 7)[i]
-        run = (2, 15) if s < 0 else (13, 15)
+        run = (2 if s < 0 else 13, 16)
         q, r = path(
             f,
             (start, *run),
-            (start + 3, 7 + s * 6, 11),
-            (start + 6, at + s, 8),
-            (start + 8, at, depth),
-            (release, at, depth),
-            (release + 4, 7 + s * 5, 10),
+            (start + 3, 7 + s * 5, 10),
+            (start + 5, x + 2 * s, 7),
+            (start + 7, x + h, z + y),
+            (release, x + h, z + y),
+            (release + 3, 7 + s * 5, 8),
+            (release + 6, 7 + s * 5, 13),
             (release + 8, *run),
         )
-        if i == 4:
-            r += path(f, (15, 0), (18, 3), (20, 3), (23, 0))[0]
-        # Keep the two red eyes clear as the smallest one crosses.
-        if 8 + y <= r <= 10 + y and 5 <= q <= 10:
-            q = 11 if s > 0 else 4
-        line(im, "k", (q - 1, r), (q + 1, r))
-        dot(im, (q, r - 1), "f")
-        dot(im, (q, r), "m")
-        dot(im, (q + s, r + 1), "k")
-        dot(im, (q - s, r - 1), "k")
+        if 8 + y <= r <= 11 + y and 5 <= q <= 10:
+            q = 12 if s > 0 else 3
+        # Keep a pair of pointed limbs visible around each pale back.
+        block(im, q - 2, r - 1, ("k.f.k", ".kcm.", "k.kkk"))
+        if (f + start) % 2 and (f < start + 7 or f > release):
+            dot(im, (q - s * 2, r), "s")
     return im
 
 
@@ -528,13 +525,13 @@ def wash(f):
             f,
             (1, *other((2, 14), s)),
             (5, *other((4, 12), s)),
-            (8, *near),
+            (8, *near), (9, *near),
             (11, *other((3, 11), s)),
             (14, *other((4, 13), s)),
-            (18, *near),
+            (18, *near), (19, *near),
             (21, *other((3, 11), s)),
             (24, *other((4, 13), s)),
-            (28, *near),
+            (28, *near), (29, *near),
             (30, *other((3, 11), s)),
             (34, *other((2, 14), s)),
         )
@@ -544,24 +541,20 @@ def wash(f):
                 (1, *other((2, 14), s)),
                 (5, 12, 11),
                 (9, 12, 13),
-                (13, *near),
+                (13, *near), (14, *near),
                 (16, 12, 11),
                 (19, 11, 13),
-                (23, *near),
+                (23, *near), (24, *near),
                 (27, 12, 11),
                 (30, 11, 13),
                 (34, 13, 14),
             )
         leg(legs, s, 3, other((3, 12 + y), s), p)
     body(im, 0, y, h, legs, fore=True)
-    for s, j in legs:
-        p = legs[s, j][1]
+    for bend, p in legs.values():
+        line(im, "g", bend, p)
         dot(im, p, "s")
-        if p in ((6, 10), (9, 10), (6, 11), (9, 11)):
-            dot(im, (p[0], p[1] + 1), "d")
-    for start, s in ((10, -1), (15, 1), (20, -1), (25, 1), (30, -1)):
-        if start <= f <= start + 2:
-            dot(im, ((4 if s < 0 else 11) + s * (f - start), 9 - (f - start)), GOLD)
+        dot(im, (p[0], p[1] + 1), "m")
     return im
 
 
@@ -646,7 +639,7 @@ def balloon(f):
     if tucked is None:
         x = round(x / 2)
     root = (8 + x, y + 1)
-    for i in (-1, 0, 1):
+    for dx, dy, c in ((-5, 0, ICE), (-2, 1, TWIST), (4, 1, TWIST)):
         q, r = path(
             f,
             (1, 7, 2),
@@ -661,15 +654,14 @@ def balloon(f):
             (30, 8, -1),
             (33, 8, 1),
         )
-        vx = q + i * 5
-        c = ICE if i == 0 else TWIST
+        vx = q + dx
         u = min((f - 1) / 6, (33 - f) / 6, 1)
-        point = (mix(root[0], vx, u), mix(root[1], r + abs(i), u))
+        point = (mix(root[0], vx, u), mix(root[1], r + dy, u))
         line(
             im,
             fade(c, u),
             root,
-            (mix(root[0], vx, u * 0.65) + sin(f * 0.4), mix(root[1], r, u * 0.32)),
+            (mix(root[0], vx, u * 0.65) + sin(f * 0.4), mix(root[1], r, u * 0.34)),
             point,
         )
     return body(im, x, y, air=tucked)
@@ -677,7 +669,7 @@ def balloon(f):
 
 def nursery(f):
     # Rearward shift lets the front feet work under the fangs. The
-    # inner hammock fills in two rows before the eggs are gathered.
+    # inner hammock sags under a clutch before the eggs are gathered.
     im = sheet()
     if f < 2 or f > 33:
         return body(im)
@@ -717,28 +709,26 @@ def nursery(f):
         (34, 13, 14),
     )
     legs = {(-1, 3): ((3, 10), l), (1, 3): ((12, 10), r)}
-    height = path(f, (1, 13), (8, 17), (17, 18), (24, 18), (29, 17), (34, 13))[0]
+    height = path(f, (1, 13), (8, 16), (17, 19), (24, 19), (29, 17), (34, 13))[0]
     u = min((f - 1) / 6, (34 - f) / 6, 1)
-    for i in range(3):
+    for i in range(2):
         line(
             im,
-            fade(WISP if i != 1 else TWIST, u),
-            l,
-            (3, height - i - 1),
-            (6, height - i),
-            (10, height - i),
-            (12, height - i - 1),
-            r,
+            fade(WISP if i else TWIST, u),
+            l, (2, height - i - 2), (6, height - i),
+            (10, height - i), (13, height - i - 2), r,
         )
-    for k in range(6):
-        start = 3 + 2 * k
+    # Cluster rounded eggs like fruit in a sling. The second layer
+    # settles in the gaps when the first three have pulled it down.
+    for k, (tx, ty) in enumerate(((4, 3), (11, 3), (8, 2), (6, 6), (10, 6))):
+        start = 4 + 2 * k
         release = 22 + k
         if f <= start or f >= release + 6:
             continue
-        h = min((f - start) / 4, 1, (release + 6 - f) / 6)
-        px = round(mix(x + 7, 5 + 3 * (k % 3), h))
-        py = round(mix(6, 15 - 3 * (k // 3), h))
-        block(im, px - 1, py - 1, (".k.", "kfk", "kck", ".k."))
+        h = min((f - start) / 5, 1, (release + 6 - f) / 6)
+        px = round(mix(x + 7, tx, h))
+        py = round(mix(6, height - ty, h))
+        block(im, px - 1, py - 1, (".fk", "ffc", "fck"))
     body(im, x, y, legs=legs)
     dot(im, l, "s")
     dot(im, r, "s")
