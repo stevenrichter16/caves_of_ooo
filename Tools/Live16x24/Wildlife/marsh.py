@@ -351,15 +351,17 @@ def frog(p, b, i, t):
         blink = 1 * (0.32 < t < 0.48)
         x, y = pose(lean=tip, lift=1.5 * arch((t - 0.28) / 0.18) - tip, blink=blink)
         if 0 < t < 0.72:
-            u = unit((t - 0.33) / 0.39)
+            # Catch on the rebound. Hold that point for one beat before
+            # drawing the drop straight back along the tongue.
+            contact = 19 / 35
+            u = unit((min(t, contact) - 0.33) / 0.39)
             dx, dy = 12 + 7 * u, -6 + 10 * unit(t / 0.33) ** 2 + 9 * u - 8 * arch(u)
             z = hold(t, 0.45, 0.56, 0.59, 0.72)
             if z:
-                if t >= 0.56:
-                    dx, dy = x + 11 * z, y - 6 * z
-                tongue(
-                    p, x, y, x + (dx - x) * min(1, z * 2), y + (dy - y) * min(1, z * 2)
-                )
+                if t >= contact:
+                    dx, dy = x + (dx - x) * z, y + (dy - y) * z
+                reach = 1 if t >= contact else min(1, z * 2)
+                tongue(p, x, y, x + (dx - x) * reach, y + (dy - y) * reach)
             p.oval(dx, dy, 1, 2 if t < 0.32 else 1, WET, "#28728b")
             p.dot(dx, dy - 1, GLINT)
         flecks(p, (t - 0.33) / 0.23, 12, 4, 7, 4, (WET, GLINT), 4)
@@ -594,6 +596,38 @@ def carry_young(p, b, t):
     p.dot(x, y + 2, INK)
 
 
+def rolling_flank(p, b, up, swing):
+    # A foreleg leads the turn. The jaw and two dorsal plates keep the
+    # animal identifiable while the first strip of pale belly comes up.
+    n = 0 if up < 0.12 else 1 if up < 0.23 else 2
+    sign = 1 if swing > 0 else -1
+    x = round(swing * 2)
+    y = 11
+    p.line(INK, (12 + x, y), (16 + x, y - 1), (16 + x + n * 2, y + sign * n))
+    p.line("#526846", (12 + x, y + 1), (16 + x, y))
+    p.line(INK, (12 + x, y + 2), (16 + x, y + 1))
+    p.oval(10 + x, y, 6, 3, "#365342", INK)
+    p.piece(b, (9, 2 + n, 16, 11), x, n + 1)
+    p.piece(b, (0, 5, 10, 15), x, y - 11)
+    if n == 2:
+        # Fold the last tooth into the chin before the muzzle turns under.
+        p.line("#243235", (7 + x, y - 4), (8 + x, y - 4))
+        p.line("#96966e", (1 + x, y + 1), (6 + x, y + 1))
+        p.line(LIGHT, (1 + x, y), (4 + x, y))
+        if up > 0.29:
+            p.line("#243235", (6 + x, y - 5), (9 + x, y - 5))
+    for hip, dx in ((6, -1), (12, 1)):
+        u = hip + x
+        v = y + sign * 4
+        p.line(INK, (u, y), (u - dx, v), (u + dx, v), (u + 2 * dx, v))
+        p.dot(u, v - sign, "#7a9d64")
+    for k in range(n + 1):
+        h = y + sign * (2 - k)
+        p.line("#b7b284", (x + 6, h), (x + 12, h))
+        for a in (6, 9, 12):
+            p.dot(x + a, h, "#878560")
+
+
 def caiman(p, b, i, t):
     def pose(**kw):
         return warden_rig(p, b, **kw)
@@ -714,8 +748,10 @@ def caiman(p, b, i, t):
         z = unit((t - 0.1) / 0.79)
         angle = tau * z
         up = (1 - cos(angle)) * 0.5
-        if up < 0.16:
-            pose(lift=9 * up, step=sin(angle) * 2)
+        if up < 0.06:
+            pose(step=sin(angle) * 2)
+        elif up < 0.35:
+            rolling_flank(p, b, up, sin(angle))
         else:
             cy = 12 - round(2 * up)
             x = round(2 * sin(angle))
