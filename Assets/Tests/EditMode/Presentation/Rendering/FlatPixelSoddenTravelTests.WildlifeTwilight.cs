@@ -68,15 +68,17 @@ namespace CavesOfOoo.Tests
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
         }
 
-        [TestCase("ReedbackGrazer", "11.3")]
-        [TestCase("GinFrog", "16.8")]
-        public void WildlifeTwilightPublishesAllActiveGesturesOncePerWorldRepaint(string species, string address)
+        [TestCase("ReedbackGrazer", "11.3", 3)]
+        [TestCase("ReedbackGrazer", "11.3", 1)]
+        [TestCase("GinFrog", "16.8", 1)]
+        public void WildlifeTwilightPublishesAllActiveGesturesOncePerWorldRepaint(
+            string species, string address, int spacing)
         {
             zone = Attach("Overworld." + address + ".0");
             for (int i = 0; i < FieldBehaviorArt.Count; ++i)
             {
-                Add("Grass", X + i);
-                Add(species, X + i).SetIntProperty("WildlifeStudy", i + 1);
+                Add("Grass", X + spacing*i);
+                Add(species, X + spacing*i).SetIntProperty("WildlifeStudy", i + 1);
             }
             using var paint = new Paint(world, zone);
             var prior = TurnManager.Active;
@@ -87,53 +89,63 @@ namespace CavesOfOoo.Tests
                 int boundary = 2 * WorldClock.BandLengthTicks;
                 tick.SetValue(clock, boundary);
                 paint.Step();
-                var atlas = paint.At(X, Y).sprite.texture;
+                bool packed = species == "ReedbackGrazer" && spacing == 1;
+                var atlas = paint.At(X + spacing, Y).sprite.texture;
+                var first = paint.At(X, Y).sprite.texture;
+                Assert.AreEqual(packed, first != atlas);
                 foreach (bool full in new[] { true, false, true })
                 {
-                    uint before = atlas.updateCount;
+                    uint before = atlas.updateCount, firstBefore = first.updateCount;
                     tick.SetValue(clock, boundary + (full ? 100 : -100));
                     if (full) paint.Renderer.MarkDirty();
-                    else for (int i = 0; i < FieldBehaviorArt.Count; ++i) paint.Dirty(X + i, Y);
+                    else for (int i = 0; i < FieldBehaviorArt.Count; ++i) paint.Dirty(X + spacing*i, Y);
                     paint.Step();
-                    Assert.AreEqual(1u, atlas.updateCount - before, "One upload for all ten rows");
+                    Assert.AreEqual(1u, atlas.updateCount - before, "One upload per active sheet");
+                    Assert.AreEqual(1u, first.updateCount - firstBefore);
                     for (int i = 0; i < FieldBehaviorArt.Count; ++i)
                     {
-                        var tile = paint.At(X + i, Y);
-                        Assert.AreSame(atlas, tile.sprite.texture);
-                        Assert.AreEqual(i * FieldBehaviorArt.Frames, WildlifeIndex(tile));
+                        var tile = paint.At(X + spacing*i, Y);
+                        bool herd = packed && (i == 0 || i == 8);
+                        Assert.AreSame(herd ? first : atlas, tile.sprite.texture);
+                        Assert.AreEqual((herd ? i / 8 : i) * FieldBehaviorArt.Frames, WildlifeIndex(tile));
+                        StringAssert.EndsWith(" " + (i * FieldBehaviorArt.Frames), tile.name);
                     }
                     paint.Renderer.MarkDirty();
                     paint.Step();
                     Assert.AreEqual(1u, atlas.updateCount - before, "Unchanged dusk needs no upload");
+                    Assert.AreEqual(1u, first.updateCount - firstBefore);
                 }
             }
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
         }
 
-        [TestCase("ReedbackGrazer-Field")]
-        [TestCase("GinFrog-Marsh")]
-        public void WildlifeTwilightUsesTheTwoEndpointDrawingsAtEveryLightStep(string day)
+        [TestCase("ReedbackGrazer-Field", -1)]
+        [TestCase("ReedbackGrazer-Field", FieldBehaviorArt.Herd)]
+        [TestCase("GinFrog-Marsh", -1)]
+        public void WildlifeTwilightUsesTheTwoEndpointDrawingsAtEveryLightStep(string day, int row)
         {
             using var art = new FieldBehaviorArt();
             string night = day + "-Night";
             const int end = PeatWorksRelief.DuskSteps;
-            var first = art.Pose(day, 0).sprite.texture;
-            var last = art.Pose(night, 0).sprite.texture;
-            Assert.AreSame(first, art.Pose(day, 0, 0).sprite.texture);
-            Assert.AreSame(last, art.Pose(night, 0, end).sprite.texture);
+            var first = art.Pose(day, 0, 0, row).sprite.texture;
+            var last = art.Pose(night, 0, end, row).sprite.texture;
+            Assert.AreSame(first, art.Pose(day, 0, 0, row).sprite.texture);
+            Assert.AreSame(last, art.Pose(night, 0, end, row).sprite.texture);
             var a = first.GetPixelData<Color32>(0);
             var b = last.GetPixelData<Color32>(0);
             for (int step = 1; step < end; step++)
             {
                 string sheet = step < end/2 ? day : night;
-                int index = step % FieldBehaviorArt.Count * FieldBehaviorArt.Frames + 18;
-                var tile = art.Pose(sheet, index, step);
+                bool herd = row == FieldBehaviorArt.Herd;
+                int action = herd ? (step % 2) * 8 : step % FieldBehaviorArt.Count;
+                int index = action * FieldBehaviorArt.Frames + 18;
+                var tile = art.Pose(sheet, index, step, row);
                 var page = tile.sprite.texture;
-                Assert.AreEqual(sheet, page.name);
+                Assert.AreEqual(herd ? sheet + "-Herd" : sheet, page.name);
                 Assert.AreNotSame(first, page);
                 Assert.AreNotSame(last, page);
-                Assert.AreSame(tile, art.Pose(sheet, index, step));
-                Assert.AreEqual(index, WildlifeIndex(tile));
+                Assert.AreSame(tile, art.Pose(sheet, index, step, row));
+                Assert.AreEqual(herd ? (step % 2)*36 + 18 : index, WildlifeIndex(tile));
                 Assert.AreEqual(FilterMode.Point, page.filterMode);
                 var rect = tile.sprite.rect;
                 var pixels = page.GetPixelData<Color32>(0);

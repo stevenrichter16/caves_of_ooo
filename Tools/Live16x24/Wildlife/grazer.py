@@ -192,7 +192,7 @@ def calf_visit(f, ink, lip):
     return layer
 
 
-def draw(species, index, t, body, dusk=False):
+def draw(species, index, t, body, dusk=False, herd=False):
     regional = body is None
     torso, ridge, head, ear, feet, tail = (
         layers(dusk) if regional else little_layers(body)
@@ -223,7 +223,14 @@ def draw(species, index, t, body, dusk=False):
     if index == 0:
         bow = beat(0.04, 0.29, 0.48, 0.64)
         nod = bow - 2 * arc(t, 0.53, 0.78)
-        lean = 2 * bow - beat(0.31, 0.44, 0.54, 0.65) - arc(t, 0.5, 0.77)
+        if herd:
+            lean = (
+                -beat(0.09, 0.23, 0.43, 0.51)
+                - beat(0.33, 0.48, 0.53, 0.68)
+                - arc(t, 0.5, 0.77)
+            )
+        else:
+            lean = 2 * bow - beat(0.31, 0.44, 0.54, 0.65) - arc(t, 0.5, 0.77)
         chew = beat(0.56, 0.61, 0.87, 0.97)
     elif index == 1:
         fold = beat(0.05, 0.27, 0.74, 0.93)
@@ -277,7 +284,10 @@ def draw(species, index, t, body, dusk=False):
         bow = beat(0.45, 0.6, 0.77, 0.89) * 0.52
     elif index == 8:
         visit = beat(0.16, 0.42, 0.68, 0.88)
-        shift = -visit
+        if herd:
+            lean = -visit
+        else:
+            shift = -visit
         nod = visit * (3 + sin(28 * t))
         blink = visit
         bow = visit * 0.7
@@ -445,7 +455,31 @@ def draw(species, index, t, body, dusk=False):
     if index == 5 and 0.4 < t < 0.74:
         dot(hx + 14, hy + 14, 0xE6B454)
         line(ink, (hx + 10, hy + 12), (hx + 12, hy + 12))
-    if index == 0 and 0 < t < 0.56:
+    if herd and index == 0 and 0 < t < 0.56:
+        # The narrow shoot opens below the lip. Fold inward on the bite.
+        # Let the last bend draw taut just before the stalk breaks on 20.
+        j = round(t * 35)
+        catch = ease(j, 5, 9)
+        tip = round(22 + (hx + 14 - 22) * catch)
+        level = min(24, round(24 + (hy + 15 - 24) * catch))
+        bend = round(1 - ease(t, 0.35, 0.49))
+        mid = min(23, round((23 + tip) / 2) + bend)
+        v = round((26 + level) / 2)
+        line(ink, (23, 27), (mid, v + 1), (tip, level + 1))
+        line(0x9BCA44, (23, 26), (mid, v), (tip, level))
+        dot(tip, level, 0xE3F994)
+        dot(tip + 1, level - 1, 0xD4EF74)
+        if j <= 5:
+            dot(22, 23, 0x7BAE46)
+            dot(22, 22, 0xD4EF74)
+            dot(23, 24, 0x9BCA44)
+        else:
+            dot(tip - 1, level - 1, 0x7BAE46)
+            if j < 9:
+                dot(tip - 1, level, 0xD4EF74)
+                dot(min(23, tip + 2), level - 2, 0xE3F994)
+                dot(tip - 1, level - 2, 0x9BCA44)
+    elif index == 0 and 0 < t < 0.56:
         # The folded leaf catches on the lip. The bend straightens as the
         # muzzle pulls back, then the broken tip travels with the jaw.
         catch = ease(t, 0.12, 0.25)
@@ -465,10 +499,18 @@ def draw(species, index, t, body, dusk=False):
         length = round(4 * (1 - ease(t, 0.61, 0.97)))
         m = hy + 15 + round(0.7 * sin(49 * t))
         line(ink, (hx + 12, m + 1), (hx + 15, m + 1))
-        line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
-        if length > 1:
-            dot(hx + 15 + length, m + length // 2 - 1, milk)
-            dot(hx + 14 + length, m + length // 2, 0xD4EF74)
+        if herd:
+            tip = hx + 14
+            end = min(23, tip + round(0.5 * length))
+            line(0x9BCA44, (tip, m), (end, m + length))
+            if length > 1:
+                dot(end - 1, m + length - 1, milk)
+                dot(end, m + length, 0xD4EF74)
+        else:
+            line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
+            if length > 1:
+                dot(hx + 15 + length, m + length // 2 - 1, milk)
+                dot(hx + 14 + length, m + length // 2, 0xD4EF74)
     if index == 2 and 0.05 < t < 0.86:
         fx = round(1 + 12 * arc(t, 0.05, 0.7) - 3 * arc(t, 0.46, 0.8))
         fy = round(13 - 4 * sin(16 * t) + 2 * cos(25 * t))
@@ -503,7 +545,7 @@ def draw(species, index, t, body, dusk=False):
                 )
                 dot(px, py, 0x964422)
                 dot(px + 1, py - 1, 0xFFDA82)
-    if index == 8:
+    if index == 8 and not herd:
         f = round(t * 35)
         if 4 <= f <= 31:
             lip = min(23, hy + 14) if regional else hy + 15

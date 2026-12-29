@@ -101,6 +101,21 @@ def close_quarters(folder):
     atlas.save(context / "CloseQuarters.png", optimize=True)
 
 
+def herd_sheet(folder, name, draw, rest):
+    """Two actions can pass through a neighbor directly in front of a grazer."""
+    atlas = Image.new("RGBA", (576, 128))
+    for row, index in enumerate((0, 8)):
+        poses = set()
+        for j in range(36):
+            frame = rest if j in (0, 35) else draw(index, j / 35, herd=True)
+            x, y, right, bottom = frame.getbbox()
+            assert x >= 8 and right <= 24 and y >= 4 and bottom <= 28, (name, index, j)
+            poses.add(frame.tobytes())
+            atlas.paste(frame, (32 * (j % 18), 64 * row + 32 * (j // 18)))
+        assert len(poses) >= 8, (name, index)
+    atlas.save(folder / "Context" / (name + "-Herd.png"), optimize=True)
+
+
 def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
     rest = folder / "Bodies"
@@ -112,6 +127,8 @@ def build(folder):
         atlas = Image.new("RGBA", (576, 640))
         seen = set()
         rest = draw(0, 0)
+        if name.startswith("ReedbackGrazer"):
+            herd_sheet(folder, name, draw, rest)
         diversity = []
         for i in range(10):
             poses = []
