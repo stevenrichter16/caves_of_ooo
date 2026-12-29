@@ -602,6 +602,11 @@ namespace CavesOfOoo.Rendering
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
             EntityVisualHooks.InteractionCallback += OnFeeding;
+            // A short disable clears the observers. The same visible tiles
+            // can still advance before a fresh paint replaces their bodies.
+            if (fieldArt != null)
+                foreach (var body in _staticAfflictionBodies.Values)
+                    if (body.Watch != null) body.Watch = fieldArt.Observe(body.Owner);
         }
 
         private void OnDisable()
@@ -1462,6 +1467,15 @@ namespace CavesOfOoo.Rendering
             }
             if (previousFog!=_activeFog) previousFog?.Hide();
 
+            // Both paint paths sample newly tracked gestures immediately.
+            // Publish each affected dusk texture once, after the final cell.
+            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface); }
+            finally { fieldArt?.FinishStep(); }
+            Perf.Accumulate(t0);
+        }
+
+        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface)
+        {
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
                 Perf.FullPasses++;
@@ -1483,7 +1497,6 @@ namespace CavesOfOoo.Rendering
                 _reuseSurfaceLayers = false;
                 PaintUpperFloor(null);
                 _activeFog?.Present(zone);
-                Perf.Accumulate(t0);
                 return;
             }
 
@@ -1561,7 +1574,6 @@ namespace CavesOfOoo.Rendering
             _reuseSurfaceLayers = false;
             PaintUpperFloor(_incrScratch);
             _activeFog?.Present(zone,_incrScratch);
-            Perf.Accumulate(t0);
         }
 
         // The legacy glyph renderer supplies both black and dark, solid

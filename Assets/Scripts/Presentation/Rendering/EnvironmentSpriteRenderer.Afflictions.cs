@@ -197,7 +197,11 @@ namespace CavesOfOoo.Rendering
             };
             body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
             if (body.Sheet != null)
+            {
                 body.Watch = (fieldArt ??= new FieldBehaviorArt()).Observe(owner);
+                // Start lazily, even on the first paint to encounter wildlife.
+                fieldArt.BeginStep();
+            }
             body.Lids = lidHere;
             _staticAfflictionBodies[pos] = body;
             // Full or incremental paint may replace a previously deformed tile.

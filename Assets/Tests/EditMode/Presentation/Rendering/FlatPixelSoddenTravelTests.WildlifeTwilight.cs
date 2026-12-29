@@ -68,6 +68,48 @@ namespace CavesOfOoo.Tests
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
         }
 
+        [TestCase("ReedbackGrazer", "11.3")]
+        [TestCase("GinFrog", "16.8")]
+        public void WildlifeTwilightPublishesAllActiveGesturesOncePerWorldRepaint(string species, string address)
+        {
+            zone = Attach("Overworld." + address + ".0");
+            for (int i = 0; i < FieldBehaviorArt.Count; ++i)
+            {
+                Add("Grass", X + i);
+                Add(species, X + i).SetIntProperty("WildlifeStudy", i + 1);
+            }
+            using var paint = new Paint(world, zone);
+            var prior = TurnManager.Active;
+            try
+            {
+                var clock = new TurnManager();
+                var tick = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                int boundary = 2 * WorldClock.BandLengthTicks;
+                tick.SetValue(clock, boundary);
+                paint.Step();
+                var atlas = paint.At(X, Y).sprite.texture;
+                foreach (bool full in new[] { true, false, true })
+                {
+                    uint before = atlas.updateCount;
+                    tick.SetValue(clock, boundary + (full ? 100 : -100));
+                    if (full) paint.Renderer.MarkDirty();
+                    else for (int i = 0; i < FieldBehaviorArt.Count; ++i) paint.Dirty(X + i, Y);
+                    paint.Step();
+                    Assert.AreEqual(1u, atlas.updateCount - before, "One upload for all ten rows");
+                    for (int i = 0; i < FieldBehaviorArt.Count; ++i)
+                    {
+                        var tile = paint.At(X + i, Y);
+                        Assert.AreSame(atlas, tile.sprite.texture);
+                        Assert.AreEqual(i * FieldBehaviorArt.Frames, WildlifeIndex(tile));
+                    }
+                    paint.Renderer.MarkDirty();
+                    paint.Step();
+                    Assert.AreEqual(1u, atlas.updateCount - before, "Unchanged dusk needs no upload");
+                }
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
         [TestCase("ReedbackGrazer-Field")]
         [TestCase("GinFrog-Marsh")]
         public void WildlifeTwilightUsesTheTwoEndpointDrawingsAtEveryLightStep(string day)

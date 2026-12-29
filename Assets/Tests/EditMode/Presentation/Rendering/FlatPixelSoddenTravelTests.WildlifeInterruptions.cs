@@ -149,6 +149,30 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WildlifeDisabledRendererDoesNotReuseAPoseBeforeTheNextPaint()
+        {
+            zone = Attach("Overworld.2.3.0");
+            Add("Grass");
+            Add("CaveBat").SetIntProperty("WildlifeStudy", 3);
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var sample = WildlifeSampler(paint);
+            int now = AfflictionPose.ClockStep;
+            for (int step = now - 18; step <= now - 4; ++step) sample(step);
+            Assert.AreEqual(86, WildlifeIndex(paint.At(X, Y)));
+            typeof(EnvironmentSpriteRenderer).GetMethod("OnDisable", I).Invoke(env, null);
+            typeof(EnvironmentSpriteRenderer).GetMethod("OnEnable", I).Invoke(env, null);
+            sample(now - 3);
+            Assert.AreEqual(72, WildlifeIndex(paint.At(X, Y)));
+            sample(now);
+            Assert.AreEqual(75, WildlifeIndex(paint.At(X, Y)));
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreEqual(75, WildlifeIndex(paint.At(X, Y)));
+        }
+
+        [Test]
         public void WildlifeInjuryTargetAndMovementInterruptThePose()
         {
             zone = Attach("Overworld.2.3.0");

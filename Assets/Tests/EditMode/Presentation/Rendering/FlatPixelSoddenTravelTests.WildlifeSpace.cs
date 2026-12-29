@@ -83,6 +83,35 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(adjacent, SavedAnimal(neighbor));
         }
 
+        [Test]
+        public void WildlifeSpaceHonorsCellBoundsAndReleasesOnlyGeneratedResources()
+        {
+            var art = new FieldBehaviorArt();
+            var compact = art.Pose("Furrowstalker", 90, 0, 0);
+            var dusk = art.Pose("GinFrog-Marsh-Night", 17, 10);
+            var imported = compact.sprite.texture;
+            var mixed = dusk.sprite.texture;
+            var first = compact.sprite;
+            var second = dusk.sprite;
+            try
+            {
+                Assert.AreEqual(TextureFormat.RGBA32, imported.format);
+                var rgba = imported.GetPixelData<Color32>(0);
+                for (int i = 0; i < rgba.Length; ++i)
+                {
+                    if (rgba[i].a == 0) continue;
+                    int x = i % imported.width % 32;
+                    int y = i / imported.width % 32;
+                    if (x < 8 || x >= 24 || y < 4 || y >= 28)
+                        Assert.Fail($"Pixel outside the 16×24 cell at {x},{y} in strip {i / imported.width / 64}");
+                }
+            }
+            finally { art.Dispose(); }
+            art.Dispose();
+            Assert.False(compact || first || dusk || second || mixed);
+            Assert.True(imported);
+        }
+
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", 5, 1, 2)]
