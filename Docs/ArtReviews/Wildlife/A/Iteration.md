@@ -83,3 +83,38 @@ The blink tests first failed on three one-row masks. The joint sampler intention
 [Third native profiles](Studies/ThirdProfiles.png) · [Alternatives and design decisions](Studies/README.md)
 
 No drawing has been accepted by the user. See the batch report for the later gameplay retest.
+
+## Fourth integrated review
+
+[First look](Studies/FourthLook.png) · [Eight sequences](Studies/FourthMotion.png) · [Contact studies](Studies/README.md#when-two-animals-touch)
+
+At `4905ecf4b` the first question was whether the young animal could ride past the teeth without looking like a meal. Three other concerns remained. Does the roll still cut between poses? Do five different heads survive the background? Whose paw, tail or prey is moving when silhouettes meet?
+
+### First impressions
+
+A fresh agent saw the two neutral plates separately, then the enlargement, then the brief. At rest from left to right it guessed a long-tailed peach-faced monkey, a frog, a pointy-eared green animal with a long muzzle, a low spiky shape that could be a crab or plants, and a little orange quadruped. These are paraphrases of visual guesses. No player survey was conducted.
+
+| Row | At 1× | With more room |
+| --- | --- | --- |
+| 1 · W05 | Right-facing gecko, tail unrolls to the left and recoils. | The hooked tip and lizard shape hold. |
+| 2 · W03 | A frog inflates its throat. | Separate beats and eye squeeze. |
+| 3 · W01 | Green animal sniffs or pecks. A line could be a tongue. | The stem and grazing become clear. |
+| 4 · W04 | A triangular mouth opens to the left amid the plants. | Crocodile. |
+| 5 · W02 | A brown pounce read leftward, with trailing flecks. | Direction reversed on inspection. A fox springs right at a yellow insect. |
+| 6 · W04 | Pale marks vanish into ripples. | Eyes and muzzle. |
+| 7 · W01 | A small insect passes over the animal. | The insect lands briefly. |
+| 8 · W04 | Something green rises and shifts to the left. | A small frog or lizard arrives from the upper right, rides the adult and jumps left. |
+
+The reviewer asked for a stronger eye, more jaw against open water and clearer travel on the pounce. Keep the distinction between seeing a movement and identifying its subject. The two weakest stills became identifiable in motion.
+
+### Informed review and replay
+
+An animator, pixel artist and art director separately inspected ordered gameplay samples, including all fifty performances. Review included native strips, enlargements and timed video samples. It did not establish uninterrupted viewing by a human. The new closed-jaw ride separated care from hunting. The roll passed through bent legs, eye, flank and belly without the former cut. All three reviewers kept the solo performances. The hunter's rightward miss depends on the insect rising at 19 and the front feet arriving at 20. Keep that interval.
+
+Their crowded shots changed the decision. In a row of three hunters the advancing wrist overlaps the next tail around 15–21. In a gecko group the lure's pale point contacts a neighbor for 15 poses and the beetle vanishes against the right animal around 16–20. A compact strip can protect each of these actions while leaving the full reach available in open space. The departing hatchling also crossed the next back near 26–29. Give it height. In contrast, the grazer's clover brushes a foot and the frog's palms touch on ascent, yet the muzzle and crouching parent remain legible. Keep both.
+
+- **Player evidence.** The main run contained 1,800 ordered poses. Four additional regional sheets contributed 1,440. Seventeen special and seven crowded setups ran for two loops apiece. Six bank actions played twice. The four stationary orientations retained the authored side. The ordinary scheduler completed two gestures per subject, with only the first two frames of a third W03 gesture in that window. The forced reel includes its full performance.
+- **Seams.** On the step-10 grazer and frog the former color jump now stays below a ten-level channel threshold across the resting animal at both joins. Peak changes were 3 on the grazer and 1 on the frog. Rain and surface ripples can still change the background. Full and incremental loss of sight returned to rest.
+- **Tests.** Of 1,642 selected Edit Mode cases, 1,638 passed, none failed, one was skipped and three allocation controls were inconclusive. The later technical review found that a repaint could upload the same dusk texture ten times even though an ordinary timed step uploaded it once. A separate short disable preserved a stale pose. Both warranted direct regression tests.
+
+No user decision was made during this review.
