@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey Bank · Caves of Ooo</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd086;--paper:#fff3da;--edge:#37443e;--base:#111a19}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--paper);font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:22px clamp(14px,4vw,52px);max-width:1420px}
+header,footer,.bar{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header{margin-bottom:22px}
+small,footer{font-size:13px;color:#b6c7be}
+small{color:var(--gold);letter-spacing:.16em;font-weight:650}
+h1,h2,p{margin:0}h1{font:600 36px Georgia,serif}h2{font:500 clamp(20px,2vw,29px) Georgia,serif}
+button,select{background:#1c2926;border:1px solid var(--edge);color:var(--paper);font:inherit;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}[aria-pressed=true]{background:var(--gold);color:#23190a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{display:grid;grid-template-columns:236px 1fr;gap:24px}nav{display:grid;align-content:start;gap:8px}
+nav button{display:flex;align-items:center;text-align:left;gap:12px;padding:7px;font-size:15px;line-height:1.3}
+nav img{width:62px;aspect-ratio:1.23;object-fit:cover;border-radius:3px}
+nav span{font-weight:650}nav i{display:block;font:500 12px ui-monospace,monospace;opacity:.7;margin-bottom:3px}
+section{min-width:0}.bar{min-height:42px;margin-bottom:10px}.bar button,.bar select{font-size:14px}figure{max-width:100%;margin-inline:auto}
+figure{position:relative;margin:0;overflow:hidden;isolation:isolate;line-height:0;background:#0a110f;border-radius:6px}
+figure img{width:100%;height:auto;image-rendering:pixelated;user-select:none;display:block}
+#left{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#grip{position:absolute;left:var(--at);top:0;bottom:0;width:2px;background:#fff6cc;box-shadow:0 0 4px #192320}
+#grip::after{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:4px 0;width:37px;text-align:center;background:#fff6cc;color:#172722;border-radius:50%;font:bold 24px/1.25 system-ui}
+input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+figure:focus-within{outline:2px solid var(--gold)}
+[hidden]{display:none!important}
+#options{font-size:14px;color:#ccd6c8;margin-bottom:12px}
+@media(min-width:821px){figure{max-width:min(100%,max(490px,calc((100vh - 270px)*1.26)))}figure.wide{max-width:100%}}
+footer{padding-top:14px}a{color:var(--gold)}#status{font-size:14px;color:#ccdccd}
+@media(max-width:820px){main{display:flex;flex-direction:column;gap:14px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{padding:6px 8px;font-size:13px}nav img,nav i{display:none}header{margin-bottom:12px}.bar{gap:8px}}
+</style>
+<header><div><small>CAVES OF OOO &nbsp; / &nbsp; 32 × 96</small><h1>Honey Bank</h1></div>
+<p id="status">Unity Play Mode &nbsp;·&nbsp; Seed 65 &nbsp;·&nbsp; Hedgerow (11, 2)</p></header>
+<main>
+<nav aria-label="Terrain style"></nav>
+<section>
+<div class="bar"><h2 id="name" aria-live="polite"></h2><div><select id="zoom" aria-label="View"><option value="">Close-up</option><option value="Normal/">Normal zoom</option><option value="Crossing/">On the bridge</option><option value="Normal/Campaign/">Full game</option></select> <button id="toggle" aria-pressed="false">Compare two styles</button></div></div>
+<div id="options" hidden><label>Left <select id="base"></select></label> &nbsp; · &nbsp; Drag to compare</div>
+<figure style="--at:50%">
+<img id="current" draggable="false" alt="">
+<img id="left" draggable="false" alt="" hidden>
+<div id="grip" hidden></div><input id="split" type="range" value="50" aria-label="Reveal left image" hidden>
+</figure>
+<footer><span>Use ← and → to switch, or press 0 through 6.</span><a id="full" target="_blank">Open full game screen ↗</a></footer>
+</section>
+</main>
+<script>
+const styles=[["original","Original"],["woodcut","Living Woodcut"],["folklore","Illuminated Folklore"],["pastoral","Grotesque Pastoral"],["miniatures","Folk Miniatures"],["fossil","Fossilized Fantasy"],["hybrid","Hybrid"]];
+const $=s=>document.querySelector(s),buttons=[],base=$('#base'),wipe=$('#split'),toggle=$('#toggle');
+let index=1;
+function show(i){
+  index=(i+styles.length)%styles.length;
+  const [id,title]=styles[index];
+  const dir=$('#zoom').value;
+  $('figure').classList.toggle('wide', dir.endsWith('Campaign/'));
+  $('figure').style.width=(dir==='Normal/'||dir==='Crossing/')?'min(100%,704px)':'100%';
+  $('#current').src=dir+id+'.png';
+  $('#current').alt='Honey Bank, '+title;
+  $('#name').textContent=title;
+  $('#full').href=(dir==='Crossing/'?dir:dir?'Normal/':'')+'Campaign/'+id+'.png';
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
+  if (+base.value===index) base.value=index===0?1:0;
+  update();
+}
+function update(){
+  const [id,title]=styles[+base.value];
+  $('#left').src=$('#zoom').value+id+'.png';
+  $('#left').alt='Left side, '+title;
+  $('figure').style.setProperty('--at',wipe.value+'%');
+}
+styles.forEach(([id,title],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<img alt="" src="'+id+'.png"><span><i>0'+i+'</i>'+title+'</span>';
+  b.onclick=()=>show(i);
+  $('nav').append(b);buttons.push(b);
+  base.add(new Option(title,i));
+});
+toggle.onclick=()=>{
+  const was=toggle.getAttribute('aria-pressed')==='true';
+  toggle.setAttribute('aria-pressed',!was);
+  for (const s of ['#options','#left','#grip','#split']) $(s).hidden=was;
+};
+$('#zoom').onchange=()=>show(index);
+base.onchange=update;wipe.oninput=update;
+document.onkeydown=e=>{
+  if (e.target.matches('select,input')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if (e.key==='ArrowRight') show(index+1);
+  else if(e.key==='ArrowLeft') show(index-1);
+  else if(/^[0-6]$/.test(e.key)) show(+e.key);
+  else return;
+  e.preventDefault();
+};
+show(index);
+</script>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living terrain · Caves of Ooo</title>
+<style>
+:root{color-scheme:dark;--bg:#101a19;--panel:#1c2b28;--edge:#34433b;--light:#f5edd6;--muted:#b0c3b6;--gold:#fbc371}
+*{box-sizing:border-box}
+body{background:var(--bg);font:15px/1.42 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--light);margin:0 auto;max-width:1250px;padding:28px 4vw}
+a{color:var(--gold);text-underline-offset:4px}
+button{font:inherit;background:var(--panel);color:inherit;cursor:pointer;border:1px solid transparent;border-radius:6px;padding:9px 13px;font-size:14px;font-weight:550}
+button:hover{background:#293e37}
+button[aria-pressed=true]{background:#373328;border-color:var(--gold);color:var(--gold)}
+:focus-visible{outline:2px solid white;outline-offset:3px}
+img{display:block}header,.tools,footer,.controls,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2{font-family:Georgia,serif;margin:0;line-height:1.2;font-weight:normal}
+h1{font-size:clamp(34px,4.3vw,54px);letter-spacing:-.03em}h2{font-size:30px}
+small{display:block;color:var(--gold);letter-spacing:.18em;font-size:11px;text-transform:uppercase;font-weight:650}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:20px 0 24px}
+nav button{padding:9px 2px}nav img{width:100%;height:59px;object-fit:contain;margin-bottom:4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:22px;align-items:start}
+section{min-width:0} .controls{gap:6px}
+#stage{position:relative;isolation:isolate;overflow:hidden;margin:13px 0;aspect-ratio:744/412;background:#21312e;border-radius:7px;--cut:50%}
+.layer{position:absolute;inset:0;display:grid;place-items:center;background:#21312e}
+.layer img{width:100%;height:auto;image-rendering:pixelated}
+.sprite .layer img{width:85.714%}.sprite .layer img.wide{width:100%}
+#before{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#line{position:absolute;width:2px;inset:0 auto 0 var(--cut);background:var(--light);box-shadow:0 0 4px #13211a}
+#line:before{content:"‹  ›";display:grid;place-items:center;font-size:22px;font-weight:bold;position:absolute;top:calc(50% - 17px);left:-16px;width:34px;height:34px;border-radius:50%;color:var(--bg);background:var(--light)}
+#slide{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+#stage:focus-within{outline:2px solid var(--gold);outline-offset:4px}
+.legend{position:absolute;top:10px;left:10px;right:10px;pointer-events:none}
+.legend span{border-radius:4px;padding:4px 8px;background:#101a19e8;font-size:12px}
+#passes{display:grid;gap:7px;margin-top:12px}
+#passes button{display:flex;align-items:center;gap:12px;padding:6px 10px;text-align:left}
+#passes img{width:85px;max-width:45%;height:auto}#passes small{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+p{margin:8px 0;color:var(--muted)}
+#caption{color:var(--light);font-size:16px;margin:10px 0}
+footer{margin-top:20px;border-top:1px solid var(--edge);padding-top:16px;font-size:13px}
+aside{padding-top:9px}aside>small{margin-bottom:22px} [hidden]{display:none!important}
+#player{display:block;width:100%;height:100%;position:absolute;object-fit:contain;background:var(--bg)}
+.links{display:flex;gap:15px;flex-wrap:wrap}
+@media(max-width:940px){main{grid-template-columns:1fr}aside>small{margin:0}#passes{grid-template-columns:repeat(3,1fr)}#passes button{flex-direction:column;text-align:center}#passes img{width:100%;max-width:125px}nav{grid-template-columns:repeat(3,1fr)}nav img{height:42px}body{padding:20px 3vw}}
+@media(max-width:600px){button{font-size:12px;padding:8px}header .links{font-size:13px}nav{margin:15px 0;gap:5px}#passes button{gap:4px;padding:6px 2px}.legend span{font-size:10px}#caption{font-size:14px}.tools{gap:9px}h2{font-size:25px}main{gap:6px}}
+</style>
+</head>
+<body>
+<header>
+<div><small>Caves of Ooo &nbsp; / &nbsp; Grotesque pastoral</small><h1>Living terrain</h1></div>
+<div class="links"><a href="Evolution.png">All 36 sprites</a><a href="Final.png">Sixth pass in Unity</a><a href="Crossing.mp4">Walk-through</a></div>
+</header>
+<nav aria-label="Choose a creature"></nav>
+<main>
+<section>
+<div class="tools"><h2 id="name"></h2>
+<div class="controls">
+<button id="game">In game</button><button id="sprite">Sprite</button><button id="compare">Compare</button><button id="play">Walk</button>
+</div></div>
+<div id="stage">
+<div class="layer"><img id="current" alt=""></div>
+<div id="divider" hidden>
+<div id="before" class="layer"><img id="prior" alt=""></div>
+<div id="line"></div>
+<div class="legend"><span id="oldLabel"></span><span id="newLabel"></span></div>
+<input id="slide" type="range" min="0" max="100" value="50" aria-label="Reveal previous design on the left">
+</div>
+<video id="player" src="Crossing.mp4" hidden controls playsinline loop preload="metadata" aria-label="Cross the shell from west to east in Unity"></video>
+</div>
+<small id="label"></small>
+<p id="caption" aria-live="polite"></p>
+<div class="links"><a id="source">Source sheet</a><a id="asset">Transparent sprite</a><a id="full">Full screen</a><a id="west" href="Game/west.png">West stair</a><a id="east" href="Game/east.png">East stair</a></div>
+</section>
+<aside><small>Design sequence</small><div id="passes"></div></aside>
+</main>
+<footer><span>Unity Play Mode study · 12 × 3 cells · One block high · Original player</span>
+<div class="links"><a href="../../../../../ArtSource/Live16x24/RaisedPlatforms/Pastoral/CreatureTerrain/Prompts.md">ImageGen prompts</a><a href="README.md">Capture notes</a></div>
+</footer>
+<script>
+const base='../../../../../ArtSource/Live16x24/RaisedPlatforms/Pastoral/CreatureTerrain/';
+const names=["Harvest Snail","Hermit Fortress","Millipede Road","Antler Forest","Ferry Beast","Nursing Mother"];
+const ids=["snail","hermit","road","stag","ferry","mother"];
+const titles=["Anatomy","Buried giants","Village life","Overgrowth","Folk woodcut","Living terrain","Shell steps"];
+const notes=[
+'Start with the silhouette. A single flat back carries the path, with the face and limbs at its edges.',
+'Sink the body into the ground. Scalloped edges reveal just enough of the animal to suggest what lies beneath.',
+'Look for signs of village life. A repaired road, a fruit cellar or a tiny tap hints at who lives here.',
+'Let the creature reclaim the villagers’ work. Timber buckles, roots wrap around offerings and the buried eye opens.',
+'Reduce the forms to broad shapes, warm highlights and dark plum shadows, like a village woodcut.',
+'Bring back worn edges and small textures. Keep the central path clear enough to read the player.',
+'Four plates grow out of each side of the shell. Both stairways lead to the same flat honeycomb back. Compare with pass 06 or play the crossing.'
+];
+const get=id=>document.getElementById(id);
+const nav=document.querySelector('nav'), list=get('passes');
+const number=i=>'0'+(i+1);
+const id=(c,p)=>ids[c]+'-'+(p===6?'steps':number(p));
+const art=(c,p)=>base+(p===6?'Stairs/':'Sprites/')+id(c,p)+'.png';
+let creature=5,pass=6,mode='game',compare=false;
+function button(label,thumb,choose) {
+ const b=document.createElement('button');
+ const img=document.createElement('img');img.alt='';img.src=thumb;b.append(img);
+ const text=document.createElement('span');text.textContent=label;b.append(text);
+ b.onclick=choose;return b;
+}
+function mark(node,active){node.setAttribute('aria-pressed',String(active))}
+names.forEach((n,i)=>nav.append(button(n,art(i,5),()=>{
+ if(creature===i)return;
+ creature=i;pass=Math.min(5,pass);if(mode==='play')mode='game';
+ makePasses();render();
+})));
+function makePasses(){
+ list.replaceChildren();
+ titles.slice(0,creature===5?7:6).forEach((t,i)=>{
+   const b=button(t,art(creature,i),()=>{pass=i;if(mode==='play')mode='game';render()});
+   const badge=document.createElement('small');badge.textContent=i===6?'Stair study':'Pass '+number(i);
+   b.lastChild.prepend(badge);list.append(b);
+ });
+}
+function render(){
+ const play=mode==='play', stairs=pass===6, split=compare&&!play, prior=pass===0?1:pass-1;
+ Array.from(nav.children).forEach((b,i)=>mark(b,i===creature));
+ Array.from(list.children).forEach((b,i)=>mark(b,i===pass));
+ get('name').textContent=names[creature];
+ get('play').hidden=creature!==5;
+ for(const k of ['game','sprite','play'])mark(get(k),mode===k);
+ mark(get('compare'),split);
+ get('divider').hidden=!split;
+ get('stage').classList.toggle('sprite',mode==='sprite');
+ get('player').hidden=!play;
+ if(!play)get('player').pause();
+ for(const [key,index] of [['current',pass],['prior',prior]]){
+   const image=get(key);image.src=mode==='sprite'?art(creature,index):'Game/'+id(creature,index)+'.png';
+   image.alt=names[creature]+' · '+titles[index];image.classList.toggle('wide',index===6);
+ }
+ get('oldLabel').textContent=titles[prior];get('newLabel').textContent=titles[pass];
+ get('label').textContent=(stairs?'Stair study':'Pass '+number(pass))+'  /  '+titles[pass];
+ get('caption').textContent=notes[pass];
+ get('asset').href=art(creature,pass);
+ get('source').href=base+(stairs?'Stairs/shell.png':'pass-'+number(pass)+'.png');
+ get('source').textContent=stairs?'Original artwork':'Source sheet';
+ get('full').hidden=pass<5;get('full').href='Full/'+ids[creature]+(stairs?'-steps':'')+'.png';
+ get('west').hidden=get('east').hidden=!stairs;
+}
+for(const k of ['game','sprite'])get(k).onclick=()=>{mode=k;render()};
+get('play').onclick=()=>{pass=6;mode='play';compare=false;render();get('player').play().catch(()=>{})};
+get('compare').onclick=()=>{if(mode==='play')mode='game';compare=!compare;render()};
+get('slide').oninput=e=>get('stage').style.setProperty('--cut',e.target.value+'%');
+makePasses();render();
+</script>
+</body></html>

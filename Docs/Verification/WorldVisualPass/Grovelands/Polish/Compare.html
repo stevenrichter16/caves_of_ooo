@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grovelands · Caves of Ooo</title>
+<style>
+:root{color-scheme:dark;--gold:#f3cc86;--cream:#f2eddb;--ink:#111d1a;--edge:#32493e;--dim:#b2c7b5}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:28px clamp(14px,3vw,42px);max-width:1430px;background:var(--ink);color:var(--cream);font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.12;margin:0}h1{font-size:clamp(40px,4vw,60px);letter-spacing:-.04em}h2{font-size:31px}
+a{color:var(--gold);text-underline-offset:4px;font-size:14px}
+header,.tools,.links,footer,.modes,.tag{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+header,.tools,footer,.tag{justify-content:space-between}
+header{margin-bottom:24px}small{color:var(--gold);font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:.18em}
+main{display:grid;grid-template-columns:minmax(0,1fr) 225px;gap:24px}
+section{min-width:0}
+button{color:inherit;cursor:pointer;border:1px solid transparent;border-radius:6px;padding:9px 13px;font:inherit;font-size:14px;font-weight:550;background:#1a2d27}
+button:hover{background:#2b4239}button[aria-pressed=true]{color:var(--gold);border-color:var(--gold);background:#323429}
+.modes{gap:5px}
+#stage{aspect-ratio:1032/588;margin:14px 0;position:relative;overflow:hidden;border-radius:7px;isolation:isolate;--cut:46%;background:#152820}
+.layer{position:absolute;inset:0;overflow:hidden}
+#stage img{width:186.046512%;position:absolute;top:-21.938776%;left:-20.348837%;image-rendering:pixelated}
+#stage.full{aspect-ratio:16/9}#stage.full img{width:100%;inset:0}
+#other{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#slider{position:absolute;margin:0;inset:0;width:100%;height:100%;cursor:ew-resize;opacity:0}
+#line{position:absolute;top:0;bottom:0;left:var(--cut);width:2px;background:var(--cream);box-shadow:0 0 3px #05130c}
+#line:after{content:"‹  ›";position:absolute;top:calc(50% - 17px);left:-16px;display:grid;place-items:center;color:#13271e;font-size:22px;font-weight:bold;background:var(--cream);border-radius:50%;width:34px;height:34px}
+.tag{position:absolute;top:10px;left:10px;right:10px}
+.tag span{padding:4px 9px;font-size:13px;background:#0b1917e0;border-radius:4px}
+button:focus-visible,#stage:focus-within{outline:2px solid white;outline-offset:3px}
+#caption{margin:6px 0 12px;font-size:16px}
+nav{overflow:auto;max-height:clamp(568px,58vw,764px);display:flex;flex-direction:column;gap:5px;padding:3px 7px 3px 3px}
+nav button{display:flex;text-align:left;gap:10px;align-items:center;padding:5px;font-size:13px}
+.thumb{width:65px;height:46px;overflow:hidden;flex:none;position:relative;border-radius:3px}
+.thumb img{width:230%;left:-37%;top:-26%;position:absolute}
+nav small{display:block;font-size:10px;color:var(--dim)}
+footer{border-top:1px solid var(--edge);margin-top:22px;padding-top:16px;color:var(--dim);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:990px){
+ main{grid-template-columns:1fr;gap:20px}nav{max-height:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+ header{margin-bottom:18px}.tools{gap:10px}button{font-size:13px;padding:8px 10px}
+}
+@media(max-width:560px){
+ body{padding-top:18px}h2{font-size:26px}.modes{gap:4px}button{padding:7px;font-size:12px}
+ nav{grid-template-columns:1fr 1fr;padding:0}nav button{font-size:12px;gap:6px}.thumb{width:42px;height:34px}.thumb img{width:266%;left:-45%;top:-30%}
+ #caption{font-size:14px}.tag span{font-size:11px}.links{gap:10px}
+}
+</style>
+</head>
+<body>
+<header>
+<div><small>Caves of Ooo &nbsp; / &nbsp; Environment study</small><h1>The Grovelands</h1></div>
+<div class="links"><a href="Grovelands.png">Six views</a><a href="../../../../../ArtSource/Live16x24/GrovelandsPolish/README.md">Art sources</a><a href="../../../../../Assets/Resources/Sprites/Live16x24/grovelands-polish.png">Tilesheet</a></div>
+</header>
+<main>
+<section>
+<div class="tools">
+<h2 id="heading"></h2>
+<div class="modes">
+<button id="old">Original</button><button id="new">Polished</button><button id="split">Compare</button><button id="full">Full screen</button>
+</div></div>
+<div id="stage">
+<div class="layer"><img id="primary" alt=""></div>
+<div id="divider">
+<div id="other" class="layer"><img id="secondary" alt=""></div>
+<div id="line"></div>
+<div class="tag"><span>Original</span><span>Polished</span></div>
+<input type="range" id="slider" aria-label="Portion showing the original art" value="46" min="0" max="100">
+</div></div>
+<small id="counter"></small>
+<p id="caption" aria-live="polite"></p>
+<div class="links"><a id="before">Original capture</a><a id="after">Polished capture</a></div>
+</section>
+<nav aria-label="Unity captures"></nav>
+</main>
+<footer><span>Pause → Graphics → Grovelands → Polished</span><span>Unity Play Mode &nbsp;·&nbsp; Seed 65 &nbsp;·&nbsp; Matched location and clock</span></footer>
+<script>
+const views=[["forest","Flowering wood","The compact starapple trees change with the seasons. Taller crowns bend in the wind and give way to their neighbors."],["pool","Water’s edge","An inlet meets the fruiting wall. The bright red lobes and small fern fronds stand out against cool moss."],["crossing","Mycelial grove","Ivory columns rise in an arc around the clearing. Their violet seams carry a traveling glint."],["wall","Fruiting wall","Different tiers of shelf fungi join through each bend. The wine-leaf sundew is visible near the water."],["beds","Composting field","The leather pockets sit in the same low beds as the woven roots and half-buried shell fragments."],["tendril","Tendril Fen","A curled choir tendril marks the water close to the player. Thin banks pick out the edge."],["canopy","Understory","Look for overlapping fan leaves, hanging willow branches and gold fiddleheads along the path."],["grove","Grove seep","A pale ring grows around the spring. The water's movement stops when the last drink is taken."],["shelves","Vine thicket","Living vines, shelf fungi and the little steam vent have different silhouettes at walking scale."],["field","Field margin","The player stands between two lines of compost. A hollow log and a tiered tree frame the clearing."],["caps","Southern bank","Mushroom stacks and ivy screen the bank opposite the existing landing."],["spring","Worn track","The wider ground pattern continues across the intersection. The red growth sits inside the ring of columns."],["wide","Wider view","A wider camera shows the texture of the paths and the boundary between the exposed forest and fog."],["dusk","After dark","The same woodland under the night palette. The player and the explorable area still follow game lighting."]];
+const find=id=>document.getElementById(id);
+const nav=document.querySelector('nav'),num=i=>String(i+1).padStart(2,'0');
+let active=0,mode='new',full=false;
+function source(n,kind){return 'Unity/'+views[n][0]+'-'+kind+'.png'}
+views.forEach((v,i)=>{
+ const button=document.createElement('button');
+ button.innerHTML='<span class="thumb"><img alt="" src="'+source(i,'new')+'"></span><span><small>'+num(i)+'</small>'+v[1]+'</span>';
+ button.onclick=()=>{active=i;draw()};nav.append(button);
+});
+function draw(){
+ const [key,name,description]=views[active];
+ find('heading').textContent=name;
+ find('caption').textContent=description;
+ find('counter').textContent='View '+num(active)+' / '+views.length;
+ find('primary').src=source(active,mode==='old'?'old':'new');
+ find('primary').alt=name+(mode==='old'?', original':', polished');
+ find('secondary').src=source(active,'old');
+ find('secondary').alt=name+', original';
+ find('divider').hidden=mode!=='split';
+ find('stage').classList.toggle('full',full);
+ find('full').setAttribute('aria-pressed',String(full));
+ find('full').textContent=full?'Close crop':'Full screen';
+ find('before').href=source(active,'old');find('after').href=source(active,'new');
+ for(const k of ['old','new','split'])find(k).setAttribute('aria-pressed',String(mode===k));
+ Array.from(nav.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+}
+find('slider').oninput=e=>find('stage').style.setProperty('--cut',e.target.value+'%');
+for(const k of ['old','new','split'])find(k).onclick=()=>{mode=k;draw()};
+find('full').onclick=()=>{full=!full;draw()};
+draw();
+</script>
+</body></html>

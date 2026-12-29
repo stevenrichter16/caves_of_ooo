@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grotesque Pastoral · Caves of Ooo</title>
+<style>
+:root{color-scheme:dark;--gold:#ffd086;--paper:#fff3da;--edge:#37443e;--base:#111a19}
+*{box-sizing:border-box}
+body{background:var(--base);color:var(--paper);font:16px/1.45 system-ui,sans-serif;margin:0 auto;padding:22px clamp(14px,4vw,52px);max-width:1420px}
+header,footer,.bar{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+header{margin-bottom:22px}
+small,footer{font-size:13px;color:#b6c7be}
+small{color:var(--gold);letter-spacing:.16em;font-weight:650}
+h1,h2,p{margin:0}h1{font:600 36px Georgia,serif}h2{font:500 clamp(20px,2vw,29px) Georgia,serif}
+button,select{background:#1c2926;border:1px solid var(--edge);color:var(--paper);font:inherit;border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--gold)}[aria-pressed=true]{background:var(--gold);color:#23190a}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{display:grid;grid-template-columns:236px 1fr;gap:24px}nav{display:grid;align-content:start;gap:5px}
+nav button{display:flex;align-items:center;text-align:left;gap:12px;padding:6px;font-size:15px;line-height:1.3}
+nav .thumb{width:60px;aspect-ratio:1.6;object-fit:cover;border-radius:3px}
+nav span{font-weight:650}nav i{display:block;font:500 12px ui-monospace,monospace;opacity:.7;margin-bottom:3px}
+section{min-width:0}.bar{min-height:42px;margin-bottom:10px}.bar button,.bar select{font-size:14px}figure{max-width:100%;margin-inline:auto}
+figure{position:relative;margin:0;overflow:hidden;isolation:isolate;line-height:0;background:#0a110f;border-radius:6px}
+figure img{width:100%;height:auto;image-rendering:pixelated;user-select:none;display:block}
+#grip{position:absolute;left:var(--at);top:0;bottom:0;width:2px;background:#fff6cc;box-shadow:0 0 4px #192320}
+#grip::after{content:'‹ ›';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:4px 0;width:37px;text-align:center;background:#fff6cc;color:#172722;border-radius:50%;font:bold 24px/1.25 system-ui}
+input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+figure:focus-within{outline:2px solid var(--gold)}
+[hidden]{display:none!important}
+#options{font-size:14px;color:#ccd6c8;margin-bottom:12px}
+@media(min-width:821px){figure{max-width:100%}}
+footer{padding-top:14px}a{color:var(--gold)}#status{font-size:14px;color:#ccdccd}
+@media(max-width:820px){main{display:flex;flex-direction:column;gap:14px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{padding:6px 8px;font-size:13px}nav .thumb,nav i{display:none}header{margin-bottom:12px}.bar{gap:8px}}
+
+figure {aspect-ratio:16/9}
+figure.close {aspect-ratio:960/648}
+figure img {position:absolute;left:0;top:0}
+figure.close img {width:200%;left:var(--x);top:var(--y)}
+nav .thumb{background-size:200%;background-repeat:no-repeat;flex-shrink:0}
+
+#grip {pointer-events:none}
+#compare {position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#info {font:16px/1.4 Georgia,serif;color:#cfdfd1}
+#controls {display:flex;gap:5px;flex-wrap:wrap}
+#controls button{padding-inline:10px}
+#where {color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase}
+#sliderHints {display:flex;justify-content:space-between;color:var(--gold);font-size:14px;padding:0 2px 6px}
+footer {gap:8px}
+@media(max-width:820px) {
+  h1{font-size:29px}header{gap:6px}#status{font-size:13px}
+  nav button{padding:4px 7px}main{gap:10px}
+  #controls button,#controls select{font-size:13px;padding:5px 6px}
+}
+</style>
+<header>
+<div><small>CAVES OF OOO &nbsp; / &nbsp; 32 × 96</small><h1>Grotesque Pastoral</h1></div>
+<p id="status">Unity Play Mode &nbsp;·&nbsp; Seed 65 &nbsp;·&nbsp; <a href="Comparison.png">All ten platforms ↗</a></p>
+</header>
+<main>
+<nav aria-label="Campaign platform"></nav>
+<section>
+<div class="bar">
+<div aria-live="polite"><div id="where"></div><h2 id="name"></h2></div>
+<div id="controls">
+<select id="zoom" aria-label="View"><option value="close">Detail</option><option value="Campaign/">Game 2×</option><option value="Closer/">Game 3×</option></select>
+<button data-mode="original">Original</button>
+<button data-mode="split">Split</button>
+<button data-mode="pastoral">Pastoral</button>
+</div>
+</div>
+<div id="sliderHints" hidden><span>Original</span><span>Drag to compare</span><span>Pastoral</span></div>
+<figure class="close" style="--at:50%">
+<img id="current" draggable="false" alt="">
+<div id="compare" hidden><img id="left" draggable="false" alt=""></div>
+<div id="grip" hidden></div><input id="split" type="range" min="0" max="100" value="50" aria-label="Original visible on left" hidden>
+</figure>
+<footer><span id="info"></span><a id="full" target="_blank">Full game screen ↗</a></footer>
+<footer><span>Switch platforms with ← and → or keys 1–9 and 0.</span><a href="Graphics.png">Find the setting ↗</a></footer>
+</section>
+</main>
+<script>
+const sites=[["meadow","Flower Meadow","Spread",9,1,"Rose bells and knotted roots",0,20],["harvest","Fallow Banks","Spread",8,1,"Seed husks and tuber walls",218,168],["spore","Sporewalk","Grovelands",7,4,"Shelves of peach gills",242,78],["loam","Loamyard","Grovelands",6,2,"Pale bulbs in braided mycelium",498,9],["causeway","Mire Causeway","Sodden",18,2,"Swamp orchids and wet driftwood",0,0],["salt","Salt Shelf","Beating",15,13,"Rose crystals and ivory salt",170,30],["fire","Firebreak","Beating",18,15,"Fossil ribs in sandstone",0,75],["spray","Sprayfall","Stump",3,1,"Blue bells and silver roots",0,0],["sky","Skycup","Stump",3,2,"Amber drops and fossil wood",500,107],["rim","Pilgrimage Rim","Overwrit",4,11,"Fading briars and pale bells",500,232]];
+const $=s=>document.querySelector(s), buttons=[], wipe=$('#split'), frame=$('figure');
+const modes=document.querySelectorAll('[data-mode]');
+let index=0, mode='pastoral';
+function show(i){
+  index=(i+sites.length)%sites.length;
+  const [id,title,biome,x,y,desc,cx,cy]=sites[index];
+  const zoom=$('#zoom').value, split=mode==='split';
+  const dir=zoom==='close'?'Closer/':zoom;
+  const file=dir+id+(mode==='original'?'-Original':'-Pastoral')+'.png';
+  frame.classList.toggle('close',zoom==='close');
+  frame.style.setProperty('--x',(-100*cx/960)+'%');
+  frame.style.setProperty('--y',(-100*cy/648)+'%');
+  $('#current').src=file;
+  $('#current').alt=title+(mode==='original'?', original':', Grotesque Pastoral');
+  $('#left').src=dir+id+'-Original.png';
+  $('#left').alt=title+', original on the left';
+  $('#name').textContent=title;
+  $('#where').textContent=biome+'  ·  ('+x+', '+y+')';
+  $('#info').textContent=mode==='original'?'Original platform art':desc;
+  $('#full').href=file;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
+  modes.forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+  for (const selector of ['#sliderHints','#compare','#grip','#split']) $(selector).hidden=!split;
+}
+sites.forEach(([id,title,biome,x,y,desc,cx,cy],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<span class="thumb"></span><span><i>'+String(i+1).padStart(2,'0')+'  ·  '+biome+'</i>'+title+'</span>';
+  b.firstChild.style.backgroundImage='url(Closer/'+id+'-Pastoral.png)';
+  b.firstChild.style.backgroundPosition=(cx/9.6)+'% '+(cy/4.8)+'%';
+  b.onclick=()=>show(i);
+  $('nav').append(b);buttons.push(b);
+});
+modes.forEach(b=>b.onclick=()=>{mode=b.dataset.mode;show(index)});
+$('#zoom').onchange=()=>show(index);
+wipe.oninput=()=>frame.style.setProperty('--at',wipe.value+'%');
+document.onkeydown=e=>{
+  if(e.target.matches('select,input')||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==='ArrowRight') show(index+1);
+  else if(e.key==='ArrowLeft') show(index-1);
+  else if(/^[0-9]$/.test(e.key)) show(+e.key-1);
+  else return;
+  e.preventDefault();
+};
+show(index);
+</script>
+</html>
