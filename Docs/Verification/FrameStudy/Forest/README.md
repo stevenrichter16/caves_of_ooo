@@ -1,5 +1,7 @@
 # Grovelands old growth and the 60 FPS target
 
+See the [subsequent bank and clearing study](Banks/README.md) for current landing visibility, giant-tree spacing beside platforms and the 43-chunk survey.
+
 ![The player between two old-growth trunks in the Grovelands](Grovelands-Day.png)
 
 [Full-resolution daylight](Grovelands-Day.png) · [Same clearing at night](Grovelands-Night.png) · [Raw frame samples and comparison counts](samples.zip) · [Reproduction steps](../../../../Tools/FrameStudy/README.md)
