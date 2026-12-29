@@ -1387,7 +1387,10 @@ namespace CavesOfOoo.Rendering
                 && SurfaceReliefActive && _activeFog.Tracks(next)
                 && (DrawingFlats ? BeatingRelief.Supports(next) : PeatWorksRelief.Supports(next));
             HidePeatFog();
-            _staticAfflictionBodies.Clear();
+            // Sight is recomputed between this call and PostRender. Keep the
+            // prior bodies until then only for a paired repaint of this zone.
+            if (next == null || next != foliageZone || fieldArt == null)
+                _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
             if (!_reuseSurfaceLayers) _flatGroundDecorationTilemap?.ClearAllTiles();
@@ -1426,6 +1429,12 @@ namespace CavesOfOoo.Rendering
             _bloomZone = zone;
             AdvanceBloomSpores(0);
             BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
+            // A body that vanishes and returns between two 12 Hz samples
+            // would otherwise continue its old gesture through fog.
+            if (fieldArt != null)
+                foreach (var body in _staticAfflictionBodies.Values)
+                    if (body.Watch != null && !PresentAt(body.Owner, body.Cell))
+                        body.Watch.Break();
             BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
@@ -1463,6 +1472,8 @@ namespace CavesOfOoo.Rendering
                 // Only that paired full repaint has revalidated its base claims.
                 if (!_reuseSurfaceLayers || _collectWorks!=zone || !RenderingEnabled || zone==null)
                     ReleaseClaims();
+                else
+                    _staticAfflictionBodies.Clear();
                 if (RenderingEnabled && zone != null)
                 {
                     for (int x = 0; x < width; x++)

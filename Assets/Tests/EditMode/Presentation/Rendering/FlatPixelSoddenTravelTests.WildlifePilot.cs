@@ -1,0 +1,169 @@
+using System;
+using System.IO;
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        static Action<int> WildlifeSampler(Paint paint)
+        {
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var sample = typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions", I);
+            return (Action<int>)sample.CreateDelegate(typeof(Action<int>), env);
+        }
+
+        static byte[] SavedAnimal(Entity animal)
+        {
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream);
+            writer.WriteEntityReference(animal);
+            writer.WriteQueuedEntityBodies();
+            return stream.ToArray();
+        }
+
+        static int WildlifeIndex(Tile tile)
+        {
+            var rect = tile.sprite.rect;
+            Assert.AreEqual(new Vector2(32, 32), rect.size);
+            return ((tile.sprite.texture.height - (int)rect.yMax) / 32) * 18 + (int)rect.x / 32;
+        }
+
+        // Matching the first and last frames to each other can miss a defect
+        // shared by every row. Compare with the body the renderer actually used.
+        static void WildlifeRestMatches(Sprite original, Sprite pose)
+        {
+            using var body = new BodySample();
+            using var idle = new BodySample();
+            Assert.True(body.Read(original), original.name);
+            Assert.True(idle.Read(pose), pose.name);
+            Assert.AreEqual(new Vector2(16, 16), idle.Pivot);
+            Assert.AreEqual(16, pose.pixelsPerUnit);
+            var pad = Vector2Int.RoundToInt(idle.Pivot - body.Pivot);
+            for (int y = 0; y < idle.Height; y++)
+            for (int x = 0; x < idle.Width; x++)
+            {
+                var a = body.Pixel(x - pad.x, y - pad.y);
+                var b = idle.Pixel(x, y);
+                // Ignore invisible RGB and allow a small GPU readback rounding
+                // difference on the non-readable regional palette texture.
+                if (a.a == b.a && (a.a == 0 || Math.Abs(a.r - b.r) <= 2 &&
+                    Math.Abs(a.g - b.g) <= 2 && Math.Abs(a.b - b.b) <= 2)) continue;
+                Assert.Fail($"{pose.name} at ({x},{y}) from bottom left: static {a}, idle {b}");
+            }
+        }
+
+        [TestCase("ReedbackGrazer", "12.11", "")]
+        [TestCase("ReedbackGrazer", "11.3", "-Field")]
+        [TestCase("ReedbackGrazer", "11.3", "-Field-Night")]
+        [TestCase("Furrowstalker", "11.3", "")]
+        [TestCase("GinFrog", "2.3", "")]
+        [TestCase("GinFrog", "16.8", "-Marsh")]
+        [TestCase("GinFrog", "16.8", "-Marsh-Night")]
+        [TestCase("Riverwarden", "16.8", "")]
+        [TestCase("PrickleBrowGecko", "2.3", "")]
+        [TestCase("BrittleHound", "16.13", "")]
+        [TestCase("SimaSteward", "2.3", "")]
+        [TestCase("GroveLanternMoth", "2.3", "")]
+        [TestCase("GroveLanternMoth", "6.5", "-Grove")]
+        [TestCase("CaveBat", "2.3", "")]
+        [TestCase("GiantSpider", "6.5", "")]
+        public void WildlifeStudyCyclesTheSubmittedBodyAndLeavesNoSaveChange(string id, string address, string variant)
+        {
+            // The unmodified, shorter grazer is an opening character.
+            if (address == "12.11") manager = OverworldZoneManager.CreateDetached(content.Factory, 64, true);
+            zone = Attach("Overworld." + address + ".0");
+            Add("Grass");
+            if (id == "Riverwarden") Add("WaterPuddle");
+            var animal = Add(id);
+            using var paint = new Paint(world, zone);
+            var prior = TurnManager.Active;
+            try
+            {
+                var clock = new TurnManager();
+                int tick = WorldClock.BandLengthTicks * (variant.EndsWith("-Night") ? 3 : 1);
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, tick);
+                paint.Step();
+                var rest = paint.At(X, Y);
+                string sheet = id + variant;
+                Assert.AreEqual(sheet, FieldBehaviorArt.Sheet(animal, rest.sprite));
+                var snapshot = SavedAnimal(animal);
+                var ground = zone.TileState.ToSaveString();
+                int version = zone.EntityVersion;
+                var sample = WildlifeSampler(paint);
+                animal.SetIntProperty("WildlifeStudy", 11);
+                const int cycle = FieldBehaviorArt.Frames * FieldBehaviorArt.Count;
+                int step = 100000;
+                for (int i = 0; i < 2 * cycle; ++i)
+                {
+                    sample(++step);
+                    var tile = paint.At(X, Y);
+                    Assert.AreEqual(sheet, tile.sprite.texture.name);
+                    Assert.AreEqual(i % cycle, WildlifeIndex(tile));
+                    if (i == 0) WildlifeRestMatches(rest.sprite, tile.sprite);
+                }
+                animal.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+                sample(++step);
+                Assert.AreSame(rest, paint.At(X, Y));
+                Assert.AreEqual(tick, WorldClock.CurrentTick);
+                Assert.AreEqual(version, zone.EntityVersion);
+                Assert.AreEqual(ground, zone.TileState.ToSaveString());
+                CollectionAssert.AreEqual(snapshot, SavedAnimal(animal));
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        [Test]
+        public void WildlifeSingleSelectionYieldsToOrdinarySpacingAndLoadStartsAtRest()
+        {
+            zone = Attach("Overworld.6.5.0");
+            Add("Grass");
+            var animal = Add("GiantSpider");
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var rest = paint.At(X, Y);
+            var sample = WildlifeSampler(paint);
+            int step = 100000;
+            for (int n = 1; n <= 10; ++n)
+            {
+                animal.SetIntProperty("WildlifeStudy", n);
+                for (int i = 0; i < 72; ++i)
+                {
+                    sample(++step);
+                    Assert.AreEqual((n - 1) * 36 + i % 36, WildlifeIndex(paint.At(X, Y)));
+                }
+            }
+
+            animal.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
+            var snapshot = SavedAnimal(animal);
+            int WaitForIdle()
+            {
+                int start = step + 1;
+                do { sample(++step); } while (paint.At(X, Y) == rest && step - start < 150);
+                Assert.Zero(WildlifeIndex(paint.At(X, Y)) % 36);
+                return step - start;
+            }
+            Assert.That(WaitForIdle(), Is.InRange(25, 75));
+            for (int i = 1; i < 36; ++i) sample(++step);
+            Assert.That(WaitForIdle(), Is.InRange(54, 137));
+            for (int i = 0; i < 18; ++i) sample(++step);
+            Assert.AreEqual(18, WildlifeIndex(paint.At(X, Y)) % 36);
+            CollectionAssert.AreEqual(snapshot, SavedAnimal(animal));
+
+            var loaded = PartRoundTripHelper.RoundTripEntityViaTokenGraph(animal, content.Factory);
+            Assert.AreEqual(animal.ID, loaded.ID);
+            Assert.False(loaded.IntProperties.ContainsKey("WildlifeStudy"));
+            Assert.True(zone.RemoveEntity(animal));
+            Assert.True(zone.AddEntity(loaded, X, Y));
+            paint.Dirty(X, Y);
+            paint.Step();
+            Assert.AreSame(loaded, View().Owner);
+            Assert.AreSame(rest, paint.At(X, Y));
+            Assert.That(WaitForIdle(), Is.InRange(25, 75));
+        }
+    }
+}

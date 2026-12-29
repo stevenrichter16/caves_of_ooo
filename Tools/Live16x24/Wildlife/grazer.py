@@ -281,7 +281,7 @@ def draw(species, index, t, body, dusk=False):
         left, right = (
             [(1, 4), (4, 7), (7, 10), (10, 13)]
             if regional
-            else [(2, 5), (5, 6), (9, 11), (12, 13)]
+            else [(2, 5), (5, 6), (9, 12), (12, 13)]
         )[j]
         if j == 0 and index == 1 and rear > 0.05:
             continue
