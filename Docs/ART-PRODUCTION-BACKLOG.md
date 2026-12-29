@@ -9,13 +9,15 @@ This is the handoff between production sessions. Read the [director's workflow](
 | Scope | Wildlife pilot, ten existing creatures in two batches of five |
 | Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for both batches. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
-| Progress | 10/10 recorded at baseline, 100/100 forced idles captured. 0/10 at final disposition. |
-| Next action | Repeat the interrupted crowd route. Finish movement, visibility, save and timing checks on A. Keep B studies separate until the next production build. |
-| Last checkpoint | [Low gecko and fly](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) in `b475fdee7`. The main edits, 50-action film, regional poses and clone tests are checked. No user verdict. |
+| Progress | **A still in progress. B active.** Baseline footage covers all 100 idles. A has 50 revised gestures in the player. The final dispositions are open. |
+| Next action | Prioritize B. Test the hound’s howl, falling seeds, moth visitor, bat grip and spider’s silk in the world. Keep B within its two-hour window. |
+| Last checkpoint | [Matched A films and studies](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) at `d774a56dc`, tested build `b475fdee7`. A paused at the user’s time limit with final crowd, interruption, cross-save and pacing evidence still to reconcile. No approval. |
 
 These creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. Each row gives a specific question for the first viewing. It does not assert a defect.
 
 **Persistent goal.** Audit all 100 existing idles, correct demonstrated misreads, verify native gameplay, save isolation and frame pacing, and publish evidence for both groups of five on this branch. Continue through both groups without routine sign-off. Stop at verified or retained rows, or document each independently irreducible blocker. Creative approval and a merge to `main` remain with the user.
+
+**Rotation · 2026-12-29.** The user set a two-hour limit per batch of creature iterations. A had already exceeded the limit when the instruction arrived at 21:44 UTC. The active work moved to B. Count the current B window from 21:20 UTC, just before its first preflight. Switch by 23:20 UTC if it remains open. Do not add an eleventh subject to this pilot.
 
 ## Wildlife queue
 
@@ -23,16 +25,16 @@ Use the [behavior manifest](../Tools/Live16x24/Wildlife/behaviors.json) for exac
 
 | ID | Batch | Blueprint | Zone and camera mark | First gesture to inspect | What should a viewer see? | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | Under independent review | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | Under independent review | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | Under independent review | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | Under independent review | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | Under independent review | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
-| W06 | B | `BrittleHound` | `16.13.0` (40, 12) | Salt pan howl | Does a lifted muzzle and stretched throat convey a howl with sound off? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W07 | B | `SimaSteward` | `2.3.0` (29, 10) | Scatter seeds | Can you trace the seeds back to the bird and distinguish them from a hazard? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W08 | B | `GroveLanternMoth` | `6.5.0` (37, 9) | Shed Lantern Dust | Can you follow the wings and body through the glowing dust? | Under independent review | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W09 | B | `CaveBat` | `2.3.0` (19, 8) | Roost Inversion | Can you tell which end is the head through the turn and folded pose? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
-| W10 | B | `GiantSpider` | `6.5.0` (26, 17) | Spinning Wheel | Can you distinguish the working legs and the silk from a vibrating outline? | Needs redesign | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W01 | A | `ReedbackGrazer` | `11.3.0` (23, 14) | Clover Tug | Does the muzzle pull against the plant while the feet stay planted? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W02 | A | `Furrowstalker` | `11.3.0` (14, 12) | Cricket pounce | Can you follow the crouch, forepaws and landing through crop cover? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W03 | A | `GinFrog` | `16.8.0` (33, 6) | Throat Drums | Does the throat expand independently of the head and waterline? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W04 | A | `Riverwarden` | `16.8.0` (29, 6) | Basking Gape | Can you see the lower jaw open against the bank? Do water-only cues stay in shallows? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W05 | A | `PrickleBrowGecko` | `2.3.0` (39, 11) | Tail Lure | Is the moving tail tip distinct from the head and background? | Still in progress | [First look and films](ArtReviews/Wildlife/A/Iteration.md#recognition-before-labels) |
+| W06 | B | `BrittleHound` | `16.13.0` (40, 12) | Salt pan howl | Does a lifted muzzle and stretched throat convey a howl with sound off? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W07 | B | `SimaSteward` | `2.3.0` (29, 10) | Scatter seeds | Can you trace the seeds back to the bird and distinguish them from a hazard? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W08 | B | `GroveLanternMoth` | `6.5.0` (37, 9) | Shed Lantern Dust | Can you follow the wings and body through the glowing dust? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W09 | B | `CaveBat` | `2.3.0` (19, 8) | Roost Inversion | Can you tell which end is the head through the turn and folded pose? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
+| W10 | B | `GiantSpider` | `6.5.0` (26, 17) | Spinning Wheel | Can you distinguish the working legs and the silk from a vibrating outline? | In production | [First read](ArtReviews/Wildlife/Baseline/README.md#unity-baseline) |
 
 The initial batches follow the archived reel so comparisons are easy to reproduce. After the baseline, move the most consequential mistakes forward. Prioritize misleading threats, collisions or targets, then common identification errors, then cosmetic polish. Use observed encounters for frequency. Record any changes to batch order and keep IDs stable.
 
@@ -43,13 +45,14 @@ The initial batches follow the archived reel so comparisons are easy to reproduc
 | Unaudited | No current gameplay judgment | Capture a baseline and record the first read. |
 | Needs redesign | A specific misread is reproducible | Identify the smallest change that could solve it. |
 | In production | An edit or alternative is underway | Save the source and identify the next comparison. |
+| Still in progress | The current batch reached the two-hour limit with open checks or changes. | Save the tested revision, evidence and exact pending items. Switch batches. |
 | Under independent review | The candidate is ready for critique | Collect observations, fix failures and replay the same shot. Identify any self-review explicitly. |
 | Integrated and verified | A candidate passed its applicable gameplay and technical checks on the production branch | Link evidence and queue it for user review. |
 | Retained | The existing version passed the same review without requiring an edit | Link the baseline and explain what already reads well. |
 | Blocked | A required check or edit cannot proceed | Record the cause, attempted recovery and exact next step. Continue other rows. |
 | Approved | The user explicitly accepted this version and scope | Link the decision and protect the accepted features. |
 
-Update the row, progress and next action together. Resume unfinished work from the newest branch checkpoint before opening another batch. Reopen a row if feedback or a shared change invalidates the evidence. Preserve the prior approved version. Only **Integrated and verified**, **Retained** and **Approved** count toward pilot completion. Pending user review does not block the next batch.
+Update the row, progress and next action together. Resume at the active batch recorded above. Follow the two-hour switch rule even if the prior batch has open work. Reopen a row if feedback or a shared change invalidates the evidence. Preserve the prior approved version. Only **Integrated and verified**, **Retained** and **Approved** count toward pilot completion. Pending user review does not block the next batch.
 
 ## Review record
 
