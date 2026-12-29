@@ -1,3 +1,4 @@
+using CavesOfOoo.Core;
 using UnityEngine;
 using static CavesOfOoo.Rendering.WeatherPixels;
 
@@ -87,6 +88,28 @@ namespace CavesOfOoo.Rendering
                 Dot(x, py, 0xdcf7ff, R(227 * Mathf.Clamp01(t * 3)));
             }
             else Ring(x, y, (t - .75f) / .63f, 0x92c6dd, 174);
+        }
+
+        // A brief pinpoint lifts from a luminous reed head. Keep the soft
+        // green skirt on the plant and break the reflection across the water.
+        void ReedGlow(int x, int y, uint seed)
+        {
+            if (reedLight <= 0) return;
+            float t = Flight(seed, 5.4f + (seed >> 29) * .6f, out uint pass) / 3.1f;
+            if (t >= 1) return;
+            float phase = t * 7 + (pass & 31);
+            int a = R(223 * reedLight * Mathf.Sin(Mathf.PI * t) * (.8f + .2f * Mathf.Cos(phase * 2)));
+            int cx = x + R(5 * Mathf.Sin(phase) + 9 * breeze.x * t);
+            int cy = y - 5 - R(17 * t + 2 * Mathf.Cos(phase));
+            Ink(cx - 3, cy - 2, 7, 5, 0x32edc5, a / 19);
+            Ink(cx - 1, cy - 1, 3, 3, 0x8dffce, a / 5);
+            Dot(cx, cy, 0xe5ffd6, a);
+            int below = y + 12 + R(5 * t);
+            if ((uint)cx >= Width || below >= Height) return;
+            if (exposure[(Zone.Height - 1 - below / H) * Zone.Width + cx / W].r == 0) return;
+            cx = Mathf.Clamp(cx, cx / W * W + 1, cx / W * W + W - 2);
+            Ink(cx - 1, below, 3, 1, 0x63eab6, a / 3);
+            Dot(cx + R(Mathf.Sin(phase)), below + 2, 0x63eab6, a / 5);
         }
 
         void Sparks(int x, int y, uint seed)

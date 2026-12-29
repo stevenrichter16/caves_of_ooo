@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
         uint salt;
         WeatherPixels pixels;
 
-        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks }
+        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks, ReedGlow }
         readonly struct Source
         {
             internal readonly int X, Y;
@@ -55,7 +55,7 @@ namespace CavesOfOoo.Rendering
             if (vegetation) vegetation.HideWind();
             if (sky) sky.enabled = false;
             current = null;
-            groveSpeed = 0;
+            skySpeed = 0;
             lastFrame = -1;
         }
 
@@ -96,8 +96,8 @@ namespace CavesOfOoo.Rendering
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
-            if (sky && sky.enabled && region == BiomeType.Grovelands)
-                SetGroveLight(tick);
+            if (sky && sky.enabled && region is BiomeType.Grovelands or BiomeType.Sodden)
+                SetSkyLight(tick);
 
             if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
             if (outside && vegetation) vegetation.WindFrame((float)seconds);
@@ -118,6 +118,7 @@ namespace CavesOfOoo.Rendering
                     case Detail.Spray: Cascade(x, y, seed); break;
                     case Detail.Drip: Drip(x, y, seed); break;
                     case Detail.Sparks: Sparks(x, y, seed); break;
+                    case Detail.ReedGlow: ReedGlow(x, y, seed); break;
                     case Detail.Hearth: Hearth(x, y, seed); break;
                     default: AnimatePlant(source.Plant, x, y, seed); break;
                 }
@@ -141,6 +142,8 @@ namespace CavesOfOoo.Rendering
             if (region == BiomeType.Grovelands) ClearColumnLight();
             if (outside) RegionalRain.ProjectShelter(current, shelter, true);
             bool hasDecks = current.UpperLayout != null;
+            bool fen = region == BiomeType.Sodden;
+            bool surfaces = fen && vegetation;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
@@ -153,29 +156,36 @@ namespace CavesOfOoo.Rendering
                     : cell.IsVisible && cell.Explored;
                 var deck = open && hasDecks ? current.GetCell(x, y, WalkLevel.Upper) : null;
                 if (outside && deck != null) open = Exposed(current, deck, false);
-                byte a = open ? (byte)255 : (byte)0;
-                if (exposure[slot].a != a)
+                ref var sample = ref exposure[slot];
+                // Refresh all three fen channels even on a closed cell. A
+                // previous grove's column must never become a patch of water.
+                Color32 next = fen ? default : sample;
+                next.a = open ? (byte)255 : (byte)0;
+                if (open)
                 {
-                    exposure[slot].a = a;
-                    changed = true;
+                    any = true;
+                    // Neither reflections nor bubbles belong on the span.
+                    if (surfaces && deck == null && vegetation.ShowsWater(current, slot))
+                        next.r = 255;
+                    ObserveSource(deck ?? cell, key, ref next);
                 }
-                if (!open) continue;
-                any = true;
-                // Water below a span must never bubble through its planks.
-                ObserveSource(deck ?? cell, key);
+                if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
+                sample = next;
+                changed = true;
             }
             if (region == BiomeType.Grovelands) changed |= ResolveColumnLight();
             UpdateSky(changed, any);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
 
-        void ObserveSource(Cell cell, int key)
+        void ObserveSource(Cell cell, int key, ref Color32 sample)
         {
             var owner = cell.GetTopVisibleObject();
             if (owner == null) return;
             var plant = Plant(owner);
             Detail kind = owner.BlueprintName switch
             {
+                "Reeds" when region == BiomeType.Sodden => Detail.ReedGlow,
                 "MirePool" when region == BiomeType.Sodden && Flowing(owner, "bog-mire") => Detail.Bubbles,
                 "PeatBog" when region == BiomeType.Sodden && Flowing(owner, "water") => Detail.Bubbles,
                 "SprayPool" when region == BiomeType.Stump && Flowing(owner, "water") => Detail.Spray,
@@ -186,9 +196,15 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<FuelPart>() is { IsExhausted: false } => Detail.Sparks,
                 _ => Detail.None
             };
-            if (kind == Detail.None && plant == Flora.None) return;
+            bool snag = region == BiomeType.Sodden && owner.BlueprintName == "DeadTree";
+            if (kind == Detail.None && plant == Flora.None && !snag) return;
             if (owner.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
                 || !FlatPixelFallbackCatalog.CurrentOwner(current, cell, owner, out _)) return;
+            if (snag || kind == Detail.ReedGlow) sample.g = 255;
+            if (snag) return;
+            if (region == BiomeType.Sodden && kind == Detail.Sparks
+                && PeatWorksRelief.WarmLamp(current, owner, out float strength))
+                sample.b = (byte)R(255 * strength);
             // Static items on a deck do not have the actors' foot inset.
             int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
             uint seed = Mix(salt ^ (uint)key);

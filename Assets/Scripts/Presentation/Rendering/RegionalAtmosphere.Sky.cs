@@ -8,8 +8,9 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class RegionalAtmosphere
     {
         // Alpha is the visibility bit. In the grove RGB carries light from
-        // disclosed columns only. No terrain or entity image enters the shader.
-        enum Sky { Shade, Mist, Dust, Shafts, Cloud }
+        // disclosed columns only. The fen stores water, silhouettes and
+        // living fire here. Neither pass samples the scene or the HUD.
+        enum Sky { Shade, Mist, Dust, Shafts, Cloud, Fen }
         SpriteRenderer sky;
         Sprite skySprite;
         Texture2D noise, mask;
@@ -17,38 +18,55 @@ namespace CavesOfOoo.Rendering
         bool maskDirty;
         static readonly int Clock = Shader.PropertyToID("_Seconds");
         static readonly int GroveLight = Shader.PropertyToID("_GroveLight");
+        static readonly int FenLight = Shader.PropertyToID("_FenLight");
         static readonly int Wind = Shader.PropertyToID("_Wind");
         Color32[] columnLight;
         readonly List<(Cell cell, LightSourcePart lamp, uint seed)> columns = new();
-        double groveDistance, groveTime, groveSpeed;
-        float cloudCover;
+        double skyDistance, skyTime, skySpeed;
+        float cloudCover, reedLight;
+        Vector2 previousBreeze;
+        double driftX, driftY;
 
-        void SetGroveLight(int tick)
+        void SetSkyLight(int tick)
         {
             // A weather change affects only future motion. Re-scaling the
-            // whole presentation clock would teleport the canopy at every shower.
+            // whole presentation clock would teleport the clouds at every shower.
             const double wetSpeed = 4.2, drySpeed = 2.4;
             double speed = raining ? wetSpeed : drySpeed;
-            double elapsed = seconds - groveTime;
-            if (groveSpeed == 0 || elapsed < 0)
+            double elapsed = seconds - skyTime;
+            if (skySpeed == 0 || elapsed < 0)
             {
-                groveDistance = seconds * speed;
+                skyDistance = seconds * speed;
+                driftX = breeze.x * skyDistance;
+                driftY = breeze.y * skyDistance;
                 cloudCover = raining ? 1 : 0;
             }
             else
             {
                 // Apply the elapsed interval to the previous weather, even if
                 // this redraw changed it. Reversing mid-shower keeps the same sky.
-                groveDistance += elapsed * groveSpeed;
-                cloudCover = Mathf.MoveTowards(cloudCover, groveSpeed == wetSpeed ? 1 : 0, (float)elapsed / 1.2f);
+                double travel = elapsed * skySpeed;
+                skyDistance += travel;
+                driftX += previousBreeze.x * travel;
+                driftY += previousBreeze.y * travel;
+                cloudCover = Mathf.MoveTowards(cloudCover, skySpeed == wetSpeed ? 1 : 0, (float)elapsed / 1.2f);
             }
-            groveTime = seconds;
-            groveSpeed = speed;
-            // The canopy takes as long to darken as the trees take to bend.
+            previousBreeze = breeze;
+            skyTime = seconds;
+            skySpeed = speed;
+            // The sky takes as long to darken as the trees take to bend.
             skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0));
-            int step = PeatWorksRelief.LightStep(tick);
-            skyMaterial.SetVector(GroveLight, new Vector4(step / (float)PeatWorksRelief.DuskSteps,
-                raining ? 1 : 0, band is DayBand.Height or DayBand.Dusk ? 1 : 0, (float)groveDistance));
+            float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
+            float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
+            if (region == BiomeType.Sodden)
+            {
+                // Integrate the bearing too. A wind change should turn a
+                // passing bank of mist in place, even after a long pause.
+                skyMaterial.SetVector(FenLight, new Vector4(night, setting, (float)driftX, (float)driftY));
+                reedLight = night * night * (1 - .85f * cloudCover);
+            }
+            else
+                skyMaterial.SetVector(GroveLight, new Vector4(night, raining ? 1 : 0, setting, (float)skyDistance));
         }
 
         void ClearColumnLight()
@@ -150,7 +168,7 @@ namespace CavesOfOoo.Rendering
 
             var mode = region switch
             {
-                BiomeType.Sodden => Sky.Mist,
+                BiomeType.Sodden => Sky.Fen,
                 BiomeType.Beating when !raining => Sky.Dust,
                 BiomeType.Grovelands => Sky.Shafts,
                 BiomeType.Stump when mountain == StumpBand.Summit => Sky.Cloud,
@@ -161,20 +179,18 @@ namespace CavesOfOoo.Rendering
             {
                 DayBand.Height => 1f, DayBand.Dawn => .82f, DayBand.Dusk => .64f, _ => .35f
             };
-            if (mode == Sky.Mist) strength *= region == BiomeType.Sodden ? 1 : .55f;
+            if (mode == Sky.Mist) strength *= .55f;
             if (raining) strength *= .70f;
-            // Shafts have their own continuous twilight and rain response.
-            // Sample the light between cells but always test sight at the centre.
-            if (mode == Sky.Shafts) strength = 1;
-            else
-            {
-                skyMaterial.SetVector(GroveLight, Vector4.zero);
-                skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));
-            }
-            mask.filterMode = mode == Sky.Shafts ? FilterMode.Bilinear : FilterMode.Point;
+            // Both light passes sample between cells but test sight at the centre.
+            bool lit = mode is Sky.Shafts or Sky.Fen;
+            if (mode != Sky.Shafts) skyMaterial.SetVector(GroveLight, Vector4.zero);
+            if (mode != Sky.Fen) skyMaterial.SetVector(FenLight, Vector4.zero);
+            if (lit) strength = 1;
+            else skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));
+            mask.filterMode = lit ? FilterMode.Bilinear : FilterMode.Point;
             bool heat = mode == Sky.Dust && band == DayBand.Height;
             skyMaterial.SetVector("_Air", new Vector4((float)mode, strength, heat ? 1 : 0, salt & 2047));
-            sky.enabled = band != DayBand.Dark || mode is Sky.Mist or Sky.Cloud or Sky.Dust or Sky.Shafts;
+            sky.enabled = band != DayBand.Dark || mode != Sky.Shade;
         }
     }
 }

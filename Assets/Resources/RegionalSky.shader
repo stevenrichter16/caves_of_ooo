@@ -6,7 +6,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _Grain ("Cloud grain", 2D) = "white" {}
         _Air ("Sky, daylight, heat, phase", Vector) = (0,1,0,0)
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
-        _Wind ("Direction and canopy cloud cover", Vector) = (-1,0,0,0)
+        _FenLight ("Nightfall, setting sun, mist travel XY", Vector) = (0,0,0,0)
+        _Wind ("Direction and cloud cover", Vector) = (-1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
     }
     SubShader
@@ -21,7 +22,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Grain;
-            float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight;
+            float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
             float _Seconds;
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -121,6 +122,71 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return half4(tint, (floor(opacity*64+.5)/64) * lerp(.48,1,edge));
             }
 
+            // Long breaks in the cloud lie across the floodplain. The bank
+            // catches diffuse light, open water returns the broken sky itself.
+            half4 fen(float2 p, float2 uv, half edge, half water)
+            {
+                half night = _FenLight.x;
+                half rain = _Wind.z;
+                half amber = 4 * night * (1-night);
+                float2 drift = _FenLight.zw;
+                float2 low = float2(p.x-.28*p.y,p.y);
+                half sky = field(low*float2(.010,.014),drift*float2(.006,.008));
+                half gap = smoothstep(.36,.74,sky);
+                half clear = (1-rain*.87);
+                half3 horizon = lerp(half3(1,.55,.31),half3(1,.32,.105),_FenLight.y);
+                half3 sun = lerp(half3(.83,.75,.39),horizon,amber);
+                half3 light = lerp(sun,half3(.21,.51,.85),smoothstep(.54,.95,night));
+                light = lerp(light,half3(.28,.48,.55),rain*.91);
+
+                // Long wisps skim along the waterline. A soft inner bank and
+                // a ragged upper edge keep the peat dark between the strands.
+                float2 q = (p-drift)*float2(.013,.066);
+                q.y += .52*tex2D(_Grain,(p-drift*.6)/float2(3100,4300)).a;
+                half mist = field(q,drift*float2(.002,.009));
+                half veil = smoothstep(.51,.82,mist);
+                half3 surface = tex2D(_MainTex,uv).rgb;
+                half basin = surface.r;
+                // The trunk, its upper silhouette and the dark streak under
+                // its roots interrupt the reflection. Sample in map space.
+                float2 row = float2(0,_MainTex_TexelSize.y);
+                half upper = tex2D(_MainTex,uv-.72*row).g;
+                half under = tex2D(_MainTex,uv+.63*row).g;
+                half trunk = smoothstep(.07,.48,max(surface.g,max(upper*.86,under*.69)));
+                half fog = veil * (.057+.040*basin+.039*rain) * (1-.37*night) * (1-.77*trunk);
+                half3 vapour = lerp(half3(.21,.42,.38),half3(.085,.24,.32),night);
+                vapour = lerp(vapour,light,clear*gap*.57);
+
+                half shade = (.36+.13*rain+.085*night) * (1-gap*.93) + .10*trunk;
+                half3 cool = lerp(half3(.002,.012,.018),half3(.002,.006,.019),night);
+                half spill = clear * smoothstep(.47,.79,sky) * (.092+.080*amber) * (1-.72*night)
+                           * (1-.92*trunk) * (1-.81*basin);
+                half glint = 0;
+                if (water > .5)
+                {
+                    // Broken strips of reflected light. Keep the last
+                    // bright crest away from a bank, roof or hidden neighbour.
+                    half deep = smoothstep(.55,.92,basin) * (1-trunk);
+                    half wave = tex2D(_Grain,(p*float2(.14,.82)-drift*.13)/64).a;
+                    half ripple = tex2D(_Grain,(p*float2(.061,.36)+drift*.18)/64).b;
+                    half lane = smoothstep(.41,.73,sky + .27*(ripple-.5));
+                    half crest = smoothstep(.70,.84,wave*.68+ripple*.32);
+                    glint = deep * lane * (.021 + .61*crest) * (1-.61*rain) * (1-.46*night);
+                    shade += deep*(1-lane)*.14;
+                }
+                // The fire catches in the low vapour. The existing hearth
+                // sprite still supplies its core and the sparks above it.
+                half flame = surface.b;
+                half pulse = .86 + .085*sin(_Seconds*5.3) + .055*sin(_Seconds*9.7);
+                half ember = flame * (.036+.20*night) * pulse * (.57 + mist);
+                shade *= 1-.83*flame;
+                half opacity = shade + spill + fog + glint + ember;
+                half3 shine = lerp(light,half3(.84,1,.92),.36*(1-amber));
+                half3 tint = (cool*shade + light*spill + vapour*fog + shine*glint
+                             + half3(1,.245,.034)*ember)/max(.001,opacity);
+                return half4(tint,saturate(opacity)*lerp(.4,1,edge));
+            }
+
             half4 frag(Output i):SV_Target
             {
                 float2 cell = (floor(i.uv*_MainTex_TexelSize.zw)+.5)*_MainTex_TexelSize.xy;
@@ -132,10 +198,10 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 wind=_Seconds*_Wind.xy;
                 float2 d=float2(5,5)/size;
                 half edge;
-                // Only the grove uses bilinear filtering. With a point mask
+                // The grove and fen use bilinear filtering. With a point mask
                 // the far-side samples stay inside this exposed cell (alpha 1).
                 UNITY_BRANCH
-                if (_Air.x == 3)
+                if (_Air.x == 3 || _Air.x == 5)
                 {
                     edge=tex2D(_MainTex,uv+float2(d.x,0)).a*tex2D(_MainTex,uv-float2(d.x,0)).a
                         *tex2D(_MainTex,uv+float2(0,d.y)).a*tex2D(_MainTex,uv-float2(0,d.y)).a;
@@ -145,8 +211,10 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     d *= sign(uv-cell);
                     edge=tex2D(_MainTex,uv+float2(d.x,0)).a*tex2D(_MainTex,uv+float2(0,d.y)).a;
                 }
-                half a;
-                half3 rgb;
+                UNITY_BRANCH
+                if (_Air.x == 5) return fen(p,uv,edge,sampleCell.r);
+                half a = 0;
+                half3 rgb = 0;
                 if (_Air.x < .5)
                 {
                     // Broad passing shadows, leaving the sunny gaps untouched.
@@ -157,7 +225,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 }
                 else if (_Air.x < 1.5 || _Air.x > 3.5)
                 {
-                    // Low, torn banks over peat. Summit cloud is deeper,
+                    // Low, torn banks over the foothills. Summit cloud is deeper,
                     // whiter and split into separate sunlit shelves.
                     bool high=_Air.x>3.5;
                     float2 s=high?float2(.011,.034):float2(.013,.073);

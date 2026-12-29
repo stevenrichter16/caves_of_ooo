@@ -26,6 +26,11 @@ namespace CavesOfOoo.Rendering
             return art.r == WaterSurface || art.r == InletVerge || art.g == WaterSurface;
         }
 
+        // Lighting follows the same submitted water as footsteps, including
+        // a visible bed beneath a walker. Never reuse a previous zone's art.
+        internal bool ShowsWater(Zone zone, int slot)
+            => zone == foliageZone && RenderingEnabled && FlatPixelGreyboxEnabled && WetSlot(slot);
+
         void WaterStep(Entity actor, int source, int destination, int dx, int dy, AnimatedEntityRenderer actors)
         {
             bool leaving = !WetSlot(destination);
