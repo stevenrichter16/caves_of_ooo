@@ -276,3 +276,46 @@ A fresh viewer called the center drawing a small fox facing right and saw the ea
 Two unrelated gate closures prompted additional full paints during dagger thrusts. One gate was in 7.8.0 and one in 10.10.0, with the fight in 6.5.0. The local door state had not changed. Both order tests failed before `96624c177`. All 98 focused checks passed after it. Ten direct combat comparisons covered 380,000 tilemap cells. Two more checked 72,000 cells plus visibility and color. All matched their full paints. The 68 standard checks on `9302ffc25` matched across 2,476,000 tilemap cells. These comparisons include forced repaint work and are excluded from pacing.
 
 The wider run passed 2,063 of 2,067 cases with zero failures, one skip and three inconclusive allocation checks. All 95 warmed checks passed. The first cross-version save comparison revealed fresh identities on five animals' natural weapons. The original loader generates those when it reads an empty ID. Compare the missing fields against the original bytes on **both** loads, then demand identical bytes across the next save and reload.
+
+## Tenth player preparation
+
+[Reed line and teeth](Studies/README.md#reading-a-bite-in-the-reeds) · [Wrist trial](Studies/README.md#a-hand-at-the-throat)
+
+### A meal interrupted by a dagger
+
+During a short hit the game holds the precise drawing that received the blow. A repaint before the next sample could replace its observer with a drawing that carried no idle information. Six samples later, on release, the animal recovered its **old** observer. Both a one-cell refresh and a full repaint resumed pose 19 after a strike on 13. Both [recovery cases](../../../../Assets/Tests/EditMode/Presentation/Rendering/FlatPixelSoddenTravelTests.WildlifeContact.cs) failed before the correction.
+
+At `a0047fe74` the renderer ends the old observation when it confirms the hit. Preserve the struck image through contact and withdrawal, restore the full standing animal on the next paint, wait its normal interval and start a fresh gesture at 0. The two cases passed along with 145 nearby Edit Mode checks. Dagger timing, injury and enemy behavior stay in their existing owners.
+
+### Opening an older save
+
+[See the original and pilot at all three moments](Studies/Saved.png)
+
+Use a throwaway game from `c2bdd13ec`, seed 65, map 11.3.0, tick 3610. The traveler at (23,14) has all ten subjects in view, including the field grazer. Do not point a test at a personal save. With no study property, open in the original and in `69187e17a`, observe the first eligible idle, save while it is running and use QuickLoad to replace the zone and entities. At step 38 both builds saved the hunter during pose 09 of its fifth idle. All ten appeared at rest immediately on reload. All ten completed a normal idle and returned within 106 body steps. The tick stayed fixed.
+
+Five of the ten serialized animal records were identical from the first load. The frog and moth each have two empty natural fist IDs in the source. The hound has two glass fangs slots, the bat two bite slots and the spider two fangs slots. The original loader and candidate both give each slot a new identity. After checking each original empty field, its exact slot and weapon name, those ten new IDs were the only differences. All ten records matched exactly on the subsequent reload. An independent comparison of the recorded bytes agreed. No saved wildlife study value was present. The test excludes user data and covers this save version and roster.
+
+### Recognition in the tenth player
+
+[First three seconds, repeated at 12 Hz](Studies/TenthPreview.mp4) · [Static lineup](Studies/TenthLook.png) · [Fourteen poses](Studies/TenthMotion.png) · [Five comparisons](Studies/TenthPair.png)
+
+One fresh agent saw the five stills without names, followed by samples of all 36 native frames of the first loop. These are the viewer's impressions in screen order. The last column comes from the subsequent twofold enlargement.
+
+| Subject revealed | First read | Native action | Detail revealed |
+| --- | --- | --- | --- |
+| W05 | Right-facing mouse or rat with pink ears | Tail unfurls left under a white flutter, recoils | Raised points, yellow eye and a possible lizard or horned dragon. Visitor seems to perch. |
+| W03 | Front-facing frog | Throat puffs twice | Blinks and a large round sac |
+| W01 | Pronged dragon or lizard looking right | Bends toward a yellow speck, noses it and lifts | Four legs, striped hump, pulls a green shoot to the mouth |
+| W04 | Swimmer with pale jaw, possibly frog or crocodile | Left-facing crocodile opens pink mouth, pauses and shuts | Toothed yawn |
+| W02 | Rabbit, hesitant on direction | Fox or squirrel springs right for a yellow flutter, lands low | White-tipped tail, white muzzle and bug that escapes upwards |
+| W04 | Second action | Dips under bubbles and ripples, returns | Eye and nose remain above water |
+| W01 | Second action | Fly arcs above, head seems to follow | Blue visitor perches on the high back |
+| W04 | Third action | Winged visitor descends then leaves left | Appears to settle just above the eye |
+
+The pounce now reads to the right in this viewing. The jaw opens toward the water and keeps its tooth line. Follow up the upright animal on the sand, the grazer's four legs and the origin of the shoot. A fresh reader's guess is evidence about recognition. It confers no approval.
+
+### Verification at this checkpoint
+
+The `69187e17a` player submitted five complete runs of 360 consecutive 32×32 drawings. The population, placement, camera, tick and lighting matched the baseline scene records. All study keys cleared. The 150-second original, candidate and comparison films decoded without errors. These are captures at normal playback speed. Frame costs come from separate launches.
+
+The wider clone suite recorded 2,078 passes of 2,082, no failures, one skip and three inconclusive results. A thread byte counter missed its positive control. A separate Unity profiler event counter detected the controls and reported zero managed allocation events in 100 warmed moving-body readouts and in 1,024 warmed regional checks per map in 15.7.0, 16.7.0 and 17.7.0. All 108 cases in that overlapping run passed. These measurements concern warmed loops only.

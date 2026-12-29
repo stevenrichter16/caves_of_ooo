@@ -179,3 +179,23 @@ The old brush ran straight into the back. It could look like a pointed head faci
 3. [The raised brush](RaisedBrush.png). Pull back the nose, join the near hock and let the warm cheek lead. Use a cooler color on the tail. The nap starts with the hip folding under the body. In the dust bath the tip folds when the spine rolls over.
 4. [Chin comparison at 1×](Crouch.png) and [wrist at 4×](ChinDetail.png). Each pair shows the first raised brush above the correction. A long lip suggested a beak. A slim edge of ivory stays just beyond the forefoot at the bottom of the crouch. At pose 20 it gives up a dark outer pixel for the passing cricket. Check this against straw.
 5. [All eleven strips](ChinAll.png) and [396 silhouettes](ChinMask.png). The ten original actions precede the short pounce. The eye stays at (11,8) at rest. The 22 endpoints, planted toes, forefoot landing on 20 and rear landing on 21 survive. The second revision affected nine open poses and six compact poses.
+
+## Reading a bite in the reeds
+
+[Four gapes at 12 Hz](Gapes.png) · [Jaw drawings](ReedJaws.png) · [Matched bank](ReedFour.png) · [Detail](ReedDetail.png)
+
+All four are offline rehearsals over sampled ground. Read left to right in the animation and top to bottom in the detail. The starting drawing gave the fastest impression of opening wide. A fresh viewer of the close alternatives saw a tongue in that first opening and the clearest teeth in the fourth. Another, already asked about the jaw, favored the width of the earlier version at native size. The fourth loses two of the held beats. The second has a heavier lower lip and omits the second tooth.
+
+Use the third. Cut a two-pixel window through the red at the lip. Keep the eye and shoulder still. At pose 14 it spends 21 pixels on the main wet red, down from 32. In six pixels across the brow, four used to change during the gape. Now none do. The close test preserved 15 distinct poses, every repeated beat, the extent of the whole body at each step, and the two droplet frames at 21–22. At rest one viewer saw a frog head-on. Recheck the stationary face as well as the open one.
+
+[Six skulls](ReedMuzzles.png) · [Alternating field test](ReedTrial.png) · [The plate and ankle](ReedPlates.png) · [Values](ReedSupports.png) · [Banks](ReedSites.png)
+
+The long white bar under the earlier eye made it easy to look the wrong way. A fresh reader saw a right-facing rabbit in one earlier view and a left-facing badger in the lower, darker shape. In the shallows the broadest version still suggested a toad. Narrow the patch of light behind the eye, end the bright upper jaw before the socket and interrupt the rim running from the shoulder to the ankle. In the field test the trial comes first in each pair in odd rows and second in even rows.
+
+The center of the three ankle drawings gives the near foot a separate light plane and opens another notch under the shell. Of 62 changes against the ninth body, five affect the outline. The new rim also helps the bird perch on a dark background. All three treatments are composites. The actual player decides how much of the foot shows through a reed.
+
+## A hand at the throat
+
+[First look](TrialElbow.png) · [Source anatomy](TrialElbowDetail.png) · [Working drawings](TrialElbowStudy.png) · [Two gestures](TrialElbowMotion.png)
+
+An independent viewer favored the existing gecko on the right of the first look. The trial on the left could be a bird. The apparent difference between the heads went away on enlargement. The existing drawing is first in the source view. Even the stronger version could be a running dinosaur. In motion the trial is first on the lure and last on the stalk. It brings the wrist out, but leaves one pixel under the throat on the compact lure's return at pose 29. The current drawing has three. Keep the latter over the wrist study. The next question is whether lowering the whole breast can stop that upright two-legged reading.
