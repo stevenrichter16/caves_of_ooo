@@ -1,0 +1,4144 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory;
+using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
+using CavesOfOoo.Diagnostics;
+using UnityEngine;
+
+namespace CavesOfOoo.Rendering
+{
+    /// <summary>
+    /// MonoBehaviour that converts player key presses into game commands.
+    /// Supports WASD, arrow keys, numpad (8-directional), H/J/K/Y/U/B/N movement,
+    /// L for Look (with full vi cursor directions inside Look),
+    /// item pickup (G/comma), ability activation (1-9 + direction/immediate cast),
+    /// and debug keys: F6 (grant mutation), F7 (dump body parts),
+    /// F8 (dismember limb), F9 (debug craft recipe), P (cycle well state).
+    /// This is the input boundary — the only place Unity input touches the simulation.
+    /// </summary>
+    public class InputHandler : MonoBehaviour
+    {
+        /// <summary>
+        /// The player entity to move.
+        /// </summary>
+        public Entity PlayerEntity { get; set; }
+
+        /// <summary>
+        /// The zone the player is in.
+        /// </summary>
+        public Zone CurrentZone { get; set; }
+
+        /// <summary>
+        /// The turn manager to report actions to.
+        /// </summary>
+        public TurnManager TurnManager { get; set; }
+
+        /// <summary>
+        /// The renderer to refresh after movement.
+        /// </summary>
+        public ZoneRenderer ZoneRenderer { get; set; }
+
+        /// <summary>
+        /// The zone manager for zone transitions.
+        /// </summary>
+        public ZoneManager ZoneManager { get; set; }
+
+        /// <summary>
+        /// The world map for zone adjacency lookups.
+        /// </summary>
+        public WorldMap WorldMap { get; set; }
+
+        /// <summary>
+        /// Camera follow component to update on zone transitions.
+        /// </summary>
+        public CameraFollow CameraFollow { get; set; }
+
+        /// <summary>
+        /// Minimum time between moves (seconds) to prevent too-fast input.
+        /// </summary>
+        public float MoveRepeatDelay = 0.12f;
+
+        /// <summary>
+        /// Minimum time between auto-repeating wait-turn ticks while the
+        /// period/numpad-5 key is HELD. Default 0.1s → 10 turns per second.
+        /// Independent of (and therefore can be faster than) the upstream
+        /// <see cref="MoveRepeatDelay"/>; the wait-hold branch lives ABOVE
+        /// the rate-limit gate in Update() so setting this below 0.12f
+        /// actually delivers the promised rate.
+        /// </summary>
+        public float WaitHoldDelay = 0.1f;
+
+        private float _lastMoveTime;
+        // A menu shortcut such as S (sleep) must be released before the
+        // same held key can become ordinary movement after the menu closes.
+        private KeyCode _worldActionKeyToRelease = KeyCode.None;
+        private float _fxWaitStartedAt;
+        // Initialized to large-negative so the first tap of `.` fires
+        // instantly (Time.time - (-999) always exceeds WaitHoldDelay).
+        private float _lastWaitTime = -999f;
+        private System.Random _combatRng = new System.Random();
+        private const int FullscreenUiGridWidth = 80;
+        private const int FullscreenUiGridHeight = 45;
+
+        // Phase 4: save/load hotkeys (F5 = QuickSave, F6 = QuickLoad).
+        // Pure-logic controller is unit-tested in SaveLoadInputControllerTests;
+        // this field + its two adapters are the thin Unity glue.
+        private readonly SaveLoadInputController _saveLoadInputController = new SaveLoadInputController();
+        private static readonly UnityInputProbeAdapter _saveLoadInputProbe = new UnityInputProbeAdapter();
+        private static readonly SaveGameServiceAdapter _saveLoadService = new SaveGameServiceAdapter();
+
+        // Phase 4b: death-screen modal. Polled HP-based activation rather
+        // than event-subscription so we don't need a Part on the player
+        // (which would also get serialized into saves — wrong concern).
+        private readonly DeathScreenController _deathScreenController = new DeathScreenController();
+        private static readonly SceneRestarterAdapter _deathScreenRestarter = new SceneRestarterAdapter();
+
+        // Phase 4c: boot-menu modal. Activated at end of GameBootstrap.DoStart()
+        // via TryActivateBootMenu() iff a save exists; player chooses Continue
+        // (load save) or New Game (dismiss menu, keep current bootstrap state).
+        private readonly BootMenuController _bootMenuController = new BootMenuController();
+
+        /// <summary>
+        /// Input state machine for ability targeting.
+        /// Normal: standard movement/action input.
+        /// AwaitingDirection: waiting for a directional key to target an ability.
+        /// </summary>
+        private enum InputState
+        {
+            Normal,
+            LookMode,
+            ThrowTargeting,
+            ThrowPopupOpen,
+            AwaitingDirection,
+            WaitingForFxResolution,
+            InventoryOpen,
+            PickupOpen,
+            ContainerPickerOpen,
+            AwaitingTalkDirection,
+            DialogueOpen,
+            TradeOpen,
+            AwaitingAttackConfirm,
+            FactionOpen,
+            AnnouncementOpen,
+            WorldActionMenuOpen,  // Phase 4d — look-mode click/Enter on a cell opens this
+            SkillsScreenOpen,     // ST.7b — KeyCode.X opens the skills/powers tree popup
+            AbilityManagerOpen,   // WSP8.0 — KeyCode.M opens the ability manager modal
+            QuestLogOpen          // Q1 — KeyCode.Q opens the quest log overlay
+        }
+        private InputState _inputState = InputState.Normal;
+
+        /// <summary>
+        /// Where the world-action-menu chain (menu itself, "what's here"
+        /// picker, crafting-station reopen loops) should land once it fully
+        /// closes. Set ONLY at the chain's two true entry points —
+        /// <see cref="OpenWorldActionMenuOrThrow"/> (look-mode Enter/click →
+        /// LookMode) and <see cref="HandleAwaitingTalkDirection"/> (the 'c'
+        /// interact key → Normal) — and read everywhere inside the chain
+        /// instead of hardcoding LookMode.
+        ///
+        /// <para>Before this field existed every closing branch in
+        /// <c>HandleWorldActionMenuInput</c>/<c>ExecuteWorldActionSelection</c>
+        /// hardcoded <c>InputState.LookMode</c>, which is correct for the
+        /// cursor entry but not for 'c': that key never calls
+        /// <c>EnterLookMode</c> (no world cursor is activated), so landing in
+        /// LookMode put the player one Escape away from Normal rather than
+        /// zero — the "need two Escapes to move again" bug.</para>
+        /// </summary>
+        private InputState _worldActionMenuReturnState = InputState.LookMode;
+
+        // State we should return to when the announcement queue drains.
+        // Captured at the moment the FIRST announcement in a burst opens so
+        // that chained Opens (popup N → popup N+1) don't overwrite it. If an
+        // announcement fires while the player has the inventory open, we
+        // restore InventoryOpen — not Normal — and put the UI camera back
+        // where it was instead of snapping to the world.
+        private InputState _stateBeforeAnnouncement = InputState.Normal;
+        private ActivatedAbility _pendingAbility;
+        private Entity _pendingAttackTarget;
+        private int _selectedHotbarSlot = -1;
+        private readonly WorldCursorState _worldCursorState = new WorldCursorState();
+        private Vector3 _lastLookMousePosition;
+        private ThrowTargetState _pendingThrowTarget;
+        private ThrowPopupState _throwPopup;
+
+        private enum ThrowOriginKind
+        {
+            Inventory,
+            LookWorld
+        }
+
+        private enum ThrowPopupKind
+        {
+            SourcePicker,
+            ActionPicker
+        }
+
+        private sealed class ThrowTargetState
+        {
+            public Entity Item;
+            public ThrowOriginKind Origin;
+            public int SourceTileX;
+            public int SourceTileY;
+        }
+
+        private sealed class ThrowPopupState
+        {
+            public ThrowPopupKind Kind;
+            public string Title;
+            public List<ThrowPopupOption> Options = new List<ThrowPopupOption>();
+            public int CursorIndex;
+            public int ScrollOffset;
+            public int SourceTileX;
+            public int SourceTileY;
+            public Entity SelectedItem;
+        }
+
+        private sealed class ThrowPopupOption
+        {
+            public string Label;
+            public Entity Item;
+        }
+
+        /// <summary>
+        /// The dialogue UI component. Set by GameBootstrap.
+        /// </summary>
+        public DialogueUI DialogueUI { get; set; }
+
+        /// <summary>
+        /// The trade UI component. Set by GameBootstrap.
+        /// </summary>
+        public TradeUI TradeUI { get; set; }
+
+        /// <summary>
+        /// The inventory UI component. Set by GameBootstrap.
+        /// </summary>
+        public InventoryUI InventoryUI { get; set; }
+
+        /// <summary>Q1 — the quest log overlay (opened by 'q').</summary>
+        public QuestLogUI QuestLogUI { get; set; }
+
+        /// <summary>
+        /// The pickup UI component. Set by GameBootstrap.
+        /// </summary>
+        public PickupUI PickupUI { get; set; }
+
+        /// <summary>
+        /// The container picker UI component. Set by GameBootstrap.
+        /// </summary>
+        public ContainerPickerUI ContainerPickerUI { get; set; }
+
+        /// <summary>
+        /// The faction standings UI component. Set by GameBootstrap.
+        /// </summary>
+        public FactionUI FactionUI { get; set; }
+
+        public AnnouncementUI AnnouncementUI { get; set; }
+
+        /// <summary>
+        /// World-action menu popup (Phase 4d). Opens when the player clicks
+        /// or presses Enter on a cell in look mode. Lists actions (Examine,
+        /// Open, Chat, etc.) gathered from the target entity's parts.
+        /// Set by GameBootstrap.
+        /// </summary>
+        public WorldActionMenuUI WorldActionMenuUI { get; set; }
+
+        /// <summary>
+        /// Entity factory used by debug crafting flows.
+        /// </summary>
+        public EntityFactory EntityFactory { get; set; }
+        public ScreenFade ScreenFade { get; set; }
+
+        /// <summary>
+        /// Phase 4d — pause menu UI (Esc → centered modal). Wired by
+        /// <c>GameBootstrap</c>. The controller is owned here; the UI
+        /// borrows it via <see cref="PauseMenuUI.Controller"/>.
+        /// </summary>
+        public PauseMenuUI PauseMenuUI
+        {
+            get => _pauseMenuUI;
+            set
+            {
+                _pauseMenuUI = value;
+                if (_pauseMenuUI != null)
+                {
+                    _pauseMenuUI.Controller = _pauseMenuController;
+                    _pauseMenuUI.SaveLoadService = _saveLoadService;
+                    _pauseMenuUI.Log = MessageLog.Add;
+                    // ALPHA onboarding: the menu's new entries.
+                    _pauseMenuController.ShowControls =
+                        () => ControlsReference.PrintHelp(MessageLog.Add);
+                    _pauseMenuController.RequestQuit = Application.Quit;
+                }
+            }
+        }
+        private PauseMenuUI _pauseMenuUI;
+        private readonly PauseMenuController _pauseMenuController = new PauseMenuController();
+
+        /// <summary>
+        /// ST.7b — skills screen UI (KeyCode.X → centered skill-tree popup).
+        /// Wired by <c>GameBootstrap</c>. The state-builder + snapshot are
+        /// pure-data and unit-tested in EditMode; this MonoBehaviour does
+        /// only rendering + per-frame keyboard dispatch.
+        /// </summary>
+        public SkillsScreenUI SkillsScreenUI { get; set; }
+
+        /// <summary>
+        /// WSP8.0 — Ability manager UI (KeyCode.M opens a centered
+        /// modal that lists every owned ability with hotkey-binding +
+        /// activation controls). Mirrors Qud's
+        /// <c>AbilityManagerScreen</c>. Wired by <c>GameBootstrap</c>;
+        /// the state-builder + snapshot are pure-data and unit-tested
+        /// in EditMode.
+        /// </summary>
+        public AbilityManagerUI AbilityManagerUI { get; set; }
+
+        /// <summary>
+        /// Public activation hook for the boot-menu modal — called from
+        /// <c>GameBootstrap</c> at end-of-init. No-op if no save exists.
+        /// </summary>
+        public bool TryActivateBootMenu(bool hasSave)
+            => _bootMenuController.TryActivate(hasSave, MessageLog.Add);
+
+        private void Update()
+        {
+            if (SpellFxSettingsPanel.IsOpen) return;
+            using (PerformanceMarkers.Input.Update.Auto())
+            {
+                if (PlayerEntity == null || CurrentZone == null || TurnManager == null)
+                    return;
+
+                // Boot-menu modal (Phase 4c) — checked BEFORE the player-turn
+                // gates so it can run before the player can act. Only active
+                // if GameBootstrap.DoStart() called TryActivateBootMenu() with
+                // hasSave=true.
+                if (_bootMenuController.IsActive)
+                {
+                    _bootMenuController.Tick(_saveLoadInputProbe, _saveLoadService, MessageLog.Add);
+                    return;
+                }
+
+                // Death-screen modal (Phase 4b) — checked BEFORE the player-turn
+                // gates because a dead player can't take a turn (so WaitingForInput
+                // would be false and we'd never get past the gates). Activation is
+                // HP/committed-death polling rather than Died-event subscription
+                // so preserved stat modifiers cannot hide a mortal injury.
+                int playerHp = PlayerEntity.GetStatValue("Hitpoints", 1);
+                if ((playerHp <= 0 || CombatSystem.IsDeathHandled(PlayerEntity))
+                    && !_deathScreenController.IsActive)
+                {
+                    _deathScreenController.Activate(MessageLog.Add);
+                }
+                if (_deathScreenController.IsActive)
+                {
+                    _deathScreenController.Tick(_saveLoadInputProbe, _saveLoadService, _deathScreenRestarter, MessageLog.Add);
+                    return;  // suppress all other input while the modal is up
+                }
+
+                // Only accept input when it's the player's turn
+                if (!TurnManager.WaitingForInput)
+                    return;
+
+                if (TurnManager.CurrentActor != PlayerEntity)
+                    return;
+
+                if (_inputState == InputState.Normal && _worldActionKeyToRelease != KeyCode.None)
+                {
+                    if (InputHelper.GetKey(_worldActionKeyToRelease)) return;
+                    _worldActionKeyToRelease = KeyCode.None;
+                }
+
+            EnsureHotbarSelectionValid();
+            SyncHotbarState();
+
+            if (_inputState == InputState.WaitingForFxResolution)
+            {
+                HandleWaitingForFxResolution();
+                return;
+            }
+
+            if (_inputState == InputState.LookMode)
+            {
+                HandleLookModeInput();
+                return;
+            }
+
+            if (_inputState == InputState.ThrowTargeting)
+            {
+                HandleThrowTargetingInput();
+                return;
+            }
+
+            if (_inputState == InputState.ThrowPopupOpen)
+            {
+                HandleThrowPopupInput();
+                return;
+            }
+
+            // Latch a stop request for an in-progress stair walk on
+            // the frame it happens. Close-out 🟡 — this latch used to
+            // sit BELOW the save/pause/skills/abilities handlers and
+            // the wait/skip block, all of which early-return: pressing
+            // '.', X, M or Tab mid-walk consumed the key up there and
+            // the walk silently resumed after. The latch must run
+            // before every consuming handler; anyKeyDown is a single-
+            // frame flag and this is the only line guaranteed to see
+            // it. (Below the modal handlers above, deliberately: a key
+            // pressed INSIDE an open inventory belongs to the modal,
+            // and no walk is stepping while a modal is up anyway —
+            // ShouldInterrupt re-checks safety before every step.)
+            if (_stairPath != null && UnityEngine.Input.anyKeyDown)
+                _stairInterruptRequested = true;
+
+            // Save/Load + Pause menu (Phases 4 + 4d) — fire only in normal
+            // gameplay, never while a modal UI is open. Routed through
+            // unit-tested controllers so dispatch logic stays testable.
+            // Run BEFORE the wait-skip block so a save doesn't get swallowed
+            // by a held '.' key. Tick returns true when input was consumed
+            // — early-return so subsequent debug F-key bindings (F6=mutate-
+            // debug etc.) don't ALSO fire on the same press.
+            //
+            // Pause menu is gated on InputState.Normal so Tab inside an
+            // open InventoryUI / PickupUI / TradeUI (all of which use Tab
+            // for in-modal navigation) goes to those handlers, not here.
+            if (_inputState == InputState.Normal)
+            {
+                if (_saveLoadInputController.Tick(_saveLoadInputProbe, _saveLoadService, MessageLog.Add))
+                {
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+
+                // Pause menu — Tab opens, arrows/Enter navigate, Tab closes.
+                // When open, fully blocks other input via the IsOpen guard.
+                // The popup-overlay camera lifecycle MUST be toggled around
+                // state transitions, matching the WorldActionMenuUI /
+                // ContainerPickerUI pattern (line ~1954). Without this, the
+                // PauseMenuUI tilemap renders correctly but no camera is
+                // displaying it — the player sees nothing.
+                if (_pauseMenuUI != null)
+                {
+                    bool wasOpenBeforeTick = _pauseMenuUI.IsOpen;
+                    bool consumed = _pauseMenuUI.HandleInput(_saveLoadInputProbe);
+                    bool isOpenAfterTick = _pauseMenuUI.IsOpen;
+
+                    if (!wasOpenBeforeTick && isOpenAfterTick)
+                        EnterCenteredPopupOverlayView();
+                    else if (wasOpenBeforeTick && !isOpenAfterTick)
+                        ExitCenteredPopupOverlayViewToGameplay();
+
+                    if (consumed)
+                    {
+                        _lastMoveTime = Time.time;
+                        return;
+                    }
+                    if (_pauseMenuUI.IsOpen)
+                        return;  // suppress other input while modal up
+                }
+
+                // ST.7b — KeyCode.X opens the skills screen. Gated on
+                // InputState.Normal so 'X' inside any other modal is owned
+                // by that modal (e.g. inventory item-action keys). The
+                // popup-overlay camera lifecycle follows the same enter-
+                // on-open / exit-on-close pattern as ContainerPickerUI.
+                if (SkillsScreenUI != null
+                    && InputHelper.GetKeyDown(KeyCode.X)
+                    && PlayerEntity != null)
+                {
+                    OpenSkillsScreen();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+
+                // WSP8.0 — KeyCode.M opens the ability manager modal.
+                // Same gating pattern as the skills screen: only on
+                // InputState.Normal, only when the UI is wired + a
+                // player entity exists.
+                if (AbilityManagerUI != null
+                    && InputHelper.GetKeyDown(KeyCode.M)
+                    && PlayerEntity != null)
+                {
+                    OpenAbilityManager();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            // Wait/skip turn (tap or hold) — placed BEFORE the general rate
+            // limit so the hold cadence is independent of MoveRepeatDelay.
+            // With WaitHoldDelay=0.1 → 10 turns/sec while '.' is held; the
+            // upstream 120ms rate limit would otherwise cap us to ~8/sec.
+            // Gated on InputState.Normal so holding '.' while the inventory
+            // or any popup is open doesn't accidentally advance turns (the
+            // popup's own HandleXxxInput early-returns below this point).
+            if (_inputState == InputState.Normal)
+            {
+                bool waitShiftHeld = InputHelper.GetKey(KeyCode.LeftShift)
+                    || InputHelper.GetKey(KeyCode.RightShift);
+                if (!waitShiftHeld
+                    && (InputHelper.GetKey(KeyCode.Period) || InputHelper.GetKey(KeyCode.Keypad5))
+                    && Time.time - _lastWaitTime >= WaitHoldDelay)
+                {
+                    EndTurnAndProcess();
+                    _lastWaitTime = Time.time;
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            // Rate limit
+            if (Time.time - _lastMoveTime < MoveRepeatDelay)
+                return;
+
+            // An in-progress walk to the stairs takes the turn, unless
+            // the player asks for something else — any keypress stops
+            // it, the way it does in Qud.
+            if (_stairPath != null && _inputState == InputState.Normal)
+            {
+                if (_stairInterruptRequested)
+                {
+                    CancelStairTravel("You stop.");
+                }
+                else
+                {
+                    StepStairTravel();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            if (_inputState == InputState.AwaitingDirection)
+            {
+                HandleAwaitingDirection();
+                return;
+            }
+
+            if (_inputState == InputState.InventoryOpen)
+            {
+                // If something the player just did from the inventory (e.g.
+                // reading a grimoire) queued an announcement, pop it now
+                // over the inventory instead of waiting for the inventory
+                // to close. TryOpenAnnouncement will flip state to
+                // AnnouncementOpen and CloseAnnouncement will return to
+                // InventoryOpen when the queue drains.
+                if (TryOpenAnnouncement())
+                    return;
+
+                HandleInventoryInput();
+                return;
+            }
+
+            if (_inputState == InputState.QuestLogOpen)
+            {
+                HandleQuestLogInput();
+                return;
+            }
+
+            if (_inputState == InputState.PickupOpen)
+            {
+                HandlePickupInput();
+                return;
+            }
+
+            if (_inputState == InputState.ContainerPickerOpen)
+            {
+                HandleContainerPickerInput();
+                return;
+            }
+
+            if (_inputState == InputState.SkillsScreenOpen)
+            {
+                HandleSkillsScreenInput();
+                return;
+            }
+
+            if (_inputState == InputState.AbilityManagerOpen)
+            {
+                HandleAbilityManagerInput();
+                return;
+            }
+
+            if (_inputState == InputState.WorldActionMenuOpen)
+            {
+                HandleWorldActionMenuInput();
+                return;
+            }
+
+            if (_inputState == InputState.AwaitingTalkDirection)
+            {
+                HandleAwaitingTalkDirection();
+                return;
+            }
+
+            if (_inputState == InputState.DialogueOpen)
+            {
+                HandleDialogueInput();
+                return;
+            }
+
+            if (_inputState == InputState.AwaitingAttackConfirm)
+            {
+                HandleAttackConfirmInput();
+                return;
+            }
+
+            if (_inputState == InputState.TradeOpen)
+            {
+                HandleTradeInput();
+                return;
+            }
+
+            if (_inputState == InputState.FactionOpen)
+            {
+                HandleFactionInput();
+                return;
+            }
+
+            if (_inputState == InputState.AnnouncementOpen)
+            {
+                HandleAnnouncementInput();
+                return;
+            }
+
+            // Check for pending announcements before normal input
+            if (TryOpenAnnouncement())
+                return;
+
+            if (TryHandleSidebarLogScrollInput())
+                return;
+
+            if (TryHandleHotbarInput())
+                return;
+
+            if (InputHelper.GetKeyDown(KeyCode.L))
+            {
+                EnterLookMode();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Phase 10 — toggle the thought-log overlay. Non-blocking: unlike
+            // every other UI key above this point, 't' does NOT change
+            // _inputState, does NOT return early, and does NOT set
+            // _lastMoveTime. The player can flip the overlay and move on
+            // the same frame. The overlay just requests a redraw so the
+            // current thoughts show immediately; it refreshes on every
+            // RenderZone thereafter (i.e. whenever the player acts).
+            if (InputHelper.GetKeyDown(KeyCode.T))
+            {
+                if (ZoneRenderer != null)
+                {
+                    ZoneRenderer.ShowThoughtLog = !ZoneRenderer.ShowThoughtLog;
+                    RequestZoneRedraw("Overlay.ThoughtLog");
+                }
+                // Deliberately no `return` — fall through so the frame can
+                // also process movement/action keys pressed simultaneously.
+            }
+
+            // Open inventory (I key)
+            if (InputHelper.GetKeyDown(KeyCode.I))
+            {
+                OpenInventory();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Open quest log (Q key) — Q1
+            if (InputHelper.GetKeyDown(KeyCode.Q))
+            {
+                OpenQuestLog();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Open faction standings (F key)
+            if (InputHelper.GetKeyDown(KeyCode.F))
+            {
+                OpenFaction();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // ALPHA onboarding SM2: the controls list, on the two keys
+            // players actually try. '?' is Shift+Slash on most layouts,
+            // so bare Slash counts too (unbound elsewhere in this state).
+            if (InputHelper.GetKeyDown(KeyCode.F1) || InputHelper.GetKeyDown(KeyCode.Slash))
+            {
+                ControlsReference.PrintHelp(MessageLog.Add);
+                return;
+            }
+
+            // ALPHA strip-debug SM1: dev keys exist only in DevMode.
+            // (The old F6 grant-random-mutation branch was DEAD CODE —
+            // SaveLoadInputController consumes F6 first — and has been
+            // deleted outright.) The in-method guards below are
+            // defense-in-depth for any other caller.
+            if (DevMode.Enabled)
+            {
+                // Debug: dump body part tree to console.
+                if (InputHelper.GetKeyDown(KeyCode.F7))
+                {
+                    TryDebugDumpBodyParts();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+
+                // Debug: dismember a random non-mortal appendage.
+                if (InputHelper.GetKeyDown(KeyCode.F8))
+                {
+                    TryDebugDismember();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+
+                // Debug: craft one known recipe through the command pipeline.
+                if (InputHelper.GetKeyDown(KeyCode.F9))
+                {
+                    TryDebugCraftKnownRecipe();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+
+                // Debug: cycle well repair stage (Fouled → Purified → Repaired → Maintained → Fouled).
+                if (InputHelper.GetKeyDown(KeyCode.P))
+                {
+                    TryDebugCycleWellState();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            // Interact with an adjacent entity (C key + direction).
+            // Dispatches by what's in the target cell:
+            //   - ConversationPart  → talk to NPC
+            //   - ContainerPart     → open chest/container
+            //   - neither           → friendly "nothing there" log
+            if (InputHelper.GetKeyDown(KeyCode.C))
+            {
+                _inputState = InputState.AwaitingTalkDirection;
+                MessageLog.Add("Interact — choose a direction, or . for underfoot.");
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            int dx = 0, dy = 0;
+
+            // Check movement keys
+            if (GetMoveInput(out dx, out dy))
+            {
+                var oldCell = CurrentZone.GetEntityCell(PlayerEntity);
+                int oldX = oldCell?.X ?? -1;
+                int oldY = oldCell?.Y ?? -1;
+
+                var (moved, blockedBy) = MovementSystem.TryMoveEx(PlayerEntity, CurrentZone, dx, dy);
+
+                if (moved)
+                {
+                    var newCell = CurrentZone.GetEntityCell(PlayerEntity);
+
+                    // Refresh only the affected cells for efficiency
+                    if (ZoneRenderer != null && oldCell != null && newCell != null)
+                        ZoneRenderer.RefreshMovement(oldX, oldY, newCell.X, newCell.Y);
+
+                    EndTurnAndProcess();
+                }
+                else if (blockedBy != null && blockedBy.HasTag("Creature")
+                    && FactionManager.IsHostile(PlayerEntity, blockedBy))
+                {
+                    // Bump-to-attack: blocked by a hostile creature, perform melee attack
+                    CombatSystem.PerformMeleeAttack(PlayerEntity, blockedBy, CurrentZone, _combatRng);
+                    EndTurnAndProcess();
+                }
+                else if (DestructionSystem.IsBreakable(blockedBy))
+                {
+                    // Bump-to-BREAK: the Qud behaviour of smashing through a
+                    // barrel or a hedge to make a shortcut.
+                    //
+                    // Routed through DestructionSystem, NOT
+                    // CombatSystem.PerformMeleeAttack: the latter ends in
+                    // HandleDeath, which awards kill XP, spawns a corpse,
+                    // splatters blood and alerts nearby NPCs. None of that
+                    // should happen for a fence.
+                    //
+                    // IsBreakable is the whole gate — it requires a
+                    // DestructiblePart and refuses Indestructible ones, so
+                    // walls and staircases without that Part fall through to
+                    // the ordinary "you can't go there" outcome exactly as
+                    // before.
+                    // Melee-bypass fix: through the TakeDamage seam,
+                    // so the hearth's war (and every other prop
+                    // listener) sees a sword the same as a spell.
+                    DestructionSystem.StrikeStructure(
+                        blockedBy, PlayerEntity, CurrentZone, _combatRng);
+                    EndTurnAndProcess();
+                }
+                else if (blockedBy == null && ZoneManager != null && WorldMap != null)
+                {
+                    // Out-of-bounds move — zone transition (no border walls, like Qud)
+                    var direction = ZoneTransitionSystem.GetTransitionDirection(oldX, oldY, dx, dy);
+                    if (direction.HasValue)
+                    {
+                        var result = ZoneTransitionSystem.TransitionPlayer(
+                            PlayerEntity, CurrentZone, direction.Value,
+                            oldX, oldY, ZoneManager, WorldMap);
+
+                        if (result.Success)
+                        {
+                            HandleZoneTransition(result);
+                            EndTurnAndProcess();
+                        }
+                    }
+                    // If there's no transition, fall through to the
+                    // status-block fallback below.
+                }
+
+                // Status-block fallback: the move wasn't accepted by any
+                // of the above paths AND the player has an active
+                // action-blocking effect (frozen/stunned/paralyzed). Treat
+                // the keypress as a "wait" and advance one turn so the
+                // effect thaws at its configured rate. Without this, a
+                // frozen player pressing direction keys would produce no
+                // turn advance at all — the freeze would never tick down.
+                //
+                // Pair this with TurnManager.ProcessUntilPlayerTurn's
+                // early-return on player-block: one keypress = one
+                // blocked-turn thaw, matching player expectation.
+                if (!moved)
+                {
+                    var sep = PlayerEntity.GetPart<StatusEffectsPart>();
+                    if (sep != null && sep.IsActionBlocked())
+                    {
+                        EndTurnAndProcess();
+                    }
+                }
+
+                _lastMoveTime = Time.time;
+            }
+
+            // Ability activation (keys 1-9)
+            int abilitySlot = GetAbilitySlotInput();
+            if (abilitySlot >= 0)
+            {
+                _selectedHotbarSlot = abilitySlot;
+                SyncHotbarState();
+                TryActivateAbility(abilitySlot);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Pickup item (G or comma)
+            if (InputHelper.GetKeyDown(KeyCode.G) || InputHelper.GetKeyDown(KeyCode.Comma))
+            {
+                TryPickupItem();
+                _lastMoveTime = Time.time;
+            }
+
+            // Descend stairs (> key = Shift+Period)
+            if ((InputHelper.GetKey(KeyCode.LeftShift) || InputHelper.GetKey(KeyCode.RightShift))
+                && InputHelper.GetKeyDown(KeyCode.Period))
+            {
+                TryUseStairs(goingDown: true);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Ascend stairs (< key = Shift+Comma)
+            if ((InputHelper.GetKey(KeyCode.LeftShift) || InputHelper.GetKey(KeyCode.RightShift))
+                && InputHelper.GetKeyDown(KeyCode.Comma))
+            {
+                TryUseStairs(goingDown: false);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            // Wait/skip turn is handled above the rate-limit gate; see the
+            // "Wait/skip turn (tap or hold)" block earlier in this function.
+            }
+        }
+
+        /// <summary>
+        /// Handle all side effects of a zone transition:
+        /// rewire TurnManager, BrainParts, ZoneRenderer, and CurrentZone.
+        /// </summary>
+        private void HandleZoneTransition(ZoneTransitionResult result)
+        {
+            if (_inputState == InputState.LookMode)
+                ExitLookMode();
+
+            // Remove old zone's non-player creatures from TurnManager
+            var oldCreatures = CurrentZone.GetEntitiesWithTag("Creature");
+            foreach (var creature in oldCreatures)
+            {
+                if (creature != PlayerEntity)
+                    TurnManager.RemoveEntity(creature);
+            }
+
+            // Switch to new zone
+            CurrentZone = result.NewZone;
+            ZoneManager.SetActiveZone(result.NewZone);
+
+            // Register new zone's creatures in TurnManager
+            var newCreatures = result.NewZone.GetEntitiesWithTag("Creature");
+            foreach (var creature in newCreatures)
+            {
+                if (creature != PlayerEntity)
+                {
+                    TurnManager.AddEntity(creature);
+                    var brain = creature.GetPart<BrainPart>();
+                    if (brain != null)
+                    {
+                        brain.CurrentZone = result.NewZone;
+                        brain.Rng = new System.Random();
+                    }
+                }
+            }
+
+            // Update renderer
+            if (ZoneRenderer != null)
+                ZoneRenderer.SetZone(result.NewZone);
+
+            SettlementRuntime.ActiveZone = result.NewZone;
+
+            // Update camera to follow player in new zone
+            if (CameraFollow != null)
+            {
+                CameraFollow.ClearOverrideTarget();
+                CameraFollow.CurrentZone = result.NewZone;
+                CameraFollow.SnapToPlayer();
+            }
+
+            var overworldZoneManager = ZoneManager as OverworldZoneManager;
+            if (overworldZoneManager != null && overworldZoneManager.SettlementManager != null)
+            {
+                overworldZoneManager.SettlementManager.RefreshActiveZonePresentation(result.NewZone);
+                var pendingMessages = overworldZoneManager.SettlementManager.ConsumePendingMessages(result.NewZone.ZoneID);
+                for (int i = 0; i < pendingMessages.Count; i++)
+                    MessageLog.Add(pendingMessages[i]);
+            }
+
+            // Trigger fade-from-black visual transition
+            if (ScreenFade != null)
+                ScreenFade.FadeFromBlack(0.3f);
+
+            // ALPHA save-lifeline SM4: autosave on every successful zone
+            // transition (this method only runs for successful results —
+            // both call sites gate on the transition succeeding). Death
+            // is now recoverable even for a player who never learned F5.
+            if (SaveGameService.QuickSave())
+                MessageLog.Add("Autosaved.");
+
+            // ALPHA economy-renewables SM3: traders the player sold out
+            // regain buying power over time (floor top-up, save-safe
+            // per-entity turn stamp).
+            TraderRestockSystem.RestockZone(result.NewZone,
+                TurnManager != null ? TurnManager.TickCount : 0);
+
+            Debug.Log($"[Zone] Transitioned to {result.NewZone.ZoneID}");
+        }
+
+        private void EndTurnAndProcess()
+        {
+            // BETA AUDIT 🔴 #1 — before this guard, ANY exception in
+            // the turn pipeline (an NPC goal, an effect tick, a combat
+            // handler) escaped to Unity's frame loop with
+            // WaitingForInput stuck false: every key dead, no message,
+            // no recovery — the single worst first-playtester bounce
+            // in the codebase. Now one buggy NPC turn costs a turn.
+            try
+            {
+                TurnManager.EndTurn(PlayerEntity, CurrentZone);
+                TurnManager.ProcessUntilPlayerTurn();
+            }
+            catch (System.Exception ex)
+            {
+                Debug.LogError($"[Turn] Exception during turn processing (recovered): {ex}");
+                MessageLog.Add("Something went wrong this turn — it was skipped.");
+                TurnManager.ForceYieldToPlayer();
+            }
+            MaterialSimSystem.TickMaterialEntities(CurrentZone);
+            // PALIMPSEST P2 — decay tile state once per PLAYER turn.
+            // Deliberately here and not on TickEnd, which fires once per
+            // ACTOR: that would make a coating's lifetime depend on how
+            // many creatures happen to share the zone.
+            ZoneTileStateSystem.OnPlayerTurnEnd(CurrentZone);
+            // FELLING W0.1 — hour-band diff. AFTER the tile tick (band-
+            // driven terrain in later phases must see the band the turn
+            // ENDED in) and outside TurnManager.EndTurn (which fires per
+            // actor and owns the message-log turn divider). A rest's +60
+            // or a world-map crossing can jump several bands in this one
+            // call; the clock reports one transition either way.
+            WorldClock.NotifyPlayerTurnEnd(TurnManager.TickCount);
+            // W2.3 — the Height-band glare reads the same tick the clock
+            // just reported (WorldClock's first gameplay consumer).
+            BeatingGlareSystem.OnPlayerTurnEnd(PlayerEntity, CurrentZone, TurnManager.TickCount);
+            // No `RequestZoneRedraw("Turn.Advance")` — the per-cell dirty
+            // hooks (MovementSystem, CombatSystem) flag exactly the cells
+            // that changed during the turn cycle. Player movement upgrades
+            // to full-zone dirty inside DirtyForMove, so FOV-changing turns
+            // still trigger RenderZone. Avoiding the unconditional full
+            // redraw is the bulk of Tier-A Fix #2's perf win.
+        }
+
+        // ── Qud-parity stair travel ────────────────────────────────
+        // Pressing `>` away from the stairs walks you to them. State
+        // lives here because the walk is per-TURN, not per-call; the
+        // decisions (which stairs, what path, when to stop) are pure
+        // and live in StairTravel.
+        private List<(int dx, int dy)> _stairPath;
+        private int _stairStep;
+        private bool _stairGoingDown;
+
+        /// <summary>Cold-eye 🟡: "any keypress stops it" was sampled
+        /// inside the block BELOW the 120ms rate limit, so
+        /// Input.anyKeyDown — a single-frame flag — was only read on
+        /// roughly one frame in seven. A tap usually did nothing. The
+        /// interrupt is latched every frame now and consumed by the
+        /// stepper.</summary>
+        private bool _stairInterruptRequested;
+
+        /// <summary>Public so the load path can clear it: cold-eye 🔴 —
+        /// these are plain MonoBehaviour fields that nothing reset on
+        /// load, so a save taken mid-walk resumed auto-walking a stale
+        /// path through the RESTORED zone.</summary>
+        public void CancelStairTravel(string why)
+        {
+            _stairInterruptRequested = false;
+            if (_stairPath == null) return;
+            _stairPath = null;
+            _stairStep = 0;
+            if (!string.IsNullOrEmpty(why)) MessageLog.Add(why);
+        }
+
+        /// <summary>One step of an in-progress walk to the stairs.
+        /// Returns true while travel is still running.</summary>
+        private bool StepStairTravel()
+        {
+            if (_stairPath == null) return false;
+            if (PlayerEntity == null || CurrentZone == null)
+            { CancelStairTravel(null); return false; }
+
+            if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
+            { CancelStairTravel("You stop — you are not alone."); return false; }
+
+            if (_stairStep >= _stairPath.Count)
+            {
+                // Arrived. Use them, which is what was asked for.
+                _stairPath = null;
+                _stairStep = 0;
+                TryUseStairs(_stairGoingDown);
+                return false;
+            }
+
+            var (dx, dy) = _stairPath[_stairStep++];
+            if (!MovementSystem.TryMove(PlayerEntity, CurrentZone, dx, dy))
+            {
+                // H11 — the plan ignored creatures (they usually move),
+                // but some never do (encased elders). Re-plan around
+                // whatever is actually standing there; cancel only when
+                // there is genuinely no way through.
+                var target = StairTravel.FindTarget(CurrentZone, PlayerEntity, _stairGoingDown);
+                var detour = target.HasValue
+                    ? StairTravel.PathTo(CurrentZone, PlayerEntity,
+                        target.Value.x, target.Value.y, ignoreCreatures: false)
+                    : null;
+                if (detour == null || detour.Count == 0)
+                { CancelStairTravel("Something is in the way."); return false; }
+                _stairPath = detour;
+                _stairStep = 0;
+                var (rx, ry) = _stairPath[_stairStep++];
+                if (!MovementSystem.TryMove(PlayerEntity, CurrentZone, rx, ry))
+                { CancelStairTravel("Something is in the way."); return false; }
+            }
+            EndTurnAndProcess();
+            return true;
+        }
+
+        private void TryUseStairs(bool goingDown)
+        {
+            var cell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (cell == null) return;
+
+            if (HelmwoodPassages.HasPassage(cell))
+            {
+                var passage = HelmwoodPassages.TryTravel(PlayerEntity, CurrentZone, goingDown, ZoneManager);
+                if (passage.Success) { HandleZoneTransition(passage); EndTurnAndProcess(); }
+                else MessageLog.Add(passage.ErrorReason);
+                return;
+            }
+
+            // Check for stairs entity in current cell
+            bool hasStairs = false;
+            for (int i = 0; i < cell.Objects.Count; i++)
+            {
+                if (goingDown && cell.Objects[i].GetPart<StairsDownPart>() != null)
+                { hasStairs = true; break; }
+                if (!goingDown && cell.Objects[i].GetPart<StairsUpPart>() != null)
+                { hasStairs = true; break; }
+            }
+
+            if (!hasStairs)
+            {
+                // Qud parity (CmdMoveD): being in the wrong cell is not
+                // a refusal. If this chunk HAS the staircase you asked
+                // for and you can reach it, walk there and use it.
+                // Only when there is no reachable staircase do we fall
+                // through to the world map / the honest refusal.
+                if (_stairPath == null)
+                {
+                    var target = StairTravel.FindTarget(CurrentZone, PlayerEntity, goingDown);
+                    if (target.HasValue)
+                    {
+                        var steps = StairTravel.PathTo(CurrentZone, PlayerEntity,
+                            target.Value.x, target.Value.y);
+                        if (steps != null && steps.Count > 0)
+                        {
+                            if (StairTravel.ShouldInterrupt(CurrentZone, PlayerEntity))
+                            {
+                                MessageLog.Add("Not with company this close.");
+                                return;
+                            }
+                            _stairPath = steps;
+                            _stairStep = 0;
+                            _stairGoingDown = goingDown;
+                            MessageLog.Add(goingDown
+                                ? "You make for the stairs down."
+                                : "You make for the stairs up.");
+                            StepStairTravel();
+                            return;
+                        }
+                    }
+                }
+
+                // No stairs — fall through to world-map traversal,
+                // mirroring Qud's CmdMoveU/CmdMoveD unification
+                // (XRLCore.cs:1329-1426). `<` from a surface ground
+                // zone flies to the world map; `>` from the world map
+                // descends back. WorldMapTraversal.TryWorldMapVertical
+                // returns a failed result when neither applies, in
+                // which case we show the existing "no stairs" message.
+                if (ZoneManager != null)
+                {
+                    var wmResult = WorldMapTraversal.TryWorldMapVertical(
+                        PlayerEntity, CurrentZone, goingDown, ZoneManager);
+                    if (wmResult.Success)
+                    {
+                        HandleZoneTransition(wmResult);
+                        EndTurnAndProcess();
+                        return;
+                    }
+                }
+
+                MessageLog.Add(goingDown
+                    ? "There are no stairs leading down here."
+                    : "There are no stairs leading up here.");
+                return;
+            }
+
+            if (ZoneManager == null) return;
+
+            var result = ZoneTransitionSystem.TransitionPlayerVertical(
+                PlayerEntity, CurrentZone, goingDown, cell.X, cell.Y, ZoneManager);
+
+            if (result.Success)
+            {
+                HandleZoneTransition(result);
+                EndTurnAndProcess();
+            }
+            else
+            {
+                MessageLog.Add(result.ErrorReason ?? "Cannot use stairs.");
+            }
+        }
+
+        /// <summary>
+        /// Debug utility: grant one random valid mutation to the player and log details.
+        /// </summary>
+
+        /// <summary>
+        /// Debug utility: dump the player's full body part tree to the console.
+        /// Press F7 in-game to inspect anatomy, equipped items, and dismemberment status.
+        /// </summary>
+        private void TryDebugDumpBodyParts()
+        {
+            if (!DevMode.Enabled) return; // ALPHA strip-debug: dev-only tool
+            var body = PlayerEntity.GetPart<Body>();
+            if (body == null)
+            {
+                Debug.Log("[Body/Debug] F7 pressed, but player has no Body part.");
+                return;
+            }
+
+            var root = body.GetBody();
+            if (root == null)
+            {
+                Debug.Log("[Body/Debug] F7 pressed, but body tree is not initialized.");
+                return;
+            }
+
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("[Body/Debug] === Body Part Tree ===");
+            DumpBodyPartTree(sb, root, 0);
+
+            var dismembered = body.DismemberedParts;
+            if (dismembered.Count > 0)
+            {
+                sb.AppendLine($"  --- Dismembered ({dismembered.Count}) ---");
+                for (int i = 0; i < dismembered.Count; i++)
+                {
+                    var dp = dismembered[i];
+                    sb.AppendLine($"    [{dp.Part.Type}] {dp.Part.GetDisplayName()} (was on part #{dp.ParentPartID})");
+                }
+            }
+
+            var allParts = body.GetParts();
+            int hands = 0, arms = 0, equipped = 0;
+            for (int i = 0; i < allParts.Count; i++)
+            {
+                if (allParts[i].Type == "Hand") hands++;
+                if (allParts[i].Type == "Arm") arms++;
+                if (allParts[i]._Equipped != null && allParts[i].FirstSlotForEquipped) equipped++;
+            }
+            sb.AppendLine($"  --- Summary: {allParts.Count} parts, {arms} arms, {hands} hands, {equipped} items equipped ---");
+
+            Debug.Log(sb.ToString());
+        }
+
+        /// <summary>
+        /// Debug utility: dismember a random non-mortal appendage from the player.
+        /// Press F8 in-game to test severed limb creation and body part loss.
+        /// </summary>
+        private void TryDebugDismember()
+        {
+            if (!DevMode.Enabled) return; // ALPHA strip-debug: dev-only tool
+            var body = PlayerEntity.GetPart<Body>();
+            if (body == null)
+            {
+                Debug.Log("[Body/Debug] F8 pressed, but player has no Body part.");
+                return;
+            }
+
+            var parts = body.GetParts();
+            CavesOfOoo.Core.Anatomy.BodyPart target = null;
+
+            // Find the first non-mortal, non-abstract appendage to dismember
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var p = parts[i];
+                if (!p.Mortal && !p.Abstract && p.Appendage)
+                {
+                    target = p;
+                    break;
+                }
+            }
+
+            if (target == null)
+            {
+                Debug.Log("[Body/Debug] F8: No non-mortal appendage left to dismember!");
+                return;
+            }
+
+            Debug.Log($"[Body/Debug] F8: Dismembering \"{target.GetDisplayName()}\" ({target.Type})...");
+
+            bool success = body.Dismember(target, CurrentZone);
+
+            if (success)
+            {
+                body.UpdateBodyParts();
+                Debug.Log($"[Body/Debug] F8: Successfully dismembered \"{target.GetDisplayName()}\". Severed limb placed in zone.");
+                Debug.Log("[Body/Debug] F8: Press F7 to inspect updated body tree.");
+            }
+            else
+            {
+                Debug.Log($"[Body/Debug] F8: Dismember failed for \"{target.GetDisplayName()}\".");
+            }
+
+            RequestZoneRedraw("Debug.Dismember");
+        }
+
+        /// <summary>
+        /// Debug utility: craft one known recipe through InventoryCommandExecutor.
+        /// If no known recipe exists, learns the first recipe from registry and grants exact bits.
+        /// </summary>
+        private void TryDebugCraftKnownRecipe()
+        {
+            if (!DevMode.Enabled) return; // ALPHA strip-debug: dev-only tool
+            if (PlayerEntity == null)
+            {
+                Debug.LogWarning("[Tinkering/Debug] F9 pressed, but PlayerEntity is null.");
+                return;
+            }
+
+            if (EntityFactory == null)
+            {
+                Debug.LogWarning("[Tinkering/Debug] F9 pressed, but EntityFactory is null.");
+                return;
+            }
+
+            var bitLocker = PlayerEntity.GetPart<BitLockerPart>();
+            if (bitLocker == null)
+            {
+                PlayerEntity.AddPart(new BitLockerPart());
+                bitLocker = PlayerEntity.GetPart<BitLockerPart>();
+                Debug.Log("[Tinkering/Debug] F9: Added BitLockerPart to player.");
+            }
+
+            string recipeId = null;
+            TinkerRecipe recipe = null;
+
+            foreach (var knownRecipeId in bitLocker.GetKnownRecipes())
+            {
+                if (TinkerRecipeRegistry.TryGetRecipe(knownRecipeId, out recipe))
+                {
+                    if (!string.Equals(recipe.Type, "Build", System.StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (EntityFactory.GetBlueprint(recipe.Blueprint) == null)
+                        continue;
+                    recipeId = knownRecipeId;
+                    break;
+                }
+            }
+
+            if (recipe == null)
+            {
+                foreach (var candidate in TinkerRecipeRegistry.GetAllRecipes())
+                {
+                    if (candidate == null || string.IsNullOrWhiteSpace(candidate.Blueprint))
+                        continue;
+
+                    if (!string.Equals(candidate.Type, "Build", System.StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    if (EntityFactory.GetBlueprint(candidate.Blueprint) == null)
+                        continue;
+
+                    recipe = candidate;
+                    break;
+                }
+
+                if (recipe == null || string.IsNullOrWhiteSpace(recipe.ID))
+                {
+                    Debug.LogWarning("[Tinkering/Debug] F9: No tinkering recipes are loaded.");
+                    return;
+                }
+
+                recipeId = recipe.ID;
+                bitLocker.LearnRecipe(recipeId);
+                Debug.Log($"[Tinkering/Debug] F9: Learned fallback recipe '{recipeId}'.");
+            }
+
+            string cost = BitCost.Normalize(recipe.Cost);
+            if (!string.IsNullOrEmpty(cost) && !bitLocker.HasBits(cost))
+            {
+                bitLocker.AddBits(cost);
+                Debug.Log($"[Tinkering/Debug] F9: Granted bits '{cost}' for debug craft.");
+            }
+
+            var result = InventorySystem.ExecuteCommand(
+                new CraftFromRecipeCommand(recipeId, EntityFactory),
+                PlayerEntity,
+                CurrentZone);
+
+            if (!result.Success)
+            {
+                Debug.LogWarning(
+                    "[Tinkering/Debug] F9 craft command failed. " +
+                    $"Code={result.ErrorCode}, Message={result.ErrorMessage}");
+                return;
+            }
+
+            Debug.Log($"[Tinkering/Debug] F9: Crafted recipe '{recipeId}' successfully.");
+            RequestZoneRedraw("Debug.Craft");
+        }
+
+        /// <summary>
+        /// Debug utility: cycle the main well through all repair stages.
+        /// P (DevMode only) advances: Fouled → TemporarilyPurified → StableRepair → ImprovedWithCaretaker → Fouled.
+        /// Updates all related state: site stage, settlement conditions, visuals, auras, and ground markers.
+        /// </summary>
+        private void TryDebugCycleWellState()
+        {
+            if (!DevMode.Enabled) return; // ALPHA strip-debug: dev-only tool
+            if (CurrentZone == null)
+            {
+                Debug.LogWarning("[Settlement/Debug] P pressed, but CurrentZone is null.");
+                return;
+            }
+
+            string settlementId = CurrentZone.ZoneID;
+            if (SettlementManager.Current == null)
+            {
+                Debug.LogWarning("[Settlement/Debug] P pressed, but no SettlementManager active.");
+                return;
+            }
+
+            RepairableSiteState site = SettlementManager.Current.GetSite(
+                settlementId, SettlementSiteDefinitions.MainWellSiteId);
+            if (site == null)
+            {
+                Debug.LogWarning("[Settlement/Debug] P pressed, but no MainWell site in this zone.");
+                return;
+            }
+
+            // Determine next stage in cycle
+            RepairStage nextStage;
+            switch (site.Stage)
+            {
+                case RepairStage.Fouled:
+                    nextStage = RepairStage.TemporarilyPurified;
+                    break;
+                case RepairStage.TemporarilyPurified:
+                    nextStage = RepairStage.StableRepair;
+                    break;
+                case RepairStage.StableRepair:
+                    nextStage = RepairStage.ImprovedWithCaretaker;
+                    break;
+                default:
+                    nextStage = RepairStage.Fouled;
+                    break;
+            }
+
+            int currentTurn = SettlementManager.Current.GetCurrentTurn();
+
+            // Apply the new stage with appropriate metadata
+            site.Stage = nextStage;
+            site.ResolvedAtTurn = currentTurn;
+            switch (nextStage)
+            {
+                case RepairStage.Fouled:
+                    site.OutcomeTier = RepairOutcomeTier.None;
+                    site.ResolvedByMethod = RepairMethodId.None;
+                    site.RelapseAtTurn = null;
+                    site.ResolvedAtTurn = -1;
+                    break;
+                case RepairStage.TemporarilyPurified:
+                    site.OutcomeTier = RepairOutcomeTier.Temporary;
+                    site.ResolvedByMethod = RepairMethodId.PurifySpell;
+                    site.RelapseAtTurn = currentTurn + SettlementRepairDefinitions.PurifyRelapseTurns;
+                    break;
+                case RepairStage.StableRepair:
+                    site.OutcomeTier = RepairOutcomeTier.Stable;
+                    site.ResolvedByMethod = RepairMethodId.ManualRepair;
+                    site.RelapseAtTurn = null;
+                    break;
+                case RepairStage.ImprovedWithCaretaker:
+                    site.OutcomeTier = RepairOutcomeTier.Improved;
+                    site.ResolvedByMethod = RepairMethodId.TeachCaretaker;
+                    site.RelapseAtTurn = null;
+                    break;
+            }
+
+            // Sync settlement conditions (e.g. ImprovedWell condition)
+            bool isImproved = nextStage == RepairStage.ImprovedWithCaretaker;
+            SettlementManager.Current.SetCondition(
+                settlementId, SettlementSiteDefinitions.ImprovedWellCondition, isImproved);
+
+            // Refresh all well-related entity visuals (well + ground markers)
+            SettlementManager.Current.RefreshActiveZonePresentation(CurrentZone);
+
+            // Reset proximity messages so the player sees the new ambient text
+            foreach (var entity in CurrentZone.GetAllEntities())
+            {
+                var wellPart = entity.GetPart<WellSitePart>();
+                if (wellPart != null)
+                    wellPart.ResetProximityMessage();
+            }
+
+            // Mark zone dirty so renderer picks up changes
+            RequestZoneRedraw("Debug.WellCycle");
+            SettlementRuntime.MarkZoneDirty();
+
+            MessageLog.Add($"[Debug] Well stage set to: {nextStage}");
+            Debug.Log($"[Settlement/Debug] P: Cycled well to {nextStage} " +
+                $"(OutcomeTier={site.OutcomeTier}, Method={site.ResolvedByMethod}, " +
+                $"RelapseAt={site.RelapseAtTurn?.ToString() ?? "none"}, " +
+                $"Condition:ImprovedWell={isImproved})");
+        }
+
+        private void DumpBodyPartTree(System.Text.StringBuilder sb, CavesOfOoo.Core.Anatomy.BodyPart part, int depth)
+        {
+            string indent = new string(' ', depth * 2);
+            string laterality = part.GetLaterality() != 0
+                ? $" [{CavesOfOoo.Core.Anatomy.Laterality.GetAdjective(part.GetLaterality())}]"
+                : "";
+            string equip = "";
+            if (part._Equipped != null)
+                equip = $" <- {part._Equipped.GetDisplayName()}{(part.FirstSlotForEquipped ? "" : " (secondary slot)")}";
+            string defaultBehavior = "";
+            if (part._DefaultBehavior != null)
+            {
+                var wpn = part._DefaultBehavior.GetPart<CavesOfOoo.Core.MeleeWeaponPart>();
+                string dmg = wpn != null ? $" {wpn.BaseDamage}" : "";
+                defaultBehavior = $" (natural: {part._DefaultBehavior.GetDisplayName()}{dmg})";
+            }
+            string flags = "";
+            if (part.Primary || part.DefaultPrimary) flags += " *primary*";
+            if (part.Mortal) flags += " *mortal*";
+            if (part.Appendage) flags += " appendage";
+            if (part.Abstract) flags += " abstract";
+            if (part.Dynamic) flags += " dynamic";
+            if (!string.IsNullOrEmpty(part.Manager)) flags += $" mgr={part.Manager}";
+
+            sb.AppendLine($"  {indent}{part.Type}: \"{part.GetDisplayName()}\"{laterality}{flags}{equip}{defaultBehavior}");
+
+            if (part.Parts != null)
+            {
+                for (int i = 0; i < part.Parts.Count; i++)
+                    DumpBodyPartTree(sb, part.Parts[i], depth + 1);
+            }
+        }
+
+        /// <summary>
+        /// Pick up items at the player's feet.
+        /// Single item: auto-pickup immediately.
+        /// Multiple items: open the pickup popup for individual selection.
+        /// </summary>
+        private void TryPickupItem()
+        {
+            var items = InventorySystem.GetTakeableItemsAtFeet(PlayerEntity, CurrentZone);
+            if (items.Count == 0)
+            {
+                var containers = InventorySystem.GetContainersAtFeet(PlayerEntity, CurrentZone);
+                if (containers.Count == 0)
+                {
+                    // BETA AUDIT #16 — feedback belongs in the GAME log.
+                    MessageLog.Add("There is nothing here to pick up.");
+                }
+                else
+                {
+                    if (containers.Count == 1)
+                    {
+                        if (TryTakeAllFromContainerViaCommand(containers[0]))
+                        {
+                            EndTurnAndProcess();
+                            RequestZoneRedraw("Inventory.TakeAllFromContainer");
+                        }
+                    }
+                    else
+                    {
+                        OpenContainerPicker(containers);
+                    }
+                }
+                return;
+            }
+
+            if (items.Count == 1)
+            {
+                // Single item: auto-pickup
+                var item = items[0];
+                if (TryPickupViaCommand(item))
+                {
+                    EndTurnAndProcess();
+                    RequestZoneRedraw("Inventory.Pickup");
+                }
+            }
+            else
+            {
+                // Multiple items: open pickup popup
+                OpenPickup(items);
+            }
+        }
+
+        /// <summary>
+        /// Command-first pickup seam.
+        /// </summary>
+        private bool TryPickupViaCommand(Entity item)
+        {
+            if (item == null)
+                return false;
+
+            var result = InventorySystem.ExecuteCommand(
+                new PickupCommand(item),
+                PlayerEntity,
+                CurrentZone);
+
+            if (result.Success)
+                return true;
+
+            // BETA AUDIT #6 — a strength-gated pickup was a SILENT
+            // no-op (the reason only went to the editor console). The
+            // player must see WHY the G key did nothing.
+            MessageLog.Add(string.IsNullOrEmpty(result.ErrorMessage)
+                ? "You can't pick that up."
+                : result.ErrorMessage);
+            Debug.LogWarning(
+                "[Inventory/Refactor] Pickup command failed. " +
+                $"Code={result.ErrorCode}, Message={result.ErrorMessage}");
+            return false;
+        }
+
+        /// <summary>
+        /// Try taking all contents from one container through command execution.
+        /// </summary>
+        private bool TryTakeAllFromContainerViaCommand(Entity container)
+        {
+            if (container == null)
+                return false;
+            var containerPart = container.GetPart<ContainerPart>();
+            if (containerPart == null)
+                return false;
+            if (containerPart.Contents.Count == 0)
+            {
+                MessageLog.Add($"The {container.GetDisplayName()} is empty.");
+                return false;
+            }
+
+            int taken = 0;
+            var snapshot = new List<Entity>(containerPart.Contents);
+            for (int i = 0; i < snapshot.Count; i++)
+            {
+                var item = snapshot[i];
+                var result = InventorySystem.ExecuteCommand(
+                    new TakeFromContainerCommand(container, item),
+                    PlayerEntity,
+                    CurrentZone);
+
+                if (result.Success)
+                {
+                    taken++;
+                    continue;
+                }
+
+                Debug.LogWarning(
+                    "[Inventory/Refactor] TakeFromContainer command failed. " +
+                    $"Code={result.ErrorCode}, Message={result.ErrorMessage}");
+
+                // Match InventorySystem.TakeAllFromContainer parity: stop on first failure.
+                break;
+            }
+
+            return taken > 0;
+        }
+
+        private void OpenContainerPicker(List<Entity> containers)
+        {
+            if (ContainerPickerUI == null || containers == null || containers.Count == 0)
+                return;
+
+            EnterCenteredPopupOverlayView();
+            ContainerPickerUI.Open(containers);
+            _inputState = InputState.ContainerPickerOpen;
+        }
+
+        private void OpenPickup(List<Entity> items)
+        {
+            if (PickupUI == null) return;
+            EnterCenteredPopupOverlayView();
+            PickupUI.PlayerEntity = PlayerEntity;
+            PickupUI.CurrentZone = CurrentZone;
+            PickupUI.Open(items);
+            _inputState = InputState.PickupOpen;
+        }
+
+        private void HandlePickupInput()
+        {
+            if (PickupUI == null || !PickupUI.IsOpen)
+            {
+                ClosePickup();
+                return;
+            }
+
+            PickupUI.HandleInput();
+
+            if (!PickupUI.IsOpen)
+            {
+                _worldActionKeyToRelease = PickupUI.ClosingActivationKey;
+                ClosePickup();
+            }
+        }
+
+        private void ClosePickup()
+        {
+            bool pickedUpAny = PickupUI != null && PickupUI.PickedUpAny;
+
+            if (pickedUpAny)
+                EndTurnAndProcess();
+
+            _inputState = InputState.Normal;
+
+            // Chest-loot path enters here from LookMode → WorldActionMenu →
+            // PickupOpen, so the world cursor / look snapshot / camera
+            // override were set up when look mode opened and are still
+            // live. Without tearing them down, closing the chest UI leaves
+            // the blue look-mode selection square painted on the chest.
+            // Safe to call even when the pickup was the ground-pickup
+            // path (G key) — Deactivate / ClearWorldCursor / ClearLookSnapshot
+            // are all no-ops when no cursor is active.
+            _worldCursorState.Deactivate();
+            ZoneRenderer?.ClearWorldCursor();
+            ZoneRenderer?.ClearLookSnapshot();
+            if (CameraFollow != null)
+                CameraFollow.ClearOverrideTarget();
+
+            if (TryOpenAnnouncement())
+                return;
+
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        private void HandleContainerPickerInput()
+        {
+            if (ContainerPickerUI == null || !ContainerPickerUI.IsOpen)
+            {
+                CloseContainerPicker(false);
+                return;
+            }
+
+            ContainerPickerUI.HandleInput();
+
+            if (ContainerPickerUI.IsOpen)
+                return;
+
+            _worldActionKeyToRelease = ContainerPickerUI.SelectedActivationKey;
+            bool tookAny = false;
+            if (ContainerPickerUI.SelectionMade)
+                tookAny = TryTakeAllFromContainerViaCommand(ContainerPickerUI.SelectedContainer);
+
+            CloseContainerPicker(tookAny);
+        }
+
+        private void CloseContainerPicker(bool tookAny)
+        {
+            if (tookAny)
+                EndTurnAndProcess();
+
+            _inputState = InputState.Normal;
+
+            if (TryOpenAnnouncement())
+                return;
+
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // ST.7b — skills screen open/handle/close. Mirrors the
+        // OpenContainerPicker / HandleContainerPickerInput / Close trio
+        // but doesn't consume a turn (skills screen is meta-action).
+        // ─────────────────────────────────────────────────────────────────
+
+        private void OpenSkillsScreen()
+        {
+            if (SkillsScreenUI == null || PlayerEntity == null)
+                return;
+
+            EnterCenteredPopupOverlayView();
+            SkillsScreenUI.Open(PlayerEntity);
+            _inputState = InputState.SkillsScreenOpen;
+        }
+
+        private void HandleSkillsScreenInput()
+        {
+            if (SkillsScreenUI == null || !SkillsScreenUI.IsOpen)
+            {
+                CloseSkillsScreen();
+                return;
+            }
+
+            SkillsScreenUI.HandleInput();
+
+            if (!SkillsScreenUI.IsOpen)
+                CloseSkillsScreen();
+        }
+
+        private void CloseSkillsScreen()
+        {
+            // Skills screen is meta-action — no turn cost. Just restore
+            // input state + camera and pop any pending announcements
+            // (e.g. queued from a successful purchase).
+            _inputState = InputState.Normal;
+
+            if (TryOpenAnnouncement())
+                return;
+
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        // ─────────────────────────────────────────────────────────────────
+        // WSP8.0 — Ability manager UI integration. Mirrors the skills-
+        // screen open/handle/close trio, with one extra wrinkle: when the
+        // user activates an ability from the manager (Enter), the manager
+        // closes itself and invokes a callback that re-enters the
+        // existing TryActivateAbility direction-targeting flow. So a
+        // directional ability like Slam routes correctly through Enter
+        // in the manager → close → AwaitingDirection state.
+        // ─────────────────────────────────────────────────────────────────
+
+        private void OpenAbilityManager()
+        {
+            if (AbilityManagerUI == null || PlayerEntity == null) return;
+
+            EnterCenteredPopupOverlayView();
+            // Pass the activation callback so the manager can route
+            // Enter-on-row through our existing ability-cast pipeline.
+            AbilityManagerUI.Open(PlayerEntity, ActivateAbilityFromManager);
+            _inputState = InputState.AbilityManagerOpen;
+        }
+
+        private void HandleAbilityManagerInput()
+        {
+            if (AbilityManagerUI == null || !AbilityManagerUI.IsOpen)
+            {
+                CloseAbilityManager();
+                return;
+            }
+
+            AbilityManagerUI.HandleInput();
+
+            if (!AbilityManagerUI.IsOpen)
+                CloseAbilityManager();
+        }
+
+        private void CloseAbilityManager()
+        {
+            // BUG FIX (cold-eye review): the UI's activation callback can
+            // transition _inputState to AwaitingDirection (for directional
+            // abilities like Slam, Conk, HookAndDrag — see
+            // ActivateAbilityFromManager / ActivateAbilityByID). If we
+            // unconditionally reset to Normal here, we overwrite that
+            // transition and the player can't actually input a direction
+            // — the next arrow key goes through normal movement instead
+            // of direction targeting. Only reset to Normal if we're still
+            // in AbilityManagerOpen at this point (i.e., the user
+            // closed without activating). Camera restoration runs
+            // unconditionally because both AwaitingDirection and Normal
+            // use the gameplay camera (the popup-overlay camera was
+            // installed when the manager opened).
+            if (_inputState == InputState.AbilityManagerOpen)
+                _inputState = InputState.Normal;
+            if (TryOpenAnnouncement()) return;
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        /// <summary>
+        /// Callback the AbilityManagerUI fires when the user presses
+        /// Enter on a row. The UI closes itself first; this method then
+        /// looks up the ability + activates it via the same path that
+        /// number-key direct activation uses (TryActivateAbility, with
+        /// direction-targeting if needed).
+        /// </summary>
+        private void ActivateAbilityFromManager(System.Guid abilityID)
+        {
+            if (PlayerEntity == null) return;
+            var abilities = PlayerEntity.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null) return;
+            int slot = abilities.GetSlotForAbility(abilityID);
+            if (slot < 0)
+            {
+                // Unbound ability — activate by Guid directly. We can't
+                // reuse TryActivateAbility(slot) because that requires a
+                // bound slot. Inline the same usability + targeting logic.
+                ActivateAbilityByID(abilityID);
+                return;
+            }
+            // Bound ability — reuse the slot-based path so the existing
+            // selected-hotbar-slot UI updates fire.
+            _selectedHotbarSlot = slot;
+            SyncHotbarState();
+            TryActivateAbility(slot);
+        }
+
+        /// <summary>
+        /// Activate an unbound ability by Guid. Matches the behavior of
+        /// <see cref="TryActivateAbility"/> but skips the slot lookup
+        /// (the manager allows activating abilities that haven't been
+        /// hotkey-bound yet).
+        /// </summary>
+        private void ActivateAbilityByID(System.Guid abilityID)
+        {
+            var abilities = PlayerEntity.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null) return;
+            if (!abilities.AbilityByGuid.TryGetValue(abilityID, out var ability))
+                return;
+            if (ability == null) return;
+            if (!ability.IsUsable)
+            {
+                MessageLog.Add(GetAbilityDisplayName(ability) + " is on cooldown (" +
+                    ability.CooldownRemaining + " turns remaining).");
+                return;
+            }
+            Cell playerCell = CurrentZone?.GetEntityCell(PlayerEntity);
+            if (playerCell == null) return;
+
+            if (ability.TargetingMode == AbilityTargetingMode.SelfCentered)
+            {
+                ResolveAbilityCommand(ability, playerCell, 0, 0, null);
+                return;
+            }
+
+            // Directional ability — enter targeting mode. Same as the
+            // slot-based TryActivateAbility's directional path.
+            _pendingAbility = ability;
+            _inputState = InputState.AwaitingDirection;
+            SyncHotbarState();
+            MessageLog.Add(GetAbilityDisplayName(ability) + " - choose a direction.");
+        }
+
+        /// <summary>
+        /// Check if a number key 1-0 was pressed. Returns a 0-based slot index, or -1 if none.
+        /// </summary>
+        private int GetAbilitySlotInput()
+        {
+            if (InputHelper.GetKeyDown(KeyCode.Alpha1)) return 0;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha2)) return 1;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha3)) return 2;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha4)) return 3;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha5)) return 4;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha6)) return 5;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha7)) return 6;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha8)) return 7;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha9)) return 8;
+            if (InputHelper.GetKeyDown(KeyCode.Alpha0)) return 9;
+            return -1;
+        }
+
+        private bool EnterLookMode()
+        {
+            if (_inputState != InputState.Normal || CurrentZone == null || PlayerEntity == null)
+                return false;
+
+            Cell playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+                return false;
+
+            _worldCursorState.Activate(
+                WorldCursorMode.Look,
+                CurrentZone,
+                playerCell.X,
+                playerCell.Y,
+                playerCell.X,
+                playerCell.Y,
+                followMouse: true);
+
+            _lastLookMousePosition = Input.mousePosition;
+            _inputState = InputState.LookMode;
+            ClampLookCursorToVisibleFrame();
+            RefreshLookSnapshot();
+
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+            return true;
+        }
+
+        private void ExitLookMode()
+        {
+            _worldCursorState.Deactivate();
+            _inputState = InputState.Normal;
+            ZoneRenderer?.ClearWorldCursor();
+            ZoneRenderer?.ClearLookSnapshot();
+            if (CameraFollow != null)
+            {
+                CameraFollow.ClearOverrideTarget();
+            }
+        }
+
+        private void HandleLookModeInput()
+        {
+            if (InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                ExitLookMode();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            bool shiftHeld = InputHelper.GetKey(KeyCode.LeftShift) || InputHelper.GetKey(KeyCode.RightShift);
+            if (InputHelper.GetKeyDown(KeyCode.Period) && !shiftHeld)
+            {
+                RecenterLookCursor();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            if (TryHandleSidebarLogScrollInput())
+                return;
+
+            int dx = 0;
+            int dy = 0;
+            if (GetDirectionKeyDown(out dx, out dy))
+            {
+                MoveLookCursor(dx, dy);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                OpenWorldActionMenuOrThrow(_worldCursorState.X, _worldCursorState.Y);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                // DIAG [Phase4d] — upstream-most log. Click detected in look mode.
+                int clickX = -1, clickY = -1;
+                Entity sceneOwner = null;
+                bool pickedSceneOwner = ZoneRenderer != null &&
+                    ZoneRenderer.TryScreenToSceneOwner(Input.mousePosition, Camera.main, out sceneOwner, out clickX, out clickY);
+                bool screenResolved = ZoneRenderer != null &&
+                    (pickedSceneOwner || ZoneRenderer.ScreenToZoneCell(Input.mousePosition, Camera.main, out clickX, out clickY));
+                if (screenResolved)
+                {
+                    _worldCursorState.SetPosition(clickX, clickY);
+                    ClampLookCursorToVisibleFrame();
+                    RefreshLookSnapshot();
+                    if (pickedSceneOwner)
+                    {
+                        _worldActionMenuReturnState = InputState.LookMode;
+                        OpenWorldActionMenuFor(sceneOwner, CurrentZone.GetCell(clickX, clickY), includeBackRow: false);
+                    }
+                    else OpenWorldActionMenuOrThrow(_worldCursorState.X, _worldCursorState.Y);
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            TryUpdateLookCursorFromMouse();
+        }
+
+        private bool TryHandleSidebarLogScrollInput()
+        {
+            if (InputHelper.GetKeyDown(KeyCode.Equals))
+                return TryHandleSidebarLogScrollCommand(older: true);
+
+            if (InputHelper.GetKeyDown(KeyCode.Minus))
+                return TryHandleSidebarLogScrollCommand(older: false);
+
+            return false;
+        }
+
+        private bool TryHandleHotbarInput()
+        {
+            if (_inputState != InputState.Normal)
+                return false;
+
+            if (InputHelper.GetKeyDown(KeyCode.LeftBracket))
+            {
+                CycleHotbarSelection(-1);
+                return true;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.RightBracket))
+            {
+                CycleHotbarSelection(1);
+                return true;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                ActivateSelectedHotbarSlot();
+                return true;
+            }
+
+            if (Input.GetMouseButtonDown(0) &&
+                ZoneRenderer != null &&
+                ZoneRenderer.TryGetHotbarSlotAtScreenPosition(Input.mousePosition, out int clickedSlot))
+            {
+                _selectedHotbarSlot = clickedSlot;
+                SyncHotbarState();
+                TryActivateAbility(clickedSlot);
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryHandleSidebarLogScrollCommand(bool older)
+        {
+            if ((_inputState != InputState.Normal && _inputState != InputState.LookMode) || ZoneRenderer == null)
+                return false;
+
+            return older
+                ? ZoneRenderer.ScrollSidebarLogOlder()
+                : ZoneRenderer.ScrollSidebarLogNewer();
+        }
+
+        private void RecenterLookCursor()
+        {
+            Cell playerCell = CurrentZone?.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+                return;
+
+            _worldCursorState.SetPosition(playerCell.X, playerCell.Y);
+            ClampLookCursorToVisibleFrame();
+            RefreshLookSnapshot();
+        }
+
+        private void MoveLookCursor(int dx, int dy)
+        {
+            if (!_worldCursorState.Active)
+                return;
+
+            _worldCursorState.MoveBy(dx, dy);
+            ClampLookCursorToVisibleFrame();
+            RefreshLookSnapshot();
+        }
+
+        private void TryUpdateLookCursorFromMouse()
+        {
+            if (!_worldCursorState.Active ||
+                !_worldCursorState.FollowMouse ||
+                ZoneRenderer == null)
+            {
+                return;
+            }
+
+            Vector3 mouse = Input.mousePosition;
+            if (mouse == _lastLookMousePosition)
+                return;
+
+            _lastLookMousePosition = mouse;
+
+            if (!ZoneRenderer.ScreenToLookCell(mouse, Camera.main, out int x, out int y))
+                return;
+
+            if (x == _worldCursorState.X && y == _worldCursorState.Y)
+                return;
+
+            _worldCursorState.SetPosition(x, y);
+            ClampLookCursorToVisibleFrame();
+            RefreshLookSnapshot();
+        }
+
+        private void RefreshLookSnapshot()
+        {
+            if (!_worldCursorState.Active)
+                return;
+
+            LookSnapshot snapshot = LookQueryService.BuildSnapshot(
+                PlayerEntity,
+                _worldCursorState.Zone,
+                _worldCursorState.X,
+                _worldCursorState.Y);
+
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+            ZoneRenderer?.SetLookSnapshot(snapshot);
+        }
+
+        private void ClampLookCursorToVisibleFrame()
+        {
+            if (!_worldCursorState.Active || ZoneRenderer == null)
+                return;
+
+            if (!ZoneRenderer.TryGetVisibleZoneBounds(Camera.main, out int minX, out int maxX, out int minY, out int maxY))
+                return;
+
+            int clampedX = _worldCursorState.X;
+            int clampedY = _worldCursorState.Y;
+
+            if (clampedX < minX)
+                clampedX = minX;
+            else if (clampedX > maxX)
+                clampedX = maxX;
+
+            if (clampedY < minY)
+                clampedY = minY;
+            else if (clampedY > maxY)
+                clampedY = maxY;
+
+            if (clampedX != _worldCursorState.X || clampedY != _worldCursorState.Y)
+                _worldCursorState.SetPosition(clampedX, clampedY);
+        }
+
+        private bool BeginThrowTargeting(
+            Entity item,
+            ThrowOriginKind origin,
+            int sourceTileX,
+            int sourceTileY,
+            bool startAtPlayerCell)
+        {
+            if (item == null || CurrentZone == null || PlayerEntity == null)
+                return false;
+
+            Cell playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+                return false;
+
+            int startX = startAtPlayerCell ? playerCell.X : sourceTileX;
+            int startY = startAtPlayerCell ? playerCell.Y : sourceTileY;
+            if (!CurrentZone.InBounds(startX, startY))
+            {
+                startX = playerCell.X;
+                startY = playerCell.Y;
+            }
+
+            _pendingThrowTarget = new ThrowTargetState
+            {
+                Item = item,
+                Origin = origin,
+                SourceTileX = sourceTileX,
+                SourceTileY = sourceTileY
+            };
+
+            int maxRange = HandlingService.GetThrowRange(PlayerEntity, item);
+            _worldCursorState.Activate(
+                WorldCursorMode.ThrowTarget,
+                CurrentZone,
+                startX,
+                startY,
+                playerCell.X,
+                playerCell.Y,
+                maxRange,
+                followMouse: true);
+
+            _inputState = InputState.ThrowTargeting;
+            _lastLookMousePosition = Input.mousePosition;
+            ZoneRenderer?.ClearLookSnapshot();
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+            MessageLog.Add($"Throw {item.GetDisplayName()} - choose a target (range {maxRange}).");
+            return true;
+        }
+
+        private void HandleThrowTargetingInput()
+        {
+            if (_pendingThrowTarget == null)
+            {
+                ExitThrowTargetingToNormal();
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                CancelThrowTargeting();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            int dx = 0;
+            int dy = 0;
+            if (GetDirectionKeyDown(out dx, out dy))
+            {
+                MoveThrowCursor(dx, dy);
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                ConfirmThrowTarget();
+                _lastMoveTime = Time.time;
+                return;
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                if (TryUpdateThrowCursorFromMouse(applyOnHover: false))
+                {
+                    ConfirmThrowTarget();
+                    _lastMoveTime = Time.time;
+                    return;
+                }
+            }
+
+            TryUpdateThrowCursorFromMouse(applyOnHover: true);
+        }
+
+        private void MoveThrowCursor(int dx, int dy)
+        {
+            if (!_worldCursorState.Active)
+                return;
+
+            int nextX = _worldCursorState.X + dx;
+            int nextY = _worldCursorState.Y + dy;
+            if (!CurrentZone.InBounds(nextX, nextY))
+                return;
+
+            if (!IsWithinThrowRange(nextX, nextY))
+                return;
+
+            _worldCursorState.SetPosition(nextX, nextY);
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+        }
+
+        private bool TryUpdateThrowCursorFromMouse(bool applyOnHover)
+        {
+            if (!_worldCursorState.Active || ZoneRenderer == null)
+                return false;
+
+            Vector3 mouse = Input.mousePosition;
+            if (applyOnHover && mouse == _lastLookMousePosition)
+                return false;
+
+            _lastLookMousePosition = mouse;
+
+            if (!ZoneRenderer.ScreenToZoneCell(mouse, Camera.main, out int x, out int y))
+                return false;
+
+            if (!IsWithinThrowRange(x, y))
+                return false;
+
+            if (_worldCursorState.X == x && _worldCursorState.Y == y)
+                return true;
+
+            _worldCursorState.SetPosition(x, y);
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+            return true;
+        }
+
+        private bool IsWithinThrowRange(int x, int y)
+        {
+            if (!_worldCursorState.Active)
+                return false;
+
+            int maxRange = _worldCursorState.MaxRange ?? 0;
+            return AIHelpers.ChebyshevDistance(_worldCursorState.AnchorX, _worldCursorState.AnchorY, x, y) <= maxRange;
+        }
+
+        private void ConfirmThrowTarget()
+        {
+            if (_pendingThrowTarget == null)
+                return;
+
+            var result = InventorySystem.ExecuteCommand(
+                new ThrowItemCommand(_pendingThrowTarget.Item, _worldCursorState.X, _worldCursorState.Y, _combatRng),
+                PlayerEntity,
+                CurrentZone);
+
+            if (!result.Success)
+            {
+                MessageLog.Add(result.ErrorMessage);
+                return;
+            }
+
+            ExitThrowTargetingToNormal();
+            _inputState = InputState.WaitingForFxResolution;
+            _fxWaitStartedAt = Time.realtimeSinceStartup;
+        }
+
+        private void CancelThrowTargeting()
+        {
+            if (_pendingThrowTarget == null)
+            {
+                ExitThrowTargetingToNormal();
+                return;
+            }
+
+            var cancelled = _pendingThrowTarget;
+            ExitThrowTargetingToNormal();
+
+            if (cancelled.Origin == ThrowOriginKind.Inventory)
+            {
+                OpenInventory();
+                InventoryUI?.ReopenItemActionPopupFor(cancelled.Item);
+                return;
+            }
+
+            RestoreLookModeAt(cancelled.SourceTileX, cancelled.SourceTileY);
+        }
+
+        private void ExitThrowTargetingToNormal()
+        {
+            _pendingThrowTarget = null;
+            _worldCursorState.Deactivate();
+            ZoneRenderer?.ClearWorldCursor();
+            ZoneRenderer?.ClearLookSnapshot();
+            _inputState = InputState.Normal;
+        }
+
+        private void RestoreLookModeAt(int x, int y)
+        {
+            if (CurrentZone == null || PlayerEntity == null)
+                return;
+
+            Cell playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+                return;
+
+            if (!CurrentZone.InBounds(x, y))
+            {
+                x = playerCell.X;
+                y = playerCell.Y;
+            }
+
+            _worldCursorState.Activate(
+                WorldCursorMode.Look,
+                CurrentZone,
+                x,
+                y,
+                playerCell.X,
+                playerCell.Y,
+                followMouse: true);
+
+            _lastLookMousePosition = Input.mousePosition;
+            _inputState = InputState.LookMode;
+            ClampLookCursorToVisibleFrame();
+            RefreshLookSnapshot();
+            ZoneRenderer?.SetWorldCursorState(_worldCursorState, PlayerEntity);
+        }
+
+        // ===== World Action Menu (Phase 4d) =====
+
+        /// <summary>
+        /// Decide what look-mode Enter/click should do at (tileX, tileY):
+        /// - Cell has a throwable adjacent item → legacy throw popup path.
+        /// - Otherwise → open the world action menu with the cell's actions.
+        /// This preserves the existing "click adjacent throwable to toss it"
+        /// UX while adding the generic action menu for everything else.
+        /// </summary>
+        private void OpenWorldActionMenuOrThrow(int tileX, int tileY)
+        {
+            // True entry point #1: the look-mode cursor. The chain must
+            // land back in LookMode when it closes, matching every caller
+            // here (both are inside HandleLookModeInput).
+            _worldActionMenuReturnState = InputState.LookMode;
+
+            // The world action menu is now the single entry point for look-
+            // mode clicks. Throwable items surface "Throw" as a menu action
+            // (declared by HandlingPart's GetInventoryActions handler); the
+            // legacy HasAdjacentThrowableAt pre-emption has been removed so
+            // adjacent throwable cells no longer skip the menu.
+            OpenWorldActionMenu(tileX, tileY);
+        }
+
+        /// <summary>
+        /// Open the world action menu for the cell at (tileX, tileY).
+        /// Resolves target via <see cref="WorldInteractionSystem.ResolveTarget"/>,
+        /// gathers actions, and transitions to the WorldActionMenuOpen state.
+        /// If no target or no actions, logs a friendly message and stays in
+        /// look mode so the player can pick a different cell.
+        /// </summary>
+        private void OpenWorldActionMenu(int tileX, int tileY)
+        {
+            // DIAG [Phase4d] — trace every decision branch.
+            if (WorldActionMenuUI == null) return;
+
+            Cell cell = CurrentZone?.GetCell(tileX, tileY);
+            if (cell == null)
+            {
+                MessageLog.Add("There's nothing there.");
+                return;
+            }
+
+            // Contact cells containing real props or loose items retain the
+            // normal individual/pile picker. Bare terrain at a large object's
+            // side resolves to that footprint's actual owner instead.
+            bool hasLocalObject = false;
+            foreach (var occupant in cell.Objects)
+            {
+                if (occupant != null && !WorldInteractionSystem.IsTerrain(occupant))
+                {
+                    hasLocalObject = true;
+                    break;
+                }
+            }
+            var footprintOwner = MorrowfastSceneRuntime.BlockingOwner(cell);
+            if (!hasLocalObject && footprintOwner != null && footprintOwner.HasPart<MorrowfastPropPart>())
+            {
+                OpenWorldActionMenuFor(footprintOwner, CurrentZone.GetEntityCell(footprintOwner), includeBackRow: false);
+                return;
+            }
+            Entity target = WorldInteractionSystem.ResolveTarget(cell);
+            if (target == null)
+            {
+                MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
+                return;
+            }
+
+            // Stacked cell → the PILE SUMMARY: "take items (N)" / examine /
+            // "<< everything here". Not the raw one-row-per-object picker,
+            // which this used to open directly: a heap of loot is something
+            // the player wants to TAKE, and a wall of item names with no
+            // take verb on any of them made the commonest case (a dead NPC's
+            // drops) the most awkward. The per-object picker is still one
+            // keystroke away for the things that are not simple loot.
+            if (WorldInteractionSystem.IsPileCell(cell))
+            {
+                var pileRows = WorldInteractionSystem.BuildPileSummaryActions(cell, PlayerEntity);
+                if (pileRows.Count > 0)
+                {
+                    WorldActionMenuUI.Open(PlayerEntity, target, cell, pileRows, CurrentZone,
+                        isPileSummary: true);
+                    _inputState = InputState.WorldActionMenuOpen;
+                    EnterCenteredPopupOverlayView();
+                    return;
+                }
+            }
+
+            OpenWorldActionMenuFor(target, cell, includeBackRow: false);
+        }
+
+        /// <summary>
+        /// The "what's here" picker: one row per object in the cell, each
+        /// opening THAT entity's own action menu.
+        ///
+        /// <para>Split out of <see cref="OpenWorldActionMenu"/> because the
+        /// pile branch there now opens the summary instead. The
+        /// "&lt;&lt; everything here" row routes here, so it must be
+        /// reachable WITHOUT going through the summary — otherwise that row
+        /// would reopen the very menu it was selected from.</para>
+        /// </summary>
+        private void OpenTargetPicker(Cell cell)
+        {
+            if (WorldActionMenuUI == null || cell == null) return;
+
+            Entity target = WorldInteractionSystem.ResolveTarget(cell);
+            if (target == null)
+            {
+                MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            var pickerRows = WorldInteractionSystem.BuildTargetPickerActions(cell);
+            if (pickerRows.Count == 0)
+            {
+                OpenWorldActionMenuFor(target, cell, includeBackRow: false);
+                return;
+            }
+
+            WorldActionMenuUI.Open(PlayerEntity, target, cell, pickerRows, CurrentZone);
+            _inputState = InputState.WorldActionMenuOpen;
+            EnterCenteredPopupOverlayView();
+        }
+
+        /// <summary>
+        /// Open the world-action menu showing one entity's actions. When
+        /// <paramref name="includeBackRow"/> is true (entered from the
+        /// "what's here" picker), a bottom row returns to the picker.
+        /// </summary>
+        private void OpenWorldActionMenuFor(Entity target, Cell cell, bool includeBackRow)
+        {
+            if (WorldActionMenuUI == null || target == null) return;
+
+            // Actor-aware gather: stations add in-menu crafting toggle rows
+            // for the player's carried items (M3-L3 live-playtest finding).
+            var actions = WorldInteractionSystem.GatherActions(target, PlayerEntity);
+            WorldInteractionSystem.AppendUnderfootActions(actions, cell, PlayerEntity, target);
+            if (actions.Count == 0)
+            {
+                MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
+                // Land wherever the chain's true entry point said to — see
+                // _worldActionMenuReturnState.
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            if (includeBackRow)
+            {
+                actions.Add(new InventoryAction(
+                    "PickCell", "<< everything here",
+                    WorldInteractionSystem.PickCellCommand, '\0', 0));
+            }
+
+            WorldActionMenuUI.Open(PlayerEntity, target, cell, actions, CurrentZone);
+            _inputState = InputState.WorldActionMenuOpen;
+            EnterCenteredPopupOverlayView(); // swap to popup camera so the menu is actually visible
+        }
+
+        /// <summary>
+        /// Process input while the world action menu is open. Delegates to
+        /// the UI for key handling, polls for a resolved selection or
+        /// cancellation, and executes the chosen action on the target.
+        /// </summary>
+        private void HandleWorldActionMenuInput()
+        {
+            if (WorldActionMenuUI == null)
+            {
+                // UI disappeared mid-state — bail cleanly back to wherever
+                // this chain started.
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            WorldActionMenuUI.HandleInput();
+
+            if (WorldActionMenuUI.SelectionCancelled)
+            {
+                WorldActionMenuUI.ConsumeSelection();
+                ExitCenteredPopupOverlayViewToGameplay(); // pair with the Enter on open
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            if (!WorldActionMenuUI.SelectionMade) return;
+
+            var action = WorldActionMenuUI.SelectedAction;
+            var target = WorldActionMenuUI.SelectedTarget;
+            var cell = WorldActionMenuUI.SelectedCell;
+            bool isPile = WorldActionMenuUI.SelectedCellIsPile;
+            _worldActionKeyToRelease = WorldActionMenuUI.SelectedActivationKey;
+            WorldActionMenuUI.ConsumeSelection();
+
+            ExecuteWorldActionSelection(action, target, cell, isPile);
+        }
+
+        /// <summary>
+        /// Does this world-menu command require the player to actually be
+        /// next to (or on) the target? Everything that ACTS does. The
+        /// exemptions are looking (Examine — look mode exists to look at
+        /// distant things) and the menu's own navigation/inert rows,
+        /// plus crafting-mark toggles, which act on CARRIED items.
+        /// Public and pure so the contract is pinnable by EditMode tests
+        /// without instantiating the input MonoBehaviour.
+        /// </summary>
+        public static bool ActionRequiresReach(string command)
+        {
+            if (string.IsNullOrEmpty(command)) return false;
+            if (command == "Examine") return false;
+            if (command == "CraftNoop") return false;
+            if (command == WorldInteractionSystem.PickCellCommand) return false;
+            if (command.StartsWith(WorldInteractionSystem.PickTargetCommandPrefix, StringComparison.Ordinal)) return false;
+            if (command.StartsWith(CraftingMarkPart.ToggleCommandPrefix, StringComparison.Ordinal)) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Run the selected action. Handles three cases:
+        /// - Pile-cell Examine: log cell description instead of target's
+        ///   individual Examine (matches user spec: pile summary for piles).
+        /// - Chat: fire the command; if ConversationManager.IsActive after,
+        ///   open the dialogue UI and transition to DialogueOpen.
+        /// - Everything else: fire the InventoryAction event on the target.
+        /// After the action runs, returns to LookMode so the player can
+        /// keep poking at the world without having to re-enter look mode.
+        /// </summary>
+        private void ExecuteWorldActionSelection(
+            InventoryAction action, Entity target, Cell cell, bool isPileCell)
+        {
+            if (action == null || target == null)
+            {
+                ExitCenteredPopupOverlayViewToGameplay();
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Restore gameplay camera BEFORE running the action — some
+            // downstream actions (Chat → OpenDialogue, OpenContainer →
+            // loot UI, Throw → throw popup) re-enter the overlay view
+            // themselves for their own popup.
+            ExitCenteredPopupOverlayViewToGameplay();
+
+            // Special case: "what's here" picker row — open the picked
+            // entity's own action menu, with a back row to the picker.
+            if (action.Command.StartsWith(WorldInteractionSystem.PickTargetCommandPrefix, StringComparison.Ordinal))
+            {
+                string targetId = action.Command.Substring(WorldInteractionSystem.PickTargetCommandPrefix.Length);
+                Entity picked = WorldInteractionSystem.FindInCell(cell, targetId);
+                if (picked != null)
+                {
+                    OpenWorldActionMenuFor(picked, cell,
+                        includeBackRow: WorldInteractionSystem.IsPileCell(cell));
+                }
+                else
+                {
+                    _inputState = _worldActionMenuReturnState;
+                }
+                return;
+            }
+
+            // Special case: back row — open the "what's here" picker.
+            // OpenTargetPicker, NOT OpenWorldActionMenu: on a pile cell the
+            // latter now opens the pile SUMMARY, which is where this row was
+            // selected from, so routing there would just reopen the same
+            // menu and the row would do nothing.
+            if (action.Command == WorldInteractionSystem.PickCellCommand)
+            {
+                if (cell != null)
+                    OpenTargetPicker(cell);
+                else
+                    _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Playtest bug: this menu is reachable from LOOK MODE, whose
+            // cursor can sit anywhere on the map — and only Break carried
+            // a reach check, so the player could open chests, chat, draw
+            // water, throw distant items, and pocket loot from across the
+            // zone. Everything that ACTS requires being there; menu
+            // navigation and Examine stay rangeless (examining at a
+            // distance is what look mode IS).
+            if (ActionRequiresReach(action.Command)
+                && !DestructionSystem.IsWithinStrikeReach(PlayerEntity, target, CurrentZone))
+            {
+                MessageLog.Add($"{target.GetDisplayName()} is out of reach.");
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Special case: "take items (N)" → the persistent pickup list.
+            // PickupUI already implements exactly the loop wanted here:
+            // Enter takes the highlighted item, the item leaves the list,
+            // THE LIST STAYS OPEN, and it closes only when empty or on
+            // Escape (PickupUI.PickupItem / HandleInput). Tab takes
+            // everything at once. Reusing it means the pile flow and the
+            // standalone pickup key share one tested implementation.
+            if (action.Command == WorldInteractionSystem.ViewPileCommand)
+            {
+                var pileItems = InventorySystem.GetTakeableItemsInCell(cell, PlayerEntity);
+                if (pileItems.Count == 0)
+                {
+                    MessageLog.Add("There's nothing here to pick up.");
+                    _inputState = _worldActionMenuReturnState;
+                    return;
+                }
+                OpenPickup(pileItems);
+                // OpenPickup transitions to PickupOpen and enters the
+                // overlay camera itself; ClosePickup ends the turn if
+                // anything was actually taken.
+                return;
+            }
+
+            // Special case: inert section-header rows in the crafting-station
+            // menus — selecting one just reopens the menu unchanged.
+            if (action.Command == "CraftNoop")
+            {
+                // Reopen the STATION's menu directly (not the cell picker —
+                // the station may share its cell with loot).
+                if (target != null && cell != null)
+                    OpenWorldActionMenuFor(target, cell,
+                        includeBackRow: WorldInteractionSystem.IsPileCell(cell));
+                else
+                    _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Special case: crafting-station toggle rows (M3-L3). Toggle the
+            // set-aside mark on the referenced carried item, then REOPEN the
+            // menu on the same cell so it behaves as a multi-select picker —
+            // the rebuilt rows show the updated [x]/[ ] state.
+            if (action.Command.StartsWith(CraftingMarkPart.ToggleCommandPrefix, StringComparison.Ordinal))
+            {
+                string itemId = action.Command.Substring(CraftingMarkPart.ToggleCommandPrefix.Length);
+                Entity carried = PlayerEntity?.GetPart<InventoryPart>()?.Objects
+                    .Find(it => it != null && it.ID == itemId);
+                if (carried != null)
+                {
+                    InventorySystem.ExecuteCommand(
+                        new ToggleCraftMarkCommand(carried), PlayerEntity, CurrentZone);
+                }
+
+                if (target != null && cell != null)
+                {
+                    // Reopen the STATION's menu with refreshed [x]/[ ] rows —
+                    // directly, not via the cell picker (the station may
+                    // share its cell with dropped loot).
+                    OpenWorldActionMenuFor(target, cell,
+                        includeBackRow: WorldInteractionSystem.IsPileCell(cell));
+                }
+                else
+                {
+                    _inputState = _worldActionMenuReturnState;
+                }
+                return;
+            }
+
+            // Only the pile SUMMARY examines the whole cell. A selected owner's
+            // menu uses its own Examine even when it shares that same cell.
+            if (isPileCell && action.Command == "Examine")
+            {
+                MessageLog.Add(WorldInteractionSystem.DescribeCell(cell, CurrentZone));
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Special case: Throw → route to the throw popup with the target
+            // item and its cell coords. The throw popup handles aim + confirm;
+            // we don't fire an InventoryAction event here because the throw
+            // command needs a target cell the player hasn't picked yet.
+            if (action.Command == "Throw")
+            {
+                var pos = CurrentZone.GetEntityPosition(target);
+                if (pos.x < 0 || pos.y < 0)
+                {
+                    MessageLog.Add($"{target.GetDisplayName()} can't be thrown from here.");
+                    _inputState = _worldActionMenuReturnState;
+                    return;
+                }
+                OpenWorldThrowActionPopup(target, pos.x, pos.y);
+                // OpenWorldThrowActionPopup transitions to ThrowPopupOpen and
+                // re-enters the overlay camera itself.
+                return;
+            }
+
+            // Special case: Take → the exact same command path (and failure
+            // messaging: strength gate, "you can't carry that") the
+            // standalone pickup key (G / ,) already uses, so picking a sword
+            // up through the interact menu behaves identically to standing
+            // on it and pressing G. This is what makes PhysicsPart's "Take"
+            // row (see PhysicsPart.HandleGetInventoryActions) more than a
+            // label — without this branch it would fall into the generic
+            // InventoryAction dispatch below, which no Part listens for.
+            if (action.Command == "Take")
+            {
+                if (TryPickupViaCommand(target))
+                {
+                    EndTurnAndProcess();
+                    RequestZoneRedraw("Inventory.Pickup");
+                }
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Clearing is a real turn only on successful simulation mutation. The
+            // generic inventory event path deliberately has no turn cost, so this
+            // belongs beside Take/Break and cannot be dispatched through that path.
+            if (MorrowfastQuests.IsWorldCommand(action.Command))
+            {
+                if (MorrowfastQuests.TryWorldAction(target, PlayerEntity, CurrentZone, action.Command, out int cost) && cost > 0)
+                    EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                RequestZoneRedraw("Morrowfast.QuestAction");
+                return;
+            }
+            if (action.Command == MorrowfastPropPart.ClearCommand || action.Command == MorrowfastPropPart.RoofCommand
+                || action.Command == MorrowfastDoorPart.OpenCommand || action.Command == MorrowfastDoorPart.CloseCommand)
+            {
+                bool changed = false;
+                if (action.Command == MorrowfastPropPart.ClearCommand)
+                    changed = target.GetPart<MorrowfastPropPart>()?.TryRemove(PlayerEntity, CurrentZone) == true;
+                else if (action.Command == MorrowfastPropPart.RoofCommand)
+                {
+                    var prop = target.GetPart<MorrowfastPropPart>();
+                    changed = prop != null && prop.TrySetRoofLifted(PlayerEntity, CurrentZone, !MorrowfastSceneRuntime.IsRoofLifted(CurrentZone, prop.ComponentId));
+                }
+                else changed = target.GetPart<MorrowfastDoorPart>()?.TrySetOpen(PlayerEntity, CurrentZone, action.Command == MorrowfastDoorPart.OpenCommand) == true;
+                if (changed) EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+            if (action.Command == FellingScenePropPart.ClearCommand)
+            {
+                if (target.GetPart<FellingScenePropPart>()?.TryClear(PlayerEntity, CurrentZone) == true)
+                    EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Special case: Break → one swing at a non-living thing. Needs
+            // the zone and the combat RNG, neither of which reaches a Part
+            // through the InventoryAction event, so it is dispatched here
+            // rather than handled inside DestructiblePart.
+            //
+            // The menu stays CLOSED afterwards rather than reopening: one
+            // press is one swing, so the player can see the message log and
+            // decide whether to keep going.
+            if (action.Command == DestructiblePart.BreakCommand)
+            {
+                // Reach is enforced by the unified gate above — Break was
+                // the ONLY guarded action until the playtest found the
+                // others weren't.
+                // Melee-bypass fix: same seam as bump-to-break.
+                DestructionSystem.StrikeStructure(
+                    target, PlayerEntity, CurrentZone, _combatRng);
+                EndTurnAndProcess();
+                _inputState = _worldActionMenuReturnState;
+                return;
+            }
+
+            // Fire the InventoryAction event on the target. Parts that
+            // declared this command handle it: ExaminablePart for Examine,
+            // ContainerPart for OpenContainer, ConversationPart for Chat,
+            // etc.
+            var e = GameEvent.New("InventoryAction");
+            e.SetParameter("Command", action.Command);
+            e.SetParameter("Actor", (object)PlayerEntity);
+            // Zone context for handlers whose commands need adjacency gates
+            // (crafting stations, M3-L3). Additive: existing handlers ignore it.
+            e.SetParameter("Zone", (object)CurrentZone);
+            target.FireEventAndRelease(e);
+
+            // If Chat started a conversation, open the dialogue UI —
+            // ConversationPart doesn't open it itself.
+            if (ConversationManager.IsActive)
+            {
+                OpenDialogue();
+                return;
+            }
+
+            // If OpenContainer succeeded on a container with contents, open
+            // the loot popup so the player can browse + take individual items.
+            // ContainerPart has already logged the open message and fired
+            // its "OpenContainer" sub-event.
+            if (action.Command == "OpenContainer")
+            {
+                var containerPart = target.GetPart<ContainerPart>();
+                if (containerPart != null && !containerPart.Locked && containerPart.Contents.Count > 0)
+                {
+                    OpenContainerLoot(target, containerPart);
+                    return;
+                }
+            }
+
+            _inputState = _worldActionMenuReturnState;
+        }
+
+        /// <summary>
+        /// Open the PickupUI in container-loot mode with <paramref name="container"/>'s
+        /// contents. Uses TakeFromContainerCommand on each take (not PickupCommand,
+        /// which is for zone-ground items).
+        /// </summary>
+        private void OpenContainerLoot(Entity container, ContainerPart containerPart)
+        {
+            if (PickupUI == null || container == null || containerPart == null) return;
+            if (containerPart.Contents.Count == 0) return;
+
+            EnterCenteredPopupOverlayView();
+            PickupUI.PlayerEntity = PlayerEntity;
+            PickupUI.CurrentZone = CurrentZone;
+            PickupUI.Open(containerPart.Contents, container);
+            _inputState = InputState.PickupOpen;
+        }
+
+        private bool TryOpenWorldThrowPopup(int tileX, int tileY)
+        {
+            Cell actorCell = CurrentZone?.GetEntityCell(PlayerEntity);
+            if (actorCell == null)
+                return false;
+
+            if (!IsSameOrCardinalAdjacent(actorCell.X, actorCell.Y, tileX, tileY))
+                return false;
+
+            var throwableItems = GetVisibleThrowableWorldItems(tileX, tileY);
+            if (throwableItems.Count == 0)
+            {
+                MessageLog.Add("Nothing here can be thrown.");
+                return true;
+            }
+
+            if (throwableItems.Count == 1)
+            {
+                OpenWorldThrowActionPopup(throwableItems[0], tileX, tileY);
+                return true;
+            }
+
+            OpenWorldThrowSourcePicker(throwableItems, tileX, tileY);
+            return true;
+        }
+
+        private List<Entity> GetVisibleThrowableWorldItems(int tileX, int tileY)
+        {
+            var result = new List<Entity>();
+            Cell cell = CurrentZone?.GetCell(tileX, tileY);
+            if (cell == null || !cell.IsVisible)
+                return result;
+
+            for (int i = cell.Objects.Count - 1; i >= 0; i--)
+            {
+                Entity item = cell.Objects[i];
+                if (item == null || item == PlayerEntity)
+                    continue;
+
+                var render = item.GetPart<RenderPart>();
+                if (render != null && !render.Visible)
+                    continue;
+
+                if (HandlingService.CanThrow(PlayerEntity, item, out _))
+                    result.Add(item);
+            }
+
+            return result;
+        }
+
+        private static bool IsSameOrCardinalAdjacent(int x1, int y1, int x2, int y2)
+        {
+            return Math.Abs(x2 - x1) + Math.Abs(y2 - y1) <= 1;
+        }
+
+        private void OpenWorldThrowSourcePicker(List<Entity> items, int tileX, int tileY)
+        {
+            _throwPopup = new ThrowPopupState
+            {
+                Kind = ThrowPopupKind.SourcePicker,
+                Title = "Choose an object",
+                SourceTileX = tileX,
+                SourceTileY = tileY,
+                CursorIndex = 0,
+                ScrollOffset = 0
+            };
+
+            for (int i = 0; i < items.Count; i++)
+            {
+                _throwPopup.Options.Add(new ThrowPopupOption
+                {
+                    Item = items[i],
+                    Label = items[i].GetDisplayName()
+                });
+            }
+
+            OpenThrowPopup();
+        }
+
+        private void OpenWorldThrowActionPopup(Entity item, int tileX, int tileY)
+        {
+            if (item == null)
+                return;
+
+            _throwPopup = new ThrowPopupState
+            {
+                Kind = ThrowPopupKind.ActionPicker,
+                Title = item.GetDisplayName(),
+                SourceTileX = tileX,
+                SourceTileY = tileY,
+                SelectedItem = item,
+                CursorIndex = 0,
+                ScrollOffset = 0
+            };
+
+            _throwPopup.Options.Add(new ThrowPopupOption
+            {
+                Item = item,
+                Label = "throw"
+            });
+
+            OpenThrowPopup();
+        }
+
+        private void OpenThrowPopup()
+        {
+            if (_throwPopup == null)
+                return;
+
+            _inputState = InputState.ThrowPopupOpen;
+            EnterCenteredPopupOverlayView();
+            RenderThrowPopup();
+        }
+
+        private void HandleThrowPopupInput()
+        {
+            if (_throwPopup == null)
+            {
+                CloseThrowPopup();
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                CloseThrowPopup();
+                return;
+            }
+
+            if (Input.GetMouseButtonDown(0))
+            {
+                int clickedRow = GetThrowPopupRowAtMouse();
+                if (clickedRow >= 0)
+                {
+                    _throwPopup.CursorIndex = clickedRow;
+                    ExecuteThrowPopupSelection();
+                    return;
+                }
+
+                CloseThrowPopup();
+                return;
+            }
+
+            if ((InputHelper.GetKeyDown(KeyCode.UpArrow) || InputHelper.GetKeyDown(KeyCode.K)) && _throwPopup.CursorIndex > 0)
+            {
+                _throwPopup.CursorIndex--;
+                ClampThrowPopupScroll();
+                RenderThrowPopup();
+                return;
+            }
+
+            if ((InputHelper.GetKeyDown(KeyCode.DownArrow) || InputHelper.GetKeyDown(KeyCode.J)) && _throwPopup.CursorIndex < _throwPopup.Options.Count - 1)
+            {
+                _throwPopup.CursorIndex++;
+                ClampThrowPopupScroll();
+                RenderThrowPopup();
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Return) || InputHelper.GetKeyDown(KeyCode.KeypadEnter))
+            {
+                ExecuteThrowPopupSelection();
+                return;
+            }
+        }
+
+        private void ExecuteThrowPopupSelection()
+        {
+            if (_throwPopup == null || _throwPopup.CursorIndex < 0 || _throwPopup.CursorIndex >= _throwPopup.Options.Count)
+                return;
+
+            if (_throwPopup.Kind == ThrowPopupKind.SourcePicker)
+            {
+                Entity selectedItem = _throwPopup.Options[_throwPopup.CursorIndex].Item;
+                int sourceX = _throwPopup.SourceTileX;
+                int sourceY = _throwPopup.SourceTileY;
+                OpenWorldThrowActionPopup(selectedItem, sourceX, sourceY);
+                return;
+            }
+
+            Entity item = _throwPopup.SelectedItem ?? _throwPopup.Options[_throwPopup.CursorIndex].Item;
+            int tileX = _throwPopup.SourceTileX;
+            int tileY = _throwPopup.SourceTileY;
+            ClearThrowPopupTiles();
+            ExitCenteredPopupOverlayViewToGameplay();
+            _throwPopup = null;
+            BeginThrowTargeting(item, ThrowOriginKind.LookWorld, tileX, tileY, startAtPlayerCell: false);
+        }
+
+        private void CloseThrowPopup()
+        {
+            ClearThrowPopupTiles();
+            ExitCenteredPopupOverlayViewToGameplay();
+
+            if (_throwPopup != null)
+                RestoreLookModeAt(_throwPopup.SourceTileX, _throwPopup.SourceTileY);
+            else
+                _inputState = InputState.LookMode;
+
+            _throwPopup = null;
+        }
+
+        private void ClampThrowPopupScroll()
+        {
+            if (_throwPopup == null)
+                return;
+
+            const int visibleCount = 10;
+            if (_throwPopup.CursorIndex < _throwPopup.ScrollOffset)
+                _throwPopup.ScrollOffset = _throwPopup.CursorIndex;
+            else if (_throwPopup.CursorIndex >= _throwPopup.ScrollOffset + visibleCount)
+                _throwPopup.ScrollOffset = _throwPopup.CursorIndex - visibleCount + 1;
+        }
+
+        private void RenderThrowPopup()
+        {
+            if (_throwPopup == null || ZoneRenderer?.CenteredPopupFgTilemap == null)
+                return;
+
+            ClearThrowPopupTiles();
+
+            const int popupWidth = 36;
+            const int maxVisible = 10;
+            int totalRows = _throwPopup.Options.Count;
+            int visibleRows = Math.Min(Math.Max(totalRows, 1), maxVisible);
+            ClampThrowPopupScroll();
+            int popupHeight = visibleRows + 4;
+            int popupX = CenteredPopupLayout.GetCenteredOriginX(popupWidth);
+            int popupTopY = CenteredPopupLayout.GetCenteredTopY(popupHeight);
+            DrawThrowPopupBackground(popupX, popupTopY, popupWidth, popupHeight);
+            DrawThrowPopupBorder(popupX, popupTopY, popupWidth, popupHeight);
+
+            string title = _throwPopup.Title ?? "Throw";
+            if (title.Length > popupWidth - 4)
+                title = title.Substring(0, popupWidth - 4);
+            DrawThrowPopupText(popupX + 2, popupTopY - 1, title, QudColorParser.BrightYellow);
+
+            int contentTopY = popupTopY - 3;
+            if (totalRows == 0)
+            {
+                DrawThrowPopupText(popupX + 2, contentTopY, "(no actions available)", QudColorParser.DarkGray);
+                return;
+            }
+
+            for (int i = 0; i < visibleRows; i++)
+            {
+                int rowIndex = _throwPopup.ScrollOffset + i;
+                if (rowIndex >= totalRows)
+                    break;
+
+                int rowY = contentTopY - i;
+                bool selected = rowIndex == _throwPopup.CursorIndex;
+                if (selected)
+                    DrawThrowPopupChar(popupX + 1, rowY, '>', QudColorParser.White);
+
+                if (rowIndex < 26)
+                {
+                    char hotkey = (char)('a' + rowIndex);
+                    DrawThrowPopupText(popupX + 2, rowY, hotkey + ")", selected ? QudColorParser.White : QudColorParser.Gray);
+                }
+
+                string label = _throwPopup.Options[rowIndex].Label ?? string.Empty;
+                if (label.Length > popupWidth - 8)
+                    label = label.Substring(0, popupWidth - 9) + "~";
+                DrawThrowPopupText(popupX + 5, rowY, label, selected ? QudColorParser.White : QudColorParser.Gray);
+            }
+        }
+
+        private void DrawThrowPopupBorder(int popupX, int popupTopY, int popupWidth, int popupHeight)
+        {
+            for (int dx = 0; dx < popupWidth; dx++)
+            {
+                DrawThrowPopupChar(popupX + dx, popupTopY, dx == 0 || dx == popupWidth - 1 ? '+' : '-', QudColorParser.Gray);
+                DrawThrowPopupChar(popupX + dx, popupTopY - popupHeight + 1, dx == 0 || dx == popupWidth - 1 ? '+' : '-', QudColorParser.Gray);
+            }
+
+            for (int dy = 1; dy < popupHeight - 1; dy++)
+            {
+                DrawThrowPopupChar(popupX, popupTopY - dy, '|', QudColorParser.Gray);
+                DrawThrowPopupChar(popupX + popupWidth - 1, popupTopY - dy, '|', QudColorParser.Gray);
+            }
+        }
+
+        private void DrawThrowPopupBackground(int popupX, int popupTopY, int popupWidth, int popupHeight)
+        {
+            var bgTilemap = ZoneRenderer?.CenteredPopupBgTilemap;
+            if (bgTilemap == null)
+                return;
+
+            var blockTile = CP437TilesetGenerator.GetUiTile(CP437TilesetGenerator.SolidBlock);
+            if (blockTile == null)
+                return;
+
+            Color bgColor = new Color(0f, 0f, 0f, 1f);
+            for (int dy = 0; dy < popupHeight; dy++)
+            {
+                for (int dx = 0; dx < popupWidth; dx++)
+                {
+                    var pos = new Vector3Int(popupX + dx, popupTopY - dy, 0);
+                    bgTilemap.SetTile(pos, blockTile);
+                    bgTilemap.SetTileFlags(pos, UnityEngine.Tilemaps.TileFlags.None);
+                    bgTilemap.SetColor(pos, bgColor);
+                }
+            }
+        }
+
+        private void DrawThrowPopupText(int x, int y, string text, Color color)
+        {
+            if (string.IsNullOrEmpty(text))
+                return;
+
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (text[i] == ' ')
+                    continue;
+                DrawThrowPopupChar(x + i, y, text[i], color);
+            }
+        }
+
+        private void DrawThrowPopupChar(int x, int y, char c, Color color)
+        {
+            var tilemap = ZoneRenderer?.CenteredPopupFgTilemap;
+            if (tilemap == null)
+                return;
+
+            var tile = CP437TilesetGenerator.GetUiTile(c);
+            if (tile == null)
+                return;
+
+            var pos = new Vector3Int(x, y, 0);
+            tilemap.SetTile(pos, tile);
+            tilemap.SetTileFlags(pos, UnityEngine.Tilemaps.TileFlags.None);
+            tilemap.SetColor(pos, color);
+        }
+
+        private void ClearThrowPopupTiles()
+        {
+            ZoneRenderer?.CenteredPopupFgTilemap?.ClearAllTiles();
+            ZoneRenderer?.CenteredPopupBgTilemap?.ClearAllTiles();
+        }
+
+        private int GetThrowPopupRowAtMouse()
+        {
+            if (_throwPopup == null ||
+                ZoneRenderer?.PopupOverlayCamera == null ||
+                ZoneRenderer.CenteredPopupFgTilemap == null ||
+                !CenteredPopupLayout.ScreenToGrid(
+                    ZoneRenderer.PopupOverlayCamera,
+                    ZoneRenderer.CenteredPopupFgTilemap,
+                    Input.mousePosition,
+                    out int gridX,
+                    out int gridY))
+            {
+                return -1;
+            }
+
+            const int popupWidth = 36;
+            const int maxVisible = 10;
+            int totalRows = _throwPopup.Options.Count;
+            int visibleRows = Math.Min(Math.Max(totalRows, 1), maxVisible);
+            int popupHeight = visibleRows + 4;
+            int popupX = CenteredPopupLayout.GetCenteredOriginX(popupWidth);
+            int popupTopY = CenteredPopupLayout.GetCenteredTopY(popupHeight);
+            int contentTopY = popupTopY - 3;
+
+            if (gridX < popupX || gridX >= popupX + popupWidth)
+                return -1;
+
+            if (gridY > contentTopY || gridY <= contentTopY - visibleRows)
+                return -1;
+
+            int visibleIndex = contentTopY - gridY;
+            int rowIndex = _throwPopup.ScrollOffset + visibleIndex;
+            return rowIndex >= 0 && rowIndex < totalRows ? rowIndex : -1;
+        }
+
+        /// <summary>
+        /// Try to activate an ability by slot. Directional abilities enter targeting mode;
+        /// self-centered abilities resolve immediately.
+        /// </summary>
+        private void TryActivateAbility(int slot)
+        {
+            var abilities = PlayerEntity.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null)
+            {
+                MessageLog.Add("You know no rites.");
+                return;
+            }
+
+            var ability = abilities.GetAbilityBySlot(slot);
+            if (ability == null)
+            {
+                MessageLog.Add("No rite bound to [" + HotbarStateBuilder.SlotToHotkey(slot) + "].");
+                return;
+            }
+
+            if (!ability.IsUsable)
+            {
+                MessageLog.Add(GetAbilityDisplayName(ability) + " is on cooldown (" + ability.CooldownRemaining + " turns remaining).");
+                return;
+            }
+
+            Cell playerCell = CurrentZone?.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+            {
+                MessageLog.Add("You have no valid source cell.");
+                return;
+            }
+
+            if (ability.TargetingMode == AbilityTargetingMode.SelfCentered)
+            {
+                ResolveAbilityCommand(ability, playerCell, 0, 0, null);
+                return;
+            }
+
+            // Enter targeting mode
+            _pendingAbility = ability;
+            _inputState = InputState.AwaitingDirection;
+            SyncHotbarState();
+            MessageLog.Add(GetAbilityDisplayName(ability) + " - choose a direction.");
+        }
+
+        /// <summary>
+        /// Handle input while awaiting a direction for ability targeting.
+        /// Escape cancels, directional input fires the ability command.
+        /// </summary>
+        private void HandleAwaitingDirection()
+        {
+            // Cancel on Escape
+            if (InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                MessageLog.Add("Cancelled.");
+                _inputState = InputState.Normal;
+                _pendingAbility = null;
+                SyncHotbarState();
+                return;
+            }
+
+            int dx = 0, dy = 0;
+            if (!GetDirectionKeyDown(out dx, out dy))
+                return;
+
+            var playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (playerCell == null)
+            {
+                _inputState = InputState.Normal;
+                _pendingAbility = null;
+                SyncHotbarState();
+                return;
+            }
+
+            int targetX = playerCell.X + dx;
+            int targetY = playerCell.Y + dy;
+            if (!CurrentZone.InBounds(targetX, targetY))
+            {
+                MessageLog.Add("Invalid target.");
+                _inputState = InputState.Normal;
+                _pendingAbility = null;
+                SyncHotbarState();
+                return;
+            }
+
+            var targetCell = _pendingAbility.TargetingMode == AbilityTargetingMode.AdjacentCell
+                ? CurrentZone.GetCell(targetX, targetY)
+                : null;
+            if (_pendingAbility.TargetingMode == AbilityTargetingMode.AdjacentCell && targetCell == null)
+            {
+                MessageLog.Add("Invalid target.");
+                _inputState = InputState.Normal;
+                _pendingAbility = null;
+                SyncHotbarState();
+                return;
+            }
+
+            ResolveAbilityCommand(_pendingAbility, playerCell, dx, dy, targetCell);
+        }
+
+        private void HandleWaitingForFxResolution()
+        {
+            bool timedOut = Time.realtimeSinceStartup - _fxWaitStartedAt >= WorldFxPlayback.HardTimeoutSeconds;
+            if (!timedOut && ZoneRenderer != null && ZoneRenderer.isActiveAndEnabled && ZoneRenderer.HasBlockingFx)
+                return;
+            if (timedOut) ZoneRenderer?.CancelWorldFx();
+
+            _inputState = InputState.Normal;
+            _pendingAbility = null;
+            EndTurnAndProcess();
+            _lastMoveTime = Time.time;
+        }
+
+        private void ResolveAbilityCommand(ActivatedAbility ability, Cell sourceCell, int dx, int dy, Cell targetCell)
+        {
+            if (ability == null || sourceCell == null || CurrentZone == null)
+                return;
+
+            var cmd = GameEvent.New(ability.Command);
+            cmd.SetParameter("Zone", (object)CurrentZone);
+            cmd.SetParameter("RNG", (object)_combatRng);
+            cmd.SetParameter("SourceCell", (object)sourceCell);
+            cmd.SetParameter("DirectionX", dx);
+            cmd.SetParameter("DirectionY", dy);
+            cmd.SetParameter("Range", ability.Range);
+
+            if (ability.TargetingMode == AbilityTargetingMode.AdjacentCell && targetCell != null)
+                cmd.SetParameter("TargetCell", (object)targetCell);
+
+            PlayerEntity.FireEvent(cmd);
+
+            // Capture all post-fire reads before releasing the rented event.
+            bool handled = cmd.Handled;
+            bool blocksTurnAdvance = cmd.GetParameter<bool>("BlocksTurnAdvance");
+            cmd.Release();
+            _pendingAbility = null;
+            _inputState = InputState.Normal;
+
+            if (!handled)
+            {
+                MessageLog.Add("The rite fails to resolve.");
+                _lastMoveTime = Time.time;
+                SyncHotbarState();
+                return;
+            }
+
+            if (blocksTurnAdvance)
+            {
+                _inputState = InputState.WaitingForFxResolution;
+                _fxWaitStartedAt = Time.realtimeSinceStartup;
+                _lastMoveTime = Time.time;
+                SyncHotbarState();
+                return;
+            }
+
+            EndTurnAndProcess();
+            _lastMoveTime = Time.time;
+            SyncHotbarState();
+        }
+
+        private void OpenInventory()
+        {
+            if (InventoryUI == null) return;
+            InventoryUI.PlayerEntity = PlayerEntity;
+            InventoryUI.CurrentZone = CurrentZone;
+            InventoryUI.Open();
+            _inputState = InputState.InventoryOpen;
+            if (ZoneRenderer != null) ZoneRenderer.Paused = true;
+            if (CameraFollow != null) CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
+        }
+
+        // ── Q1: Quest Log overlay (KeyCode.Q) — mirrors OpenInventory ──
+        private void OpenQuestLog()
+        {
+            if (QuestLogUI == null) return;
+            QuestLogUI.Open();
+            _inputState = InputState.QuestLogOpen;
+            if (ZoneRenderer != null) ZoneRenderer.Paused = true;
+            if (CameraFollow != null) CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
+        }
+
+        private void HandleQuestLogInput()
+        {
+            if (QuestLogUI == null || !QuestLogUI.IsOpen)
+            {
+                CloseQuestLog();
+                return;
+            }
+            QuestLogUI.HandleInput();
+            if (!QuestLogUI.IsOpen)
+                CloseQuestLog();
+        }
+
+        private void CloseQuestLog()
+        {
+            _inputState = InputState.Normal;
+            if (CameraFollow != null) CameraFollow.RestoreGameView();
+            if (ZoneRenderer != null)
+            {
+                ZoneRenderer.Paused = false;
+                ZoneRenderer.MarkDirty("UI.QuestLog.Close");
+            }
+        }
+
+        private void HandleInventoryInput()
+        {
+            if (InventoryUI == null || !InventoryUI.IsOpen)
+            {
+                CloseInventory();
+                return;
+            }
+
+            InventoryUI.HandleInput();
+
+            var throwRequest = InventoryUI.ConsumePendingThrowRequest();
+            if (throwRequest != null && throwRequest.Item != null)
+            {
+                CloseInventory();
+                BeginThrowTargeting(
+                    throwRequest.Item,
+                    ThrowOriginKind.Inventory,
+                    sourceTileX: -1,
+                    sourceTileY: -1,
+                    startAtPlayerCell: true);
+                return;
+            }
+
+            if (!InventoryUI.IsOpen)
+                CloseInventory();
+        }
+
+        private void CloseInventory()
+        {
+            _inputState = InputState.Normal;
+            if (CameraFollow != null) CameraFollow.RestoreGameView();
+            if (ZoneRenderer != null)
+            {
+                ZoneRenderer.Paused = false;
+                ZoneRenderer.MarkDirty("UI.Inventory.Close");
+            }
+        }
+
+        private void OpenFaction()
+        {
+            if (FactionUI == null) return;
+            FactionUI.PlayerEntity = PlayerEntity;
+            FactionUI.Open();
+            _inputState = InputState.FactionOpen;
+            if (ZoneRenderer != null) ZoneRenderer.Paused = true;
+            if (CameraFollow != null) CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
+        }
+
+        private void HandleFactionInput()
+        {
+            if (FactionUI == null || !FactionUI.IsOpen)
+            {
+                CloseFaction();
+                return;
+            }
+
+            FactionUI.HandleInput();
+
+            if (!FactionUI.IsOpen)
+                CloseFaction();
+        }
+
+        private void CloseFaction()
+        {
+            _inputState = InputState.Normal;
+            if (CameraFollow != null) CameraFollow.RestoreGameView();
+            if (ZoneRenderer != null)
+            {
+                ZoneRenderer.Paused = false;
+                ZoneRenderer.MarkDirty("UI.Faction.Close");
+            }
+        }
+
+        /// <summary>
+        /// Read directional input (KeyDown only, for single-press targeting).
+        /// Returns true if a direction was pressed.
+        /// </summary>
+        private bool GetDirectionKeyDown(out int dx, out int dy)
+        {
+            dx = 0;
+            dy = 0;
+
+            // Cardinal
+            if (InputHelper.GetKeyDown(KeyCode.W) || InputHelper.GetKeyDown(KeyCode.UpArrow) || InputHelper.GetKeyDown(KeyCode.Keypad8) || InputHelper.GetKeyDown(KeyCode.K))
+            { dy = -1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.S) || InputHelper.GetKeyDown(KeyCode.DownArrow) || InputHelper.GetKeyDown(KeyCode.Keypad2) || InputHelper.GetKeyDown(KeyCode.J))
+            { dy = 1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.A) || InputHelper.GetKeyDown(KeyCode.LeftArrow) || InputHelper.GetKeyDown(KeyCode.Keypad4) || InputHelper.GetKeyDown(KeyCode.H))
+            { dx = -1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.D) || InputHelper.GetKeyDown(KeyCode.RightArrow) || InputHelper.GetKeyDown(KeyCode.Keypad6) || InputHelper.GetKeyDown(KeyCode.L))
+            { dx = 1; return true; }
+
+            // Diagonals
+            if (InputHelper.GetKeyDown(KeyCode.Keypad7) || InputHelper.GetKeyDown(KeyCode.Y))
+            { dx = -1; dy = -1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.Keypad9) || InputHelper.GetKeyDown(KeyCode.U))
+            { dx = 1; dy = -1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.Keypad1) || InputHelper.GetKeyDown(KeyCode.B))
+            { dx = -1; dy = 1; return true; }
+
+            if (InputHelper.GetKeyDown(KeyCode.Keypad3) || InputHelper.GetKeyDown(KeyCode.N))
+            { dx = 1; dy = 1; return true; }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Read directional input. Returns true if a direction was pressed.
+        /// Supports WASD, arrows, numpad, and H/J/K/Y/U/B/N. L is reserved for Look.
+        /// Uses GetKey (held) for movement auto-repeat.
+        /// </summary>
+        private bool GetMoveInput(out int dx, out int dy)
+        {
+            dx = 0;
+            dy = 0;
+
+            // Cardinal directions
+            // North (W, Up, Numpad8, vi k)
+            if (InputHelper.GetKey(KeyCode.W) || InputHelper.GetKey(KeyCode.UpArrow) || InputHelper.GetKey(KeyCode.Keypad8) || InputHelper.GetKey(KeyCode.K))
+            { dy = -1; return true; }
+
+            // South (S, Down, Numpad2, vi j)
+            if (InputHelper.GetKey(KeyCode.S) || InputHelper.GetKey(KeyCode.DownArrow) || InputHelper.GetKey(KeyCode.Keypad2) || InputHelper.GetKey(KeyCode.J))
+            { dy = 1; return true; }
+
+            // West (A, Left, Numpad4, vi h)
+            if (InputHelper.GetKey(KeyCode.A) || InputHelper.GetKey(KeyCode.LeftArrow) || InputHelper.GetKey(KeyCode.Keypad4) || InputHelper.GetKey(KeyCode.H))
+            { dx = -1; return true; }
+
+            // East (D, Right, Numpad6). L belongs to Look in normal play.
+            if (InputHelper.GetKey(KeyCode.D) || InputHelper.GetKey(KeyCode.RightArrow) || InputHelper.GetKey(KeyCode.Keypad6))
+            { dx = 1; return true; }
+
+            // Diagonals (numpad + vi keys)
+            if (InputHelper.GetKey(KeyCode.Keypad7) || InputHelper.GetKey(KeyCode.Y))
+            { dx = -1; dy = -1; return true; }
+
+            if (InputHelper.GetKey(KeyCode.Keypad9) || InputHelper.GetKey(KeyCode.U))
+            { dx = 1; dy = -1; return true; }
+
+            if (InputHelper.GetKey(KeyCode.Keypad1) || InputHelper.GetKey(KeyCode.B))
+            { dx = -1; dy = 1; return true; }
+
+            if (InputHelper.GetKey(KeyCode.Keypad3) || InputHelper.GetKey(KeyCode.N))
+            { dx = 1; dy = 1; return true; }
+
+            return false;
+        }
+
+        // ===== Dialogue =====
+
+        private void HandleAwaitingTalkDirection()
+        {
+            if (InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                _inputState = InputState.Normal;
+                return;
+            }
+
+            if (InputHelper.GetKeyDown(KeyCode.Period) || InputHelper.GetKeyDown(KeyCode.Keypad5))
+            {
+                _lastMoveTime = Time.time;
+                InteractInDirection(0, 0);
+                return;
+            }
+
+            int dx = 0, dy = 0;
+            if (!GetDirectionKeyDown(out dx, out dy))
+                return;
+
+            _lastMoveTime = Time.time;
+            InteractInDirection(dx, dy);
+        }
+
+        /// <summary>
+        /// The 'c' interact key's actual behaviour, separated from
+        /// <see cref="HandleAwaitingTalkDirection"/>'s input polling so it is
+        /// callable — and testable — without a real keypress
+        /// (<c>InputHelper.GetKeyDown</c> has no fake-input seam in this
+        /// codebase; every EditMode test in this file family drives
+        /// behaviour methods directly, per <c>InputHandlerLookModeTests</c>).
+        ///
+        /// <para>INTERACT, not talk. This opens the SAME world-action menu
+        /// the look-mode cursor opens, so one key reaches everything a thing
+        /// can do — examine, take, throw, haul, open, chat — instead of a
+        /// hardcoded talk-then-container ladder that could only ever reach
+        /// two verbs and silently ignored a sword on the floor.</para>
+        ///
+        /// <para>Chat is not special-cased: <c>ConversationPart</c> already
+        /// contributes a "chat" row (<c>ConversationPart.cs:41</c>), so
+        /// talking is one row among the rest — a deliberate extra keystroke
+        /// versus the old direct-to-dialogue behaviour.</para>
+        /// </summary>
+        private void InteractInDirection(int dx, int dy)
+        {
+            _inputState = InputState.Normal;
+
+            var playerCell = CurrentZone.GetEntityCell(PlayerEntity);
+            if (playerCell == null) return;
+
+            int tx = playerCell.X + dx;
+            int ty = playerCell.Y + dy;
+            if (CurrentZone.GetCell(tx, ty) == null)
+            {
+                MessageLog.Add("There's nothing there to interact with.");
+                return;
+            }
+
+            // True entry point #2 of the world-action-menu chain (see
+            // _worldActionMenuReturnState). Unlike the cursor path, 'c'
+            // never calls EnterLookMode — no world cursor is activated — so
+            // the chain must land back in Normal, or Escape from the menu
+            // leaves the player one more Escape away from being able to move.
+            _worldActionMenuReturnState = InputState.Normal;
+
+            // Delegate to the SAME helper the look-mode cursor uses, rather
+            // than resolving a single target directly. OpenWorldActionMenu is
+            // where the pile check lives (WorldInteractionSystem.IsPileCell
+            // -> BuildTargetPickerActions) — resolving straight to the
+            // top-most entity here, as this method originally did, silently
+            // hid the rest of a loot pile. A dead NPC's drops would show
+            // Examine for whichever single item happened to render on top,
+            // with no way to reach the others: exactly the reported bug.
+            OpenWorldActionMenu(tx, ty);
+        }
+
+        private void OpenDialogue()
+        {
+            if (DialogueUI == null) return;
+            EnterCenteredPopupOverlayView();
+            DialogueUI.PlayerEntity = PlayerEntity;
+            DialogueUI.CurrentZone = CurrentZone;
+            DialogueUI.Open();
+            _inputState = InputState.DialogueOpen;
+        }
+
+        private void HandleDialogueInput()
+        {
+            if (DialogueUI == null || !DialogueUI.IsOpen)
+            {
+                CloseDialogue();
+                return;
+            }
+
+            DialogueUI.HandleInput();
+
+            if (!DialogueUI.IsOpen)
+            {
+                _worldActionKeyToRelease = DialogueUI.ClosingActivationKey;
+                CloseDialogue();
+            }
+        }
+
+        private void CloseDialogue()
+        {
+            // Check if conversation triggered an attack
+            var attackTarget = ConversationManager.PendingAttackTarget;
+            if (attackTarget != null)
+            {
+                ConversationManager.PendingAttackTarget = null;
+
+                if (FactionManager.IsHostile(PlayerEntity, attackTarget))
+                {
+                    // Already hostile — attack immediately, no confirmation
+                    ExecuteAttackOnNPC(attackTarget);
+                    _inputState = InputState.Normal;
+                    if (TryOpenAnnouncement())
+                        return;
+
+                    ExitCenteredPopupOverlayViewToGameplay();
+                    return;
+                }
+
+                // Friendly NPC — show confirmation popup
+                OpenAttackConfirmation(attackTarget);
+                return;
+            }
+
+            // Check if conversation triggered a trade
+            var tradePartner = ConversationManager.PendingTradePartner;
+            if (tradePartner != null)
+            {
+                ConversationManager.PendingTradePartner = null;
+                OpenTrade(tradePartner);
+                return;
+            }
+
+            // Check for pending announcements before returning to normal
+            if (TryOpenAnnouncement())
+                return;
+
+            _inputState = InputState.Normal;
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        // ===== Trade =====
+
+        private void OpenTrade(Entity trader)
+        {
+            if (TradeUI == null) return;
+            if (ZoneRenderer != null) ZoneRenderer.Paused = true;
+            if (CameraFollow != null) CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
+            TradeUI.PlayerEntity = PlayerEntity;
+            TradeUI.CurrentZone = CurrentZone;
+            TradeUI.Open(trader);
+            _inputState = InputState.TradeOpen;
+        }
+
+        private void HandleTradeInput()
+        {
+            if (TradeUI == null || !TradeUI.IsOpen)
+            {
+                CloseTrade();
+                return;
+            }
+
+            TradeUI.HandleInput();
+
+            if (!TradeUI.IsOpen)
+                CloseTrade();
+        }
+
+        private void CloseTrade()
+        {
+            _inputState = InputState.Normal;
+            if (CameraFollow != null) CameraFollow.RestoreGameView();
+            if (ZoneRenderer != null)
+            {
+                ZoneRenderer.Paused = false;
+                ZoneRenderer.MarkDirty("UI.Trade.Close");
+            }
+        }
+
+        private void RequestZoneRedraw(string source)
+        {
+            if (ZoneRenderer != null)
+                ZoneRenderer.MarkDirty(source);
+        }
+
+        // ===== Attack Confirmation =====
+
+        private void HandleAttackConfirmInput()
+        {
+            if (InputHelper.GetKeyDown(KeyCode.Y))
+            {
+                ResolveAttackConfirmation(true);
+            }
+            else if (InputHelper.GetKeyDown(KeyCode.N) || InputHelper.GetKeyDown(KeyCode.Escape))
+            {
+                ResolveAttackConfirmation(false);
+            }
+        }
+
+        private void ExecuteAttackOnNPC(Entity target)
+        {
+            if (target == null) return;
+
+            var brain = target.GetPart<BrainPart>();
+            if (brain != null)
+                brain.SetPersonallyHostile(PlayerEntity);
+
+            CombatSystem.PerformMeleeAttack(PlayerEntity, target, CurrentZone, _combatRng);
+            EndTurnAndProcess();
+        }
+
+        private int _confirmOriginX, _confirmTopY, _confirmW, _confirmH;
+        private static readonly Color ConfirmPopupBgColor = new Color(0f, 0f, 0f, 1f);
+
+        private void OpenAttackConfirmation(Entity target)
+        {
+            _pendingAttackTarget = target;
+            _inputState = InputState.AwaitingAttackConfirm;
+            EnterCenteredPopupOverlayView();
+            RenderAttackConfirmation(target);
+        }
+
+        private void ResolveAttackConfirmation(bool confirmed)
+        {
+            ClearAttackConfirmation();
+            var target = _pendingAttackTarget;
+            _pendingAttackTarget = null;
+
+            if (confirmed)
+                ExecuteAttackOnNPC(target);
+            else
+                MessageLog.Add("You decide against it.");
+
+            _inputState = InputState.Normal;
+            if (TryOpenAnnouncement())
+                return;
+
+            ExitCenteredPopupOverlayViewToGameplay();
+        }
+
+        private void RenderAttackConfirmation(Entity target)
+        {
+            if (DialogueUI == null || DialogueUI.Tilemap == null) return;
+            var tilemap = DialogueUI.Tilemap;
+            var bgTilemap = DialogueUI.BgTilemap;
+
+            string name = target != null ? target.GetDisplayName() : "this creature";
+            string prompt = "Really attack " + name + "? (y/n)";
+
+            _confirmW = prompt.Length + 4;
+            _confirmH = 3;
+            _confirmOriginX = CenteredPopupLayout.GetCenteredOriginX(_confirmW);
+            _confirmTopY = CenteredPopupLayout.GetCenteredTopY(_confirmH);
+
+            // Clear only the popup region
+            for (int dy = 0; dy < _confirmH; dy++)
+                for (int dx = 0; dx < _confirmW; dx++)
+                {
+                    tilemap.SetTile(new Vector3Int(_confirmOriginX + dx, _confirmTopY - dy, 0), null);
+                    bgTilemap?.SetTile(new Vector3Int(_confirmOriginX + dx, _confirmTopY - dy, 0), null);
+                }
+
+            DrawConfirmBackground(bgTilemap);
+
+            // Border
+            DrawConfirmChar(0, 0, '+', QudColorParser.Gray);
+            DrawConfirmChar(_confirmW - 1, 0, '+', QudColorParser.Gray);
+            DrawConfirmChar(0, 2, '+', QudColorParser.Gray);
+            DrawConfirmChar(_confirmW - 1, 2, '+', QudColorParser.Gray);
+            for (int i = 1; i < _confirmW - 1; i++)
+            {
+                DrawConfirmChar(i, 0, '-', QudColorParser.Gray);
+                DrawConfirmChar(i, 2, '-', QudColorParser.Gray);
+            }
+            DrawConfirmChar(0, 1, '|', QudColorParser.Gray);
+            DrawConfirmChar(_confirmW - 1, 1, '|', QudColorParser.Gray);
+
+            // Text
+            for (int i = 0; i < prompt.Length; i++)
+            {
+                if (prompt[i] == ' ') continue;
+                DrawConfirmChar(2 + i, 1, prompt[i], QudColorParser.BrightYellow);
+            }
+        }
+
+        private void ClearAttackConfirmation()
+        {
+            if (DialogueUI == null || DialogueUI.Tilemap == null) return;
+            var tilemap = DialogueUI.Tilemap;
+            var bgTilemap = DialogueUI.BgTilemap;
+            for (int dy = 0; dy < _confirmH; dy++)
+                for (int dx = 0; dx < _confirmW; dx++)
+                {
+                    tilemap.SetTile(new Vector3Int(_confirmOriginX + dx, _confirmTopY - dy, 0), null);
+                    bgTilemap?.SetTile(new Vector3Int(_confirmOriginX + dx, _confirmTopY - dy, 0), null);
+                }
+        }
+
+        private void DrawConfirmBackground(UnityEngine.Tilemaps.Tilemap bgTilemap)
+        {
+            if (bgTilemap == null) return;
+
+            var blockTile = CP437TilesetGenerator.GetUiTile(CP437TilesetGenerator.SolidBlock);
+            if (blockTile == null) return;
+
+            for (int dy = 0; dy < _confirmH - 1; dy++)
+            {
+                for (int dx = 0; dx < _confirmW; dx++)
+                {
+                    var pos = new Vector3Int(_confirmOriginX + dx, _confirmTopY - dy, 0);
+                    bgTilemap.SetTile(pos, blockTile);
+                    bgTilemap.SetTileFlags(pos, UnityEngine.Tilemaps.TileFlags.None);
+                    bgTilemap.SetColor(pos, ConfirmPopupBgColor);
+                }
+            }
+        }
+
+        private void DrawConfirmChar(int gx, int gy, char c, Color color)
+        {
+            if (DialogueUI == null || DialogueUI.Tilemap == null) return;
+            var tilemap = DialogueUI.Tilemap;
+            int wx = _confirmOriginX + gx;
+            int wy = _confirmTopY - gy;
+            var tilePos = new Vector3Int(wx, wy, 0);
+            var tile = CP437TilesetGenerator.GetUiTile(c);
+            if (tile == null) return;
+            tilemap.SetTile(tilePos, tile);
+            tilemap.SetTileFlags(tilePos, UnityEngine.Tilemaps.TileFlags.None);
+            tilemap.SetColor(tilePos, color);
+        }
+
+        // ===== Announcement Modal =====
+
+        private bool TryOpenAnnouncement()
+        {
+            if (AnnouncementUI == null || !MessageLog.HasPendingAnnouncement)
+                return false;
+
+            string msg = MessageLog.ConsumeAnnouncement();
+            if (msg == null)
+                return false;
+
+            // Remember where we came from so CloseAnnouncement can restore
+            // that state (e.g. InventoryOpen) after the whole queue drains.
+            // Don't overwrite it when chaining popup→popup — the queue is
+            // logically one burst until it reaches empty.
+            if (_inputState != InputState.AnnouncementOpen)
+                _stateBeforeAnnouncement = _inputState;
+
+            // When the announcement is layering over the inventory, use
+            // the UI-view overlay path — the normal SetCenteredPopupOverlayView
+            // flips the main camera to the cropped gameplay MapRect, which
+            // shrinks the inventory underneath with black strips where the
+            // sidebar and hotbar would sit in gameplay.
+            if (_stateBeforeAnnouncement == InputState.InventoryOpen && CameraFollow != null)
+            {
+                CameraFollow.SetCenteredPopupOverlayOverUIView();
+            }
+            else
+            {
+                EnterCenteredPopupOverlayView();
+            }
+
+            AnnouncementUI.Open(msg);
+            _inputState = InputState.AnnouncementOpen;
+            return true;
+        }
+
+        private void HandleAnnouncementInput()
+        {
+            if (AnnouncementUI == null || !AnnouncementUI.IsOpen)
+            {
+                CloseAnnouncement();
+                return;
+            }
+
+            AnnouncementUI.HandleInput();
+
+            if (!AnnouncementUI.IsOpen)
+                CloseAnnouncement();
+        }
+
+        private void CloseAnnouncement()
+        {
+            // Chain into the next queued announcement if there is one.
+            if (TryOpenAnnouncement())
+                return;
+
+            // Queue drained — return to whatever state was active before the
+            // first announcement popped. If the player was in the inventory
+            // (grimoire just read), put the UI camera back on the inventory
+            // instead of snapping to the gameplay view.
+            var prior = _stateBeforeAnnouncement;
+            _stateBeforeAnnouncement = InputState.Normal;
+            _inputState = prior;
+
+            if (prior == InputState.InventoryOpen)
+            {
+                // Disable the popup overlay camera but keep the fullscreen
+                // UI camera framing; the inventory's tiles are still on the
+                // main tilemap beneath.
+                if (CameraFollow != null)
+                {
+                    if (CameraFollow.PopupOverlayCamera != null)
+                        CameraFollow.PopupOverlayCamera.enabled = false;
+                    CameraFollow.SetUIView(FullscreenUiGridWidth, FullscreenUiGridHeight);
+                }
+            }
+            else
+            {
+                ExitCenteredPopupOverlayViewToGameplay();
+            }
+        }
+
+        private void EnterCenteredPopupOverlayView()
+        {
+            if (CameraFollow != null)
+                CameraFollow.SetCenteredPopupOverlayView();
+        }
+
+        private void ExitCenteredPopupOverlayViewToGameplay()
+        {
+            if (CameraFollow != null)
+                CameraFollow.RestoreGameView();
+        }
+
+        private void ActivateSelectedHotbarSlot()
+        {
+            EnsureHotbarSelectionValid();
+            if (_selectedHotbarSlot < 0)
+            {
+                MessageLog.Add("No rite bound.");
+                return;
+            }
+
+            TryActivateAbility(_selectedHotbarSlot);
+        }
+
+        private void CycleHotbarSelection(int direction)
+        {
+            var abilities = PlayerEntity?.GetPart<ActivatedAbilitiesPart>();
+            int nextSlot = FindNextOccupiedHotbarSlot(abilities, _selectedHotbarSlot, direction);
+            if (nextSlot < 0)
+            {
+                MessageLog.Add("No rite bound.");
+                return;
+            }
+
+            _selectedHotbarSlot = nextSlot;
+            SyncHotbarState();
+        }
+
+        /// <summary>Captures an occupied hotbar selection, choosing the first
+        /// occupied slot when needed or -1 when none exist. Never activates a rite.</summary>
+        public int CaptureHotbarSelection()
+        {
+            EnsureHotbarSelectionValid();
+            return _selectedHotbarSlot;
+        }
+
+        /// <summary>Restores selection against the currently bound player and
+        /// synchronizes its display. Bind the loaded player before calling this;
+        /// ability assignments, targeting and action costs are unchanged.</summary>
+        public void RestoreHotbarSelection(int selectedSlot)
+        {
+            _selectedHotbarSlot = selectedSlot;
+            EnsureHotbarSelectionValid();
+            SyncHotbarState();
+        }
+
+        private void EnsureHotbarSelectionValid()
+        {
+            var abilities = PlayerEntity?.GetPart<ActivatedAbilitiesPart>();
+            if (abilities == null)
+            {
+                _selectedHotbarSlot = -1;
+                return;
+            }
+
+            if (IsOccupiedHotbarSlot(abilities, _selectedHotbarSlot))
+                return;
+
+            _selectedHotbarSlot = FindNextOccupiedHotbarSlot(abilities, -1, 1);
+        }
+
+        private void SyncHotbarState()
+        {
+            ZoneRenderer?.SetHotbarState(_selectedHotbarSlot, _pendingAbility);
+        }
+
+        private static bool IsOccupiedHotbarSlot(ActivatedAbilitiesPart abilities, int slot)
+        {
+            return abilities != null &&
+                   slot >= 0 &&
+                   slot < ActivatedAbilitiesPart.SlotCount &&
+                   abilities.GetAbilityBySlot(slot) != null;
+        }
+
+        private static int FindNextOccupiedHotbarSlot(ActivatedAbilitiesPart abilities, int startSlot, int direction)
+        {
+            if (abilities == null)
+                return -1;
+
+            int delta = direction >= 0 ? 1 : -1;
+            for (int step = 1; step <= ActivatedAbilitiesPart.SlotCount; step++)
+            {
+                int slot = Mathf.FloorToInt(Mathf.Repeat(startSlot + step * delta, ActivatedAbilitiesPart.SlotCount));
+                if (abilities.GetAbilityBySlot(slot) != null)
+                    return slot;
+            }
+
+            return -1;
+        }
+
+        private static string GetAbilityDisplayName(ActivatedAbility ability)
+        {
+            if (ability == null)
+                return "That rite";
+
+            GrimoireTooltip tooltip = GrimoireTooltipData.GetOrDefault(ability.SourcePowerClass);
+            return !string.IsNullOrEmpty(tooltip.DisplayName)
+                ? tooltip.DisplayName
+                : ability.DisplayName;
+        }
+    }
+}

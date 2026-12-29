@@ -1,0 +1,457 @@
+{
+  "Objects": [
+    {
+      "Name": "QuillholdArchiveWall",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "archive marble wall"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "#"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&c"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "1"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Solid",
+              "Value": "true"
+            },
+            {
+              "Key": "Takeable",
+              "Value": "false"
+            },
+            {
+              "Key": "Weight",
+              "Value": "90"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Clouded gray marble, fitted around a public reading room. Ordinary joints admit ordinary tools; this is a working archive, not a sealed one."
+            }
+          ]
+        },
+        {
+          "Name": "Material",
+          "Params": [
+            {
+              "Key": "MaterialID",
+              "Value": "MemoryMarble"
+            },
+            {
+              "Key": "Combustibility",
+              "Value": "0"
+            },
+            {
+              "Key": "Conductivity",
+              "Value": "0"
+            },
+            {
+              "Key": "MaterialTagsRaw",
+              "Value": "Stone,Mineral"
+            }
+          ]
+        },
+        {
+          "Name": "Destructible",
+          "Params": [
+            {
+              "Key": "HP",
+              "Value": "45"
+            },
+            {
+              "Key": "MaxHP",
+              "Value": "45"
+            },
+            {
+              "Key": "Hardness",
+              "Value": "3"
+            },
+            {
+              "Key": "Indestructible",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Thermal",
+          "Params": []
+        }
+      ],
+      "Stats": [],
+      "Tags": [
+        {
+          "Key": "Solid",
+          "Value": ""
+        },
+        {
+          "Key": "Wall",
+          "Value": ""
+        }
+      ]
+    },
+    {
+      "Name": "QuillholdArchiveShelf",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "archive shelf"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "n"
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&y"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "1"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Solid",
+              "Value": "true"
+            },
+            {
+              "Key": "Takeable",
+              "Value": "false"
+            },
+            {
+              "Key": "Weight",
+              "Value": "25"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "Maintained wooden shelves hold tied folios beside their variants. Nothing is written over: additions wait beside the older hands."
+            }
+          ]
+        },
+        {
+          "Name": "Material",
+          "Params": [
+            {
+              "Key": "MaterialID",
+              "Value": "Wood"
+            },
+            {
+              "Key": "Combustibility",
+              "Value": "0.5"
+            },
+            {
+              "Key": "Conductivity",
+              "Value": "0"
+            },
+            {
+              "Key": "MaterialTagsRaw",
+              "Value": "Organic,Wood"
+            }
+          ]
+        },
+        {
+          "Name": "Destructible",
+          "Params": [
+            {
+              "Key": "HP",
+              "Value": "18"
+            },
+            {
+              "Key": "MaxHP",
+              "Value": "18"
+            },
+            {
+              "Key": "Hardness",
+              "Value": "1"
+            },
+            {
+              "Key": "Indestructible",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Container",
+          "Params": [
+            {
+              "Key": "MaxItems",
+              "Value": "8"
+            },
+            {
+              "Key": "Locked",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Thermal",
+          "Params": []
+        }
+      ],
+      "Stats": [],
+      "Tags": [
+        {
+          "Key": "Solid",
+          "Value": ""
+        },
+        {
+          "Key": "Furniture",
+          "Value": ""
+        }
+      ]
+    },
+    {
+      "Name": "QuillholdCopyDesk",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "copying desk"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "="
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&y"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "1"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Solid",
+              "Value": "true"
+            },
+            {
+              "Key": "Takeable",
+              "Value": "false"
+            },
+            {
+              "Key": "Weight",
+              "Value": "25"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A low desk with a sloped folio board and an ink groove. The village scribe makes copies here; the original stays with its bearer."
+            }
+          ]
+        },
+        {
+          "Name": "Material",
+          "Params": [
+            {
+              "Key": "MaterialID",
+              "Value": "Wood"
+            },
+            {
+              "Key": "Combustibility",
+              "Value": "0.5"
+            },
+            {
+              "Key": "Conductivity",
+              "Value": "0"
+            },
+            {
+              "Key": "MaterialTagsRaw",
+              "Value": "Organic,Wood"
+            }
+          ]
+        },
+        {
+          "Name": "Destructible",
+          "Params": [
+            {
+              "Key": "HP",
+              "Value": "14"
+            },
+            {
+              "Key": "MaxHP",
+              "Value": "14"
+            },
+            {
+              "Key": "Hardness",
+              "Value": "1"
+            },
+            {
+              "Key": "Indestructible",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Thermal",
+          "Params": []
+        }
+      ],
+      "Stats": [],
+      "Tags": [
+        {
+          "Key": "Solid",
+          "Value": ""
+        },
+        {
+          "Key": "Furniture",
+          "Value": ""
+        }
+      ]
+    },
+    {
+      "Name": "QuillholdRefectoryTable",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {
+          "Name": "Render",
+          "Params": [
+            {
+              "Key": "DisplayName",
+              "Value": "refectory table"
+            },
+            {
+              "Key": "RenderString",
+              "Value": "="
+            },
+            {
+              "Key": "ColorString",
+              "Value": "&y"
+            },
+            {
+              "Key": "RenderLayer",
+              "Value": "1"
+            }
+          ]
+        },
+        {
+          "Name": "Physics",
+          "Params": [
+            {
+              "Key": "Solid",
+              "Value": "true"
+            },
+            {
+              "Key": "Takeable",
+              "Value": "false"
+            },
+            {
+              "Key": "Weight",
+              "Value": "25"
+            }
+          ]
+        },
+        {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A broad, scrubbed table for meals shared between shifts in the archive. The folios stay in the reading rooms; ink-stained hands rest here."
+            }
+          ]
+        },
+        {
+          "Name": "Material",
+          "Params": [
+            {
+              "Key": "MaterialID",
+              "Value": "Wood"
+            },
+            {
+              "Key": "Combustibility",
+              "Value": "0.5"
+            },
+            {
+              "Key": "Conductivity",
+              "Value": "0"
+            },
+            {
+              "Key": "MaterialTagsRaw",
+              "Value": "Organic,Wood"
+            }
+          ]
+        },
+        {
+          "Name": "Destructible",
+          "Params": [
+            {
+              "Key": "HP",
+              "Value": "14"
+            },
+            {
+              "Key": "MaxHP",
+              "Value": "14"
+            },
+            {
+              "Key": "Hardness",
+              "Value": "1"
+            },
+            {
+              "Key": "Indestructible",
+              "Value": "false"
+            }
+          ]
+        },
+        {
+          "Name": "Thermal",
+          "Params": []
+        }
+      ],
+      "Stats": [],
+      "Tags": [
+        {
+          "Key": "Solid",
+          "Value": ""
+        },
+        {
+          "Key": "Furniture",
+          "Value": ""
+        }
+      ]
+    }
+  ]
+}

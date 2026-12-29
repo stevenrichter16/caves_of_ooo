@@ -1,0 +1,300 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+
+namespace CavesOfOoo.Rendering
+{
+    /// <summary>A read-only instruction for the current native object. Batched
+    /// scenery still retains its entity alias; native mutations invalidate its
+    /// ground patch. A failed recipe requests the ordinary native fallback.</summary>
+    public readonly struct SpawnRing3DRecipe
+    {
+        public readonly Entity Owner;
+        public readonly string ModelId, ComponentId, Failure;
+        public readonly Vector3 Position;
+        public readonly bool Transient, Batched;
+        public readonly int QuarterTurns;
+        public SpawnRing3DRecipe(Entity owner, string modelId, string componentId, Vector3 position, bool transient, bool batched, string failure = null, int quarterTurns = 0)
+        { Owner = owner; ModelId = modelId; ComponentId = componentId; Position = position; Transient = transient; Batched = batched; Failure = failure; QuarterTurns = quarterTurns; }
+    }
+
+    /// <summary>Maps current native refs to explicit ring art without spawning,
+    /// repairing, assigning IDs, consuming RNG or changing gameplay state.</summary>
+    public static class SpawnRing3DRecipes
+    {
+        public static SpawnRing3DRecipe Resolve(Zone zone, Entity entity, SpawnRing3DCatalog catalog, MultiCellPilot3DCatalog pilot = null)
+        {
+            if (zone == null || catalog == null || !catalog.SupportsZone(zone.ZoneID)) return Refused(entity, "outside-ring");
+            if (!AreaCompositionScope.Allows(zone)) return Refused(entity,"runtime-place-authority");
+            if (zone.ZoneID == FellingSiteBuilder.ZoneID && !FellingSceneRuntime.IsActive(zone)) return Refused(entity, "missing-native-felling-contract");
+            if (entity == null) return Refused(null, "missing-native-entity");
+            var cell = zone.GetEntityCell(entity);
+            if (cell == null || !cell.Objects.Contains(entity)) return Refused(entity, "not-current-zone-member");
+            var render = entity.GetPart<RenderPart>();
+            if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
+            if (entity.HasPart<MultiCellPilotPropPart>()) return ResolvePilot(zone, entity, pilot);
+            var component = entity.GetPart<FellingScenePropPart>();
+            string componentId = null, modelId;
+            bool transient = false, batched;
+            if (component != null)
+            {
+                componentId = component.ComponentId;
+                var owner = catalog.FindFellingOwner(componentId);
+                if (zone.ZoneID != FellingSiteBuilder.ZoneID || owner == null
+                    || !ReferenceEquals(FellingSceneRuntime.FindOwner(zone, componentId), entity))
+                    return Refused(entity, "not-current-felling-owner");
+                modelId = owner.modelId; batched = false;
+            }
+            else
+            {
+                bool cathedral=CathedralCompositionPlan.IsSupportedZone(zone.ZoneID);
+                bool stillleaf=StillleafCompositionPlan.IsSupportedZone(zone.ZoneID);
+                if(cathedral||stillleaf)
+                {
+                    bool cathedralModel=cathedral;
+                    string family=cathedral?CathedralVoxelLibrary.Family(entity.BlueprintName):StillleafVoxelLibrary.Family(entity.BlueprintName);
+                    // Portable inhabitants and supplies can cross between the
+                    // two stacks without losing their exact native body.
+                    if(family==null&&cathedral)
+                    {
+                        string shared=StillleafVoxelLibrary.Family(entity.BlueprintName);
+                        if(shared=="bear"||shared=="slime"||shared=="boots"||shared=="spring")
+                        {family=shared;cathedralModel=false;}
+                    }
+                    else if(family==null&&stillleaf)
+                    {
+                        string shared=CathedralVoxelLibrary.Family(entity.BlueprintName);
+                        if(shared=="elder"||shared=="tendril"){family=shared;cathedralModel=true;}
+                    }
+                    if(family!=null)
+                    {
+                        bool actor=family=="elder"||family=="tendril"||family=="bear"||family=="slime";
+                        if(actor&&!MatchesNativeActorGlyph(entity.BlueprintName,render.RenderString))return Refused(entity,"reskinned-native-actor");
+                        if(family=="door"&&entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed==false
+                            &&entity.GetPart<PhysicsPart>()?.Solid==false)family="open-door";
+                        bool movable=actor||entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        int variant=Variant(movable?null:zone.ZoneID,entity.BlueprintName,entity.ID,movable?0:cell.X,movable?0:cell.Y,4);
+                        string id=cathedralModel?CathedralVoxelLibrary.ModelId(family,variant):StillleafVoxelLibrary.ModelId(family,variant);
+                        int facing=family=="door"||family=="open-door"?1:family=="elder"&&cell.Y<12?2:0;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable,quarterTurns:facing);
+                    }
+                }
+                bool overwrit=OverwritCompositionPlan.IsWildernessZone(zone.ZoneID);
+                // These exact native cave identities share their established art
+                // in all composed stacks; no area plan is replayed by rendering.
+                bool caveArt=GinmereCompositionPlan.IsSupportedZone(zone.ZoneID)||cathedral||stillleaf;
+                if(overwrit||caveArt)
+                {
+                    string family=overwrit?OverwritVoxelLibrary.Family(entity.BlueprintName):GinmereVoxelLibrary.Family(entity.BlueprintName);
+                    if(family!=null)
+                    {
+                        bool actor=caveArt&&(family=="frog"||family=="gecko");
+                        if(actor&&!MatchesNativeActorGlyph(entity.BlueprintName,render.RenderString))
+                            return Refused(entity,"reskinned-native-actor");
+                        bool movable=actor||entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        int variant=caveArt&&(family=="cliff"||family=="rim")
+                            ?NativeHeightVariant(zone,cell,entity.BlueprintName)
+                            // Portable bodies keep their shape when carried
+                            // between Ginmere levels as well as within a cell grid.
+                            :Variant(movable?null:zone.ZoneID,entity.BlueprintName,entity.ID,movable?0:cell.X,movable?0:cell.Y,4);
+                        string id=overwrit?OverwritVoxelLibrary.ModelId(family,variant):GinmereVoxelLibrary.ModelId(family,variant);
+                        int facing=overwrit&&(family=="bench"||family=="waymarker")?OverwritCompositionPlan.InwardQuarterTurns(zone.ZoneID):0;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable,quarterTurns:facing);
+                    }
+                    // Share only the art of current native wreckage. No region
+                    // builder is consulted to restore a destroyed object.
+                    if(entity.BlueprintName=="Rubble"||caveArt&&entity.BlueprintName=="Bones")
+                    {
+                        string wreckage=BeatingVoxelLibrary.Family(entity.BlueprintName);
+                        string id=BeatingVoxelLibrary.ModelId(wreckage,Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4));
+                        bool movable=entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                }
+                if(StumpCompositionPlan.IsWildernessZone(zone.ZoneID)||stillleaf)
+                {
+                    // Destruction leaves the same native Rubble identity as
+                    // sandstone country, so share its already-coarse body.
+                    if(entity.BlueprintName=="Rubble")
+                    {
+                        string id=BeatingVoxelLibrary.ModelId("rubble",Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4));
+                        bool movable=entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                    string family=StumpVoxelLibrary.Family(entity.BlueprintName);
+                    if(family!=null)
+                    {
+                        bool actor=family=="singer"||family=="sentinel";
+                        if(actor && !MatchesNativeActorGlyph(entity.BlueprintName,render.RenderString))
+                            return Refused(entity,"reskinned-native-actor");
+                        bool movable=actor||entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        bool stableBody=stillleaf&&movable;
+                        int variant=family=="grain"||family=="dome"
+                            ? NativeHeightVariant(zone,cell,entity.BlueprintName)
+                            : Variant(stableBody?null:zone.ZoneID,entity.BlueprintName,entity.ID,stableBody?0:cell.X,stableBody?0:cell.Y,4);
+                        string id=StumpVoxelLibrary.ModelId(family,variant);
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                }
+                if(BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                {
+                    string family=BeatingVoxelLibrary.Family(entity.BlueprintName);
+                    // Canonical formation is address-based. Only native sand in
+                    // a salt pan borrows its pale floor; no terrain is recreated.
+                    if(entity.BlueprintName=="Sand" && FormationSelector.For(BiomeType.Beating,zone.ZoneID)==Formation.SaltPan)
+                        family="pan";
+                    if(family!=null)
+                    {
+                        int variant=family=="dune"?NativeHeightVariant(zone,cell,"DuneCrest"):Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4);
+                        string id=BeatingVoxelLibrary.ModelId(family,variant);
+                        bool movable=entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                }
+                if(SoddenCompositionPlan.IsWildernessZone(zone.ZoneID))
+                {
+                    string family=SoddenVoxelLibrary.Family(entity.BlueprintName);
+                    if(family!=null)
+                    {
+                        string id=SoddenVoxelLibrary.ModelId(family,Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4));
+                        bool movable=entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                }
+                if(SpreadCompositionPlan.IsWildernessZone(zone.ZoneID)
+                    || (SoddenCompositionPlan.IsWildernessZone(zone.ZoneID) && entity.BlueprintName=="Reeds"))
+                {
+                    string family=SpreadVoxelLibrary.Family(entity.BlueprintName);
+                    if(family!=null)
+                    {
+                        string id=SpreadVoxelLibrary.ModelId(family,Variant(zone.ZoneID,entity.BlueprintName,entity.ID,cell.X,cell.Y,4));
+                        bool movable=entity.GetPart<PhysicsPart>()?.Takeable==true;
+                        return new SpawnRing3DRecipe(entity,id,null,Village3DProjection.CellCentre(cell.X,cell.Y),movable,!movable);
+                    }
+                }
+                var binding = catalog.FindBlueprint(entity.HasTag("Player") ? "Player" : entity.BlueprintName);
+                // Native cave snapjaw roles share the species' body while their
+                // real brains, equipment and glyph-reskin guard remain intact.
+                if(binding==null&&caveArt&&(entity.BlueprintName=="SnapjawScavenger"||entity.BlueprintName=="SnapjawHunter"))
+                    binding=catalog.FindBlueprint("Snapjaw");
+                // Existing green harvestable uses the shipped green plant family;
+                // only its appearance is shared, never the Bush entity or mechanics.
+                if (binding == null && entity.BlueprintName == "MendleafPlant") binding = catalog.FindBlueprint("Bush");
+                // Ambient Stump camps keep their real locked container owner;
+                // its existing chest body is only a visual alias.
+                if (binding == null && entity.BlueprintName == "LockedChest"
+                    && (StumpCompositionPlan.IsWildernessZone(zone.ZoneID)||stillleaf)) binding = catalog.FindBlueprint("Chest");
+                if (binding == null && SpreadCompositionPlan.IsWildernessZone(zone.ZoneID))
+                    binding = catalog.FindBlueprint(SpreadArtFamily(entity.BlueprintName));
+                if (binding == null || binding.models == null || binding.models.Length == 0) return Refused(entity, "unmodeled-native-blueprint");
+                if (binding.role == "actor" && !MatchesNativeActorGlyph(binding.blueprint, render.RenderString))
+                    return Refused(entity, "reskinned-native-actor");
+                // The art kit reserves clean variant zero for the sacred scar;
+                // its native stone must not acquire decorative grass or flowers.
+                bool cleanScar = zone.ZoneID == FellingSiteBuilder.ZoneID && binding.blueprint == "TepuiStone"
+                    && cell.X >= 31 && cell.X <= 48 && cell.Y >= 6 && cell.Y <= 18;
+                modelId = binding.models[cleanScar ? 0 : Variant(zone.ZoneID, entity.BlueprintName, entity.ID, cell.X, cell.Y, binding.models.Length)];
+                transient = binding.role == "actor" || entity.GetPart<PhysicsPart>()?.Takeable == true;
+                batched = !transient;
+            }
+            return new SpawnRing3DRecipe(entity, modelId, componentId, Village3DProjection.CellCentre(cell.X, cell.Y), transient, batched);
+        }
+        /// <summary>Portable pilot actors/objects retain their authored body in
+        /// another supported presenter. Stationary scenery remains site-bound;
+        /// resolving art never installs the pilot layout or changes native state.</summary>
+        internal static SpawnRing3DRecipe ResolvePilot(Zone zone, Entity entity, MultiCellPilot3DCatalog pilot)
+        {
+            var prop = entity?.GetPart<MultiCellPilotPropPart>();
+            if (zone == null || prop == null || pilot == null) return Refused(entity, "missing-pilot-contract");
+            if (prop.IsStationary && !MultiCellPilotRuntime.IsActive(zone)) return Refused(entity, "outside-active-pilot");
+            var cell = zone.GetEntityCell(entity);
+            if (cell == null || !cell.Objects.Contains(entity)) return Refused(entity, "not-current-zone-member");
+            var render = entity.GetPart<RenderPart>();
+            if (render == null || !render.Visible) return Refused(entity, "native-render-hidden");
+            var model = pilot.FindModel(prop.ModelId);
+            if (model == null || model.blueprint != entity.BlueprintName || model.role != prop.Role
+                || entity.GetPart<SpatialFootprintPart>()?.CellsRaw != model.cellsRaw)
+                return Refused(entity, "pilot-model-contract-mismatch");
+            if (model.role == "actor" && !MatchesNativeActorGlyph(entity.BlueprintName, render.RenderString))
+                return Refused(entity, "reskinned-native-actor");
+            return new SpawnRing3DRecipe(entity, model.id, prop.OwnerId,
+                Village3DProjection.CellCentre(cell.X, cell.Y),
+                model.role == "actor" || entity.GetPart<PhysicsPart>()?.Takeable == true, false);
+        }
+        // Four constant-size native queries give broad landforms a low flank and
+        // high core. Current membership/visibility drives the shape; removing a
+        // neighbour cannot be undone by replaying a procedural seed.
+        private static int NativeHeightVariant(Zone zone,Cell cell,string blueprint)
+        {
+            int neighbours=0;
+            for(int d=0;d<4;d++)
+            {
+                var adjacent=zone.GetCell(cell.X+(d==0?1:d==1?-1:0),cell.Y+(d==2?1:d==3?-1:0));
+                if(adjacent==null)continue;
+                foreach(var entity in adjacent.Objects)
+                    if(entity.BlueprintName==blueprint&&entity.GetPart<RenderPart>()?.Visible==true)
+                    {neighbours++;break;}
+            }
+            return Math.Max(0,neighbours-1);
+        }
+        // Packed road uses the established plain ground family.
+        private static string SpreadArtFamily(string blueprint)
+        {
+            switch (blueprint)
+            {
+                case "RoadStone": return "Floor";
+                default: return null;
+            }
+        }
+        private static bool MatchesNativeActorGlyph(string blueprint, string glyph)
+        {
+            char canonical = EnvironmentSpriteRenderer.NamedActorCanonicalGlyph(blueprint);
+            if (canonical == '\0')
+            {
+                // These four have no named sprite row. Exact shipped RenderString
+                // values are pinned by the all-species recipe positive controls.
+                switch (blueprint)
+                {
+                    case "Player": case "EncasedElder": canonical = '@'; break;
+                    case "Snapjaw": canonical = 's'; break;
+                    case "Shambler": canonical = 'z'; break;
+                    case "MawToad": canonical = 't'; break;
+                }
+            }
+            return canonical != '\0' && !string.IsNullOrEmpty(glyph) && glyph[0] == canonical;
+        }
+        private static SpawnRing3DRecipe Refused(Entity entity, string reason)
+            => new SpawnRing3DRecipe(entity, null, null, default, false, false, reason);
+
+        /// <summary>Permanent water is represented independently of pool objects.
+        /// A removed saved coating stays absent; temporary effects keep their native
+        /// overlay. This method never reconstructs a seed or writes a coating.</summary>
+        public static bool HasPermanentWater(Zone zone, int x, int y)
+        {
+            var state = zone?.TileState.Get(x, y);
+            if (state == null) return false;
+            foreach (var layer in state.Coatings)
+                if (layer.Id == "water" && layer.Turns == ZoneTileState.Permanent) return true;
+            return false;
+        }
+        private static int Variant(string zone, string blueprint, string id, int x, int y, int count)
+        {
+            // Explicit FNV-1a, not randomized string.GetHashCode or simulation RNG.
+            unchecked
+            {
+                uint value = 2166136261;
+                Hash(ref value, zone); Hash(ref value, blueprint); Hash(ref value, id);
+                value = (value ^ (uint)x) * 16777619; value = (value ^ (uint)y) * 16777619;
+                return (int)(value % (uint)count);
+            }
+        }
+        private static void Hash(ref uint value, string text)
+        {
+            unchecked
+            {
+                if (text != null) foreach (char c in text) value = (value ^ c) * 16777619;
+                value = (value ^ 0xff) * 16777619;
+            }
+        }
+    }
+}
