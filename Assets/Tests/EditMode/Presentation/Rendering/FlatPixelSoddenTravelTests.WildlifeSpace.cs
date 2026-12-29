@@ -192,6 +192,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Furrowstalker", 3, 1, 0)]
         [TestCase("PrickleBrowGecko", 4, -1, 1)]
         [TestCase("PrickleBrowGecko", 5, 1, 2)]
+        [TestCase("PrickleBrowGecko", 5, -1, 2)]
         public void WildlifeSpaceAnticipatesOnlyAnApproachItCanSee(
             string species, int study, int side, int strip)
         {
@@ -206,6 +207,82 @@ namespace CavesOfOoo.Tests
             index = observer.Sample(here, 101, study, false);
             Assert.AreEqual(strip, observer.CloseRow(species, ref index));
             Assert.AreEqual((study - 1) * 36 + 1, index);
+        }
+
+        [TestCase("Furrowstalker", 3, 1, 0)]
+        [TestCase("PrickleBrowGecko", 4, -1, 1)]
+        [TestCase("PrickleBrowGecko", 5, 1, 2)]
+        [TestCase("PrickleBrowGecko", 5, -1, 2)]
+        [TestCase("Riverwarden", 3, -1, 3)]
+        [TestCase("ReedbackGrazer", 1, -1, FieldBehaviorArt.Herd)]
+        [TestCase("ReedbackGrazer-Field", 1, 1, FieldBehaviorArt.Herd)]
+        [TestCase("ReedbackGrazer-Field-Night", 1, 1, FieldBehaviorArt.Herd)]
+        public void WildlifeSpaceKeepsTheWholeReachOnOneStepPlayerApproaches(
+            string sheet, int study, int side, int strip)
+        {
+            var actor = Add(sheet.StartsWith("ReedbackGrazer") ? "ReedbackGrazer" : sheet);
+            var watcher = new FieldBehaviorArt.Watch(actor);
+            var here = zone.GetCell(X, Y);
+            var landing = zone.GetCell(X + side, Y);
+            int step = 400;
+            for (int dy = -1; dy <= 1; dy += 2)
+            for (int dx = -1; dx <= 1; ++dx)
+            {
+                var from = zone.GetCell(landing.X + dx, Y + dy);
+                var player = Add("Player", from.X, from.Y);
+                Assert.AreSame(landing, zone.StepDestination(from, landing.X, Y));
+                Assert.True(zone.CanPlaceFootprint(player, landing.X, Y));
+                watcher.Break();
+                for (int phase = 0; phase <= 36; ++phase)
+                {
+                    if (phase == 14) Assert.True(zone.MoveEntity(player, landing.X, Y));
+                    if (phase == 16) zone.RemoveEntity(player);
+                    int frame = watcher.Sample(here, ++step, study, false);
+                    Assert.AreEqual(phase < 36 ? strip : -1, watcher.CloseRow(sheet, ref frame));
+                    Assert.AreEqual((study - 1) * 36 + phase % 36, frame);
+                }
+            }
+        }
+
+        [Test]
+        public void WildlifeSpaceOffRowForecastUsesOnlyVisibleOpenPlayerPaths()
+        {
+            var watcher = new FieldBehaviorArt.Watch(Add("Furrowstalker"));
+            var here = zone.GetCell(X, Y);
+            var from = zone.GetCell(X + 1, Y - 1);
+            var landing = zone.GetCell(X + 1, Y);
+            int step = 400;
+            void Check(int expected, bool reset = true)
+            {
+                if (reset) watcher.Break();
+                int frame = watcher.Sample(here, ++step, 3, false);
+                Assert.AreEqual(expected, watcher.CloseRow("Furrowstalker", ref frame));
+            }
+            var peer = Add("Furrowstalker", from.X, from.Y);
+            Check(-1);
+            zone.RemoveEntity(peer);
+            var player = Add("Player", from.X, from.Y);
+            from.IsVisible = false; Check(-1);
+            from.IsVisible = true; from.Explored = false; Check(-1);
+            from.Explored = true; player.GetPart<RenderPart>().Visible = false; Check(-1);
+            player.GetPart<RenderPart>().Visible = true;
+            landing.IsVisible = false; Check(-1);
+            landing.IsVisible = true; landing.Explored = false; Check(-1);
+            landing.Explored = true;
+            var tree = Add("Tree", landing.X, Y);
+            Check(-1);
+            tree.GetPart<RenderPart>().Visible = false;
+            Check(-1, false); // No mid-gesture redirect for a potential move.
+            Check(0); // An undisclosed blocker must not alter the preview.
+            zone.RemoveEntity(tree);
+            Check(0);
+            Assert.True(zone.MoveEntity(player, X - 1, Y - 1)); Check(-1);
+            Assert.True(zone.MoveEntity(player, X + 3, Y - 1)); Check(-1);
+            Assert.True(zone.MoveEntity(player, X + 1, Y - 2)); Check(-1);
+            Assert.True(zone.MoveEntity(player, X + 1, Y - 1));
+            var visit = new FieldBehaviorArt.Watch(Add("ReedbackGrazer", X, Y - 2));
+            int nod = visit.Sample(zone.GetCell(X, Y - 2), ++step, 9, false);
+            Assert.AreEqual(-1, visit.CloseRow("ReedbackGrazer-Field", ref nod));
         }
 
         [TestCase("ReedbackGrazer", -1, 0, 0, 9)]

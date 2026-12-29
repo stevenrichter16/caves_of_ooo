@@ -80,14 +80,20 @@ namespace CavesOfOoo.Rendering
                     // Strip order in Wildlife/close.py. The stalk also drives
                     // its tail back across the opposite boundary.
                     bool anticipate = opening || phase <= 4;
+                    // Choose the short reach before the first moving pose. A
+                    // late sighting off the row need not interrupt an open hunt.
+                    bool FromNextRow(int side) => (opening || phase == 0) && PlayerCanApproach(side);
+                    bool ReachBusy(int side) => Busy(side, anticipate) || FromNextRow(side);
                     closeRow = (sheet, index / Frames) switch
                     {
-                        ("Furrowstalker", 2) when Busy(1, anticipate) => 0,
-                        ("PrickleBrowGecko", 3) when Busy(-1, anticipate) => 1,
-                        ("PrickleBrowGecko", 4) when Busy(1, anticipate) || Occupied(-1) => 2,
-                        ("Riverwarden", 2) when Busy(-1, anticipate) => 3,
-                        ("ReedbackGrazer", 0 or 8) when Busy(-1, anticipate) => Herd,
-                        (GrazerDay or GrazerNight, 0 or 8) when Busy(1, anticipate) => Herd,
+                        ("Furrowstalker", 2) when ReachBusy(1) => 0,
+                        ("PrickleBrowGecko", 3) when ReachBusy(-1) => 1,
+                        ("PrickleBrowGecko", 4) when ReachBusy(1) || ReachBusy(-1) => 2,
+                        ("Riverwarden", 2) when ReachBusy(-1) => 3,
+                        ("ReedbackGrazer", 0) when ReachBusy(-1) => Herd,
+                        (GrazerDay or GrazerNight, 0) when ReachBusy(1) => Herd,
+                        ("ReedbackGrazer", 8) when Busy(-1, anticipate) => Herd,
+                        (GrazerDay or GrazerNight, 8) when Busy(1, anticipate) => Herd,
                         _ => -1
                     };
                     // A cell repaint can fall within the same body step.
@@ -129,6 +135,26 @@ namespace CavesOfOoo.Rendering
             }
 
             bool Busy(int side, bool anticipate) => Occupied(side) || (anticipate && Occupied(2 * side));
+
+            bool PlayerCanApproach(int side)
+            {
+                var zone = at.ParentZone;
+                int x = at.X + side;
+                var landing = zone.GetCell(x, at.Y);
+                if (landing is not { IsVisible: true, Explored: true, Level: WalkLevel.Ground }) return false;
+                // One vertical and two diagonal starts above and below the landing.
+                for (int dy = -1; dy <= 1; dy += 2)
+                for (int dx = -1; dx <= 1; ++dx)
+                {
+                    var from = zone.GetCell(x + dx, at.Y + dy);
+                    if (from is not { IsVisible: true, Explored: true, Level: WalkLevel.Ground }) continue;
+                    var player = from.GetTopVisibleObject();
+                    if (player?.HasTag("Player") == true && zone.GetEntityCell(player) == from &&
+                        zone.StepDestination(from, x, at.Y) == landing &&
+                        zone.CanPlaceFootprintForView(player, x, at.Y, observedOnly: true)) return true;
+                }
+                return false;
+            }
 
             bool Occupied(int side)
             {
