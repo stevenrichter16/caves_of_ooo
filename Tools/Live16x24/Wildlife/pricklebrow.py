@@ -27,7 +27,7 @@ PARTS = {
     "waist": (7, (4, "kcatk"), (4, "caatk"), (4, "kaatk"), (4, "ktcatk"), (5, "ktcatk")),
     "shoulder": (4, (7, "kack"), (5, "kcaaatk"), (4, "kcaattk"), (4, "kcatkk"), (5, "aatk")),
     # Keep a notch ahead of the bib under the projecting lower jaw.
-    "bib": (4, (10, "kkkkk"), (9, "tsbk"), (9, "kssbk"), (9, "kmbk")),
+    "bib": (4, (10, "kkkkk"), (9, "tkbk"), (9, "kssbk"), (9, "kmbk")),
     "head": (1, (10, "kk"), (8, "kaackk"), (8, "kaakekk"), (7, "kcaatacck"), (8, "at.kkkk")),
     "spine_far": (0, (9, "f"), (10, "ck"), (11, "c")),
     "spine_near": (1, (6, "f"), (7, "cc"), (9, "c")),
@@ -383,24 +383,79 @@ def stalk(p, t):
             p.dot(u, v, "#f48428")
 
 
+RUB_ARM = (
+    PARTS["fore_near"],
+    (7, (8, "katk"), (9, "katkk"), (10, "ktacc"), (13, "ak")),
+    (8, (7, "kack"), (8, "katkk"), (9, "ktaac"), (11, "kck")),
+    (9, (6, "kack"), (7, "katk"), (7, "ktak"), (8, "kacc"), (10, "ak")),
+    (9, (6, "kack"), (6, "katk"), (6, "kack"), (6, "ktak"), (7, "kacc"), (8, "kk")),
+    (9, (6, "kack"), (5, "kack"), (4, "kack"), (4, "ktak"), (5, "kack"), (6, "kcck")),
+)
+RUB_SWEEP = (11, (5, "ktcatk"), (4, "kcaatk"), (3, "kcatk"), (2, "kcatk"), (0, "fcakk"))
+
+
+def scrub_sand(p, age, short):
+    # Loose grains build in front of the cheek, scatter, then drop.
+    if age < 0 or age >= (5 if short else 7):
+        return
+    q = (0, 2, 3, 5, 6)[age] if short else age
+    start = 9 + int(short)
+    edge = start + min(4, q)
+    p.line("#704233", (edge - 3, 15), (edge + 1, 15))
+    if q <= 4:
+        p.dot(start, 15, "#ba7748")
+        p.dot(edge - 1, 15, "#e1af79")
+        p.dot(edge + 1, 14, "#dfab6b")
+    if 1 <= q <= 5:
+        x, y = ((12, 14), (13, 14), (14, 13), (15, 13), (15, 14))[q - 1]
+        p.dot(x, y, "#f4da9d")
+        p.dot(edge, 15, "#c68653")
+    if 1 < q < 5:
+        p.dot(15, 15, "#c58449")
+
+
+# A three-pixel scrub on poses 9–12. Ease off and draw the head back
+# above the ground, then press through two pixels on poses 20–22.
+RUB_DRAG = (
+    0, 0, 0, 0, -1, -2, -2, -3, -3, -3, -2, -1, 0, 0, 0, 0, 0, -1,
+    -2, -3, -3, -2, -1, -1, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0,
+)
+
+
 def rub(p, t):
-    sand = hold(t, 0.04, 0.21, 0.73, 0.96)
-    tremor = sin(49 * t) * sand
-    rear = round(0.5 * (-sand + tremor))
-    # The near hind toes spray grains back across the flank on each push.
-    # Root each arc at the toe position at release. Draw behind the pads.
-    for start in (0.14, 0.31, 0.5, 0.65):
-        for n in range(6):
-            release = start + n * 0.013
-            z = (t - release) / 0.26
-            if 0 < z < 1:
-                low = hold(release, 0.04, 0.21, 0.73, 0.96)
-                toe = 13 + round(0.5 * (sin(49 * release) - 1) * low)
-                x = toe - (8 + n * 2) * z
-                y = 13 - (7 + n) * 4 * z * (1 - z)
-                p.dot(x, y, ("#ce9550", "#976a47", "#f8d578")[n % 3])
-    pose(p, reach=1.5 * sand + 0.6 * tremor, lift=-1.5 * sand + 0.5 * tremor,
-         brace=3 * sand, hind=rear, bend=round(4 * sand + tremor), blink=sand > 0.75)
+    j = round(t * 35)
+    press = hold(j, 2, 8, 25, 33)
+    rise = hold(j, 14, 16, 17, 19)
+    x = RUB_DRAG[j]
+    y = round(7 * press - 3 * rise)
+    fold = round(5 * press)
+    if not (fold or y):
+        pose(p)
+        return
+    paint(p, RUB_SWEEP if fold >= 3 else PARTS["tail"], 0, 0)
+    paint(p, PARTS["hind_far"], 0, 0)
+    paint(p, SLEEP_FAR[round(3 * press)], 0, 0)
+    if fold < 4:
+        paint(p, PARTS["hind_near"], -fold, 0)
+    else:
+        paint(p, (10, (3, "kack"), (2, "kactk"), (2, "ak.tk")), 0, 0)
+    paint(p, PARTS["waist"], 0, 0)
+    paint(p, PARTS["shoulder"], round(x / 2), min(3, round(y / 2)))
+    paint(p, RUB_ARM[fold], 0, 0)
+    paint(p, PARTS["bib"], x, y)
+    paint(p, PARTS["head"], x, y)
+    if y <= 4:
+        brow(p, x, y, 0, y > 1)
+    else:
+        # Fold the spines along the skull and close the eye on contact.
+        paint(p, (-2, (9, "f"), (10, "c"), (10, "ck"), (11, "c")), x, y)
+        paint(p, (-1, (6, "f"), (7, "c"), (8, "c"), (9, "c")), x, y)
+        if y >= 6:
+            p.line(INK, (x + 11, y + 2), (x + 12, y + 2))
+            p.line(SKY, (x + 11, y + 3), (x + 12, y + 3))
+            p.line(INK, (x + 9, y + 7), (x + 12, y + 7))
+    scrub_sand(p, j - 9, False)
+    scrub_sand(p, j - 20, True)
 
 
 def scratch(p, t):
