@@ -6,7 +6,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _Grain ("Cloud grain", 2D) = "white" {}
         _Air ("Sky, daylight, heat, phase", Vector) = (0,1,0,0)
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
-        _Wind ("Direction", Vector) = (-1,0,0,0)
+        _Wind ("Direction and canopy cloud cover", Vector) = (-1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
     }
     SubShader
@@ -43,10 +43,24 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return .57*a+.29*b+.14*c;
             }
 
-            half4 grove(float2 p, float2 uv, half edge, half localLight)
+            // Fade only at a boundary with an unlit neighbour. A dim cell is
+            // still part of the pool, so it must meet a bright cell seamlessly.
+            half poolEdge(float2 centre, float2 local)
+            {
+                float2 stepUV = sign(local) * _MainTex_TexelSize.xy;
+                half3 adjacent = half3(
+                    tex2D(_MainTex,centre+float2(stepUV.x,0)).r,
+                    tex2D(_MainTex,centre+float2(0,stepUV.y)).r,
+                    tex2D(_MainTex,centre+stepUV).r);
+                half2 border = smoothstep(.06,.5,abs(local));
+                half3 shadow = (1-step(.5/255,adjacent)) * half3(border,border.x*border.y);
+                return 1-max(max(shadow.x,shadow.y),shadow.z);
+            }
+
+            half4 grove(float2 p, float2 uv, float2 cell, half edge, half localLight)
             {
                 half night = _GroveLight.x;
-                half wet = _GroveLight.y;
+                half wet = _Wind.z;
                 half twilight = 4 * night * (1 - night);
 
                 // Raking light follows the upper-left highlights on the bark.
@@ -56,42 +70,48 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half canopy = field(p*float2(.017,.030), sway*float2(.011,.016));
                 half shaft = field(q*float2(.041,.004), sway*float2(.017,.002));
                 half leaf = tex2D(_Grain,(p*float2(.15,.24) - sway*.19)/64).a;
-                half opening = smoothstep(.43,.80,canopy*.62 + shaft*.38);
-                half beam = smoothstep(.48,.85,shaft) * (.36 + .64*opening);
-                half fleck = smoothstep(.66,.80,leaf) * smoothstep(.38,.69,canopy);
+                // Broken edges on the sunlit side of each gap. Small patches
+                // move with the leaves while the long shafts stay anchored.
+                half opening = smoothstep(.43,.78,canopy*.62 + shaft*.38);
+                half beam = smoothstep(.48,.83,shaft) * (.32 + .68*opening);
+                half lace = smoothstep(.40,.68,leaf*.62 + canopy*.38);
+                half fleck = smoothstep(.63,.76,leaf) * smoothstep(.38,.69,canopy);
+                half core = smoothstep(.61,.79,shaft) * lace;
 
                 half3 horizon = lerp(half3(.97,.56,.32),half3(1,.36,.12),_GroveLight.z);
-                half3 sun = lerp(half3(.84,.68,.24),horizon,twilight);
-                half3 moon = half3(.15,.35,.57);
+                half3 sun = lerp(half3(.93,.71,.24),horizon,twilight);
+                half3 moon = half3(.14,.31,.61);
                 half3 ray = lerp(sun, moon, smoothstep(.50,.94,night));
-                ray = lerp(ray,half3(.24,.44,.48),wet*.86);
-                half light = (.145*beam + .038*opening + .12*fleck*(.19+beam))
-                    * (1-.72*wet) * (1-.59*night);
-                half shade = (.22 + .11*wet + .09*night) * (1-opening) * (1-beam);
-                half3 cool = lerp(half3(.001,.007,.012),half3(.005,.003,.022),twilight);
+                ray = lerp(ray,half3(.23,.43,.52),wet*.90);
+                half light = (.119*beam + .034*opening + .088*core + .154*fleck*(.15+beam))
+                    * (1-.75*wet) * (1-.61*night);
+                half shade = (.27 + .10*wet + .11*night) * (1-opening) * (1-beam);
+                half3 cool = lerp(half3(.001,.009,.017),half3(.012,.004,.029),twilight);
 
                 // The moving stem and its reflection share a 3/8 Hz pulse.
                 // Offset the pool towards the roots, keeping its centre clear.
                 half3 lamp = tex2D(_MainTex,uv+float2(0,.21)*_MainTex_TexelSize.xy).rgb;
-                // Bilinear neighbours must not spill around an occluder.
-                lamp *= step(.5/255,localLight);
+                // Taper the last illuminated pixels before the blocker. The
+                // root offset must never move a pool onto a shadowed cell.
+                float2 local = (uv-cell)*_MainTex_TexelSize.zw;
+                lamp *= localLight >= .5/255 ? poolEdge(cell,local) : 0;
                 float a = _Seconds * 2.35619449;
                 half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
-                half spill = (lamp.r + .14*pulse) * (.058 + .134*night + .032*wet)
-                           * (.68 + leaf*.35);
+                half spill = (lamp.r + .17*pulse) * (.050 + .162*night + .032*wet)
+                           * (.46 + leaf*.33 + .32*lace);
                 // Leave the violet stem in silhouette. Light gathers in a
                 // shallow ellipse just under the roots, broken by the loam.
-                float2 local = frac(uv*_MainTex_TexelSize.zw) - .5;
                 half source = smoothstep(.70,.98,localLight);
                 half stem = source*(1-smoothstep(.08,.42,abs(local.x)))
                                   *(1-smoothstep(.27,.50,abs(local.y)));
-                half foot = (1 - smoothstep(.08,.5,length(float2(local.x,(local.y+.37)*3.6))))
-                          * smoothstep(.80,.96,lamp.r);
-                light *= 1-.74*stem;
-                spill *= 1-.95*stem;
-                spill += foot*(.04+.11*night)*(.65+leaf);
-                half3 glow = lerp(half3(.009,.26,.26),half3(.16,.88,.46),lamp.r*lamp.r);
-                shade *= 1-lamp.r;
+                half foot = (1 - smoothstep(.07,.48,length(float2(local.x,(local.y+.36)*3.6))))
+                          * source;
+                light *= 1-.88*stem;
+                spill *= 1-.98*stem;
+                spill += foot*(.05+.17*night)*(.61+leaf+.26*pulse);
+                half3 glow = lerp(half3(.005,.20,.26),half3(.16,.89,.48),lamp.r*lamp.r);
+                glow = lerp(glow,half3(.48,1,.72),foot*.72);
+                shade *= 1-lamp.r*(1-.72*stem);
                 half opacity = shade + light + spill;
                 half3 tint = (shade*cool + ray*light + glow*spill)/max(.001,opacity);
                 return half4(tint, (floor(opacity*64+.5)/64) * lerp(.48,1,edge));
@@ -145,7 +165,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 }
                 else
                 {
-                    return grove(p,uv,edge,sampleCell.r);
+                    return grove(p,uv,cell,edge,sampleCell.r);
                 }
                 // Feather into the visible side of cover and sight edges.
                 half opacity=floor(a*36+.5)/36;

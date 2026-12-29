@@ -17,19 +17,35 @@ namespace CavesOfOoo.Rendering
         bool maskDirty;
         static readonly int Clock = Shader.PropertyToID("_Seconds");
         static readonly int GroveLight = Shader.PropertyToID("_GroveLight");
+        static readonly int Wind = Shader.PropertyToID("_Wind");
         Color32[] columnLight;
         readonly List<(Cell cell, LightSourcePart lamp, uint seed)> columns = new();
         double groveDistance, groveTime, groveSpeed;
+        float cloudCover;
 
         void SetGroveLight(int tick)
         {
             // A weather change affects only future motion. Re-scaling the
             // whole presentation clock would teleport the canopy at every shower.
-            double speed = raining ? 4.2 : 2.4;
-            groveDistance = groveSpeed == 0 || seconds < groveTime
-                ? seconds * speed : groveDistance + (seconds - groveTime) * groveSpeed;
+            const double wetSpeed = 4.2, drySpeed = 2.4;
+            double speed = raining ? wetSpeed : drySpeed;
+            double elapsed = seconds - groveTime;
+            if (groveSpeed == 0 || elapsed < 0)
+            {
+                groveDistance = seconds * speed;
+                cloudCover = raining ? 1 : 0;
+            }
+            else
+            {
+                // Apply the elapsed interval to the previous weather, even if
+                // this redraw changed it. Reversing mid-shower keeps the same sky.
+                groveDistance += elapsed * groveSpeed;
+                cloudCover = Mathf.MoveTowards(cloudCover, groveSpeed == wetSpeed ? 1 : 0, (float)elapsed / 1.2f);
+            }
             groveTime = seconds;
             groveSpeed = speed;
+            // The canopy takes as long to darken as the trees take to bend.
+            skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0));
             int step = PeatWorksRelief.LightStep(tick);
             skyMaterial.SetVector(GroveLight, new Vector4(step / (float)PeatWorksRelief.DuskSteps,
                 raining ? 1 : 0, band is DayBand.Height or DayBand.Dusk ? 1 : 0, (float)groveDistance));
@@ -150,11 +166,14 @@ namespace CavesOfOoo.Rendering
             // Shafts have their own continuous twilight and rain response.
             // Sample the light between cells but always test sight at the centre.
             if (mode == Sky.Shafts) strength = 1;
-            else skyMaterial.SetVector(GroveLight, Vector4.zero);
+            else
+            {
+                skyMaterial.SetVector(GroveLight, Vector4.zero);
+                skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));
+            }
             mask.filterMode = mode == Sky.Shafts ? FilterMode.Bilinear : FilterMode.Point;
             bool heat = mode == Sky.Dust && band == DayBand.Height;
             skyMaterial.SetVector("_Air", new Vector4((float)mode, strength, heat ? 1 : 0, salt & 2047));
-            skyMaterial.SetVector("_Wind", new Vector4(breeze.x, breeze.y, 0, 0));
             sky.enabled = band != DayBand.Dark || mode is Sky.Mist or Sky.Cloud or Sky.Dust or Sky.Shafts;
         }
     }

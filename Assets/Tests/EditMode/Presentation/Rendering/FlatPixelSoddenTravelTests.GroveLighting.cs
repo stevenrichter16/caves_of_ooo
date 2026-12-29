@@ -80,6 +80,44 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveLightingEasesCloudCoverOnThePresentationClockEvenWhenRainReverses()
+        {
+            zone = Attach("Overworld.0.5.0");
+            var grid = new GameObject("Passing cloud");
+            try
+            {
+                using var air = new RegionalAtmosphere(grid.transform);
+                air.Present(zone, 3590, 120, true);
+                var sky = grid.GetComponentInChildren<SpriteRenderer>();
+                var mask = sky.sprite.texture;
+                float Cloud(int tick, double time)
+                {
+                    air.Present(zone, tick, time, false);
+                    return sky.sharedMaterial.GetVector("_Wind").z;
+                }
+
+                Assert.Zero(Cloud(3590, 120));
+                Assert.Zero(Cloud(3600, 120));
+                var uploads = mask.updateCount;
+                float halfway = Cloud(3600, 120.625);
+                Assert.That(halfway, Is.InRange(.45f, .55f));
+                Assert.AreEqual(uploads, mask.updateCount);
+                Assert.AreEqual(halfway, Cloud(4200, 120.625));
+                Assert.Less(Cloud(4200, 120.875), halfway);
+                Assert.Zero(Cloud(4200, 122));
+
+                // A new view in steady rain starts overcast. A clock reset
+                // also discards the prior transition instead of replaying it.
+                air.Hide();
+                Assert.AreEqual(1, Cloud(3600, 123));
+                Assert.AreEqual(1, Cloud(4200, 123));
+                Assert.Zero(Cloud(4200, 124.5));
+                Assert.AreEqual(1, Cloud(3600, 1));
+            }
+            finally { Object.DestroyImmediate(grid); }
+        }
+
+        [Test]
         public void GroveColumnMatchesLightMapThroughWallsAndSmokeWithoutProbingUnseenCells()
         {
             zone = Attach("Overworld.0.5.0");

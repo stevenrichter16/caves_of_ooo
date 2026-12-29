@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Grovelands · Caves of Ooo</title>
+<style>
+:root{color-scheme:dark;background:#0b1616;color:#f5ecd3;font:16px/1.52 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+body{max-width:1240px;margin:0 auto;padding:3.5vw 4vw 50px}
+header,.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font:600 .76rem ui-monospace,monospace;letter-spacing:.16em;text-transform:uppercase;color:#99cfbb;border-bottom:1px solid #36504a;padding-bottom:16px}
+h1,h2{font-family:Georgia,serif;font-weight:400;margin:1.5rem 0 .6rem;line-height:1.15}
+h1{font-size:clamp(2.7rem,5vw,5rem)}h2{font-size:2.15rem}
+p{color:#bad2c9;max-width:75ch;margin:.25rem 0 1.25rem}
+video,img{display:block;width:100%;background:#07100f}video{max-height:76vh}img{image-rendering:pixelated}
+a{color:#efc97b;text-decoration:underline;text-underline-offset:4px}
+a:hover{color:white}.row{margin:.8rem 0 2.5rem}
+nav{display:flex;gap:.55rem;margin-bottom:1rem;flex-wrap:wrap}
+button{font:inherit;background:none;color:#dfe8de;border:1px solid #36504a;padding:.5rem .88rem;cursor:pointer;border-radius:.25rem}
+button[aria-pressed="true"]{color:#081d18;background:#a2dbc2;border-color:#a2dbc2}
+small{color:#aed1c3;font-size:.92rem}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 1rem}
+.gallery a{display:block;text-decoration:none}.gallery img{margin-bottom:.6rem}
+footer{border-top:1px solid #36504a;margin-top:2.3rem;padding-top:1rem;color:#aac7bc}
+@media(max-width:710px){.gallery{grid-template-columns:1fr}}
+</style>
+<header><span>Caves of Ooo</span><span>Grovelands &nbsp; / &nbsp; Seed 65</span></header>
+<h1>Under the canopy</h1>
+<p>Follow the traveler through a shower at the water’s edge, then watch the mycelial columns light up the path as the sun sets.</p>
+<nav aria-label="Recordings">
+<button data-take="Through-the-rain" aria-pressed="true">Rain and clearing</button>
+<button data-take="Living-columns" aria-pressed="false">Dusk and moonlight</button>
+<button data-take="Grovelands-gameplay" aria-pressed="false">Full game view</button>
+<button data-take="Standard-art" aria-pressed="false">Standard artwork</button>
+</nav>
+<video id="film" src="Through-the-rain.mp4" poster="Screenshots/Sunlight.png" preload="metadata" controls playsinline muted></video>
+<div class="row"><small id="note">Watch the sunlight fade after the fifth step. The second walk begins in rain.</small><a id="download" download href="Through-the-rain.mp4">Save video</a></div>
+<h2>Field stills</h2>
+<p>Select a screenshot to see it at full size.</p>
+<div class="gallery">
+<a href="Screenshots/Sunlight.png"><img src="Screenshots/Sunlight.png" alt="Sunbeams cut across the water beside the traveler">Sun through the canopy</a>
+<a href="Screenshots/Rain.png"><img src="Screenshots/Rain.png" alt="Cool rain on the same shore">The flooded bank</a>
+<a href="Screenshots/Sunset.png"><img src="Screenshots/Sunset.png" alt="Low evening light between mycelial columns">Last light</a>
+<a href="Screenshots/Moonlight.png"><img src="Screenshots/Moonlight.png" alt="The traveler walks beside pale columns on a green-lit path">The living columns</a>
+<a href="Screenshots/Standard-day.png"><img loading="lazy" src="Screenshots/Standard-day.png" alt="Daylight in the standard art style">Standard artwork in daylight</a>
+<a href="Screenshots/Standard-night.png"><img loading="lazy" src="Screenshots/Standard-night.png" alt="Night in the standard art style">Standard artwork at night</a>
+<a href="Screenshots/Shore-HUD.png"><img loading="lazy" src="Screenshots/Shore-HUD.png" alt="Full gameplay screen with the hotbar at the shore">Shore with game interface</a>
+<a href="Screenshots/Grove-HUD.png"><img loading="lazy" src="Screenshots/Grove-HUD.png" alt="Full gameplay screen with the hotbar at night">Grove with game interface</a>
+</div>
+<footer>Unity Play Mode · 24 fps · Silent captures. Each walk begins at a chosen position and time. Keyboard movement advances the game clock and weather.</footer>
+<script>
+const captions = {
+ 'Through-the-rain':'Watch the sunlight fade after the fifth step. The second walk begins in rain.',
+ 'Living-columns':'Watch the glow at the roots and the dark stems as the traveler passes underneath.',
+ 'Grovelands-gameplay':'Four walks with the game interface visible, from the first raindrops to night.',
+ 'Standard-art':'The same lighting system on the original shoreline and night grove sprites.'
+}
+const film=document.querySelector('video')
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ for(const item of document.querySelectorAll('button'))item.setAttribute('aria-pressed',String(b===item))
+ const key=b.dataset.take
+ film.removeAttribute('poster')
+ film.src=key+'.mp4'
+ document.querySelector('#download').href=film.src
+ document.querySelector('#note').textContent=captions[key]
+ film.play().catch(()=>{})
+})
+</script>
+</html>
