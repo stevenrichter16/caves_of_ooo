@@ -423,7 +423,9 @@ def stalker(s, body, i, t):
         flight = arch(t, 0.28, 0.605)
         # Stage the paw contacts in ground space. Reach beyond the jaw,
         # plant the front toes a beat early, then step back one foot at a time.
-        x = round(4 * hold(t, 0.28, 0.5, 0.68, 0.96))
+        # Coil the brush early. Lead with the nose so the first strong
+        # sideways movement is the strike toward the cricket.
+        x = round(4 * hold(t, 0.27, 0.50, 0.68, 0.96) - 2 * arch(t, 0.13, 0.36))
         y = round(-6 * flight)
         reach = hold(t, 0.28, 0.46, 0.78, 0.91)
         # Keep tracking the escaping cricket, so the muzzle lifts clear
@@ -446,9 +448,9 @@ def stalker(s, body, i, t):
             lift=-look,
             front=(fore_x - x - 12, fore_y - y - 15) if stepping else (0, 0),
             rear=(rear_x - x - 5, rear_y - y - 15) if stepping else (0, 0),
-            tip=2 * brace + 3 * flight,
-            swing=-flight,
-            reach=flight,
+            tip=4 * brace + 2 * flight,
+            swing=4.8 * hold(t, 0.04, 0.17, 0.29, 0.54) + arch(t, 0.46, 0.65),
+            reach=flight + 1.8 * arch(t, 0.19, 0.35),
         )
     elif i == 3:
         stretch = hold(t, 0.07, 0.34, 0.69, 0.92)
@@ -588,6 +590,10 @@ def stalker(s, body, i, t):
         y = 4 + 2 * waves(t, 4) - 12 * ramp(t, 0.76, 0.96)
         insect(s, t, x, y, "#fdcf4b")
     elif i == 2:
+        if 0.19 < t < 0.30:
+            # Squatting joint outlines must stop short of the planted toes.
+            s.dot((3, 15), (0, 0, 0, 0))
+            s.dot((10, 15), (0, 0, 0, 0))
         if reach > 0.18:
             s.path([(fore_x + 1, fore_y - 2), (fore_x + 2, fore_y - 1)], "#161b18")
             s.path([(fore_x, fore_y - 1), (fore_x + 1, fore_y - 1)], "#d8b26a")

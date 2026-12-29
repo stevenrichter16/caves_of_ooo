@@ -312,13 +312,17 @@ def draw(species, index, t, body, dusk=False, herd=False):
         pen.line((11 + w, 26, 19 - w, 26), fill=rgba(ink, 74 - round(lift * 48)))
     if index == 7 and 0.105 < t < 0.835:
         u = ease(t, 0.10, 0.85)
-        vx = round(2 + 27 * u)
-        vy = 25 - round(abs(sin(31 * t)))
-        line(ink, (vx - 5, vy - 1), (vx - 2, vy), (vx + 2, vy))
-        line(0xB26859, (vx - 1, vy - 1), (vx + 2, vy - 1))
-        dot(vx, vy - 2, ink)
+        # The thin tail uncurls on entry. Reserve one clear pixel at
+        # either end and show the light flank below the dark hooves.
+        vx = round(6 + 21 * u)
+        vy = 27 - round(abs(sin(31 * t)))
+        span = round(3 * ease(t, 0.11, 0.19))
+        line(ink, (vx - 2 - span, vy - 1), (vx - 2, vy), (vx + 2, vy))
+        line(0xBD6841, (vx - 1, vy - 1), (vx + 2, vy - 1))
+        line(ink, (vx - 1, vy - 2), (vx + 1, vy - 2))
+        line(0xF5C28A, (vx - 1, vy - 1), (vx, vy - 1))
         dot(vx + 2, vy - 1)
-        dot(vx + 3, vy, 0xFF9C80)
+        dot(vx + 3, vy, 0xFCCB99)
     # Four knees fold separately. Keep the rear two planted when reaching.
     fore = round(bow * (4 if index == 9 else 2 if index == 0 else 3))
     for j in range(4):

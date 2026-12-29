@@ -210,7 +210,8 @@ def frog(p, b, i, t):
         aim = hold(t, 0.03, 0.32, 0.62, 0.8)
         reach = hold(t, 0.38, 0.46, 0.49, 0.61)
         x, y = pose(lean=-2 * aim, lift=-aim - 2 * reach, blink=2 * (0.64 < t < 0.76))
-        u, v = -8 + 13 * ease(t, 0, 0.44), 2 - 5 * ease(t, 0.04, 0.44) + sin(27 * t)
+        # Intercept off the left cheek, clear of the two raised eyes.
+        u, v = -6 + 3 * ease(t, 0, 0.44), 2 - 4 * ease(t, 0.04, 0.44) + sin(27 * t)
         if reach:
             tip = x + (u - x) * reach, y + (v - y) * reach
             tongue(p, x, y, *tip, 1 - reach)
