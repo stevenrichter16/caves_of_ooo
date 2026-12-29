@@ -48,15 +48,65 @@ namespace CavesOfOoo.Rendering
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
             if (_flatGroundDecorationTilemap && _peatWorks != null &&
                 _flatGroundDecorationTilemap.GetTile(pos) is Tile tile && _peatWorks.IsActorFooting(tile))
-                ApplyPushShadow(pos, tile, pose.Shadow);
+                ApplyFootingOffset(pos, tile, pose.Shadow);
             if (_overlayTilemap && _staticAfflictionBodies.TryGetValue(pos, out var body) &&
                 body.Cell == cell && body.Owner == owner)
                 AdvanceStaticAfflictionBody(pos, body, AfflictionPose.ClockStep);
         }
 
-        // Follow the horizontal throw and leave the shadow on the ground.
-        // LitFooting also contains a lamp pool, so that tile stays put.
-        private void ApplyPushShadow(Vector3Int pos, Tile tile, Vector3 offset)
+        private const int FootingCenter = 4;
+        private readonly Tile[] _walkingFooting = new Tile[9];
+        private Vector3Int _walkingFootingCell;
+
+        // Match the 3x3 lamp artwork in PeatWorksRelief, with rows inverted
+        // between the world and tilemap. A slice at a given neighbor uniquely
+        // identifies the source cell, even when two pools overlap.
+        private Vector3Int WalkingSliceCell(int slice) =>
+            new(_walkingFootingCell.x + slice % 3 - 1, _walkingFootingCell.y + 1 - slice / 3, 0);
+
+        internal void MoveWalkingFooting(int x, int y, Vector3 offset)
+        {
+            var pos = new Vector3Int(x, Zone.Height - 1 - y, 0);
+            var layer = _flatGroundDecorationTilemap;
+            var tile = layer ? layer.GetTile<Tile>(pos) : null;
+            if (_walkingFooting[FootingCenter] &&
+                (pos != _walkingFootingCell || tile != _walkingFooting[FootingCenter]))
+                ReleaseWalkingFooting();
+            if (!tile || _peatWorks == null) return;
+            bool lit = _peatWorks.IsLitFooting(tile);
+            if (!lit && !_peatWorks.IsActorFooting(tile)) return;
+            _walkingFooting[FootingCenter] = tile;
+            _walkingFootingCell = pos;
+            offset.z = 0;
+            ApplyFootingOffset(pos, tile, offset);
+            if (!lit) return;
+
+            // Translate only the currently painted spill. Never fill gaps
+            // taken by a board, a reed, fog, or another lamp's nearer slice.
+            for (int i = 0; i < _walkingFooting.Length; i++)
+            {
+                if (i == FootingCenter) continue;
+                var cell = WalkingSliceCell(i);
+                var spill = layer.GetTile<Tile>(cell);
+                _walkingFooting[i] = _peatWorks.IsLampSlice(spill, i) ? spill : null;
+                if (_walkingFooting[i]) ApplyFootingOffset(cell, spill, offset);
+            }
+        }
+
+        internal void ReleaseWalkingFooting()
+        {
+            for (int i = 0; i < _walkingFooting.Length; i++)
+            {
+                var tile = _walkingFooting[i];
+                _walkingFooting[i] = null;
+                if (!tile || !_flatGroundDecorationTilemap) continue;
+                var cell = WalkingSliceCell(i);
+                if (_flatGroundDecorationTilemap.GetTile(cell) == tile)
+                    ApplyFootingOffset(cell, tile, Vector3.zero);
+            }
+        }
+
+        private void ApplyFootingOffset(Vector3Int pos, Tile tile, Vector3 offset)
         {
             var basis = Matrix4x4.Translate(offset) * tile.transform;
             if (_flatGroundDecorationTilemap.GetTransformMatrix(pos) != basis)

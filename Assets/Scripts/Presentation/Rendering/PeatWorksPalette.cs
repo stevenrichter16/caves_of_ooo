@@ -114,6 +114,10 @@ namespace CavesOfOoo.Rendering
         readonly System.Collections.Generic.Dictionary<Tile,DustSurface> footing = new();
         internal bool TryFooting(Tile tile, out DustSurface surface) => footing.TryGetValue(tile, out surface);
 
+        // Identity check only. Looking at the ground beside a moving light
+        // must never create a tile that was not submitted by the painter.
+        internal bool IsLampSlice(Tile tile, int slice) => tile && tiles[page + Lamp + slice] == tile;
+
         internal Tile Get(int index)
         {
             int slot = page + index;

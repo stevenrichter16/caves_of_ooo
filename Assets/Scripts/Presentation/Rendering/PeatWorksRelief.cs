@@ -212,7 +212,10 @@ namespace CavesOfOoo.Rendering
 
         private Tile At(int index) => grove ? atlas.GroveTile(index, Step) : atlas.Get(index);
 
-        // LitFooting also carries the lamp glow, which stays fixed to the floor.
+        // Attacks and throws leave lamp pools fixed. A walking player carries
+        // the lit footprint and any visible slices of its own light.
+        internal bool IsLitFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.LitFooting);
+        internal bool IsLampSlice(Tile tile, int slice) => !grove && atlas.IsLampSlice(tile, slice);
         internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
 
         internal Tile BareSoil(Zone zone,int x,int y)

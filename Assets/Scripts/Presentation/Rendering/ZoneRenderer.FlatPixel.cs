@@ -98,7 +98,8 @@ namespace CavesOfOoo.Rendering
             if (Paused || !current)
             {
                 _rain?.Hide();
-                _atmosphere?.Hide();
+                if (current) _atmosphere?.Suspend();
+                else _atmosphere?.Hide();
             }
             if (_asciiFxRenderer!=null) _asciiFxRenderer.CompactReadouts=active;
             _entityVisualRenderer?.SetFlatPixelMode(active);

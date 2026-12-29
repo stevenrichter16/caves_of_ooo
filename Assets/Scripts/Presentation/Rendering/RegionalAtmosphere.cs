@@ -48,15 +48,23 @@ namespace CavesOfOoo.Rendering
             HarvestablePart.Picked += OnPicked;
         }
 
-        internal void Hide()
+        // A fullscreen page temporarily owns the world canvas. Reobserve
+        // visibility on return, retaining the integrated wind and cloud state.
+        internal void Suspend()
         {
             picks.Clear();
             pixels?.Hide();
             if (vegetation) vegetation.HideWind();
             if (sky) sky.enabled = false;
+            window = -1;
+            lastFrame = -1;
+        }
+
+        internal void Hide()
+        {
+            Suspend();
             current = null;
             skySpeed = 0;
-            lastFrame = -1;
         }
 
         void Enter(Zone zone)
@@ -164,10 +172,15 @@ namespace CavesOfOoo.Rendering
                 if (open)
                 {
                     any = true;
-                    // Neither reflections nor bubbles belong on the span.
-                    if (surfaces && deck == null && vegetation.ShowsWater(current, slot))
-                        next.r = 255;
-                    ObserveSource(deck ?? cell, key, ref next);
+                    // Neither reflections nor undergrowth belong on the span.
+                    Entity reed = null;
+                    if (surfaces && deck == null)
+                    {
+                        if (vegetation.ShowsWater(current, slot)) next.r = 255;
+                        reed = vegetation.CoveredReed(current, slot);
+                    }
+                    var surface = deck ?? cell;
+                    ObserveSource(surface, reed ?? surface.GetTopVisibleObject(), key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
                 sample = next;
@@ -178,9 +191,8 @@ namespace CavesOfOoo.Rendering
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
 
-        void ObserveSource(Cell cell, int key, ref Color32 sample)
+        void ObserveSource(Cell cell, Entity owner, int key, ref Color32 sample)
         {
-            var owner = cell.GetTopVisibleObject();
             if (owner == null) return;
             var plant = Plant(owner);
             Detail kind = owner.BlueprintName switch
@@ -197,14 +209,18 @@ namespace CavesOfOoo.Rendering
                 _ => Detail.None
             };
             bool snag = region == BiomeType.Sodden && owner.BlueprintName == "DeadTree";
-            if (kind == Detail.None && plant == Flora.None && !snag) return;
+            // Finite cooking fires can give off light below the permanent
+            // campfire's flame threshold. Use the hearth's own fuel/heat rule.
+            bool hearth = region == BiomeType.Sodden && owner.BlueprintName == "FieldCampfire"
+                && owner.GetPart<HearthGlowPart>()?.Burning() == true;
+            if (kind == Detail.None && plant == Flora.None && !snag && !hearth) return;
             if (owner.GetPart<DestructiblePart>() is { Gone: true } or { HP: <= 0 }
                 || !FlatPixelFallbackCatalog.CurrentOwner(current, cell, owner, out _)) return;
             if (snag || kind == Detail.ReedGlow) sample.g = 255;
-            if (snag) return;
-            if (region == BiomeType.Sodden && kind == Detail.Sparks
+            if (region == BiomeType.Sodden && (kind == Detail.Sparks || hearth)
                 && PeatWorksRelief.WarmLamp(current, owner, out float strength))
                 sample.b = (byte)R(255 * strength);
+            if (snag || hearth) return;
             // Static items on a deck do not have the actors' foot inset.
             int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
             uint seed = Mix(salt ^ (uint)key);

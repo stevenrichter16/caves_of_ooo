@@ -119,6 +119,14 @@ namespace CavesOfOoo.Rendering
         readonly WindLayer groundBrush = new(), deckBrush = new();
         readonly WindLayer groundTips = new(true), deckTips = new(true);
 
+        // A walker can take the foreground while PaintStand still draws the
+        // reeds. A cached stand alone is not proof of visible undergrowth.
+        internal Entity CoveredReed(Zone zone, int slot)
+            => windArt[slot].g == Covered + Rush && zone == foliageZone
+                && RenderingEnabled && FlatPixelGreyboxEnabled
+                && stands.TryGetValue(slot, out var stand) && stand.Tile
+                && stand.Owner?.BlueprintName == "Reeds" ? stand.Owner : null;
+
         // A single strip of the same plant sits in front of the ankles.
         // Its material samples the same pose as the leaves behind the body.
         void EnsureBrushLayers(bool upper)

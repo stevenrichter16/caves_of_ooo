@@ -1718,7 +1718,7 @@ namespace CavesOfOoo.Rendering
                         if (_knockbacks.Count != 0 && !flat.Remembered && flat.Owner != null &&
                             _knockbacks.TryGetValue(flat.Owner, out var push) && push.Cell == cell &&
                             _peatWorks != null && _peatWorks.IsActorFooting(detail))
-                            ApplyPushShadow(pos, detail, push.Shadow);
+                            ApplyFootingOffset(pos, detail, push.Shadow);
                         if (flat.GroundDecorationTile != null) _flatPixelGreybox.ObservePaintedReserveBed(zone, x, zoneY);
                     }
                     else if (_reuseSurfaceLayers) RemoveOldDecoration(pos);

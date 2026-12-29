@@ -1133,7 +1133,7 @@ namespace CavesOfOoo.Rendering
                 if (Paused)
                 {
                     _rain?.Hide();
-                    _atmosphere?.Hide();
+                    _atmosphere?.Suspend();
                     ClearWorldAffordance();
                     _fellingScenePresenter?.SetPresentationVisible(false);
                     _fellingDressingPresenter?.SetPresentationVisible(false);

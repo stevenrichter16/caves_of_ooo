@@ -97,6 +97,43 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenLightingKeepsMistTravelAcrossFullscreenPagesAfterRainStarts()
+        {
+            int dry = DryHeight(BiomeType.Sodden, 16, 7);
+            int wet = RegionalWeather.NextRainWindow(manager.WorldSeed, BiomeType.Sodden,
+                dry / RegionalWeather.WindowTicks) * RegionalWeather.WindowTicks;
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var air = (RegionalAtmosphere)Read(paint.Renderer, "_atmosphere");
+            air.Hide();
+            air.Present(zone, dry, 120, true);
+            air.Present(zone, wet, 120, true);
+            air.Present(zone, wet, 120.5, false);
+            var sky = paint.Renderer.transform.Find("Passing sky").GetComponent<SpriteRenderer>();
+            var material = sky.sharedMaterial;
+            Vector2 Drift()
+            {
+                var light = material.GetVector("_FenLight");
+                return new Vector2(light.z, light.w);
+            }
+            var start = Drift();
+            float cover = material.GetVector("_Wind").z;
+            Assert.That(cover, Is.GreaterThan(0f).And.LessThan(1f));
+            paint.Renderer.Paused = true;
+            paint.Step();
+            paint.Step();
+            Assert.False(sky.enabled);
+            paint.Renderer.Paused = false;
+            air.Present(zone, wet, 120.5, false);
+            Assert.True(sky.enabled);
+            Assert.AreEqual(start, Drift());
+            Assert.AreEqual(cover, material.GetVector("_Wind").z);
+            air.Present(zone, wet, 121.5, false);
+            Assert.AreEqual(4.2f, Vector2.Distance(start, Drift()), .001f);
+            Assert.AreEqual(1, material.GetVector("_Wind").z);
+        }
+
+        [Test]
         public void SoddenLightingWindTurnsWithoutMovingTheMistAtTheInstantOfChange()
         {
             var grid = new GameObject("Wind shift");

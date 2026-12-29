@@ -188,7 +188,12 @@ namespace CavesOfOoo.Rendering
             foreach (var pair in _views)
             {
                 if (!current || !ValidateFlatView(pair.Value, out var cell)) _releaseScratch.Add(pair.Key);
-                else UpdateFlatContactShadow(pair.Value, cell);
+                else
+                {
+                    UpdateFlatContactShadow(pair.Value, cell);
+                    // A fresh paint may have replaced the tile after this frame's stride.
+                    if (!flushRepaints) AlignWalkingFooting(pair.Value);
+                }
             }
             for (int i = 0; i < _releaseScratch.Count; i++) ReleaseView(_releaseScratch[i]);
             if (flushRepaints) FlushFlatRepaints();
@@ -201,6 +206,18 @@ namespace CavesOfOoo.Rendering
             ReconcileFlatViews(false);
             RefreshRemains();
             if (_packWork.Actor != null) ResumePackWork();
+        }
+
+        private void AlignWalkingFooting(EntityView view)
+        {
+            if (view.IsMoving && view.Stride.Active && view.Entity.HasTag("Player") && WorkTerrain)
+                WorkTerrain.MoveWalkingFooting(view.CellX, view.CellY, view.RootTransform.position - view.MoveEnd);
+        }
+
+        private void ReleaseWalkingFooting(EntityView view)
+        {
+            if (view.Flat && view.IsMoving && view.Entity.HasTag("Player") && WorkTerrain)
+                WorkTerrain.ReleaseWalkingFooting();
         }
 
         private void QueueFlatRepaint(EntityView view)
@@ -450,6 +467,7 @@ namespace CavesOfOoo.Rendering
                 if (view.Stride.Active)
                 {
                     ApplyStride(view);
+                    AlignWalkingFooting(view);
                     if (!view.Stride.Active) t = 1;
                     stride = view.Stride.Pose;
                 }

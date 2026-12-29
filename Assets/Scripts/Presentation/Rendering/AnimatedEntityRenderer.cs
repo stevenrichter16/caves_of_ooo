@@ -580,6 +580,7 @@ namespace CavesOfOoo.Rendering
             if (view == _worker) EndWork();
             if (view == _meleeActor) EndMeleeSwing();
             ReleaseLight(view);
+            ReleaseWalkingFooting(view);
             QueueFlatRepaint(view);
             _views.Remove(entity);
             view.HasPendingReaction = false;
@@ -808,6 +809,7 @@ namespace CavesOfOoo.Rendering
             ReleaseLight(view);
             if (view == _worker) EndWork();
             if (view == _meleeActor) EndMeleeSwing();
+            ReleaseWalkingFooting(view);
             if (state != EntityVisualState.Walk) view.Stride = default;
             if (view.Lids && view.Lids.enabled)
             {

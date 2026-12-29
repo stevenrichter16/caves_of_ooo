@@ -157,10 +157,16 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half3 vapour = lerp(half3(.21,.42,.38),half3(.085,.24,.32),night);
                 vapour = lerp(vapour,light,clear*gap*.57);
 
+                // The wet-ground pass and the night atlas already shade
+                // the banks. Leave room for grass detail between the wisps.
+                half bank = 1 - basin;
                 half shade = (.36+.13*rain+.085*night) * (1-gap*.93) + .10*trunk;
+                shade *= 1 - bank * night * (.13 + .44*rain);
                 half3 cool = lerp(half3(.002,.012,.018),half3(.002,.006,.019),night);
+                // Keep the strongest copper on open crests. A thinner veil
+                // over flowering ground preserves the dark pixel outlines.
                 half spill = clear * smoothstep(.47,.79,sky) * (.092+.080*amber) * (1-.72*night)
-                           * (1-.92*trunk) * (1-.81*basin);
+                           * (1-.92*trunk) * (1-.81*basin) * (1-.77*amber*bank);
                 half glint = 0;
                 if (water > .5)
                 {
