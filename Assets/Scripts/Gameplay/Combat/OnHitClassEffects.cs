@@ -10,7 +10,7 @@ namespace CavesOfOoo.Core
     /// Wiring (Tier-2 ship after weapon-attribute backfill):
     ///   Bludgeoning damage → <see cref="StunnedEffect"/> at <see cref="BLUDGEONING_STUN_CHANCE_PERCENT"/>
     ///   Cutting damage     → <see cref="BleedingEffect"/> at <see cref="CUTTING_BLEED_CHANCE_PERCENT"/>
-    ///   Piercing damage    → <see cref="ConfusedEffect"/> at <see cref="PIERCING_CONFUSE_CHANCE_PERCENT"/>
+    ///   Piercing damage    → <see cref="ConfusedEffect"/> at <see cref="ÏPIERCING_CONFUSE_CHANCE_PERCENT"/>
     ///
     /// Called from <c>CombatSystem.PerformSingleAttack</c> post-<c>ApplyDamage</c>
     /// inside the existing <c>if (hpAfter > 0)</c> block, so dead targets are
