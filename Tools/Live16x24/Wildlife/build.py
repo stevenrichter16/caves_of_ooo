@@ -116,6 +116,12 @@ def build(folder):
             for j in range(36):
                 frame = rest if j in (0, 35) else draw(i, j / 35)
                 assert frame.mode == "RGBA" and frame.size == (32, 32)
+                if name.startswith("GinFrog") and i == 5 and 10 <= j <= 26:
+                    # Sleepy Pile. No strip of scenery between the brood
+                    # and the adult as the eyes close under their weight.
+                    alpha = frame.getchannel("A")
+                    _, top, _, bottom = alpha.getbbox()
+                    assert all(alpha.getprojection()[1][top:bottom]), (name, i, j)
                 poses.append(frame.tobytes())
                 atlas.paste(frame, ((j % 18) * 32, (i * 2 + j // 18) * 32))
             signature = tuple(poses)

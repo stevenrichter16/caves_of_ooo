@@ -314,6 +314,10 @@ def frog(p, b, i, t):
     elif i == 5:
         sleep = hold(t, 0.16, 0.38, 0.7, 0.87)
         pose(lift=2 * sleep, blink=2 * (sleep > 0.6))
+        # The common frog loses a pixel of height as its lids fold. Keep the
+        # resting toes on the painted brow throughout the blink.
+        brow = p.im.getbbox()[1] - 8
+        perch = max(2 + round(2 * sleep), brow - 2)
         for j in range(3):
             z = hold(t, j * 0.09, j * 0.09 + 0.13, 0.8 - j * 0.08, 0.96 - j * 0.08)
             if z > 0.1:
@@ -321,7 +325,7 @@ def frog(p, b, i, t):
                 # the adult's closed lids. The last arrival settles between.
                 side = (-1, 1, 0)[j]
                 x = 7 + side * (5 + (1 - z) * 4)
-                y = 2 + round(2 * sleep) - (j == 2)
+                y = perch - (j == 2)
                 y += (1 - z) * 4 - arch(z) * 4
                 sleeping = 0.32 + j * 0.06 < t < 0.77 - j * 0.055
                 froglet(p, x, y, sleeping)
