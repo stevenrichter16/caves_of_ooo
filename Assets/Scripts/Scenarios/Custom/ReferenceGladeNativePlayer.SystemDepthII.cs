@@ -165,13 +165,31 @@ namespace CavesOfOoo.Scenarios.Custom
             if (to.Y != from.Y) yield return Tap(to.Y > from.Y ? Key.S : Key.W);
             yield return Tap(Key.Enter);
             Require(State() == "WorldActionMenuOpen" && _input.WorldActionMenuUI.SelectedTarget == target, "actual management target selected");
-            var actions = (List<InventoryAction>)Field(_input.WorldActionMenuUI, "_actions");
-            var chosen = actions.FirstOrDefault(a => a.Command.StartsWith(prefix, StringComparison.Ordinal)
-                && (item == null || a.Command.Contains(Uri.EscapeDataString(item.ID))));
-            Require(chosen != null, "actual management choice " + prefix);
-            for (int i = 0; _input.WorldActionMenuUI.HighlightedAction?.Command != chosen.Command; i++)
-            { Require(i < actions.Count + 1, "bounded native menu navigation"); yield return ControllerPulse(pad, new GamepadState().WithButton(GamepadButton.DpadDown)); }
-            yield return ControllerPulse(pad, new GamepadState().WithButton(GamepadButton.South));
+            for (int depth = 0; depth <= 1; depth++)
+            {
+                var actions = (List<InventoryAction>)Field(_input.WorldActionMenuUI, "_actions");
+                var chosen = actions.FirstOrDefault(a => a.Command.StartsWith(prefix, StringComparison.Ordinal)
+                    && (item == null || a.Command.Contains(Uri.EscapeDataString(item.ID))));
+                bool openGroup = chosen == null && depth == 0;
+                if (openGroup)
+                {
+                    string heading = prefix switch
+                    {
+                        "CompanionGive|" => "give to companion",
+                        "CompanionTake|" => "retrieve from companion",
+                        "CompanionEquip|" or "CompanionUnequip|" or "CompanionCompare|" => "companion gear",
+                        _ => null
+                    };
+                    if (heading != null)
+                        chosen = actions.FirstOrDefault(a => WorldInteractionSystem.ToolGroupHeading(a.Command) == heading);
+                }
+                Require(chosen != null, "actual management choice " + prefix);
+                for (int i = 0; _input.WorldActionMenuUI.HighlightedAction?.Command != chosen.Command; i++)
+                { Require(i < actions.Count + 1, "bounded native menu navigation"); yield return ControllerPulse(pad, new GamepadState().WithButton(GamepadButton.DpadDown)); }
+                yield return ControllerPulse(pad, new GamepadState().WithButton(GamepadButton.South));
+                if (!openGroup) yield break;
+                Require(State() == "WorldActionMenuOpen" && _input.WorldActionMenuUI.SelectedTarget == target, "management list opened");
+            }
         }
     }
 }

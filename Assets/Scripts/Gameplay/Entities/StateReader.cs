@@ -63,6 +63,8 @@ namespace CavesOfOoo.Core
             if (owner == null || into == null) return;
             string deskLamp = QuillholdDeskLighting.Describe(owner, zone ?? owner.SpatialZone);
             if (deskLamp != null && !into.Contains(deskLamp)) into.Add(deskLamp);
+            string rabbits = RabbitWorkReadout.Describe(owner, zone, cell, viewer);
+            if (rabbits != null && !into.Contains(rabbits)) into.Add(rabbits);
             var parts = owner.Parts; int found = 0;
             for (int i = 0; i < parts.Count; i++) if (parts[i] is IDescribeState) found++;
             if (found == 0) return;
@@ -80,6 +82,8 @@ namespace CavesOfOoo.Core
             {
                 string line;
                 var part = ordered[i].part;
+                // A generic readiness check counts animals even behind the gate.
+                if (part is LocalYieldPart && RabbitWorkReadout.IsPen(owner)) continue;
                 try { line = part.DescribeState(part is IDescribeQuickWorldState ? context : fallback); }
                 catch (Exception error)
                 {

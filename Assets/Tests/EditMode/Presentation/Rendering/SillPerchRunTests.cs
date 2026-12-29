@@ -41,6 +41,7 @@ namespace CavesOfOoo.Tests
             var net=Carry("KnotflaxCastNet");
             var cast=Casts(net).Single();
             Assert.AreEqual("cast net for lake perch",cast.Display);
+            Assert.That(cast.Hint,Does.Contain("next Flourishing").And.Not.Contain("a day"));
             Assert.AreEqual(cast.Command,CellMenu(X,Y).Single(a=>a.Name=="CastNet").Command);
             Assert.True(Act(net,cast.Command));
             Assert.AreEqual(1,Count("LakePerch"));

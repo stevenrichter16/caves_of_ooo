@@ -72,7 +72,7 @@ namespace CavesOfOoo.Rendering
             var skill = player.GetPart<SkillsPart>()?.GetSkill(pending.SourcePowerClass);
             if (skill == null || skill.ActivatedAbilityID != pending.ID
                 || (!(skill is IFirstContactSpell) && !(skill is IWholeLineSpell)
-                    && !(skill is Cryomancy_GlacialWall))) return null;
+                    && !(skill is IReachAttackSkill) && !(skill is Cryomancy_GlacialWall))) return null;
             var origin = zone.GetEntityCell(player);
             if (origin == null || !origin.IsVisible || !origin.Explored) return null;
             var spec = skill.DeclareActivatedAbility(player);
@@ -83,17 +83,29 @@ namespace CavesOfOoo.Rendering
             if (skill is IWholeLineSpell sweep)
                 return WholeLineFocus(player, origin, spec, sweep.LineAim);
 
-            var spell = (IFirstContactSpell)skill;
-            var lines = new List<string>(10) { spell.FirstContactHint, "First visible in each line" };
+            var reach = skill as IReachAttackSkill;
+            if (reach != null && (spec.TargetingMode != AbilityTargetingMode.DirectionLine || reach.MeleeReach < 1
+                || !SkillCombatHelpers.IsPlacedSkillOwner(player, zone))) return null;
+            int range = reach?.MeleeReach ?? spec.Range;
+            string header = reach == null ? skill.DisplayName + " - range " + range : spec.DisplayName + " - reach " + range;
+            if (reach?.MissingRequirement(player) is string missing)
+                return new LookSnapshot(origin.X, origin.Y, header, "", new[] { missing }, null, origin);
+
+            string hint = reach == null ? ((IFirstContactSpell)skill).FirstContactHint : "Strike without moving.";
+            var lines = new List<string>(10) { hint, "First visible in each line" };
             List<string> distant = null;
             foreach (var direction in Compass)
             {
-                // Follow sight only as far as the first disclosed contact or
-                // gap. Range still limits the cast, even when sight goes farther.
-                var target = SkillLine.FirstVisibleContact(origin, player, direction.X, direction.Y,
-                    Math.Max(Zone.Width, Zone.Height), out int distance, out bool blocked);
+                // A blade passes over loose items, a spell may hit them.
+                // Both previews stop at gaps in sight and prioritize nearby contacts.
+                bool blocked = false;
+                int distance;
+                var target = reach != null
+                    ? LineTargeting.FirstVisibleMeleeContact(origin, player, direction.X, direction.Y, out distance)
+                    : SkillLine.FirstVisibleContact(origin, player, direction.X, direction.Y,
+                        Math.Max(Zone.Width, Zone.Height), out distance, out blocked);
                 if (target == null && !blocked) continue;
-                if (distance > spec.Range)
+                if (distance > range)
                 {
                     if (target == null || !target.HasTag("Creature")) continue;
                     (distant ??= new List<string>()).Add(SpellContactRow(direction.Name, distance, target, " (too far)"));
@@ -103,8 +115,7 @@ namespace CavesOfOoo.Rendering
             }
             if (distant != null) lines.AddRange(distant);
             if (lines.Count == 2) lines[1] = "No visible targets in line.";
-            return new LookSnapshot(origin.X, origin.Y, skill.DisplayName + " - range " + spec.Range,
-                "", lines, null, origin);
+            return new LookSnapshot(origin.X, origin.Y, header, "", lines, null, origin);
         }
 
         private static LookSnapshot WallFocus(Cell origin, ActivatedAbilitySpec spec)

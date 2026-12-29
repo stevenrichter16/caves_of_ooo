@@ -7,10 +7,12 @@
       "Wants": "LakePerch",
       "Alternatives": ["CutlassPerch"],
       "WantsName": "lake perch",
-      "Reason": "The weir is gapped, so the inn has no fish of its own. Buys fresh lake perch or cutlass perch at what it is worth here, by the lot, while that lasts.",
+      "Reason": "The weir is gapped, so no new catch comes in from it. Buys fresh lake perch or cutlass perch at what it is worth here, by the lot, while that lasts.",
       "Supplied": "The weir is catching again, so perch fetch only the counter rate here now.",
       "Pointer": "The inn is buying lake perch and cutlass perch while it is gapped.",
-      "Asks": "If you have perch, I'll take them fresh. Lake or cutlass, either will do. The weir's gapped and my pot's empty, so I'll pay what they're worth here while that lasts."
+      "Asks": "If you have perch, I'll take them fresh. Lake or cutlass. With the weir gapped I pay extra.",
+      "ShelfMeal": "RoastedLakePerch",
+      "SuppliedAsk": "The weir's catching again. Back to the usual price for perch."
     },
     {
       "Place": "Tine",

@@ -69,6 +69,169 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.MoveEntity(leader, 10, 10)); Assert.True(Command(Follow));
             Assert.True(zone.MoveEntity(leader, 20, 10)); Turn(); Assert.AreEqual((12, 10), zone.GetEntityPosition(follower));
         }
+        [Test] public void RecruitStandsAndFreesOnlyTheOccupiedSeat()
+        {
+            follower.GetEffect<RecruitedEffect>().Dismiss(leader);
+            var furniture = new Entity { ID = "chair" };
+            var chair = new ChairPart { Occupied = true };
+            furniture.AddPart(chair);
+            Assert.True(zone.AddEntity(furniture, 11, 10));
+            Assert.True(follower.ApplyEffect(new SittingEffect(furniture)));
+            Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
+            Assert.False(follower.HasEffect<SittingEffect>());
+            Assert.False(chair.Occupied);
+            Assert.True(zone.MoveEntity(leader, 20, 10));
+            Turn();
+            Assert.AreEqual((12, 10), zone.GetEntityPosition(follower));
+        }
+
+        ZoneManager MapRoute(out Zone map, out Zone east)
+        {
+            zone.ZoneID = WorldMap.StartingZoneID;
+            var manager = new ZoneManager(null, 17);
+            manager.SetActiveZone(zone);
+            east = new Zone(WorldMap.ToZoneID(11, 10));
+            map = new Zone(WorldMap.WorldMapZoneID);
+            manager.CachedZones.Add(east.ZoneID, east);
+            manager.CachedZones.Add(map.ZoneID, map);
+            for (int x = 10; x <= 11; ++x)
+            {
+                var tile = new Entity { ID = "land" + x };
+                tile.AddPart(new WorldMapCellPart { WorldX = x, WorldY = 10 });
+                var (mx, my) = WorldMap.WorldCellToZoneCell(x, 10);
+                Assert.True(map.AddEntity(tile, mx, my));
+            }
+            return manager;
+        }
+
+        [Test] public void NewRecruitAfterAnOrdinaryCrossingFollowsBeforeAnyReload()
+        {
+            follower.GetEffect<RecruitedEffect>().Dismiss(leader);
+            var manager = MapRoute(out _, out var east);
+            Assert.True(zone.MoveEntity(leader, Zone.Width - 1, 10));
+            var edge = ZoneTransitionSystem.TransitionPlayer(leader, zone, TransitionDirection.East,
+                Zone.Width - 1, 10, manager, null);
+            Assert.True(edge.Success, edge.ErrorReason);
+            zone = east;
+            follower = Creature("new-recruit", 1, 10);
+            Assert.True(follower.ApplyEffect(new RecruitedEffect(leader), leader, zone));
+            Assert.True(zone.MoveEntity(leader, 10, 10));
+            Turn();
+            Assert.AreEqual((2, 10), zone.GetEntityPosition(follower));
+        }
+
+        [TestCase(false, false)] [TestCase(false, true)]
+        [TestCase(true, false)] [TestCase(true, true)]
+        public void SurfaceDepartureOwnsTravelOrderAcrossMapAndSave(bool stay, bool reload)
+        {
+            if (stay) Assert.True(Command(Stay));
+            var manager = MapRoute(out var map, out var east);
+            var up = WorldMapTraversal.Ascend(leader, zone, manager);
+            Assert.True(up.Success, up.ErrorReason);
+            int x = up.NewPlayerX + 1, y = up.NewPlayerY;
+            Assert.Null(map.GetEntityCell(follower));
+            Assert.True(map.MoveEntity(leader, x, y));
+            if (reload)
+            {
+                // Round-trip actual references and WorldMapPart. Restore spatial
+                // membership and AI context the way the player bootstrap does.
+                var restored = PartRoundTripHelper.RoundTripEntityViaTokenGraph(follower);
+                Assert.True(map.RemoveEntity(leader));
+                Assert.True(zone.RemoveEntity(follower));
+                follower = restored;
+                leader = follower.GetEffect<RecruitedEffect>().Recruiter;
+                Assert.True(zone.AddEntity(follower, 11, 10));
+                Assert.True(map.AddEntity(leader, x, y));
+                leader.GetPart<BrainPart>().CurrentZone = map;
+                follower.GetPart<BrainPart>().CurrentZone = zone;
+            }
+            var down = WorldMapTraversal.Descend(leader, map, manager);
+            Assert.True(down.Success, down.ErrorReason);
+            Assert.AreSame(east, down.NewZone);
+            Assert.Null(map.GetEntityCell(follower));
+            Assert.Null((stay ? east : zone).GetEntityCell(follower));
+            var expected = stay ? zone : east;
+            Assert.NotNull(expected.GetEntityCell(follower));
+            Assert.AreSame(expected, follower.GetPart<BrainPart>().CurrentZone);
+            Assert.AreSame(leader, follower.GetPart<BrainPart>().PartyLeader);
+            Assert.AreEqual(stay, follower.GetEffect<RecruitedEffect>().StayHere);
+            Assert.AreEqual(1, leader.GetPart<BrainPart>().PartyMembers.Count);
+            var here = expected.GetEntityPosition(follower);
+            Assert.True(east.MoveEntity(leader, 55, 12));
+            Turn();
+            if (stay) Assert.AreEqual((11, 10), zone.GetEntityPosition(follower));
+            else Assert.Greater(east.GetEntityPosition(follower).x, here.x);
+        }
+
+        [TestCase(true)] [TestCase(false)]
+        public void MapTravelSkipsDismissedOrAbsentMembersEvenWithStaleBookkeeping(bool dismissed)
+        {
+            var manager = MapRoute(out var map, out var east);
+            var home = zone;
+            if (dismissed)
+            {
+                follower.GetEffect<RecruitedEffect>().Dismiss(leader);
+                leader.GetPart<BrainPart>().PartyMembers.Add(follower);
+            }
+            else
+            {
+                home = new Zone(WorldMap.ToZoneID(9, 10));
+                manager.CachedZones.Add(home.ZoneID, home);
+                Assert.True(zone.TryTransferEntityTo(follower, home, 11, 10));
+                // The physical owner changed but the saved brain still points east.
+                Assert.AreSame(zone, follower.GetPart<BrainPart>().CurrentZone);
+            }
+            var up = WorldMapTraversal.Ascend(leader, zone, manager);
+            Assert.True(up.Success);
+            Assert.True(map.MoveEntity(leader, up.NewPlayerX + 1, up.NewPlayerY));
+            Assert.True(WorldMapTraversal.Descend(leader, map, manager).Success);
+            Assert.AreEqual((11, 10), home.GetEntityPosition(follower));
+            Assert.Null(east.GetEntityCell(follower));
+        }
+
+        [Test] public void OldSeatedRecruitStandsOnResumedFollowTurn()
+        {
+            var seat = new Entity { ID = "old-chair" };
+            seat.AddPart(new ChairPart { Occupied = true });
+            Assert.True(follower.ApplyEffect(new SittingEffect(seat)));
+            follower = PartRoundTripHelper.RoundTripEntityViaTokenGraph(follower);
+            leader = follower.GetEffect<RecruitedEffect>().Recruiter;
+            seat = follower.GetEffect<SittingEffect>().Furniture;
+            zone = new Zone("resumed");
+            leader.GetPart<BrainPart>().CurrentZone = zone;
+            follower.GetPart<BrainPart>().CurrentZone = zone;
+            Assert.True(zone.AddEntity(leader, 20, 10));
+            Assert.True(zone.AddEntity(follower, 11, 10));
+            Assert.True(zone.AddEntity(seat, 11, 10));
+            Turn();
+            Assert.AreEqual((12, 10), zone.GetEntityPosition(follower));
+            Assert.False(follower.HasEffect<SittingEffect>());
+            Assert.False(seat.GetPart<ChairPart>().Occupied);
+        }
+
+        [Test] public void ReturningToSameMapCellDoesNotSummonFollowerAndFullLandingLeavesItBehind()
+        {
+            var manager = MapRoute(out var map, out var east);
+            Assert.True(zone.MoveEntity(follower, 21, 10));
+            Assert.True(WorldMapTraversal.Ascend(leader, zone, manager).Success);
+            Assert.True(WorldMapTraversal.Descend(leader, map, manager).Success);
+            Assert.AreEqual((21, 10), zone.GetEntityPosition(follower));
+            for (int y = 8; y <= 16; ++y)
+                for (int x = 36; x <= 44; ++x)
+                {
+                    if (x == 40 && y == 12) continue;
+                    var barrier = new Entity { ID = "sealed-" + x + "-" + y };
+                    barrier.SetTag("ExcludeZoneArrival");
+                    Assert.True(east.AddEntity(barrier, x, y));
+                }
+            var up = WorldMapTraversal.Ascend(leader, zone, manager);
+            Assert.True(up.Success);
+            Assert.True(map.MoveEntity(leader, up.NewPlayerX + 1, up.NewPlayerY));
+            Assert.True(WorldMapTraversal.Descend(leader, map, manager).Success);
+            Assert.AreEqual((21, 10), zone.GetEntityPosition(follower));
+            Assert.Null(east.GetEntityCell(follower));
+        }
+
         [Test] public void StaySurvivesLeaveAndReturnThenFollowAllowsNormalTransit()
         {
             Assert.True(Command(Stay)); var next = new Zone("next");

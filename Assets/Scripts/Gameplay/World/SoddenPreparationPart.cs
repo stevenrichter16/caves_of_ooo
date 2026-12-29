@@ -74,19 +74,46 @@ namespace CavesOfOoo.Core
         bool AtRecordedBench(Zone zone) => Configured && ZoneID == StopZoneID && zone?.ZoneID == ZoneID
             && ParentEntity?.ID == StationID && Station(zone) && zone.GetEntityPosition(ParentEntity) == (StationX, StationY);
 
-        bool Context(Entity actor, Zone zone)
+        bool StaffedFor(Entity actor, Zone zone)
         {
-            if (actor == null || !AtRecordedBench(zone) || RepairablePart.BlocksFunction(ParentEntity)
+            if (actor == null || !AtRecordedBench(zone)
                 || Worker?.ID != WorkerID || Worker == actor
                 || WorkerID == StationID || !WorkerPresent(Worker, zone) || !SoddenPreparationRules.Alive(Worker)
                 || Worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
                 || SpatialQuery.Distance(zone, Worker, ParentEntity) > 1
                 || !SoddenPreparationRules.Seen(ParentEntity, zone) || !SoddenPreparationRules.Seen(Worker, zone)
-                || !SoddenPreparationRules.CurrentActor(actor, zone, zone?.GetEntityCell(actor))
-                || SpatialQuery.Distance(zone, actor, ParentEntity) > 1) return false;
+                || !SoddenPreparationRules.CurrentActor(actor, zone, zone.GetEntityCell(actor))) return false;
             return !FactionManager.IsHostile(Worker, actor) && !FactionManager.IsHostile(actor, Worker)
                 && !Worker.GetPart<BrainPart>().IsPersonallyHostileTo(actor)
                 && actor.GetPart<BrainPart>()?.IsPersonallyHostileTo(Worker) != true;
+        }
+
+        bool Context(Entity actor, Zone zone) => !RepairablePart.BlocksFunction(ParentEntity)
+            && StaffedFor(actor, zone) && SpatialQuery.Distance(zone, actor, ParentEntity) <= 1;
+
+        // Talking requires a place beside the keeper. Only preparation requires a sound bench and a place beside it.
+        internal static string Greeting(Entity speaker, Entity actor, Zone zone)
+        {
+            if (zone?.ZoneID != StopZoneID || SettlementRuntime.ActiveZone != zone
+                || WorldLocationContext.For(zone)?.ActiveZone != zone) return null;
+            var benches = zone.GetReadOnlyEntitiesWithPart<SoddenPreparationPart>();
+            if (benches.Count != 1 || benches[0].GetPart<SoddenPreparationPart>() is not { } service
+                || service.Worker != speaker || !service.StaffedFor(actor, zone)
+                || SpatialQuery.Distance(zone, speaker, actor) > 1 || !SoddenPreparationRules.Seen(actor, zone)
+                || actor.GetPart<RenderPart>()?.Visible != true || speaker.GetPart<BrainPart>().SightRadius < 1) return null;
+
+            var bleed = actor.GetEffect<BleedingEffect>();
+            if (SoddenDressingPart.TreatsActiveEffect(bleed) && bleed.Owner == actor)
+                return "Sella spots the blood. 'Make a bandage from one knotflax cord. If you've got a field dressing, use it now. No sense bleeding at my door.'";
+
+            bool broken = RepairablePart.BlocksFunction(service.ParentEntity);
+            if (actor.GetStat("Hitpoints") is Stat hp && hp.Value < hp.Max)
+                return broken
+                    ? "'Let the split bench wait. You're hurt.' Sella points across the path. 'Try the bed there if it's free and the ground's quiet.'"
+                    : "'The bench holds, but a dressing won't heal that wound.' Sella points across the path. 'Try the bed there when it's safe.'";
+            return broken
+                ? "Sella props up the bench with one knee. 'I mend cutters. Who mends my bench? Two lengths of salvaged timber would do it.'"
+                : $"Sella leans on the bench. 'Good. Both hands free again. Bring me a sumpsieve pad, a knotflax cord and {Fee} drams for a field dressing.'";
         }
 
         (string Code, string Reason) Quote(Entity actor, InventoryPart pack, EntityFactory factory, out Entity[] payment)

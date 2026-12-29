@@ -292,7 +292,7 @@ namespace CavesOfOoo.Rendering
             int counterHeight = count > visible ? LedgerCounterHeight : 0;
             _ledgerView ??= LedgerModalView.Create(transform, "ContainerPickerLedger");
             _ledgerView.Begin(PopupCamera, LedgerWidth, rowsEnd + counterHeight + LedgerFooterHeight);
-            _ledgerView.Card("Choose container (" + count + ")", NativeGamepadInput.IsConnected
+            _ledgerView.Card("Choose container (" + count + ")", NativeGamepadInput.ShowHints
                 ? "[A] Take all contents   [B] Cancel"
                 : "[Enter] Take all contents   [Esc/G] Cancel");
 

@@ -1,0 +1,11 @@
+# A second dagger
+
+[Campaign and launch](README.md) · Phase 3 C follow-up · RivetLast, Assets c480476331c21682778f223241ad453ad976e5b6. Built with LastCount and the three inventory files together, equivalent to those files on 61caccf1d. Dec 21, 13:10–13:12 UTC, roughly two active minutes across the two checks.
+
+[Tally](Tally.md) let me try [disassembling a spare dagger](Tally/Folding-apart.png) with no access to tinkering. The menu should offer commands this character can use. Query the ordinary command before drawing the entry and check again on use. Hiding a usable option, granting access, dropping the item on refusal or losing Throw would all fail this change.
+
+Fuller. Guided, 1024×640, Continue OneShort25816. Bombardier 196660964 at 25 HP. [No salvage offer](Rivet/Fuller-clean.png), F now [aims the dagger](Rivet/Fuller-ready.png). I cancelled and pressed I, expecting to open the pack. The menu was already back. I dropped the dagger. [Tinkering tab](Rivet/Fuller-details.png) agreed about access. [Recovered it with G](Rivet/Fuller-pickup.png), 25816 → 25827. It grouped the pair, so F set them aside for crafting. [Checked the letters](Rivet/Fuller-pair.png), [aimed with E](Rivet/Fuller-aim.png) and [cancelled to the popup](Rivet/Fuller-return.png). No time, weight or count change on cancel. [Equipped one](Rivet/Fuller-equip.png).
+
+FreshOil. Fresh [Stormcaller](Rivet/FreshOil-storm.png) 221906539 at [1280×800](Rivet/FreshOil-start.png). [Worn](Rivet/FreshOil-knife.png), [loose](Rivet/FreshOil-loose.png), [cancelled throw](Rivet/FreshOil-cancel.png). [Worn again](Rivet/FreshOil-ledger.png) at tick 10. No disassembly or internal error.
+
+SalvageAccessRed two expected failures. SalvageAccessGreen 214/214 on the inventory change before the tally punctuation correction. Includes an actual valid yield, stale letter without a locker and a normal dagger menu. Filter `GameAuditActionFeedbackTests|GameAuditActionFeedbackAdversarialTests|FiftyClarityDetailsTests.*Disassembly|TinkeringCommandTests|TinkeringServiceTests|SchematicAvailability.*Tests|Tier1ExplicitHandlerSymmetricTests.*BitLockerPart|FreshGameStartTests.*ActualGeneratedDefault|GameAuditCraftAvailabilityTests.*Disassembly`. RivetLast zero errors, four warnings.

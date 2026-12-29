@@ -14,6 +14,38 @@ namespace CavesOfOoo.Core
         public static string Describe(Entity speaker, Entity listener, string conversation, string node, string fallback)
         {
             if (!TryContext(speaker, listener, conversation, out var zone)) return fallback;
+            if (conversation == "Strongman_Quest" && node == "Start" &&
+                speaker.GetPart<QuestBeaconPart>()?.Quest == "StrongestInOoo" &&
+                NarrativeStatePart.Current?.GetFact("strongman_lifted") == 0)
+            {
+                var ledger = StoryletPart.Current;
+                if (ledger?.IsQuestActive("StrongestInOoo") == true)
+                    return "'Rest the bar on the wedge. On three, take the weight. I'll get her clear.'";
+                if (ledger?.GetClosure("StrongestInOoo")?.State == ClosureState.Refused)
+                    return "'You came back.' The villager holds out the bar again. 'Can you help us lift the mill-stone?'";
+            }
+            if (conversation == StillleafArchiveContent.ConversationId || conversation == StillleafSaltVault.ConversationId)
+                return StillleafCustody.Recollection(speaker, listener, conversation, node, fallback);
+            if (conversation == "Shop_Provisioner" && (node == "Start" || node == "LampOil")
+                || conversation == "Shop_Weaponsmith" && node == "Start")
+                return MerchantStockService.ShopReply(speaker, listener, zone, conversation, node) ?? fallback;
+            if (conversation == "WellKeeper_1" && speaker.BlueprintName == "WellKeeper"
+                && (node == "NeedRepair" || node == Concerns.ConcernConversation.NodePrefix + "pitch|sill.well")
+                && zone.ZoneID == WorldMap.StartingZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID
+                && WorldLocationContext.For(zone)?.ActiveZone == zone)
+            {
+                string advice = node == "NeedRepair"
+                    ? "Ask the elder about the well maintenance manual. You keep the book. We'll use one measure of silver sand for the ring. Try the merchant here or in Quillhold."
+                    : fallback;
+                if (SillSettlingPocket.Supported(WorldLocationContext.For(zone), zone)
+                    && zone.GetReadOnlyEntitiesWithPart<SillSettlingDepositPart>().Count == 1)
+                    advice += "\n\nTry the settling pocket south of the well. If there’s a pale streak left, draw off the water with a flask or pump and pick out the sand by hand.";
+                return advice;
+            }
+            if (conversation == "SpreadWaysideCook_1")
+                return speaker.GetPart<CookIntroductionPart>()?.Greeting(listener, zone, node) ?? fallback;
+            if (conversation == "SpreadSeedKeeper_1" && node == "Start")
+                return speaker.GetPart<LocalGatheringClaimPart>()?.Greeting(listener, zone) ?? fallback;
             if (node == "Start" && conversation == "TentRightHost_1" && speaker.BlueprintName == "TentRightHost"
                 && zone.ZoneID == GantryCompositionPlan.ZoneID && speaker.GetProperty("SettlementId") == zone.ZoneID
                 && RestoredPlaceRestPart.GantryPole(zone) != null
@@ -23,6 +55,8 @@ namespace CavesOfOoo.Core
                 if (TentRightOath.IsOathbreaker()) return "The public cloth is torn. You broke the oath. I cannot name you guest.";
                 return "The public cloth is torn. There's shelter in the caravan tent. For guest-right, take my hem.\n\n" + fallback;
             }
+            if (node == "Start" && conversation == "SoddenSella_1")
+                return SoddenPreparationPart.Greeting(speaker, listener, zone) ?? fallback;
             if (IsGladeWarden(speaker, conversation, zone))
             {
                 switch (node)

@@ -177,16 +177,16 @@ First world use of the deliver / talk-to-NPC-Y archetype. Pool 4 → 5 (final).
 A second-wave addition (pool 5 → 6). First world use of BOTH a **stat gate**
 (`IfStatAtLeast`) and a **faction-reputation reward** (`ChangeFactionFeeling`)
 in a quest — RPG depth (a feat you grow into; standing that moves).
-- **Content:** `StrongestInOoo.json` (2-stage: `prove` objective `free_them`
-  polls `IfFact:strongman_lifted:>=:1`; sentinel `report`). `Strongman_Quest.json`
-  (panicked candy citizen): `[Lift the boulder]` gated `IfQuestStage:prove` +
-  `IfStatAtLeast:Strength:18` → `SetFact:strongman_lifted:1`; `[I'm not strong
-  enough]` via the **`IfNotStatAtLeast` auto-inverse** (mutually exclusive, no
-  soft-lock — train and return); `[Report]` → CompleteQuest + 160 XP + 50 drams
-  + `ChangeFactionFeeling:SaccharineConcord:Player:8`.
+- [Returning to the mill](Verification/FirstTenHours/SecondLook.md) uses the same
+  panicked villager for the offer, lift and report. Strength 18 opens Lift.
+  Below that threshold you can try, leave, withdraw or come back stronger.
+  The lift sets `strongman_lifted` and finishes `free_them` in the conversation.
+  Earlier saves that set the fact before a world turn can go straight to the
+  report. Returning for a deferred purse restores the report stage. It pays
+  160 XP, 50 drams and 8 Concord standing once.
 - **Production:** pool += `StrongestInOoo` + switch + `PlaceStrongmanQuest`
   (single giver — the feat IS the dialogue stat-check, no world object).
-- **Tests:** `QuestStrongmanDialogueTests` (4): accept-only pristine; too-weak →
+- **Original tests:** `QuestStrongmanDialogueTests` (4): accept-only pristine; too-weak →
   come-back branch (counter-check, quest stays active); Str 18 (inclusive) →
   lift shown + sets fact; report → completes + **rep increased**
   (`PlayerReputation.Get` before/after). Content-integrity (stat gate + inverse

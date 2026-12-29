@@ -70,7 +70,17 @@ namespace CavesOfOoo.Core
         /// "{0}" is replaced with how many units are still wanted.
         /// </summary>
         public string Asks { get; }
+        /// <summary>Optional finished dish to count independently of today's supply.</summary>
+        public string ShelfMeal { get; }
+        public string SuppliedAsk { get; }
         public bool Finite => Need > 0;
+        // A booking prevents the crew from staking a patch. The inn still
+        // needs fresh fish until the weir actually starts catching again.
+        internal bool HasPendingContract(SettlementManager settlements, string zoneId)
+            => Finite && settlements?.PendingWeirContract(zoneId, SiteId).HasValue == true;
+        internal string PatchDuration => Finite && Holds > 0
+            ? $" The finished patch holds for {WorldClock.DescribeDuration(Holds)}." : "";
+
         internal PlaceDemandDefinition(PlaceDemandRow row)
         {
             Place = row.Place; SiteId = row.SiteId; StockTable = row.StockTable;
@@ -78,6 +88,7 @@ namespace CavesOfOoo.Core
             Wants = row.Wants; Alternatives = row.Alternatives ?? Array.Empty<string>();
             WantsName = row.WantsName; singularName = row.SingularName; Reason = row.Reason; Supplied = row.Supplied;
             BarterGood = row.BarterGood; Need = row.Need; Holds = WorldClock.DurationTicks(row.HoldsDayPercent, row.Holds); Use = row.Use; Fulfilled = row.Fulfilled; Standing = row.Standing; Pointer = row.Pointer; Asks = row.Asks;
+            ShelfMeal = row.ShelfMeal; SuppliedAsk = row.SuppliedAsk;
         }
         public bool Whole => !string.IsNullOrEmpty(Place) && !string.IsNullOrEmpty(SiteId)
             && !string.IsNullOrEmpty(StockTable) && !string.IsNullOrEmpty(Wants)
@@ -90,7 +101,7 @@ namespace CavesOfOoo.Core
     }
 
     [Serializable] internal sealed class PlaceDemandRow
-    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood; public int Need, Holds; public double HoldsDayPercent; public string[] Alternatives; }
+    { public string Place, SiteId, StockTable, Wants, WantsName, SingularName, Reason, Supplied, Use, Fulfilled, Standing, Pointer, Asks, BarterGood, ShelfMeal, SuppliedAsk; public int Need, Holds; public double HoldsDayPercent; public string[] Alternatives; }
     [Serializable] internal sealed class PlaceDemandFile { public PlaceDemandRow[] Demands; }
 
     /// <summary>
@@ -189,6 +200,7 @@ namespace CavesOfOoo.Core
         public static bool Unmet(PlaceDemandDefinition demand, string zoneId)
         {
             if (demand == null || string.IsNullOrEmpty(zoneId) || SettlementManager.Current == null) return false;
+            if (demand.HasPendingContract(SettlementManager.Current, zoneId)) return false;
             var site = SettlementManager.Current.GetSite(zoneId, demand.SiteId);
             // A patch counts. While the weir is staked it is catching, so the inn is not
             // short of fish; when the stakes give, the shortage comes back with the relapse.

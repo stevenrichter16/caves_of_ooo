@@ -107,6 +107,26 @@ namespace CavesOfOoo.Core
             return plan;
         }
 
+        // Surplus hafts can hide which weapon components will be spent.
+        // Quote the same payment plan at the weir and with the elder.
+        internal static string WeirPreview(PlaceSiteData data, Entity actor, bool lasting)
+        {
+            if (data.Place != "Tine" || data.Id != SettlementManager.WeirSiteId) return null;
+            if (!lasting) return $"Spends {NeedsPlain(data.Patch)}. Holds for {WorldClock.DescribeDuration(data.Patch.RelapseTurns)}.";
+            var fix = data.Lasting;
+            var stakes = fix.Materials.FirstOrDefault(m => m.MixUnit == "stake" && AllowsMix(m));
+            if (stakes == null || string.IsNullOrEmpty(fix.Tool) || !HasTool(actor, fix)) return null;
+            var payment = PlanPayment(actor, fix);
+            if (payment == null) return null;
+            var materials = payment.GroupBy(entry => entry.Key.BlueprintName).Select(group =>
+            {
+                int count = group.Sum(entry => entry.Value.count);
+                bool haft = group.Key == stakes.Blueprint || group.Key == stakes.SubstituteBlueprint;
+                return $"{count} {NameOf(group.Key)}" + (haft && count > 1 ? "s" : "");
+            });
+            return $"Uses {string.Join(", ", materials)}. Your {NameOf(fix.Tool)} stays in your pack. Accepts {stakes.Count} stakes in any mix.";
+        }
+
         internal static bool TryPaySubstituteBill(Entity actor, Zone zone, PlaceSiteFixData fix, InventoryTransaction tx)
         {
             var pack = actor.GetPart<InventoryPart>();
@@ -176,7 +196,7 @@ namespace CavesOfOoo.Core
                     parts.Add(short_ + (short_ == m.Count ? " " : " more ") + material);
                 }
             }
-            if (!HasTool(player, fix)) parts.Add("a " + NameOf(fix.Tool) + " to work with (it is not used up)");
+            if (!HasTool(player, fix)) parts.Add("a " + NameOf(fix.Tool) + " to work with (kept in your pack)");
             if (parts.Count == 0) return "";
             string joined = parts.Count == 1 ? parts[0] : string.Join(", ", parts.GetRange(0, parts.Count - 1)) + " and " + parts[parts.Count - 1];
             return "You still need " + joined + ".";

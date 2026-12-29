@@ -42,6 +42,28 @@ namespace CavesOfOoo.Core
         public static LineTraceResult TraceMeleeReach(Zone zone, Entity attacker, int startX, int startY,
             int dx, int dy, int reach) => TraceDirection(zone, attacker, startX, startY, dx, dy, reach, true);
 
+        // The sight line can extend beyond the swing. As in StepTrace, a
+        // creature intercepts before solid cover, and loose goods do not.
+        // Never trace the physical line and try to redact its endpoint.
+        internal static Entity FirstVisibleMeleeContact(Cell source, Entity actor, int dx, int dy, out int distance)
+        {
+            var zone = source.ParentZone;
+            distance = 0;
+            if (dx == 0 && dy == 0) return null;
+            while (++distance <= Math.Max(Zone.Width, Zone.Height))
+            {
+                var cell = zone.GetCell(source.X + dx * distance, source.Y + dy * distance, source.Level);
+                if (cell == null || !cell.IsVisible || !cell.Explored) return null;
+                foreach (var body in cell.Occupants)
+                    if (body != actor && body.HasTag("Creature")
+                        && WorldResourceActions.DisclosedGroundOccupant(body, zone, cell)
+                        && Skills.SkillCombatHelpers.IsPlacedSkillOwner(body, zone))
+                        return body;
+                if (cell.VisiblyBlocksMovement(actor)) return null;
+            }
+            return null;
+        }
+
         private static LineTraceResult TraceDirection(Zone zone, Entity caster, int startX, int startY,
             int dx, int dy, int maxRange, bool melee)
         {

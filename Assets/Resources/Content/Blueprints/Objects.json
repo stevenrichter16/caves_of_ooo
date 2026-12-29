@@ -965,7 +965,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A short dry crossing is watched from this post. Four drams buy one local passage. The longer dry boardwalks and the wet crossing remain open."
+              "Value": "If the watcher is here, four drams buy one passage on the north boards. Pay before the marked bend. The south bank is dry and free. The wet crossing stays open."
             }
           ]
         }
@@ -1044,7 +1044,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "This watcher guards only the marked cutbank. Pay before entering, take the longer boards, or wade. A passage does not excuse a personal attack."
+              "Value": "This watcher guards only the marked cutbank. Pay before entering, take the free south bank or wade. A passage does not excuse a personal attack."
             }
           ]
         }
@@ -5884,7 +5884,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "A handgrip and insulated backing have been fitted to the copper mesh once used to earth peatworks pumps. It gives 50 electrical resistance while held, occupying a hand that could carry a shield or weapon. The open mesh gives no armor or dodge bonus and does not protect against mire acid or poison. Spare screens remain in the abandoned works locker east of the cutbank."
+              "Value": "A handgrip and insulated backing have been fitted to the copper mesh once used to earth peatworks pumps. It gives 50 electrical resistance while held, occupying a hand that could carry a shield or weapon. The open mesh gives no armor or dodge bonus and does not protect against mire acid or poison. The cutters kept these screens in the north locker at the abandoned works east of Cutbank."
             }
           ]
         }
@@ -27876,7 +27876,7 @@
         {
           "Name": "Examinable",
           "Params": [
-            { "Key": "Description", "Value": "A salt-sealed drawer beside the Indexer's desk, its lead-line pressed into the lid: \"Keeping is not the same as showing.\" Curation's files open for the words, or not at all." }
+            { "Key": "Description", "Value": "Salt crusts the edge of the drawer. A strip of lead covers the keeper's last words. Ask the Indexer how to look up a file." }
           ]
         }
       ]
@@ -28904,6 +28904,15 @@
           ]
         },
         {
+          "Name": "Examinable",
+          "Params": [
+            {
+              "Key": "Description",
+              "Value": "A floury thumbprint marks a sketch of a cracked oven. A thin line of script stitches the split shut."
+            }
+          ]
+        },
+        {
           "Name": "Grimoire",
           "Params": [
             {
@@ -28912,7 +28921,7 @@
             },
             {
               "Key": "LearnMessage",
-              "Value": "You study the diagrams of force and fracture. The mending rite settles into your hands."
+              "Value": "You learn the mending rite. You can offer the village farmer a temporary seal for a cracked oven."
             },
             {
               "Key": "AlreadyKnownMessage",
@@ -61863,7 +61872,7 @@
           "Params": [
             {
               "Key": "Description",
-              "Value": "Two cord loops match the keeper's tied beds. Nella reserves these plants and this tray for gathering partners. Ask her before taking from them. The four open crop beds remain public."
+              "Value": "Two cord loops match the ties on Nella's beds. Gathering partners may take from both the beds and the tray."
             }
           ]
         },
@@ -61951,6 +61960,14 @@
             {
               "Key": "SkillClassName",
               "Value": "Acrobatics_Vault"
+            },
+            {
+              "Key": "LearnMessage",
+              "Value": "You learn Vault.\n\nBack in the world, open Abilities (M or LT + X). Select Vault and press Enter or A, even with a full hotbar.\n\nAim up to two cells away. Choose clear ground to cross a low wall, or a creature to land short and strike. Check the yellow landing before you commit."
+            },
+            {
+              "Key": "AlreadyKnownMessage",
+              "Value": "You know Vault. Use it from Abilities (M or LT + X), even with a full hotbar."
             }
           ]
         }

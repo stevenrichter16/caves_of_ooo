@@ -43,6 +43,26 @@ namespace CavesOfOoo.Tests
             var list = new InventoryActionList();
             PorterMealCache.AddActions(player, box, zone, list);
             var row = list.Actions.Single(r => r.Command.StartsWith("RoadMeal|") && r.Command.EndsWith("|" + fee));
+            var sale = list.Actions.Single(r => r.Command.StartsWith("RoadMeal|") && r.Command.EndsWith("|1"));
+            if (WorkEscrowPart.Spendable(worker) < 1)
+            {
+                StringAssert.Contains("can't pay now", sale.Hint);
+                StringAssert.Contains("free", sale.Hint);
+                Assert.True(zone.MoveEntity(player, at.X - 2, at.Y));
+                var distant = new InventoryActionList();
+                PorterMealCache.AddActions(player, box, zone, distant);
+                var other = distant.Actions.Single(r => r.Command == sale.Command);
+                StringAssert.DoesNotContain("can't pay now", other.Hint);
+                Assert.True(zone.MoveEntity(player, at.X - 1, at.Y));
+            }
+            else StringAssert.DoesNotContain("can't pay now", sale.Hint);
+            StringAssert.Contains("beside", row.Hint);
+            if (fee == 0)
+            {
+                StringAssert.Contains("free", row.Hint);
+                StringAssert.DoesNotContain("Payment", row.Hint);
+            }
+            else StringAssert.Contains("only if", row.Hint);
             Assert.True(BusinessAction.Try(tx => PorterMealCache.TryAct(player, box, zone, row.Command, tx)));
             return box;
         }
@@ -56,7 +76,8 @@ namespace CavesOfOoo.Tests
             var worker = f.Actor;
             worker.AddPart(new TravelCarePart());
             var player = f.Player;
-            TradeSystem.SetDrams(player, 5); TradeSystem.SetDrams(worker, 2);
+            int purse = fee == 0 ? 0 : 2;
+            TradeSystem.SetDrams(player, 5); TradeSystem.SetDrams(worker, purse);
             turns.RestoreSavedState(0, true, player, new List<TurnManager.SavedTurnEntry>
                 { new TurnManager.SavedTurnEntry { Entity = player, Energy = 1000 } });
             JourneyBindingTests.Bind(f, new[] { new TravelPoint(f.Zone.ZoneID,20,10), new TravelPoint(f.Zone.ZoneID,21,10) });
@@ -65,6 +86,7 @@ namespace CavesOfOoo.Tests
             TurnManager.World.AddPart(schedule);
             Assert.True(BusinessAction.Try(tx => schedule.TryEnroll(worker, tx)));
             var box = Offer(f.Manager, f.Zone, player, worker, fee);
+            Assert.AreEqual(purse, TradeSystem.GetDrams(worker));
             var food = box.GetPart<ContainerPart>().Contents.Single();
             if (!healthy)
             {
@@ -92,7 +114,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(healthy ? 0 : 1, worker.GetPart<TravelCarePart>().Meals);
             Assert.AreEqual(healthy ? 2 : 1, BarterDeal.Units(box.GetPart<ContainerPart>().Contents.Single()));
             Assert.AreEqual(5 + (healthy ? 0 : fee), TradeSystem.GetDrams(state.Player));
-            Assert.AreEqual(2 - (healthy ? 0 : fee), TradeSystem.GetDrams(worker));
+            Assert.AreEqual(purse - (healthy ? 0 : fee), TradeSystem.GetDrams(worker));
             Assert.AreEqual(healthy, box.HasPart<TravelMealGrantPart>());
             Assert.Greater(worker.GetStatValue("Hitpoints"), 1);
             Assert.AreEqual(0, MessageLog.Count);

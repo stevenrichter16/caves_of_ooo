@@ -195,14 +195,14 @@ namespace CavesOfOoo.Core
                                 && !item.HasPart<WeaponComponentPart>());
 
                         var picks = CraftingMarkPart.CollectMarked(actor);
-                        string finish = "Craft with selected items";
+                        var finish = actions.AddAction("Craft", "Craft with selected items", "CraftKit", 'c', 1);
                         if (picks.Weapons.Count == 1)
                         {
-                            string weapon = picks.Weapons[0].GetDisplayName();
-                            if (picks.Components.Count == 1) finish = "Re-forge " + weapon;
-                            else if (picks.Components.Count == 0 && picks.Coatings.Count == 1) finish = "Quench " + weapon;
+                            var weapon = picks.Weapons[0];
+                            if (picks.Components.Count == 1) finish.Display = "Re-forge " + weapon.GetDisplayName();
+                            else if (picks.Components.Count == 0 && picks.Coatings.Count == 1)
+                                DescribeQuench(finish, actor, weapon, picks.Coatings[0]);
                         }
-                        actions.AddAction("Craft", finish, "CraftKit", 'c', 1);
                     }
                     else
                     {
@@ -400,6 +400,47 @@ namespace CavesOfOoo.Core
 
             if (!result.Success && !string.IsNullOrEmpty(result.ErrorMessage))
                 MessageLog.Add(result.ErrorMessage);
+        }
+
+        private static void DescribeQuench(InventoryAction row, Entity actor, Entity weapon, Entity brew)
+        {
+            row.Display = (weapon.GetPart<StackerPart>()?.StackCount ?? 1) > 1
+                ? "Quench 1 " + weapon.GetDisplayName(includeStackCount: false) : "Quench " + weapon.GetDisplayName();
+            var inventory = actor.GetPart<InventoryPart>();
+            var effects = brew.GetPart<BrewItemPart>().GetEffects();
+            if (!WeaponCraftingOperation.CanTransform(inventory, weapon) || !inventory.CanConsumeOne(brew) || effects.Count == 0)
+            {
+                row.Hint = "Pick an available weapon and a brew with an effect.";
+                return;
+            }
+            if ((weapon.GetPart<WeaponTemperPart>()?.TemperCount ?? 0) >= WeaponTemperingService.MaxTempers)
+            {
+                row.WorldMenuAside = "At limit";
+                row.Hint = "The metal can hold no more tempering.";
+                return;
+            }
+
+            row.WorldMenuAside = "Uses 1 brew";
+            row.Hint = $"Uses 1 {InventoryPart.GetUnitDisplayName(brew)}.";
+            if (weapon.GetStat("Hitpoints") is Stat hp)
+            {
+                int after = WeaponTemperingService.TemperedMaximum(hp.Max);
+                if (after < hp.Max)
+                {
+                    row.WorldMenuAside = $"-{hp.Max - after} max durability";
+                    row.Hint += $" Max durability {hp.Max} → {after}.";
+                }
+            }
+
+            var rolls = new List<string>();
+            var previewRng = new System.Random(0);
+            foreach (var spec in OnHitEffectSpec.Parse(WeaponTemperingService.TemperSpecs(effects)))
+            {
+                var effect = OnHitEffectFactory.Create(spec, null, previewRng);
+                if (effect != null) rolls.Add($"{effect.DisplayName} ({spec.ChancePercent}% base)");
+            }
+            row.Hint += rolls.Count == 0 ? " Adds no on-hit effect."
+                : $" Adds {string.Join(", ", rolls)} on damaging hits. Targets may resist.";
         }
 
         private static void HandleQuench(Entity actor, Zone zone)

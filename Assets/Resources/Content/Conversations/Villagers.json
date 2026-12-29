@@ -451,7 +451,7 @@
       "Nodes": [
         {
           "ID": "Start",
-          "Text": "Morning. Come on in — what's on your mind about the village?",
+          "Text": "Give me a moment. What's on your mind about the village?",
           "Choices": [
             {
               "Text": "Do you have any records about repairing the well?",
@@ -478,7 +478,7 @@
               ]
             },
             {
-              "Text": "Is there anything else the village needs?",
+              "Text": "Do you have a guide for the oven?",
               "Target": "OvenHint",
               "Predicates": [
                 { "Key": "IfLocalSettlementSiteStage", "Value": "VillageOven:Fouled|TemporarilyPurified" },
@@ -574,10 +574,24 @@
               "Target": "AboutPlace"
             },
             {
+              "Text": "Did you know that word in the water?",
+              "Target": "WordInTheWater",
+              "Predicates": [
+                { "Key": "IfFact", "Value": "sill_sari_heard:>=:1" },
+                { "Key": "IfPlayerInZone", "Value": "Overworld.10.10.0" },
+                { "Key": "IfLocalSettlementSiteStage", "Value": "MainWell:Fouled|TemporarilyPurified|StableRepair|ImprovedWithCaretaker" }
+              ]
+            },
+            {
               "Text": "Farewell.",
               "Target": "End"
             }
           ]
+        },
+        {
+          "ID": "WordInTheWater",
+          "Text": "My great-grandparent would stop there in the story and let me say that word. This time the water beat me to it. I wonder how the scribe would spell it.",
+          "Choices": [{ "Text": "Thank you.", "Target": "Start" }]
         },
         {
           "ID": "WellTemporary",
@@ -636,7 +650,7 @@
         },
         {
           "ID": "OvenHint",
-          "Text": "Our bread oven cracked weeks ago, and nobody here remembers the old brickwork. I kept the mason's guide — here, take it. You'll also need fire clay from down in the caves. If you know a quick mending trick, that'll at least hold it until we can rebuild.",
+          "Text": "I kept the mason's guide. See the thumbprint? That's fire clay. A measure from the caves should do it. A mending rite might get us through one batch.",
           "Choices": [
             {
               "Text": "I'll take the guide.",
@@ -654,7 +668,7 @@
         },
         {
           "ID": "AlreadyGaveOvenGuide",
-          "Text": "You've already got my copy of the oven guide. Grab some fire clay and talk to the farmer — she'll show you the firebox.",
+          "Text": "I gave you my only copy. Take it and a measure of fire clay to the firebox. The farmer can lend a hand.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -664,7 +678,7 @@
         },
         {
           "ID": "LanternHint",
-          "Text": "Here, take the old warden's lantern oil recipe. You can buy ward oil straight from a village merchant if they stock it, or brew it at a still yourself. Take both the oil and the recipe to the warden — and if you just need light tonight, there's a kindle spell-book in the village chest.",
+          "Text": "Here, take the old warden's lantern oil recipe. You'll need one flask of ward oil. Try a village merchant or brew it at a still. Take both the oil and the recipe to the warden — and if you just need light tonight, I left a kindle spell-book in the village chest.",
           "Choices": [
             {
               "Text": "I'll take the recipe.",
@@ -682,7 +696,7 @@
         },
         {
           "ID": "AlreadyGaveLanternRecipe",
-          "Text": "Check the recipe I gave you — one lamp oil, one fire-moss, and one pale-salt at a still, or buy a bottle of ward oil from a merchant. Either way, bring the warden the oil and the recipe.",
+          "Text": "Check the recipe I gave you — one lamp oil, one fire-moss, and one pale-salt at a still, or buy one flask of ward oil from a merchant. Either way, bring the warden the oil and the recipe.",
           "Choices": [
             {
               "Text": "Understood.",
@@ -735,7 +749,7 @@
         },
         {
           "ID": "AlreadyGaveManual",
-          "Text": "You've got the manual already. Grab a pouch of silver sand and head over to the well-keeper whenever you're ready to mend the ring.",
+          "Text": "I gave you the builders' manual. Bring it and one pouch of silver sand to the well-keeper to mend the ring.",
           "Choices": [
             {
               "Text": "Understood.",

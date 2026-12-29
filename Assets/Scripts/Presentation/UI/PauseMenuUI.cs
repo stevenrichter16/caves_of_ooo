@@ -98,7 +98,7 @@ namespace CavesOfOoo.Rendering
                 OnControllerStateChanged(wasOpen);
             }
             else if (Controller.IsOpen && (!_wasOpenLastFrame
-                || (UseLedgerView && _ledgerGamepad != NativeGamepadInput.IsConnected)))
+                || (UseLedgerView && _ledgerGamepad != NativeGamepadInput.ShowHints)))
             {
                 Render();
             }
@@ -170,10 +170,10 @@ namespace CavesOfOoo.Rendering
 
             // Hint at bottom (outside the border)
             string hint = Controller.IsGraphicsOpen || Controller.IsAudioOpen
-                ? (NativeGamepadInput.IsConnected ? "[A]change [B]back" : "[Enter]change [Esc]back")
-                : (NativeGamepadInput.IsConnected ? "[A]select [B]close" : "[Enter]select [Tab]close");
+                ? (NativeGamepadInput.ShowHints ? "[A]change [B]back" : "[Enter]change [Esc]back")
+                : (NativeGamepadInput.ShowHints ? "[A]select [B]close" : "[Enter]select [Tab]close");
             if(Controller.IsAudioOpen&&Controller.SelectedIndex<=PauseMenuController.SfxVolumeIndex)
-                hint=NativeGamepadInput.IsConnected?"[Left/Right]volume [B]back":"[Left/Right]volume [Esc]back";
+                hint=NativeGamepadInput.ShowHints?"[Left/Right]volume [B]back":"[Left/Right]volume [Esc]back";
             DrawText(0, borderHeight, hint, QudColorParser.Gray);
         }
 
@@ -181,7 +181,7 @@ namespace CavesOfOoo.Rendering
         {
             _ledgerView ??= LedgerModalView.Create(transform, "Pause Ledger");
             int rows = Controller.VisibleItemCount;
-            _ledgerGamepad = NativeGamepadInput.IsConnected;
+            _ledgerGamepad = NativeGamepadInput.ShowHints;
             bool graphics = Controller.IsGraphicsOpen;
             bool audio = Controller.IsAudioOpen;
             string confirm = _ledgerGamepad ? "A" : "Enter";

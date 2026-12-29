@@ -100,6 +100,7 @@ namespace CavesOfOoo.Core
             bool OrderStillOpen() => order.Phase == LocalPorterPhase.Failed
                 || living && (order.Phase is LocalPorterPhase.Booked or LocalPorterPhase.Carrying);
             bool SearchInProgress() => search.Phase == LocalShipmentSearchPhase.CheckingLoadingPoint
+                    && search.LegAttempts < LocalShipmentSearchPart.LegAttemptLimit
                 || living && !report && search.Phase == LocalShipmentSearchPhase.Waiting;
 
             bool Current() => HasAgreement(order) && order.OrderID == orderID && order.SiteCurrent(zone) && order.StaticShelf(zone)

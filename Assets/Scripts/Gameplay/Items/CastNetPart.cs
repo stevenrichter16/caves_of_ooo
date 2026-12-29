@@ -18,7 +18,8 @@ namespace CavesOfOoo.Core
         public void DescribeUse(DescribeContext context, UseGuide guide)
         {
             guide.How.Add("Stand on the bank beside fish rings or rising perch. Use the net from your pack or choose Cast net on the water.");
-            guide.How.Add("One cast lands one fish. The shoal stays deep for a day. Traps can still fish there.");
+            guide.How.Add("Look at the rings to name the catch. In the Stump, check each spray basin for cutlass perch. A pinch of frost lichen turns one into a blade.");
+            guide.How.Add("One cast lands one fish. The shoal dives for a day. At Sill, cast again next Flourishing. Traps draw from the same stock and can still catch deep fish.");
         }
 
         internal bool Ready(Entity actor, Zone zone) => WorldResourceActions.ActorCurrent(actor, zone)
@@ -52,7 +53,7 @@ namespace CavesOfOoo.Core
         {
             if (stock == null) return null;
             int available = stock.AvailableAt(now);
-            if (available <= 0) return "The water is quiet. Try another pond.";
+            if (available <= 0) return "The water is quiet. A rested pond recovers one fish a day. Wait for strong rings or try another pond.";
             int remaining = stock.NetRecoveryTicks(now);
             if (remaining > 0)
             {
@@ -88,8 +89,11 @@ namespace CavesOfOoo.Core
                     direction = " " + SoundingRodPart.Bearing(edge.X - bank.X, edge.Y - bank.Y);
                 }
                 string title = $"cast net{direction} for {FishSpecies.NameOf(species)}";
+                string hint = SillPerchRun.Owns(anchor)
+                    ? "Land one fish now. The shoal dives. Cast again next Flourishing."
+                    : "Land one fish now. The rest of the shoal will stay deep for a day.";
                 var row = reason == null
-                    ? rows.AddActionWithHint(Name, title, Command(anchor, zone), "Land one fish now. The rest of the shoal will stay deep for a day.", time: ActionTime.OneAction)
+                    ? rows.AddActionWithHint(Name, title, Command(anchor, zone), hint, time: ActionTime.OneAction)
                     : rows.AddDisabled(Name, title, "cannot-cast", reason);
                 foreach (var c in shore) row.AtCell(c.X, c.Y);
             }

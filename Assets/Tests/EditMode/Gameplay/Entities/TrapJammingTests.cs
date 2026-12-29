@@ -162,6 +162,19 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void JamHintShowsWhichWedgeIsAtRiskBeforeTakingTheAction()
+        {
+            var trap = VisibleTrap();
+            Assert.That(JamRow().Hint, Does.Contain("No usable wedge").And.Contain("hatchet"));
+            var haft = ShapeHaft();
+            Assert.That(JamRow().Hint, Does.Contain("Would spend 1 rough field haft"));
+            var timber = Carry(Timber);
+            Assert.That(JamRow().Hint, Does.Contain("Would spend 1 salvaged timber"));
+            CollectionAssert.AreEquivalent(new[] { haft, timber }, Pack.Objects);
+            Assert.False(TrapJammingPart.IsJammed(trap));
+        }
+
+        [Test]
         public void OrdinaryTimberStillTakesPriorityOverAnEarlierRoughHaft()
         {
             var trap = VisibleTrap();
@@ -194,6 +207,7 @@ namespace CavesOfOoo.Tests
             }
             var before = Pack.Objects.ToArray();
 
+            Assert.That(JamRow().Hint, Does.Contain("No usable wedge"));
             Assert.False(ChooseRow(JamRow(), 11, 10));
             Assert.False(TrapJammingPart.IsJammed(trap));
             CollectionAssert.AreEqual(before, Pack.Objects);

@@ -107,7 +107,7 @@ namespace CavesOfOoo.Core
                 if (!At(worker, Current) && Ready(worker, source, rejoining: true))
                 {
                     // Post assignments own their return path. A displaced foot
-                    // traveler may only step back to the exact saved occurrence.
+                    // traveler must rejoin the exact saved occurrence.
                     var at = source.GetEntityCell(worker);
                     var actual = new TravelPoint(source.ZoneID, at.X, at.Y, at.Level);
                     var provider = Provider(worker);
@@ -127,9 +127,30 @@ namespace CavesOfOoo.Core
                         if (provider is IRejoinVisit visit)
                             return PendingVisit >= 0 ? visit.StepBack(this, source, at) : null;
                         if (worker.HasPart<CargoRoutePart>() || worker.HasPart<CargoAssignmentPart>()
-                            || worker.Parts.Exists(p => p is IRejoinVisit)
-                            || Current.ZoneID != source.ZoneID || !TravelPlanner.AreNeighbors(actual, Current)) return null;
-                        return source.GetCell(Current.X, Current.Y, Current.Level);
+                            || worker.Parts.Exists(p => p is IRejoinVisit) || Current.ZoneID != source.ZoneID) return null;
+
+                        // Stay clear until the dive ends. A bird left behind when
+                        // the player travels has no tactical turns to clear its mark.
+                        if (world.ActiveZone == source)
+                            foreach (var bird in source.GetReadOnlyEntitiesWithPart<StoopPart>())
+                                if (bird.GetPart<StoopPart>() is { } dive && dive.Quarry == worker
+                                    && turns.IsRegistered(bird) && LocalGatheringClaims.Alive(bird)
+                                    && source.LevelOf(bird) == Current.Level && dive.Shadows(source, Current.X, Current.Y))
+                                    return null;
+
+                        if (TravelPlanner.AreNeighbors(actual, Current))
+                            return source.GetCell(Current.X, Current.Y, Current.Level);
+                        // A diagonal dodge needs two legal cardinal steps back.
+                        // Take only the first this turn, even if it crosses the route.
+                        if (Math.Abs(at.X - Current.X) != 1 || Math.Abs(at.Y - Current.Y) != 1) return null;
+                        Cell Via(int x, int y)
+                        {
+                            var corner = new TravelPoint(source.ZoneID, x, y);
+                            return TravelPlanner.CanStep(world, worker, actual, corner, rules)
+                                && TravelPlanner.CanStep(world, worker, corner, Current, rules)
+                                ? source.GetCell(x, y) : null;
+                        }
+                        return Via(Current.X, at.Y) ?? Via(at.X, Current.Y);
                     }
                     if (StepBack() is not { } next) return Finish(JourneyOutcome.Waiting);
                     bool Allowed() => OwnTurn(worker, turns) && turns.OwnsJourneyAction(world, worker, source)

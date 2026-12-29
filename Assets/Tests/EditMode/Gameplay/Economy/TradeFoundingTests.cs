@@ -85,6 +85,68 @@ namespace CavesOfOoo.Tests
             return at;
         }
 
+        [Test] public void ExamineShowsThePortersActualLoadAndStopsClaimingItAfterADrop()
+        {
+            Open(64);
+            var worker = service.Worker;
+            var at = Meet(worker);
+            var order = worker.GetPart<FreightStopsPart>().Outward;
+            Assert.True(order.HoldsLot(worker));
+            var trip = worker.GetPart<JourneyPart>();
+            int step = trip.Cursor;
+            string Examine() => worker.GetPart<ExaminablePart>().BuildWorldExamineLine(worker.SpatialZone, at, player);
+            string loaded = Examine();
+            Assert.That(loaded, Does.Contain("Quillhold"));
+            Assert.That(loaded, Does.Contain("lamp oil").IgnoreCase);
+            at.IsVisible = false;
+            Assert.That(Examine(), Does.Not.Contain("Quillhold"));
+            at.IsVisible = true;
+
+            Assert.True(BusinessAction.Try(tx => order.TryDrop(worker, tx)));
+            Assert.True(order.LooseBeside(worker));
+            Assert.That(Examine(), Does.Not.Contain("lamp oil").IgnoreCase);
+            Assert.That(RoadReadout.Inspect(player, worker, at) ?? "", Does.Not.Contain("Heading").IgnoreCase);
+            Assert.AreEqual(step, trip.Cursor);
+            Assert.True(order.LooseBeside(worker), "Examining the porter cannot recover the goods.");
+        }
+
+        [Test] public void DirectionsRequireTheWorkersCurrentDuty()
+        {
+            Open(64);
+            var worker = service.Worker;
+            var at = Meet(worker);
+            var stops = worker.GetPart<FreightStopsPart>();
+            Assert.AreEqual(worker.GetPart<JourneyPart>().WorkID, stops.DutyID);
+            stops.DutyID = "other-delivery";
+            Assert.IsNull(RoadReadout.Inspect(player, worker, at));
+            Assert.That(worker.GetPart<ExaminablePart>().BuildWorldExamineLine(worker.SpatialZone, at, player),
+                Does.Not.Contain("Quillhold"));
+        }
+
+        [Test] public void BetweenTripsOnlyTheReturningPorterRemembersTheOtherCounterAfterContinue()
+        {
+            Open(64);
+            clock.AdvanceClock(WorldClock.DayLengthTicks);
+            Reload();
+            var worker = service.Worker;
+            Assert.False(worker.HasPart<JourneyPart>());
+            Assert.True(worker.GetPart<TravelMemoryPart>().Events.Any(e =>
+                e.Act == TravelAct.Counter && e.At.ZoneID == TradeFounding.Quillhold));
+            var at = Meet(worker);
+            string read = worker.GetPart<ExaminablePart>().BuildWorldExamineLine(worker.SpatialZone, at, player);
+            Assert.That(read, Does.Contain("Quillhold"));
+            Assert.That(read, Does.Not.Contain("carrying").IgnoreCase);
+            Assert.That(read, Does.Not.Contain("heading").IgnoreCase);
+
+            var other = scope.Factory.CreateEntity("GleanersPorter");
+            other.GetPart<RenderPart>().DisplayName = worker.GetPart<RenderPart>().DisplayName;
+            var zone = worker.SpatialZone;
+            Assert.True(zone.RemoveEntity(worker));
+            Assert.True(zone.AddEntity(other, at.X, at.Y));
+            Assert.That(other.GetPart<ExaminablePart>().BuildWorldExamineLine(zone, at, player),
+                Does.Not.Contain("Quillhold"));
+        }
+
         [Test] public void DirectionsRequireThePorterAndTheDatedReceiptStaysAtTheCounter()
         {
             Open(64);

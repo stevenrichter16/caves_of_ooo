@@ -46,6 +46,7 @@
         },
         {
           "Id": "corvin",
+          "DisplayName": "Corvin Thresker",
           "Role": "DiminishedHead",
           "Variant": "strategic-compromised",
           "Alive": true,
@@ -57,6 +58,7 @@
         },
         {
           "Id": "petra",
+          "DisplayName": "Petra Thresker",
           "Role": "RisingInheritor",
           "Variant": "earnest-blocked",
           "Alive": true,
@@ -68,6 +70,7 @@
         },
         {
           "Id": "maren",
+          "DisplayName": "Maren Thresker",
           "Role": "NamedAntagonist",
           "Variant": "sympathetic-corrupt",
           "Alive": true,
@@ -86,6 +89,7 @@
         },
         {
           "Id": "holt",
+          "DisplayName": "Holt, storehouse hand",
           "Role": "SilencedHelper",
           "Variant": "complicit-witness",
           "Alive": true,

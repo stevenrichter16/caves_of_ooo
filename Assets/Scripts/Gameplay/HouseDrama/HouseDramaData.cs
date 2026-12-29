@@ -175,6 +175,8 @@ namespace CavesOfOoo.Data
     public class NpcRoleData
     {
         public string Id;
+        /// <summary>Optional name for the living actor. The ID remains the key for witness facts.</summary>
+        public string DisplayName;
         public string Role;     // FoundationalDead | LostDead | DiminishedHead |
                                 // RisingInheritor | NamedAntagonist | SilencedHelper
         public string Variant;  // e.g. "strategic-compromised", "idealized-origin"

@@ -111,7 +111,10 @@ namespace CavesOfOoo.Core
             void Publish()
             {
                 reading.Arm();
-                MessageLog.AddAnnouncement(document.Title + "\n\n" + document.Text, reading);
+                string text = document.Text;
+                if (Concerns.ConcernWorld.Amendment(item) is string amendment)
+                    text += "\n\n" + amendment;
+                MessageLog.AddAnnouncement(document.Title + "\n\n" + text, reading);
                 if (actor.HasTag("Player")) facts?.SetFact(ReadFact(key), 1);
                 Diag.Record("event", "DocumentRead", actor: actor, target: item,
                     payload: new { documentId = key, source = document.Source });

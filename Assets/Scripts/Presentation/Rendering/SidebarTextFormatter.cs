@@ -15,6 +15,8 @@ namespace CavesOfOoo.Rendering
         {
             if (!cue.HasValue) return null;
             if (!controller) return cue.Value.Hint;
+            if (cue.Value.Direction == 9)
+                return "[A/RT] actions / " + (cue.Value.HarvestLabel ?? WorldAffordanceQuery.Verbs[cue.Value.VerbIndex]);
             switch (cue.Value.Command)
             {
                 case "Harvest": return cue.Value.HarvestLabel==null ? "[A] (LS neutral): menu / harvest"

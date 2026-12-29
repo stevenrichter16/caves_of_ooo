@@ -65,8 +65,12 @@ namespace CavesOfOoo.Tests
         public void RealSurfacePopulationObeysUrquManifestFlag(bool active)
         {
             var prior=NarrativeStatePart.Current;
+            var reputation=PlayerReputation.GetAll();
             try
             {
+                // This tests the manifest flag. Hostile tier-2 beasts are independently
+                // excluded from tier-4 Stillleaf by the population floor.
+                PlayerReputation.Set("Beasts",0);
                 var state=new NarrativeStatePart();NarrativeStatePart.Current=state;state.SetFact("UrquActive",active?1:0);
                 var f=GrovelandsCompositionTests.Factory();var m=new OverworldZoneManager(f,64);
                 var method=typeof(OverworldZoneManager).GetMethod("GetPipelineForZone",BindingFlags.Instance|BindingFlags.NonPublic);
@@ -80,7 +84,7 @@ namespace CavesOfOoo.Tests
                 var z=new Zone("Overworld.2.4.0");Assert.IsTrue(pipeline.Generate(z,f,new Random(1)));
                 Assert.AreEqual(active,z.GetAllEntities().Any(e=>e.BlueprintName=="SariSnake"));
             }
-            finally{NarrativeStatePart.Current=prior;}
+            finally{NarrativeStatePart.Current=prior;PlayerReputation.Restore(reputation);}
         }
         [TestCase(1)] [TestCase(2)]
         public void DirectLowerLoadKeepsRealReciprocalStaircase(int depth)

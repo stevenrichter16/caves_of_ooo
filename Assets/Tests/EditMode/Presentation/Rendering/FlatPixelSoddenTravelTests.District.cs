@@ -8,6 +8,81 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test] public void CutbankRibbonTurnsWithTheWatchedBoardsAndStopsBeforeBothApproaches()
+        {
+            var plan=SoddenDistrictPlan.Create(Crossing,65);
+            for(int y=6;y<=9;y++)
+            for(int x=38;x<=42;x++)
+            {
+                Add("Grass",x,y);
+                if(plan.ObjectAt(x,y)=="Duckboard") Add("Duckboard",x,y);
+            }
+            Add("SoddenPassagePost",40,7);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            int ribbon=MarshIndex("Ribbon");
+            Assert.AreEqual(ribbon+6,MarshFrame(paint.At(39,6)));
+            Assert.AreEqual(ribbon+10,MarshFrame(paint.At(40,6)));
+            Assert.AreEqual(ribbon+12,MarshFrame(paint.At(41,6)));
+            foreach(int x in new[]{39,41})
+            {
+                Assert.AreEqual(ribbon+5,MarshFrame(paint.At(x,7)));
+                Assert.AreEqual(ribbon+5,MarshFrame(paint.At(x,8)));
+                Assert.Less(MarshFrame(paint.At(x,9)),ribbon,"free stance");
+                Assert.IsNull(paint.DecorationAt(x,6),"clear turn above the post");
+            }
+            zone.GetCell(39,6).IsVisible=zone.GetCell(39,8).IsVisible=false;
+            paint.Dirty(39,6);paint.Dirty(39,8);paint.Step();
+            Assert.AreEqual(ribbon,MarshFrame(paint.At(39,7)),"no joins into fog");
+        }
+
+        [Test] public void CutbankRibbonCarriesItsGoldStitchesDownBothTurnsInBothPalettes()
+        {
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var pixels=(UnityEngine.Color32[])Read(Read(Read(env,"_peatWorks"),"atlas"),"endpoints");
+            int width=MarshIndex("Width"),columns=MarshIndex("Columns");
+            for(int light=0;light<2;light++)
+            {
+                int first=MarshIndex("Ribbon")+light*MarshIndex("Count");
+                UnityEngine.Color32 At(int mask,int x,int y)
+                    => pixels[((first+mask)/columns*24+23-y)*width+(first+mask)%columns*16+x];
+                var gold=At(10,1,6);
+                foreach(int mask in new[]{0,1,4,5,6,12})
+                {
+                    int left=0,right=0;
+                    for(int y=0;y<24;y++)
+                    for(int x=0;x<16;x++)
+                        if((mask==0 || y<6 || y>16) && gold.Equals(At(mask,x,y)))
+                        {
+                            if(x<8) left++; else right++;
+                        }
+                    Assert.Greater(Math.Min(left,right),0,$"missing paired studs at light {light}, mask {mask}");
+                }
+            }
+        }
+
+        [Test] public void CutbankOldSpanKeepsItsPaintWithoutANewTrailAcrossBareGrass()
+        {
+            for(int x=34;x<=46;x++) { Add("Grass",x,3);Add("Duckboard",x,3); }
+            Add("Grass",20,9);Add("Duckboard",20,9);
+            Add("Grass",21,9);Add("Grass",39,7);
+            Add("Grass",20,12);Add("Grass",40,21);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            int ribbon=MarshIndex("Ribbon");
+            for(int x=35;x<=45;x++) Assert.AreEqual(ribbon+10,MarshFrame(paint.At(x,3)));
+            Assert.Less(MarshFrame(paint.At(34,3)),ribbon);
+            Assert.Less(MarshFrame(paint.At(46,3)),ribbon);
+            var memory=(Array)typeof(Zone).GetField("LastSeenTerrain",I).GetValue(zone);
+            string Seen(int x,int y)=>memory.GetValue(y*Zone.Width+x).ToString();
+            Assert.AreEqual("Track",Seen(20,12));
+            Assert.AreEqual("Track",Seen(40,21));
+            Assert.AreEqual("Grass",Seen(21,9));
+            Assert.AreEqual("Grass",Seen(39,7));
+        }
+
         [TestCase(Crossing,18,11,"SoddenRouteNotice")]
         [TestCase(Crossing,36,2,"SoddenPassagePost")]
         [TestCase(SoddenDistrictPlan.StopZoneID,34,6,"SoddenDressingBench")]

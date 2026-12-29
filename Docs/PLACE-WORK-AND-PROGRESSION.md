@@ -20,6 +20,20 @@ stuff. Design first, plan, then implement."
 
 ---
 
+## The two scribes
+
+Tine's personal copy takes three portions of writing ink. Each is one sealed vial or 25 blots together in a suitable vessel. Marrowstye has a root-ink desk. Reading the Felling instead gives the traveler a third hand to bring back to the original scribe. Hollin among Quillhold’s shelves has her own reason to ask about missing words. Her work requires neither copy job.
+
+For the copy lamps at Quillhold, three measures may combine bottled lamp oil and settled oil. The flasks and unused liquid stay with the traveler. Reading the First Account condition report counts on the next turn unless the oil has been handed over first. Only oil lights the original desks. Borrow a flame there with an unlit fueled torch or wickrush candle and check the scribe's next consignment. Both jobs here pay the same 3 Ink in currency and 50 XP on reporting. [Matched readings and payments](Verification/FirstTenHours/Desk.md)
+
+## Sill’s well and the contract
+
+Water from the main well in Sill or Wellmeet is usable during purification or after repair. When the rite lapses, drinking and filling stop together. Examine the rim for the keeper and options. Wellmeet's second well has its own supply. Guest-right and physical water checks still apply. See [well filling](WELL-FLASK-FILLING.md).
+
+People named on inspection are visible local residents. Their bearings are measured from the rim and expire when the view closes. A prior word in the water opens a separate question with Sill’s elder. Ordinary repeated water films on a drenched bystander leave room in the log for other events. The player and combat feedback keep the original messages.
+
+Teaching a caretaker can change the last recorded repair method before the journal ticks. When the improved site has its own standing Concord contract, that contract still counts for the underlying work. It cannot also confer hand-repair credit. [Matched repair and teaching orders](Verification/FirstTenHours/Sill.md)
+
 ## 1. Evidence (seed 64 census, 2026-10-30)
 
 A whole-world probe generated all 400 surface zones plus underground floors 1–3
@@ -547,6 +561,20 @@ slope indicator should be re-tiered with stats to match.
 
 ## C2 — Concern conversation (implemented 2026-10-31)
 
+**2026-12-21 · Personal work**. A house actor who borrows an office blueprint keeps
+their authored role and any open work they actually gave in a previous save. They
+cannot issue new work for that office. Tine's last copy belongs to its recorded
+giver. The report row in the journal names the person or the responsible office and
+place. The stage ID remains stable. Personal greetings use the same issuer and
+the recorded approach, including after Continue.
+
+An approach can have immediate `Outcome` actions or `ReportEffects` that need the
+completed handover of information. The journal and preview cannot publish a
+private reading. In Tine ink handed over at the counter can finish a copy on
+the next turn. A reading in Quillhold still needs a storyteller in Tine. The
+recipient can write it in the margin without changing her own memory. See
+[the two copies](Verification/FirstTenHours/Tine.md).
+
 **Ships:** `ConcernConversation.AppendChoices`, a dynamic choice provider called
 from `ConversationManager.RefreshVisibleChoices`, on the authored start node only,
 for a speaker standing in the concern's own place:
@@ -722,6 +750,13 @@ Concern outcomes set conditions with `SetPlaceCondition "Place:Condition"`;
 listed in another's `Next` is raised only once that one is completed (reported,
 not merely worked).
 
+A graded repair counts all usable measures in the pack, excluding reserved
+freight. With a surplus the action shows how much will remain. F1 shows
+the proposed payment, using fire clay first. A village firebox still
+requires fire clay. Its disabled action points to the elder for the missing
+guide. Ask for the guide separately from asking about the oven's condition.
+A reminder after the handover cannot replace a lost copy.
+
 **Sill content:** by hand, the well lowers Sill's prices (×0.97), keeps the well
 keeper selling waterskins, and is talked about in Gantry and Tine. The oven keeps
 the farmer selling toasted emberwheat, and the lantern keeps the warden selling
@@ -745,15 +780,33 @@ existed, so the order-dependence predates this work.
 
 ## W1a — Tier-1 content: Sill's arc, Gantry, Tine (implemented 2026-10-31)
 
+### Later changes to commitment
+
+* Gantry lets you inspect the posted copy before deciding. The registrar
+  records either count immediately. After the next objective update the
+  posted sheet shows the matching seal. Existing rulings stand.
+* An approach with `DecisionReceipt` sets and checks its own done fact.
+  This closes conflicting offers through the normal transaction boundary.
+  Ordered `Read.Amendments` match existing local conditions only on the
+  original posted page. A loose historical copy keeps its original text.
+* Tally's actual marked notice replaces pickup instructions with
+  `Carry.InPackObjective` in the live journal and elder's checklist.
+  An ordinary sealed letter cannot do this. The alternative payment remains.
+  Pickup defaults to Back. A committed choice shows the next report in Q
+  immediately, even before the storylet advances on the next world turn.
+* In Slip the warden explains both outcomes before acceptance. Reading
+  the names settles the job at the next objective check unless the oil
+  has already been handed over. The wall remains readable either way.
+
 **Ships (5 new concerns, 8 in all):**
 
 | Concern | Owner | Approaches | Each leaves behind |
 |---|---|---|---|
 | `sill.tithe` The Bridge Money (after `sill.well`) | Elder | Carry the elder's letter to the Gantry registrar · Read the road-tithe roll at Gantry · Pay 30 drams | a new hand on the roll (prices ×0.98, Gantry hears) · Sill stops paying · Sill paid, still no bridge |
-| `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
+| `gantry.manifest` The Sixth Crate | Gantry registrar | Read the posted manifest and vouch for six at the registrar · Countersign the exchange's count | caravans trust Gantry (Tent-Right +5, Concord −3, Wellmeet hears) · the exchange is grateful (prices ×0.95, Concord +5, Tent-Right −5, Wellmeet warns of short counts) |
 | `gantry.cloth` The Torn Guest-Cloth | Tent-Right host | Restore the guest pole (cloak + oak stake) · Supply four starapples | shade under the cloth again (Tent-Right +5, Wellmeet hears) · the guest bowl filled, the cloth still down |
 | `tine.weir` The Gapped Weir | Elder | Restore the weir with 2 lengths of salvaged timber, 2 sound oak or rough field hafts in any mix, and a carried hatchet. Patch with 1 timber or book the Concord for 45 drams. | Perch sold again (merchant keeps 4), prices ×0.97, Sumphold and Sill hear. Concord catch-tax prices ×1.04. |
-| `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three ink vials · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |
+| `tine.scribe` The Scribe's Last Copy | Scribe (retired Palimpsest) | Supply three writing ink portions · Read the Felling account at Quillhold | she finishes her copy, gap and all · a new margin, Quillhold hears; she gives her old plaque-wall copy (Codex05) |
 
 New content: two place sites (Tine weir, Gantry guest pole), two place documents
 (the posted manifest, the road-tithe roll), `LakePerch`, eleven place conditions,
@@ -788,7 +841,7 @@ revised to name the W1 place documents.
 | Concern | Owner | Approaches | Each leaves behind |
 |---|---|---|---|
 | `posy.composition` The Unfinished Composition | Elder (Bower-Folk) | Supply 2 pitchpod resin · Settle: be held in the composition for an evening | the piece sealed, Gantry hears (Bower-Folk +4) · people stand where you stood (Bower-Folk +8) |
-| `quillhold.lamps` The Dark Copy-Desks | Scribe | Supply 3 lamp oil · Read the First Account's condition report | desks lit, the scribe sells ink, prices ×0.98 · the report's last line, Tine hears; paid in 3 ink |
+| `quillhold.lamps` The Dark Copy-Desks | Scribe | Supply 3 measures of lamp oil or settled oil · Read the First Account's condition report | desks lit, the scribe sells ink, prices ×0.98 · the report's last line, Tine hears · 3 Ink currency either way |
 | `tally.account` An Outstanding Account | Elder (Concord) | Carry the notice to the farmer at Sill · Settle 25 drams for her | Sill's farmer dunned · her debt cleared (Sill ×0.98, Concord +3); a spoken refusal is a formal default (Concord −3) |
 | `marrowstye.wing` The Disused Wing | Curation intake filer | Read what the Catchers left (codex-08) · Carry the cards to the Salt-Vault indexer | the wing filed under Catchers, the Salt-Vault hears · the cards voided |
 | `sumphold.cut` The East Cut | Peat cutter | Confront three bandfrogs in the cut east of town · Settle 30 drams for the Concord's pest man | the cut worked, prices ×0.97, Tine hears · the pest man's share, prices ×1.03 |
@@ -1334,3 +1387,39 @@ the fishing village in the existing geography, and the Concord contract
 follows its ordinary exchange and obligations.
 [Geography](../Lore/History/02_Geography.md) · [Concord](../Lore/Factions/04_SaccharineConcord.md)
 [Verification](Verification/MachineSystems/TineWeirStock20261125/README.md)
+
+## First ten hours · 21 December 2026
+
+Sill and Marrowstye distinguish private reading from news reported to the original giver. The two approaches use ReportEffects for the latter. A marked outgoing delivery remains possible after reading en route. A registrar's amendment appears on the actual chained roll only. The handover and payment still commit at their source. On new Sill courts with a clear approach the two existing well residents can start on dry ground beside the well. See [the playthrough](Verification/FirstTenHours/Records.md).
+
+[The keeper and the filer](Verification/FirstTenHours/Bank.md) covers same-turn repairs, local and offsite reports and late arrivals at Sill. OfferRequires is checked on display and commitment. A finished site reports its actual method while the journal waits for a turn. A resident assigned to a different settlement cannot spend supplies here on their home site. New Sill court posts limit only idle furniture bookings to five squares from the current home. Fighting, fleeing and other duties can still take people away.
+
+Reading in the issuer’s own town with marked cards in hand leaves the delivery open. The journal names the filer who can take the account. A voluntary report closes that route to the central office without surrendering the physical cards. The central office alone can consume the delivery and void the records. An old choice that has already reached report stays there.
+
+[The last supper](Verification/FirstTenHours/Suppers.md) follows the actual provisioner away from the shop. A stationary shopkeeper with managed staples now looks for idle furniture within two squares of the current post unless explicitly assigned another radius. Someone already seated beyond the limit gets up on an idle turn and uses the existing route home. Hostility and duty still take precedence. No seat, job or home is reassigned on load.
+
+[One sheaf or two](Verification/FirstTenHours/Sheaf.md) compares Orven's advice and the real kitchen bill. With a working pan after introductions, he explains the free oven and two-sheaf parcel before trade. This makes no claim about whose grain he has or whether he has any for sale.
+
+[The second filling](Verification/FirstTenHours/Rim.md) connects the glade basin, a fired flask and the tied beds. Only an empty basin with the local lined well to its east gives that direction. It discloses no repair state. The seedkeeper distinguishes soft ground from prepared soil and refers the visitor to current stock. A growing crop offers vessel advice on an exact prepared bed. Public unprepared rows still take Conjure Rain.
+
+[The two banks](Verification/FirstTenHours/Banks.md) pairs a net with the possible uses of frost lichen. Look or preview a cast to check the species. The ordinary one-day dive, thin stocks, empty stock and seasonal cast at Sill have distinct advice. A cold hearth explains the heat requirement with a frozen blade in hand or in the pack.
+
+[The price of a plank](Verification/FirstTenHours/Thaw.md) compares a cooked, fresh and post-patch sale at the same tick. With a blade in hand or pack the fish buyer can suggest the planned Wayside oven. Trade and deal rows identify rented gear and show the refund from the actual loan. A quartermaster can take a loan from another quartermaster. The existing transfer veto remains in force.
+
+[One pinch, two flasks](Verification/FirstTenHours/Pinch.md) covers the Frost brew and the distinct cold-proofing recipe. In the world forge menu a selected weapon and coating show the maximum durability cost, damaging-hit chances and resistance caveat. The preview uses the same temper specification and floor as the actual operation. A pair of fish lacking salt suggests ore caches or barter. The woven bedroll shares the portable kit ground requirements and shows its own management instructions when installed.
+
+[Trap and stakes](Verification/FirstTenHours/Brace.md) follows the actual payment plan into the weir action, elder's offer and dressing bench. At the weir, sound oak goes before rough field hafts. The bench prefers two intact timber lengths. Both previews name the actual mix when payment is possible. Each repair checks the pack again on commitment.
+
+[The counter after the booking](Verification/FirstTenHours/Booking.md) compares the same sale to a quartermaster before and after the Concord takes the work. New timber goes to the shelf at ordinary rates while a contract is pending. Existing contributions stay recorded. The inn still needs fish until the repair. Finite patch requests now give the duration from the project's own terms.
+
+[Last shift](Verification/FirstTenHours/Tally.md) follows an outstanding timber order from Tine to the abandoned works and back. The quartermaster and full weir inspection give the route while all three stops are eligible and the order is active. They do not query the far locker. A traveler who brings two stakes can spend the four frame timbers on both permanent repairs and leave the mallet kit intact.
+
+### A visit home with a sealed letter
+
+A personal concern may supply an `OpeningQuestion` for the offerable reply. Sill’s elder gets “What bridge?” The generic reply remains available for other offers and withheld work. A report with a competing delivery names the item that stays with the traveler.
+
+For the two authored `IfReadCanSettle` alternatives with report effects, the bearer may keep the original parcel and knowledge together until giving an explicit report, completing a delivery or making a supported settlement. Crossing the issuer's town cannot act as a report. The recorded giver still matters. A traveler without the cargo keeps ordinary reading progress. Existing closed work stays closed. [Matched Gantry and Marrowstye trips](Verification/FirstTenHours/Bridge.md).
+
+A fight under a witness's pacing goal can already be over. A bystander wading while drenched then gets the same quiet water refresh as a bystander on an ordinary walk. A live fight or flight anywhere in the goal stack still keeps the coating messages. [Bank replay and controls](Verification/FirstTenHours/Burrow.md).
+
+At Sill the owner can mention an evening shortage and the pen. A funded order can affect this round only while one more serving would meet the actual target and the work is still ahead. A signature leaves the food in your pack. Open the buyer's menu again to hand it over. A late serving can be payable after the harvest. Look at the pen and the curer, or examine the rack through Everything here. A quiet pen can also mean a missed shift or an absent business. After a missed round, the empty rack points to tomorrow. [Matched visits](Verification/FirstTenHours/Wicket.md).

@@ -17,7 +17,16 @@ namespace CavesOfOoo.Core
         // ── reader contract (Docs/MACHINE-READERS.md) ──
         public ReaderScope Scope => ReaderScope.Both;
         public int Order => 20;
-        public string DescribeState(DescribeContext context) => Describe();
+        public string DescribeState(DescribeContext context)
+        {
+            // The standard pan already prints its bill under Description.
+            // Keep custom or missing prose independent of that assumption.
+            var examine = ParentEntity?.GetPart<ExaminablePart>();
+            if (State == "Idle" && examine != null && examine.ParentEntity == ParentEntity
+                && (examine.Text == BrokenPanDescription || examine.Text == FormerBrokenPanDescription))
+                return "Wrapped meal: heal 3d4 and stop ordinary bleeding in one action. Free toast gives more healing (6d4 over two servings) and leaves you the pulp.";
+            return Describe();
+        }
         public bool OwnsInventoryReceipt(string command) => command == StartCommand && ParentEntity?.GetPart<KitchenBatchPart>() == this;
 
         public override string Name => "KitchenBatch";
@@ -254,7 +263,7 @@ namespace CavesOfOoo.Core
         bool StaffAvailable(Zone zone, Entity actor, Entity invalidating = null) => Worker.GetPart<BrainPart>()?.ParentEntity == Worker
             && Worker.GetPart<InventoryPart>()?.ParentEntity == Worker && (Worker == invalidating || Alive(Worker))
             && Worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() != true
-            && SpatialQuery.Distance(zone, Worker, ParentEntity) <= 2 && Friendly(Worker, actor);
+            && AtCounter(zone, Worker, ParentEntity) && Friendly(Worker, actor);
         bool LiveStructure(Entity invalidating = null)
         {
             foreach (var owner in new[] { ParentEntity, Escrow, Pickup })
@@ -292,19 +301,33 @@ namespace CavesOfOoo.Core
             }
             return selected;
         }
-        bool StartContext(Entity actor, Zone zone) => !reconciling && Bound(zone) && State == "Idle" && LiveStructure()
-            && ActorAvailable(actor, zone) && StaffAvailable(zone, actor) && JobOrdinal >= 0 && JobOrdinal < int.MaxValue
-            && WorldClock.CurrentTick >= 0 && WorldClock.CurrentTick <= int.MaxValue - PreparationTicks
-            && Escrow.GetPart<ContainerPart>().Contents.Count == 0 && PickupCanReceive(Pickup.GetPart<ContainerPart>())
-            && TradeSystem.GetDrams(actor) >= Fee && TradeSystem.GetDrams(Worker) <= int.MaxValue - Fee;
+        internal static bool AtCounter(Zone zone, Entity worker, Entity pan) => SpatialQuery.Distance(zone, worker, pan) <= 2;
         static bool PickupCanReceive(ContainerPart pickup) => pickup?.Contents?.Count == 0 && pickup.MaxItems != 0 && !pickup.IsLocked;
 
         /// <summary>Pure availability query: never advances time, creates output or consumes.</summary>
-        public bool CanStart(Entity actor, Zone zone)
+        public bool CanStart(Entity actor, Zone zone) => Offer(actor, zone, out _);
+        bool Offer(Entity actor, Zone zone, out string refusal)
         {
-            if (!StartContext(actor, zone)) return false;
-            var selected = SelectInputs(actor); var container = Escrow.GetPart<ContainerPart>();
-            return selected != null && (container.MaxItems < 0 || container.MaxItems >= selected.Count);
+            refusal = null;
+            if (reconciling || !Bound(zone) || State != "Idle" || !LiveStructure() || !ActorAvailable(actor, zone)
+                || JobOrdinal < 0 || JobOrdinal == int.MaxValue || WorldClock.CurrentTick < 0
+                || WorldClock.CurrentTick > int.MaxValue - PreparationTicks) return false;
+            var tray = Escrow.GetPart<ContainerPart>();
+            if (!StaffAvailable(zone, actor) || TradeSystem.GetDrams(Worker) > int.MaxValue - Fee)
+                refusal = "No cook can take this order now. The cook must be within two steps of the pan.";
+            else if (tray.Contents.Count != 0 || !PickupCanReceive(Pickup.GetPart<ContainerPart>()))
+                refusal = "The kitchen needs both trays empty and the pickup tray open.";
+            else if (TradeSystem.GetDrams(actor) < Fee)
+                refusal = $"The cook charges {Fee} drams for a wrapped meal.";
+            else
+            {
+                var selected = SelectInputs(actor);
+                if (selected == null)
+                    refusal = "Bring two emberwheat sheaves and one claspbean pulp. Harvest ripe claspbean for pulp.";
+                else if (tray.MaxItems >= 0 && tray.MaxItems < selected.Count)
+                    refusal = "The tied tray has no room for all those stacks.";
+            }
+            return refusal == null;
         }
         public bool TryStart(Entity actor, Zone zone) => CanStart(actor, zone)
             && InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(ParentEntity, StartCommand), actor, zone).Success;
@@ -314,7 +337,13 @@ namespace CavesOfOoo.Core
             var actor = e.GetParameter<Entity>("Actor"); var zone = e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone;
             if (e.ID == "GetInventoryActions")
             {
-                if (CanStart(actor, zone)) e.GetParameter<InventoryActionList>("Actions")?.AddAction("KitchenBatch", "prepare field meal (2 grain, 1 claspbean, 2 drams)", StartCommand, 'b', 20);
+                var actions = e.GetParameter<InventoryActionList>("Actions");
+                string label = $"prepare field meal (2 grain, 1 pulp, {Fee} drams)";
+                if (Offer(actor, zone, out string refusal))
+                    actions?.AddActionWithHint("KitchenBatch", label, StartCommand,
+                        $"Ready in {PreparationTicks} ticks. One bite heals 3d4 and stops a bleed. If interrupted, the fee is kept. Look on the pan for leftover ingredients.", 'b', 20);
+                else if (refusal != null)
+                    actions?.AddDisabled("KitchenBatch", label, "kitchen-unavailable", refusal, 'b', 20);
                 return true;
             }
             if (e.ID != "InventoryAction" || e.GetStringParameter("Command") != StartCommand) return true;

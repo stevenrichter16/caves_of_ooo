@@ -39,7 +39,7 @@ namespace CavesOfOoo.Core
             new[] { "InkVial", "GrimoireCopy", "Codex04" }, new[] { 1, 1, 1 },
             new[] { "WardGleamGrimoire", "WateringGrimoire", "PurifyWaterGrimoire", "MendingRiteGrimoire" }, "Quillhold",
             new ProjectSupply("DryingBreezeGrimoire",
-                "Supply the copy-room lamps to add drying books to future consignments.",
+                "Without oil for the copy lamps, no drying books in the next consignment.",
                 "Copy-room lamps supplied: drying joins the next consignment.",
                 "Copy-room supply included: an extra drying book in each new consignment.", condition: "Quillhold.DesksLit"));
         // Heaviest rotating pair is a hearth and a grenade. The inventory
@@ -180,7 +180,7 @@ namespace CavesOfOoo.Core
         internal static string Key(Entity owner, Entity item) => LotKey(owner, item, null);
         internal static string LotKey(Entity owner, Entity item, CommercialLotPart reservation)
         {
-            if (item == null || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
+            if (item == null || CompanionLoans.Borrowed(item) || item.HasTag("NoTrade") || item.GetPart<CommercePart>()?.Value <= 0
                 || item.GetPart<CommercePart>() == null || item.GetStatValue("Hitpoints", 1) <= 0) return null;
             return InventoryItemGroups.CaptureMerchantIdentity(owner, new InventoryScreenData.ItemDisplay
             { Item = item, Name = item.GetDisplayName(), Category = "", State = "", StackCount = BarterDeal.Units(item) }, reservation);
@@ -764,6 +764,57 @@ namespace CavesOfOoo.Core
                 s.LastStapleTick = stapleTick; s.BonusApplied = bonus; s.Specials = members; s.SpecialKeys = keys;
             }
         }
+        // Asking a keeper reads the existing shelf. It never advances a consignment.
+        internal static string ShopReply(Entity merchant, Entity actor, Zone zone, string conversation, string node)
+        {
+            var manager = WorldLocationContext.For(zone);
+            if (manager?.ActiveZone != zone || !SillCourtComposition.MatchesSite(manager, zone.ZoneID)
+                    && !(zone.ZoneID == CinderholdCompositionPlan.ZoneID && merchant.GetProperty("SettlementId") == zone.ZoneID)
+                || !CommercialExchange.Beside(actor, merchant)
+                || !WorldResourceActions.DisclosedGroundOccupant(merchant, zone, zone.GetEntityCell(merchant))
+                || string.IsNullOrEmpty(merchant.GetProperty(TraderRestockSystem.StockOrigin))) return null;
+            var profile = ProfileFor(merchant);
+            if (conversation == "Shop_Provisioner" && merchant.BlueprintName == "Provisioner"
+                && zone.ZoneID == TradeFounding.Sill && profile == Provisioner)
+            {
+                var stock = CommercialStock.Read(merchant, node == "LampOil" ? "LampOil" : "DriedMeat");
+                if (stock.Owner != merchant) return null;
+                if (node == "LampOil") return OilReply(merchant, stock);
+                var board = merchant.GetPart<MarketRequestPart>();
+                if (board?.ParentEntity == merchant && board.DriedMeatGreeting(actor, zone) is string line) return line;
+                int count = stock.Uncommitted;
+                if (board?.ParentEntity == merchant && board.EveningCount(count) is string countLine) return countLine;
+                if (count == 0) return "No dried meat to spare today. Have you any to sell?";
+                string servings = count == 1 ? "one serving" : count + " servings";
+                return $"I count by suppers. I’ve got {servings} of dried meat unclaimed. How far are you going?";
+            }
+            if (conversation != "Shop_Weaponsmith" || merchant.BlueprintName != "Weaponsmith"
+                || !HasWeaponWorkshop(profile) || !CounterAvailable(merchant)) return null;
+            var input = NextWorkshopInput(merchant);
+            var material = WorkshopQuenchStock.MaterialOf(input);
+            string blade = material != null ? $"I’ve set out {material.Name} for my next long sword. A blade quenched in it {material.Promise}."
+                : input?.BlueprintName == "ChoirIron" ? "Choir-iron for the next long sword. That edge bites deeper into fungus."
+                : WorkshopQuenchStock.InTransit(merchant) > 0 ? "I’m waiting on a delivery for the quench. Have a look at the rack."
+                : $"Mind the sparks. I quench long swords with {WorkshopQuenchStock.AcceptedNames}. Got any to sell?";
+            var order = merchant.GetPart<MerchantPickupPart>();
+            return order?.ParentEntity == merchant ? blade + order.QuenchPickupGreeting(zone) : blade;
+        }
+
+        static string OilReply(Entity merchant, CommercialStock stock)
+        {
+            // The export floor is for carriers. A walk-in buyer can take the last free bottle.
+            int count = stock.Uncommitted;
+            string bottles = count == 1 ? "one bottle" : count + " bottles";
+            string shelf = count == 0 ? "Lamp oil? None to spare." : $"I can spare {bottles} of lamp oil.";
+            if (stock.Ordinary > count || merchant.GetPart<InventoryPart>().Objects.Any(i =>
+                i?.BlueprintName == "LampOil" && CommercialLotPart.Held(i)))
+                shelf += " I keep the freight apart.";
+            string source = merchant.GetPart<LocalSupplyPart>()?.ReedfrogShift() != null
+                ? "At Dusk, watch for our strainer walking to the reedfrog pen. If we’re short, we may press at the end of Dark."
+                : "Bottles change hands. I can’t swear who pressed each one.";
+            return shelf + "\n" + source + "\nQuillhold’s east and a little north. Ask the scribe if the copy lamps need three measures.";
+        }
+
         public static string Describe(Entity merchant)
         {
             var state = merchant?.GetPart<MerchantStockPart>(); if (state == null) return "";
@@ -786,6 +837,9 @@ namespace CavesOfOoo.Core
             if (state.BonusApplied && project.WorksWhilePatched && !supplied)
                 return "The last lot was supplied before the repair failed. " + project.Unmet;
             if (state.BonusApplied) return project.Included;
+            if (!supplied && profile == Scribe && merchant.SpatialZone is { } town
+                && SettlementManager.Current?.HasExistingCondition(town.ZoneID, "Quillhold.ReportCollated") == true)
+                return "First Account report collated. The copy lamps remain dark.";
             return supplied ? project.Ready : project.Unmet;
         }
     }

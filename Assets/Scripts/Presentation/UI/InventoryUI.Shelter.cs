@@ -69,7 +69,7 @@ namespace CavesOfOoo.Rendering
             _ledgerModalBounds = LedgerPaintRect(frame);
             LFrame(frame, LBorder, LPanel);
             LBox(new Rect(100, 60, 5, 66), LGold);
-            bool pad = NativeGamepadInput.IsConnected;
+            bool pad = NativeGamepadInput.ShowHints;
             string name = _itemActionPopup.Item.GetDisplayName();
             LLabel(new Rect(134, 76, 510, 38), $"{name}    /    {_site.Size} by {_site.Size}", LInk, 30);
             LLabel(new Rect(674, 80, 157, 34), _site.Side, LGold, 22);

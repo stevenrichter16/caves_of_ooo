@@ -61,6 +61,8 @@ namespace CavesOfOoo.Tests
             using var cash = Journal("accounts");
             using var days = Journal("worlds");
             using var stocks = Journal("stocks");
+            using var intake = Journal("intake");
+            intake.WriteLine("seed,day,staffed,animals,breeders,births,culled,gathered,held,preserved,gateClosed,paid,sold");
             using var pans = Journal("saltworks");
             pans.WriteLine("seed,day,staffed,brineSupplied,brineLeft,dried,ready,gathered,carried,sold,received,consumed");
             using var curing = Journal("curing");
@@ -193,6 +195,30 @@ namespace CavesOfOoo.Tests
                     + $"{Harvest("FrogOil")},{Harvest("SootrootPulp")},{Harvest("PitchpodResin")},{Harvest("RawMeat")},{Harvest("PaleSalt")},{Harvest("Starapple")},{fruit},"
                     + $"{world.GetPart<JourneySchedulePart>().Workers.Count}");
                 Assert.AreEqual(opening, money, at);
+                string RabbitStock(Entity keeper, int batches)
+                {
+                    var run = crops.SingleOrDefault(s => s.Worker == keeper && s.Goods == "RawMeat");
+                    if (run?.Source.GetPart<BreedingPenPart>() is not { } rabbits)
+                        return $"{at},0,0,0,0,0,0,0,{batches},";
+                    var stock = run.Source.GetPart<TendedPenPart>().Stock().ToArray();
+                    int heldRaw = Units(keeper, run.Goods), taken = run.Crop.Gathered;
+                    int breeders = stock.Count(a => a.HasTag("Breeder"));
+                    bool shut = run.Source.GetPart<DoorPart>().IsClosed;
+                    Assert.AreEqual(2, breeders, at);
+                    Assert.AreEqual(3 + rabbits.Births - rabbits.Culled, stock.Length, at);
+                    Assert.AreEqual(rabbits.Culled, taken, at);
+                    Assert.AreEqual(batches + heldRaw, taken, at);
+                    return $"{at},1,{stock.Length},{breeders},{rabbits.Births},{rabbits.Culled},{taken},{heldRaw},{batches},{shut}";
+                }
+                var charge = client?.Counter.GetPart<PaidCounterWorkPart>();
+                var sale = client == null ? null : LocalExportPart.Find(client.Counter, client.Sale);
+                intake.WriteLine($"{RabbitStock(client?.Customer, client?.Batches ?? 0)},{charge?.Completed ?? 0},{sale?.Sold ?? 0}");
+                if (client?.Rack != null)
+                {
+                    Assert.AreEqual(client.Batches, charge.Completed, at);
+                    Assert.AreEqual(client.Batches, sale.Sold, at);
+                    Assert.AreEqual(charge.LastLotID, sale.LastInput, at);
+                }
                 var gate = map.GetZone(TradeFounding.Sill).GetReadOnlyEntitiesWithPart<BreedingPenPart>()
                     .SingleOrDefault(g => g.GetPart<TendedPenPart>().Species == "DomesticRabbit");
                 if (gate != null)

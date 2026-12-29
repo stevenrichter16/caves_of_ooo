@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
             _controllerLabelsDrawn = 0;
             if (SpellFxSettingsPanel.IsOpen) { _controllerHighlighted = false; return; }
             if(RenderThrowControls())return;
-            if (!NativeGamepadInput.IsConnected || !isActiveAndEnabled || PlayerEntity == null
+            if (_inputState == InputState.LookMode || !NativeGamepadInput.ShowHints || !isActiveAndEnabled || PlayerEntity == null
                 || CurrentZone == null || TurnManager == null || ControllerContext() == GamepadInputContext.Menu || ControllerContext() == GamepadInputContext.Skills)
             { _controllerHighlighted = false; return; }
             if (_controllerHintStyle == null)
@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
                 : new Rect(0, 0, Screen.width * .7f, Screen.height * .8f);
             string hint = _inputState == InputState.Normal
                 ? "LS direction · RT step / wait · A use · X ability · Menu character · View pause"
-                : _inputState == InputState.LookMode || _inputState == InputState.ThrowTargeting
+                : _inputState == InputState.ThrowTargeting
                     ? "Sticks / D-pad cursor · A / RT confirm · B back"
                     : "LS direction · A / RT confirm · B cancel";
             if (_controllerTravel != ControllerTravelMode.None) hint = "Travelling / waiting — any input stops";

@@ -11,11 +11,23 @@ namespace CavesOfOoo.Core
         public static bool Retain(string id)=>SoddenDistrictPlan.IsSupportedZone(id);
 
         // Visited sites keep their original saved notices. Correct only their stock route directions at read time.
-        internal static string DescribeCutbankRoutes(Entity owner, string text)
+        internal static string DescribeDistrictDirections(Entity owner, string text)
         {
             Zone zone = owner.SpatialZone;
-            if (text == null || zone?.ZoneID != SoddenDistrictPlan.CrossingZoneID)
-                return text;
+            if (text == null || zone == null) return text;
+            if (owner.BlueprintName == "SoddenRouteNotice" && owner.GetProperty(SoddenDistrictBuilder.RoleKey) == "notice")
+            {
+                if (zone.ZoneID == SoddenDistrictPlan.WorksZoneID && text == SoddenDistrictBuilder.OldWorksTally)
+                    return SoddenDistrictBuilder.WorksTally;
+                if (zone.ZoneID == SoddenDistrictPlan.StopZoneID && text == SoddenDistrictBuilder.OldShelterNotice)
+                    return SoddenDistrictBuilder.ShelterNotice;
+            }
+            if (zone.ZoneID != SoddenDistrictPlan.CrossingZoneID) return text;
+
+            if (owner.BlueprintName == "SoddenPassageGuard"
+                && owner.GetProperty(SecondExplorationSites.RoleKey) == "cutbank-guard")
+                return text.Replace("Pay before entering, take the longer boards, or wade.",
+                    "Pay before entering, take the free south bank or wade.");
 
             var cell = zone.GetEntityPosition(owner);
             if (owner.BlueprintName == "SoddenRouteNotice" && cell == (18, 11)

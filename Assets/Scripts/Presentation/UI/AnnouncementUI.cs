@@ -47,7 +47,9 @@ namespace CavesOfOoo.Rendering
         private readonly List<string> _titleLines = new List<string>();
         public AnnouncementDocument Document { get; private set; }
         public int CurrentPage => _pageIndex;
-        public string FooterText => BuildFooter(NativeGamepadInput.IsConnected);
+        private bool? _controls;
+        private bool ControllerFooter => _controls ?? NativeGamepadInput.ShowHints;
+        public string FooterText => BuildFooter(ControllerFooter);
         private struct LedgerLine
         {
             public string Text; public Color Color; public string Label; public bool Heading;
@@ -124,9 +126,10 @@ namespace CavesOfOoo.Rendering
         }
         internal void OpenPrompt(string title, string message) => Open(message, null, null, title);
 
-        internal void Open(string message, DocumentReadAudio reading, AnnouncementDocument document, string promptTitle = null)
+        internal void Open(string message, DocumentReadAudio reading, AnnouncementDocument document, string promptTitle = null, bool? controls = null)
         {
             if (string.IsNullOrEmpty(message)) return;
+            _controls = controls;
             _isPrompt = promptTitle != null;
             _documentAudio=reading;
             _message = message;
@@ -135,7 +138,7 @@ namespace CavesOfOoo.Rendering
             _showDetails = false;
             _pageIndex = _overviewPage = 0;
             _titleLines.Clear();
-            WrapText(promptTitle ?? document?.Title ?? "Field notes", 32, _titleLines);
+            WrapText(controls.HasValue ? message : promptTitle ?? document?.Title ?? "Field notes", 32, _titleLines);
             BuildPages();
             _portrait = default;
             if (Application.isPlaying) RefreshPortrait();
@@ -147,7 +150,25 @@ namespace CavesOfOoo.Rendering
         {
             _wrappedLines.Clear(); _ledgerLines.Clear();
             var document = Document;
-            if (document == null) AddLines(_message, Ivory);
+            if (_controls.HasValue)
+            {
+                foreach (var page in ControlsReference.Pages(_controls.Value))
+                {
+                    while (_ledgerLines.Count % PAGE_LINES != 0) AddLines("", Ivory);
+                    foreach (var row in page)
+                    {
+                        if (string.IsNullOrEmpty(row.Key))
+                            AddLines(row.What, row.Key == null ? SeaGreen : Ivory, heading: row.Key == null);
+                        else if (UseLedgerView || (row.Key.Length <= 13 && row.What.Length <= MAX_TEXT_WIDTH - 15))
+                        {
+                            _ledgerLines.Add(new LedgerLine(row.What, Ivory, row.Key));
+                            _wrappedLines.Add(row.Key + "  " + row.What);
+                        }
+                        else AddLines(row.Key + " - " + row.What, Ivory);
+                    }
+                }
+            }
+            else if (document == null) AddLines(_message, Ivory);
             else
             {
                 foreach (var section in document.Sections)
@@ -357,7 +378,7 @@ namespace CavesOfOoo.Rendering
             if (!_isOpen) return;
             bool hadPortrait = UseLedgerView && _ledgerHasPortrait;
             if (hadPortrait) ValidatePortrait();
-            if (_controllerHints != NativeGamepadInput.IsConnected || (hadPortrait && _portrait.Texture == null)) Render();
+            if (_controllerHints != ControllerFooter || (hadPortrait && _portrait.Texture == null)) Render();
         }
         private void OnDestroy()
         {
@@ -465,7 +486,7 @@ namespace CavesOfOoo.Rendering
 
         private void Render()
         {
-            _controllerHints = NativeGamepadInput.IsConnected;
+            _controllerHints = ControllerFooter;
             if (UseLedgerView)
             {
                 ClearFgRegion();
@@ -491,7 +512,7 @@ namespace CavesOfOoo.Rendering
             DrawChar(POPUP_W - 1, 0, CP437TilesetGenerator.BoxTopRight, Bronze);
             DrawChar(0, _popupH - 1, CP437TilesetGenerator.BoxBottomLeft, Bronze);
             DrawChar(POPUP_W - 1, _popupH - 1, CP437TilesetGenerator.BoxBottomRight, Bronze);
-            DrawText(2, 1, HudHotbarPresentation.Fit(_showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", 40), SeaGreen);
+            DrawText(2, 1, HudHotbarPresentation.Fit(_showDetails ? "DETAILS" : (_controls.HasValue ? "KEYS AND GESTURES" : Document?.Kind ?? "NOTICE"), 40), SeaGreen);
             for (int i = 0; i < System.Math.Min(2,_titleLines.Count); i++)
                 DrawText(2, 3 + i*2, i == 1 && _titleLines.Count > 2 ? HudHotbarPresentation.Fit(_titleLines[i] + ">",32) : _titleLines[i], Amber, 2.1f, 1.25f);
             DrawRule(7);
@@ -516,6 +537,11 @@ namespace CavesOfOoo.Rendering
             _fgDrawnOriginX = _worldOriginX; _fgDrawnTopY = _worldTopY;
         }
 
+        // The first line of each controls page doubles as its topic. Give it
+        // the existing subtitle row and preview the next topic before paging.
+        private string ControlTopic(int page)
+            => _wrappedLines[page * PAGE_LINES].Replace("Controls  /  ", "");
+
         private void RenderLedger()
         {
             ValidatePortrait();
@@ -530,8 +556,17 @@ namespace CavesOfOoo.Rendering
             string title = _titleLines.Count > 1 ? _titleLines[0] + " " + _titleLines[1] : _titleLines[0];
             if (_titleLines.Count > 2) title += "…";
             _ledgerView.Card(title, BuildFooter(_controllerHints));
-            _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
-                _showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
+            if (_controls.HasValue)
+            {
+                _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth / 2, 24),
+                    ControlTopic(_pageIndex).ToUpperInvariant(), LGreen, 17, bold: true, fit: true);
+                if (_pageIndex + 1 < PageCount)
+                    _ledgerView.Label(new Rect(LedgerWidth / 2, 74, innerWidth / 2, 24),
+                        "Next  ›  " + ControlTopic(_pageIndex + 1), LMuted, 16, TextAnchor.MiddleRight, fit: true);
+            }
+            else
+                _ledgerView.Label(new Rect(LedgerInset, 74, innerWidth - (hasPortrait ? 110 : 0), 24),
+                    _showDetails ? "DETAILS" : Document?.Kind ?? "NOTICE", LMuted, 16, bold: true);
             if (hasPortrait)
             {
                 var portraitFrame = new Rect(LedgerWidth - LedgerInset - 92, 73, 92, 78);
@@ -541,17 +576,21 @@ namespace CavesOfOoo.Rendering
             }
             _ledgerView.Box(new Rect(LedgerInset, bodyTop - 8, innerWidth, 1), LBorder);
 
-            for (int i = 0; i < VisibleLineCount; i++)
+            int first = _controls.HasValue ? 1 : 0;
+            for (int i = first; i < VisibleLineCount; i++)
             {
                 var line = _ledgerLines[_pageIndex * PAGE_LINES + i];
-                int y = bodyTop + i * LedgerLineHeight;
+                if (_controls.HasValue && line.Heading && i > first) bodyTop += 8;
+                int y = bodyTop + (i - first) * LedgerLineHeight;
                 Color color = line.Color == Amber ? LGold : line.Heading ? LGreen : LInk;
                 int textX = LedgerInset;
                 if (line.Label != null)
                 {
-                    _ledgerView.Label(new Rect(LedgerInset, y, 154, LedgerLineHeight), line.Label, LMuted, 17, bold: true);
-                    _ledgerView.Box(new Rect(LedgerInset + 158, y + 3, 1, LedgerLineHeight - 6), LBorder);
-                    textX += 170;
+                    int column = _controls.HasValue ? 226 : 170;
+                    _ledgerView.Label(new Rect(LedgerInset, y, column - 16, LedgerLineHeight), line.Label,
+                        _controls.HasValue ? LGold : LMuted, 17, bold: true, fit: _controls.HasValue);
+                    _ledgerView.Box(new Rect(LedgerInset + column - 12, y + 3, 1, LedgerLineHeight - 6), LBorder);
+                    textX += column;
                 }
                 _ledgerView.Label(new Rect(textX, y, LedgerWidth - LedgerInset - textX, LedgerLineHeight),
                     line.Text, color, line.Heading ? 17 : 20, bold: line.Heading, fit: true);

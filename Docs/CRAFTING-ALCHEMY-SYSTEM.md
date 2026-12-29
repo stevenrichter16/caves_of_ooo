@@ -1,5 +1,13 @@
 # Emergent Alchemy / Brewing — Design Exploration
 
+## Healing in the still
+
+Vital and sweet can both yield a discovery in one brew. The form and
+discoveries use all matches. The still preview and bottle show a single
+healing dose at the highest potency, matching the one roll made per
+target. Each additional status remains separate. Existing bottles keep
+their saved names and may occupy a different stack.
+
 **Status:** 🟨 M1–M3-L3 CODE-COMPLETE (unverified in Unity) — alchemy
 (M1.1–M1.5), weapon forging + tempering (M3-L1/L2), batch crafting, and
 now **M3-L3: the full player input path at spawn** (§8 M3-L3): forge

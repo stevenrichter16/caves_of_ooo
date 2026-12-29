@@ -202,6 +202,15 @@ namespace CavesOfOoo.Rendering
             return text;
         }
 
+        internal static string TradeLoanTerms(Entity item)
+        {
+            var loan = item?.GetPart<RentalPart>();
+            if (loan == null) return null;
+            if (loan.InkPaid < 0 || string.IsNullOrEmpty(loan.LessorBlueprintName)) return "On loan. Cannot be traded.";
+            string lender = loan.LessorBlueprintName == "Quartermaster" ? "a quartermaster" : "the lender";
+            return $"On loan. Return it to {lender} for {RentalSystem.GetRefund(loan.InkPaid)} Ink back.";
+        }
+
         public static string Trade(Entity actor, Entity trader, Entity item, bool buying, int? markedCount = null, int? selectedCount = null,
             BarterDeal deal = null)
         {
@@ -209,6 +218,7 @@ namespace CavesOfOoo.Rendering
             string description = item.GetPart<ShelterPlanPart>() is { } plan
                 ? item.GetDisplayName() + "\nPlan only. Read it in your pack for the " + plan.Dimensions + " layouts.\n\n" + plan.PackingList(actor)
                 : BaseItem(item);
+            if (TradeLoanTerms(item) is string loan) return description + "\n\n" + Weight(item) + "\n" + loan;
             double perf = TradeSystem.GetTradePerformance(actor);
             if (markedCount.HasValue)
             {

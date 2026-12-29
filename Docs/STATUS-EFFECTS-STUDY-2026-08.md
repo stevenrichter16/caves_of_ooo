@@ -183,8 +183,8 @@ stacking super-linear on purpose), anything-negative→Shank penetration.
   weapons).
 - **H6 — Wet is not TYPE_NEGATIVE** — rites spend it but Shank doesn't
   count it and EvasiveRoll won't clear it. Defensible, but asymmetric.
-- **H7 — Electric DoT kill credit is null-sourced** (acknowledged 🔵 in
-  ElectrifiedEffect.cs:99-105) — combo kills don't attribute.
+- **H7 — Electric kill credit** was missing at review time.
+  [Resolved in the first ten hours campaign](ELECTRIFIED-DAMAGE.md).
 
 **Honest usefulness verdict:** the system is REAL for the
 player-as-attacker — the combo loop is wired end-to-end with genuine

@@ -76,21 +76,28 @@ namespace CavesOfOoo.Core
                 && site.ResolvedByMethod == RepairMethodId.ManualRepair;
             if ((!patched && !mended) || site.ResolvedAtTurn < 0 || now < site.ResolvedAtTurn) return null;
 
-            var installation = InstallationRegistry.SiteBody(row.Place, row.WorkingPriceSite);
-            if (installation == null) return null;
-            bool found = false;
+            return InstalledSite(zone, row.Place, row.WorkingPriceSite) != null ? site : null;
+        }
+
+        // A working price and a direction to the job both require exactly one
+        // original, intact local structure. Missing, moved or duplicate means neither.
+        internal static Entity InstalledSite(Zone zone, string place, string siteId)
+        {
+            var installation = InstallationRegistry.SiteBody(place, siteId);
+            if (zone == null || installation == null || zone.ZoneID != ZoneOf(place)) return null;
+            Entity found = null;
             foreach (var owner in zone.GetReadOnlyEntitiesWithPart<PlaceSiteObjectPart>())
             {
                 var marker = owner.GetPart<InstallationMarkerPart>();
                 if (marker?.InstallationId != installation.Id) continue;
                 var linked = owner.GetPart<PlaceSiteObjectPart>();
-                if (found || marker.ParentEntity != owner || marker.Origin != "Generated"
-                    || linked?.ParentEntity != owner || linked.Place != row.Place || linked.SiteId != row.WorkingPriceSite
+                if (found != null || marker.ParentEntity != owner || marker.Origin != "Generated"
+                    || linked?.ParentEntity != owner || linked.Place != place || linked.SiteId != siteId
                     || owner.BlueprintName != installation.Blueprint || !WorldResourceActions.Ground(owner, zone)
                     || owner.GetPart<DestructiblePart>()?.Gone == true) return null;
-                found = true;
+                found = owner;
             }
-            return found ? site : null;
+            return found;
         }
 
         internal static string WorkingPriceNote(Entity trader)

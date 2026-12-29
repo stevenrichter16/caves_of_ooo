@@ -155,6 +155,91 @@ namespace CavesOfOoo.Tests
             if (consumer == "flask") Assert.AreEqual(available, Actions(recipient).Any(a => a.Command.StartsWith("FillWellFlask|", StringComparison.Ordinal)));
         }
 
+        (Entity, SettlementManager, RepairableSiteState) VillageWell(bool wellmeet = false)
+        {
+            Zone.RemoveEntity(Actor);
+            Zone = new Zone(wellmeet ? "Overworld.8.16.0" : SettlementSiteDefinitions.StartingVillageZoneId);
+            var world = new OverworldZoneManager(Factory, 64);
+            world.SetActiveZone(Zone);
+            SettlementRuntime.ActiveZone = Zone;
+            Assert.True(Zone.AddEntity(Actor, 10, 10));
+            var manager = world.SettlementManager;
+            var poi = wellmeet ? new PointOfInterest(POIType.Village, "Wellmeet", profile: "TentCamp")
+                : new PointOfInterest(POIType.Village, "Sill");
+            manager.GetOrCreateSettlement(Zone.ZoneID, poi);
+            const string id = SettlementSiteDefinitions.MainWellSiteId;
+            Assert.True(manager.TryGetExistingSite(Zone.ZoneID, id, out var site));
+            var source = Place("Well");
+            source.Properties["SettlementId"] = Zone.ZoneID;
+            source.Properties["SettlementSiteId"] = id;
+            source.AddPart(new WellSitePart { SettlementId = Zone.ZoneID, SiteId = id });
+            Reveal(source);
+            return (source, manager, site);
+        }
+
+        [TestCase("drink")] [TestCase("skin")] [TestCase("flask")]
+        public void MainWellOnlySuppliesCleanWaterWhilePurifiedOrRepaired(string consumer)
+        {
+            var (source, manager, site) = VillageWell();
+            var recipient = Recipient(consumer);
+            Thirst();
+            AssertMenu(source, recipient, consumer, false);
+            if (consumer == "skin") Assert.False(Act(recipient, "FillWaterskin"));
+            AssertDebt(consumer, false);
+            Actor.Properties[SettlementSiteDefinitions.StartingVillageKnowledgeProperty] = "true";
+            Assert.True(manager.ApplyRepairMethod(Zone.ZoneID, site.SiteId, RepairMethodId.PurifySpell, Actor));
+            AssertMenu(source, recipient, consumer, true);
+            var offered = Command(source, recipient, consumer);
+            Assert.True(manager.AdvanceSettlement(Zone.ZoneID, site.RelapseAtTurn.Value));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            Assert.False(Draw(source, recipient, offered));
+            AssertDebt(consumer, false);
+            if (recipient != null) Assert.Zero(Units(recipient));
+            Carry(SettlementRepairDefinitions.WellMaintenanceManualBlueprint);
+            Carry(SettlementRepairDefinitions.SilverSandBlueprint);
+            Assert.True(manager.ApplyRepairMethod(Zone.ZoneID, site.SiteId, RepairMethodId.ManualRepair, Actor));
+            Assert.True(Draw(source, recipient, Command(source, recipient, consumer)));
+            AssertDebt(consumer, true);
+            if (recipient != null) Assert.AreEqual(Drawn(consumer, "endless"), Units(recipient));
+            Assert.AreEqual(-1, Water(source));
+        }
+
+        [TestCase("drink")] [TestCase("skin")] [TestCase("flask")]
+        public void MainWellRechecksPurityAtCommitAndAcceptsRenewedWater(string consumer)
+        {
+            var (source, manager, site) = VillageWell();
+            var recipient = Recipient(consumer);
+            Thirst();
+            Actor.Properties[SettlementSiteDefinitions.StartingVillageKnowledgeProperty] = "true";
+            Assert.True(manager.ApplyRepairMethod(Zone.ZoneID, site.SiteId, RepairMethodId.PurifySpell, Actor));
+            var change = new BakingAfterProbe { After = () => site.Stage = RepairStage.Fouled };
+            Actor.AddPart(change);
+            Assert.False(Draw(source, recipient, Command(source, recipient, consumer)));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            AssertDebt(consumer, false);
+            if (recipient != null) Assert.Zero(Units(recipient));
+            Actor.RemovePart(change);
+            Assert.True(manager.ApplyRepairMethod(Zone.ZoneID, site.SiteId, RepairMethodId.PurifySpell, Actor));
+            Assert.True(Draw(source, recipient, Command(source, recipient, consumer)));
+            AssertDebt(consumer, true);
+            if (recipient != null) Assert.AreEqual(Drawn(consumer, "endless"), Units(recipient));
+        }
+
+        [Test] public void WellmeetOnlyRefusesItsFouledMainWellAndExplainsItAtTheRim()
+        {
+            var (source, _, site) = VillageWell(wellmeet: true);
+            CheckSupply(source, "Fouled water. Ask the well-keeper about purification or repair before drawing.");
+            var other = Place("Well", 10, 11);
+            other.Properties["SettlementId"] = Zone.ZoneID;
+            var skin = Skin();
+            Assert.False(Act(skin, WaterVesselService.FillSourcePrefix + Id(source)));
+            Assert.True(Act(skin, "FillWaterskin"));
+            Assert.AreEqual(3, Units(skin));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            site.Stage = RepairStage.ImprovedWithCaretaker;
+            Assert.AreEqual(ActionTime.Free, Actions(source).Single(a => a.Command == "DrawWaterAtWell").Time);
+        }
+
         [TestCaseSource(nameof(BaseSpills))]
         public void StockSupplyIsSeparateButExposedPoolRetainsMixedCellSafety(string consumer, string supply, string spill)
         {

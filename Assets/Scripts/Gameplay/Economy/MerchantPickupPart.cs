@@ -194,6 +194,17 @@ namespace CavesOfOoo.Core
         private bool CarrierCurrent(Zone zone) => WorldResourceActions.Ground(Worker, zone) && LocalGatheringClaims.Alive(Worker)
             && Worker.GetPart<MerchantPickupCarrierPart>()?.Buyer == Buyer;
 
+        internal string QuenchPickupGreeting(Zone zone)
+        {
+            if (!BuyerCurrent(zone) || !CarrierCurrent(zone) || !WorkshopQuenchStock.IsCommission(this)) return "";
+            if (WorkshopQuenchStock.IntakeRoom(this) == 0)
+                return " My pickup list is full. You can still offer more at the counter.";
+            if (Active) return " My porter’s out on a pickup.";
+            if (Payout > 0) return "";
+            if (!UsesPublicHandoff) return " For pickup, put a stack in your camp box and ask here.";
+            return LoadingPointCurrent(zone) ? $" Ask about pickup at the {HandoffPlace}." : "";
+        }
+
         private IEnumerable<(Entity Box, string Material)> BoxMaterials(Zone zone)
         {
             foreach (var box in zone.GetReadOnlyEntitiesWithPart<PackableFixturePart>())

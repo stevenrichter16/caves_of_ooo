@@ -217,6 +217,83 @@ namespace CavesOfOoo.Tests
         // Rendered Steam — two opposed statuses
         // ════════════════════════════════════════════════════════
 
+        // A reaction can wound the same victim while cancelling the original
+        // spell. The net change across the entire call is not the spell's hit.
+        private sealed class RedirectRite : Part
+        {
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "TakeDamage" && e.GetParameter("Damage") is Damage damage
+                    && e.GetParameter("Source") is Entity)
+                {
+                    damage.Amount = 0;
+                    CombatSystem.ApplyDamage(ParentEntity, 1, null, ParentEntity.SpatialZone);
+                }
+                return true;
+            }
+        }
+
+        [TestCase("steam", true)]
+        [TestCase("cone", true)]
+        [TestCase("lethal", true)]
+        [TestCase("absorbed", false)]
+        [TestCase("redirected", false)]
+        [TestCase("fog", false)]
+        [TestCase("invisible", false)]
+        [TestCase("outsider", false)]
+        [TestCase("npc", false)]
+        public void MassRiteNamesOnlyWitnessedDirectAllyLoss(string scene, bool warn)
+        {
+            var zone = new Zone();
+            var caster = Caster();
+            if (scene != "npc") caster.SetTag("Player");
+            int initial = scene == "lethal" ? 1 : 100;
+            var ally = Creature("Halvra", initial);
+            foreach (var actor in new[] { caster, ally })
+            {
+                actor.AddPart(new BrainPart { CurrentZone = zone });
+                actor.AddPart(new PhysicsPart());
+                Assert.True(zone.AddEntity(actor, actor == caster ? 10 : 11, 10));
+                var cell = zone.GetEntityCell(actor);
+                cell.Explored = cell.IsVisible = true;
+            }
+            if (scene != "outsider")
+                Assert.True(ally.ApplyEffect(new RecruitedEffect(caster), caster, zone));
+            if (scene == "fog") zone.GetEntityCell(ally).IsVisible = false;
+            if (scene == "invisible") ally.GetPart<RenderPart>().Visible = false;
+            if (scene == "absorbed") ally.Statistics["HeatResistance"].BaseValue = 100;
+            if (scene == "redirected") ally.AddPart(new RedirectRite());
+            var stranger = Creature("Dale", 100);
+            if (scene == "cone")
+            {
+                Assert.True(zone.AddEntity(stranger, 12, 11));
+                var cell = zone.GetEntityCell(stranger);
+                cell.Explored = cell.IsVisible = true;
+            }
+
+            MessageLog.Clear();
+            if (scene == "cone")
+                Learn<CavesOfOoo.Skills.Rites_ShatteredRime>(caster).Cast(zone, 1, 0);
+            else
+                Learn<CavesOfOoo.Skills.Rites_RenderedSteam>(caster).Cast(zone);
+
+            int loss = initial - ally.GetStatValue("Hitpoints");
+            int other = 100 - stranger.GetStatValue("Hitpoints");
+            if (scene == "absorbed") Assert.AreEqual(0, loss);
+            else Assert.Greater(loss, 0);
+            if (scene == "redirected") Assert.AreEqual(1, loss);
+            if (scene == "cone") Assert.Greater(other, 0);
+            var log = MessageLog.GetMessages();
+            Assert.AreEqual(warn ? 1 : 0, log.FindAll(m => m.Contains("(ally)")).Count);
+            if (warn)
+            {
+                Assert.Contains($"Halvra (ally) takes {loss} rite damage.", log);
+                Assert.True(log.Exists(m => m.EndsWith($" {loss + other} damage.")), "Keep the cast total.");
+            }
+            if (scene == "fog" || scene == "invisible")
+                Assert.False(log.Exists(m => m.Contains("Halvra")));
+        }
+
         [Test]
         public void RenderedSteam_OnAWetAndBurningTarget_Detonates()
         {

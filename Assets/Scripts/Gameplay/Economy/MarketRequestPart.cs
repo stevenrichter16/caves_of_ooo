@@ -98,7 +98,85 @@ namespace CavesOfOoo.Core
                 (Filled, LastItemID, LastProviderID, market.LastSale, market.Sold) = old;
                 RequestID = evidence; ProviderID = provider;
             });
+            if (Goods == "DriedMeat")
+            {
+                int paid = Price;
+                tx.AfterCommit(() => MessageLog.Add($"You hand over one serving of dried meat for {paid} drams."));
+            }
             return true;
+        }
+
+        MarketSupplyPart LocalMarket()
+        {
+            MarketSupplyPart found = null;
+            foreach (var part in TurnManager.World.Parts)
+            {
+                if (part is not MarketSupplyPart market || !For(market)) continue;
+                if (found != null) return null;
+                found = market;
+            }
+            return found;
+        }
+
+        // The shelf, not a signature, can forestall a trip. Once the curer has
+        // visited the pen even an empty return is too late to change that visit.
+        bool OneShortBeforeGathering(MarketSupplyPart market, bool preparing)
+        {
+            var worker = market.Seller;
+            var world = TurnManager.World;
+            var zone = ParentEntity.SpatialZone;
+            int now = WorldClock.CurrentTick;
+            if (Goods != "DriedMeat" || Site != TradeFounding.Sill || zone == null || zone.ZoneID != Site
+                || worker?.SpatialZone != zone || !LocalGatheringClaims.Alive(worker)
+                || worker.GetPart<BrainPart>() is not { Target: null }
+                || worker.GetPart<StatusEffectsPart>()?.IsActionBlocked() == true
+                || world.GetPart<JourneySchedulePart>() is not { StopNewDepartures: false }) return false;
+            var shift = RabbitWorkReadout.Shift(worker);
+            if (shift == null || shift.Market != ParentEntity || shift.Source.GetPart<DoorPart>()?.Usable(zone) != true
+                || shift.Crop is not { } crop
+                || crop.RipeAt < 0 || crop.RipeAt > now || crop.Room(shift.Limit) < 1
+                || !shift.NeedsInput() || CommercialStock.Read(ParentEntity, Goods).Uncommitted != market.Target - 1)
+                return false;
+
+            if (worker.GetPart<JourneyPart>() is { } trip)
+                return !preparing && trip.Enrolled && trip.OwnerID == shift.Source.ID
+                    && worker.GetPart<GatheringVisitPart>() is { } visit && visit.Source == shift.Source
+                    && visit.WorkID == trip.WorkID && visit.Goods == shift.Goods
+                    && trip.RequiredVisits.Count == 1 && (trip.PendingVisit >= 0 || trip.Cursor < trip.RequiredVisits[0]);
+            return shift.NextTick >= now && shift.NextTick < market.NextTick
+                && LocalLabor.AtStation(worker, shift.Workplace) && LocalLabor.Ready(worker, shift.Source, now);
+        }
+
+        // Only the ordinary schedule is known before the evening count. No bid
+        // is promised and no reader posts one or retains a transaction.
+        internal string EveningCount(int count)
+        {
+            if (RequestID != null || ClosedToNew || WorldClock.GetBand(WorldClock.CurrentTick) != DayBand.Dusk
+                || TurnManager.World == null || LocalMarket() is not { } market || ReviewAt(market) <= WorldClock.CurrentTick
+                || ReviewAt(market) == market.NextTick || !OneShortBeforeGathering(market, true)) return null;
+            string left = count == 0 ? "No dried meat" : count == 1 ? "One strip of dried meat" : $"{count} strips of dried meat";
+            string band = WorldClock.BandName(WorldClock.GetBand(ReviewAt(market) + 1), 0);
+            return $"{left} left. One short. I count again at {band}. Leave the aisle clear in case the curer needs to get to the rabbit pen.";
+        }
+
+        // Use the same live bid as the action menu without replacing retained commands.
+        internal string DriedMeatGreeting(Entity actor, Zone zone)
+        {
+            if (TurnManager.World == null || Goods != "DriedMeat" || Site != zone.ZoneID
+                || string.IsNullOrEmpty(actor.ID) || Due != Reviewed || WorldClock.CurrentTick >= Due
+                || LocalMarket() is not { } market || market.NextTick != Due) return null;
+            if (RequestID == null)
+                return Filled == Due && LastProviderID == actor.ID && !string.IsNullOrEmpty(LastItemID)
+                    ? "Your dried meat’s in the book. One serving, paid in full. Need anything for the road?" : null;
+            if (ProviderID == null ? !Choices(actor, zone).Any(choice => choice.Before())
+                : ProviderID != actor.ID || WorkEscrowPart.Find(ParentEntity, RequestID)?.Amount != Price) return null;
+
+            string band = WorldClock.BandName(WorldClock.GetBand(Due - 1), 0);
+            string offer = ProviderID == null ? $"I’ll pay {Price} drams for a strip of dried meat before {band} ends."
+                : $"Your name’s down. Bring the dried meat before {band} ends for {Price} drams.";
+            return OneShortBeforeGathering(market, false)
+                ? $"{offer} Get it here before the curer takes the third rabbit and we can leave it be."
+                : offer;
         }
 
         IEnumerable<RouteWorkMenu.Entry> Choices(Entity actor, Zone zone)
@@ -106,9 +184,8 @@ namespace CavesOfOoo.Core
             var buyer = ParentEntity;
             if (actor?.HasTag("Player") != true || RequestID == null || zone?.ZoneID != Site || TurnManager.World == null
                 || actor.SpatialZone != zone || buyer.SpatialZone != zone || string.IsNullOrEmpty(actor.ID)) yield break;
-            var markets = TurnManager.World.Parts.OfType<MarketSupplyPart>().Where(For).Take(2).ToArray();
-            if (markets.Length != 1) yield break;
-            var market = markets[0];
+            var market = LocalMarket();
+            if (market == null) yield break;
             var cell = zone.GetEntityCell(buyer);
             var origin = zone.GetEntityCell(actor);
             string key = RequestID, person = actor.ID, goods = Goods;
@@ -121,6 +198,8 @@ namespace CavesOfOoo.Core
                 && Tender.For(buyer) == TenderKind.Drams && actor.ID == person && RequestID == key && Goods == goods
                 && Price == reward && WorkEscrowPart.Find(buyer, key)?.Amount == reward;
             string quote = $"One {UnitName} before tick {deadline}. You receive {reward} drams on delivery. No fee.";
+            if (OneShortBeforeGathering(market, false))
+                quote = $"Deliver before the curer takes the third rabbit to spare it tonight. Payment closes at tick {deadline}.";
             if (ProviderID == null)
             {
                 bool Open() => Here() && !ClosedToNew && ProviderID == null
@@ -128,9 +207,15 @@ namespace CavesOfOoo.Core
                     && CommercialStock.Read(buyer, goods).Uncommitted < market.Target;
                 yield return new RouteWorkMenu.Entry {
                     Actor = actor, Zone = zone, Cell = cell, Key = Prefix + key + "|accept",
-                    Label = $"Accept request for {UnitName} ({reward} drams net)", Hint = quote,
+                    Label = $"Accept request for {UnitName} ({reward} drams net)", Hint = "Accepting takes one turn. " + quote,
                     Before = Open, After = Open,
-                    Apply = tx => { tx.ApplyAtCommit(() => ProviderID = person, () => ProviderID = null); return true; }
+                    Apply = tx =>
+                    {
+                        tx.ApplyAtCommit(() => ProviderID = person, () => ProviderID = null);
+                        if (goods == "DriedMeat")
+                            tx.AfterCommit(() => MessageLog.Add("You sign for one serving. Use Deliver at this counter to hand it over."));
+                        return true;
+                    }
                 };
                 yield break;
             }

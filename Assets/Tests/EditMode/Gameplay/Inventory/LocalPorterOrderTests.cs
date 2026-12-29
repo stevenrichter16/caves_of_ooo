@@ -721,6 +721,153 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void TheHirerCanSeeTheBoxTurnBackOnThePorterWithoutWaitingForTheMarker()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, _, _) = ArrangeHomeFreight(content);
+            var at = Zone.GetEntityCell(ledger.Worker);
+            at.IsVisible = at.Explored = true;
+            string Examine() => ledger.Worker.GetPart<ExaminablePart>().BuildWorldExamineLine(Zone, at, Actor);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            Assert.True(ledger.TryAct(Zone));
+            Assert.AreEqual(LocalPorterPhase.Carrying, ledger.Phase);
+            string outbound = Examine();
+            Assert.That(outbound, Does.Contain("box").IgnoreCase);
+            Assert.That(outbound, Does.Contain("Cargo space left"));
+            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+            Assert.AreEqual(LocalPorterPhase.Returning, ledger.Phase);
+            Assert.That(Examine(), Does.Contain("return").IgnoreCase);
+            Assert.AreEqual(ledger.Fare - 1, TradeSystem.GetDrams(ledger.ParentEntity));
+            Assert.AreSame(ledger.Worker, ledger.Box.GetPart<PhysicsPart>().InInventory);
+        }
+
+        [Test]
+        public void GladeMarkerKeepsTheDetourQuoteWhileTheCrossingApproachIsBlocked()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, clay, _) = ArrangeHomeFreight(content);
+            var marker = ledger.ParentEntity;
+            var post = Zone.GetEntityCell(marker);
+            post.IsVisible = post.Explored = true;
+            var porter = ledger.Worker.GetPart<LocalPorterPart>();
+            var wall = Zone.GetReadOnlyEntities().Single(e => e.GetProperty(GleanersDistrict.RoleKey) == "crossing");
+            var gap = Zone.GetEntityCell(wall);
+            var blocker = content.Factory.CreateEntity("Wall");
+            Assert.True(Zone.AddEntity(blocker, gap.X, gap.Y + 1));
+
+            LocalPorterQuote Quote()
+            {
+                Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var quote, out var reason), reason);
+                string status = string.Join(" ", CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(
+                    marker, post, Zone, Actor, summarizeCell: false));
+                Assert.That(status, Does.Contain($"{quote.Steps.Count} steps").And.Contain($"{quote.Fare} drams"));
+                return quote;
+            }
+
+            var intact = Quote();
+            var oldFactory = DestructionSystem.EntityFactoryRef;
+            DestructionSystem.EntityFactoryRef = content.Factory;
+            try
+            {
+                Assert.AreEqual(DestroyVerdict.Destroyed, DestructionSystem.Damage(wall, 100, Actor, Zone));
+            }
+            finally { DestructionSystem.EntityFactoryRef = oldFactory; }
+
+            var blocked = Quote();
+            Assert.AreEqual(intact.Steps.Count, blocked.Steps.Count);
+            Assert.AreEqual(intact.Fare, blocked.Fare);
+            string old = Hire(ledger);
+            Assert.True(Zone.RemoveEntity(blocker));
+            var open = Quote();
+            Assert.That(open.Steps, Does.Contain(gap));
+            Assert.Less(open.Steps.Count, blocked.Steps.Count);
+            Assert.False(Act(marker, old));
+            Assert.AreEqual(50, TradeSystem.GetDrams(Actor));
+            Assert.AreSame(clay, ledger.Box.GetPart<ContainerPart>().Contents.Single());
+        }
+
+        [Test]
+        public void PackedLoadingMarkerShowsTheLiveWalkAndLetsThePlayerReconsiderWhereTheyStand()
+        {
+            using var content = new HaulingContentScope();
+            var (ledger, clay, _) = ArrangeHomeFreight(content);
+            var post = Zone.GetEntityCell(ledger.ParentEntity);
+            post.IsVisible = post.Explored = true;
+            List<string> Menu(bool pile = false) => CavesOfOoo.Rendering.WorldActionMenuUI.BuildStatusLinesFor(
+                ledger.ParentEntity, post, Zone, Actor, summarizeCell: pile);
+            int tick = Clock.TickCount;
+            var porter = ledger.Worker.GetPart<LocalPorterPart>();
+            Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var offer, out var reason), reason);
+            var row = HireRow(ledger);
+            var status = Menu();
+            string summary = string.Join(" ", status);
+            Assert.That(summary, Does.Contain($"{offer.Steps.Count} steps").And.Contain($"{offer.Fare} drams")
+                .And.Contain("loose clay").And.Contain("free").And.Contain("around you").And.Not.Contain("Pack one"));
+            Assert.That(status.Where(line => line.Contains("steps") || line.Contains("around you") || line.Contains("loose clay"))
+                .All(line => line.Length <= 44), Is.True);
+            Assert.That(summary, Does.Contain("steward"));
+            Assert.That(string.Join(" ", Menu(true)), Does.Not.Contain("around you"));
+            Assert.AreEqual(row.Command, Hire(ledger));
+            Assert.AreEqual(tick, Clock.TickCount);
+            Assert.AreEqual(50, TradeSystem.GetDrams(Actor));
+            Assert.AreSame(clay, ledger.Box.GetPart<ContainerPart>().Contents.Single());
+            Assert.True(Act(ledger.ParentEntity, row.Command));
+            Assert.That(string.Join(" ", Menu()), Does.Contain("waiting for pickup").And.Not.Contain("around you"));
+            Assert.True(Act(ledger.ParentEntity, Cancel(ledger)));
+            Assert.That(string.Join(" ", Menu()), Does.Contain(ledger.Note).And.Contain("around you"));
+            TradeSystem.SetDrams(Actor, 0);
+            Assert.That(string.Join(" ", Menu()), Does.Not.Contain("around you"));
+        }
+
+        [TestCase("detour")]
+        [TestCase("footing")]
+        [TestCase("pace")]
+        [TestCase("capacity")]
+        [TestCase("shelf")]
+        public void SamePriceAndDistanceCannotAuthorizeAChangedStandardWalk(string change)
+        {
+            var ledger = Arrange();
+            var worker = ledger.Worker;
+            var porter = worker.GetPart<LocalPorterPart>();
+            if (change == "detour") Place("Wall", 15, 10);
+            var old = HireRow(ledger);
+            Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var before, out var reason), reason);
+            var cargo = ledger.Box.GetPart<ContainerPart>().Contents.Single();
+            switch (change)
+            {
+                case "detour":
+                    // Close only the chosen side. The other walk around the wall is just as long.
+                    var step = before.Steps.Single(point => point.X == 15);
+                    Place("Wall", step.X, step.Y);
+                    break;
+                case "footing":
+                    var cell = Zone.GetCell(15, 10);
+                    cell.IsVisible = cell.Explored = true;
+                    Place("Grass", 15, 10).AddPart(new WalkingFootingPart { ExtraStepEnergy = 500 });
+                    break;
+                case "pace": ledger.Box.AddPart(new HandlingPart { CarryMovePenalty = 20 }); break;
+                case "capacity": worker.GetPart<InventoryPart>().MaxWeight = 19; break;
+                case "shelf": Assert.True(Zone.MoveEntity(ledger.Shelf, 19, 11)); break;
+            }
+            Assert.True(porter.TryQuote(Actor, ledger.Box, ledger.Shelf, Zone, out var after, out reason), reason);
+            Assert.AreEqual(before.Fare, after.Fare);
+            Assert.AreEqual(before.Steps.Count, after.Steps.Count);
+            if (change == "detour") CollectionAssert.AreNotEqual(before.Steps, after.Steps);
+            if (change is "pace" or "footing") Assert.AreNotEqual(before.ClearWalkingTurns, after.ClearWalkingTurns);
+            if (change == "capacity") Assert.AreNotEqual(before.FreeBefore, after.FreeBefore);
+            Assert.False(Act(ledger.ParentEntity, old.Command));
+            Assert.AreEqual(LocalPorterPhase.Open, ledger.Phase);
+            Assert.AreEqual(50, TradeSystem.GetDrams(Actor));
+            Assert.Zero(TradeSystem.GetDrams(ledger.ParentEntity));
+            Assert.False(LocalPorterReservationPart.Blocks(ledger.Box));
+            Assert.AreSame(cargo, ledger.Box.GetPart<ContainerPart>().Contents.Single());
+            Assert.AreSame(ledger.Box, cargo.GetPart<PhysicsPart>().InInventory);
+            Assert.True(Act(ledger.ParentEntity, Hire(ledger)));
+            Assert.AreEqual(50 - after.Fare, TradeSystem.GetDrams(Actor));
+            Assert.AreEqual(after.Fare, TradeSystem.GetDrams(ledger.ParentEntity));
+        }
+
+        [Test]
         public void ChangedBoxWeightInvalidatesTheOldHireEvenAtTheSameFareAndDistance()
         {
             var ledger = Arrange();

@@ -379,6 +379,7 @@ namespace CavesOfOoo.Core
             World = SpreadExplorationPlan.BindForSave(ZoneManager, World);
             World = PeatWorksMap.BindForSave(ZoneManager, World);
             World = Bloodstain.BindForSave(ZoneManager, World);
+            HouseDramaRuntime.BindForSave(World, ZoneManager);
             WorldClock.SaveCalendar(TurnManager, World ?? Player);
             bool upper=false;
             if (ZoneManager!=null)
@@ -491,6 +492,7 @@ namespace CavesOfOoo.Core
             state.ZoneManager?.SettlementManager?.Activate();
             messages.Apply();
             PlayerReputation.Restore(reputation);
+            HouseDramaRuntime.Restore(state);
             // Transient presentation is reconstructed by OnAfterLoad and zone activation.
             AsciiFxBus.Clear();
             SpellFxBus.Clear();
@@ -1148,12 +1150,24 @@ namespace CavesOfOoo.Core
         // injuries, any previously gained health, and individually altered limits.
         private static void RestoreWorkerHealthLimit(Entity entity, EntityFactory factory)
         {
-            if (entity.BlueprintName is not ("GleanersPorter" or "CinderholdWorkshopPorter" or "WaysideClayPorter"
-                or "GleanersWellSteward" or "WaysideClaySupplier" or "WaysideKitchenHand")
-                || entity.GetStat("Hitpoints") is not { Max: 999 } hp || factory == null
-                || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
-                || !blueprint.Stats.TryGetValue("Hitpoints", out var definition) || definition.Max <= 0) return;
-            hp.Max = Math.Min(hp.Max, Math.Max(definition.Max, Math.Max(hp.BaseValue, hp.Value)));
+            if (entity.GetStat("Hitpoints") is not { Max: 999 } hp) return;
+            int limit;
+            if (entity.BlueprintName == "Creature")
+            {
+                // Both local producers and the curer were founded from Creature.
+                if (!entity.HasTag("MeatCurer") && (entity.GetPart<LocalProducerPart>() is not { } job
+                    || string.IsNullOrEmpty(job.MerchantID) || LocalRecipe.For(job.Goods) == null)) return;
+                limit = 20;
+            }
+            else
+            {
+                if (entity.BlueprintName is not ("GleanersPorter" or "CinderholdWorkshopPorter" or "WaysideClayPorter"
+                    or "GleanersWellSteward" or "WaysideClaySupplier" or "WaysideKitchenHand")
+                    || factory == null || !factory.Blueprints.TryGetValue(entity.BlueprintName, out var blueprint)
+                    || !blueprint.Stats.TryGetValue("Hitpoints", out var definition) || definition.Max <= 0) return;
+                limit = definition.Max;
+            }
+            hp.Max = Math.Min(hp.Max, Math.Max(limit, Math.Max(hp.BaseValue, hp.Value)));
         }
 
         public static void SaveOverworldZoneManager(OverworldZoneManager manager, SaveWriter writer)

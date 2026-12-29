@@ -202,7 +202,7 @@ namespace CavesOfOoo.Rendering
             StorageLabelButton(StorageLabelField.Save, new Rect(274, 559, 226, 44), "Save label");
             StorageLabelButton(StorageLabelField.Clear, new Rect(527, 559, 226, 44), "Clear label");
             StorageLabelButton(StorageLabelField.Cancel, new Rect(780, 559, 226, 44), "Cancel");
-            string controls = NativeGamepadInput.IsConnected
+            string controls = NativeGamepadInput.ShowHints
                 ? "D-pad: browse/change   A: select   B: cancel"
                 : "Arrows: browse/change   Enter: select   Esc: cancel";
             LLabel(new Rect(274, 620, 732, 24), controls, LMuted, 18);

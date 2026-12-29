@@ -34,6 +34,45 @@ namespace CavesOfOoo.Tests
 
         // ── SilencedHelper → Scribe blueprint ────────────────────────────────
 
+        [TestCase("Vex", "Theron Vex", "Nyla Vex", "Kess Ballow", "Sael")]
+        [TestCase("Thresker", "Corvin Thresker", "Petra Thresker", "Maren Thresker", "Holt")]
+        public void AuthoredHouseMembersShowTheirOwnNamesAtFirstSight(string house, params string[] names)
+        {
+            try
+            {
+                HouseDramaLoader.LoadAll();
+                ConversationLoader.LoadAll();
+                var zone = new Zone("T");
+                new HouseDramaZoneBuilder(house).BuildZone(zone, _factory, new System.Random(42));
+                var roles = new[] { "DiminishedHead", "RisingInheritor", "NamedAntagonist", "SilencedHelper" };
+                var found = new HashSet<string>();
+                foreach (var actor in zone.GetAllEntities())
+                {
+                    var member = actor.GetPart<HouseDramaPart>();
+                    if (member == null) continue;
+                    Assert.True(found.Add(member.NpcRole));
+                    Assert.That(actor.GetDisplayName(), Does.StartWith(names[System.Array.IndexOf(roles, member.NpcRole)]));
+                    Assert.AreEqual($"Drama_{house}_{member.NpcRole}", actor.GetPart<ConversationPart>().ConversationID);
+                    Assert.AreEqual(member.NpcId, actor.GetTag("DramaNpcId"));
+                    // A pre-label save still carries its blueprint's generic occupation.
+                    var render = actor.GetPart<RenderPart>();
+                    render.DisplayName = actor.BlueprintName.ToLowerInvariant();
+                    Assert.That(actor.GetDisplayName(), Does.StartWith(names[System.Array.IndexOf(roles, member.NpcRole)]));
+                    Assert.AreEqual(actor.BlueprintName.ToLowerInvariant(), render.DisplayName);
+                    render.DisplayName = "A name kept in an old save";
+                    Assert.AreEqual(render.DisplayName, actor.GetDisplayName());
+                    Assert.False(actor.Properties.ContainsKey("LocalPersonalName"));
+                }
+                CollectionAssert.AreEquivalent(roles, found);
+            }
+            finally
+            {
+                HouseDramaRuntime.Reset();
+                HouseDramaLoader.Reset();
+                ConversationLoader.Reset();
+            }
+        }
+
         [Test]
         public void BuildZone_SilencedHelperRole_SpawnsNpcWithHouseDramaPart()
         {

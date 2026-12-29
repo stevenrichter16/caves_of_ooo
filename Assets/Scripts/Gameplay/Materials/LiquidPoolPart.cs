@@ -202,7 +202,12 @@ namespace CavesOfOoo.Core
                 return true;
             }
 
-            mover.ApplyEffect(new LiquidCoveredEffect(LiquidId, exposure), ParentEntity, null);
+            var coat = new LiquidCoveredEffect(LiquidId, exposure)
+            {
+                QuietWaterRefresh = LiquidId == "water" && ParentEntity?.BlueprintName != LiquidVesselService.PoolBlueprint
+                    && LiquidCoveredEffect.IsDrenchedBystander(mover)
+            };
+            mover.ApplyEffect(coat, ParentEntity, null);
             Diag.Record("liquid", "Coated", mover, ParentEntity,
                 new { liquidId = LiquidId, amount = exposure, volume = Volume, cap });
             return true;

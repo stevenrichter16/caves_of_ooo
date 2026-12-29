@@ -291,14 +291,14 @@ namespace CavesOfOoo.Rendering
         void RenderDenseDetailsButton(Rect pane)
         {
             var details = new Rect(pane.x + 12, pane.yMax - 36, pane.width - 24, 26);
-            LFrame(details, LBorder, LBackground); LLabel(new Rect(details.x + 8, details.y + 4, details.width - 16, 20), NativeGamepadInput.IsConnected ? "LT+RT Full details" : "F1 Full details", LGold, 16); LHit(details, LedgerHitKind.Details);
+            LFrame(details, LBorder, LBackground); LLabel(new Rect(details.x + 8, details.y + 4, details.width - 16, 20), NativeGamepadInput.ShowHints ? "LT+RT Full details" : "F1 Full details", LGold, 16); LHit(details, LedgerHitKind.Details);
         }
         void RenderDenseFooter()
         {
             var g = _denseLayout;
             LBox(new Rect(24, g.Height - 39, g.Width - 48, 1), LBorder);
             string hint = _inventorySearchActive ? "Type to filter   Enter: accept   Esc: clear search"
-                : NativeGamepadInput.IsConnected ? "D-pad: items/pages   A: actions   X: commands   B: back   Y/LB/RB: mode   LT+RT: details"
+                : NativeGamepadInput.ShowHints ? "D-pad: items/pages   A: actions   X: commands   B: back   Y/LB/RB: mode   LT+RT: details"
                 : "Arrows: items/pages  PgUp/Dn Home/End  Enter: actions  / Find  Tab: mode  F1 Details  -/+ Text";
             LLabel(new Rect(24, g.Height - 28, g.Width - 164, 24), SkillScreenText.Fit(hint, (int)((g.Width - 164) / 8), 1), LMuted, 16);
             for (int i = 0; i < 2; i++)

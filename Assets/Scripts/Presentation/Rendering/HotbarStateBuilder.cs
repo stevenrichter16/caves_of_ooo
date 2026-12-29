@@ -65,7 +65,9 @@ namespace CavesOfOoo.Rendering
                     ability?.Command == "CommandVault" ? AbilityTargetingMode.CursorCell : ability?.TargetingMode ?? AbilityTargetingMode.AdjacentCell,
                     ability?.Command == "CommandVault" ? 2 : ability?.Range ?? 0,
                     slot == selectedSlot && ability?.IsUsable == true
-                        ? AbilityDetailsBuilder.ConditionToClear(player, ability.SourcePowerClass) : null);
+                        ? AbilityDetailsBuilder.ConditionToClear(player, ability.SourcePowerClass) : null,
+                    ability?.TargetingMode == AbilityTargetingMode.DirectionLine
+                        && ToolFieldGuide.IsConePower(ability.SourcePowerClass));
             }
 
             bool unbound = pendingAbility != null && pendingSlot < 0;
@@ -111,7 +113,8 @@ namespace CavesOfOoo.Rendering
                 left.Occupied == right.Occupied && left.Selected == right.Selected &&
                 left.Pending == right.Pending && left.Usable == right.Usable &&
                 left.ConditionToClear == right.ConditionToClear &&
-                left.Icon == right.Icon && left.TargetingMode == right.TargetingMode && left.Range == right.Range;
+                left.Icon == right.Icon && left.TargetsCone == right.TargetsCone &&
+                left.TargetingMode == right.TargetingMode && left.Range == right.Range;
         }
 
         public static char SlotToHotkey(int slot)

@@ -50,6 +50,15 @@ namespace CavesOfOoo.Tests
             foreach (var e in preview.Effects) Assert.True(lines.Any(l => l.StartsWith("Effects:") && l.Contains(e.Property + " " + e.Potency)), e.Property);
         }
 
+        [Test] public void TheStillShowsOneDoseForOverlappingMendingRules()
+        {
+            var still = Place("AlchemyStill");
+            Reagent("CandyHeartRoot", true);
+            var lines = Status(still);
+            CollectionAssert.Contains(lines, "Makes: mending tonic");
+            CollectionAssert.Contains(lines, "Effects: Healing 2 (tonic)");
+        }
+
         [Test] public void ThePicksDecideTheLines_AddingAReagentChangesThemAndUnpickingEmptiesThem()
         {
             var still = Place("AlchemyStill"); var a = Reagent("MendleafSprig", false); var b = Reagent("FireMoss", false);

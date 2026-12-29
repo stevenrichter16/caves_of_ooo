@@ -5,6 +5,7 @@ using System.Reflection;
 using CavesOfOoo.Core;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Diagnostics;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
@@ -120,24 +121,61 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(outcome == "commit" ? 2 : 1, inv.Objects.Count);
         }
 
-        [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
-        public void PublicationProtectsBothParticipantsButAllowsUnrelatedDrop(bool chooseNew, bool fail)
+        [Test]
+        public void PendingSeparationProtectsBothParticipantsAndRollbackKeepsIndependentDrop()
         {
             var actor = Crafter(); var source = Units(actor, "Dagger", 3); var torch = Units(actor, "Torch", 1);
-            var inv = actor.GetPart<InventoryPart>(); var zone = new Zone("SeparatePublication"); Assert.IsTrue(zone.AddEntity(actor, 10, 10)); bool called = false;
-            var command = Command(source);
+            var zone = new Zone("SeparatePending"); Assert.IsTrue(zone.AddEntity(actor, 10, 10));
+            var command = new SeparateOneCommand(source); var tx = new InventoryTransaction();
+            string sourceId = source.ID; Entity unit = null; bool announced = false;
+            MessageLog.OnMessage = message => announced |= message.StartsWith("You separate one ", StringComparison.Ordinal);
+            try
+            {
+                Assert.IsTrue(command.Execute(new InventoryContext(actor, zone), tx).Success);
+                unit = command.SeparatedItem; Assert.NotNull(unit);
+                Assert.IsFalse(InventorySystem.Drop(actor, source, zone));
+                Assert.IsFalse(InventorySystem.Drop(actor, unit, zone));
+                Assert.IsTrue(InventorySystem.Drop(actor, torch, zone));
+            }
+            finally { tx.Rollback(); MessageLog.OnMessage = null; }
+            Assert.IsFalse(announced); Assert.IsNull(command.SeparatedItem);
+            Assert.AreSame(source, actor.GetPart<InventoryPart>().Objects.Single());
+            Assert.AreEqual(sourceId, source.ID); Assert.AreEqual(3, Quantity(source));
+            Assert.IsNull(unit.GetPart<PhysicsPart>().InInventory);
+            Assert.IsNull(zone.GetEntityCell(unit)); Assert.IsNull(zone.GetEntityCell(source));
+            Assert.AreSame(zone.GetEntityCell(actor), zone.GetEntityCell(torch));
+        }
+
+        [TestCase(false, false)] [TestCase(false, true)] [TestCase(true, false)] [TestCase(true, true)]
+        public void PublicationAllowsBothDropsAndObserverFailureCannotUndoSeparation(bool chooseNew, bool fail)
+        {
+            var actor = Crafter(); var source = Units(actor, "Dagger", 3); var torch = Units(actor, "Torch", 1);
+            var zone = new Zone("SeparatePublication"); Assert.IsTrue(zone.AddEntity(actor, 10, 10));
+            var command = new SeparateOneCommand(source);
+            string sourceId = source.ID, torchId = torch.ID, unitId = null;
+            int calls = 0; bool dropped = false, torchDropped = false;
+            Diag.SetChannel("event", true);
+            // Commit observers isolate exceptions, so assert the observations after the hook.
             MessageLog.OnMessage = message =>
             {
-                if (called || !message.StartsWith("You separate one ",StringComparison.Ordinal)) return; called = true;
-                var target = chooseNew ? Recipient(command) : source; Assert.NotNull(target);
-                Assert.IsFalse(InventorySystem.Drop(actor, target, zone), "source and singleton are claimed before notification");
-                Assert.IsTrue(InventorySystem.Drop(actor, torch, zone)); if (fail) throw new InvalidOperationException("Publication probe");
+                if (!message.StartsWith("You separate one ", StringComparison.Ordinal) || ++calls != 1) return;
+                var single = command.SeparatedItem; unitId = single?.ID;
+                dropped = InventorySystem.Drop(actor, chooseNew ? single : source, zone);
+                torchDropped = InventorySystem.Drop(actor, torch, zone);
+                if (fail) throw new InvalidOperationException("Publication probe");
             };
             var result = InventorySystem.ExecuteCommand(command, actor, zone); MessageLog.OnMessage = null;
-            Assert.IsTrue(called); Assert.AreEqual(!fail, result.Success); Assert.AreEqual(fail ? 3 : 2, Quantity(source));
-            Assert.IsFalse(inv.Objects.Contains(torch)); Assert.NotNull(zone.GetEntityCell(torch));
-            Assert.IsNull(zone.GetEntityCell(source)); Assert.AreEqual(fail ? 1 : 2, inv.Objects.Count);
-            if (fail) Assert.IsNull(Recipient(command));
+            Assert.IsTrue(result.Success); Assert.AreEqual(1, calls);
+            Assert.IsTrue(dropped); Assert.IsTrue(torchDropped);
+            Assert.AreEqual(fail ? 1 : 0, DiagQuery.Count(new DiagQuery.Filter { Kind = "InventoryCommitObserverFailed" }).Count);
+            var unit = command.SeparatedItem; Assert.NotNull(unit); Fresh(unit, source);
+            Assert.AreEqual(unitId, unit.ID); Assert.AreEqual(sourceId, source.ID); Assert.AreEqual(torchId, torch.ID);
+            Assert.AreEqual(2, Quantity(source)); Assert.AreEqual(1, Quantity(unit));
+            var kept = chooseNew ? source : unit;
+            Assert.AreSame(kept, actor.GetPart<InventoryPart>().Objects.Single());
+            Assert.AreSame(actor, kept.GetPart<PhysicsPart>().InInventory); Assert.IsNull(zone.GetEntityCell(kept));
+            Assert.AreSame(zone.GetEntityCell(actor), zone.GetEntityCell(chooseNew ? unit : source));
+            Assert.AreSame(zone.GetEntityCell(actor), zone.GetEntityCell(torch));
         }
 
         [Test] public void RepeatedSeparationNeverMergesIntoEarlierIdenticalSingletons()

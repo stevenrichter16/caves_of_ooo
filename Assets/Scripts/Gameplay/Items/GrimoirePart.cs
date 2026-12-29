@@ -33,8 +33,14 @@ namespace CavesOfOoo.Core
         /// <summary>Message shown if the reader already has this knowledge.</summary>
         public string AlreadyKnownMessage = "You already know this.";
 
+        internal static bool IsBlankCopy(Entity item) =>
+            item.BlueprintName == "GrimoireCopy" && item.GetPart<GrimoirePart>() is GrimoirePart book
+            && book.ParentEntity == item && string.IsNullOrEmpty(book.KnowledgeProperty) && string.IsNullOrEmpty(book.SkillClassName);
+
         public override bool HandleEvent(GameEvent e)
         {
+            // Study copies can be carried, lent and taught. Only commerce is refused.
+            if (e.ID == "CanBeTraded" && ParentEntity.HasTag("StudyCopy")) return false;
             if (e.ID == "GetInventoryActions")
             {
                 var actions = e.GetParameter<InventoryActionList>("Actions");

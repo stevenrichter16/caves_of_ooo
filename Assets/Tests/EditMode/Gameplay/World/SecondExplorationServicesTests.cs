@@ -67,12 +67,24 @@ namespace CavesOfOoo.Tests
             var first = Carry("WardGleamGrimoire"); var second = Carry("DryingBreezeGrimoire");
             if (!noInk) Carry("InkVial");
             int purse = TradeSystem.GetDrams(Actor), payee = TradeSystem.GetDrams(scribe);
+            MessageLog.Clear();
+            string row = Actions(scribe).Single(a => a.Command == "CopyVolume|" + Id(second)).Display;
+            Assert.AreEqual(noInk, row.Contains("need vial"));
             bool done = Act(scribe, "CopyVolume|" + Id(second));
+            Assert.That(MessageLog.GetMessages().Any(m => m.Contains("Drying Breeze") && m.Contains("5 drams")), Is.EqualTo(!noInk));
+            if (noInk) Assert.True(MessageLog.GetMessages().Any(m => m.Contains("vial of ink")));
             Assert.AreEqual(!noInk, done);
             Assert.True(Pack.Objects.Contains(first)); Assert.True(Pack.Objects.Contains(second));
             var copies = Pack.Objects.Where(e => e.BlueprintName == "GrimoireCopy").ToArray();
             Assert.AreEqual(noInk ? 0 : 1, copies.Length);
-            if (!noInk) { Assert.AreEqual(second.GetPart<GrimoirePart>().SkillClassName, copies[0].GetPart<GrimoirePart>().SkillClassName); Assert.AreEqual(0, Count("InkVial")); }
+            if (!noInk)
+            {
+                Assert.AreEqual(second.GetPart<GrimoirePart>().SkillClassName, copies[0].GetPart<GrimoirePart>().SkillClassName);
+                Assert.AreEqual("copy of " + second.GetDisplayName(), copies[0].GetDisplayName());
+                Assert.AreEqual(0, Count("InkVial"));
+                Assert.AreEqual(20, TradeSystem.GetItemValue(copies[0]));
+                Assert.True(TradeSystem.CanBeTraded(copies[0], Actor, scribe, "Sell"));
+            }
             Assert.AreEqual(purse - (noInk ? 0 : 5), TradeSystem.GetDrams(Actor));
             Assert.AreEqual(payee + (noInk ? 0 : 5), TradeSystem.GetDrams(scribe));
         }
@@ -1058,7 +1070,9 @@ namespace CavesOfOoo.Tests
         {
             var scribe = Provider("ScribeCopyServicePart", "Scribe"); var ink = Carry("InkVial"); var book = Carry("WardGleamGrimoire");
             int purse = TradeSystem.GetDrams(Actor), payee = TradeSystem.GetDrams(scribe); FailAfter();
+            MessageLog.Clear();
             Assert.False(Act(scribe, "CopyVolume|" + Id(book)));
+            Assert.False(MessageLog.GetMessages().Any(m => m.Contains("Ward Gleam") && m.Contains("5 drams")));
             Assert.True(Pack.Objects.Contains(ink)); Assert.AreEqual(1, Units(ink)); Assert.AreEqual(0, Count("GrimoireCopy"));
             Assert.AreEqual(purse, TradeSystem.GetDrams(Actor)); Assert.AreEqual(payee, TradeSystem.GetDrams(scribe));
         }

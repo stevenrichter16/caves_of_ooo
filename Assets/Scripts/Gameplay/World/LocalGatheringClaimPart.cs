@@ -101,6 +101,33 @@ namespace CavesOfOoo.Core
         bool Context(Entity actor, Zone zone) => Bound(zone) && ReferenceEquals(SettlementRuntime.ActiveZone, zone)
             && LocalGatheringClaims.PlayerAvailable(actor, zone) && LocalGatheringClaims.Alive(ParentEntity)
             && LocalGatheringClaims.Friendly(ParentEntity, actor) && SpatialQuery.Distance(zone, actor, ParentEntity) <= 1;
+        internal string Greeting(Entity actor, Zone zone)
+        {
+            if (!Context(actor, zone)) return null;
+            switch (GetState(actor))
+            {
+                case ReserveAccessState.Suspended:
+                    return "I saw what happened at the tied row. Bring two emberwheat to make it right. The open beds are still yours to tend.";
+                case ReserveAccessState.Granted:
+                    return "Keep a seed when you cut. You have the run of the tied row and its tray. Dry roots wait for water.";
+                default:
+                    return "Four open beds for anyone. The two by the cord and the tray are my seed reserve. Ask me before you take from the tied row.";
+            }
+        }
+
+        string Terms(Entity actor)
+        {
+            switch (GetState(actor))
+            {
+                case ReserveAccessState.Granted:
+                    return "Nella: You're already welcome at the tied row and its tray. Save seed. Dry beds need water, even when the next bed is ripe.";
+                case ReserveAccessState.Suspended:
+                    return "Nella remembers what she saw. Two emberwheat will make amends for this breach. An old introduction won't. The open beds remain public.";
+                default:
+                    return "Nella: Eight drams or Orven's word opens the tied beds and tray. He cooks southeast of the glade. Ask him about his pan. The four open beds are free.";
+            }
+        }
+
         bool CanAct(Entity actor, Zone zone, string action)
         {
             if (!Context(actor, zone)) return false;
@@ -137,9 +164,7 @@ namespace CavesOfOoo.Core
             var tx = e.GetParameter<InventoryTransaction>("InventoryTransaction");
             if (tx == null || !CanAct(actor, zone, action)) { Reject(actor, "unavailable"); return true; }
             if (action == "terms")
-                tx.AfterCommit(() => MessageLog.Add(GetState(actor) == ReserveAccessState.Suspended
-                    ? "Nella remembers what she saw. Two emberwheat will make amends for this breach; an old introduction will not. The open beds remain public."
-                    : "Nella: The two tied beds and this tray are our seed reserve. Eight drams, or Orven's introduction, gives you gathering rights. The four open beds are already for anyone."));
+                tx.AfterCommit(() => MessageLog.Add(Terms(actor)));
             else
             {
                 if (!tx.TryClaim(ParentEntity, actor, command) || !tx.TryClaim(actor, actor, command)) return true;
@@ -158,7 +183,9 @@ namespace CavesOfOoo.Core
                 }
                 tx.AfterCommit(() =>
                 {
-                    MessageLog.Add(action == "reconcile" ? "Nella accepts the grain. You may gather from the tied row again." : "Nella agrees: the tied row and its tray are open to you. Leave the beds fit to plant again.");
+                    MessageLog.Add(action == "reconcile" ? "Nella takes the grain. \"That settles it. You may gather from the tied row again.\""
+                        : action == "introduction" ? "Nella: Orven trusts you with his pan? Then I trust you with the tied row and tray. Prepare marlroot clods for clay. Save the seed."
+                        : "Nella counts the drams. \"The tied row and its tray are open to you. Leave the beds fit to plant again.\"");
                     Diag.Record("event", "ReserveAccessGranted", actor, ParentEntity, new { action, WorldKey, ZoneID });
                 });
             }

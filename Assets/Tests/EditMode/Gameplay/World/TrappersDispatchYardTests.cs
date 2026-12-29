@@ -308,6 +308,22 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test]
+        public void IneligibleSouthernSourceKeepsItsOriginalBoxWithoutInventingAYard()
+        {
+            using var scope = new HaulingContentScope();
+            const string id = "Overworld.11.11.0";
+            const int seed = 1;
+            var manager = OverworldZoneManager.CreateDetached(scope.Factory, seed, true);
+            scope.Seed(unchecked(seed ^ FormationSelector.StableIndex(id, int.MaxValue)));
+            var zone = manager.GetZone(id);
+            Assert.AreEqual(1, manager.Exploration.DispositionFor(id));
+            Assert.False(zone.GetReadOnlyEntities().Any(e => !string.IsNullOrEmpty(e.GetProperty(RoleKey))));
+            var box = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "StrongBox");
+            manager.GetZone(GleanersDistrict.SurfaceID);
+            Assert.AreSame(box, manager.GetZone(id).GetReadOnlyEntities().Single(e => e.ID == box.ID));
+        }
+
         [TestCase(64)]
         [TestCase(1729)]
         public void ActualSouthernGenerationContainsBothRealEntrancesAndRetainsTheirOwners(int seed)

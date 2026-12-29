@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using CavesOfOoo.Core.Inventory;
 using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Data;
 using CavesOfOoo.Diagnostics;
 
 namespace CavesOfOoo.Core
@@ -99,6 +100,9 @@ namespace CavesOfOoo.Core
                                 label += " (" + recipe.Quantity.ToString(CultureInfo.InvariantCulture) + " measures)";
                             var viewer = e.GetParameter<Entity>("Actor");
                             var site = e.GetParameter<Zone>("Zone") ?? viewer?.SpatialZone;
+                            if (recipe.Id == "timber-dressing-bench"
+                                && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, site, site?.GetEntityCell(ParentEntity)))
+                                bill = ReadyMaterialSummary(viewer, site, recipe, inline: true) ?? bill;
                             string stock = LocalStockHint(viewer, site, recipe);
                             actions.AddActionWithHint("Repair", label, RepairCommand, "Uses " + bill + "." + stock, 'r', 20);
                         }
@@ -174,28 +178,39 @@ namespace CavesOfOoo.Core
         private string LocalStockHint(Entity viewer, Zone zone, RepairRecipe recipe)
         {
             if (string.IsNullOrEmpty(recipe.MaterialGrade) || !CanReadLocalPayment(viewer, zone, recipe)) return "";
-            int payable = SelectPayment(viewer, zone, viewer.GetPart<InventoryPart>(), recipe, compatible: true)
-                .Sum(payment => payment.Units);
-            return " " + StockCount(payable, recipe);
+            // The payment plan stops at the bill. Count every usable stack for the pack total.
+            var inventory = viewer.GetPart<InventoryPart>();
+            var factory = WorldLocationContext.For(zone)?.Factory ?? HarvestablePart.Factory;
+            long available = 0;
+            foreach (var item in inventory.Objects)
+            {
+                if (item?.BlueprintName != recipe.MaterialBlueprint && item?.GetPart<RepairMaterialPart>() == null) continue;
+                if (CanPayWith(item, viewer, inventory, factory, recipe, true, out _))
+                    available += item.GetPart<StackerPart>()?.StackCount ?? 1;
+            }
+            return available > recipe.Quantity
+                ? $" {available} compatible measures in pack, {available - recipe.Quantity} to spare."
+                : " " + StockCount((int)available, recipe);
         }
 
         private bool CanReadLocalPayment(Entity viewer, Zone zone, RepairRecipe recipe)
             => UsesCompatibleMaterials(recipe) && Context(viewer, zone, recipe) == null
                 && !(FieldWorkRigRules.IsRig(ParentEntity) && ParentEntity.HasPart<DraggedPart>());
 
-        internal string ReadyMaterialSummary(Entity viewer, Zone zone, RepairRecipe recipe)
+        internal string ReadyMaterialSummary(Entity viewer, Zone zone, RepairRecipe recipe, bool inline = false)
         {
             if (!CanReadLocalPayment(viewer, zone, recipe)) return null;
             var payment = SelectPayment(viewer, zone, viewer.GetPart<InventoryPart>(), recipe, compatible: true).ToArray();
             if (payment.Sum(entry => entry.Units) != recipe.Quantity) return null;
 
-            return string.Join("\n", payment.GroupBy(entry => entry.Blueprint).Select(group =>
+            var materials = payment.GroupBy(entry => entry.Blueprint).Select(group =>
             {
                 string name = group.Key == recipe.MaterialBlueprint ? recipe.MaterialName
                     : group.Key == recipe.SubstituteBlueprint ? recipe.SubstituteName
                     : InventoryPart.GetUnitDisplayName(group.First().Item);
-                return $"- {group.Sum(entry => entry.Units)} {name}";
-            }));
+                return $"{group.Sum(entry => entry.Units)} {name}";
+            });
+            return inline ? string.Join(" and ", materials) : "- " + string.Join("\n- ", materials);
         }
 
         private static string StockCount(int payable, RepairRecipe recipe)
@@ -246,6 +261,17 @@ namespace CavesOfOoo.Core
                 && (Alternate == null || Alternate.Matches());
         }
 
+        private bool CanPayWith(Entity item, Entity actor, InventoryPart inventory, EntityFactory factory,
+            RepairRecipe recipe, bool compatible, out MaterialProcessItemState state)
+        {
+            state = null;
+            if (item == null || !Carried(item, actor, inventory, item.BlueprintName)) return false;
+            if ((compatible || IsFixedStructure) && (string.IsNullOrEmpty(item.ID) ||
+                inventory.Objects.Count(other => other?.ID == item.ID) != 1
+                || LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item))) return false;
+            return RepairMaterialPart.ReadPayment(factory, item, recipe, out state);
+        }
+
         private IEnumerable<Payment> SelectPayment(Entity actor, Zone zone, InventoryPart inventory,
             RepairRecipe recipe, bool compatible)
         {
@@ -259,11 +285,7 @@ namespace CavesOfOoo.Core
                 foreach (var item in inventory.Objects)
                 {
                     if (item == null || (item.BlueprintName != recipe.MaterialBlueprint) != alternate
-                        || !Carried(item, actor, inventory, item.BlueprintName)) continue;
-                    if ((compatible || IsFixedStructure) && (string.IsNullOrEmpty(item.ID) ||
-                        inventory.Objects.Count(other => other?.ID == item.ID) != 1
-                        || LocalPorterReservationPart.Blocks(item) || MaterialProcessService.IsProtected(item))) continue;
-                    if (!RepairMaterialPart.ReadPayment(factory, item, recipe, out var state)) continue;
+                        || !CanPayWith(item, actor, inventory, factory, recipe, compatible, out var state)) continue;
                     int units = Math.Min(remaining, item.GetPart<StackerPart>()?.StackCount ?? 1);
                     yield return new Payment(item, units, state);
                     remaining -= units;

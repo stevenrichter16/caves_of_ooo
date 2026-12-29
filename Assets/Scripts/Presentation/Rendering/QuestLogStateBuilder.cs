@@ -47,6 +47,8 @@ namespace CavesOfOoo.Rendering
                 IReadOnlyList<QuestLogStageRow> stages = System.Array.Empty<QuestLogStageRow>();
                 IReadOnlyList<QuestLogObjectiveRow> currentObjectives =
                     System.Array.Empty<QuestLogObjectiveRow>();
+                var concern = ConcernRegistry.IsConcernQuest(s.QuestId)
+                    ? ConcernRegistry.Get(s.QuestId.Substring(ConcernRegistry.QuestPrefix.Length)) : null;
                 var quest = StoryletRegistry.FindQuest(s.QuestId);
                 if (quest != null && quest.Stages != null)
                 {
@@ -61,7 +63,16 @@ namespace CavesOfOoo.Rendering
                         var status = j < s.CurrentStageIndex ? QuestLogStageStatus.Done
                             : j == s.CurrentStageIndex ? QuestLogStageStatus.Current
                             : QuestLogStageStatus.Pending;
-                        rows.Add(new QuestLogStageRow(quest.Stages[j].ID ?? string.Empty, status));
+                        string id = quest.Stages[j].ID ?? string.Empty;
+                        string label = null;
+                        if (concern != null && id == "report" && status == QuestLogStageStatus.Current)
+                        {
+                            // Use this journal's ledger. A shared office can take a
+                            // report after turnover, a personal request cannot.
+                            string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
+                            label = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place}";
+                        }
+                        rows.Add(new QuestLogStageRow(id, status, label));
                     }
                     stages = rows;
 
@@ -76,7 +87,18 @@ namespace CavesOfOoo.Rendering
                         if (stage.Objectives != null && stage.Objectives.Count > 0)
                         {
                             var objRows = new List<QuestLogObjectiveRow>(stage.Objectives.Count);
-                            for (int k = 0; k < stage.Objectives.Count; k++)
+                            bool liveWork = concern != null && part == StoryletPart.Current
+                                && narrativeState == NarrativeStatePart.Current && stageId == "work";
+                            var reading = liveWork
+                                ? ConcernConversation.HeldReading(concern, StoryletPart.LocalPlayer) : null;
+                            // Dialogue can commit an approach before the storylet's next tick.
+                            if (liveWork && ConcernConversation.CommittedWork(concern) is { } committed)
+                            {
+                                string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
+                                string reminder = $"Report to {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} after your next turn";
+                                objRows.Add(new QuestLogObjectiveRow(committed.Id, reminder, false, false));
+                            }
+                            else for (int k = 0; k < stage.Objectives.Count; k++)
                             {
                                 var o = stage.Objectives[k];
                                 if (o == null || string.IsNullOrEmpty(o.ID)) continue;
@@ -95,16 +117,25 @@ namespace CavesOfOoo.Rendering
                                     current = raw < 0 ? 0 : (raw > n ? n : raw); // clamp [0, n]
                                 }
 
+                                string text = o.Text;
+                                if (liveWork && !done)
+                                    text = ConcernConversation.InPackObjective(concern, o.ID, StoryletPart.LocalPlayer) ?? text;
+                                if (!done && s.QuestId == StillleafArchiveContent.QuestId && o.ID == "choose"
+                                    && part == StoryletPart.Current && narrativeState == NarrativeStatePart.Current)
+                                    text = StillleafSaltVault.CustodyReminder(StoryletPart.LocalPlayer) + text;
+                                if (!done && reading?.Id == o.ID)
+                                {
+                                    string issuer = concern.PersonalGiver ? part.GetClosure(s.QuestId)?.GiverName : null;
+                                    text = $"Tell {ConcernConversation.ReturnTo(concern, issuer)} in {concern.Place} what you read";
+                                }
                                 objRows.Add(new QuestLogObjectiveRow(
-                                    o.ID, o.Text, done, o.Optional, hasProgress, current, target));
+                                    o.ID, text, done, o.Optional, hasProgress, current, target));
                             }
                             currentObjectives = objRows;
                         }
                     }
                 }
 
-                var concern = ConcernRegistry.IsConcernQuest(s.QuestId)
-                    ? ConcernRegistry.Get(s.QuestId.Substring(ConcernRegistry.QuestPrefix.Length)) : null;
                 active.Add(new QuestLogActiveEntry(
                     s.QuestId, stageId, s.CurrentStageIndex, s.EnteredStageAtTurn,
                     stages, currentObjectives, concern?.Reward?.DescribePayment(ConversationActions.Factory)));

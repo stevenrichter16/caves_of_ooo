@@ -132,6 +132,9 @@ namespace CavesOfOoo.Tests
             reserved.AddPart(new LocalPorterReservationPart { Ledger = Actor, OrderID = "booked" });
             var prepared = Carry(Prepared);
             Assert.That(ExamineRepair(well, Actor), Does.Not.Contain("Ready from your pack"));
+            var cell = Zone.GetEntityCell(well);
+            Assert.That(CellMenu(cell.X, cell.Y).Single(row => row.Name == "Repair").Hint,
+                Does.Contain("1 of 2 compatible measures in pack."));
             Assert.False(well.GetPart<RepairablePart>().TryRepair(Actor, Zone));
             Assert.That(Pack.Objects, Does.Contain(reserved));
             Assert.That(Pack.Objects, Does.Contain(prepared));
@@ -294,6 +297,27 @@ namespace CavesOfOoo.Tests
             Assert.False(fixture.GetPart<RepairablePart>().Repaired);
         }
 
+        [TestCase("RepairLinedWell", 3, 0)]
+        [TestCase("ConnectedBatchPan", 2, 2)]
+        [TestCase("AbandonedFieldWorkRig", 1, 2)]
+        public void GradedRepairShowsAllUsableMeasuresButSpendsOnlyTheDetailedBill(string blueprint, int fire, int prepared)
+        {
+            var fixture = Place(blueprint);
+            var cell = Zone.GetEntityCell(fixture);
+            if (prepared > 0) Carry(Prepared).GetPart<StackerPart>().StackCount = prepared;
+            Carry("FireClay").GetPart<StackerPart>().StackCount = fire;
+            var row = CellMenu(cell.X, cell.Y).Single(a => a.Command == RepairablePart.RepairCommand);
+            var hint = string.Join(" ", WorldActionMenuUI.WrapHint(row.Hint, 44, WorldActionMenuUI.MaxHintRows));
+            Assert.That(hint, Does.Contain("Uses 2 measures"));
+            Assert.That(hint, Does.Contain($"{fire + prepared} compatible measures in pack, {fire + prepared - 2} to spare."));
+
+            string plan = fire >= 2 ? "- 2 fire clay" : "- 1 fire clay\n- 1 prepared lining clay";
+            Assert.That(ExamineRepair(fixture, Actor), Does.Contain("Ready from your pack\n" + plan));
+            Assert.True(ChooseRow(row, cell.X, cell.Y));
+            Assert.AreEqual(Math.Max(0, fire - 2), Count("FireClay"));
+            Assert.AreEqual(prepared - Math.Max(0, 2 - fire), Count(Prepared));
+        }
+
         [TestCase("RepairLinedWell")]
         [TestCase("ConnectedBatchPan")]
         public void TwoPreparedMeasuresRestoreTheSameStructuralFunction(string blueprint)
@@ -422,6 +446,29 @@ namespace CavesOfOoo.Tests
             Assert.That(Pack.Objects, Does.Contain(haft));
             Assert.That(clay.GetPart<StackerPart>().StackCount, Is.EqualTo(2));
             Assert.That(clay.GetPart<PhysicsPart>().InInventory, Is.SameAs(Actor));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        public void BenchHintNamesOnlyTheTimberAndHaftItWillSpend(int lengths)
+        {
+            var bench = Place("SoddenDressingBench");
+            var at = Zone.GetEntityPosition(bench);
+            var cell = Zone.GetEntityCell(bench);
+            cell.IsVisible = cell.Explored = true;
+            var haft = Carry(FieldHaft).GetPart<StackerPart>();
+            haft.StackCount = 2;
+            Carry(Timber).GetPart<StackerPart>().StackCount = lengths;
+
+            var row = CellMenu(at.x, at.y).Single(a => a.Command == RepairablePart.RepairCommand);
+            string hint = string.Join(" ", WorldActionMenuUI.WrapHint(row.Hint, 44, WorldActionMenuUI.MaxHintRows));
+            Assert.That(hint, Does.Contain(lengths + " salvaged timber").And.Not.Contain(" or ").And.Not.Contain("~"));
+            if (lengths == 1) StringAssert.Contains("1 rough field haft", hint);
+            else StringAssert.DoesNotContain("haft", hint);
+            Assert.AreEqual(2, haft.StackCount);
+            Assert.True(ChooseRow(row, at.x, at.y));
+            Assert.AreEqual(0, Count(Timber));
+            Assert.AreEqual(lengths, haft.StackCount);
         }
 
         [Test]

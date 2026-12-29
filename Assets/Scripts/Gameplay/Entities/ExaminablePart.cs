@@ -39,6 +39,11 @@ namespace CavesOfOoo.Core
         /// </summary>
         public string Text = "";
 
+        // Authored notes travel with the individual object. Old signs with only Text
+        // keep their literal wording and the ordinary reader layout.
+        internal const string NotesKey = "Examine.Notes";
+        internal string Notes => ParentEntity?.GetProperty(NotesKey);
+
         /// <summary>
         /// Alias for <see cref="Text"/>. 40 shipped blueprints author their
         /// examine copy under the JSON key <c>"Description"</c> — a name
@@ -78,6 +83,42 @@ namespace CavesOfOoo.Core
         public string GetDescriptionText()
         {
             var owner = ParentEntity;
+            // Old saves retain the tray's original instructions even after permission.
+            // The viewer's claim supplies the current warning, if any.
+            if (owner?.BlueprintName == "ConnectedReserveTray" && owner.GetPart<ExaminablePart>() == this
+                && Text == "Two cord loops match the keeper's tied beds. Nella reserves these plants and this tray for gathering partners. Ask her before taking from them. The four open crop beds remain public.")
+                return "Two cord loops match the ties on Nella's beds. Gathering partners may take from both the beds and the tray.";
+            if (owner?.HasTag("MeatCurer") == true && Text == "A regular customer of the local exchange.")
+                return "The curer dries one strip at a time for the shop.";
+            if (RabbitWorkReadout.IsPen(owner) && Text == "Tended by the meat curer.")
+                return "A worn path leads up to the latch.";
+            if (owner?.HasPart<ReadableDocumentPart>() == true && Concerns.ConcernWorld.Amendment(owner) is string amendment)
+                return amendment;
+            if (owner?.BlueprintName == "SealedLibraryDoor" && owner.GetPart<ExaminablePart>() == this
+                && owner.GetPart<SealedLibraryBarrierPart>() is { IsClosed: false } archive)
+                return archive.OpenDoorText;
+            // Old filings overwrote the attached slate with the drawer's status.
+            // Recover the original wording on inspection without respawning anything.
+            if (owner?.ID == StillleafArchive.RegisterId && owner.BlueprintName == StillleafArchive.RegisterBlueprint
+                && owner.GetPart<ExaminablePart>() == this
+                && Text == "The Stillleaf register, filed beside its keeper's line, unread. Status: continuing.")
+            {
+                var zone = owner.SpatialZone ?? owner.GetPart<PhysicsPart>()?.InInventory?.SpatialZone;
+                var data = WorldLocationContext.For(zone)?.Factory?.Blueprints;
+                if (data != null && data.TryGetValue(owner.BlueprintName, out var book)
+                    && book.Parts.TryGetValue("Examinable", out var cover) && cover.TryGetValue("Description", out var slate))
+                    return slate;
+            }
+            // Older saves printed the password on the sealed file before
+            // the traveler could learn it. Preserve later custody inscriptions.
+            if (owner?.BlueprintName == StillleafSaltVault.CabinetBlueprint && owner.GetPart<ExaminablePart>() == this
+                && Text == "A salt-sealed drawer beside the Indexer's desk, its lead-line pressed into the lid: \"" + StillleafArchiveContent.LastWords + "\" Curation's files open for the words, or not at all.")
+                return "Salt crusts the edge of the drawer. A strip of lead covers the keeper's last words. Ask the Indexer how to look up a file.";
+            // The old crop profile quotes the unamended time from seed.
+            // Live turns remaining, including compost, belong to DescribeGrowth.
+            if (owner?.GetPart<ExaminablePart>() == this && owner.HasPart<CropPart>()
+                && Text?.Contains(" moist rounds to become ripe.") == true)
+                return Text.Replace("The planted crop takes ", "Without compost, the crop takes ");
             // Older nests saved a prediction that stayed on screen even after the defenders emerged.
             if (owner?.BlueprintName == "PricklebrowNest" && owner.GetPart<ExaminablePart>() == this
                 && owner.GetPart<PricklebrowNestPart>()?.ParentEntity == owner
@@ -131,9 +172,13 @@ namespace CavesOfOoo.Core
                 return owner.GetPart<RepairablePart>()?.Repaired == true
                     ? flavor?.Replace("A split-legged dressing bench", "A braced dressing bench") : flavor;
             }
-            if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost")
+            if (owner?.BlueprintName == "GroundwireScreen" && owner.GetPart<ExaminablePart>() == this)
+                return Text?.Replace("Spare screens remain in the abandoned works locker east of the cutbank.",
+                    "The cutters kept these screens in the north locker at the abandoned works east of Cutbank.");
+            if ((owner?.BlueprintName == "SoddenRouteNotice" || owner?.BlueprintName == "SoddenPassagePost"
+                || owner?.BlueprintName == "SoddenPassageGuard")
                 && owner.GetPart<ExaminablePart>() == this)
-                return SoddenDistrict.DescribeCutbankRoutes(owner, Text);
+                return SoddenDistrict.DescribeDistrictDirections(owner, Text);
             if (owner?.GetPart<ExaminablePart>() == this && FieldWorkRigRules.Payload(owner))
                 return (Text ?? "").Replace("It can be hauled locally; release it before working.",
                     "It can be hauled locally. Across a straight area edge, align it behind you on plain, clear ground: "
@@ -268,6 +313,9 @@ namespace CavesOfOoo.Core
             string flavor = compactGuide && hasGuide ? null : GetDescriptionText();
             if (!string.IsNullOrWhiteSpace(flavor))
                 baseLine += (inWorld || useLines.Count > 0 ? "\n\n" : " ") + flavor.Trim();
+
+            if (!string.IsNullOrWhiteSpace(Notes))
+                baseLine += "\n\n" + Notes;
 
             var carriedReward = ParentEntity?.GetPart<LegendaryIdentityPart>()?.DescribeCarriedReward();
             if (!string.IsNullOrWhiteSpace(carriedReward))

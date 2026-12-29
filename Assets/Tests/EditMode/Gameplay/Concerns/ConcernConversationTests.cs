@@ -68,7 +68,7 @@ namespace CavesOfOoo.Tests
         static bool Has(string text) => ConversationManager.VisibleChoices.Any(c => c.Text.Contains(text));
         static string Q => ConcernRegistry.QuestIdFor("sill.well");
 
-        [TestCase("quillhold.lamps", "3 blots of ink", "50 XP")]
+        [TestCase("quillhold.lamps", "3 Ink (currency)", "50 XP")]
         [TestCase("posy.composition", "20 drams", "50 XP")]
         [TestCase("wellmeet.scales", "2 × pale-salt", "1300 XP")]
         [TestCase("tine.scribe", "copy of Readings from a plaque-wall", "50 XP")]
@@ -86,12 +86,22 @@ namespace CavesOfOoo.Tests
 
         void CheckRewardOffer(string id, string payment, string experience)
         {
+            // Personal work can only be discussed with the right person in their own town.
+            var speaker = keeper;
+            if (id == "tine.scribe")
+            {
+                var tine = new Zone(TineCompositionPlan.ZoneID);
+                speaker = factory.CreateEntity("Scribe");
+                Assert.True(sill.RemoveEntity(player));
+                Assert.True(tine.AddEntity(player, 10, 10));
+                Assert.True(tine.AddEntity(speaker, 11, 10));
+            }
             int purse = TradeSystem.GetDrams(player);
             int xp = player.GetStat("Experience").BaseValue;
             int carried = player.GetPart<InventoryPart>().Objects.Count;
             foreach (var stage in new[] { "pitch", "report" })
             {
-                string text = ConcernConversation.BuildNode(stage + "|" + id, keeper, player).Text;
+                string text = ConcernConversation.BuildNode(stage + "|" + id, speaker, player).Text;
                 StringAssert.Contains(payment, text);
                 StringAssert.Contains(experience, text);
                 StringAssert.DoesNotContain("GiveItem", text);
@@ -144,6 +154,63 @@ namespace CavesOfOoo.Tests
             Assert.False(Has("Is something wrong here?"));
         }
 
+        sealed class RefusalWitness : Part
+        {
+            public override string Name => "RefusalWitness";
+            public string QuestId, GiverAtRefusal;
+            public readonly List<string> Events = new List<string>();
+            public override bool WantEvent(int eventID) => true;
+            public override bool HandleEvent(GameEvent e)
+            {
+                if ((e.ID == "QuestStarted" || e.ID == "QuestRefused") && e.GetStringParameter("QuestId") == QuestId)
+                {
+                    Events.Add(e.ID);
+                    if (e.ID == "QuestRefused") GiverAtRefusal = StoryletPart.Current.GetClosure(QuestId)?.GiverId;
+                }
+                return true;
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RefusingTheDisusedWingOnlySignalsAcceptanceIfActuallyTaken(bool accepted)
+        {
+            const string id = "marrowstye.wing";
+            string q = ConcernRegistry.QuestIdFor(id);
+            var zone = new Zone(MarrowstyeCompositionPlan.ZoneID);
+            var filer = factory.CreateEntity("CurationIntakeFiler");
+            Assert.True(sill.RemoveEntity(player));
+            Assert.True(zone.AddEntity(player, 10, 10));
+            Assert.True(zone.AddEntity(filer, 11, 10));
+            var witness = new RefusalWitness { QuestId = q };
+            player.AddPart(witness);
+
+            Talk(filer);
+            ConversationManager.SelectChoice(Index("Is something wrong here?"));
+            if (accepted)
+            {
+                ConversationManager.SelectChoice(Index("I'll see to it."));
+                ConversationManager.SelectChoice(Index("About the disused wing"));
+                ConversationManager.SelectChoice(Index("giving this up"));
+            }
+            else ConversationManager.SelectChoice(Index("I can't take this on"));
+
+            StringAssert.Contains(ConcernRegistry.Get(id).Refusal.Reply, ConversationManager.CurrentText);
+            Assert.AreEqual("nothing_to_refuse", ConcernConversation.Refuse(filer, player, id));
+            Assert.False(storylets.IsQuestActive(q) || storylets.IsQuestFailed(q) || storylets.IsQuestCompleted(q));
+            var entry = storylets.GetClosure(q);
+            Assert.AreEqual(ClosureState.Refused, entry.State);
+            Assert.True(entry.Spoken && entry.EndedTurn >= 0 && storylets.ReadLedger().Clean);
+            Assert.AreEqual(filer.ID, witness.GiverAtRefusal);
+            Assert.AreEqual(filer.GetDisplayName(), entry.GiverName);
+            Assert.AreEqual(zone.ZoneID, entry.Where);
+            CollectionAssert.AreEqual(accepted ? new[] { "QuestStarted", "QuestRefused" } : new[] { "QuestRefused" }, witness.Events);
+            Assert.AreEqual(accepted ? 1 : 0, DiagQuery.Apply(new DiagQuery.Filter { Category = "closure", Kind = "Undertaken", Limit = 5 }).Records.Count);
+            var messages = MessageLog.GetMessages().Where(m => m.Contains("The Disused Wing")).ToList();
+            Assert.AreEqual(accepted ? 1 : 0, messages.Count(m => m.Contains("Quest accepted")));
+            Assert.True(messages.Any(m => accepted ? m.Contains("Ended aloud") : m.ToLowerInvariant().Contains("declin")));
+        }
+
         [Test] public void RefusingAloudEndsItRefusedAndItIsNotOfferedAgain()
         {
             Talk(keeper); ConversationManager.SelectChoice(Index("Is something wrong here?"));
@@ -191,6 +258,89 @@ namespace CavesOfOoo.Tests
             Talk(keeper); Assert.False(Has("It's done") || Has("Is something wrong here?") || Has("About the bitter well"), "done is done");
         }
 
+        [TestCase("contract")]
+        [TestCase("manual")]
+        [TestCase("unsigned")]
+        [TestCase("refused")]
+        public void BitterWellTeachingBeforeTheFirstTickPreservesTheActualRepairAndAgreement(string route)
+        {
+            bool paid = route == "contract";
+            bool accepted = paid || route == "manual";
+            var pack = player.GetPart<InventoryPart>();
+            var manual = factory.CreateEntity("WellMaintenanceManual");
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(manual));
+            Assert.True(pack.AddObject(sand));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            void Choose(string words) => Assert.True(ConversationManager.SelectChoice(Index(words)));
+            if (route != "unsigned")
+            {
+                Choose("Is something wrong here?");
+                if (route == "refused")
+                {
+                    Choose("I can't take this on");
+                    Choose("Back");
+                }
+                else Choose("I'll see to it.");
+            }
+            if (paid)
+            {
+                Choose("About the bitter well");
+                Choose("Pay the Concord for a mason");
+            }
+            else
+            {
+                Choose("Tell me what the well is doing");
+                Choose("rebuild the ring properly");
+                Choose("Good. Keep watch on it.");
+            }
+
+            var site = PlaceSites.Site("Sill", "MainWell");
+            var manager = SettlementManager.Current;
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.AreEqual(paid ? RepairMethodId.Contracted : RepairMethodId.ManualRepair, site.ResolvedByMethod);
+            Assert.AreEqual(paid ? 40 : 100, TradeSystem.GetDrams(player));
+            Assert.True(pack.Objects.Contains(manual));
+            Assert.AreEqual(paid, pack.Objects.Contains(sand), "Only the manual repair spends silver sand.");
+
+            // These choices spend no turn. The journal first sees an improved well.
+            Choose("Want me to show you");
+            Choose("teach you the maintenance cycle");
+            Assert.AreEqual(RepairStage.ImprovedWithCaretaker, site.Stage);
+            Assert.AreEqual(paid, manager.HasCondition(sill.ZoneID, SettlementManager.ContractCondition("MainWell")));
+            Assert.True(manager.HasCondition(sill.ZoneID, SettlementSiteDefinitions.ImprovedWellCondition));
+            ConversationManager.EndConversation();
+            if (accepted)
+            {
+                Assert.True(ConversationManager.StartConversation(keeper, player));
+                Choose("About the bitter well");
+                Assert.False(Has("giving this up"), "A finished job cannot be abandoned while waiting on the journal.");
+                StringAssert.Contains("next turn", ConversationManager.CurrentNode.Text);
+                Assert.AreEqual("already_repaired", ConcernConversation.Refuse(keeper, player, "sill.well"));
+                ConversationManager.EndConversation();
+            }
+            var narrative = NarrativeStatePart.Current;
+            storylets.OnTickEnd(narrative);
+
+            Assert.AreEqual(paid ? 2 : accepted ? 1 : 0, narrative.GetFact(ConcernRegistry.ApproachFact("sill.well")));
+            Assert.AreEqual(paid ? 1 : 0, narrative.GetFact("sill_well_contracted"));
+            Assert.AreEqual(route == "manual" ? 1 : 0, narrative.GetFact("sill_well_rebuilt_by_hand"));
+            Assert.AreEqual(route == "manual", manager.HasCondition(sill.ZoneID, "RebuiltByHand.MainWell"));
+            if (!accepted)
+            {
+                Assert.False(storylets.IsQuestActive(Q) || storylets.IsQuestCompleted(Q));
+                if (route == "refused") Assert.AreEqual(ClosureState.Refused, storylets.GetClosure(Q).State);
+                return;
+            }
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            Choose("It's done");
+            ConversationManager.SelectChoice(Index("Collect reward"));
+            Assert.True(storylets.IsQuestCompleted(Q));
+            Assert.AreEqual(paid ? 50 : 110, TradeSystem.GetDrams(player));
+        }
+
         [Test] public void AnUnaffordableContractChargesNothing()
         {
             Talk(keeper); ConversationManager.SelectChoice(Index("Is something wrong here?")); ConversationManager.SelectChoice(Index("I'll see to it."));
@@ -199,6 +349,89 @@ namespace CavesOfOoo.Tests
             ConversationManager.SelectChoice(Index("Pay the Concord for a mason"));
             Assert.AreEqual(20, TradeSystem.GetDrams(player));
             Assert.AreEqual(RepairStage.Fouled, PlaceSites.Site("Sill", "MainWell").Stage);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BitterWellRequiresALivingLocalKeeperButAnotherLocalCanHelp(bool dead)
+        {
+            var away = SettlementManager.Current.GetOrCreateSettlement(WellmeetCompositionPlan.ZoneID,
+                new PointOfInterest(POIType.Village, "Wellmeet", profile: "TentCamp")).GetSite("MainWell");
+            var here = PlaceSites.Site("Sill", "MainWell");
+            var pack = player.GetPart<InventoryPart>();
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(factory.CreateEntity("WellMaintenanceManual")));
+            Assert.True(pack.AddObject(sand));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            Assert.IsNull(ConcernConversation.Accept(keeper, player, "sill.well"));
+
+            var other = factory.CreateEntity("WellKeeper");
+            other.Properties["SettlementId"] = dead ? sill.ZoneID : WellmeetCompositionPlan.ZoneID;
+            Assert.True(sill.AddEntity(other, 10, 11));
+            if (dead) other.GetStat("Hitpoints").BaseValue = 0;
+            Assert.NotNull(ConcernConversation.TakeOffer(other, player, "sill.well|rebuild"));
+            Assert.NotNull(ConcernConversation.TakeOffer(other, player, "sill.well|contract"));
+            Assert.False(ConversationActions.TryExecute("ResolveSettlementSite", other, player, "MainWell:ManualRepair"));
+            Assert.False(ConversationPredicates.Evaluate("IfSettlementSiteStage", other, player, "MainWell:Fouled"));
+            Talk(other);
+            Assert.False(Has("About the bitter well"));
+            Assert.True(pack.Objects.Contains(sand));
+            Assert.AreEqual(100, TradeSystem.GetDrams(player));
+            Assert.AreEqual(RepairStage.Fouled, here.Stage);
+            Assert.AreEqual(RepairStage.Fouled, away.Stage);
+
+            var local = factory.CreateEntity("WellKeeper");
+            local.Properties["SettlementId"] = sill.ZoneID;
+            Assert.True(sill.AddEntity(local, 9, 10));
+            Talk(local);
+            Assert.True(Has("About the bitter well"));
+            Assert.IsNull(ConcernConversation.TakeOffer(local, player, "sill.well|rebuild"));
+            Assert.False(pack.Objects.Contains(sand));
+            Assert.AreEqual(RepairStage.StableRepair, here.Stage);
+            Assert.AreEqual(RepairStage.Fouled, away.Stage);
+        }
+
+        [Test]
+        public void BitterWellOffersTheHandRepairBesideTheContractAndRechecksTheBill()
+        {
+            var pack = player.GetPart<InventoryPart>();
+            var manual = factory.CreateEntity("WellMaintenanceManual");
+            var sand = factory.CreateEntity("SilverSand");
+            Assert.True(pack.AddObject(manual));
+            keeper.Properties["SettlementId"] = sill.ZoneID;
+            ConversationLoader.LoadAll();
+            Assert.True(ConversationManager.StartConversation(keeper, player));
+            void Choose(string words) => Assert.True(ConversationManager.SelectChoice(Index(words)));
+            Choose("Is something wrong here?");
+            Choose("I'll see to it.");
+            Choose("About the bitter well");
+            Assert.False(Has("Pack the ring"));
+            Choose("Back");
+            Assert.True(pack.AddObject(sand));
+            Choose("About the bitter well");
+            Assert.True(Has("Pay the Concord for a mason"));
+            Assert.True(Has("Pack the ring"));
+            var site = PlaceSites.Site("Sill", "MainWell");
+            Assert.True(pack.RemoveObject(manual));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|rebuild"));
+            Assert.AreEqual(RepairStage.Fouled, site.Stage);
+            Assert.True(pack.Objects.Contains(sand));
+            Assert.True(pack.AddObject(manual));
+            Choose("Pack the ring");
+            Choose("About the bitter well");
+            Assert.False(Has("Pay the Concord for a mason"), "This well has already been rebuilt.");
+            Assert.False(Has("Pack the ring"));
+            Assert.False(Has("giving this up"));
+            StringAssert.Contains("next turn", ConversationManager.CurrentNode.Text);
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|contract"));
+            Assert.AreEqual(RepairStage.StableRepair, site.Stage);
+            Assert.AreEqual(RepairMethodId.ManualRepair, site.ResolvedByMethod);
+            Assert.True(pack.Objects.Contains(manual));
+            Assert.False(pack.Objects.Contains(sand));
+            Assert.AreEqual(100, TradeSystem.GetDrams(player));
+            Assert.IsNotNull(ConcernConversation.TakeOffer(keeper, player, "sill.well|rebuild"));
+            storylets.OnTickEnd(NarrativeStatePart.Current);
+            Assert.AreEqual(1, NarrativeStatePart.Current.GetFact(ConcernRegistry.ApproachFact("sill.well")));
         }
 
         [Test] public void RebuildingByHandFinishesTheOtherApproach()

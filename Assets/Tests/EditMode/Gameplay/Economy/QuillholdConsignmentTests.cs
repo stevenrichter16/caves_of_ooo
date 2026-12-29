@@ -73,6 +73,18 @@ namespace CavesOfOoo.Tests
             Assert.False(m.HasExistingCondition(City, Lit)); var e = Scribe(); Start(e); MerchantStockService.ProjectBenefit(e);
             Assert.AreEqual(0, states.Count); State(Lit); Assert.True(m.HasExistingCondition(City, Lit)); Assert.False(m.HasExistingCondition("elsewhere", Lit));
         }
+        [Test] public void TheFinishedReportDoesNotAdvertiseTheClosedLampOrder()
+        {
+            var e = Scribe(); var stock = Start(e);
+            string open = MerchantStockService.ProjectBenefit(e);
+            StringAssert.Contains("lamp", open);
+            State(Collated);
+            string closed = MerchantStockService.ProjectBenefit(e);
+            Assert.That(closed, Does.Contain("report").And.Not.Contain("Supply").And.Not.Contain("next consignment"));
+            Assert.LessOrEqual(closed.Length, 78);
+            Assert.False(stock.BonusApplied);
+            Assert.AreEqual(2, stock.Specials.Count);
+        }
         [Test] public void OnlyOilSuppliedLampsExpandTheNextLot()
         {
             var e = Scribe(); var s = Start(e); var ids = s.Specials.ToArray(); State(Lit);

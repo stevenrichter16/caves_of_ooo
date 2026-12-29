@@ -88,6 +88,7 @@ namespace CavesOfOoo.Core
             // Move the player.
             currentZone.RemoveEntity(player);
             worldMap.AddEntity(player, targetX, targetY);
+            if (player.GetPart<BrainPart>() is BrainPart brain) brain.CurrentZone = worldMap;
 
             // Discovery becomes visible on this return, even when the map
             // was cached before the visit. Failed ascents reveal nothing.
@@ -207,6 +208,17 @@ namespace CavesOfOoo.Core
                 currentZone.AddEntity(player,srcCell.X,srcCell.Y);
                 return Fail("The landing is blocked.");
             }
+
+            // The world map has no companion actors. Only after landing,
+            // transit from the actual cached departure surface, including
+            // across a save on the map. A return to the same zone leaves
+            // positions alone. Never generate a zone to find a follower.
+            Zone departure = null;
+            if (part?.HasSavedSurface == true && WorldMap.FromZoneID(part.LastZoneIDOnSurface).z == 0
+                && zoneManager.CachedZones.TryGetValue(part.LastZoneIDOnSurface, out var cached)
+                && cached?.ZoneID == part.LastZoneIDOnSurface)
+                departure = cached;
+            ZoneTransitionSystem.TransitPartyMembers(player, departure, targetZone, arriveX, arriveY, fromWorldMap: true);
 
             if (Diag.IsChannelEnabled("worldmap"))
             {

@@ -1241,7 +1241,7 @@ namespace CavesOfOoo.Core
             // Seed a House Drama into this village if any dramas are loaded.
             // Uses WorldSeed XOR'd with the zone string ID hash (matching ZoneManager's
             // own RNG seed formula) to deterministically assign a drama per village.
-            var dramaIds = HouseDramaRuntime.GetAllDramaIds();
+            var dramaIds = HouseDramaRuntime.GenerationIds(this);
             if (dramaIds.Count > 0)
             {
                 int zoneSeed = WorldSeed ^ zoneID.GetHashCode();
@@ -1346,6 +1346,7 @@ namespace CavesOfOoo.Core
                 if (soddenAccepted) PeatWorksCutterSite.TryInstall(zone, this);
                 CausewaySteamSeam.Install(this, zone);
                 SillSettlingPocket.Install(this, zone);
+                SillCourtComposition.PlaceWellResidents(this, zone);
                 BrineRimStockPart.TryInstall(zone, this);
                 SlipEastLighting.Install(this, zone);
                 sumphold?.InstallCargo(zone);

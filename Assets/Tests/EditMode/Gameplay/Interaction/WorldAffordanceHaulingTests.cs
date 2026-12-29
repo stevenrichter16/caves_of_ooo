@@ -53,7 +53,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(Load, q.Value.Target);
                 Assert.AreSame(Zone.GetEntityCell(Load), q.Value.Cell);
                 Assert.AreEqual(command, q.Value.Command);
-                Assert.AreEqual((focused ? "Enter" : "C, D") + ": menu / " + (command == HandlingPart.HaulCommand ? "haul" : "let go"), q.Value.Hint);
+                Assert.AreEqual((focused ? "Enter" : "C then D") + " for actions / " + (command == HandlingPart.HaulCommand ? "haul" : "let go"), q.Value.Hint);
                 return q.Value;
             }
             public void Grab() => Assert.AreEqual(DragVerdict.Ok, DragSystem.TryGrab(Player, Load, Zone));
@@ -64,6 +64,18 @@ namespace CavesOfOoo.Tests
                 MessageLog.FlashStamp = flash;
                 MessageLog.OnMessage = oldMessage;
             }
+        }
+
+        [Test]
+        public void BeamOffersTheReversibleMoveAndReleaseEvenWithRealHarvestStockLoaded()
+        {
+            using var f = new Fixture();
+            var goods = HarvestablePart.Factory.Blueprints;
+            goods["SalvagedTimber"] = goods["Yield"];
+            Assert.That(f.Load.GetPart<HarvestablePart>().YieldBlueprint, Is.EqualTo("SalvagedTimber"));
+            f.Cue(HandlingPart.HaulCommand);
+            f.Grab();
+            f.Cue(HandlingPart.ReleaseCommand);
         }
 
         [TestCase("FallenBeam")]

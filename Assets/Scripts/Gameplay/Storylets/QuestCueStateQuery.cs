@@ -39,9 +39,9 @@ namespace CavesOfOoo.Storylets
                 || MorrowfastSceneRuntime.FindOwner(zone, resident.ResidentId) != owner)) return QuestCueState.None;
             var ownerCell = zone.GetEntityCell(owner); var playerCell = zone.GetEntityCell(player);
             if (ownerCell == null || playerCell == null || !ownerCell.Objects.Contains(owner)
-                || !playerCell.Objects.Contains(player) || FactionManager.IsHostile(owner, player)
-                || journal.IsQuestCompleted(beacon.Quest)) return QuestCueState.None;
-            return journal.IsQuestActive(beacon.Quest) ? QuestCueState.Active : QuestCueState.Available;
+                || !playerCell.Objects.Contains(player) || FactionManager.IsHostile(owner, player))
+                return QuestCueState.None;
+            return beacon.CueState(journal, player);
         }
         private static bool MatchesResidentId(string id, string resident)
         {

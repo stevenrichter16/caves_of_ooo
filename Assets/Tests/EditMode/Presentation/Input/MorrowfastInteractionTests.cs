@@ -23,6 +23,19 @@ namespace CavesOfOoo.Tests
                 Assert.IsFalse(input.WorldActionMenuUI.SelectedCellIsPile);
             } finally {Object.DestroyImmediate(go);Object.DestroyImmediate(ui);}
         }
+        [Test] public void LookingAtTheWorktableDoesNotDefaultToDismantlingIt()
+        {
+            var f = MorrowfastTestWorld.Factory();
+            var z = new OverworldZoneManager(f, 64).GetZone(MorrowfastSceneRuntime.ZoneID);
+            var player = MorrowfastTestWorld.Actor(f, z);
+            var table = MorrowfastSceneRuntime.FindOwner(z, "southwest-worktable");
+            var actions = WorldInteractionSystem.GatherActions(table, player);
+            Assert.That(actions.First().Command, Is.EqualTo("Examine"));
+            var removal = actions.Single(a => a.Command == MorrowfastPropPart.ClearCommand);
+            Assert.That(removal.Display, Does.Contain("permanent"));
+            Assert.AreSame(z, table.SpatialZone);
+        }
+
         [TestCase(true)] [TestCase(false)] public void NativeComponentClearSpendsExactlyOneTurnOnlyOnSuccess(bool adjacent)
         {
             var f=MorrowfastTestWorld.Factory();var z=new OverworldZoneManager(f,64).GetZone(MorrowfastSceneRuntime.ZoneID);var p=MorrowfastTestWorld.Actor(f,z);

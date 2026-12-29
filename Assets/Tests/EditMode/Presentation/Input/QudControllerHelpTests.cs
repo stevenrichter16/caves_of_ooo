@@ -12,13 +12,13 @@ namespace CavesOfOoo.Tests
         public void ReaderSeparatesDirectionFromStepAndDropsObsoleteAbilityChords()
         {
             string text = ControlsReference.BuildReaderText();
-            StringAssert.Contains("Left stick: select a direction", text);
-            StringAssert.Contains("LB: attack the indicated adjacent enemy", text);
-            StringAssert.Contains("center the stick for the nearest enemy", text);
-            StringAssert.Contains("LT + LB: force attack", text);
-            StringAssert.Contains("RT: step", text);
-            StringAssert.Contains("neutral stick waits one turn", text);
-            StringAssert.Contains("D-pad left/right: select ability", text);
+            StringAssert.Contains("Left stick — Select a direction", text);
+            StringAssert.Contains("LB — Attack the indicated adjacent enemy", text);
+            StringAssert.Contains("Center the stick for the nearest enemy", text);
+            StringAssert.Contains("LT + LB — Force attack", text);
+            StringAssert.Contains("RT — Step", text);
+            StringAssert.Contains("Neutral stick waits one turn", text);
+            StringAssert.Contains("D-pad left/right — Select ability", text);
             StringAssert.DoesNotContain("D-pad/left stick move", text);
             StringAssert.DoesNotContain("activate slots 1/2/3", text);
         }
@@ -27,11 +27,13 @@ namespace CavesOfOoo.Tests
         public void ReaderDistinguishesRecoveryWaitingAndUnavailableSystems()
         {
             string text = ControlsReference.BuildReaderText();
-            StringAssert.Contains("B: recover at a nearby bed/campfire", text);
-            StringAssert.Contains("LT + B: wait 1/10/100 turns", text);
+            StringAssert.Contains("B — Recover at a nearby bed or campfire", text);
+            StringAssert.Contains("LT + B — Wait 1, 10 or 100 turns", text);
             StringAssert.Contains("Waiting does not heal", text);
-            StringAssert.Contains("one page of ten slots", text);
-            StringAssert.Contains("Missile weapons, reload and energy cells are unavailable", text);
+            StringAssert.Contains("One page of ten slots", text);
+            StringAssert.Contains("Reserved controls", text);
+            StringAssert.Contains("RB fire, right stick click reload", text);
+            StringAssert.Contains("stick click replace cell are unavailable", text);
             StringAssert.DoesNotContain("RT wait/underfoot", text);
         }
 
@@ -39,10 +41,10 @@ namespace CavesOfOoo.Tests
         public void ReaderShowsSeparateCharacterPauseAndHelpPaths()
         {
             string text = ControlsReference.BuildReaderText();
-            StringAssert.Contains("Menu: character", text);
-            StringAssert.Contains("View: pause", text);
-            StringAssert.Contains("LT + Menu: controls", text);
-            StringAssert.Contains("LT + RT: item details", text);
+            StringAssert.Contains("Menu — Character", text);
+            StringAssert.Contains("View — Pause", text);
+            StringAssert.Contains("LT + Menu — Controls", text);
+            StringAssert.Contains("LT + RT — Item details", text);
             StringAssert.DoesNotContain("Menu pause; View help", text);
             foreach (var row in ControlsReference.Bindings)
             {

@@ -45,7 +45,7 @@ def benchmark(work, env, seeds, jobs):
                 print(f"Failed seed {seed}, see {work / str(seed) / 'run.log'}", flush=True)
             else:
                 print(f"Finished seed {seed}", flush=True)
-    journals = ["worlds", "routes", "accounts", "stocks", "curing", "saltworks"]
+    journals = ["worlds", "routes", "accounts", "stocks", "curing", "saltworks", "intake"]
     if env["STUDY_TEST_RECOVERY"] == "1":
         journals.append("recovery")
     for name in journals:
@@ -135,7 +135,7 @@ def run():
     sources.extend(tests + f"Economy/TradeFoundingTests{suffix}.cs"
                    for suffix in ("", ".Network", ".South", ".Requests", ".Renewal"))
     if args.worksite_tests:
-        sources.extend(tests + f"Economy/TradeFoundingTests.{name}.cs" for name in ("Pen", "Curing", "SaltPan"))
+        sources.extend(tests + f"Economy/TradeFoundingTests.{name}.cs" for name in ("Pen", "Curing", "SaltPan", "Intake", "CounterBid"))
     (work / "tests.props").write_text('<Project><ItemGroup><Compile Include="' + ";".join(sources)
                                     + '"/></ItemGroup></Project>')
     env = dict(os.environ, COO_REPO=str(ROOT), COO_QUIET="1", STUDY_SEEDS=seeds,
@@ -157,14 +157,14 @@ def run():
         return
     if args.method or args.worksite_tests:
         name = args.method or "worksites"
-        select = ("method =~ '^(SaltPan|ReedfrogPen|Curing|HarvestRequires|RetailSalt|OneRealSwap|BilateralWork|OneLocalCrop)'"
+        select = ("method =~ '^(IntakePen|IntakeBid|SupplyRequest|SaltPan|ReedfrogPen|Curing|HarvestRequires|RetailSalt|OneRealSwap|BilateralWork|OneLocalCrop)'"
                   if args.worksite_tests else f"method == {args.method}")
         subprocess.run(["dotnet", f"bin/{config}/net8.0/EditModeRunner.dll", "--workers=1",
                         "--result=" + name + ".xml", "--where", select], check=True, env=env, cwd=work)
         if args.worksite_tests:
             cases = ElementTree.parse(work / "worksites.xml").iter("test-case")
             passed = {case.get("methodname") for case in cases if case.get("result") == "Passed"}
-            for group in ("SaltPan", "ReedfrogPen", "Curing"):
+            for group in ("SaltPan", "ReedfrogPen", "Curing", "IntakePen", "IntakeBid"):
                 if not any(key and key.startswith(group) for key in passed):
                     raise RuntimeError(f"No passing tests for {group}")
         return

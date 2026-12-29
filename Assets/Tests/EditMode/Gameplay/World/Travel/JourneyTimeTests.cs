@@ -41,6 +41,122 @@ namespace CavesOfOoo.Tests
             return clock;
         }
 
+        sealed class Delivery : Part, IJourneyVisit
+        {
+            internal Entity Parcel, Receiver;
+            public bool TryVisit(JourneyPart trip, int occurrence, InventoryTransaction tx) =>
+                CommercialExchange.Beside(ParentEntity, Receiver)
+                && CommercialExchange.MoveExact(ParentEntity, Receiver, Parcel, tx);
+        }
+
+        [TestCase(false, false)] [TestCase(true, false)]
+        [TestCase(false, true)] [TestCase(true, true)]
+        public void PorterWaitsOutTheDiveAndRejoinsBeforeDelivery(bool diagonal, bool leave)
+        {
+            using var f = new FirstHourAmbushSaveTests.Fixture("GleanersPorter", false);
+            var turns = new TurnManager();
+            var zone = SettlementRuntime.ActiveZone = f.Zone;
+            var worker = f.Actor;
+            var player = f.Player;
+            var bird = f.Manager.Factory.CreateEntity("SkySari");
+            Assert.True(zone.AddEntity(bird, 26, 10));
+            var brain = bird.GetPart<BrainPart>();
+            brain.CurrentZone = zone;
+            brain.FleeThreshold = 0;
+            brain.Rng = new Random(1);
+            brain.PushGoal(new KillGoal(worker));
+            f.Brain.Passive = true;
+            f.Brain.ClearGoals();
+            var parcel = f.Manager.Factory.CreateEntity("DriedMeat");
+            Assert.True(worker.GetPart<InventoryPart>().AddObject(parcel));
+            Assert.True(zone.AddEntity(f.Manager.Factory.CreateEntity("Merchant"), 20, 11));
+            var awning = f.Manager.Factory.CreateEntity("CampAwning");
+            awning.AddPart(new InstallablePart { State = InstallablePart.Installed });
+            Assert.True(zone.AddEntity(awning, diagonal ? 23 : 21, 8));
+            TravelPoint P(int x, int y = 10) => new TravelPoint(zone.ZoneID, x, y);
+            var trip = JourneyBindingTests.Bind(f, new[] { P(20), P(21), P(22) }, new[] { 1 });
+            Enroll(worker);
+            // A full round in the same order each time. The porter gets a
+            // second action after dodging, just before the bird comes down.
+            turns.RestoreSavedState(0, false, null, new List<TurnManager.SavedTurnEntry>
+            {
+                new TurnManager.SavedTurnEntry { Entity = worker, Energy = 1002 },
+                new TurnManager.SavedTurnEntry { Entity = bird, Energy = 1001 },
+                new TurnManager.SavedTurnEntry { Entity = player, Energy = 1000 }
+            });
+            void Round()
+            {
+                turns.EndTurn(player, zone);
+                Assert.AreSame(player, turns.ProcessUntilPlayerTurn());
+            }
+            Assert.AreSame(player, turns.ProcessUntilPlayerTurn());
+            Assert.AreEqual(1, trip.PendingVisit);
+            Assert.True(bird.GetPart<StoopPart>().Shadows(zone, 21, 10));
+            int health = worker.GetStatValue("Hitpoints");
+            Round();
+            Assert.AreEqual(2, turns.GetEnergy(worker));
+            var refuge = P(diagonal ? 22 : 21, 9);
+            Assert.AreSame(zone.GetCell(refuge.X, refuge.Y), zone.GetEntityCell(worker));
+            Assert.AreEqual(1, bird.GetPart<StoopPart>().Countdown);
+            Assert.AreEqual(1, trip.LastStep.Sequence, "The dodge spent the action.");
+
+            var state = HotbarSaveFixture.RoundTrip(GameSessionState.Capture("flight", "porter",
+                f.Manager, turns, player, world: TurnManager.World));
+            TurnManager.World = state.World;
+            zone = SettlementRuntime.ActiveZone = state.ZoneManager.ActiveZone;
+            turns = state.TurnManager;
+            player = state.Player;
+            worker = state.World.GetPart<JourneySchedulePart>().Workers.Single();
+            trip = worker.GetPart<JourneyPart>();
+            bird = zone.GetReadOnlyEntitiesWithPart<StoopPart>().Single();
+            Assert.AreSame(worker, bird.GetPart<StoopPart>().Quarry);
+            string parcelID = parcel.ID;
+            parcel = worker.GetPart<InventoryPart>().Objects.Single(item => item.ID == parcelID);
+            var receiver = zone.GetReadOnlyEntities().Single(e => e.BlueprintName == "Merchant");
+            worker.AddPart(new Delivery { Receiver = receiver, Parcel = parcel });
+            if (leave)
+            {
+                var away = new Zone("Overworld.1.0.0");
+                Assert.True(zone.TryTransferEntityTo(player, away, 2, 2));
+                turns.LeaveActiveZone(worker);
+                turns.LeaveActiveZone(bird);
+                state.ZoneManager.SetActiveZone(away);
+                SettlementRuntime.ActiveZone = away;
+            }
+            else
+            {
+                Round();
+                Assert.False(bird.GetPart<StoopPart>().IsAloft);
+                Assert.AreEqual(refuge, trip.LastStep.Actual, "Wait under cover through the strike.");
+                Assert.AreEqual(health, worker.GetStatValue("Hitpoints"));
+                Assert.AreEqual(2, turns.GetEnergy(worker));
+                turns.RemoveEntity(bird);
+                Assert.True(zone.RemoveEntity(bird));
+            }
+            void Work()
+            {
+                if (leave) turns.AdvanceClock(10);
+                else Round();
+                Assert.AreEqual(2, leave ? trip.RemainingEnergy : turns.GetEnergy(worker));
+            }
+            if (diagonal)
+            {
+                Work();
+                Assert.True(TravelPlanner.AreNeighbors(trip.LastStep.Actual.Value, P(21)), "One paid step around the corner.");
+                Assert.AreEqual(1, trip.PendingVisit);
+                Assert.AreSame(worker, parcel.GetPart<PhysicsPart>().InInventory);
+            }
+            Work();
+            Assert.AreEqual(P(21), trip.LastStep.Actual);
+            Assert.AreEqual(1, trip.PendingVisit);
+            Assert.AreSame(worker, parcel.GetPart<PhysicsPart>().InInventory);
+            Work();
+            Assert.AreEqual(JourneyOutcome.Visited, trip.LastStep.Outcome);
+            Assert.AreSame(receiver, parcel.GetPart<PhysicsPart>().InInventory);
+            Work();
+            Assert.True(trip.Arrived);
+        }
+
         [TestCase("tick")] [TestCase("rest")] [TestCase("map")]
         [TestCase("partition")] [TestCase("save")] [TestCase("present")]
         public void WorkerKeepsSixOpportunitiesThroughDawnWithoutPlayerAutopilot(string mode)

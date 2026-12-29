@@ -45,7 +45,7 @@ namespace CavesOfOoo.Core
             if (ReferenceGladePlan.IsActive(zone) && ReferenceGladePlan.IsPond(cell.X, cell.Y)
                 && zone.TileState.Get(cell.X, cell.Y)?.Coatings.Exists(layer => layer.Id == "water"
                     && layer.Turns == ZoneTileState.Permanent && string.IsNullOrEmpty(layer.ProjectionOwnerId)) == true)
-                line += "\nThe shallow reed pond cannot fill a flask. Draw from the reed-bank water basin.";
+                line += "\nThe shallow reed pond cannot fill a flask. Draw from the reed-bank water basin while it lasts.";
             return shaded ? line + "\n" + ShadeAdvice : line;
         }
 

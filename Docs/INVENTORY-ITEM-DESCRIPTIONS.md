@@ -152,3 +152,5 @@ Do not claim every item family has been reformatted if only equipment is done.
 Unstructured custom-provider text must retain a complete fallback instead of
 guessing headings from its content. Later tool/consumable passes use the same
 section contract without changing their underlying mechanics.
+
+[Disassembly and the ordinary dagger](Verification/FirstTenHours/Rivet.md) covers the pack's action list. Unequipped items still require current ownership, a usable bit locker and an actual yield before the pack offers Disassemble. Action letters follow the displayed order. Cancelling a throw returns to the item popup.

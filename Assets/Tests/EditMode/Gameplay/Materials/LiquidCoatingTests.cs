@@ -116,6 +116,135 @@ namespace CavesOfOoo.Tests
                 "Water coat MUST also apply WetEffect (parity invariant).");
         }
 
+        [TestCase(false, "water", 0.95f, false)]
+        [TestCase(true, "water", 0.95f, true)]
+        [TestCase(false, "water", 0.10f, true)]
+        [TestCase(false, "acid", 0.95f, true)]
+        public void RepeatedWadingQuietlyRefreshesOnlyAnAlreadyDrenchedBystander(
+            bool player, string liquid, float moisture, bool report)
+        {
+            var zone = new Zone("Ford");
+            var mover = MakeCreature();
+            mover.GetPart<RenderPart>().DisplayName = player ? "you" : "Mira";
+            if (player) mover.SetTag("Player");
+            zone.AddEntity(mover, 4, 5);
+            zone.AddEntity(MakePool("water", 100), 5, 5);
+            zone.GetCell(5, 5).IsVisible = zone.GetCell(5, 5).Explored = true;
+
+            void EndTurn()
+            {
+                var turn = GameEvent.New("EndTurn");
+                turn.SetParameter("Actor", (object)mover);
+                mover.FireEventAndRelease(turn);
+            }
+
+            Assert.True(MovementSystem.TryMove(mover, zone, 1, 0));
+            CollectionAssert.Contains(MessageLog.GetMessages(), player ? "You are drenched." : "Mira is drenched.");
+            EndTurn();
+            Assert.False(mover.HasEffect<LiquidCoveredEffect>());
+            var wet = mover.GetEffect<WetEffect>();
+            Assert.NotNull(wet);
+
+            var next = MakePool(liquid, 100);
+            next.ID = "next";
+            zone.AddEntity(next, 6, 5);
+            zone.GetCell(6, 5).IsVisible = zone.GetCell(6, 5).Explored = true;
+            wet.Moisture = moisture;
+            MessageLog.Clear();
+            Assert.True(MovementSystem.TryMove(mover, zone, 1, 0));
+            Assert.AreEqual(liquid, mover.GetEffect<LiquidCoveredEffect>()?.LiquidId);
+            if (liquid == "water") Assert.AreEqual(1f, wet.Moisture);
+            EndTurn();
+            Assert.False(mover.HasEffect<LiquidCoveredEffect>());
+
+            string subject = player ? "You are" : "Mira is";
+            var messages = MessageLog.GetMessages();
+            Assert.AreEqual(report, messages.Contains(subject + " coated in " + liquid + "."));
+            Assert.AreEqual(report, messages.Contains(subject + " no longer coated in " + liquid + "."));
+        }
+
+        [TestCase("witness", false)]
+        [TestCase("flee", false)]
+        [TestCase("flee", true)]
+        [TestCase("fight", false)]
+        [TestCase("fight", true)]
+        public void ShakenChildAtFordReportsWaterRefreshOnlyDuringLiveDanger(string role, bool liveThreat)
+        {
+            var factory = new CavesOfOoo.Data.EntityFactory();
+            factory.LoadBlueprints(System.IO.File.ReadAllText(
+                UnityEngine.Application.dataPath + "/Resources/Content/Blueprints/Objects.json"));
+            FactionManager.Initialize();
+            try
+            {
+                var zone = new Zone("Ford");
+                var child = factory.CreateEntity("VillageChild");
+                var threat = factory.CreateEntity("SootGremlin");
+                var brain = child.GetPart<BrainPart>();
+                brain.CurrentZone = zone;
+                brain.Rng = new System.Random(42);
+                Assert.True(zone.AddEntity(child, 10, 10));
+                Assert.True(zone.AddEntity(threat, 14, 10));
+                for (int y = 5; y <= 15; y++)
+                for (int x = 5; x <= 15; x++)
+                {
+                    var c = zone.GetCell(x, y);
+                    c.IsVisible = c.Explored = true;
+                    Assert.True(zone.AddEntity(factory.CreateEntity("WaterPuddle"), x, y));
+                }
+
+                void Tick(string name)
+                {
+                    var e = GameEvent.New(name);
+                    e.SetParameter("Actor", (object)child);
+                    child.FireEventAndRelease(e);
+                }
+
+                // A passive witness flees an ordinary enemy when badly hurt.
+                // Exercise active retaliation separately, with personal hostility.
+                if (role == "flee") CombatSystem.ApplyDamage(child, 8, threat, zone);
+                if (role == "fight") brain.SetPersonallyHostile(threat);
+                Tick("TakeTurn");
+                Tick("EndTurn");
+                var victim = threat;
+                if (liveThreat)
+                {
+                    victim = factory.CreateEntity("SootGremlin");
+                    Assert.True(zone.AddEntity(victim, 10, 14));
+                    // The last target dies, but the original threat below pacing survives.
+                    brain.SetPersonallyHostile(victim);
+                }
+                CombatSystem.HandleDeath(victim, null, zone);
+                Assert.True(child.HasEffect<WitnessedEffect>());
+                Assert.True(brain.HasGoal<WanderDurationGoal>());
+                Tick("TakeTurn");
+                Tick("EndTurn");
+                Assert.AreEqual("shaken", brain.LastThought);
+                Assert.Greater(child.GetEffect<WetEffect>().Moisture, 0.9f);
+                Assert.IsFalse(child.HasEffect<LiquidCoveredEffect>());
+                Assert.IsNull(brain.Target);
+                Assert.AreEqual(role == "flee", brain.HasGoal<FleeGoal>());
+                Assert.AreEqual(role == "fight", brain.HasGoal<KillGoal>());
+
+                MessageLog.Clear();
+                for (int step = 0; step < 4; step++)
+                {
+                    Tick("TakeTurn");
+                    Assert.AreEqual(14, child.GetEffect<LiquidCoveredEffect>()?.Amount);
+                    Assert.AreEqual(1f, child.GetEffect<WetEffect>().Moisture);
+                    Tick("EndTurn");
+                    Assert.False(child.HasEffect<LiquidCoveredEffect>());
+                    Assert.True(child.HasEffect<WitnessedEffect>());
+                }
+
+                var messages = MessageLog.GetMessages();
+                int starts = messages.FindAll(m => m == "child is coated in water.").Count;
+                int ends = messages.FindAll(m => m == "child is no longer coated in water.").Count;
+                Assert.AreEqual(starts, ends);
+                Assert.AreEqual(liveThreat ? 4 : 0, starts, string.Join(" / ", messages));
+            }
+            finally { FactionManager.Reset(); }
+        }
+
         [Test]
         public void StepIntoOilSlick_CoatsWithOil_NoWetEffect()
         {

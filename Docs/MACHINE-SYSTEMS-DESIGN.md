@@ -847,6 +847,11 @@ The source keeps its ordinary local conditions and finite yield. The action
 keeps the hatchet and checks the same tool through completion. Already loose
 timber remains ordinary pickup stock.
 
+In the player's pack, picking up another wood-cutting tool leaves a
+single tool separate and usable. Shop stock still stacks. At a timber
+source an eligible bundle in an older pack points to **Separate one**.
+Separating the tool costs no turn and does not repair it.
+
 Dead trees yield two timber and hollow logs yield one when chopped. Chopping
 removes the obstacle and spills the log’s existing contents on its tile.
 The spill keeps each item and stack intact, even with a full pack. A failed
@@ -4602,3 +4607,5 @@ Current coherent Mac delivery2026-11-17 06:55UTC: source1237eae9f includes bound
 Accepted component feed is [cured leather offcuts](MACHINE-LEATHER-FEED.md): finite freshWeaponsmith packet and reusable cutting contract are published4dcb2d5bc and actualcurrentMac verified. Leather repair is source-verified but requires real eligible damage before actual acceptance. Regional tanning/raw-hide production remains open.
 
 **Next shared processing qualification —2026-11-17 09:24UTC:** [Composite processing](MACHINE-COMPOSITE-PROCESSING.md) proposes existing leatherbinding+cord→existingGuardLashing as an accuracy/penetration choice. No implementation/acceptance. Sourceinventory and actualseparateearliercordmenu baseline establish existing alternatives; ordinaryCinderhookbranch acquisition/consumer comparison and economicextrema remaingate. Ifqualified, orderedfiniteingredientclaims would extend the accepted sharedtransaction/Partpolicies; not a newjobframework. BracedHaft andanotherexclusivefind are lowerpriority/unqualified. Fullroster statusunchanged.
+
+[Sharing a field cot](Verification/FirstTenHours/Cot.md) uses the existing bed reservation and sitting duration. An idle NPC's nap on the unowned connected kitchen cot lasts eight full turns, including across Continue. The cot remains physically blocked until clear. Player rest keeps its ordinary safety and time checks.

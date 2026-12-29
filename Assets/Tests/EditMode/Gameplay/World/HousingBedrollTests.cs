@@ -6,6 +6,35 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class CampKitVerbsTests
     {
+        [TestCase(false)] [TestCase(true)]
+        public void WovenBedExamineExplainsPlacementBeforeUseAndPersonalControlsAfter(bool installed)
+        {
+            RevealPanelSite();
+            var roll = installed ? Standing("CampBedroll", "south") : Carry("CampBedroll");
+            var document = installed
+                ? ExamineDocumentBuilder.BuildWorld(roll, Zone, Zone.GetEntityCell(roll), Actor)
+                : ExamineDocumentBuilder.BuildInventory(roll, Actor);
+            var overview = document.Sections.Single(s => s.Heading == UseGuides.Heading).OverviewText;
+            var notes = document.Sections.SingleOrDefault(s => s.Heading == UseGuides.NotesHeading);
+            Assert.That(notes, Is.Not.Null);
+            Assert.True(notes.DetailsOnly);
+            StringAssert.DoesNotContain("hand it over", notes.Text);
+            if (installed)
+            {
+                StringAssert.Contains("sleep", overview);
+                StringAssert.Contains(WorldMenuLayout.ManageFitting, notes.Text.ToLowerInvariant());
+                StringAssert.Contains("move", notes.Text);
+                StringAssert.DoesNotContain("Placement needs", notes.Text);
+            }
+            else
+            {
+                StringAssert.Contains("Dropping", overview);
+                StringAssert.Contains($"{PlacementCheck.EdgeCells} cells from the area edge", notes.Text);
+                StringAssert.Contains($"{PlacementCheck.DoorStairReach} cells from doors, stairs and wells", notes.Text);
+                StringAssert.Contains($"{PlacementCheck.ZoneCap} standing in one area", notes.Text);
+            }
+        }
+
         [Test] public void WovenBedHintsDistinguishADropAndNeverPromiseHandover()
         {
             RevealPanelSite();

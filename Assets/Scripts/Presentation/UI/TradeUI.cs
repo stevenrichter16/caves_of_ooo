@@ -172,6 +172,11 @@ namespace CavesOfOoo.Rendering
                 _confirmActive = _confirmDeal = false;
                 _statusMessage = "The panels or fittings changed. Check the remaining offer before paying.";
             }
+            else if (_confirmActive && !_confirmDeal && RefuseLoan(_confirmRow.Item))
+            {
+                _confirmActive = false;
+                _confirmRow = default;
+            }
 
             ClampCursor(ref _leftCursor, ref _leftScroll, _leftRows.Count);
             ClampCursor(ref _rightCursor, ref _rightScroll, _rightRows.Count);
@@ -186,6 +191,12 @@ namespace CavesOfOoo.Rendering
                 var item = stock[i];
                 if (!buying && (item.GetPart<CommercePart>() == null
                     || !TradeSystem.AllowsTraderItem(_trader, item, fromTrader: false))) continue;
+                // Keep loans inspectable without pricing them or firing CanBeTraded while browsing.
+                if (RentalSystem.IsRented(item))
+                {
+                    rows.Add(BuildRow(item, 0));
+                    continue;
+                }
                 int price = buying ? TradeSystem.GetBuyPrice(item, _performance, _trader)
                     : TradeSystem.GetSellPrice(item, _performance, _trader);
                 string key = buying ? MerchantStockService.OrderPieceKey(_trader, item)
@@ -383,6 +394,7 @@ namespace CavesOfOoo.Rendering
             int now = MarkedCount(row, _panel == 0);
             int units = row.Units;
             int next = toggleAll ? (now < units ? units : 0) : now + delta;
+            if (next > now && RefuseLoan(item)) return;
             bool changed = row.Stock != null ? _deal.SetPieces(row.Stock, next)
                 : _panel == 0 ? _deal.SetTake(item, next) : _deal.SetGive(item, next);
             if (!changed && next > now) _statusMessage = $"You can't trade {item.GetDisplayName()}.";
@@ -418,10 +430,18 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        private bool RefuseLoan(Entity item)
+        {
+            if (!RentalSystem.IsRented(item)) return false;
+            _statusMessage = "You can't trade an item on loan.";
+            return true;
+        }
+
         private void ShowConfirmation()
         {
             _confirmRow = SelectedRow();
             if (_confirmRow.Item == null) return;
+            if (RefuseLoan(_confirmRow.Item)) { CancelConfirmation(); return; }
             _statusMessage = null;
             _confirmStockCount = _confirmCount = _confirmRow.Units;
             _confirmActive = true;
@@ -520,7 +540,7 @@ namespace CavesOfOoo.Rendering
             }
 
             var row = _confirmRow;
-            if (row.Item == null) { CancelConfirmation(); return; }
+            if (row.Item == null || RefuseLoan(row.Item)) { CancelConfirmation(); return; }
             bool buying = _confirmPanel == 0;
             int price = row.Lot?.Price(_confirmCount) ?? CashPrice(row.Item, buying, _confirmCount);
             if (Tender.For(_trader) != TenderKind.Drams)

@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
 using CavesOfOoo.Rendering;
+using CavesOfOoo.Storylets;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -11,9 +12,8 @@ namespace CavesOfOoo.Tests
 {
     /// <summary>
     /// Glyph → pixel, items (Docs/GLYPH-TO-PIXEL-REPLACEMENT.md): items lying on the ground draw
-    /// with their 16x16 icon from the generated atlas (ArtSource/Live16x24/item-icons), outside
-    /// opening zones; carried, worn or recoloured items keep their glyph; items another flat
-    /// catalog already draws are never indexed.
+    /// with their 16x24 icon from the generated atlas (ArtSource/Live16x24/item-icons) outside
+    /// opening zones. Carried and worn readers use the same icons. Dedicated art keeps its owners.
     /// </summary>
     public sealed class FlatPixelItemIconsTests
     {
@@ -59,6 +59,7 @@ namespace CavesOfOoo.Tests
 
         [TestCase("Antidote")] [TestCase("Battleaxe")] [TestCase("Codex01")] [TestCase("ChainMail")]
         [TestCase("AbsentmintSeed")] [TestCase("IceLanceGrimoire")] [TestCase("RawMeat")] [TestCase("SealedLetter")]
+        [TestCase("PeatlanternCup")] [TestCase("Starapple")]
         public void AnItemOnTheGroundDrawsItsIcon(string blueprint)
         {
             var row = Index().Icons.Single(r => r.Blueprint == blueprint);
@@ -70,12 +71,54 @@ namespace CavesOfOoo.Tests
             var (x, y) = zone.GetEntityPosition(e);
             Assert.True(world.TryGetPresentationSubjectSprite(zone, e, x, y, out var portrait, out _));
             Assert.AreSame(atlas, portrait.texture, "the reader shows the same icon");
+            Assert.AreEqual(v.ForegroundTile.sprite.rect, portrait.rect);
         }
 
         [Test] public void ARecolouredItemKeepsItsGlyph()
         {
             var e = Drop("Antidote"); e.GetPart<RenderPart>().ColorString = "&R";
             Assert.False(Native(e, out _), "counter-check: not the canonical owner");
+        }
+
+        [Test] public void DeliveringTheRegisterKeepsItsIconUnderHollinAndInExamine()
+        {
+            using var scope = new HotbarSaveFixture(false, false);
+            var vault = manager.GetZone(SealedLibraryBuilder.ZoneID);
+            var register = vault.GetAllEntities().Single(e => e.ID == StillleafArchive.RegisterId);
+            zone = manager.GetZone(StillleafArchiveContent.QuillholdZoneId);
+            manager.SetActiveZone(zone);
+            var hollin = zone.GetAllEntities().Single(e => e.ID == StillleafArchiveContent.SearcherId);
+            var desk = zone.GetEntityCell(hollin);
+            var beside = Enumerable.Range(0, 8).Select(d => zone.GetCellInDirection(desk.X, desk.Y, d))
+                .First(c => c != null && !c.BlocksMovement());
+            var player = factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(player, beside.X, beside.Y));
+            SettlementRuntime.ActiveZone = zone;
+            StoryletPart.Current = new StoryletPart();
+            StoryletPart.LocalPlayer = player;
+            PlayerReputation.Set(StillleafCustody.RecensionFaction, 0);
+            desk.Explored = desk.IsVisible = true;
+            Assert.True(vault.RemoveEntity(register));
+            Assert.True(player.GetPart<InventoryPart>().AddObject(register));
+            Assert.True(ReaderIcon(player, register, out var original));
+
+            Assert.True(StillleafArchiveContent.TryConversation(hollin, player, "deliver"));
+            Assert.AreSame(desk, zone.GetEntityCell(register));
+            Assert.False(register.GetPart<PhysicsPart>().Takeable);
+            Assert.True(world.TryResolvePresentation(zone, desk.X, desk.Y, out var shared));
+            Assert.AreSame(hollin, shared.Owner);
+            Assert.True(world.TryGetPresentationSubjectSprite(zone, register, desk.X, desk.Y, out var sealedBook, out _));
+            Assert.AreSame(original.texture, sealedBook.texture, "Sealing the register should keep its book icon.");
+            Assert.AreEqual(original.rect, sealedBook.rect);
+
+            Assert.True(zone.RemoveEntity(hollin));
+            Assert.True(Native(register, out var exposed));
+            Assert.AreSame(sealedBook, exposed.ForegroundTile.sprite);
+            desk.IsVisible = false;
+            Assert.False(Native(register, out _));
+            desk.IsVisible = true;
+            register.RemovePart(register.GetPart<StillleafRegisterPart>());
+            Assert.False(Native(register, out _), "A fixed item with only the same name and ID gets no exception.");
         }
 
         // ════════════════ in a pack, or worn ════════════════
@@ -98,13 +141,14 @@ namespace CavesOfOoo.Tests
                 && portrait.texture == Resources.Load<Texture2D>(FlatPixelWildFaunaCatalog.ItemAtlasResourcePath);
         }
 
-        [Test] public void AnItemInAPackShowsItsIconInTheReader()
+        [TestCase("Antidote")] [TestCase("PeatlanternCup")] [TestCase("Starapple")]
+        public void AnItemInAPackShowsItsIconInTheReader(string blueprint)
         {
-            var holder = Holder(); var item = factory.CreateEntity("Antidote");
+            var holder = Holder(); var item = factory.CreateEntity(blueprint);
             Assert.True(holder.GetPart<InventoryPart>().AddObject(item));
-            Assume.That(item.GetPart<PhysicsPart>().InInventory, Is.SameAs(holder));
-            Assert.True(ReaderIcon(holder, item, out var portrait), "the ledger portrait is the ground icon, not the glyph");
-            var row = Index().Icons.Single(r => r.Blueprint == "Antidote"); var atlas = portrait.texture;
+            Assert.AreSame(holder, item.GetPart<PhysicsPart>().InInventory);
+            Assert.True(ReaderIcon(holder, item, out var portrait), "the ledger portrait uses the item atlas");
+            var row = Index().Icons.Single(r => r.Blueprint == blueprint); var atlas = portrait.texture;
             int h = Index().FrameHeight;
             Assert.AreEqual(new Rect(row.Frame % Index().Columns * 16, (atlas.height / h - 1 - row.Frame / Index().Columns) * h, 16, h), portrait.rect);
         }
@@ -218,8 +262,19 @@ namespace CavesOfOoo.Tests
         [Test] public void ItemsWithApprovedArtAreNeverIndexed()
         {
             string dir = Path.Combine(Application.dataPath, "Scripts/Presentation/Rendering");
-            var named = Directory.GetFiles(dir, "FlatPixel*.cs").Where(f => !f.EndsWith("FlatPixelWildFaunaCatalog.cs"))
-                .SelectMany(f => Regex.Matches(File.ReadAllText(f), "\"([A-Z][A-Za-z0-9]+)\"").Cast<Match>().Select(m => m.Groups[1].Value)).ToHashSet();
+            // Match make_item_icons.py. A fallback lamp and local windfall still need portable icons.
+            var localUses = new[]
+            {
+                ("FlatPixelFallbackCatalog.Fixtures.cs", "PeatlanternCup"),
+                ("FlatPixelGrovelandsMaterialsCatalog.Windfall.cs", "Starapple")
+            };
+            var named = (from path in Directory.GetFiles(dir, "FlatPixel*.cs")
+                         let file = Path.GetFileName(path)
+                         where file != "FlatPixelWildFaunaCatalog.cs"
+                         from Match match in Regex.Matches(File.ReadAllText(path), "\"([A-Z][A-Za-z0-9]+)\"")
+                         let name = match.Groups[1].Value
+                         where !localUses.Contains((file, name))
+                         select name).ToHashSet();
             var overlap = Index().Icons.Select(r => r.Blueprint).Where(named.Contains).ToList();
             CollectionAssert.IsEmpty(overlap, "approved art keeps its owners");
         }

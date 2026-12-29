@@ -4,7 +4,7 @@ namespace CavesOfOoo.Core
 {
     public sealed partial class FreightStopsPart : IJourneyCustody
     {
-        CommercialOrderPart Load => Stage == FreightStopStage.Outbound ? Outward
+        internal CommercialOrderPart Load => Stage == FreightStopStage.Outbound ? Outward
             : Stage == FreightStopStage.Returning ? Return : null;
 
         bool IJourneyCustody.Interrupted(JourneyPart trip)

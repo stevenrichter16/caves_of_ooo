@@ -7,7 +7,7 @@
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Bitter Well",
-      "Pitch": "The well's gone bitter again. A purifying rite sweetens it for a few days, then it turns. The filtration ring under the stones needs rebuilding: the old manual says silver sand, and nobody here has the hands for it. Or there's the Concord. Their trade-post will send a mason if someone pays, and then the well is theirs to look after, and ours to pay for.",
+      "Pitch": "A purifying rite sweetens the water for a while. Leaves the crack right where it was. Ask the elder about the maintenance manual and try the merchant for silver sand. Bring both and I'll hold the rope while you pack the ring. Or pay the Concord for a mason. Then the well's theirs to tend and ours to pay for.",
       "Thanks": "The water comes up clear and stays clear. Sill drinks from it without making a face.",
       "Requires": [
         {
@@ -21,6 +21,15 @@
           "Kind": "Restore",
           "Label": "Rebuild the filtration ring yourself, with the maintenance manual and silver sand.",
           "Objective": "Rebuild the well's filtration ring with silver sand",
+          "OfferText": "Pack the ring with one silver sand. Keep the manual.",
+          "OfferRequires": [
+            { "Key": "IfHaveItem", "Value": "WellMaintenanceManual" },
+            { "Key": "IfHaveItem", "Value": "SilverSand" },
+            { "Key": "IfNotPlaceSiteStage", "Value": "Sill:MainWell:StableRepair" }
+          ],
+          "Offer": [
+            { "Key": "ResolveSettlementSite", "Value": "MainWell:ManualRepair" }
+          ],
           "Triggers": [
             {
               "Key": "IfPlaceSiteStage",
@@ -58,6 +67,9 @@
               "Key": "ContractPlaceRepair",
               "Value": "Sill:MainWell:60"
             }
+          ],
+          "OfferRequires": [
+            { "Key": "IfNotPlaceSiteStage", "Value": "Sill:MainWell:StableRepair" }
           ],
           "OfferText": "Pay the Concord for a mason: 60 drams",
           "Outcome": [
@@ -240,16 +252,21 @@
       "Id": "sill.tithe",
       "Place": "Sill",
       "Owner": "Elder",
+      "PersonalGiver": true,
+      "Greeting": "Do you know the bridge at the bend? I can show you the bend.",
       "Faction": "Villagers",
       "Tier": 1,
       "Title": "The Bridge Money",
-      "Pitch": "Every season the registrar at Gantry sends for the bridge money. One dram a house, for the bridge at the bend. There's no bridge at the bend. There's never been a bridge at the bend. My grandmother paid for it and she never crossed it either. Take them a letter from me, or go and read what their roll says about it. Or pay it, and let's have a quiet season.",
+      "OpeningQuestion": "What bridge?",
+      "Pitch": "My grandmother paid Gantry a dram a season for a bridge that was never there. Any one of these would help.",
       "Thanks": "Well. That's settled, one way or another. Sit down, you've walked a long way about a bridge.",
       "Approaches": [
         {
           "Id": "letter",
+          "ReportThanks": "What did the registrar make of my letter? Tell it slow. I'll want it word for word at the dock.",
+          "AfterReport": "Five hands on Gantry's roll and it took the fifth to say it. Nothing owing. My grandmother would've liked to see that.",
           "Kind": "Carry",
-          "Label": "Carry the elder's letter about the bridge money to the registrar at Gantry.",
+          "Label": "Take the letter to Gantry's registrar.",
           "Objective": "Carry the elder's letter to the registrar at Gantry",
           "Carry": {
             "Item": "SealedLetter",
@@ -268,14 +285,32 @@
         },
         {
           "Id": "roll",
+          "ReportThanks": "Who signed for that bridge? Give me the surveyor's name if there's one to give.",
+          "AfterReport": "A blank where the surveyor should sign. Well, the money stays in Sill. Gantry can come and show us the bridge.",
           "Kind": "Read",
-          "Label": "Read the road-tithe roll at Gantry and tell the elder what it says.",
-          "Objective": "Read the road-tithe roll at Gantry",
+          "Label": "Read Gantry's road-tithe roll and tell the elder.",
+          "Objective": "Read Gantry's road-tithe roll and return to Sill with your account",
           "Read": {
             "Document": "gantry-tithe",
+            "AmendmentCondition": "Sill.TitheStruck",
+            "Amendment": "A fifth hand strikes through the last line on the chained roll. ‘No bridge. No surveyor. Nothing owing.’",
             "Place": "Gantry"
           },
-          "Outcome": [
+          "Triggers": [
+            {
+              "Key": "IfFact",
+              "Value": "document_read.gantry-tithe:>=:1"
+            },
+            {
+              "Key": "IfReadCanSettle",
+              "Value": "sill.tithe|letter"
+            },
+            {
+              "Key": "IfFact",
+              "Value": "concern.sill.tithe.pay.done:=:0"
+            }
+          ],
+          "ReportEffects": [
             {
               "Key": "SetPlaceCondition",
               "Value": "Sill:Sill.TitheRefused"
@@ -284,9 +319,11 @@
         },
         {
           "Id": "pay",
+          "ReportThanks": "I counted all thirty twice. I'd feel better about taking them if you sat down for a bit.",
+          "AfterReport": "You bought us a quiet season. Next time Gantry asks, I think I'll send them a drawing of the bend.",
           "Kind": "Settle",
-          "Label": "Pay the season's bridge money (30 drams) and keep the peace.",
-          "Objective": "Pay Sill's bridge money",
+          "Label": "Pay 30 drams for a quiet season.",
+          "Objective": "Pay Sill's bridge money (30 drams)",
           "Triggers": [
             {
               "Key": "IfFact",

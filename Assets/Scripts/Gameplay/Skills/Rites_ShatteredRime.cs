@@ -26,9 +26,9 @@ namespace CavesOfOoo.Skills
 
         protected override string CastMessage(Entity caster, List<Entity> targets, int marks)
         {
-            return caster.GetDisplayName() + "'s rime shatters across " + targets.Count
+            return caster.GetDisplayName() + "'s rime hits " + targets.Count
                 + " target" + (targets.Count == 1 ? "" : "s")
-                + (marks > 0 ? ", spending " + marks + " mark" + (marks == 1 ? "" : "s") + "!" : " — nothing was brittle.");
+                + (marks > 0 ? ", spending " + marks + " mark" + (marks == 1 ? "" : "s") + "!" : ".");
         }
     }
 }

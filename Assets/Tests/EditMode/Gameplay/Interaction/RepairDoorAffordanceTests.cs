@@ -14,7 +14,7 @@ namespace CavesOfOoo.Tests
         {
             public readonly Zone Zone = new Zone("repair-door-affordance");
             public readonly Entity Player, Owner;
-            public Fixture(string blueprint, bool repaired)
+            public Fixture(string blueprint, bool repaired, bool supplied = false)
             {
                 var factory = new EntityFactory();
                 factory.LoadBlueprints(File.ReadAllText(Path.Combine(Application.dataPath, "Resources/Content/Blueprints/Objects.json")));
@@ -24,6 +24,12 @@ namespace CavesOfOoo.Tests
                 Assert.True(Zone.AddEntity(Player, 10, 10));
                 Owner = factory.CreateEntity(blueprint); Assert.NotNull(Owner);
                 if (Owner.GetPart<RepairablePart>() is RepairablePart repair) repair.Repaired = repaired;
+                if (supplied)
+                {
+                    var recipe = RepairRecipeRegistry.Get(Owner.GetPart<RepairablePart>().RecipeId);
+                    for (int i = 0; i < recipe.Quantity; i++)
+                        Assert.True(Player.GetPart<InventoryPart>().AddObject(factory.CreateEntity(recipe.MaterialBlueprint)));
+                }
                 Assert.True(Zone.AddEntity(Owner, 11, 10));
                 Zone.GetCell(11, 10).Explored = Zone.GetCell(11, 10).IsVisible = true;
             }
@@ -55,7 +61,7 @@ namespace CavesOfOoo.Tests
         [TestCase("RepairWoodenGate", false)] [TestCase("RepairWoodenGate", true)]
         public void RealMenuKeepsRepairAndExamineButOffersDoorUseOnlyWhenRestored(string blueprint, bool repaired)
         {
-            var f = new Fixture(blueprint, repaired); bool open = f.Owner.GetPart<DoorPart>().IsOpen;
+            var f = new Fixture(blueprint, repaired, supplied: true); bool open = f.Owner.GetPart<DoorPart>().IsOpen;
             int clock = WorldClock.CurrentTick;
             var rows = WorldInteractionSystem.GatherActions(f.Owner, f.Player);
             Assert.AreEqual(repaired, rows.Any(a => a.Command == f.DoorCommand));
@@ -64,6 +70,19 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(open, f.Owner.GetPart<DoorPart>().IsOpen);
             Assert.AreEqual(repaired, f.Owner.GetPart<RepairablePart>().Repaired);
             Assert.AreEqual(clock, WorldClock.CurrentTick);
+        }
+
+        [TestCase("GleanersBuckledWicket")] [TestCase("RepairWoodenGate")]
+        public void MissingMaterialsExplainDisabledRepairWithoutAdvertisingDoorUse(string blueprint)
+        {
+            var f = new Fixture(blueprint, false);
+            var rows = WorldInteractionSystem.GatherActions(f.Owner, f.Player);
+            var offer = rows.Single(a => a.Name == "Repair");
+            Assert.True(offer.IsDisabled);
+            Assert.AreEqual("repair-materials-short", offer.DisabledCode);
+            Assert.False(rows.Any(a => a.Command == f.DoorCommand || a.Command == RepairablePart.RepairCommand));
+            Assert.True(rows.Any(a => a.Command == "Examine"));
+            Assert.Null(f.Hint());
         }
 
         [TestCase("VillageDoor")] [TestCase("SpreadFieldGate")]

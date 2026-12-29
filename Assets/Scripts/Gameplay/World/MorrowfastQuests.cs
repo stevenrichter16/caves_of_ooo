@@ -200,6 +200,9 @@ namespace CavesOfOoo.Core
             if (ComponentId == "guest-bed-west" || ComponentId == "guest-bed-east")
             {
                 var zone = e.GetParameter<Zone>("Zone") ?? ParentEntity?.SpatialZone;
+                // These beds block movement and offer adjacent rest. Their ordinary
+                // stand-on-top sleep rows cannot be used and repeat both keys.
+                actions.Actions.RemoveAll(a => a.IsDisabled && a.Name is "Sleep" or "SleepNextBand");
                 actions.AddAction("RestGuest", RestSystem.RestLabel("rest in the guest bed", zone, free: true),
                     MorrowfastQuests.RestCommand, 's', 20);
                 actions.AddAction("RestGuestNextBand", RestSystem.RestLabel("rest", zone, nextBand: true, free: true),

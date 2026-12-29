@@ -146,6 +146,28 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void ArcBoltDelayedKillRewardsCaster()
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Galvanism_ArcBolt>(caster);
+            caster.Statistics["Experience"] = new Stat { Owner = caster, Name = "Experience", Max = 1000 };
+            var target = MarlbackScrabbler(zone, 7, 5, hp: 30);
+            target.Statistics["XPValue"] = new Stat { Owner = target, Name = "XPValue", BaseValue = 20, Max = 100 };
+            var witness = new FiftyCombatStatusTests.DeathWitness();
+            target.AddPart(witness);
+            var (handled, _) = Cast(caster, zone, "CommandArcBolt", dx: 1);
+            Assert.True(handled);
+            Assert.True(target.HasEffect<ElectrifiedEffect>());
+            CombatSystem.ApplyDamage(target, target.GetStatValue("Hitpoints") - 1, null, zone);
+            Assert.Zero(caster.GetStatValue("Experience"));
+            FiftyCombatStatusTests.Tick(target, zone, "BeginTakeAction");
+            Assert.AreEqual(1, witness.Deaths);
+            Assert.AreSame(caster, witness.Killer);
+            Assert.AreEqual(20, caster.GetStatValue("Experience"));
+        }
+
+        [Test]
         public void ArcBolt_ElectrifiesTheStruckCreature()
         {
             var zone = new Zone("Z");
@@ -193,6 +215,33 @@ namespace CavesOfOoo.Tests
         }
 
         // ── Calm: pacify semantics, frozen duration, no damage ───────
+
+        [TestCase("remains")]
+        [TestCase("crate")]
+        [TestCase("hidden")]
+        [TestCase("fog")]
+        public void CalmNamesOnlyTheSeenObstacleThatSpentTheCast(string kind)
+        {
+            var zone = new Zone("Z");
+            var caster = Caster(zone, 5, 5);
+            Learn<Spellcraft_Calm>(caster);
+            Reveal(zone);
+            var obstacle = kind == "crate" ? Crate(zone, 6, 5, "Wood") : ThermalProp(zone, 6, 5);
+            obstacle.AddPart(new RenderPart { DisplayName = "old wood", Visible = kind != "hidden" });
+            zone.GetEntityCell(obstacle).IsVisible = kind != "fog";
+            var behind = MarlbackScrabbler(zone, 7, 5);
+            var brain = new BrainPart();
+            behind.AddPart(brain);
+            var calm = Ability(caster, "CommandCalm");
+
+            Assert.True(Cast(caster, zone, "CommandCalm", dx: 1, range: 6).handled);
+            Assert.False(brain.HasGoal<NoFightGoal>());
+            Assert.Greater(calm.CooldownRemaining, 0);
+            var messages = MessageLog.GetMessages();
+            bool visible = kind == "remains" || kind == "crate";
+            Assert.AreEqual(visible ? 1 : 0, messages.FindAll(m => m.Contains("Calm stops at the old wood")).Count);
+            if (!visible) Assert.False(messages.Exists(m => m.Contains("old wood")));
+        }
 
         [TestCase(false)] [TestCase(true)]
         public void Calm_HiddenImpactRecastAndBreakingPeaceDoNotExposeTheTarget(bool hiddenBody)

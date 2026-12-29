@@ -57,7 +57,7 @@ namespace CavesOfOoo.Rendering
             var lines = new System.Collections.Generic.List<string> { amount + " " + name };
             if (!valid) lines.Add(!seen ? "Choose a visible tile." : quote?.DisabledReason ?? "Cannot pour here. Try another tile.");
             else if (!string.IsNullOrEmpty(quote.Hint)) lines.Add(quote.Hint);
-            bool pad = NativeGamepadInput.IsConnected;
+            bool pad = NativeGamepadInput.ShowHints;
             if (_pour.Volume > 1)
                 lines.Add((pad ? "Y" : "Tab / right click") + (_pourAll ? ": use one" : ": use all"));
             lines.Add(pad ? "A / RT: pour | B: cancel" : "Enter: pour | Esc: cancel");
@@ -170,7 +170,7 @@ namespace CavesOfOoo.Rendering
             {
                 _panels.Left + " in pack | 1 turn each",
                 reason ?? "Place one panel here.",
-                NativeGamepadInput.IsConnected
+                NativeGamepadInput.ShowHints
                     ? (command == null ? "B to finish" : "A to place | B to finish")
                     : (command == null ? "Esc to finish" : "Enter to place | Esc to finish")
             };
