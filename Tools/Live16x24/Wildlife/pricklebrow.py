@@ -266,20 +266,35 @@ LURE_BENDS = (
 )
 
 
+# The insect banks away from the far forefoot on the last two bends.
+APPROACH = ((3, -6), (2, -5), (0, -3), (-2, 0), (-3, 2), (-4, 4), (-4, 5), (-4, 5))
+HOVER = ((-5, 5), (-5, 4), (-4, 3), (-3, 2), (-3, 1))
+LEAVE = ((-4, 5), (-5, 4), (-3, 2), (-1, 0), (1, -2), (2, -4), (3, -5))
+
+
 def lure(p, t):
     j = round(35 * t)
     z = hold(t, 0.02, 0.19, 0.68, 0.95)
-    # One cel per step through the bend in both directions, including
-    # recovery. The insect trails the light tip by one pose.
-    pose(p, lift=-1.5 * z, reach=-z, brace=2 * z, bend=LURE_BENDS[j])
-    if 0.03 < t < 0.93:
-        follow = hold(t, 0.04, 0.42, 0.64, 0.94)
-        drift = (max(7, LURE_BENDS[j - 1]) - 9) / 2
-        x = round(-6 + (1 + drift) * follow)
-        y = round(-3 + (7 - drift) * follow)
-        p.line(INK, (x, y), (x + 1, y))
-        p.dot(x + 1, y, "#da8d3f")
-        p.dot(x + j % 2, y - 1, "#c6f5d9")
+    # Brace low with the muzzle looking forward. The insect changes
+    # direction two poses after the tail, keeping daylight between them.
+    pose(p, lift=-z, brace=z, bend=LURE_BENDS[j])
+    if not 2 <= j <= 32:
+        return
+    if j < 10:
+        x, y = APPROACH[j - 2]
+    elif j < 26:
+        x, y = HOVER[LURE_BENDS[j - 2] - 7]
+    else:
+        x, y = LEAVE[j - 26]
+    p.line(INK, (x, y - 1), (x, y + 1))
+    p.line(INK, (x - 1, y), (x + 1, y))
+    p.dot(x, y, "#ffaf32")
+    for side in (-1, 1):
+        p.dot(x + side, y - 1, "#ebfffd")
+        p.dot(x + 2 * side, y - 1 - j % 2, "#7ffaff")
+        p.dot(x + 2 * side, y - j % 2, INK)
+        if j % 2:
+            p.dot(x + side, y - 2, "#a3f9ff")
 
 
 def display(p, t):
