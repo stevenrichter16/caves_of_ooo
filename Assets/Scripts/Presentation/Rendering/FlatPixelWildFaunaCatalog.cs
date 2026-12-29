@@ -335,9 +335,15 @@ namespace CavesOfOoo.Rendering
         Tile UpperTile(int index)
         {
             var row = SharedBodies[index];
-            if (upper.TryGetValue(row.Resource, out var tile)) return tile;
-            tile = loadUpper ? Build(Resources.Load<Texture2D>("Sprites/Environment/" + row.Resource), 16, 16, 0, row.Resource) : null;
-            upper[row.Resource] = tile;
+            // OldRiverwarden shares the original file name. Keep it on the
+            // original body regardless of which creature was painted first.
+            bool articulated = row.Blueprint is "Furrowstalker" or "Riverwarden" or "PrickleBrowGecko"
+                or "SimaSteward" or "CaveBat" or "GiantSpider";
+            string key = articulated ? row.Blueprint : row.Resource;
+            if (upper.TryGetValue(key, out var tile)) return tile;
+            string root = articulated ? FieldBehaviorArt.BodyPrefix : "Sprites/Environment/";
+            tile = loadUpper ? Build(Resources.Load<Texture2D>(root + row.Resource), 16, 16, 0, row.Resource) : null;
+            upper[key] = tile;
             return tile;
         }
 

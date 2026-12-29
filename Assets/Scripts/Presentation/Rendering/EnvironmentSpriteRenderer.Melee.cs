@@ -120,6 +120,9 @@ namespace CavesOfOoo.Rendering
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
             if (!_staticAfflictionBodies.TryGetValue(pos, out var body) || body.Cell != cell ||
                 body.Owner != target || !body.Tile || _overlayTilemap.GetTile(pos) != body.Tile) return;
+            // The held drawing can replace the tracked body before the next
+            // idle sample. Keep its pixels but retire the interrupted gesture.
+            body.Watch?.Break();
             target.GetPart<DamageFlashPart>()?.ConsumeRenderFlash();
             if (_struck.Owner == target && _struck.Cell == cell)
             {

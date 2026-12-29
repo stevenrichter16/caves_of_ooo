@@ -4,9 +4,11 @@ Landmarks are in each native sprite's own coordinates. The 8 px margin is
 for reach, never counted in the creature's footprint. Positive y is down.
 """
 
-from math import cos, pi, radians, sin
+from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
+
+from pricklebrow import gecko
 
 BEHAVIORS = {
     "GinFrog": [
@@ -135,22 +137,36 @@ def froglet(p, x, y, closed=False, jump=False):
     p.dot(x, y, LIGHT)
 
 
-def frog_rig(p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, step=0, left=0, right=0):
+def frog_rig(
+    p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, steps=None,
+    left=0, right=0, airborne=False,
+):
     # Work from the planted toes up to independently moving eyes.
     x, y = round(x), round(y)
     u, v = x + round(lean), y + round(lift)
     copse = b.getpixel((3, 3))[3] > 0
     knee = 13 if copse else 12
-    for sign, lo, hi, raise_foot in [(-1, 0, 6, left), (1, 9, 16, right)]:
-        spread = sign * round(leg)
-        if spread or round(raise_foot) or round(step):
-            cx = (3 if sign < 0 else 12) + x
+    spread = round(leg)
+    lx, rx = steps if steps is not None else (x - spread, x + spread)
+    feet = ((0, 6, left, round(lx), 3), (9, 16, right, round(rx), 12))
+    for lo, hi, raise_foot, foot, hip in feet:
+        if foot != x or round(raise_foot):
+            cx = hip + x
             cy = y + knee
-            ex = cx + spread + step
+            ex = hip + foot
             ey = cy + 1 - raise_foot
             p.line(INK, (cx, cy - 2), (ex, ey))
-            p.line(b.getpixel((5, 7)), (cx, cy - 1), (ex, ey))
-        p.piece(b, (lo, knee, hi, 16), x + spread + step, y - raise_foot)
+            if airborne:
+                # Catch the same light as the pads on the shin and knee.
+                side = -1 if hip == 3 else 1
+                shin = "#ffe694" if copse else "#d6dec8"
+                p.line(INK, (cx + side, cy - 2), (ex + side, ey))
+                p.line(shin, (cx, cy - 1), (ex, ey))
+                p.dot(ex - side, ey - 1, b.getpixel((6, 9)))
+            else:
+                p.line(b.getpixel((5, 7)), (cx, cy - 1), (ex, ey))
+        if steps is None or not round(raise_foot):
+            p.piece(b, (lo, knee, hi, 16), foot, y - raise_foot)
     # Keep the arch of the chest continuous as the head telescopes up.
     p.piece(b, (6, knee, 9, 16), x, y)
     for j in range(knee - 1, 7 + v - y, -1):
@@ -165,14 +181,25 @@ def frog_rig(p, b, x=0, y=0, lean=0, lift=0, blink=0, leg=0, step=0, left=0, rig
                 p.line("#e4aa62", (a - 1 + u, 5 + v), (a + 1 + u, 5 + v))
                 p.line(INK, (a - 1 + u, 6 + v), (a + 1 + u, 6 + v))
             else:
+                # Fold the raised eye into a pale lid above a dark crease.
                 p.d.rectangle(
-                    [xy(a - 2 + u, 4 + v), xy(a + 1 + u, 5 + v)], fill=(0, 0, 0, 0)
+                    [xy(a - 2 + u, 4 + v), xy(a + 1 + u, 4 + v)], fill=(0, 0, 0, 0)
                 )
-                p.oval(a - 0.5 + u, 6 + v, 2, 1, "#768a70", INK)
+                p.line(INK, (a - 2 + u, 5 + v), (a + 1 + u, 5 + v))
+                p.line("#a4b496", (a - 1 + u, 5 + v), (a + u, 5 + v))
                 p.line(INK, (a - 2 + u, 6 + v), (a + 1 + u, 6 + v))
         elif abs(lean) > 0.35:
             p.dot(a + u - (1 if lean < 0 else 0), 5 + v, GLINT)
+    if steps is not None:
+        # Keep the swinging foot visible in front of the belly.
+        for lo, hi, raise_foot, foot, _ in feet:
+            if round(raise_foot):
+                p.piece(b, (lo, knee, hi, 16), foot, y - raise_foot)
     return 7 + u, (9 if copse else 8) + v
+
+
+def shuffle_x(t):
+    return -5 * hold(t, 0.09, 0.35, 0.56, 0.88)
 
 
 def frog(p, b, i, t):
@@ -183,10 +210,14 @@ def frog(p, b, i, t):
         aim = hold(t, 0.03, 0.32, 0.62, 0.8)
         reach = hold(t, 0.38, 0.46, 0.49, 0.61)
         x, y = pose(lean=-2 * aim, lift=-aim - 2 * reach, blink=2 * (0.64 < t < 0.76))
-        u, v = -8 + 13 * ease(t, 0, 0.44), 2 - 5 * ease(t, 0.04, 0.44) + sin(27 * t)
+        # Intercept off the left cheek, clear of the two raised eyes.
+        u, v = -6 + 3 * ease(t, 0, 0.44), 2 - 4 * ease(t, 0.04, 0.44) + sin(27 * t)
         if reach:
-            u, v = x + (u - x) * reach, y + (v - y) * reach
-            tongue(p, x, y, u, v, 1 - reach)
+            tip = x + (u - x) * reach, y + (v - y) * reach
+            tongue(p, x, y, *tip, 1 - reach)
+            # The gnat flies freely until contact. Only the withdrawal carries it.
+            if t >= 0.49:
+                u, v = tip
         if 0 < t < 0.61:
             bug(p, u, v, t)
         if 0.61 < t < 0.83:
@@ -211,13 +242,33 @@ def frog(p, b, i, t):
     elif i == 2:
         air = hold(t, 0.02, 0.26, 0.66, 0.96)
         swell = air * (0.77 + 0.23 * cos(t * tau * 4))
-        pose(lift=-3 * air, leg=air, blink=2 * (0.52 < t < 0.75))
+        shut = 0.52 < t < 0.75
+        x, lip = pose(lift=-2 * air, blink=2 * shut)
         if swell > 0.08:
-            cy = 9 + round(air)
-            p.oval(7, cy, 2 + 4 * swell, 1 + 5 * swell, "#b09a62", INK)
-            p.oval(7, cy - 1, 1 + 4 * swell, 5 * swell, "#edcf7d")
-            p.oval(6, cy - 1, 3 * swell, 3 * swell, "#ffeaac")
-            p.line(LIGHT, (4, cy), (5, cy - 2), (7, cy - 3))
+            # Use the actual mouth on the native and Marsh bodies.
+            # Grow down from the lip, stopping at the planted toe line.
+            if not b.getpixel((3, 3))[3] and not shut and air > 0.33:
+                for eye in (4, 10):
+                    p.dot(eye, lip - 3, "#d6dec8")
+            p.line(INK, (x - 3, lip), (x + 3, lip))
+            depth = 1 + round(7 * swell)
+            span = 1 + round(3 * swell)
+            if depth <= 3:
+                p.line("#edcf7d", (x - span, lip + 1), (x + span, lip + 1))
+                return
+            for row in range(1, depth + 1):
+                y = lip + row
+                r = min(span, 1 + row, depth - row + 2)
+                p.line(INK, (x - r, y), (x + r, y))
+                if row == depth:
+                    break
+                p.line("#b09a62", (x - r + 1, y), (x + r - 1, y))
+                if row + 1 < depth:
+                    p.line("#edcf7d", (x - r + 1, y), (x + max(0, r - 2), y))
+                    if r >= 2 and 2 <= row <= 4:
+                        p.line("#ffeaac", (x - r + 1, y), (x - 1, y))
+            if depth >= 5:
+                p.dot(x - 2, lip + 3, LIGHT)
     elif i == 3:
         for s, j in [(-1, 0.02), (1, 0.45)]:
             if j + 0.025 < t < j + 0.465:
@@ -225,9 +276,11 @@ def frog(p, b, i, t):
                 pose(lean=s * swipe, blink=s * (swipe > 0.76), lift=swipe)
                 a, bx = 7.5 + s * 5, 7.5 + s * (5 - 3 * ease(t, j + 0.16, j + 0.34))
                 by = 12 - 6 * swipe
-                p.line(INK, (a, 12), (a + 2 * s, 10), (bx, by))
-                p.line(b.getpixel((5, 7)), (a - s, 12), (a + s, 10), (bx - s, by))
-                p.oval(bx, by, 2, 1, b.getpixel((5, 7)), INK)
+                elbow = round(a) + s * (2 + round(2 * swipe))
+                p.line(INK, (a, 12), (elbow, 10), (bx, by))
+                wrist = b.getpixel((3, 7)) if b.getpixel((3, 3))[3] else "#a4b496"
+                p.line(wrist, (round(a) - s, 12), (elbow - s, 10), (round(bx) - s, by))
+                p.oval(bx, by, 2, 1, wrist, INK)
                 for finger in [-1, 1]:
                     p.dot(bx + finger, by - 1, "#d6dec8")
                 return
@@ -242,6 +295,7 @@ def frog(p, b, i, t):
             y=-8 * h,
             lift=2 * crouch - 2 * h,
             leg=2 * crouch + 3 * h,
+            airborne=h > 0.3,
             left=-3 * h + 4 * tuck,
             right=-3 * h + 4 * tuck,
             blink=2 * (crouch > 0.55),
@@ -250,28 +304,40 @@ def frog(p, b, i, t):
             for side in (-1, 1):
                 root = (7 + 5 * side, 10 - 8 * h)
                 end = (7 + 10 * side, 13 - 11 * h - 3 * tuck)
-                p.line(INK, root, end)
-                p.line(b.getpixel((5, 7)), (root[0], root[1] - 1), (end[0], end[1] - 1))
+                elbow = (root[0] + 2 * side, root[1] + 2 - h - 3 * tuck)
+                p.line(INK, root, elbow, end)
+                p.line("#8eac82", (root[0], root[1] - 1),
+                       (elbow[0], elbow[1] - 1), (end[0], end[1] - 1))
                 p.dot(end[0] + side, end[1], INK)
                 p.dot(end[0] + side, end[1] - 2, INK)
+                p.dot(end[0], end[1] - 1, "#eee5bc")
         flecks(p, (t - 0.64) / 0.33, 8, 15, 13, 7, (GLINT, WET))
     elif i == 5:
         sleep = hold(t, 0.16, 0.38, 0.7, 0.87)
         pose(lift=2 * sleep, blink=2 * (sleep > 0.6))
+        # The common frog loses a pixel of height as its lids fold. Keep the
+        # resting toes on the painted brow throughout the blink.
+        brow = p.im.getbbox()[1] - 8
+        perch = max(2 + round(2 * sleep), brow - 2)
         for j in range(3):
             z = hold(t, j * 0.09, j * 0.09 + 0.13, 0.8 - j * 0.08, 0.96 - j * 0.08)
             if z > 0.1:
-                # Emerge at the outer edge of the head, not through the eyes.
-                x = 3 + j * 4
-                y = (
-                    6
-                    + round(2 * sleep)
-                    - 3 * z
-                    - 2 * arch(z)
-                    + 0.62 * sin(j + 20 * t)
-                    - 2 * (j == 1)
-                )
-                froglet(p, x, y, sleep > 0.78)
+                # Outboard knees make room for three distinct faces above
+                # the adult's closed lids. The last arrival settles between.
+                side = (-1, 1, 0)[j]
+                x = 7 + side * (5 + (1 - z) * 4)
+                y = perch - (j == 2)
+                y += (1 - z) * 4 - arch(z) * 4
+                sleeping = 0.32 + j * 0.06 < t < 0.77 - j * 0.055
+                froglet(p, x, y, sleeping)
+                p.line("#91c36c", (x - 1, y), (x + 1, y))
+                p.dot(x, y + 1, "#e1eb9d")
+                for foot in (-1, 1):
+                    p.dot(x + 2 * foot, y - 2, INK)
+                    p.dot(x + foot, y - 2, "#c4d88f" if sleeping else GOLD)
+                    p.dot(x + 2 * foot, y, "#649156")
+                    p.dot(x + 2 * foot, y + 1, INK)
+                    p.dot(x + foot, y + 1, "#c3c87c")
     elif i == 6:
         vx = hold(t, 0.05, 0.3, 0.43, 0.66)
         kick = hold(t, 0.42, 0.48, 0.56, 0.76)
@@ -287,6 +353,8 @@ def frog(p, b, i, t):
             x, y = -8 + 10 * vx, 14 - 4 * kick - 6 * arch(u)
             p.line("#341638", (x, y), (x - 2, y - 1 - sin(48 * t)), (x - 4, y))
             p.line("#b05168", (x - 1, y - 1), (x - 3, y - 1 - sin(48 * t)))
+            # Give the wet back a short, connected rim against the dark mire.
+            p.line("#ffb098", (x - 1, y - 1), (x - 2, y - 1 - sin(48 * t)))
         flecks(p, (t - 0.49) / 0.33, 1, 11, 6, 4, (WET, GLINT), 4)
     elif i == 7:
         shake = hold(t, 0.39, 0.46, 0.67, 0.78)
@@ -305,27 +373,33 @@ def frog(p, b, i, t):
         blink = 1 * (0.32 < t < 0.48)
         x, y = pose(lean=tip, lift=1.5 * arch((t - 0.28) / 0.18) - tip, blink=blink)
         if 0 < t < 0.72:
-            u = unit((t - 0.33) / 0.39)
+            # Catch on the rebound. Hold that point for one beat before
+            # drawing the drop straight back along the tongue.
+            contact = 19 / 35
+            u = unit((min(t, contact) - 0.33) / 0.39)
             dx, dy = 12 + 7 * u, -6 + 10 * unit(t / 0.33) ** 2 + 9 * u - 8 * arch(u)
             z = hold(t, 0.45, 0.56, 0.59, 0.72)
             if z:
-                if t >= 0.56:
-                    dx, dy = x + 11 * z, y - 6 * z
-                tongue(
-                    p, x, y, x + (dx - x) * min(1, z * 2), y + (dy - y) * min(1, z * 2)
-                )
+                if t >= contact:
+                    dx, dy = x + (dx - x) * z, y + (dy - y) * z
+                reach = 1 if t >= contact else min(1, z * 2)
+                tongue(p, x, y, x + (dx - x) * reach, y + (dy - y) * reach)
             p.oval(dx, dy, 1, 2 if t < 0.32 else 1, WET, "#28728b")
             p.dot(dx, dy - 1, GLINT)
         flecks(p, (t - 0.33) / 0.23, 12, 4, 7, 4, (WET, GLINT), 4)
     else:
-        side = hold(t, 0.09, 0.35, 0.56, 0.88)
         run = hold(t, 0.01, 0.09, 0.32, 0.42) - hold(t, 0.48, 0.56, 0.87, 0.98)
         s = sin(t * tau * 4) * run
+        # Keep each toe pad fixed between lifts, including the pause at -5.
+        f = t * 35
+        left = -3 * ease(f, 1, 5) - 2 * ease(f, 8, 13)
+        left += 4 * ease(f, 22, 27) + ease(f, 30, 34)
+        right = -5 * ease(f, 4, 9) + 2 * ease(f, 18, 22) + 3 * ease(f, 26, 31)
         pose(
-            x=-5 * side,
+            x=shuffle_x(t),
             lean=-2 * run,
             lift=-abs(s),
-            step=s * 2,
+            steps=(left, right),
             left=3 * max(0, s),
             right=3 * max(0, -s),
             blink=-1 * (0.43 < t < 0.51),
@@ -333,68 +407,66 @@ def frog(p, b, i, t):
 
 
 def warden_rig(p, b, x=0, y=0, lift=0, jaw=0, blink=False, step=0):
-    """An articulated jaw and upper snout turn on the same hinge."""
+    """Keep the raised eye over the hinge, a full snout behind the nostril."""
     x, y = round(x), round(y)
     j, h = round(jaw), round(lift)
+    # Back and folded tail. The ankle slivers belong to the feet.
+    p.piece(b, (7, 0, 16, 14), x, y)
     if not j and not h:
-        p.piece(b, (0, 8, 16, 14), x, y)
-        eye = (x + 2, y + 10)
+        p.piece(b, (0, 0, 7, 14), x, y)
+        p.piece(b, (1, 14, 3, 15), x, y)
+        eye = (x + 7, y + 7)
     else:
-        p.piece(b, (6, 8, 16, 14), x, y)
+        # Remove the resting iris before the moving one is placed.
+        p.line("#243235", (x + 7, y + 7), (x + 8, y + 7))
 
-        # Preserve silhouette length when the mouth opens by swinging the
-        # teeth about the hinge rather than stretching the head vertically.
         def bone(angle):
             c, s = cos(angle), sin(angle)
 
             def at(n, v):
-                return x + 6 + round((n - 6) * c - v * s), y + 12 + round(
-                    (n - 6) * s + v * c
+                return x + 7 + round((n - 7) * c - v * s), y + 11 + round(
+                    (n - 7) * s + v * c
                 )
 
             return at
 
-        upper = bone(min(0.89, h * 0.135 + j * 0.073))
-        lower = bone(h * 0.135 - j * 0.058)
+        upper = bone(min(0.82, h * 0.12 + j * 0.058))
+        lower = bone(h * 0.12 - j * 0.064)
 
         def solid(colour, *pts):
             p.d.polygon([xy(*a) for a in pts], fill=colour)
 
+        # Back the open jaws with a dark palate and put the tongue inside.
+        solid("#6d2435" if j else INK, upper(1, 0), upper(7, 0), lower(6, 2), lower(0, 2))
+        solid(INK, lower(0, 2), lower(7, 1), lower(7, 3), lower(1, 3))
+        p.line("#c0f0cc", lower(0, 2), lower(3, 2), lower(6, 2))
         if j:
-            solid("#6d2435", upper(1, 0), upper(6, 0), lower(0, 0))
-            p.line(PINK, lower(0, 0), lower(4, 0))
-        solid("#96966e", lower(0, 0), lower(6, 0), lower(7, 1), lower(1, 1))
-        p.line(INK, lower(0, 0), lower(1, 1), lower(4, 1))
-        if j >= 4:
-            p.line(LIGHT, lower(2, -1), lower(2, 0))
-            p.dot(*lower(3, -1), PINK)
+            p.line(PINK, lower(1, 1), lower(4, 1))
+            p.dot(*lower(1, 1), LIGHT)
 
-        # Eye ridge anchors the slant of the snout. Native 1px teeth.
+        # The bite rotates around the cheek. Keep the brow anchored to
+        # the armoured back while the tip of the muzzle makes its arc.
         solid(
-            INK,
-            upper(0, 0),
-            upper(0, -1),
-            upper(2, -3),
-            upper(3, -3),
-            upper(4, -2),
-            upper(6, -1),
-            upper(7, 0),
+            INK, upper(0, 0), upper(0, -2), upper(1, -3),
+            upper(3, -2), (x + 6, y + 6), (x + 8, y + 8),
+            (x + 8, y + 11), upper(6, 1),
         )
-        p.line("#344632", upper(1, -1), upper(6, -1))
-        p.dot(*upper(3, -2), "#526846")
-        eye = upper(2, -2)
-        for a in range(1, 4):
-            p.dot(*upper(a, 0), LIGHT)
-        if j >= 4:
+        p.line("#bedfa2", upper(1, -1), upper(4, -1), upper(6, -1))
+        p.dot(*upper(1, -2), "#fffbc4")
+        eye = (x + 7, y + 7 - round(0.35 * h))
+        p.dot(eye[0] - 1, eye[1] - 1, "#c0f0cc")
+        p.line("#afdcbb", (x + 5, y + 9), (x + 8, y + 9))
+        for a in (1, 3, 5):
+            p.dot(*upper(a, 0), "#fff4b3")
+        if j > 3:
             p.dot(*upper(1, 1), LIGHT)
-            p.dot(*upper(3, 1), LIGHT)
-    p.dot(*eye, INK if blink else "#e2c446")
-    for n in range(3):
-        s = round(step) * (1 if n % 2 == 0 else -1)
-        a = 4 + n * 4
+    p.dot(*eye, INK if blink else "#ffffef")
+    p.dot(eye[0] + 1, eye[1], INK if blink else "#ffda50")
+    for a, width, sign in ((3, 5, 1), (9, 5, -1)):
+        s = sign * round(step)
         if s:
             p.line(INK, (x + a + 1, y + 13), (x + a + 1 + s, y + 14))
-        p.piece(b, (a, 14, a + 3, 16), x + s, y)
+        p.piece(b, (a, 14, a + width, 16), x + s, y)
     return eye
 
 
@@ -425,12 +497,198 @@ def wagtail(p, x, y, t, flying):
     p.line(INK, (x + 1, y), (x + 1, y + 2))
     p.line(INK, (x + 1, y), (x + 4, y - 1 + sin(31 * t)))
     p.oval(x, y, 2, 1, LIGHT, INK)
-    p.oval(x - 1, y - 2, 1, 1, "#fc9959", INK)
-    p.dot(x - 1, y - 2, LIGHT)
+    p.oval(x - 1, y - 2, 1, 1, LIGHT, INK)
     p.dot(x - 3, y - 2, GOLD)
     wing = sin(t * 43) * 3 if flying else 0
     p.line(INK, (x, y), (x + 3, y - 1 + wing))
-    p.line("#8895ad", (x, y - 1), (x + 2, y - 2 + wing))
+    # Reeds behind the perch fragment isolated light pixels. Keep the
+    # breast together under the rusty chin as the wing changes angle.
+    p.dot(x - 1, y - 1, "#e5773c")
+    p.line(LIGHT, (x - 1, y), (x, y))
+    p.line("#afc9d6", (x, y - 1), (x + 2, y - 2 + wing))
+
+
+def basking_jaw(p, b, opening, blink=False):
+    # A voluntary gape hinges slowly below a steady brow. The lower jaw
+    # stays broad against the water. Only Silver Catch closes with force.
+    up, down = round(2.4 * opening), round(3.4 * opening)
+    if not (up or down):
+        warden_rig(p, b, blink=blink)
+        return
+    p.piece(b, (7, 0, 16, 14))
+    p.piece(b, (3, 14, 16, 16))
+    tip = -round(3 * opening)
+    roof = 11 - up
+    chin = 13 + down
+    # The tooth hangs in the open air. A notch under it keeps the wet
+    # palate inside the jaw even when the animal blinks.
+    for a in range(tip, 8):
+        span = min(1, (7 - a) / 7)
+        top = 11 - round(up * span)
+        low = 13 + round(down * span)
+        if a > tip + 2 or (a > tip and low - top < 4):
+            p.line("#982c4e", (a, top), (a, low))
+        elif a == tip + 2:
+            p.line("#6d1e3b", (a, top), (a, low))
+            if low - top > 4:
+                p.dot(a, top + 2, (0, 0, 0, 0))
+                p.dot(a, top + 3, (0, 0, 0, 0))
+        p.line(INK, (a, top - 2), (a, top))
+        p.dot(a, top - 1, "#fffab8" if a < 5 else "#86bea4")
+        if a < 5 and a not in (tip, tip + 2):
+            p.dot(a, top - 2, "#9cc6a1")
+        p.dot(a, low + 1, INK)
+        p.dot(a, low, "#ffe9ac" if a < 3 else "#86bea4")
+        if low - top > 2 and a > tip + 1:
+            p.dot(a, low - 1, "#ffa574")
+    p.dot(tip + 1, roof - 3, INK)
+    p.dot(tip, roof - 1, INK)
+    p.dot(tip + 1, roof - 2, "#c0f0cc")
+    p.dot(tip, roof - 2, INK)
+    # Fill the near cheek between the mouth and the first dorsal plate.
+    p.line(INK, (5, 8), (6, 6), (8, 6), (9, 8))
+    p.piece(b, (5, 4, 10, 8))
+    p.line("#12161a", (6, 8), (8, 8))
+    p.dot(7, 7, INK if blink else "#ffffef")
+    p.dot(8, 7, INK if blink else "#ffda50")
+    p.line(LIGHT, (tip + 1, roof), (tip + 1, roof + 1))
+    p.dot(tip + 3, roof, "#fff4b3")
+    p.dot(tip + 5, roof + round(up * 0.3), "#fff4b3")
+    if opening > 0.42:
+        p.dot(tip, chin - 1, "#cfc28b")
+        p.dot(tip + 1, chin, "#fff8db")
+        p.dot(tip + 3, chin - 1, "#fff4b3")
+        p.dot(tip + 3, roof + 1, "#fff4bf")
+
+
+def surface_watch(p, b, t, depth):
+    # The eye, bridge and two plate tips stay on the surface throughout.
+    drop = round(9 * depth)
+    warden_rig(p, b, y=drop)
+    if depth:
+        p.d.rectangle((0, 23, 31, 31), fill=(0, 0, 0, 0))
+        if drop >= 3:
+            y = min(11, 7 + drop)
+            p.line(INK, (0, y + 2), (0, y), (2, y), (3, y + 1))
+            p.line(INK, (2, y + 1), (5, y - 1), (8, y - 2), (9, y))
+            p.line("#c0f0cc", (5, y - 1), (7, y - 2), (9, y - 1))
+            p.line("#2d4737", (6, y - 1), (8, y - 1))
+            p.line(INK, (2, y), (8, y))
+            # Leave a dark notch between the gold iris and the nose.
+            p.line("#ecffcd", (1, y + 1), (4, y + 1))
+            p.line(INK, (5, y + 1), (6, y + 1))
+            p.line("#d2e1a4", (7, y + 1), (9, y + 2))
+            p.dot(1, y, "#f2ebb2")
+            p.dot(2, y, INK)
+            p.line("#284645", (1, y + 2), (7, y + 2))
+            if 5 <= drop <= 7:
+                # Mask the descending iris, including the last step before
+                # the water cuts the rest of the face off at row 15.
+                p.line("#284645", (7, 7 + drop), (8, 7 + drop))
+            elif drop >= 8:
+                # At full depth the descending brow shines through on
+                # the last wet row, directly beneath the watching eye.
+                p.line("#284645", (6, 14), (8, 14))
+            p.dot(7, y, "#ffffef")
+            p.dot(8, y, "#ffda50")
+            p.line("#eead39", (7, y + 1), (8, y + 1))
+            for x in (10, 13):
+                p.dot(x, min(12, 4 + drop), "#c9e5b6")
+                p.dot(x, min(13, 5 + drop), "#788752")
+                p.dot(x - 1, min(14, 6 + drop), "#526846")
+        ripple = round(2 * depth + sin(15 * t))
+        for x in (-3 - ripple, 14 + ripple):
+            p.line("#69b2a1", (x, 15), (x + 2, 15))
+            p.dot(x + 1, 16, "#387875")
+        p.line("#33796c", (4, 15), (6, 15))
+        if 0.35 < t < 0.59:
+            p.dot(1 - 6 * ease(t, 0.35, 0.59), 16, "#72aead")
+    flecks(p, (t - 0.68) / 0.28, 8, 15, 11, 5, (GLINT, WET))
+
+
+# The hatchling echoes the adult's gold eye and tooth row. The small
+# feet take short steps while the tail follows in a slower arc.
+YOUNG = (
+    ".....kk..k",
+    "....khvkkhk",
+    "....kQFkhrrk",
+    ".kk.kktrcbkk",
+    "kvsvvhcrrkk",
+    "kLkLkmrbkk",
+    ".kssskk..k",
+)
+YOUNG_COLORS = {
+    "t": "#19434a", "k": "#111a23", "r": "#9ac956", "s": "#fcf9aa",
+    "b": "#24433e", "h": "#aadd9b", "c": "#bcda87", "v": "#fffcd8",
+    "F": "#ffb428", "Q": "#ffffef", "L": "#ffe5a0", "m": "#8a2834",
+}
+
+
+def carry_young(p, b, t):
+    # Hold the mouth closed. The young approaches from the tail side,
+    # rides behind the brow, then takes two steps off over the snout.
+    j = round(35 * t)
+    dip = hold(j, 2, 7, 9, 13)
+    glide = hold(j, 9, 18, 24, 34)
+    rise = hold(j, 10, 15, 21, 26)
+    # One shared bob after both feet touch. Keep the jaw near its bank.
+    bob = hold(j, 15, 17, 18, 20)
+    dx, dy = -round(glide), round(2 * dip - rise + bob)
+    warden_rig(p, b, x=dx, y=dy, step=sin(21 * t) * glide * 0.6, blink=9 <= j <= 11)
+
+    mount = ease(j, 1, 10)
+    step = ease(j, 20, 25)
+    # The air paths clear the next eye in a row of resting adults.
+    jump = ease(j, 25, 33)
+    x = dx + round(29 - 22 * mount - 2 * step - 23 * jump)
+    y = dy + round(
+        5 - 4 * arch(mount)
+        + 3 * step - 3 * arch(step)
+        + 2 * jump - 8.5 * arch(jump**0.8)
+    )
+    paw = 0 if 10 <= j <= 19 else round(sin(56 * t))
+    p.line(INK, (x + 4, y - 2), (x + 6, y - 2), (x + 7, y - 3 + sin(0.75 * j)))
+    p.line("#c2e87a", (x + 2, y - 3), (x + 5, y - 3), (x + 7, y - 4 + sin(0.75 * j)))
+    p.line(INK, (x - 1, y - 1), (x - 1 + paw, y), (x - 2 + paw, y))
+    p.line(INK, (x + 3, y - 1), (x + 3 - paw, y), (x + 2 - paw, y))
+    for u in (x - 1 + paw, x + 3 - paw):
+        p.dot(u, y, "#f1e385")
+    for v, row in enumerate(YOUNG, y - 7):
+        for u, key in enumerate(row, x - 5):
+            if key != ".":
+                p.dot(u, v, YOUNG_COLORS[key])
+
+
+def rolling_flank(p, b, up, swing):
+    # A foreleg leads the turn. The jaw and two dorsal plates keep the
+    # animal identifiable while the first strip of pale belly comes up.
+    n = 0 if up < 0.12 else 1 if up < 0.23 else 2
+    sign = 1 if swing > 0 else -1
+    x = round(swing * 2)
+    y = 11
+    p.line(INK, (12 + x, y), (16 + x, y - 1), (16 + x + n * 2, y + sign * n))
+    p.line("#526846", (12 + x, y + 1), (16 + x, y))
+    p.line(INK, (12 + x, y + 2), (16 + x, y + 1))
+    p.oval(10 + x, y, 6, 3, "#284645", INK)
+    p.piece(b, (9, 2 + n, 16, 11), x, n + 1)
+    p.piece(b, (0, 5, 10, 15), x, y - 11)
+    if n == 2:
+        # Fold the last tooth into the chin before the muzzle turns under.
+        p.line("#243235", (7 + x, y - 4), (8 + x, y - 4))
+        p.line("#96966e", (1 + x, y + 1), (6 + x, y + 1))
+        p.line(LIGHT, (1 + x, y), (4 + x, y))
+        if up > 0.29:
+            p.line("#243235", (6 + x, y - 5), (9 + x, y - 5))
+    for hip, dx in ((6, -1), (12, 1)):
+        u = hip + x
+        v = y + sign * 4
+        p.line(INK, (u, y), (u - dx, v), (u + dx, v), (u + 2 * dx, v))
+        p.dot(u, v - sign, "#86bea4")
+    for k in range(n + 1):
+        h = y + sign * (2 - k)
+        p.line("#b7b284", (x + 6, h), (x + 12, h))
+        for a in (6, 9, 12):
+            p.dot(x + a, h, "#878560")
 
 
 def caiman(p, b, i, t):
@@ -439,34 +697,23 @@ def caiman(p, b, i, t):
 
     if i == 0:
         gasp = hold(t, 0.06, 0.38, 0.66, 0.91)
-        puff = sin(23 * t) * gasp
-        _, y = pose(
-            lift=2 * gasp + puff * 0.46,
-            jaw=8 * gasp + 0.64 * puff,
-            blink=0.52 < t < 0.65,
-        )
+        stretch = hold(t, 0.50, 0.57, 0.66, 0.74)
+        basking_jaw(p, b, gasp + 0.07 * stretch, blink=0.52 < t < 0.65)
         if 0.4 < t < 0.72:
-            # A thread of spit stretches off one tooth and breaks.
-            p.line(WET, (2, y + 1), (1, y + 3 + 2 * sin(13 * t)))
-            p.dot(1, y + 4 + 2 * sin(13 * t), GLINT)
+            # One thread pulls away from the tooth, clear of the lower jaw.
+            drop = ease(t, 0.59, 0.72)
+            if not drop:
+                p.line(WET, (-3, 10), (-4, 11 + sin(13 * t)))
+            p.dot(-4, 11 + sin(13 * t) + 7 * drop, GLINT)
     elif i == 1:
-        depth = hold(t, 0.04, 0.26, 0.63, 0.93)
-        pose(y=5 * depth, lift=3.5 * depth, blink=0.19 < t < 0.27 or 0.6 < t < 0.69)
-        if depth:
-            p.d.rectangle((0, 8 + 15, 31, 31), fill=(0, 0, 0, 0))
-            wake(p, 7, 16, t, 7 + 3 * depth + 2 * sin(t * 15))
-            p.line("#408881", (1, 15), (14, 15))
-            p.dot(2, 15, GLINT)
-            if depth > 0.75:
-                p.dot(0, 14, INK)
-        flecks(p, (t - 0.68) / 0.28, 8, 15, 11, 5, (GLINT, WET))
+        surface_watch(p, b, t, hold(t, 0.04, 0.26, 0.63, 0.93))
     elif i == 2:
         coil = hold(t, 0.06, 0.19, 0.32, 0.4)
         catch = hold(t, 0.32, 0.43, 0.56, 0.87)
         raise_chin = hold(t, 0.32, 0.44, 0.6, 0.75)
         gape = hold(t, 0.31, 0.4, 0.425, 0.49)
         _, y = pose(
-            x=coil - 4 * catch,
+            x=-4 * catch,
             lift=4 * raise_chin - coil,
             jaw=gape * 7,
             blink=0.45 < t < 0.56,
@@ -476,15 +723,25 @@ def caiman(p, b, i, t):
         if 0.145 < t < 0.55:
             z = unit((t - 0.15) / 0.31)
             u = -8 + 6 * z + ease(t, 0.48, 0.55) * 2
-            v = 16 - 9 * z - 6 * arch(z)
+            # Descend to the lip instead of crossing the brow. The leading
+            # half passes behind the jaws before only the fork remains.
+            v = 16 - 9 * z - 6 * arch(z) + 5 * ease(z, 0.49, 0.845) - 2 * ease(z, 0.845, 1)
             if t < 0.46:
-                fish(p, u, v, t)
+                catch_layer = Pen()
+                fish(catch_layer, u, v, t)
+                end = 8 + round(1 - 3 * ease(t, 0.38, 0.45))
+                p.im.alpha_composite(catch_layer.im.crop((0, 0, end, 32)))
             else:
                 # The last visible bit is the fork of the tail.
                 for s in [-1, 1]:
                     p.line("#f4905b", (u - 1, y + 2), (u - 4, y + s * 2 + 2))
         if 0.61 < t < 0.89:
-            p.oval(4, 12, 2, round(arch((t - 0.61) / 0.28) * 2), "#96966e")
+            # The bulge travels from below the jaw toward the shoulder.
+            swallow = (t - 0.61) / 0.28
+            u = 4 + 4 * swallow - 4 * catch
+            v = 13 - 2 * raise_chin
+            p.oval(u, v, 2, round(arch(swallow)), "#7a8851", INK)
+            p.line("#b3b880", (u - 1, v), (u + 1, v))
     elif i == 3:
         tip = hold(t, 0.52, 0.62, 0.74, 0.95)
         pose(
@@ -494,8 +751,8 @@ def caiman(p, b, i, t):
         enter = unit(t / 0.23)
         hop = unit((t - 0.36) / 0.19)
         leave = unit((t - 0.68) / 0.31)
-        x = 20 - 10 * enter - 8 * hop - 6 * leave
-        y = -7 + 13 * enter - 4 * arch(hop) + hop + tip - 13 * leave
+        x = 20 - 10 * enter - 5 * hop - 6 * leave
+        y = -5 + 7 * enter - 4 * arch(hop) + 3 * hop + tip - 10 * leave
         if 0.03 < t < 0.96:
             wagtail(p, x, y, t, 0 < enter < 1 or 0 < leave < 1)
     elif i == 4:
@@ -503,21 +760,31 @@ def caiman(p, b, i, t):
         lash = sin((t - 0.18) * tau * 2) * z
         if z:
             # Bent tail behind the back. The tip follows the base by a beat.
+            spine = []
             for n in range(17):
                 q = n / 16
                 dx = 13 + 7 * z * sin(pi * q * 0.78)
                 dy = 12 - q * z * 5 + q * q * 8 * sin(13 * t - 2 * q)
                 if z < 0.8:
                     dy = 12 + (dy - 12) * z
-                if q < 0.48:
-                    p.oval(dx, dy, 2, 2, "#526846", INK)
-                else:
-                    p.oval(dx, dy, 1, 1, "#96966e", INK)
-                if n % 3 == 0:
-                    p.dot(dx, dy - 1, "#96966e")
+                spine.append((dx, dy))
+                width = 2 if n < 8 else 1
+                p.oval(dx, dy, width, width, INK)
+            # Outline the whole arc first. Otherwise the next plate
+            # blacks out the scales linking the hip to the pale tip.
+            for dx, dy in spine[:6]:
+                p.oval(dx, dy, 1, 1, "#4c7267")
+            p.line("#8cb6a9", *spine[:11])
+            dx, dy = spine[4]
+            p.dot(dx, dy - 1, "#afdcbb")
+            p.line("#e5e5ac" if z > 0.4 else "#96966e", *spine[10:])
             if z > 0.5:
-                p.dot(dx, dy, LIGHT)
-        pose(x=-z, lift=lash * 2, blink=lash < -0.72)
+                p.dot(*spine[-1], LIGHT)
+        # Unfold the high tip when the broad tail arcs out behind the hip.
+        tucked = b.copy()
+        if z > 0:
+            tucked.paste((0, 0, 0, 0), (12, 0, 16, round(7 * z)))
+        warden_rig(p, tucked, x=-z, lift=lash * 2, blink=lash < -0.72)
         flecks(p, (t - 0.4) / 0.46, 17, 14, 6, 8, (WET, GLINT))
     elif i == 5:
         shake = hold(t, 0.35, 0.42, 0.64, 0.74)
@@ -529,8 +796,8 @@ def caiman(p, b, i, t):
         z = unit((t - 0.08) / 0.2)
         fling = unit((t - 0.55) / 0.37)
         if 0.08 < t < 0.92:
-            u = x - 10 + 10 * z + 21 * fling
-            v = y - 1 - 8 * arch(fling)
+            u = x - 14 + 13 * z + 20 * fling
+            v = y - 1 - 7 * arch(fling)
             for k in range(2):
                 p.line(
                     MOSS,
@@ -543,61 +810,58 @@ def caiman(p, b, i, t):
             p.dot(u + 4 + 2 * sin(32 * t), v + 5, LIME)
         flecks(p, (t - 0.58) / 0.32, 5, 7, 10, 5, (WET, LEAF, LIME))
     elif i == 6:
-        # Roll across the long axis, revealing a pale segmented belly.
-        z = unit((t - 0.1) / 0.79)
-        angle = tau * z
+        # Ease into a quick roll. Retain the jaw and flex the paired
+        # fore and hind feet as the belly passes through the light.
+        z = unit((t - 0.14) / 0.71)
+        angle = tau * (z - 0.04 * sin(tau * z))
         up = (1 - cos(angle)) * 0.5
-        if up < 0.16:
-            pose(lift=9 * up, step=sin(angle) * 2)
+        if up < 0.06:
+            pose(step=sin(angle) * 2)
+        elif up < 0.35:
+            rolling_flank(p, b, up, sin(angle))
         else:
             cy = 12 - round(2 * up)
             x = round(2 * sin(angle))
-            for a in [5, 9, 13]:
+            # Two pairs of folded elbows and a trailing taper keep the
+            # inverted silhouette distinct from a six-legged beetle.
+            p.line(INK, (x + 13, cy - 1), (x + 17, cy), (x + 20, cy + sin(angle) * 2))
+            p.line("#526846", (x + 13, cy), (x + 17, cy))
+            p.line(INK, (x + 13, cy + 1), (x + 17, cy + 1))
+            for a in (5, 12):
                 for s in (-1, 1):
                     u = x + a + sin(32 * t + a)
                     v = cy + s * (2 + 3 * up)
-                    p.line(INK, (x + a, cy), (u - 1, v), (u + 1, v))
-                    p.dot(u, v - s, "#526846")
-            p.oval(9 + x, cy, 6, 3, "#526846", INK)
-            p.oval(3 + x, cy, 4, 2, "#96966e", INK)
-            p.dot(1 + x, cy, INK)
-            p.line(LIGHT, (x, cy - 1), (x + 3, cy - 1))
-            p.oval(9 + x, cy + 2 * sin(angle), 5, 2, "#b7b284", "#96966e")
-            for a in [6, 9, 12]:
+                    toe = -1 if a == 5 else 1
+                    elbow = (u - toe, v - s)
+                    p.line(INK, (x + a, cy), elbow, (u, v), (u + 2 * toe, v))
+                    p.line("#66855b", (u - toe, v - 2 * s), (u, v), (u + toe, v))
+                    p.dot(u + 2 * toe, v, "#c8d89f")
+            p.oval(9 + x, cy, 6, 3, "#284645", INK)
+            p.oval(3 + x, cy, 4, 2, "#627752", INK)
+            p.line("#c0f0cc", (x, cy - 1), (x + 5, cy - 1))
+            p.line(INK, (x, cy), (x + 4, cy))
+            for tooth in (1, 3):
+                p.dot(x + tooth, cy, LIGHT)
+            p.line("#c0f0cc", (x, cy + 1), (x + 3, cy + 1))
+            p.oval(9 + x, cy + 2 * sin(angle), 4, 2, "#c8c199", "#96966e")
+            for a in [7, 10, 12]:
                 p.line(
                     "#878560",
                     (x + a, cy - 1 + 2 * sin(angle)),
                     (x + a, cy + 1 + 2 * sin(angle)),
                 )
+            if up < 0.86:
+                # Retain the near eye until the brow disappears underneath.
+                side = -1 if angle < pi else 1
+                p.line("#243235", (5 + x, cy + side), (8 + x, cy + 2 * side))
+                p.dot(6 + x, cy + side, "#ffffef")
+                p.dot(7 + x, cy + side, "#ffda50")
         if 0.1 < t < 0.93:
             wake(p, 7, 16, t, 7 + 3 * up)
         flecks(p, (t - 0.19) / 0.34, 10, 15, 13, 10, (WET, GLINT))
         flecks(p, (t - 0.67) / 0.31, 6, 15, 12, 8, (WET, GLINT))
     elif i == 7:
-        # One hatchling swims up to the parent and shelters in its jaws.
-        follow = hold(t, 0.16, 0.34, 0.47, 0.66)
-        open_mouth = hold(t, 0.4, 0.54, 0.69, 0.86)
-        pose(
-            x=2 * follow,
-            lift=-follow + open_mouth,
-            jaw=7 * open_mouth,
-            blink=0.68 < t < 0.86,
-        )
-        if 0.045 < t < 0.8:
-            z = unit((t - 0.05) / 0.47)
-            w = ease(t, 0.54, 0.78)
-            u, v = -9 + 6 * z + 8 * w, 16 - 2 * z + sin(26 * t) - 5 * w - 3 * arch(w)
-            p.oval(u, v, 2, 1, "#8c9e54", INK)
-            p.line(INK, (u - 2, v), (u - 4, v - 1 + sin(32 * t)))
-            p.dot(u + 1, v - 1, GOLD)
-            p.dot(u + 2, v, LIGHT)
-            p.dot(u, v - 2, INK)
-            p.dot(u - 1, v - 2, INK)
-            p.dot(u + 1, v + 2, INK)
-            p.dot(u - 1, v + 2, INK)
-            if w < 0.24:
-                p.line(WET, (u - 5, v + 2), (u - 3, v + 2))
-        flecks(p, (t - 0.5) / 0.26, -2, 14, 6, 4, (GLINT, WET), 4)
+        carry_young(p, b, t)
     elif i == 8:
         breath = hold(t, 0.03, 0.19, 0.64, 0.89)
         pose(lift=-2 * breath + sin(41 * t) * breath, blink=breath > 0.8)
@@ -626,243 +890,6 @@ def caiman(p, b, i, t):
             p.dot(u + 1, v - 3, LIGHT)
             p.dot(u + 1, v - 2, GOLD)
         flecks(p, (t - 0.57) / 0.32, 3, 10, 11, 5, (WET, GLINT))
-
-
-NAVY, BLUE, SKY = "#25334d", "#3a5071", "#697e92"
-AMBER = "#da8d3f"
-
-
-def gecko_rig(
-    p, b, x=0, y=0, reach=0, lift=0, tail=0, brace=0, foot=0, blink=False, spines=0
-):
-    x, y = round(x), round(y)
-    # The tail swings about a fixed hip. The breast and raised head can
-    # stretch forward while the hind foot keeps its grip on the ground.
-    u, v = round(reach), round(lift)
-    if abs(tail) > 0.5:
-        lobe = Pen()
-        lobe.piece(b, (0, 2, 6, 11))
-        p.stamp(lobe.im.rotate(tail, center=(13.5, 16.5)), x - 8, y - 8)
-        p.oval(x + 5, y + 9, 2, 2, NAVY, INK)
-    else:
-        p.piece(b, (0, 2, 6, 11), x, y)
-    # Hind toes, shoulder brace, chest. Reach grows toward the mouth.
-    fore = round(brace)
-    back = round(foot)
-    if back:
-        p.line(INK, (x + 6, y + 10), (x + 5 + back, y + 13))
-        p.line(BLUE, (x + 6, y + 10), (x + 6 + back, y + 13))
-    p.piece(b, (3, 11, 9, 15), x + back, y)
-    if fore or u or v:
-        p.line(INK, (x + 11 + u, y + 9 - v), (x + 11 + fore, y + 12))
-        p.line(BLUE, (x + 12 + u, y + 9 - v), (x + 12 + fore, y + 12))
-        p.line(INK, (x + 13 + u, y + 9 - v), (x + 13 + fore, y + 12))
-    p.piece(b, (9, 11, 16, 15), x + fore, y)
-    for row in range(10, 6 - v, -1):
-        strength = (10 - row) / max(1, 3 + v)
-        source = 10 - round(3 * strength)
-        p.piece(b, (6, source, 16, source + 1), x + u * strength, y + row - source)
-    if v < 0:
-        p.oval(x + 8, y + 10, 3, 1, BLUE)
-        p.dot(x + 9, y + 10, GOLD)
-    p.piece(b, (6, 0, 16, 7), x + u, y - v)
-    ex, ey = x + 11 + u, y + 4 - v
-    if blink:
-        p.line(INK, (ex - 1, ey), (ex + 1, ey))
-    if spines > 0.15:
-        for side in (-1, 1):
-            a = ex + side
-            dx = side * spines * 2
-            top = ey - 2 - (5 if side < 0 else 4) * spines
-            p.line(INK, (a - 1, ey - 2), (a + dx, top), (a + 1, ey - 2))
-            p.line(SKY, (a, ey - 2), (a + dx, top + 1))
-            p.dot(a + dx, top, GOLD)
-    return ex, ey
-
-
-def fan(p, x, y, size):
-    for j in range(5):
-        a = x - 1 + j
-        extent = round((2, 4, 5, 5, 3)[j] * size)
-        if extent > 0:
-            p.line("#b34a29" if j % 2 else AMBER, (a, y), (a + extent // 2, y + extent))
-            p.dot(a + extent // 2, y + extent, GOLD)
-
-
-def gecko(p, b, i, t):
-    def pose(**kw):
-        return gecko_rig(p, b, **kw)
-
-    if i == 0:
-        # Lick in an arc, first up along the cheek, then across the eye.
-        for s in [0.07, 0.49]:
-            if s < t < s + 0.41:
-                phase = unit((t - s) / 0.41)
-                z = hold(phase, 0.03, 0.28, 0.77, 0.98)
-                x, y = pose(lift=1.5 * z, reach=-z, tail=13 * z)
-                if z:
-                    curl = ease(phase, 0.28, 0.7)
-                    tip = (x + 2 + z * (4 - 7 * curl), y + 2 - 4 * z)
-                    p.line(LIP, (x + 2, y + 2), (x + 3 + 3 * z, y + 1), tip)
-                    p.line(PINK, (x + 1, y + 2), (x + 2 + 3 * z, y + 1), tip)
-                    p.dot(*tip, LIGHT)
-                return
-        pose()
-    elif i == 1:
-        # Show the crown, first high, then lowered over the eye.
-        set_foot = hold(t, 0.01, 0.14, 0.8, 0.99)
-        rise = hold(t, 0.16, 0.27, 0.47, 0.8)
-        fan_out = hold(t, 0.09, 0.23, 0.67, 0.87)
-        x, y = pose(
-            reach=2 * set_foot,
-            lift=3 * rise - 1.5 * set_foot,
-            tail=34 * set_foot + 12 * sin(36 * t) * rise,
-            spines=fan_out,
-            foot=-set_foot,
-            brace=2 * set_foot,
-        )
-        fan(p, x, y + 2, fan_out * 0.65)
-    elif i == 2:
-        curl = hold(t, 0.03, 0.22, 0.48, 0.74)
-        stretch = hold(t, 0.37, 0.54, 0.67, 0.92)
-        pose(
-            reach=3 * stretch - 1.5 * curl,
-            lift=2 * stretch - curl,
-            brace=stretch,
-            tail=38 * curl - 12 * stretch,
-            blink=0.3 < t < 0.57,
-        )
-        if 0.04 < t < 0.88:
-            # Pale parchment cracks away from the nape, caught on the
-            # prickles until the forward jerk. The slough peels in strips.
-            u = unit((t - 0.05) / 0.35)
-            w = unit((t - 0.39) / 0.49)
-            for k in range(8):
-                z = unit(w * 1.5 - k * 0.069)
-                if k / 9 > u or z >= 0.94:
-                    continue
-                xx = 11 - k - 17 * z
-                yy = 2 + k * 1.05 - 7 * arch(z) + z * 6 + 1.1 * sin(29 * z + 0.6 * k)
-                p.line("#98aea5", (xx, yy), (xx + 1, yy + 2))
-                p.dot(xx, yy, "#e1dcc1")
-                if 0.07 < z < 0.87:
-                    p.dot(xx + 2, yy + 4 + 3 * z, LIGHT)
-    elif i == 3:
-        # An erratic tail movement brings a tiny winged insect quite close.
-        z = hold(t, 0.02, 0.19, 0.68, 0.95)
-        angle = (58 + 32 * sin(28 * t)) * z
-        pose(tail=angle, lift=-1.5 * z, reach=-z, brace=2 * z)
-        if 0.03 < t < 0.93:
-            s = hold(t, 0.04, 0.42, 0.64, 0.94)
-            a = radians(angle)
-            x = 5 - 3 * cos(a) - 5 * sin(a)
-            y = 8 + 3 * sin(a) - 5 * cos(a)
-            bug(p, -10 + (x + 10) * s, y - 5 + 1.5 * sin(22 * t), t)
-    elif i == 4:
-        coil = hold(t, 0.05, 0.28, 0.39, 0.49)
-        snap = hold(t, 0.39, 0.5, 0.58, 0.76)
-        leap = arch((t - 0.39) / 0.15)
-        x, y = pose(
-            x=5 * snap,
-            y=-3 * leap,
-            reach=2 * snap - coil,
-            lift=-3 * coil - 3 * snap + 2 * arch((t - 0.68) / 0.23),
-            brace=snap + leap,
-            tail=60 * coil + 36 * snap,
-            foot=-2 * leap,
-        )
-        if 0.06 < t < 0.61:
-            q = unit((t - 0.07) / 0.42)
-            xx = 25 - 7 * q + sin(24 * t)
-            yy = 14 - round(sin(60 * t) * 0.62) - 5 * ease(t, 0.43, 0.56)
-            p.oval(xx, yy, 2, 1, "#ce4c2b", INK)
-            p.dot(xx, yy, GOLD)
-            p.dot(xx - 2, yy - 2, INK)
-            p.dot(xx + 1, yy + 2, INK)
-            if t > 0.47:
-                tongue(p, x + 2, y + 2, xx, yy)
-        flecks(p, (t - 0.5) / 0.32, 17, 14, 6, 3, ("#d58c4c", GOLD, "#785441"), 4)
-    elif i == 5:
-        # Rub one flank down into the grit. The tail wriggles first, then
-        # a push of the hind feet sends a fan of grains over the neck.
-        sand = hold(t, 0.04, 0.21, 0.73, 0.96)
-        tremor = sin(49 * t) * sand
-        pose(
-            y=1.3 * sand,
-            reach=2 * sand + tremor,
-            lift=-3 * sand + tremor,
-            brace=3 * sand,
-            foot=-sand + tremor,
-            tail=59 * sand + 21 * tremor,
-            blink=sand > 0.75,
-        )
-        for a in [0.14, 0.31, 0.5, 0.65]:
-            flecks(
-                p, (t - a) / 0.33, 6, 15, 14, 10, ("#ce9550", "#976a47", "#f8d578"), 9
-            )
-    elif i == 6:
-        display = hold(t, 0.05, 0.24, 0.69, 0.96)
-        high = display * (0.5 + 0.5 * cos(t * tau * 3))
-        x, y = pose(
-            lift=5 * high - display,
-            reach=display,
-            brace=2 * display,
-            tail=22 * display - 9 * high,
-            foot=-display,
-        )
-        fan(p, x, y + 2, 0.75 * display + 0.55 * high)
-    elif i == 7:
-        tired = hold(t, 0.04, 0.38, 0.72, 0.98)
-        angle = hold(t, 0.16, 0.44, 0.7, 0.96)
-        pose(
-            lift=-3 * tired,
-            reach=-tired,
-            brace=-2 * tired,
-            tail=85 * angle,
-            blink=tired > 0.8 or 0.14 < t < 0.2,
-        )
-        if angle:
-            # From behind the hip the tip coils round in front of the toes.
-            for j in range(round(20 * angle)):
-                a = j * 2.8 / 19
-                dx = 5 - 6 * cos(a)
-                dy = 9 + 5 * sin(a)
-                p.oval(dx, dy, 2 if j < 12 else 1, 1, NAVY, INK)
-                if j % 2 == 0:
-                    p.dot(dx, dy, BLUE)
-            if angle > 0.86:
-                p.dot(dx, dy, SKY)
-    elif i == 8:
-        h = hold(t, 0.1, 0.31, 0.71, 0.89)
-        beat = sin(t * tau * 5) * h
-        pose(lift=2 * h + beat, reach=-h, blink=h > 0.8, tail=32 * h)
-        if h:
-            elbow = (4 - 2 * h, 12 - 4 * h)
-            hand = (5 + 4 * h + beat, 13 - 7 * h + beat)
-            for off, col in [(-1, INK), (1, INK), (0, BLUE)]:
-                p.line(
-                    col,
-                    (6, 11 + off),
-                    (elbow[0], elbow[1] + off),
-                    (hand[0], hand[1] + off),
-                )
-            for d in range(3):
-                p.dot(hand[0] + 1, hand[1] + d - 1, SKY if d == 1 else GOLD)
-        flecks(p, (t - 0.55) / 0.34, 8, 6, 6, 5, (GOLD, AMBER), 3)
-    else:
-        work = hold(t, 0.04, 0.19, 0.69, 0.94)
-        kick = work * (0.5 + 0.5 * sin(t * tau * 3))
-        pose(
-            lift=-2 * work, reach=2 * kick, foot=-4 * kick, brace=work, tail=-13 * work
-        )
-        for start in [0.03, 0.36, 0.635]:
-            z = (t - start) / 0.30
-            if 0 < z < 1:
-                u, v = 6 - 17 * z, 14 - 6 * arch(z)
-                p.oval(u, v, 2, 1, "#91552f", "#492d20")
-                p.line("#f7c457", (u - 1, v - 1), (u + 1, v + 1))
-                p.dot(u + 2, v, "#d17435")
-                flecks(p, z, 4, 15, 7, 4, ("#c89a56", "#7c5536", GOLD), 5)
 
 
 def draw(species, index, t, body):

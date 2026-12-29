@@ -89,11 +89,19 @@ def layers(dusk):
     dot(0, 11, hide)
     dot(0, 12)
     pic = ridge
-    for a, top in [(3, 6), (5, 4), (7, 3), (9, 5)]:
+    for a, top in [(3, 6), (5, 4), (7, 3), (9, 6)]:
         for j in range(top, 10):
             x = a - (9 - j) // 3
+            if a == 3 and j < 8:
+                x -= 1
             dot(x - 1, j)
             dot(x, j, INK if j == top else straw if j == top + 1 else reed)
+    # The short blade sweeps over the rump, below the bird’s perch.
+    dot(2, 5)
+    dot(2, 6)
+    dot(3, 7)
+    dot(3, 6, straw)
+    dot(4, 7, reed)
     pic = head
     row(8, 9, 6)
     box(8, 10, 6, 6, INK)
@@ -142,7 +150,49 @@ def little_layers(body):
     return parts
 
 
-def draw(species, index, t, body, dusk=False):
+def calf_visit(f, ink, lip):
+    """The calf steps out from behind the adult, turns in place and nuzzles it."""
+    # Left edge and floor. Keep a clear column at the sheet boundary.
+    arrival = ((15, 22), (17, 22), (19, 23), (21, 23), (22, 24), (23, 24), (23, 25))
+    exit_step = ((23, 25), (23, 24), (21, 23), (19, 23), (17, 22), (15, 22))
+    if f < 11:
+        x, floor = arrival[f - 4]
+    elif f > 25:
+        x, floor = exit_step[f - 26]
+    else:
+        x, floor = 23, 26
+    calf = Image.new("RGBA", (8, 12))
+    pen = ImageDraw.Draw(calf)
+    colors = {"#": ink, "a": 0xFFB952, "m": 0xFFEFB2, "r": 0x92A04C, "v": 0xBC6132}
+
+    def pixels(left, top, rows):
+        for dy, row in enumerate(rows):
+            for dx, p in enumerate(row):
+                if p != ".":
+                    pen.point((left + dx, top + dy), fill=rgba(colors[p]))
+
+    # Alternate the short steps. Both hooves hold while only the nose follows the nod.
+    stride = f <= 8 or f >= 28
+    fore = (4 if f % 2 else 2) if stride else 3
+    rear = fore + 3
+    toe = 9 - (stride and f % 2)
+    pen.line([(3, 6), (fore, toe), (fore - 1, toe)], fill=rgba(ink))
+    pen.line([(6, 6), (rear, 8 - (stride and f % 2 == 0))], fill=rgba(ink))
+    pixels(3, 0, (".##..", ".#m#.", ".#r##", "#aaa#", "#vvv#", "#vvv#", "####."))
+    if f in (9, 10):
+        pixels(1, 1, ("#...#", "#####", "#aaa#", "##a##", "#mmm#", ".###."))
+    else:
+        reach = 1 if f in (11, 25, 26) else 0
+        nod = lip - 22 if 12 <= f <= 24 else 0
+        pixels(reach, 1 + nod, (".#..", ".###", "#aaa", "#a#v", "mma#", "###."))
+    if f <= 8:
+        calf = calf.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    layer = Image.new("RGBA", (32, 32))
+    layer.paste(calf, (x, floor - 9))
+    return layer
+
+
+def draw(species, index, t, body, dusk=False, herd=False):
     regional = body is None
     torso, ridge, head, ear, feet, tail = (
         layers(dusk) if regional else little_layers(body)
@@ -150,7 +200,6 @@ def draw(species, index, t, body, dusk=False):
     im = Image.new("RGBA", (32, 32))
     pen = ImageDraw.Draw(im)
     ink = INK if regional else 0x342E25
-    rust = 0xBC6132
     amber = 0xFFB952
     milk = 0xFFEFB2
 
@@ -173,8 +222,15 @@ def draw(species, index, t, body, dusk=False):
     # Each action has its own preparation, contact and release.
     if index == 0:
         bow = beat(0.04, 0.29, 0.48, 0.64)
-        nod = bow * 3 - 2 * arc(t, 0.53, 0.78)
-        lean = 2 * bow - arc(t, 0.5, 0.77)
+        nod = bow - 2 * arc(t, 0.53, 0.78)
+        if herd:
+            lean = (
+                -beat(0.09, 0.23, 0.43, 0.51)
+                - beat(0.33, 0.48, 0.53, 0.68)
+                - arc(t, 0.5, 0.77)
+            )
+        else:
+            lean = 2 * bow - beat(0.31, 0.44, 0.54, 0.65) - arc(t, 0.5, 0.77)
         chew = beat(0.56, 0.61, 0.87, 0.97)
     elif index == 1:
         fold = beat(0.05, 0.27, 0.74, 0.93)
@@ -228,7 +284,9 @@ def draw(species, index, t, body, dusk=False):
         bow = beat(0.45, 0.6, 0.77, 0.89) * 0.52
     elif index == 8:
         visit = beat(0.16, 0.42, 0.68, 0.88)
-        shift = -visit
+        # The calf can leave between two samples of this nod. Let the
+        # neck do the reaching, with the same planted stance either way.
+        lean = -visit
         nod = visit * (3 + sin(28 * t))
         blink = visit
         bow = visit * 0.7
@@ -252,26 +310,21 @@ def draw(species, index, t, body, dusk=False):
         w = round(3 * lift)
         pen.line((9 + w, 25, 21 - w, 25), fill=rgba(ink, 125 - round(lift * 64)))
         pen.line((11 + w, 26, 19 - w, 26), fill=rgba(ink, 74 - round(lift * 48)))
-    if index == 0:
-        # The three leaves are pulled taut in turn, then swing from the lip.
-        root = beat(0.0, 0.14, 0.54, 0.56)
-        if root > 0.08:
-            top = 25 - round(root * 4)
-            line(0x23352B, (26, 25), (26, top), (24, top - 1))
-            line(0x7BAE46, (27, 24), (27, top), (28, top - 2))
-            dot(24, top - 2, 0xD4EF74)
-            dot(28, top - 1, 0xE3F994)
     if index == 7 and 0.105 < t < 0.835:
         u = ease(t, 0.10, 0.85)
-        vx = round(2 + 27 * u)
-        vy = 25 - round(abs(sin(31 * t)))
-        line(ink, (vx - 5, vy - 1), (vx - 2, vy), (vx + 2, vy))
-        line(0xB26859, (vx - 1, vy - 1), (vx + 2, vy - 1))
-        dot(vx, vy - 2, ink)
+        # The thin tail uncurls on entry. Reserve one clear pixel at
+        # either end and show the light flank below the dark hooves.
+        vx = round(6 + 21 * u)
+        vy = 27 - round(abs(sin(31 * t)))
+        span = round(3 * ease(t, 0.11, 0.19))
+        line(ink, (vx - 2 - span, vy - 1), (vx - 2, vy), (vx + 2, vy))
+        line(0xBD6841, (vx - 1, vy - 1), (vx + 2, vy - 1))
+        line(ink, (vx - 1, vy - 2), (vx + 1, vy - 2))
+        line(0xF5C28A, (vx - 1, vy - 1), (vx, vy - 1))
         dot(vx + 2, vy - 1)
-        dot(vx + 3, vy, 0xFF9C80)
+        dot(vx + 3, vy, 0xFCCB99)
     # Four knees fold separately. Keep the rear two planted when reaching.
-    fore = round(bow * (4 if index == 9 else 3))
+    fore = round(bow * (4 if index == 9 else 2 if index == 0 else 3))
     for j in range(4):
         near = j % 2 == 0
         a = [2, 5, 8, 11][j] if regional else [2, 5, 10, 12][j]
@@ -281,7 +334,7 @@ def draw(species, index, t, body, dusk=False):
         left, right = (
             [(1, 4), (4, 7), (7, 10), (10, 13)]
             if regional
-            else [(2, 5), (5, 6), (9, 11), (12, 13)]
+            else [(2, 5), (5, 6), (9, 12), (12, 13)]
         )[j]
         if j == 0 and index == 1 and rear > 0.05:
             continue
@@ -293,7 +346,17 @@ def draw(species, index, t, body, dusk=False):
             dx = round((6 if near else 5) * bow)
         base = y + end - round(fall) - dy
         upper = y + start + round(fore * max(0, (a - 3) / 8))
-        if not (dy or dx or round(fall) or fore or fold > 0.2):
+        if index == 6:
+            # Let the shoulder shake to the knee. The shins stay over the planted hooves.
+            knee = (start + end + 1) // 2
+            im.alpha_composite(
+                feet.crop((left, start, right, knee)), (x + left, y + start)
+            )
+            im.alpha_composite(
+                feet.crop((left, knee, right, 22)), (8 + left, y + knee)
+            )
+        elif index == 0 or not (dy or dx or round(fall) or fore or fold > 0.2):
+            # The nose works against the stem while all four hooves stay planted.
             im.alpha_composite(
                 feet.crop((left, start, right, 22)), (x + left, y + start)
             )
@@ -346,7 +409,24 @@ def draw(species, index, t, body, dusk=False):
             line(0xD4833D, (hx + 11, hy + 11), (hx + 12, hy + 11))
         else:
             dot(hx + 13, hy + 14, 0xC59156)
-    if index == 1 and rear > 0.05:
+    if index == 1 and rear > 0.05 and regional:
+        # Bring the working hoof past the cheek above the weight-bearing shin.
+        fur = 0xB6714B if dusk else 0xD4833D
+        hip = (x + 2, y + 15)
+        knee = (x + 2 + round(2 * rear), y + 19 - round(2 * rear))
+        foot = (
+            x + 2 + round(6 * fold),
+            y + 21 - round((8.5 + 1.6 * sin(t * 39)) * fold),
+        )
+        if fold > 0.4:
+            line(ink, (x + 8, 21), (x + 8, 25), (x + 9, 25))
+            line(fur, (x + 8, 22), (x + 8, 24))
+        for a, b in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            line(ink, *((u + a, v + b) for u, v in (hip, knee, foot)))
+        line(fur, hip, knee)
+        line(amber, knee, foot)
+        dot(*foot, milk)
+    elif index == 1 and rear > 0.05:
         # The near hind leg passes in front of the belly to reach the jaw.
         knee = (x + round(2 + 2 * rear), y + 19 - round(2 * rear))
         foot = (
@@ -376,23 +456,87 @@ def draw(species, index, t, body, dusk=False):
     if index == 5 and 0.4 < t < 0.74:
         dot(hx + 14, hy + 14, 0xE6B454)
         line(ink, (hx + 10, hy + 12), (hx + 12, hy + 12))
+    if herd and index == 0 and 0 < t < 0.56:
+        # The narrow shoot opens below the lip. Fold inward on the bite.
+        # Let the last bend draw taut just before the stalk breaks on 20.
+        j = round(t * 35)
+        catch = ease(j, 5, 9)
+        tip = round(22 + (hx + 14 - 22) * catch)
+        level = min(24, round(24 + (hy + 15 - 24) * catch))
+        bend = round(1 - ease(t, 0.35, 0.49))
+        mid = min(23, round((23 + tip) / 2) + bend)
+        v = round((26 + level) / 2)
+        line(ink, (23, 27), (mid, v + 1), (tip, level + 1))
+        line(0x9BCA44, (23, 26), (mid, v), (tip, level))
+        dot(tip, level, 0xE3F994)
+        dot(tip + 1, level - 1, 0xD4EF74)
+        if j <= 5:
+            dot(22, 23, 0x7BAE46)
+            dot(22, 22, 0xD4EF74)
+            dot(23, 24, 0x9BCA44)
+        else:
+            dot(tip - 1, level - 1, 0x7BAE46)
+            if j < 9:
+                dot(tip - 1, level, 0xD4EF74)
+                dot(min(23, tip + 2), level - 2, 0xE3F994)
+                dot(tip - 1, level - 2, 0x9BCA44)
+    elif index == 0 and 0 < t < 0.56:
+        # The folded leaf catches on the lip. The bend straightens as the
+        # muzzle pulls back, then the broken tip travels with the jaw.
+        catch = ease(t, 0.12, 0.25)
+        tip = round(27 + (hx + 15 - 27) * catch)
+        level = round(25 - 5 * ease(t, 0, 0.14) + (hy + 15 - 20) * catch)
+        bend = round(1 - ease(t, 0.35, 0.49))
+        middle = (round((29 + tip) / 2), round((25 + level) / 2) + bend)
+        line(0x23352B, (29, 26), (middle[0], middle[1] + 1), (tip, level + 1))
+        line(0x9BCA44, (29, 25), middle, (tip, level))
+        line(0xD4EF74, (tip, level), (tip + 1, level - 1))
+        line(0x7BAE46, (tip + 1, level), (tip + 3, level - 1))
+        dot(tip + 1, level - 2, 0x9BCA44)
+        dot(tip + 2, level - 2, 0xE3F994)
+        if t < 0.21:
+            dot(tip - 1, level - 1, 0xD4EF74)
     if chew > 0.05:
-        length = round(4 * chew * (1 - ease(t, 0.61, 0.97)))
+        length = round(4 * (1 - ease(t, 0.61, 0.97)))
         m = hy + 15 + round(0.7 * sin(49 * t))
         line(ink, (hx + 12, m + 1), (hx + 15, m + 1))
-        line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
-        if length > 1:
-            dot(hx + 15 + length, m + length // 2 - 1, milk)
-    if index == 2 and 0.05 < t < 0.86:
-        fx = round(1 + 12 * arc(t, 0.05, 0.7) - 3 * arc(t, 0.46, 0.8))
-        fy = round(13 - 4 * sin(16 * t) + 2 * cos(25 * t))
+        if herd:
+            tip = hx + 14
+            end = min(23, tip + round(0.5 * length))
+            line(0x9BCA44, (tip, m), (end, m + length))
+            if length > 1:
+                dot(end - 1, m + length - 1, milk)
+                dot(end, m + length, 0xD4EF74)
+        else:
+            line(0x9BCA44, (hx + 14, m), (hx + 15 + length, m + length // 2))
+            if length > 1:
+                dot(hx + 15 + length, m + length // 2 - 1, milk)
+                dot(hx + 14 + length, m + length // 2, 0xD4EF74)
+    if index == 2 and 2 <= round(t * 35) <= 30:
+        f = round(t * 35)
+        # Stay in the clear patch behind the reeds. Pass the tip of the
+        # swinging tail, then double back above it as the hoof comes down.
+        fx, fy = (
+            (2, 5), (3, 6), (4, 7), (6, 8), (7, 8), (7, 7),
+            (6, 7), (6, 8), (5, 8), (5, 8), (4, 9), (5, 8),
+            (4, 8), (4, 8), (4, 9), (3, 10), (3, 10), (3, 8),
+            (3, 6), (4, 6), (5, 5), (7, 6), (7, 6), (8, 7),
+            (7, 7), (5, 6), (4, 6), (3, 6), (2, 5),
+        )[f - 2]
         dot(fx, fy)
-        dot(fx + 1, fy)
-        dot(fx + 1, fy - 1 - (int(t * 35) % 2), 0xDFFFEE)
+        dot(fx, fy - 1)
+        span = 1 if f % 2 else 0
+        dot(fx - 1, fy - 1 - span, 0xDFFFEE)
+        dot(fx + 1, fy - 1 - span, 0xBEE3EC)
+        dot(fx + 1, fy, INK)
     if index == 3 and 0.025 < t < 0.94:
         bx = round(3 + 9 * ease(t, 0.02, 0.30) + 17 * ease(t, 0.70, 0.94))
         by = round((7 if regional else 13) + back - 5 * (1 - bird) - arc(t, 0.27, 0.35))
         flap = 0 if bird > 0.95 else round(2 * sin(t * 51))
+        if regional:
+            # Skim above the reeds without cropping the beak or raised wing.
+            by = max(5, by)
+            flap = min(flap, by - 4)
         line(
             ink, (bx - 3, by - 3), (bx - 1, by - 1), (bx + 2, by - 1), (bx + 2, by - 3)
         )
@@ -413,16 +557,9 @@ def draw(species, index, t, body, dusk=False):
                 )
                 dot(px, py, 0x964422)
                 dot(px + 1, py - 1, 0xFFDA82)
-    if index == 8 and 0.05 < t < 0.95:
-        cx = round(33 - 9 * beat(0.05, 0.37, 0.66, 0.95))
-        cy = 23 - round(visit * cos(28 * t))
-        line(ink, (cx + 2, cy), (cx + 2, 26), (cx + 3, 26))
-        line(ink, (cx + 6, cy), (cx + 6, 25))
-        pen.ellipse((cx, cy - 4, cx + 7, cy + 1), fill=rgba(rust), outline=rgba(ink))
-        line(amber, (cx + 2, cy - 3), (cx + 5, cy - 3))
-        dot(cx + 4, cy - 5, ink)
-        pen.rectangle((cx - 1, cy - 3, cx + 2, cy), fill=rgba(amber), outline=rgba(ink))
-        dot(cx - 1, cy - 4, ink)
-        dot(cx + 1, cy - 2, ink)
-        dot(cx - 1, cy - 1, milk)
+    if index == 8 and not herd:
+        f = round(t * 35)
+        if 4 <= f <= 31:
+            lip = min(23, hy + 14) if regional else hy + 15
+            im = Image.alpha_composite(calf_visit(f, ink, lip), im)
     return im if regional else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

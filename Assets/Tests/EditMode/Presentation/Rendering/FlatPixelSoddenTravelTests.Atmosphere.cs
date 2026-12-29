@@ -195,6 +195,55 @@ namespace CavesOfOoo.Tests
             finally { Object.DestroyImmediate(grid); }
         }
 
+        [TestCase("SimaSteward")]
+        [TestCase("CaveBat")]
+        public void SummitCloudFollowsOnlyTheVisibleWingedOwner(string name)
+        {
+            int tick = DryHeight(BiomeType.Stump, 3, 2);
+            var grid = new GameObject("Passing summit cloud");
+            try
+            {
+                using var air = new RegionalAtmosphere(grid.transform);
+                var actor = Add(name);
+                var at = zone.GetCell(X, Y);
+                var render = actor.GetPart<RenderPart>();
+                air.Present(zone, tick, 1, true);
+                var mask = grid.GetComponentInChildren<SpriteRenderer>().sprite.texture;
+                Color Sample(int dx = 0) => mask.GetPixel(X + dx, Zone.Height - Y - 1);
+                Assert.AreEqual(1f, Sample().b);
+                Assert.AreEqual(1f, Sample().a);
+                Assert.AreEqual(0f, Sample(1).b);
+                var uploads = mask.updateCount;
+                actor.SetIntProperty("WildlifeStudy", 3);
+                air.Present(zone, tick, 2, false);
+                air.Present(zone, tick, 3, true);
+                Assert.AreEqual(uploads, mask.updateCount, "A pose change cannot repaint the cloud mask");
+
+                at.IsVisible = false;
+                air.Present(zone, tick, 4, true);
+                Assert.AreEqual(0f, Sample().b);
+                Assert.AreEqual(0f, Sample().a);
+                at.IsVisible = true;
+                render.Visible = false;
+                air.Present(zone, tick, 5, true);
+                Assert.AreEqual(0f, Sample().b);
+                Assert.AreEqual(1f, Sample().a);
+                render.Visible = true;
+                air.Present(zone, tick, 6, true);
+                Assert.AreEqual(1f, Sample().b);
+                zone.RemoveEntity(actor);
+                Add("Furrowstalker");
+                air.Present(zone, tick, 7, true);
+                Assert.AreEqual(0f, Sample().b);
+                Assert.True(zone.AddEntity(actor, X + 1, Y));
+                air.Present(zone, tick, 8, true);
+                Assert.AreEqual(1f, Sample(1).b);
+                air.Present(Attach("Overworld.3.2.0"), tick, 9, true);
+                Assert.AreEqual(0f, Sample(1).b);
+            }
+            finally { Object.DestroyImmediate(grid); }
+        }
+
         [TestCase("MirePool", 16, 7)]
         [TestCase("SprayPool", 2, 5)]
         public void DrainingAPoolRemovesItsMotionWithoutWaitingForTheClock(string blueprint, int x, int y)

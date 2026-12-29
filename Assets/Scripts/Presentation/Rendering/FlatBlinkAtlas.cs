@@ -138,16 +138,21 @@ namespace CavesOfOoo.Rendering
                 Pair("obsidian_brute",3,0x462449);
                 Pair("palimpsest_echo",4,0x41478c);
                 Square("pricklebrow_gecko",11,-1,4,0x25334d);
+                Square("wild_pricklebrow_gecko",12,-1,6,0x292760);
                 Pair("sky_sari",4,0xbaaa96);
                 Square("riverwarden",2,-1,10,0x344632);
+                Square("wild_riverwarden",7,-1,7,0x243235,2);
                 Square("bloomed_warden",5,8,2,0x9e9fae);
                 Square("bloomed_hound",1,-1,10,0xa6acac);
                 Square("cave_bat",7,-1,4,0x15131d);
+                Register("wild_cave_bat",0,new Lid(6,9,8,0x14141b,1,2));
                 Square("cave_bear",13,-1,6,0x70432a);
                 Pair("cave_slime",9,0x495f3b);
                 Pair("charred_husk",3,0x452b27);
                 Square("desert_prowler",13,-1,6,0x77787c);
                 Pair("giant_spider",7,0x395a3c);
+                Pair("wild_giant_spider",9,0x171420);
+                Square("wild_sima_steward",6,-1,4,0x532639);
                 Pair("glowmaw",9,0xab783b);
                 Square("helmwood_frog",5,10,5,0x685737);
                 Square("summit_singer",5,10,5,0x5e6233);
@@ -172,6 +177,7 @@ namespace CavesOfOoo.Rendering
                 Pair("stillleaf_searcher",4,0x111726);
                 Pair("dirt_gnome",6,0x573526);
                 Square("furrowstalker",11,-1,8,0x251e1a);
+                Square("wild_furrowstalker",11,-1,8,0x251e1a);
                 Pair("soot_gremlin",7,0x17151d);
                 Square("spread_latchcoil",8,-1,7,0x304831);
                 Square("tatterjay",6,-1,5,0x28625e);
@@ -180,6 +186,7 @@ namespace CavesOfOoo.Rendering
                 Pair("rune_cultist",4,0x32213d);
                 Pair("rotling",9,0x365138);
                 Square("brittle_hound",13,-1,6,0x85848b);
+                Square("wild_brittle_hound",10,-1,6,0x171821);
                 Pair("glassblown_drifter",4,0x682f2c);
             }
 

@@ -95,6 +95,74 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(tick,WorldClock.CurrentTick);
         }
 
+        [TestCase("GroveLanternMoth","6.5",8)]
+        [TestCase("GroveLanternMoth","6.5",6)]
+        [TestCase("CaveBat","2.3",4)]
+        [TestCase("BrittleHound","16.13",9)]
+        [TestCase("GiantSpider","6.5",1)]
+        [TestCase("GiantSpider","6.5",5)]
+        public void NearbyCueUsesTheNewWildlifePoseWhenItRefreshesFirst(string id,string region,int gesture)
+        {
+            var root=new GameObject("Outline transition");
+            try
+            {
+                zone=Attach("Overworld."+region+".0");
+                Add("Grass"); Add("Grass",X+1,Y);
+                var player=Add("Player",X+1,Y);
+                var animal=Add(id);
+                using var paint=new Paint(world,zone); paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                using var cues=new NearbyInteractionCues(root.transform,null,0,env);
+                int tick=WorldClock.CurrentTick, now=AfflictionPose.ClockStep;
+                animal.SetIntProperty("WildlifeStudy",gesture);
+                var advance=typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions",I);
+                // Leave pose 17 on the actual map, with pose 18 due this frame.
+                Write(env,"_lastAfflictionStep",int.MinValue);
+                foreach(int age in new[]{18,9,1}) advance.Invoke(env,new object[]{now-age});
+                int start=(gesture-1)*FieldBehaviorArt.Frames;
+                StringAssert.EndsWith(" "+(start+17),paint.At(X,Y).name);
+                cues.Refresh(player,zone);
+                var rim=root.GetComponentInChildren<SpriteRenderer>();
+                StringAssert.EndsWith(" "+(start+18),paint.At(X,Y).name);
+                Assert.AreSame(paint.At(X,Y).sprite,rim.sprite);
+
+                var props=new MaterialPropertyBlock();
+                rim.GetPropertyBlock(props);
+                bool wheel=id=="GiantSpider" && gesture==1;
+                Assert.AreEqual(wheel ? .99f : .74f,props.GetFloat("_ContourAlpha"));
+                Assert.True(rim.sharedMaterial.HasProperty("_ContourAlpha"));
+                if(wheel)
+                {
+                    // The same renderer will serve all following gestures.
+                    // Test one slice from each of the two rows and its successor.
+                    animal.SetIntProperty("WildlifeStudy",5);
+                    advance.Invoke(env,new object[]{now+1});
+                    cues.Refresh(player,zone);
+                    rim.GetPropertyBlock(props);
+                    Assert.AreEqual(.74f,props.GetFloat("_ContourAlpha"));
+                    animal.SetIntProperty("WildlifeStudy",1);
+                    advance.Invoke(env,new object[]{now+2});
+                    cues.Refresh(player,zone);
+                    rim.GetPropertyBlock(props);
+                    Assert.AreEqual(.99f,props.GetFloat("_ContourAlpha"));
+                }
+
+                // The renderer's own callback must leave the submitted pose intact.
+                typeof(EnvironmentSpriteRenderer).GetMethod("LateUpdate",I).Invoke(env,null);
+                Assert.AreSame(paint.At(X,Y).sprite,rim.sprite);
+                for(int i=0;i<10;i++) env.PrepareNearbyBodies(zone);
+                long before=System.GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<100;i++) env.PrepareNearbyBodies(zone);
+                long bytes=System.GC.GetAllocatedBytesForCurrentThread()-before;
+                Assert.Zero(bytes);
+                Assert.AreEqual(tick,WorldClock.CurrentTick);
+                zone.GetCell(X,Y).IsVisible=false;
+                cues.Refresh(player,zone);
+                Assert.False(rim.enabled);
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
         [Test] public void NearbyCueBorrowsActualBodyAndReleasesItAfterPickup()
         {
             var root=new GameObject("Outline fixture");

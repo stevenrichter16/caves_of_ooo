@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
         readonly AnimatedEntityRenderer motion;
         readonly bool[] flipped=new bool[Width*Width];
         static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
+        static readonly int ContourAlpha=Shader.PropertyToID("_ContourAlpha");
         Material outline;
         MaterialPropertyBlock properties;
         Texture2D pixels;
@@ -58,6 +59,7 @@ namespace CavesOfOoo.Rendering
                 || !FlatPixelFallbackCatalog.CurrentOwner(zone,origin,player,out _))
             { Clear(); return; }
 
+            if (scenery) scenery.PrepareNearbyBodies(zone);
             int next=0;
             for(int y=origin.Y-Radius;y<=origin.Y+Radius;y++)
             for(int x=origin.X-Radius;x<=origin.X+Radius;x++)
@@ -129,6 +131,11 @@ namespace CavesOfOoo.Rendering
                 if (rim)
                 {
                     var rect=actor ? motion.InteractionBounds(sprite) : sprite.rect;
+                    // The spinning legs are opaque. Keep a mint edge on them
+                    // without outlining each translucent thread in the web.
+                    bool web=!actor && scenery && owner.BlueprintName=="GiantSpider"
+                        && scenery.SpinningWheel(sprite, rect);
+                    properties.SetFloat(ContourAlpha,web ? .99f : .74f);
                     properties.SetVector(Box,new Vector4(rect.x,rect.y,rect.width,rect.height));
                     properties.SetVector(Flip,new Vector4(flip?-1:1,1,0,0));
                 }

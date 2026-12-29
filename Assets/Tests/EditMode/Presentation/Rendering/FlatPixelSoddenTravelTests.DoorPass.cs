@@ -92,6 +92,67 @@ namespace CavesOfOoo.Tests
             Change(false);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RemoteDoorPreservesLocalCellsSightAndRecoveryInEitherOrder(bool remoteFirst)
+        {
+            zone = Attach("Overworld.6.5.0");
+            var player = Add("Player");
+            var local = Add("VillageDoor", X + 1).GetPart<DoorPart>();
+            var other = new Zone("Overworld.10.10.0");
+            var actor = content.Factory.CreateEntity("Villager");
+            actor.SetTag("CanOpenDoors");
+            var panel = content.Factory.CreateEntity("VillageDoor");
+            Assert.True(other.AddEntity(actor, X, Y));
+            Assert.True(other.AddEntity(panel, X + 1, Y));
+            var remote = panel.GetPart<DoorPart>();
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Renderer.FovRadius = 7;
+            paint.Step();
+
+            void Change(bool open) => Assert.True(remote.TrySetOpen(actor, other, open));
+            const int behind = X + 2;
+            int version = zone.DoorOcclusionVersion;
+            long full = Perf.FullPasses, incremental = Perf.IncrementalPasses;
+            if (remoteFirst) Change(false);
+            zone.TileState.AddHeat(behind, Y, 25);
+            if (!remoteFirst) Change(false);
+            Assert.False(paint.FullDirty);
+            paint.Step();
+            Assert.True(remote.IsClosed);
+            Assert.AreEqual(version, zone.DoorOcclusionVersion);
+            Assert.AreEqual(full, Perf.FullPasses);
+            Assert.AreEqual(incremental + 1, Perf.IncrementalPasses);
+            Assert.True(zone.GetCell(behind, Y).IsVisible);
+            Assert.NotNull(paint.MarkAt(behind, Y));
+
+            if (remoteFirst) Change(true);
+            Assert.True(local.TrySetOpen(player, zone, false));
+            if (!remoteFirst) Change(true);
+            paint.Step();
+            Assert.False(remote.IsClosed);
+            Assert.AreEqual(full, Perf.FullPasses);
+            Assert.AreEqual(incremental + 2, Perf.IncrementalPasses);
+            Assert.False(zone.GetCell(behind, Y).IsVisible);
+            Assert.Null(paint.MarkAt(behind, Y));
+            var fresh = new LightMap();
+            fresh.Compute(zone);
+            var cached = (LightMap)Read(paint.Renderer, "_lightMap");
+            Assert.AreEqual(fresh.GetBrightness(behind, Y), cached.GetBrightness(behind, Y));
+            var closed = paint.At(X + 1, Y);
+
+            if (remoteFirst) Change(false);
+            paint.Renderer.MarkDirty("World.DeclaredAction");
+            if (!remoteFirst) Change(false);
+            paint.Step();
+            Assert.AreEqual(full + 1, Perf.FullPasses);
+            Assert.AreEqual(incremental + 2, Perf.IncrementalPasses);
+            Assert.AreSame(closed, paint.At(X + 1, Y));
+            Assert.False(zone.GetCell(behind, Y).IsVisible);
+            Assert.Null(paint.MarkAt(behind, Y));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void DoorPassPreservesUnrelatedFullRecoveryInEitherOrder(bool recoveryFirst)

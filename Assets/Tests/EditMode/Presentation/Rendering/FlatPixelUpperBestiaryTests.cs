@@ -70,10 +70,29 @@ namespace CavesOfOoo.Tests
             var e = Put(blueprint);
             Assert.True(FlatPixelWildFaunaCatalog.HasKnownRole(e));
             Assert.True(Native(e, out var texture), blueprint + " has a native body");
-            Assert.AreSame(Resources.Load<Texture2D>("Sprites/Environment/" + resource), texture);
+            string root = blueprint is "Riverwarden" or "PrickleBrowGecko" or "SimaSteward"
+                ? "Sprites/Live16x24/Wildlife/Bodies/wild_" : "Sprites/Environment/";
+            Assert.AreSame(Resources.Load<Texture2D>(root + resource), texture);
             var (x, y) = zone.GetEntityPosition(e);
             Assert.True(world.TryGetPresentationSubjectSprite(zone, e, x, y, out var portrait, out _), "the reader shows the same body");
             Assert.AreSame(texture, portrait.texture);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WildlifeRiverwardensKeepSeparateBodiesRegardlessOfLoadOrder(bool oldFirst)
+        {
+            var first = Put(oldFirst ? "OldRiverwarden" : "Riverwarden");
+            var second = Put(oldFirst ? "Riverwarden" : "OldRiverwarden");
+            Assert.True(Native(first, out var firstBody));
+            Assert.True(Native(second, out var secondBody));
+            Assert.AreNotSame(firstBody, secondBody);
+            Assert.AreSame(Resources.Load<Texture2D>("Sprites/Environment/riverwarden"),
+                oldFirst ? firstBody : secondBody);
+            Assert.AreSame(Resources.Load<Texture2D>("Sprites/Live16x24/Wildlife/Bodies/wild_riverwarden"),
+                oldFirst ? secondBody : firstBody);
+            Assert.True(Native(first, out var repeat));
+            Assert.AreSame(firstBody, repeat);
         }
 
         [TestCase("Arcanist", true)]

@@ -417,9 +417,10 @@ namespace CavesOfOoo.Rendering
             // Join its banks just as we do when a walker covers that body.
             else if (!flat.Remembered
                 && (!flat.RepresentedBrine || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone))
-                // A gorge spray pool also qualifies as a fishing pond. If
-                // its native water was rejected, leave the fallback wave intact.
-                && !(flat.Owner?.BlueprintName == FishPond.LegacyBlueprint && !flat.LocalGround && PeatWorksRelief.IsGorge(zone))
+                // An uncovered spray pool can also qualify as a fishing
+                // pond. Keep the same gorge bed and banks under swimmers,
+                // and leave rejected pools on their fallback wave.
+                && !(flat.Owner?.BlueprintName == FishPond.LegacyBlueprint && PeatWorksRelief.IsGorge(zone))
                 && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
             {
                 _peatWorks ??= new PeatWorksRelief();
@@ -602,6 +603,11 @@ namespace CavesOfOoo.Rendering
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
             EntityVisualHooks.InteractionCallback += OnFeeding;
+            // A short disable clears the observers. The same visible tiles
+            // can still advance before a fresh paint replaces their bodies.
+            if (fieldArt != null)
+                foreach (var body in _staticAfflictionBodies.Values)
+                    if (body.Watch != null) body.Watch = fieldArt.Observe(body.Owner);
         }
 
         private void OnDisable()
@@ -1387,7 +1393,10 @@ namespace CavesOfOoo.Rendering
                 && SurfaceReliefActive && _activeFog.Tracks(next)
                 && (DrawingFlats ? BeatingRelief.Supports(next) : PeatWorksRelief.Supports(next));
             HidePeatFog();
-            _staticAfflictionBodies.Clear();
+            // Sight is recomputed between this call and PostRender. Keep the
+            // prior bodies until then only for a paired repaint of this zone.
+            if (next == null || next != foliageZone || fieldArt == null)
+                _staticAfflictionBodies.Clear();
             ClearFlatPaintReceipts();
             _flatPixelGreybox?.ClearObservedOwners();
             if (!_reuseSurfaceLayers) _flatGroundDecorationTilemap?.ClearAllTiles();
@@ -1426,6 +1435,12 @@ namespace CavesOfOoo.Rendering
             _bloomZone = zone;
             AdvanceBloomSpores(0);
             BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
+            // A body that vanishes and returns between two 12 Hz samples
+            // would otherwise continue its old gesture through fog.
+            if (fieldArt != null)
+                foreach (var body in _staticAfflictionBodies.Values)
+                    if (body.Watch != null && !PresentAt(body.Owner, body.Cell))
+                        body.Watch.Break();
             BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
@@ -1453,6 +1468,15 @@ namespace CavesOfOoo.Rendering
             }
             if (previousFog!=_activeFog) previousFog?.Hide();
 
+            // Both paint paths sample newly tracked gestures immediately.
+            // Publish each affected dusk texture once, after the final cell.
+            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface); }
+            finally { fieldArt?.FinishStep(); }
+            Perf.Accumulate(t0);
+        }
+
+        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface)
+        {
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
                 Perf.FullPasses++;
@@ -1463,6 +1487,8 @@ namespace CavesOfOoo.Rendering
                 // Only that paired full repaint has revalidated its base claims.
                 if (!_reuseSurfaceLayers || _collectWorks!=zone || !RenderingEnabled || zone==null)
                     ReleaseClaims();
+                else
+                    _staticAfflictionBodies.Clear();
                 if (RenderingEnabled && zone != null)
                 {
                     for (int x = 0; x < width; x++)
@@ -1473,7 +1499,6 @@ namespace CavesOfOoo.Rendering
                 PaintUpperFloor(null);
                 PresentElders();
                 _activeFog?.Present(zone);
-                Perf.Accumulate(t0);
                 return;
             }
 
@@ -1552,7 +1577,6 @@ namespace CavesOfOoo.Rendering
             PaintUpperFloor(_incrScratch);
             PresentElders();
             _activeFog?.Present(zone,_incrScratch);
-            Perf.Accumulate(t0);
         }
 
         // The legacy glyph renderer supplies both black and dark, solid

@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelSoddenFrogsTests
     {
         const int X=10,Y=10;
-        const string Reed="Sprites/Live16x24/reedfrog",Band="Sprites/Live16x24/bandfrog",Gin="Sprites/Environment/gin_frog";
+        const string Reed="Sprites/Live16x24/reedfrog",Band="Sprites/Live16x24/bandfrog",Gin="Sprites/Live16x24/Wildlife/Bodies/wild_gin_frog";
         const BindingFlags I=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
         const BindingFlags S=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string[] Names={"Reedfrog","Bandfrog","GinFrog"};
@@ -114,7 +114,8 @@ namespace CavesOfOoo.Tests
             foreach(var name in Names)
             {
                 zone=Attach("Overworld.18.8.0");var e=Add(name);var player=Add("Player",X-1,Y);var body=NativeOwner(e);var brain=e.GetPart<BrainPart>();
-                e.GetPart<RenderPart>().DisplayName="A named survivor";e.GetStat("Hitpoints").BaseValue=1;
+                e.GetPart<RenderPart>().DisplayName="A named survivor";
+                var hp=e.GetStat("Hitpoints");var healthy=hp.BaseValue;
                 e.GetPart<MaterialPart>().MaterialID="Iron";e.GetPart<ThermalPart>().Temperature=123f;
                 brain.Passive=true;brain.Staying=false;brain.Wanders=true;brain.SetPersonallyHostile(player,false);
                 if(name=="Bandfrog"){var skin=e.GetPart<CausticSkinPart>();Assert.NotNull(skin);skin.ReflectDamage=3;skin.PoisonChance=0;skin.PoisonDuration=5;}
@@ -122,8 +123,21 @@ namespace CavesOfOoo.Tests
                 var stock=inv.Objects.ToArray();int goals=brain.GoalCount;var probe=new Probe();e.AddPart(probe);
                 using(var paint=new Paint(world,zone))using(var portraits=Portraits())
                 {
-                    paint.Step();int renders=probe.Renders;for(int i=0;i<3;i++){Assert.AreSame(body,NativeOwner(e));SamePortrait(Submitted(paint,name),portraits.GetPortrait(Document(e,player),paint.Renderer));}
+                    // Wounds change the world pose. The catalog and Examine keep the species.
+                    paint.Step();var regional=Submitted(paint,name);
+                    SamePortrait(regional,portraits.GetPortrait(Document(e,player),paint.Renderer));
+                    hp.BaseValue=1;paint.Dirty(X,Y);paint.Step();
+                    var wounded=paint.At(X,Y);Assert.AreEqual("Wounded pose",wounded.sprite.texture.name,name);
+                    int renders=probe.Renders;
+                    for(int i=0;i<3;i++)
+                    {
+                        Assert.AreSame(body,NativeOwner(e));
+                        SamePortrait(regional,portraits.GetPortrait(Document(e,player),paint.Renderer));
+                        Assert.AreSame(wounded,paint.At(X,Y));
+                    }
                     Assert.AreEqual(renders,probe.Renders);Assert.Zero(probe.ServiceQueries);Assert.AreEqual(goals,brain.GoalCount);CollectionAssert.AreEqual(stock,inv.Objects);Assert.AreSame(e,sword.GetPart<PhysicsPart>().Equipped);
+                    hp.BaseValue=healthy;paint.Dirty(X,Y);paint.Step();
+                    Assert.AreSame(regional,Submitted(paint,name));Assert.AreSame(body,NativeOwner(e));
                 }
             }
         }

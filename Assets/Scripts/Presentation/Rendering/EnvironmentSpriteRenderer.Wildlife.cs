@@ -34,8 +34,12 @@ namespace CavesOfOoo.Rendering
             }
             bool bank = body.Sheet == "Riverwarden" && !InShallows(body.Cell);
             int frame = body.Watch.Sample(body.Cell, step, owner.GetIntProperty("WildlifeStudy"), bank);
-            return fieldArt.Pose(body.Sheet, frame);
+            int row = body.Watch.CloseRow(body.Sheet, ref frame);
+            return fieldArt.Pose(body.Sheet, frame, _peatWorks?.Step ?? 0, row);
         }
+
+        internal bool SpinningWheel(Sprite sprite, Rect rect) =>
+            fieldArt != null && fieldArt.SpinningWheel(sprite, rect);
 
         static bool InShallows(Cell cell)
         {
@@ -160,6 +164,7 @@ namespace CavesOfOoo.Rendering
 
         void ClearWildlife()
         {
+            _flatPixelGreybox?.CancelLanternVisits();
             responses.Clear();
             fieldArt?.Clear();
             wildlifeTime = 0;

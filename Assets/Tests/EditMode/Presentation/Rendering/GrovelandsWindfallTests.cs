@@ -431,13 +431,100 @@ namespace CavesOfOoo.Tests
                 return view.ForegroundTile;
             }
             var wings=Draw(mx,my,moth);var bead=Draw(X+1,Y+1,Fruit());
+            double before=UnityEngine.Time.realtimeSinceStartupAsDouble;
             WaitForVisitor();Assert.IsTrue(juice.Sipped);
+            double after=UnityEngine.Time.realtimeSinceStartupAsDouble;
             var sipping=Draw(mx,my,moth);
             Assert.AreNotSame(wings,sipping);
             Assert.AreSame(wings.sprite.texture,sipping.sprite.texture);
             Assert.AreEqual(((1+dy)*3+1-dx)*24,sipping.sprite.rect.y);
             Assert.AreEqual(1-dx,(int)sipping.sprite.rect.y/24%3);
-            Assert.AreNotSame(bead,Draw(X+1,Y+1,Fruit()));
+            var falling=Draw(X+1,Y+1,Fruit());
+            Assert.AreNotSame(bead,falling);
+            Assert.True(((SeasonalStandTile)falling).once && ((SeasonalStandTile)sipping).once);
+            int tick=WorldClock.CurrentTick;
+            var marks=new System.Collections.Generic.List<(int,int)>();
+            void Mark(int x,int y,string reason)=>marks.Add((x,y));
+            System.Action<int,int,string> mark=Mark;
+            for(int i=0;i<10;i++) art.ReconcileLanternVisits(Zone,mark,before+.849);
+            long allocated=System.GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<100;i++) art.ReconcileLanternVisits(Zone,mark,before+.849);
+            long bytes=System.GC.GetAllocatedBytesForCurrentThread()-allocated;
+            Assert.Zero(bytes);
+            Assert.IsEmpty(marks);
+            art.ReconcileLanternVisits(Zone,Mark,after+.85);
+            CollectionAssert.AreEquivalent(new[]{(mx,my),(X+1,Y+1)},marks);
+            marks.Clear();
+            // Resolve again within the real-time visit window. The retired
+            // pair must stay at rest through repeated paints of the same cells.
+            for(int i=0;i<2;i++)
+            {
+                Assert.AreSame(wings,Draw(mx,my,moth));
+                Assert.False(((SeasonalStandTile)wings).once);
+                Assert.AreEqual(14f,((SeasonalStandTile)wings).speed);
+                Assert.AreEqual(96f,wings.sprite.rect.y);
+                Assert.AreEqual("GroveLanternMoth-Grove",FieldBehaviorArt.Sheet(moth,wings.sprite));
+                var settled=Draw(X+1,Y+1,Fruit());
+                Assert.IsNotInstanceOf<SeasonalStandTile>(settled);
+                Assert.AreSame(falling.sprite,settled.sprite);
+                art.ReconcileObservedOwners(Zone,Mark);
+            }
+            Assert.IsEmpty(marks);
+            Assert.AreEqual(tick,WorldClock.CurrentTick);
+            Assert.True(juice.Sipped && juice.OnGround(Zone));
+        }
+
+        [TestCase("hidden visitor")]
+        [TestCase("hidden apple")]
+        [TestCase("covered apple")]
+        [TestCase("new occupant")]
+        [TestCase("zone change")]
+        public void AVisitEndsAtLostSightOrOwnershipAndCannotResumeOnReturn(string reason)
+        {
+            var juice=DropFruit();
+            var moth=Moth(X+2,Y+1);
+            var at=Zone.GetEntityCell(moth);
+            var meal=Zone.GetEntityCell(Fruit());
+            using var art=new FlatPixelGreyboxCatalog();
+            UnityEngine.Tilemaps.Tile Draw(Cell c)
+            {
+                Assert.True(art.TryResolvePresentation(Zone,c.X,c.Y,out var view));
+                return view.ForegroundTile;
+            }
+            var hover=Draw(at);
+            Draw(meal);
+            WaitForVisitor();
+            Assert.True(juice.Sipped);
+            Assert.AreNotSame(hover,Draw(at));
+            Assert.True(((SeasonalStandTile)Draw(meal)).once);
+            var marks=new System.Collections.Generic.List<(int,int)>();
+            void Mark(int x,int y,string reason)=>marks.Add((x,y));
+            Entity other=null;
+            if(reason=="hidden visitor") at.IsVisible=false;
+            if(reason=="hidden apple") meal.IsVisible=false;
+            if(reason=="covered apple") Assert.True(Zone.MoveEntity(Actor,meal.X,meal.Y));
+            if(reason=="new occupant")
+            {
+                Assert.True(Zone.MoveEntity(moth,at.X,at.Y+1));
+                other=Place("GroveLanternMoth",at.X,at.Y);
+            }
+            art.ReconcileObservedOwners(reason=="zone change" ? new Zone(Wood) : Zone,Mark);
+            if(reason=="zone change") Assert.IsEmpty(marks);
+            else
+            {
+                var visible=reason is "hidden apple" or "covered apple" ? at : meal;
+                CollectionAssert.AreEqual(new[]{(visible.X,visible.Y)},marks);
+            }
+            if(reason=="hidden visitor") at.IsVisible=true;
+            if(reason=="hidden apple") meal.IsVisible=true;
+            if(reason=="covered apple") Assert.True(Zone.MoveEntity(Actor,X,Y+1));
+            if(other!=null)
+            {
+                Assert.True(Zone.RemoveEntity(other));
+                Assert.True(Zone.MoveEntity(moth,at.X,at.Y));
+            }
+            Assert.AreSame(hover,Draw(at));
+            Assert.IsNotInstanceOf<SeasonalStandTile>(Draw(meal));
         }
 
         [Test] public void TheBeadDriesInStillnessAndDustDoesNotAdvertiseHiddenFood()

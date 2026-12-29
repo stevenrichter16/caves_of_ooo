@@ -59,6 +59,48 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WildIdlesReturnToHoverOnTheSubmittedGridBeforeTheNextTurn()
+        {
+            zone=Attach("Overworld.6.5.0");
+            Add("Grass"); Add("Grass",X+1,Y);
+            var moth=Add("GroveLanternMoth");
+            var fruit=Add("Starapple",X+1,Y);
+            var juice=new WindfallJuicePart { Grove=zone.ZoneID, X=X+1, Y=Y, Year=1 };
+            fruit.AddPart(juice);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var hover=(SeasonalStandTile)paint.At(X,Y);
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var advance=typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions",I);
+            var watch=((FieldBehaviorArt)Read(env,"fieldArt")).Observe(moth);
+            int step=100000, tick=WorldClock.CurrentTick;
+            void Advance()=>advance.Invoke(env,new object[]{++step});
+            for(int i=0;i<100 && paint.At(X,Y)==hover;i++) Advance();
+            Assert.AreEqual("GroveLanternMoth-Grove",paint.At(X,Y).sprite.texture.name);
+            for(int i=0;i<8;i++) Advance();
+
+            // Isolate submission here. GrovelandsWindfallTests drives the real
+            // turn and Fed event for each direction using the same catalog.
+            juice.Sipped=true;
+            var art=Read(world,"_grovelandsMaterialsArt");
+            art.GetType().GetMethod("Feeding",I).Invoke(art,new object[]{moth,fruit});
+            paint.Dirty(X,Y); paint.Dirty(X+1,Y); paint.Step();
+            Assert.True(((SeasonalStandTile)paint.At(X,Y)).once);
+            Assert.True(((SeasonalStandTile)paint.At(X+1,Y)).once);
+            Assert.AreEqual(-1,watch.Sample(zone.GetCell(X,Y),step+10,0,false),
+                "A sip interrupts an idle even inside the twelve-step repaint tolerance.");
+            world.ReconcileLanternVisits(zone,paint.Renderer.MarkCellDirty,Time.realtimeSinceStartupAsDouble+.85);
+            Assert.False(paint.FullDirty);
+            paint.Step();
+            Assert.AreSame(hover,paint.At(X,Y));
+            Assert.IsNotInstanceOf<SeasonalStandTile>(paint.At(X+1,Y));
+            Assert.AreEqual("Lantern dust on fruit",paint.At(X+1,Y).sprite.texture.name);
+            for(int i=0;i<100 && paint.At(X,Y)==hover;i++) Advance();
+            Assert.AreEqual("GroveLanternMoth-Grove",paint.At(X,Y).sprite.texture.name);
+            Assert.AreEqual(tick,WorldClock.CurrentTick);
+        }
+
+        [Test]
         public void WildIdlesYieldToRealFeedingThreatsAndLostSight()
         {
             zone = Attach("Overworld.11.3.0");

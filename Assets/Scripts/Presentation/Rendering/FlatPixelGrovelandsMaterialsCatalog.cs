@@ -270,8 +270,7 @@ namespace CavesOfOoo.Rendering
         public bool TryResolveWaterGround(Zone zone, int x, int y, out Tile tile, out Entity representedGrass)
         {
             tile = null; representedGrass = null;
-            if (water == null || !ReadyCell(zone, x, y, out var cell)
-                || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered) return false;
+            if (water == null || !ReadyCell(zone, x, y, out var cell)) return false;
             var coatings = zone.TileState.Get(x, y)?.Coatings;
             // Match the painter's exact one-entry rule; an expired extra is not
             // license to hide a mixed/unknown coating behind native water.
@@ -279,6 +278,7 @@ namespace CavesOfOoo.Rendering
             var coating = coatings[0];
             if (coating == null || coating.Id != "water" || coating.Turns != ZoneTileState.Permanent
                 || !string.IsNullOrEmpty(coating.ProjectionOwnerId)) return false;
+            if (!selector.TryResolve(zone, x, y, out var selected) || selected.Remembered) return false;
             Entity grass = null, seep = null; int grasses = 0;
             foreach (var owner in cell.Occupants)
             {
@@ -293,10 +293,10 @@ namespace CavesOfOoo.Rendering
                 { grasses++; if (ReferenceEquals(selected.Owner, owner) && OrdinaryGrass(owner)) grass = owner; }
             }
             int mask = 0;
-            if (DisclosedDryBank(zone, x, y - 1)) mask |= 1;
-            if (DisclosedDryBank(zone, x + 1, y)) mask |= 2;
-            if (DisclosedDryBank(zone, x, y + 1)) mask |= 4;
-            if (DisclosedDryBank(zone, x - 1, y)) mask |= 8;
+            if (FlatPixelFloodWaterCatalog.DryBank(zone, x, y - 1)) mask |= 1;
+            if (FlatPixelFloodWaterCatalog.DryBank(zone, x + 1, y)) mask |= 2;
+            if (FlatPixelFloodWaterCatalog.DryBank(zone, x, y + 1)) mask |= 4;
+            if (FlatPixelFloodWaterCatalog.DryBank(zone, x - 1, y)) mask |= 8;
             tile = water[mask];
             // Preserve the existing water authority and disclosed bank geometry.
             // This material trial is ordinary Fen only, not a special-site expansion.
@@ -306,13 +306,6 @@ namespace CavesOfOoo.Rendering
             if (grasses == 1) representedGrass = grass;
             return true;
         }
-        bool DisclosedDryBank(Zone zone, int x, int y)
-        {
-            if (!ReadyCell(zone, x, y, out _) || !selector.TryResolve(zone, x, y, out var selected) || selected.Remembered) return false;
-            var coatings = zone.TileState.Get(x, y)?.Coatings;
-            return coatings == null || coatings.Count == 0;
-        }
-
         public bool TryGetSubjectSprite(Zone zone, Entity owner, int x, int y, out Sprite sprite)
         {
             sprite = null;

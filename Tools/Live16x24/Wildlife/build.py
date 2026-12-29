@@ -5,6 +5,8 @@ import sys
 from functools import partial
 from pathlib import Path
 
+import bodies
+import close
 import grazer
 import marsh
 import pack
@@ -32,11 +34,14 @@ ACTORS = {
 def pond(draw, local, i, t):
     image = Image.new("RGBA", (32, 32))
     pen = ImageDraw.Draw(image)
+    # Follow the sideways step. The vertical jump keeps its takeoff shadow.
+    dx = round(marsh.shuffle_x(t)) if i == 9 else 0
     for y, (x, w, a) in enumerate(
         [(3, 10, 82), (1, 14, 148), (2, 12, 194), (4, 10, 125)]
     ):
         pen.line(
-            (8 + x, 24 + y, 7 + x + w, 24 + y), fill=regional.rgba(regional.INK, a)
+            (8 + x + dx, 24 + y, 7 + x + w + dx, 24 + y),
+            fill=regional.rgba(regional.INK, a),
         )
     image.alpha_composite(draw("GinFrog", i, t, local), (0, 3))
     return image
@@ -44,7 +49,11 @@ def pond(draw, local, i, t):
 
 def sheets():
     for species, (kit, path) in ACTORS.items():
-        body = Image.open(SPRITES / (path + ".png")).convert("RGBA")
+        name = Path(path).name
+        if name in bodies.BODIES:
+            body = bodies.draw(name)
+        else:
+            body = Image.open(SPRITES / (path + ".png")).convert("RGBA")
         yield species, partial(kit.draw, species, body=body)
         if kit == grazer:
             for dusk in (False, True):
@@ -64,18 +73,74 @@ def sheets():
             yield species + "-Grove", partial(kit.draw, species, body=local)
 
 
+def close_quarters(folder):
+    # Keep these in the same order as FieldBehaviorArt.Watch.CloseRow.
+    context = folder / "Context"
+    context.mkdir(exist_ok=True)
+    strips = (
+        (close.pounce, "furrowstalker", pack.Stage),
+        (close.lure, "pricklebrow_gecko", marsh.Pen),
+        (close.stalk, "pricklebrow_gecko", marsh.Pen),
+        (close.silver_catch, "riverwarden", marsh.Pen),
+    )
+    atlas = Image.new("RGBA", (576, 64 * len(strips)))
+    for row, (act, species, stage) in enumerate(strips):
+        body = bodies.draw(species)
+        seen = set()
+        for j in range(36):
+            pen = stage()
+            if j in (0, 35):
+                pen.im.paste(body, (8, 8))
+            else:
+                act(pen, body, j / 35)
+            x0, y0, x1, y1 = pen.im.getbbox()
+            assert 8 <= x0 and x1 <= 24 and 4 <= y0 and y1 <= 28, (act.__name__, j)
+            seen.add(pen.im.tobytes())
+            atlas.paste(pen.im, (32 * (j % 18), 64 * row + 32 * (j // 18)))
+        assert len(seen) >= 8, act.__name__
+    atlas.save(context / "CloseQuarters.png", optimize=True)
+
+
+def herd_sheet(folder, name, draw, rest):
+    """Two actions can pass through a neighbor directly in front of a grazer."""
+    atlas = Image.new("RGBA", (576, 128))
+    for row, index in enumerate((0, 8)):
+        poses = set()
+        for j in range(36):
+            frame = rest if j in (0, 35) else draw(index, j / 35, herd=True)
+            x, y, right, bottom = frame.getbbox()
+            assert x >= 8 and right <= 24 and y >= 4 and bottom <= 28, (name, index, j)
+            poses.add(frame.tobytes())
+            atlas.paste(frame, (32 * (j % 18), 64 * row + 32 * (j // 18)))
+        assert len(poses) >= 8, (name, index)
+    atlas.save(folder / "Context" / (name + "-Herd.png"), optimize=True)
+
+
 def build(folder):
     folder.mkdir(exist_ok=True, parents=True)
+    rest = folder / "Bodies"
+    rest.mkdir(exist_ok=True)
+    for name in bodies.BODIES:
+        bodies.draw(name).save(rest / ("wild_" + name + ".png"), optimize=True)
+    close_quarters(folder)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))
         seen = set()
         rest = draw(0, 0)
+        if name.startswith("ReedbackGrazer"):
+            herd_sheet(folder, name, draw, rest)
         diversity = []
         for i in range(10):
             poses = []
             for j in range(36):
                 frame = rest if j in (0, 35) else draw(i, j / 35)
                 assert frame.mode == "RGBA" and frame.size == (32, 32)
+                if name.startswith("GinFrog") and i == 5 and 10 <= j <= 26:
+                    # Sleepy Pile. No strip of scenery between the brood
+                    # and the adult as the eyes close under their weight.
+                    alpha = frame.getchannel("A")
+                    _, top, _, bottom = alpha.getbbox()
+                    assert all(alpha.getprojection()[1][top:bottom]), (name, i, j)
                 poses.append(frame.tobytes())
                 atlas.paste(frame, ((j % 18) * 32, (i * 2 + j // 18) * 32))
             signature = tuple(poses)
