@@ -20,11 +20,26 @@ At normal zoom the player must immediately find the gold hood, nearby threats, t
 - **Focused correction.** Reproduce the defect, make the smallest effective change and replay the matched shot and adjacent states. Check other users of any shared code or sheet. Expand testing in proportion to the affected area. A local edit does not require the full survey. Benchmark changes to rendering cost on the affected routes.
 - **Review or study.** Return findings or labeled concepts within the requested scope. Leave production assets unchanged.
 
+### Start a new Beating branch from remote main
+
+Create a dedicated feature branch **from the freshly fetched `origin/main`** in a separate worktree. Local `main` may contain unrelated work or lag behind. Check `git worktree list`, `git branch --all` and available disk space first. On resume, reuse the existing Beating branch, worktree and progress record. For a new overhaul, run this from the repository root with an unused branch name and path.
+
+```sh
+git fetch origin &&
+  git worktree add --quiet --no-track -b feature/beating-visual-overhaul ../caves-of-ooo-beating origin/main &&
+  cd ../caves-of-ooo-beating &&
+  git rev-parse HEAD origin/main
+```
+
+Verify that both commit IDs match, record that baseline and work in the new worktree. If disk space is tight, add `--no-checkout` to the worktree command above. In the new worktree run `git sparse-checkout set --cone Assets Packages ProjectSettings Tools Lore Docs/Verification/BeatingRelief Docs/Verification/FrameStudy/Forest` followed by `git checkout`. Add other reference and source directories as needed with `git sparse-checkout add`.
+
+Preserve commits and unfinished edits. If publication is requested, push the feature branch under its own name. Merge into `main` only when explicitly requested.
+
 ### Start with the world
 
 - The playable desert is **`BiomeType.Beating`** on the authored surface. Trace [world addresses](Assets/Scripts/Gameplay/World/Map/WorldMapAuthoring.cs) through `OverworldZoneManager.CreateBeatingPipeline`. The separate `BiomeType.Desert` and shared `DesertBuilder` reach other content. A global sand edit can change other regions.
 - Read the [canon guide](Lore/10_Bible.md), [Tent-Right](Lore/Factions/07_TentRight.md), [oath of the cloth](Lore/Codex/04_TentRightOath.md) and [history of the ruins](Lore/History/03_History.md). Check them against [The Beating's composition](Docs/BEATING-COMPOSITION.md), [prior gameplay](Docs/Verification/BeatingRelief/README.md) and current owners. Older proposals and voxel studies can describe different rules. Keep the purpose of pre-Felling ruins uncertain.
-- The Grovelands lessons are documented in [light](Docs/Verification/FrameStudy/Forest/Canopy/README.md), [overlap](Docs/Verification/FrameStudy/Forest/Overlap/README.md), [rarity](Docs/Verification/FrameStudy/Forest/Sparse/README.md) and [the platform correction](Docs/Verification/FrameStudy/Forest/Quiet/README.md). The later regional work is on `feature/grovelands-composition`. If absent locally, inspect the reference revision with `git show c839e1fde:Docs/GROVELANDS-COMPOSITION.md` and `git show c839e1fde:Docs/Verification/FrameStudy/Forest/Region/Anchors/README.md` where available. Check which features actually exist on the working branch.
+- The Grovelands lessons are documented in [light](Docs/Verification/FrameStudy/Forest/Canopy/README.md), [overlap](Docs/Verification/FrameStudy/Forest/Overlap/README.md), [rarity](Docs/Verification/FrameStudy/Forest/Sparse/README.md) and [the platform correction](Docs/Verification/FrameStudy/Forest/Quiet/README.md). Study the [regional composition](Docs/GROVELANDS-COMPOSITION.md), [trail comparisons](Docs/Verification/FrameStudy/Forest/Region/README.md) and [landmark walks](Docs/Verification/FrameStudy/Forest/Region/Anchors/README.md) on the same baseline.
 
 ### Art direction to explore
 
