@@ -1,0 +1,107 @@
+Shader "Hidden/CavesOfOoo/BeatingBank"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Desert shelf", 2D) = "white" {}
+        [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
+        _Feet ("Traveler below the lip", Vector) = (-100,-100,0,0)
+        _Plants ("Disclosed surfaces", 2D) = "black" {}
+        _Sail ("First cloth tile, offset, dry", Vector) = (-32,0,0,0)
+        _Wind ("Direction, strength, phase", Vector) = (1,0,0,0)
+        _Seconds ("Presentation clock", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" }
+        Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha
+        Cull Off ZWrite Off
+        Pass
+        {
+            Tags { "LightMode"="Universal2D" }
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma target 3.0
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
+            struct Attributes { COMMON_2D_INPUTS half4 color : COLOR; };
+            struct Varyings
+            {
+                COMMON_2D_OUTPUTS
+                half4 color : COLOR;
+                float2 pixel : TEXCOORD1;
+            };
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
+            TEXTURE2D(_Plants);
+            SAMPLER(sampler_Plants);
+            float4 _MainTex_TexelSize;
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Color;
+                float4 _Feet, _Wind, _Sail;
+                float4 _Plants_TexelSize;
+                float4x4 _WorldToMap;
+                float _Seconds;
+            CBUFFER_END
+
+            Varyings Vert(Attributes v)
+            {
+                UNITY_SETUP_INSTANCE_ID(v);
+                SetUpSpriteInstanceProperties();
+                v.positionOS=UnityFlipSprite(v.positionOS,unity_SpriteProps.xy);
+                Varyings o=CommonUnlitVertex(v);
+                o.color=v.color*_Color*unity_SpriteColor;
+                o.pixel=mul(_WorldToMap,float4(TransformObjectToWorld(v.positionOS),1)).xy*16;
+                return o;
+            }
+
+            // A short stream skims the top, breaking into grains at the tail.
+            // Compute on the integer map grid, independent of the slice below.
+            half Sand(float2 p,float lift)
+            {
+                float across=dot(p,float2(-_Wind.y,_Wind.x));
+                float phase=.025*dot(p,_Wind.xy)+_Wind.w;
+                float eddy=sin(.71*_Seconds-.39*phase+.017*across);
+                float front=1.93*_Seconds-phase+.58*eddy;
+                float gust=smoothstep(-.3,.94,sin(front+.42*sin(front)));
+                float along=p.x*(_Wind.x<0 ? -1 : 1);
+                float t=floor(_Seconds*14);
+                float stream=frac((along-4*t+p.y*.78)*.0108);
+                float tail=1-smoothstep(.0,.42,stream);
+                float n=frac(52.982*frac(dot(p,float2(.06711,.005837))-t*.161));
+                float h=3+floor(.9+sin(.082*along-.27*t));
+                float delta=abs(lift-h);
+                float fine=delta<.5 ? .86 : delta<1.5 ? .35 : .10;
+                return (half)((n<fine*tail ? 1 : 0)*gust*saturate(_Wind.z*1.42));
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                float2 p=floor(i.pixel)+.5;
+                const float2 size=float2(16,48);
+                float2 atlas=floor(i.uv*_MainTex_TexelSize.zw/size);
+                float slot=atlas.x+16*atlas.y;
+                float h=floor(i.uv.y*_MainTex_TexelSize.w)-48*atlas.y-18;
+                if(slot>=_Sail.x && slot<_Sail.x+27 && _Sail.y>0)
+                {
+                    float shifted=slot+_Sail.y;
+                    float row=floor(shifted/16);
+                    i.uv+=(float2(shifted-16*row,row)-atlas)*size*_MainTex_TexelSize.xy;
+                }
+                half4 bank=CommonUnlitFragment(i,i.color);
+                if(_Sail.z>0 && h>=2 && h<7 && bank.a>.5)
+                {
+                    float2 cell=floor((p-float2(0,h+18))/float2(16,24));
+                    float value=round(255*SAMPLE_TEXTURE2D(_Plants,sampler_Plants,(cell+.5)*_Plants_TexelSize.xy).a);
+                    if(value==12)
+                        bank.rgb=lerp(bank.rgb,half3(1,.84,.52)*i.color.rgb,.74h*Sand(p,h));
+                }
+                float2 d=p-_Feet.xy;
+                half side=1-smoothstep(6,15,abs(d.x));
+                half body=smoothstep(1.5,4,d.y)*(1-smoothstep(20,25,d.y));
+                bank.a*=1-.93h*side*body;
+                return bank;
+            }
+            ENDHLSL
+        }
+    }
+}

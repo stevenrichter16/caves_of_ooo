@@ -12,7 +12,7 @@ namespace CavesOfOoo.Rendering
         Tile[] clothTiles;
         Tile ribs;
         int condition;
-        int DuneFrames=>peg==null ? 1 : 28;
+        int DuneFrames=>peg==null ? 1 : 1+27*(Desert ? BeatingForms.Folds.Length : 1);
         internal bool IsAwning(Entity e)=>e==awning;
 
         void LocateAwning(Zone zone)

@@ -20,8 +20,9 @@ namespace CavesOfOoo.Rendering
         void Peg(int x,int y,int h,int toe)
         {
             int d=Math.Sign(toe-x);
-            Line(x,y+4,toe,h-1,Rope);
-            Line(x,y+5,toe,h,Tallow);
+            Line(x,y+4,toe,h-1,Soot);
+            Line(x+d,y+4,toe+d,h-1,Rope);
+            Line(x+d,y+4,x+2*d,y+10,Tallow);
             Rect(toe-1,h-3,3,5,Soot);
             Row(toe-1,h-2,3,Flax);
             Row(toe,h-1,1,Hide);

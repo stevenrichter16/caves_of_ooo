@@ -7,6 +7,26 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class ArchwayArt
     {
         internal readonly bool Desert;
+        int indigo=-32;
+
+        internal Vector4 Breeze(float time,Vector4 wind,bool wet)
+        {
+            int pose=0;
+            if(indigo>=0 && condition>0)
+            {
+                // The same propagating front as the leaves and grains.
+                // Sample once at the knot so all nine pieces stay registered.
+                float x=peg.X*16+21, y=(Zone.Height-1-peg.Y)*24+42;
+                float along=.025f*(x*wind.x+y*wind.y)+wind.w;
+                float across=-x*wind.y+y*wind.x;
+                float eddy=Mathf.Sin(.71f*time-.39f*along+.017f*across);
+                float front=1.93f*time-along+.58f*eddy;
+                float swell=.70f+.30f*Mathf.Sin(1.17f*time-.79f*along-.009f*across);
+                int phase=Mathf.FloorToInt(front*(16/Mathf.PI))+7;
+                pose=BeatingForms.FoldAt(phase,swell*wind.z);
+            }
+            return new Vector4(indigo,pose*27,wet?0:1,0);
+        }
 
         // Sprites belonging to the nine actual upper cells. The visible
         // surface under the cloth is copied from the local run, including its
@@ -14,11 +34,17 @@ namespace CavesOfOoo.Rendering
         void IndigoTiles(Color32[] data)
         {
             var cloth=new BeatingForms(48,72);
+            indigo=tiles.Count;
+            for(int pose=0;pose<BeatingForms.Folds.Length;pose++)
             for(int k=0;k<27;k++)
             {
                 int col=k%3, row=k/3%3;
-                if(k%9==0) cloth.Indigo(k/9);
-                var brush=new Painter(data,tiles.Count,frameHeight);
+                if(k%9==0)
+                {
+                    var fold=BeatingForms.Folds[pose];
+                    cloth.Indigo(k/9,fold.tip,fold.belly);
+                }
+                var brush=new Painter(data,indigo+pose*27+k,frameHeight);
                 if(Floor.TryGetValue((peg.X+col-1,peg.Y+1-row),out var deck))
                 {
                     var rect=deck.sprite.rect;
@@ -26,7 +52,8 @@ namespace CavesOfOoo.Rendering
                     brush.CopyFace(new Painter(data,slot,frameHeight));
                     brush.Awning(cloth,col,row);
                 }
-                clothTiles[k]=Frame();
+                // Only the resting set needs Tile and Sprite instances.
+                if(pose==0) clothTiles[k]=Frame();
             }
         }
 

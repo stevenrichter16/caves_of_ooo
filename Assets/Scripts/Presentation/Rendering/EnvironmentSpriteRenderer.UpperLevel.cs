@@ -88,8 +88,8 @@ namespace CavesOfOoo.Rendering
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
             bool grove=(zone.HasLoamyard || zone.HasSpringwell || zone.HasMossreach || zone.HasSporewalk) &&
                 !zone.HasSupplyYard;
-            if (grove && upperArt.Style==PlatformArtMode.Original &&
-                Resources.Load<Shader>("GroveBank") is { } bankShader)
+            if ((grove || upperArt.Desert) && upperArt.Style==PlatformArtMode.Original &&
+                Resources.Load<Shader>(upperArt.Desert ? "BeatingBank" : "GroveBank") is { } bankShader)
             {
                 groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
                 groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
@@ -280,6 +280,12 @@ namespace CavesOfOoo.Rendering
                 var stand = profile == Shrub ? new Stand(owner,tile,tint) :
                     Walker(owner) ? new Stand(owner,null,tint) : default;
                 PaintStand(pos, visible ? deck : null, stand, plants.a, ref profile, true);
+                // The existing disclosed mask lets an actual solid sand
+                // lip take the wind. Stop at the throat and both cheeks.
+                if(profile==0 && upperArt.Desert && upperZone.HasDunePass && visible &&
+                    deck is { IsVisible:true,Explored:true,IsInterior:false } && !span &&
+                    !plan.TryStair(x,y,out _) && !plan.TrySupport(x,y+1,out _) &&
+                    !(hasCut && floor==cut.tile)) profile=SandLip;
                 windDirty |= plants.a != profile;
                 plants.a = profile;
                 if(PutUpper(upperObjects,pos,tile,tint) && tile)

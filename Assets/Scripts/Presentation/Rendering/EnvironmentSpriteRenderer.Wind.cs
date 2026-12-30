@@ -15,7 +15,9 @@ namespace CavesOfOoo.Rendering
         bool windDirty;
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
-        const byte WaterSurface = 10, InletVerge = 11;
+        const byte WaterSurface = 10, InletVerge = 11, SandLip = 12;
+        static readonly int Sail = Shader.PropertyToID("_Sail");
+        bool wetLip;
         // Upper bit of the two native ground profiles only. A remembered
         // surface, a coating and a tile with custom art cannot opt in.
         const byte ForestBed = 16;
@@ -168,7 +170,7 @@ namespace CavesOfOoo.Rendering
                     occupied.r |= art.r;
                     occupied.g |= art.g;
                     occupied.b |= art.b;
-                    occupied.a |= art.a;
+                    if(art.a!=SandLip) occupied.a |= art.a;
                 }
             }
             // Bare sand still has a breeze even if no wind material is needed.
@@ -180,7 +182,9 @@ namespace CavesOfOoo.Rendering
                 targetWind = next;
                 windChange = time;
             }
-            if ((occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
+            wetLip=rain;
+            bool bank=groveBank && upperArt?.Desert==true && upperZone==zone && zone.HasDunePass;
+            if (!bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
             if (!windMask)
             {
                 windMask = new Texture2D(Zone.Width, Zone.Height, TextureFormat.RGBA32, false, true)
@@ -196,6 +200,7 @@ namespace CavesOfOoo.Rendering
                 windMask.Apply(false, false);
                 windDirty = false;
             }
+            if(bank) groveBank.SetTexture("_Plants",windMask);
             if (brushDirty)
             {
                 brushMap.Apply(false, false);
@@ -233,6 +238,12 @@ namespace CavesOfOoo.Rendering
         {
             AdvanceWaterSteps(time);
             var wind = WindAt(time);
+            if(groveBank && upperArt?.Desert==true && upperZone.HasDunePass)
+            {
+                groveBank.SetVector(Sail,upperArt.Breeze(time,wind,wetLip));
+                groveBank.SetFloat(WindClock,time);
+                groveBank.SetVector(WindVector,wind);
+            }
             turfWind.Frame(time, wind);
             vergeWind.Frame(time, wind);
             plantWind.Frame(time, wind);
