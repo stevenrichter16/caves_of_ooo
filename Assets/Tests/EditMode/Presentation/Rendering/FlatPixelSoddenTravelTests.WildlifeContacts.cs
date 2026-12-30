@@ -671,11 +671,22 @@ namespace CavesOfOoo.Tests
         [TestCase("PrickleBrowGecko", "2.3", WildlifeStrikeArt.Gecko)]
         public void WildlifeContactTucksAgainstEitherNeighborOrFog(string id, string region, int row)
         {
+            var prior = TurnManager.Active;
+            try { CheckCornerOccupancy(id, region, row); }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        void CheckCornerOccupancy(string id, string region, int row)
+        {
             zone = Attach("Overworld." + region + ".0");
             Add("Grass");
             var actor = Add(id);
             var target = Add("Player", X - 1, Y - 1);
             using var paint = new Paint(world, zone);
+            // Match the day rows under test. Paint constructs its own clock.
+            var clock = new TurnManager();
+            typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, 3610);
+            Assert.AreEqual(3610, WorldClock.CurrentTick);
             var env = BindStrikes(paint);
             var advance = StrikeClock(env);
             var sample = WildlifeSampler(paint);
