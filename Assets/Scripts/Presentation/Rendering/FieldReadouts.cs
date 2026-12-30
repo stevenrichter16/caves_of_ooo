@@ -20,9 +20,9 @@ namespace CavesOfOoo.Rendering
 
         internal FieldReadouts(int capacity)
         {
-            tiles=new Tile[capacity];
+            tiles=new Tile[capacity+1];
             keys=new (string,string,bool,int,bool,bool)[capacity];
-            sheet=new Texture2D(Width,capacity*Height,TextureFormat.RGBA32,false)
+            sheet=new Texture2D(Width,tiles.Length*Height,TextureFormat.RGBA32,false)
             {
                 name="Field readouts",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,
                 hideFlags=HideFlags.HideAndDontSave
@@ -86,6 +86,30 @@ namespace CavesOfOoo.Rendering
             map.SetTileFlags(pos,TileFlags.None);
             map.SetTransformMatrix(pos,Matrix4x4.identity);
             map.SetColor(pos,Color.white);
+        }
+
+        // The ordinary dash spans the whole torso. In the desert keep
+        // it in the upper corner of the recipient's cell, rimmed for glare.
+        internal Tile Miss()
+        {
+            int index=tiles.Length-1;
+            if (tiles[index]) return tiles[index];
+            Array.Clear(pixels,0,pixels.Length);
+            var shadow=new Color32(39,28,44,255);
+            var silver=new Color32(228,234,218,255);
+            for(int y=21;y<=23;y++)
+            for(int x=9;x<=15;x++)
+                pixels[Width*y+x]=y==22 && x>9 && x<15 ? silver : shadow;
+            sheet.SetPixels32(0,Height*index,Width,Height,pixels);
+            dirty=true;
+            var sprite=Sprite.Create(sheet,new Rect(0,Height*index,16,Height),
+                new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            sprite.name="Miss"; sprite.hideFlags=HideFlags.HideAndDontSave;
+            var tile=ScriptableObject.CreateInstance<Tile>();
+            tile.name=sprite.name; tile.sprite=sprite;
+            tile.colliderType=Tile.ColliderType.None;
+            tile.hideFlags=HideFlags.HideAndDontSave;
+            return tiles[index]=tile;
         }
 
         internal void Flush()

@@ -1148,10 +1148,12 @@ namespace CavesOfOoo.Rendering
         {
             if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
                 return;
-            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura);
+            bool miss = CompactReadouts && !particle.IsAura && particle.Glyph=='-' && particle.ColorString=="&y"
+                && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
+            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss);
         }
 
-        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null)
+        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null, bool miss = false)
         {
             if (_tilemap == null || _currentZone == null || !_currentZone.InBounds(x, y))
                 return;
@@ -1175,13 +1177,18 @@ namespace CavesOfOoo.Rendering
             if(!Village3DProjection.Finite(offset.x)||!Village3DProjection.Finite(offset.y)||!Village3DProjection.Finite(offset.z))offset=Vector3.zero;
             if (NativeFrame?.TryDraw(x, y, readoutCell ? ' ' : glyph, colorString,offset) == true)
             { _tilemap.SetTile(tilePos, null); return; }
+            if (miss)
+            {
+                panels ??= new FieldReadouts(MaxEventTexts);
+                tile = panels.Miss();
+            }
             _tilemap.SetTile(tilePos, tile);
             _tilemap.SetTileFlags(tilePos, TileFlags.None);
             // Reset every draw: explicit feedback can reuse an aura cell within
             // this frame, or after the coordinator returns to fallback presentation.
             if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
             _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform : Matrix4x4.Translate(new Vector3(offset.x,offset.z,0)));
-            _tilemap.SetColor(tilePos, QudColorParser.Parse(colorString));
+            _tilemap.SetColor(tilePos, miss ? Color.white : QudColorParser.Parse(colorString));
         }
 
         private bool ComputeHasBlockingFx()
