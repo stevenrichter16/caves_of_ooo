@@ -63,6 +63,13 @@ namespace CavesOfOoo.Rendering
                     Start(Track+Cookfire-BrushFire+i);CoalBed(i==1);
                     Start(Track+Fracture-BrushFire+i);Foot();Forms.Fracture(i==1);Stamp();
                 }
+            if (openFlats)
+                for(int i=0;i<4;i++)
+                {
+                    Start(Track+Sentry-BrushFire+i);
+                    Forms.Sentry(i<2,(i&1)!=0);
+                    Stamp();
+                }
             Landmarks();
             MineralRim();
             PeatWorksFigures.Draw(pixels,Width,Hood,0,0);

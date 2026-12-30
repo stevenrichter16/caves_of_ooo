@@ -9,6 +9,47 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
         [Test]
+        public void OnlyTheCanonicalLivingGuardShowsItsHelmetAndBlade()
+        {
+            Add("Sand");
+            var actor=Add("SkeletalSentry");
+            var head=actor.GetPart<Body>().GetPartByType("Head");
+            var render=actor.GetPart<RenderPart>();
+            Assert.AreEqual("IronHelmet",head.Equipped?.BlueprintName);
+            Assert.AreEqual("BoneBlade",actor.GetProperty("NaturalWeapon"));
+            Assert.True(View().NativeForeground);
+            using var paint=new Paint(world,zone);
+            Tile Body()
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+                return paint.At(X,Y);
+            }
+            render.VisualFacing=EntityVisualFacing.East;
+            var east=Body();
+            Assert.AreEqual("The Beating",east.sprite.texture.name);
+            Assert.AreEqual(new Vector2(16,24),east.sprite.rect.size);
+            Assert.AreEqual(FilterMode.Point,east.sprite.texture.filterMode);
+            render.VisualFacing=EntityVisualFacing.West;
+            var west=Body();
+            Assert.AreNotSame(east,west);
+            Assert.True(actor.GetPart<InventoryPart>().UnequipFromBodyPart(head));
+            var bare=Body();
+            Assert.AreNotSame(west,bare);
+            Assert.AreSame(west.sprite.texture,bare.sprite.texture);
+            zone.GetCell(X,Y).IsVisible=false;
+            Assert.IsNull(Body());
+            zone.GetCell(X,Y).IsVisible=true;
+            Assert.AreSame(bare,Body());
+            render.VisualVariant="unique";
+            Assert.AreNotSame(bare,Body());
+            render.VisualVariant=null;
+            Assert.AreSame(bare,Body());
+            Assert.True(zone.RemoveEntity(actor));
+            Assert.IsNull(Body());
+        }
+
+        [Test]
         public void AVisibleMissClearsTheHoodAndLeavesTheLegacyDashAlone()
         {
             var grid=new GameObject("Beating miss",typeof(Grid));

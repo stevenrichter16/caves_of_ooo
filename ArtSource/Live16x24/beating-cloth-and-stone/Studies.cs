@@ -156,6 +156,8 @@ namespace CavesOfOoo.Rendering
             More(args[0]);
             Motion(args[0]);
             StudyCairns(args[0]);
+            StudyWatch(args[0]);
+            StudyBlades(args[0]);
             StudyPalms(args[0]);
             StudyCrests(args[0]);
             StudySteps(args[0]);

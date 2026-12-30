@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
         // Additional native drawings occupy spare slots at the end of the
         // first uploaded page. Keep all existing page IDs and seeds.
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
-            Fracture=Cookfire+2, ExtraSlots=HeatFrames+4;
+            Fracture=Cookfire+2, Sentry=Fracture+2, ExtraSlots=HeatFrames+8;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -435,6 +435,18 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            // The wild fauna catalog has already checked the exact living
+            // body. A custom appearance, glyph or unrelated ruin keeps its art.
+            if (openFlats && e.BlueprintName=="SkeletalSentry" && flat.NativeForeground
+                && flat.ForegroundTile.sprite && flat.ForegroundTile.sprite.name=="Live16x24 wild skeletal_sentry"
+                && e.GetProperty("NaturalWeapon")=="BoneBlade" && e.GetStatValue("Hitpoints")>0
+                && zone.GetCell(x,y) is { IsVisible:true,Explored:true } site
+                && site.GetTopVisibleObject()==e && zone.GetEntityCell(e)==site
+                && e.GetPart<CavesOfOoo.Core.Body>() is { } skeleton
+                && skeleton.GetPartByType("Head") is { } head
+                && (head.Equipped==null || head.Equipped.BlueprintName=="IronHelmet")
+                && e.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null)
+                return Get(Sentry+(head.Equipped==null?2:0)+(r.VisualFacing==EntityVisualFacing.West?1:0));
             if (openFlats && e.BlueprintName=="Campfire" && FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(e) &&
                 zone.GetCell(x,y) is { IsVisible:true,Explored:true } hearth && zone.GetEntityCell(e)==hearth)
                 return Get(Cookfire+(LiveCampfire(e)?1:0));
@@ -610,8 +622,16 @@ namespace CavesOfOoo.Rendering
         {
             if (!openFlats || owner?.BlueprintName is "DuneCrest" or "SandstoneWall" or "StoneWall")
                 return Tint(t,color);
+            // Iron and bone keep a readable edge against blue vault walls.
+            // Preserve the ordinary sprite tint and any live status cue.
+            if (owner?.BlueprintName=="SkeletalSentry" && IsSentry(t))
+                return color*Color.Lerp(Color.white,standingLight,.42f);
             return TintMaterial(t,color,owner?.BlueprintName=="BrinePool" ? waterLight : standingLight);
         }
+
+        internal bool IsSentry(Tile tile)
+            => openFlats && tile && (tile==tiles[Sentry] || tile==tiles[Sentry+1]
+                || tile==tiles[Sentry+2] || tile==tiles[Sentry+3]);
 
         Color TintMaterial(Tile t,Color color,Color grade)
         {
