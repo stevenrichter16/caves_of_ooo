@@ -191,26 +191,30 @@ namespace CavesOfOoo.Rendering
             Row(12,8,3,0x845d64);P(13,9,0x9f7a71);
             // Preserve local wear through the worn part of the weave.
             if(!tent) { WearThrough(surface,false);return; }
-            Rect(0,0,16,22,Fold);
-            Row(0,0,16,Hair);
-            Rect(1,2,14,18,Warp);
-            Row(2,4,12,Selvedge);Row(2,17,12,Selvedge);
-            for(int x=1;x<16;x+=13)
+            // A mat seen from above. Lose the long bright uprights that
+            // made this look like a door. Let the loose warp splay at the
+            // foot so it still reads on either side of occupied boots.
+            for(int y=0;y<21;y++)
             {
-                Rect(x,1,1,20,Selvedge);
-                for(int y=3;y<20;y+=5)
-                {
-                    P(x,y,Rebound);P(x,y+1,Hemp);P(x==1?2:13,y+2,Slate);
-                }
+                int inset=y<3?3:y<8?2:y<14?1:0;
+                Row(inset,y,16-2*inset,y<3?Hair:y<7?Fold:y<12?Warp:0x515988);
             }
+            Row(3,6,8,0x39416a);
+            Row(2,10,5,Selvedge);Row(9,9,5,Selvedge);
             WearThrough(surface,true);
-            Row(0,18,16,Fold);
-            Row(0,19,16,Cherry);Row(0,20,16,Rebound);
-            for(int x=1;x<16;x+=3)
+            Row(1,16,14,Warp);Row(0,17,16,Slate);
+            Row(0,18,16,0x3d406c);Row(0,19,16,Cherry);
+            Row(0,20,16,Rebound);
+            for(int x=0;x<16;x+=3)
             {
-                P(x,19,Hemp);
-                P(x+1,22,Rebound);P(x,22,x%2==0?Fold:Hemp);
+                P(x,18,Knot);
+                if(x<15) P(x+1,19,Hemp);
+                int end=x==3 || x==9?22:23;
+                Rect(x,21,1,end-20,x%2==0?Hemp:Slate);
+                P(x,21,Knot);
+                if(x<15) P(x+1,21,Fold);
             }
+            P(1,20,Knot);P(14,20,Knot);
         }
 
         void WearThrough(int surface,bool tent)

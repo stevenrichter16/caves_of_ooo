@@ -16,6 +16,29 @@ namespace CavesOfOoo.Rendering
             {
                 if (t < 0 || t >= .94f) return;
                 int floor = y < 44 ? 21 : y > 67 ? 69 : 45;
+                // A surviving side panel strains between two points on
+                // its hem. When it parts, the strip curls over and falls.
+                // Stay inside the former panel and clear of the hand.
+                if (x > 80 && floor == 45)
+                {
+                    float f = Mathf.Min(1, t * 1.22f);
+                    int a = R(255 * (1 - Smooth(.5f, 1f, f)));
+                    int bow = R(4 * (1 - f) * (1 - f));
+                    int head = x + 2 + (tear ? R(6 * f) : 0);
+                    int mid = head + bow;
+                    int pivot = y - (tear ? R(7 * f * f) : 0);
+                    int upper = tear ? pivot + 6 - R(5 * f) : y + 6;
+                    int lower = tear ? pivot - 4 + R(3 * f) : y - 5;
+                    for (int u = -1; u <= 2; u++)
+                    {
+                        int ink = u == 1 ? 0x656c9d : u == 0 ? 0x464776 : 0x241c36;
+                        front.Line(head + u, upper, mid + u, pivot, ink, 1, a);
+                        front.Line(mid + u, pivot, head + u + 1, lower, ink, 1, a);
+                    }
+                    front.Line(head, upper, mid, pivot + 1, 0xb37359, 1, a);
+                    front.Dot(mid, pivot + 1, 0xf3ce89, a);
+                    front.Line(mid - 1, pivot, mid + 1, pivot - 1, 0x9a3e47, 1, a);
+                }
                 for (int i = 0; i < (tear ? 3 : 2); i++)
                 {
                     float f = (1.08f + i * .13f) * t;

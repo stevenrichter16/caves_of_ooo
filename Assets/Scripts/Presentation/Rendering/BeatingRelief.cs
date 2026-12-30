@@ -637,16 +637,18 @@ namespace CavesOfOoo.Rendering
                 else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
                 // A shadow cannot confer shelter. Use the same interior
                 // bit as the glare rule, and only replace plain dry sand.
+                bool mat=false;
                 if(openFlats && !Polished && floorStyle is 1 or Track or Clay or Gravel or ChalkBed
                     && zone.GetCell(x,y) is { IsInterior:true,Explored:true,IsVisible:true }
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 {
-                    bool fabric=Meets(zone,x,y-1,GuestScreen) || Meets(zone,x-1,y,GuestScreen) ||
+                    mat=Meets(zone,x,y-1,GuestScreen) || Meets(zone,x-1,y,GuestScreen) ||
                         Meets(zone,x+1,y,GuestScreen) || Meets(zone,x,y+1,GuestScreen);
                     int profile=floorStyle switch {Track=>1,Clay=>2,Gravel=>3,ChalkBed=>4,_=>0};
-                    ground=Get(CoolFloor+2*profile+(fabric?1:0));
+                    ground=Get(CoolFloor+2*profile+(mat?1:0));
                 }
-                var sun=ground is BeatingFloorTile bed ? DryLight(bed) : light;
+                var sun=mat ? Color.Lerp(Color.white,standingLight,.71f)
+                    : ground is BeatingFloorTile bed ? DryLight(bed) : light;
                 tint=bare || (outlying && flat.AmbientBackdrop) ? sun : tint*sun;
             }
             int water=flat.Owner?.BlueprintName=="BrinePool" ? -1 : CoveredBrine(zone,x,y,flat.Owner);
@@ -685,6 +687,10 @@ namespace CavesOfOoo.Rendering
             // Preserve the ordinary sprite tint and any live status cue.
             if (owner?.BlueprintName=="SkeletalSentry" && IsSentry(t) || t && t==tiles[GuestKeeper])
                 return color*Color.Lerp(Color.white,standingLight,.42f);
+            // Lift the visible indigo edge out of the nearby remembered
+            // cloth at night. Retain any color already applied by the game.
+            if (t && owner?.BlueprintName=="TentWall" && IsGuestScreen(owner))
+                return TintMaterial(t,color,Color.Lerp(Color.white,standingLight,.58f));
             if (t && (t==tiles[GuestPole] || t==tiles[GuestWell]))
                 return color*Color.Lerp(Color.white,standingLight,.68f);
             return TintMaterial(t,color,owner?.BlueprintName=="BrinePool" ? waterLight : standingLight);
