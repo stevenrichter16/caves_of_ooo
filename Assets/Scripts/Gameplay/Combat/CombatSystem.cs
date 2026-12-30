@@ -382,6 +382,9 @@ namespace CavesOfOoo.Core
                 return new MeleeStrikeResult(MeleeStrikeOutcome.FullParry,provenance:provenance);
             }
 
+            // The blow has reached the defender. Armor can still stop it.
+            EntityVisualHooks.EmitMeleeContact(attacker, defender, zone);
+
             // Select hit location on defender
             BodyPart hitPart = null;
             Body defenderBody = defender.GetPart<Body>();

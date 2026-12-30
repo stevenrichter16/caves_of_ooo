@@ -211,6 +211,7 @@ namespace CavesOfOoo.Rendering
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
             EntityVisualHooks.AttackCallback -= OnWildlifeAttack;
+            EntityVisualHooks.MeleeContactCallback -= OnWildlifeContact;
             EntityVisualHooks.DamageCallback -= OnWildlifeDamage;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();

@@ -736,3 +736,32 @@ def spider(index, t, body):
     # End poses share BODY with the ordinary sprite. The layers articulate
     # around the same six supporting feet when a pair works the thread.
     return ACTIONS[index](round(t * 35))
+
+# Angular orchard-gold knees leave air above the ivory fangs. The
+# left foreleg drops below the other foot at rest.
+STAND = (
+    {
+        "k": "171420", "b": "433044", "d": "2f5c35", "g": "579843",
+        "m": "99cf50", "c": "c5eb78", "s": "aace82", "f": "ffefbf",
+        "e": "ff6035", "u": "942234", "r": "752843", "t": "2d1622",
+        "a": "e77838", "h": "ffce6e",
+    },
+    (
+        "................",
+        "......kkkk......",
+        "..gk.kcmmmk.kg..",
+        ".s.k.kmmggk.k.s.",
+        "k...kmmgggdk...k",
+        "....kdgggddk....",
+        ".hak.kdggdk.kah.",
+        "k...k.kkkk.k...k",
+        ".....krbbrk.....",
+        "....brekkerb....",
+        "..arbkuttukbra..",
+        ".h..kffkkffk..h.",
+        "k...g.f..f.g...k",
+        ".k.k........k.k.",
+        "...k............",
+        "................",
+    ),
+)

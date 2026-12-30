@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
             internal Cell From, To;
             internal double Started;
             internal int Frame, Phase;
-            internal bool Hit, Lethal;
+            internal bool Landed, Hit, Lethal;
         }
 
         WildlifeStrikeArt strikeArt;
@@ -47,7 +47,15 @@ namespace CavesOfOoo.Rendering
 
         void OnWildlifeDamage(Entity target, Entity source, Zone zone, int amount, bool lethal)
         {
-            if (amount <= 0 || zone == null || zone != foliageZone) return;
+            if (amount > 0) RegisterContact(source, target, zone, true, lethal);
+        }
+
+        void OnWildlifeContact(Entity actor, Entity target, Zone zone) =>
+            RegisterContact(actor, target, zone, false, false);
+
+        void RegisterContact(Entity source, Entity target, Zone zone, bool damage, bool lethal)
+        {
+            if (zone == null || zone != foliageZone) return;
             for (int i = strikes.Count - 1; i >= 0; --i)
             {
                 var s = strikes[i];
@@ -55,7 +63,8 @@ namespace CavesOfOoo.Rendering
                 // Unity frame. Count both hands, but only for this action.
                 if (s.Actor != source || s.Target != target || s.Frame != Time.frameCount ||
                     s.ActionId != MeleeStrikeScope.Current.ActionId) continue;
-                s.Hit = true;
+                s.Landed = true;
+                s.Hit |= damage;
                 s.Lethal |= lethal;
                 strikes[i] = s;
                 return;
@@ -186,7 +195,7 @@ namespace CavesOfOoo.Rendering
             {
                 tip = phase switch
                 {
-                    0 when north => straight ? new(8 * back, 5) : new(3 * dx, 9),
+                    0 when north => straight ? new(8 * back, row == WildlifeStrikeArt.Bat ? 6 : 5) : new(3 * dx, 9),
                     0 => straight ? new(6 * back, -7) : new(5 * dx, -9),
                     1 => new(straight ? 3 * back : dx, north ? 3 : -4),
                     _ => new(0, north ? 1 : -1)
@@ -248,7 +257,11 @@ namespace CavesOfOoo.Rendering
                     west = dx < 0 || (dx == 0 && body.StrikeRow != WildlifeStrikeArt.Hound);
                     body.StrikeMirror = !west;
                 }
-                int cel = StrikeCel(body.StrikeRow, s.Phase, s.Hit, dx, dy, west, out offset);
+                // A stopped blow reaches the unhurt body but springs away
+                // without the clamp. A damaging second hand keeps the clamp.
+                bool stopped = body.StrikeRow >= WildlifeStrikeArt.Hound && s.Landed && !s.Hit;
+                int phase = stopped && s.Phase == 1 ? 2 : s.Phase;
+                int cel = StrikeCel(body.StrikeRow, phase, s.Hit || stopped, dx, dy, west, out offset);
                 return strikeArt.Frame(body.StrikeRow, cel);
             }
             return null;

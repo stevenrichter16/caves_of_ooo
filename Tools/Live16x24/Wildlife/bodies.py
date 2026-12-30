@@ -117,14 +117,18 @@ BODIES = {
     "pricklebrow_gecko": pricklebrow.BODY,
     "brittle_hound": brine.BODY,
     "sima_steward": steward.BODY,
-    "cave_bat": roost.BODY,
-    "giant_spider": orchard.BODY,
+    "cave_bat": roost.PERCH,
+    "giant_spider": orchard.STAND,
 }
 
 
 def draw(name):
-    palette, rows = BODIES[name]
-    assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
+    return paint(BODIES[name])
+
+
+def paint(drawing):
+    palette, rows = drawing
+    assert len(rows) == 16 and all(len(row) == 16 for row in rows), drawing
     colors = {key: (*bytes.fromhex(value), 255) for key, value in palette.items()}
     colors["."] = (0, 0, 0, 0)
     result = Image.new("RGBA", (16, 16))

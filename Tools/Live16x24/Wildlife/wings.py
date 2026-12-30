@@ -9,8 +9,13 @@ from math import cos, pi, sin
 
 from PIL import Image, ImageDraw
 
+import bodies
 import roost
 from orchard import spider
+
+# The original upstroke supplies the hinges and eyes for the existing
+# flight sequences. Only the two standing holds use the new drawing.
+_BAT_FLIGHT = bodies.paint(roost.BODY)
 
 BEHAVIORS = {
     "GroveLanternMoth": [
@@ -629,7 +634,7 @@ def bat(index, t, body):
         right = min(7 * (reach + bank), span - x)
         reach, bank = (right + left) / 14, (right - left) / 14
     wing = Paper()
-    roost.membranes(wing, body, reach, tip, tilt, bank, fold, ears)
+    roost.membranes(wing, _BAT_FLIGHT, reach, tip, tilt, bank, fold, ears)
     if index == 7 and wet > 0.55:
         # The bead folds the near ear forward before the shake.
         wing.im.putpixel((18, 8), (0, 0, 0, 0))

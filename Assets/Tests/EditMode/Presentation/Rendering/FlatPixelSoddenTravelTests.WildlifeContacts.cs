@@ -114,6 +114,75 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        sealed class StopOnArmor : System.Random
+        {
+            public override int Next(int minValue, int maxValue) =>
+                maxValue == 21 ? 18 : minValue;
+            public override int Next(int maxValue) => maxValue == 20 ? 17 : 0;
+        }
+
+        [Test]
+        public void WildlifeContactSpringsBackOnRealArmorStopWithoutDamage()
+        {
+            zone = Attach("Overworld.6.5.0");
+            Add("Grass");
+            var actor = Add("GroveLanternMoth");
+            var target = Add("Player", X - 1, Y);
+            using var paint = new Paint(world, zone);
+            var env = BindStrikes(paint);
+            var rest = paint.At(X, Y);
+            var sample = WildlifeSampler(paint);
+            var advance = StrikeClock(env);
+            int hp = target.GetStatValue("Hitpoints");
+            var prior = EntityVisualHooks.MeleeContactCallback;
+            int contacts = 0;
+            try
+            {
+                // Even a throwing optional observer cannot redirect the strike.
+                EntityVisualHooks.MeleeContactCallback += (_, _, _) =>
+                {
+                    ++contacts;
+                    throw new System.InvalidOperationException("Test observer");
+                };
+                var outcome = CombatSystem.PerformSingleAttack(actor, target, null, true, zone,
+                    new StopOnArmor(), emitAttackVisual: true);
+                Assert.AreEqual(MeleeStrikeOutcome.ArmorStopped, outcome.Outcome);
+                Assert.Zero(outcome.ActualDamage);
+                Assert.AreEqual(1, contacts);
+                Assert.AreEqual(hp, target.GetStatValue("Hitpoints"));
+            }
+            finally { EntityVisualHooks.MeleeContactCallback = prior; }
+            double start = Time.unscaledTimeAsDouble;
+            sample(10000);
+            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Grove, 0);
+            advance(start + .075);
+            sample(10001);
+            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Grove, 2);
+            advance(start + .31);
+            sample(10002);
+            Assert.AreSame(rest, paint.At(X, Y));
+
+            // Coalesced hands. One penetrating hit is enough for a full clamp.
+            using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+            {
+                EntityVisualHooks.EmitAttack(actor, target, zone);
+                EntityVisualHooks.EmitMeleeContact(actor, target, zone);
+                EntityVisualHooks.EmitDamage(target, actor, zone, 1, false);
+                EntityVisualHooks.EmitMeleeContact(actor, target, zone);
+            }
+            advance(start + .075);
+            sample(10003);
+            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Grove, 1);
+
+            // A new action owns its own result even on the same screen frame.
+            using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                EntityVisualHooks.EmitAttack(actor, target, zone);
+            using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                EntityVisualHooks.EmitMeleeContact(actor, target, zone);
+            sample(10004);
+            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Grove, 5);
+        }
+
         [TestCase(-1)]
         [TestCase(1)]
         public void WildlifeContactCannotFreezeOnACounterhit(int side)
@@ -249,7 +318,7 @@ namespace CavesOfOoo.Tests
                             Assert.True(tip.Read(art.Frame(row, cel).sprite));
                             int x0 = Mathf.RoundToInt(16 * offset.x) - 8 - 16 * dx;
                             int y0 = Mathf.RoundToInt(16 * offset.y) - 4 + 24 * dy;
-                            int left = 0, right = 0, obscured = 0;
+                            int left = 0, right = 0, stillLeft = 0, stillRight = 0, obscured = 0;
                             for (int x = tip.Left; x <= tip.Right; ++x)
                             for (int y = tip.Foot; y <= tip.Crown; ++y)
                             {
@@ -260,6 +329,8 @@ namespace CavesOfOoo.Tests
                                 {
                                     if (hurt.Pixel(u, v).a > 0) ++left;
                                     if (hurt.Pixel(15 - u, v).a > 0) ++right;
+                                    if (still.Pixel(u, v).a > 0) ++stillLeft;
+                                    if (still.Pixel(15 - u, v).a > 0) ++stillRight;
                                     continue;
                                 }
                                 // A one-pixel interaction rim and one open
@@ -270,7 +341,11 @@ namespace CavesOfOoo.Tests
                                         (uint)(u+j) < 16 && v+k >= 10 && v+k < 14) ++obscured;
                             }
                             string note = $"row {row}, cel {cel}, target ({dx},{dy})";
-                            if (hit) Assert.Greater(Mathf.Min(left, right), 0, note);
+                            if (hit)
+                            {
+                                Assert.Greater(Mathf.Min(left, right), 0, note);
+                                Assert.Greater(Mathf.Min(stillLeft, stillRight), 0, "Armor stop " + note);
+                            }
                             else Assert.Zero(obscured, note);
                         }
                     }

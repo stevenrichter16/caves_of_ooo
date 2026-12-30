@@ -218,6 +218,7 @@ namespace CavesOfOoo.Core
         public static EntityInteractionVisualHandler InteractionCallback { get; set; }
         public static EntitySelfUseVisualHandler SelfUseCallback { get; set; }
         public static EntityAttackVisualHandler AttackCallback { get; set; }
+        internal static EntityAttackVisualHandler MeleeContactCallback { get; set; }
         internal static Action<MeleeSequence> MeleeSequenceCallback { get; set; }
 
         internal static MeleeSequence BeginMeleeSequence(Entity actor, Entity target, Entity weapon, Cell contact, MeleeAbility ability,
@@ -298,6 +299,12 @@ namespace CavesOfOoo.Core
             AttackCallback?.Invoke(attacker, defender, zone);
         }
 
+        internal static void EmitMeleeContact(Entity attacker, Entity defender, Zone zone)
+        {
+            try { MeleeContactCallback?.Invoke(attacker, defender, zone); }
+            catch (Exception) { /* A visual observer cannot interrupt damage resolution. */ }
+        }
+
         /// <summary>
         /// Begins a resolved spell's casting pose using captured aim coordinates.
         /// The target may already have moved or died; self-casts retain their facing.
@@ -362,6 +369,7 @@ namespace CavesOfOoo.Core
             MovedCallback = null;
             SlipCallback = null;
             AttackCallback = null;
+            MeleeContactCallback = null;
             MeleeSequenceCallback = null;
             InteractionCallback = null;
             SelfUseCallback = null;

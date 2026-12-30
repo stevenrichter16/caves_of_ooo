@@ -611,6 +611,7 @@ namespace CavesOfOoo.Rendering
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
             EntityVisualHooks.AttackCallback += OnWildlifeAttack;
+            EntityVisualHooks.MeleeContactCallback += OnWildlifeContact;
             EntityVisualHooks.DamageCallback += OnWildlifeDamage;
             EntityVisualHooks.InteractionCallback += OnFeeding;
             // A short disable clears the observers. The same visible tiles
@@ -624,6 +625,7 @@ namespace CavesOfOoo.Rendering
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
             EntityVisualHooks.AttackCallback -= OnWildlifeAttack;
+            EntityVisualHooks.MeleeContactCallback -= OnWildlifeContact;
             EntityVisualHooks.DamageCallback -= OnWildlifeDamage;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();

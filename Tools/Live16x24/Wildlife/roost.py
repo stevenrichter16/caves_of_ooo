@@ -38,6 +38,27 @@ BODY = (
         "................",
     ),
 )
+
+# Broad ears, braced wrists and open notches under the membrane.
+PERCH = (PALETTE, (
+    "....##....##....",
+    ".#..#p#..#p#..#.",
+    "##..#gd##dg#..##",
+    "#s#..######..#u#",
+    "#us#.#a##a#.#mu#",
+    "#vmu##r##r##umv#",
+    "#xxv##xdgx##vxx#",
+    "#..#mx####xm#..#",
+    "#...##xvvx##...#",
+    "#...#.#vv#.#...#",
+    "......#xx#......",
+    ".......##.......",
+    "................",
+    "................",
+    "................",
+    "................",
+))
+
 COLORS = {k: tuple(bytes.fromhex(v)) for k, v in PALETTE.items()}
 
 

@@ -22,8 +22,8 @@ def _paint(colors, pose):
 # Keep the inner fang visible when the pack hides the outer one.
 _BAT = {
     "#": (13, 8), "x": (9, 14), "v": (9, 13), "m": (10, 13),
-    "u": (9, 12), "s": (10, 12), "p": (14, 9), "d": (14, 10),
-    "g": (17, 10), "a": (14, 12), "r": (14, 13),
+    "u": (9, 12), "s": (10, 12), "p": (13, 9), "d": (14, 10),
+    "g": (13, 10), "a": (14, 12), "r": (14, 13),
 }
 
 # The level snap keeps the nearer wrist below the far one until release.
@@ -185,10 +185,10 @@ _UP_OUT = (9, 7, """
 _BANK = (3, 5, """
     .............#
     ............##
-    ...........#mu##
-    .....#....##mvxv#
-    .....#p..p#vx#.#
-    .....#d##g#x#..#
+    ...........#us##
+    ....##..##.#mvxv#
+    ....#p#.#p#vx#.#
+    ....#gd#dg#x#..#
     ....#######x#
     ...##a#xx###
     ..###r#vx#xvx###
@@ -204,9 +204,9 @@ _BANK = (3, 5, """
 _BANK_CLAMP = (3, 6, """
     .............#
     ............###
-    ......#...##umv#
-    ......#p.p#mv#x#
-    .....##d#g#x#..#
+    .....##.##.#suv#
+    .....#p##p#mv#x#
+    .....#gd#g#x#..#
     ....#######x#
     ...##a#xx####
     ..###r#vx#xvx###
@@ -220,9 +220,9 @@ _BANK_CLAMP = (3, 6, """
     """)
 _BANK_OUT = (9, 7, """
     ..........#
-    ....#...#.##
-    ....#p.p##um#
-    ....#d#g#mmv#
+    ...##..##.##
+    ...#p#.#p#su#
+    ...#gd#dg#mv#
     ...######x#x#
     ..##a#xx#x#.#
     ..##r#vx###
@@ -236,9 +236,9 @@ _BANK_OUT = (9, 7, """
     """)
 _BANK_RISE = (9, 5, """
     .#
-    .##.#....#
-    #um##p..p#
-    #vmx#d##g#
+    .#.##....##
+    #su#p#..#p#
+    #vm#gd##dg#
     #xv#######
     #.#x#a##a#..#
     ..###r##r#.##
@@ -249,12 +249,27 @@ _BANK_RISE = (9, 5, """
     .....#xx#.#..#
     ......##
     """)
+_BANK_CHECK = (9, 8, """
+    ...##....##
+    ...#p#..#p#
+    ...#gd##dg#..#
+    .#..######..##
+    .##.#a##a#.#su#
+    #us##r##r##mmv#
+    #vmx#xdgx#vxx##
+    #xv########m#.#
+    #.#x##vv##x#
+    #..#.#vv#..#
+    .....#xx#
+    ......##
+    """)
+
 _BANK_SHORT = (9, 6, """
     .........#
     ........###
-    ...#..##umv#
-    ...#pp#mx#x#
-    ...#dg#x#..#
+    ..##.###suv#
+    ..#p#p#mx#x#
+    ..#d#g#x#..#
     ..#####x#
     ..#a#xx###
     ..#r#vx#xv###
@@ -269,9 +284,9 @@ _BANK_SHORT = (9, 6, """
     """)
 _BANK_EMPTY = (9, 7, """
     ..........#
-    ...#..#..###
-    ...#pp#.#um#
-    ...#dg##mvx#
+    ..##.##..###
+    ..#p#p#.#su#
+    ..#d#g##mvx#
     ..#####x#.##
     ..#a#xx##..#
     ..#r#vx#x###
@@ -373,7 +388,7 @@ _SCOOP_EMPTY = (9, 8, """
 
 # The final checked pose retains the rest face and pivots the outer arms.
 _BAT_TAKES = (
-    (_BANK, _BANK_CLAMP, _BANK_OUT, _BANK_RISE, _CHECK,
+    (_BANK, _BANK_CLAMP, _BANK_OUT, _BANK_RISE, _BANK_CHECK,
      _BANK_SHORT, _BANK_EMPTY, _UP, _DOWN, _UP_OUT),
     (_SNAP, _CLAMP, _BREAK, _RISE, _CHECK, _SHORT, _EMPTY, _UP, _DOWN, _UP_OUT),
     (_SCOOP, _SCOOP_CLAMP, _SCOOP_OUT, _SCOOP_RISE, _CHECK,
