@@ -1,0 +1,70 @@
+build,shot,id,sample,attackMs,frame,tick,actor,target,kind,detail,amount,playerHP,animalHP,texture,tile,ortho
+CR3,paid-billfight-3,Magpie,10,-458.32,173,3610,2706,,queue,LT + LB RightArrow,1,40,6,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,11,-450.669,174,3610,2706,63293,attack,Player -> Magpie,0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,11,-450.669,174,3610,,,message,Melee practice gained. Press F3 to see progress.,0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,11,-450.669,174,3610,,,message,You [left hand: fist] hit magpie in the body for 1 damage! (5 HP remaining),0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,11,-450.669,174,3610,2706,63293,damage,,1,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,11,-450.669,174,3620,2706,,turn,RightArrow,10,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR3,paid-billfight-3,Magpie,42,-16.67,205,3620,2706,,queue,Period,2,40,5,Melee contact,,21.25
+CR3,paid-billfight-3,Magpie,43,0.0,206,3620,63293,2706,attack,Magpie -> Player,0,40,5,Melee contact,,21.25
+CR3,paid-billfight-3,Magpie,43,0.0,206,3620,,,message,magpie [left hand: fist] hits you in the body but fails to penetrate!,0,40,5,Melee contact,,21.25
+CR3,paid-billfight-3,Magpie,43,0.0,206,3630,2706,,turn,Period,10,40,5,Melee contact,,21.25
+CR3,paid-slope-4,SariSnake,14,-1758.318,179,3610,2707,,queue,Period,1,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,15,-1741.651,180,3620,2707,,turn,Period,10,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,40,-1316.656,205,3620,2707,,queue,Period,2,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,41,-1299.912,206,3620,urqu:-1:s0,,move,"43,7 -> 42,8",0,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,41,-1299.912,206,3620,,,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,41,-1299.912,206,3630,2707,,turn,Period,10,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,66,-883.306,231,3630,2707,,queue,Period,3,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,67,-866.676,232,3630,urqu:-1:s0,,move,"42,8 -> 41,9",0,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,67,-866.676,232,3640,2707,,turn,Period,10,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,93,-450.01,258,3640,2707,,queue,Period,4,40,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3640,urqu:-1:s0,,move,"41,9 -> 40,10",0,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3640,,,message,sky-sari drops out of the sky onto you!,0,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3640,urqu:-1:sky,2707,attack,SkySari -> Player,0,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3640,,,message,sky-sari CRITICALLY hits you in the body for 30 damage! (10 HP remaining),0,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3640,urqu:-1:sky,2707,damage,,30,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,94,-441.676,259,3650,2707,,turn,Period,10,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,118,-16.669,283,3650,2707,,queue,Period,5,10,14,wild_sari_snake,Live16x24 static SariSnake,21.25
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,urqu:-1:s0,2707,attack,SariSnake -> Player,0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,,,message,sari-snake misses you!,0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,urqu:-1:sky,2707,attack,SkySari -> Player,0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,,,message,sky-sari hits you in the right hand for 10 damage!,0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,urqu:-1:sky,2707,damage,lethal,10,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,119,0.0,284,3650,,,message,You are killed by sky-sari!,0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,120,83.301,285,3650,,,message,"You are dead. Press [L] to load last save, [R] to restart.",0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR3,paid-slope-4,SariSnake,120,83.301,285,3650,,,message,"Controller: [A] load, [X] restart.",0,0,14,wild_sari_snake,Live16x24 static SariSnake,25.5
+CR4,paid-billfight,Magpie,13,-441.69,175,3610,2703,,queue,LT + LB RightArrow,1,40,6,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3610,2703,63289,attack,Player -> Magpie,0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3610,,,message,Melee practice gained. Press F3 to see progress.,0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3610,,,message,You [left hand: fist] hit magpie in the head for 1 damage! (5 HP remaining),0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3610,2703,63289,damage,,1,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3610,,,message,You [right hand: fist] miss magpie!,0,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,14,-433.357,176,3620,2703,,turn,RightArrow,10,40,5,wild_magpie,Live16x24 wild magpie,21.25
+CR4,paid-billfight,Magpie,50,-8.333,212,3620,2703,,queue,Period,2,40,5,Melee contact,,21.25
+CR4,paid-billfight,Magpie,51,0.0,213,3620,63289,2703,attack,Magpie -> Player,0,40,5,Melee contact,,21.25
+CR4,paid-billfight,Magpie,51,0.0,213,3620,,,message,magpie [left hand: fist] misses you!,0,40,5,Melee contact,,21.25
+CR4,paid-billfight,Magpie,51,0.0,213,3630,2703,,turn,Period,10,40,5,Melee contact,,21.25
+CR4,paid-reedfight,Reedfrog,9,,173,3610,2703,,queue,LT + LB RightArrow,1,40,5,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3610,2703,63748,attack,Player -> Reedfrog,0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3610,,,message,Melee practice gained. Press F3 to see progress.,0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3610,,,message,You [left hand: fist] hit reedfrog in the body for 2 damage! (3 HP remaining),0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3610,2703,63748,damage,,2,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3610,,,message,reedfrog is stunned!,0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,10,,174,3620,2703,,turn,RightArrow,10,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,37,,201,3620,2703,,queue,Period,2,40,3,Melee contact,,21.25
+CR4,paid-reedfight,Reedfrog,38,,202,3620,,,message,reedfrog is stunned and cannot act!,0,40,3,Melee contact,,21.25
+CR4,paid-reedfight,Reedfrog,38,,202,3630,2703,,turn,Period,10,40,3,Melee contact,,21.25
+CR4,paid-reedfight,Reedfrog,63,,227,3630,2703,,queue,Period,3,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,64,,228,3630,,,message,reedfrog is stunned and cannot act!,0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,64,,228,3630,,,message,reedfrog is no longer stunned.,0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,64,,228,3640,2703,,turn,Period,10,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,87,,251,3640,2703,,queue,Period,4,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,88,,252,3640,63748,,move,"23,0 -> 24,0",0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,88,,252,3650,2703,,turn,Period,10,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,111,,275,3650,2703,,queue,Period,5,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,112,,276,3650,63748,,move,"24,0 -> 25,0",0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,112,,276,3660,2703,,turn,Period,10,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,135,,299,3660,2703,,queue,Period,6,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,136,,300,3660,63748,,move,"25,0 -> 26,0",0,40,3,Peat Works relief,Peat Works 1887,21.25
+CR4,paid-reedfight,Reedfrog,136,,300,3670,2703,,turn,Period,10,40,3,Peat Works relief,Peat Works 1887,21.25

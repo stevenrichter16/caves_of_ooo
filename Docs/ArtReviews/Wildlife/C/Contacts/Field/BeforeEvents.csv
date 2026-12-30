@@ -1,0 +1,88 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,actor,target,amount,hp,animal,traveler,detail
+CR0,paid-viper,Viper,0,12,10040,0.167333,12,-8.333,181,3610,queue,2704,,1,40,"8,19","7,19",Period
+CR0,paid-viper,Viper,1,13,10540,0.175667,13,0.0,182,3610,message,,,0,40,"8,19","7,19",[separator]
+CR0,paid-viper,Viper,2,13,10540,0.175667,13,0.0,182,3618,attack,63293,2704,0,40,"8,19","7,19",Viper -> Player
+CR0,paid-viper,Viper,3,13,10540,0.175667,13,0.0,182,3618,receipt,63293,2704,0,40,"8,19","7,19",SwingNatural
+CR0,paid-viper,Viper,4,13,10540,0.175667,13,0.0,182,3618,message,,,0,40,"8,19","7,19",viper [left hand: fangs] misses you!
+CR0,paid-viper,Viper,5,13,10540,0.175667,13,0.0,182,3618,message,,,0,40,"8,19","7,19",[separator]
+CR0,paid-viper,Viper,6,13,10540,0.175667,13,0.0,182,3620,turn,2704,,10,40,"8,19","7,19",Period
+CBaseS,paid-slope,SariSnake,0,80,73978,1.232967,10,-1784.393,166,3610,queue,2705,,1,40,"43,7","39,11",Period
+CBaseS,paid-slope,SariSnake,1,81,75531,1.25885,11,-1758.519,167,3610,message,,,0,40,"43,7","39,11",[separator]
+CBaseS,paid-slope,SariSnake,2,81,75531,1.25885,11,-1758.519,167,3620,turn,2705,,10,40,"43,7","39,11",Period
+CBaseS,paid-slope,SariSnake,3,110,100530,1.6755,40,-1341.861,196,3620,queue,2705,,2,40,"43,7","39,11",Period
+CBaseS,paid-slope,SariSnake,4,111,101528,1.692133,41,-1325.221,197,3620,move,urqu:-1:s0,,0,40,"42,8","39,11","43,7 -> 42,8"
+CBaseS,paid-slope,SariSnake,5,111,101528,1.692133,41,-1325.221,197,3620,message,,,0,40,"42,8","39,11",A shadow crosses you. Move off this spot and stay clear until the dive ends.
+CBaseS,paid-slope,SariSnake,6,111,101528,1.692133,41,-1325.221,197,3620,message,,,0,40,"42,8","39,11",[separator]
+CBaseS,paid-slope,SariSnake,7,111,101528,1.692133,41,-1325.221,197,3630,turn,2705,,10,40,"42,8","39,11",Period
+CBaseS,paid-slope,SariSnake,8,134,126529,2.108817,64,-908.549,220,3630,queue,2705,,3,40,"42,8","39,11",Period
+CBaseS,paid-slope,SariSnake,9,135,127532,2.125533,65,-891.83,221,3630,move,urqu:-1:s0,,0,40,"41,9","39,11","42,8 -> 41,9"
+CBaseS,paid-slope,SariSnake,10,135,127532,2.125533,65,-891.83,221,3640,turn,2705,,10,40,"41,9","39,11",Period
+CBaseS,paid-slope,SariSnake,11,158,153531,2.55885,88,-458.517,244,3640,queue,2705,,4,40,"41,9","39,11",Period
+CBaseS,paid-slope,SariSnake,12,159,154031,2.567183,89,-450.184,245,3640,move,urqu:-1:s0,,0,40,"40,10","39,11","41,9 -> 40,10"
+CBaseS,paid-slope,SariSnake,13,159,154031,2.567183,89,-450.184,245,3640,message,,,0,40,"40,10","39,11",sky-sari drops out of the sky onto you!
+CBaseS,paid-slope,SariSnake,14,159,154031,2.567183,89,-450.184,245,3640,attack,urqu:-1:sky,2705,0,40,"40,10","39,11",SkySari -> Player
+CBaseS,paid-slope,SariSnake,15,159,154031,2.567183,89,-450.184,245,3640,message,,,0,40,"40,10","39,11",sky-sari misses you!
+CBaseS,paid-slope,SariSnake,16,159,154031,2.567183,89,-450.184,245,3640,message,,,0,40,"40,10","39,11",[separator]
+CBaseS,paid-slope,SariSnake,17,159,154031,2.567183,89,-450.184,245,3650,turn,2705,,10,40,"40,10","39,11",Period
+CBaseS,paid-slope,SariSnake,18,182,179361,2.98935,112,-28.012,268,3650,queue,2705,,5,40,"40,10","39,11",Period
+CBaseS,paid-slope,SariSnake,19,183,181042,3.017367,113,0.0,269,3650,attack,urqu:-1:s0,2705,0,40,"40,10","39,11",SariSnake -> Player
+CBaseS,paid-slope,SariSnake,20,183,181042,3.017367,113,0.0,269,3650,receipt,urqu:-1:s0,2705,0,40,"40,10","39,11",SwingNatural
+CBaseS,paid-slope,SariSnake,21,183,181042,3.017367,113,0.0,269,3650,message,,,0,38,"40,10","39,11",sari-snake hits you in the body for 2 damage! (38 HP remaining)
+CBaseS,paid-slope,SariSnake,22,183,181042,3.017367,113,0.0,269,3650,receipt,urqu:-1:s0,2705,2,38,"40,10","39,11",HitNatural
+CBaseS,paid-slope,SariSnake,23,183,181042,3.017367,113,0.0,269,3650,damage,urqu:-1:s0,2705,2,38,"40,10","39,11",
+CBaseS,paid-slope,SariSnake,24,183,181042,3.017367,113,0.0,269,3650,message,,,0,38,"40,10","39,11",You are bleeding!
+CBaseS,paid-slope,SariSnake,25,183,181042,3.017367,113,0.0,269,3650,message,,,0,38,"40,10","39,11",[separator]
+CBaseS,paid-slope,SariSnake,26,183,181042,3.017367,113,0.0,269,3650,attack,urqu:-1:sky,2705,0,38,"40,10","39,11",SkySari -> Player
+CBaseS,paid-slope,SariSnake,27,183,181042,3.017367,113,0.0,269,3650,message,,,0,38,"40,10","39,11",sky-sari misses you!
+CBaseS,paid-slope,SariSnake,28,183,181042,3.017367,113,0.0,269,3650,message,,,0,38,"40,10","39,11",[separator]
+CBaseS,paid-slope,SariSnake,29,183,181042,3.017367,113,0.0,269,3660,message,,,0,37,"40,10","39,11",You take 1 bleed damage.
+CBaseS,paid-slope,SariSnake,30,183,181042,3.017367,113,0.0,269,3660,damage,urqu:-1:s0,2705,1,37,"40,10","39,11",
+CBaseS,paid-slope,SariSnake,31,183,181042,3.017367,113,0.0,269,3660,turn,2705,,10,37,"40,10","39,11",Period
+CR0,paid-sting,Scorpion,0,246,245040,4.084,17,-8.392,202,3610,queue,2704,,1,40,"15,8","14,8",Period
+CR0,paid-sting,Scorpion,1,247,245544,4.0924,18,0.0,203,3610,message,,,0,40,"15,8","14,8",[separator]
+CR0,paid-sting,Scorpion,2,247,245544,4.0924,18,0.0,203,3620,attack,63210,2704,0,40,"15,8","14,8",Scorpion -> Player
+CR0,paid-sting,Scorpion,3,247,245544,4.0924,18,0.0,203,3620,receipt,63210,2704,0,40,"15,8","14,8",SwingNatural
+CR0,paid-sting,Scorpion,4,247,245544,4.0924,18,0.0,203,3620,message,,,0,40,"15,8","14,8",scorpion [left hand: sting] misses you!
+CR0,paid-sting,Scorpion,5,247,245544,4.0924,18,0.0,203,3620,message,,,0,40,"15,8","14,8",[separator]
+CR0,paid-sting,Scorpion,6,247,245544,4.0924,18,0.0,203,3620,turn,2704,,10,40,"15,8","14,8",Period
+CR0,paid-billfight,Magpie,0,322,306539,5.108983,10,-1333.455,179,3610,queue,2704,,1,40,"17,18","16,18",LT + LB RightArrow
+CR0,paid-billfight,Magpie,1,323,307541,5.125683,11,-1316.758,180,3610,attack,2704,63294,0,40,"17,18","16,18",Player -> Magpie
+CR0,paid-billfight,Magpie,2,323,307541,5.125683,11,-1316.758,180,3610,message,,,0,40,"17,18","16,18",Melee practice gained. Press F3 to see progress.
+CR0,paid-billfight,Magpie,3,323,307541,5.125683,11,-1316.758,180,3610,message,,,0,40,"17,18","16,18",You [left hand: fist] hit magpie on the hands for 2 damage! (4 HP remaining)
+CR0,paid-billfight,Magpie,4,323,307541,5.125683,11,-1316.758,180,3610,damage,2704,63294,2,40,"17,18","16,18",
+CR0,paid-billfight,Magpie,5,323,307541,5.125683,11,-1316.758,180,3610,message,,,0,40,"17,18","16,18",magpie is stunned!
+CR0,paid-billfight,Magpie,6,323,307541,5.125683,11,-1316.758,180,3610,message,,,0,40,"17,18","16,18",[separator]
+CR0,paid-billfight,Magpie,7,323,307541,5.125683,11,-1316.758,180,3620,turn,2704,,10,40,"17,18","16,18",RightArrow
+CR0,paid-billfight,Magpie,8,354,332538,5.5423,42,-900.127,211,3620,queue,2704,,2,40,"17,18","16,18",Period
+CR0,paid-billfight,Magpie,9,355,333540,5.559,43,-883.433,212,3620,message,,,0,40,"17,18","16,18",magpie is stunned and cannot act!
+CR0,paid-billfight,Magpie,10,355,333540,5.559,43,-883.433,212,3620,message,,,0,40,"17,18","16,18",[separator]
+CR0,paid-billfight,Magpie,11,355,333540,5.559,43,-883.433,212,3630,turn,2704,,10,40,"17,18","16,18",Period
+CR0,paid-billfight,Magpie,12,379,359043,5.98405,67,-458.377,236,3630,queue,2704,,3,40,"17,18","16,18",Period
+CR0,paid-billfight,Magpie,13,380,360046,6.000767,68,-441.673,237,3630,message,,,0,40,"17,18","16,18",magpie is stunned and cannot act!
+CR0,paid-billfight,Magpie,14,380,360046,6.000767,68,-441.673,237,3630,message,,,0,40,"17,18","16,18",magpie is no longer stunned.
+CR0,paid-billfight,Magpie,15,380,360046,6.000767,68,-441.673,237,3630,message,,,0,40,"17,18","16,18",[separator]
+CR0,paid-billfight,Magpie,16,380,360046,6.000767,68,-441.673,237,3634,message,,,0,40,"17,18","16,18",viper loses sight of magpie.
+CR0,paid-billfight,Magpie,17,380,360046,6.000767,68,-441.673,237,3634,message,,,0,40,"17,18","16,18",[separator]
+CR0,paid-billfight,Magpie,18,380,360046,6.000767,68,-441.673,237,3640,turn,2704,,10,40,"17,18","16,18",Period
+CR0,paid-billfight,Magpie,19,404,385043,6.417383,92,-25.051,261,3640,queue,2704,,4,40,"17,18","16,18",Period
+CR0,paid-billfight,Magpie,20,405,386546,6.442433,93,0.0,262,3640,attack,63294,2704,0,40,"17,18","16,18",Magpie -> Player
+CR0,paid-billfight,Magpie,21,405,386546,6.442433,93,0.0,262,3640,receipt,63294,2704,0,40,"17,18","16,18",SwingNatural
+CR0,paid-billfight,Magpie,22,405,386546,6.442433,93,0.0,262,3640,message,,,0,38,"17,18","16,18",magpie [left hand: fist] hits you on the hands for 2 damage! (38 HP remaining)
+CR0,paid-billfight,Magpie,23,405,386546,6.442433,93,0.0,262,3640,receipt,63294,2704,2,38,"17,18","16,18",HitNatural
+CR0,paid-billfight,Magpie,24,405,386546,6.442433,93,0.0,262,3640,damage,63294,2704,2,38,"17,18","16,18",
+CR0,paid-billfight,Magpie,25,405,386546,6.442433,93,0.0,262,3640,message,,,0,38,"17,18","16,18",[separator]
+CR0,paid-billfight,Magpie,26,405,386546,6.442433,93,0.0,262,3650,turn,2704,,10,38,"17,18","16,18",Period
+CR0,paid-reedfight-2,Reedfrog,0,460,447495,7.45825,8,-450.028,175,3610,queue,2705,,1,40,"23,0","22,0",LT + LB RightArrow
+CR0,paid-reedfight-2,Reedfrog,1,461,447955,7.465917,9,-442.352,176,3610,attack,2705,63748,0,40,"23,0","22,0",Player -> Reedfrog
+CR0,paid-reedfight-2,Reedfrog,2,461,447955,7.465917,9,-442.352,176,3610,message,,,0,40,"23,0","22,0",Melee practice gained. Press F3 to see progress.
+CR0,paid-reedfight-2,Reedfrog,3,461,447955,7.465917,9,-442.352,176,3610,message,,,0,40,"23,0","22,0",You [left hand: fist] miss reedfrog!
+CR0,paid-reedfight-2,Reedfrog,4,461,447955,7.465917,9,-442.352,176,3610,message,,,0,40,"23,0","22,0",[separator]
+CR0,paid-reedfight-2,Reedfrog,5,461,447955,7.465917,9,-442.352,176,3620,turn,2705,,10,40,"23,0","22,0",RightArrow
+CR0,paid-reedfight-2,Reedfrog,6,486,473496,7.8916,34,-16.681,201,3620,queue,2705,,2,40,"23,0","22,0",Period
+CR0,paid-reedfight-2,Reedfrog,7,487,474497,7.908283,35,0.0,202,3620,attack,63748,2705,0,40,"23,0","22,0",Reedfrog -> Player
+CR0,paid-reedfight-2,Reedfrog,8,487,474497,7.908283,35,0.0,202,3620,receipt,63748,2705,0,40,"23,0","22,0",SwingNatural
+CR0,paid-reedfight-2,Reedfrog,9,487,474497,7.908283,35,0.0,202,3620,message,,,0,38,"23,0","22,0",reedfrog [left hand: fist] hits you in the right arm for 2 damage! (38 HP remaining)
+CR0,paid-reedfight-2,Reedfrog,10,487,474497,7.908283,35,0.0,202,3620,receipt,63748,2705,2,38,"23,0","22,0",HitNatural
+CR0,paid-reedfight-2,Reedfrog,11,487,474497,7.908283,35,0.0,202,3620,damage,63748,2705,2,38,"23,0","22,0",
+CR0,paid-reedfight-2,Reedfrog,12,487,474497,7.908283,35,0.0,202,3620,message,,,0,38,"23,0","22,0",[separator]
+CR0,paid-reedfight-2,Reedfrog,13,487,474497,7.908283,35,0.0,202,3630,turn,2705,,10,38,"23,0","22,0",Period

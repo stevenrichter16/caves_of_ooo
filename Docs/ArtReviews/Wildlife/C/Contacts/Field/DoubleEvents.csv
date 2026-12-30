@@ -1,0 +1,31 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,actor,target,amount,hp,animal,traveler,detail
+CR5,paid-billfight-6,Magpie,0,12,13484,0.224733,12,-449.726,179,3610,queue,2706,,1,40,"17,18","16,18",LT + LB RightArrow
+CR5,paid-billfight-6,Magpie,1,13,14499,0.24165,13,-432.821,180,3610,attack,2706,63293,0,40,"17,18","16,18",Player -> Magpie
+CR5,paid-billfight-6,Magpie,2,13,14499,0.24165,13,-432.821,180,3610,message,,,0,40,"17,18","16,18",Melee practice gained. Press F3 to see progress.
+CR5,paid-billfight-6,Magpie,3,13,14499,0.24165,13,-432.821,180,3610,message,,,0,40,"17,18","16,18",You [left hand: fist] hit magpie in the right arm for 2 damage! (4 HP remaining)
+CR5,paid-billfight-6,Magpie,4,13,14499,0.24165,13,-432.821,180,3610,damage,2706,63293,2,40,"17,18","16,18",
+CR5,paid-billfight-6,Magpie,5,13,14499,0.24165,13,-432.821,180,3610,message,,,0,40,"17,18","16,18",You [right hand: fist] hit magpie in the right arm for 1 damage! (3 HP remaining)
+CR5,paid-billfight-6,Magpie,6,13,14499,0.24165,13,-432.821,180,3610,damage,2706,63293,1,40,"17,18","16,18",
+CR5,paid-billfight-6,Magpie,7,13,14499,0.24165,13,-432.821,180,3610,message,,,0,40,"17,18","16,18",[separator]
+CR5,paid-billfight-6,Magpie,8,13,14499,0.24165,13,-432.821,180,3620,turn,2706,,10,40,"17,18","16,18",RightArrow
+CR5,paid-billfight-6,Magpie,9,40,39500,0.658333,40,-16.124,207,3620,queue,2706,,2,40,"17,18","16,18",Period
+CR5,paid-billfight-6,Magpie,10,41,40468,0.674467,41,0.0,208,3620,attack,63293,2706,0,40,"17,18","16,18",Magpie -> Player
+CR5,paid-billfight-6,Magpie,11,41,40468,0.674467,41,0.0,208,3620,receipt,63293,2706,0,40,"17,18","16,18",SwingNatural
+CR5,paid-billfight-6,Magpie,12,41,40468,0.674467,41,0.0,208,3620,message,,,0,39,"17,18","16,18",magpie [left hand: fist] hits you in the feet for 1 damage! (39 HP remaining)
+CR5,paid-billfight-6,Magpie,13,41,40468,0.674467,41,0.0,208,3620,receipt,63293,2706,1,39,"17,18","16,18",HitNatural
+CR5,paid-billfight-6,Magpie,14,41,40468,0.674467,41,0.0,208,3620,damage,63293,2706,1,39,"17,18","16,18",
+CR5,paid-billfight-6,Magpie,15,41,40468,0.674467,41,0.0,208,3620,message,,,0,39,"17,18","16,18",You are stunned!
+CR5,paid-billfight-6,Magpie,16,41,40468,0.674467,41,0.0,208,3620,receipt,63293,2706,0,39,"17,18","16,18",SwingNatural
+CR5,paid-billfight-6,Magpie,17,41,40468,0.674467,41,0.0,208,3620,message,,,0,38,"17,18","16,18",magpie [right hand: fist] hits you in the right arm for 1 damage! (38 HP remaining)
+CR5,paid-billfight-6,Magpie,18,41,40468,0.674467,41,0.0,208,3620,receipt,63293,2706,1,38,"17,18","16,18",HitNatural
+CR5,paid-billfight-6,Magpie,19,41,40468,0.674467,41,0.0,208,3620,damage,63293,2706,1,38,"17,18","16,18",
+CR5,paid-billfight-6,Magpie,20,41,40468,0.674467,41,0.0,208,3620,message,,,0,38,"17,18","16,18",[separator]
+CR5,paid-billfight-6,Magpie,21,41,40468,0.674467,41,0.0,208,3630,message,,,0,38,"17,18","16,18",You are stunned and cannot act!
+CR5,paid-billfight-6,Magpie,22,41,40468,0.674467,41,0.0,208,3630,message,,,0,38,"17,18","16,18",[separator]
+CR5,paid-billfight-6,Magpie,23,41,40468,0.674467,41,0.0,208,3630,attack,63293,2706,0,38,"17,18","16,18",Magpie -> Player
+CR5,paid-billfight-6,Magpie,24,41,40468,0.674467,41,0.0,208,3630,receipt,63293,2706,0,38,"17,18","16,18",SwingNatural
+CR5,paid-billfight-6,Magpie,25,41,40468,0.674467,41,0.0,208,3630,message,,,0,37,"17,18","16,18",magpie [left hand: fist] CRITICALLY hits you in the feet for 1 damage! (37 HP remaining)
+CR5,paid-billfight-6,Magpie,26,41,40468,0.674467,41,0.0,208,3630,receipt,63293,2706,1,37,"17,18","16,18",HitNatural
+CR5,paid-billfight-6,Magpie,27,41,40468,0.674467,41,0.0,208,3630,damage,63293,2706,1,37,"17,18","16,18",
+CR5,paid-billfight-6,Magpie,28,41,40468,0.674467,41,0.0,208,3630,message,,,0,37,"17,18","16,18",[separator]
+CR5,paid-billfight-6,Magpie,29,41,40468,0.674467,41,0.0,208,3640,turn,2706,,20,37,"17,18","16,18",Period

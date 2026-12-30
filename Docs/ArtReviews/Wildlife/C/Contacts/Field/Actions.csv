@@ -1,0 +1,11 @@
+window,build,shot,id,inputs,firstQueue,lastQueue,lastQueueTick,attack,attackFrame,attackTick,queueToAttackMs,attackCount,decision,drawingBefore,drawingAtAttack,firstStrikeMs,firstRelease,releaseMs,releasedTile,activeSamples,timingPhases,largestHoldMs,matrixVariations,missingCels,mismatchedCels,travelerOnEvent
+Before,CR0,paid-viper,Viper,1,12,12,3610,13,182,3618,8.333,1,miss,Peat Works 1886,Peat Works 1886,,,,,0,,66.54,0,0,0,Idle
+Before,CBaseS,paid-slope,SariSnake,5,10,112,3650,113,269,3650,28.012,1,damage,Live16x24 static SariSnake,Live16x24 static SariSnake,,,,,0,,57.812,0,0,0,Hurt
+Before,CR0,paid-sting,Scorpion,1,17,17,3610,18,203,3620,8.392,1,miss,Scorpion,Scorpion,,,,,0,,49.954,0,0,0,Idle
+Before,CR0,paid-billfight,Magpie,4,10,92,3640,93,262,3640,25.051,1,damage,Flat world glyph 98,Live16x24 wild magpie,,,,,0,,33.281,0,0,0,Hurt
+Before,CR0,paid-reedfight-2,Reedfrog,2,8,34,3620,35,202,3620,16.681,1,damage,Peat Works 1887,Peat Works 1887,,,,,0,,49.369,0,0,0,Hurt
+After,CR5,paid-viper,Viper,1,13,13,3610,14,177,3618,25.068,1,miss,Peat Works 1886,Wild strike 14 5,0.0,30,316.608,Peat Works 1886,16,0 1 2 3 4,49.909,0,0,0,Idle
+After,CR5,paid-slope-3,SariSnake,5,13,115,3650,116,277,3650,24.988,1,damage,Live16x24 static SariSnake,Wild strike 16 11,0.0,135,316.63,Live16x24 static SariSnake,19,0 1 2 3 4,33.346,0,0,0,Hurt
+After,CR5,paid-sting,Scorpion,1,15,15,3610,16,197,3620,8.862,1,damage,Scorpion,Wild strike 18 0,0.0,41,316.67,Scorpion,25,0 1 2 3 4,58.314,0,0,0,Hurt
+After,CR5,paid-billfight-12,Magpie,4,13,101,3640,102,267,3640,16.78,1,damage,Live16x24 wild magpie,Wild strike 19 0,0.0,119,316.539,Live16x24 wild magpie,17,0 1 2 3 4,32.45,0,0,0,Hurt
+After,CR5,paid-reedfight-14,Reedfrog,2,10,46,3620,47,211,3620,16.511,1,armor stop,Peat Works 1887,Wild strike 21 0,0.0,67,308.464,Peat Works 1887,20,0 1 2 3 4,33.397,0,0,0,Attack

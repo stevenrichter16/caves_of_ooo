@@ -1,0 +1,43 @@
+scene,case,requestedMs,elapsedMs,sample,phase
+south,13S,-24,-75.0167,17,Rest
+south,13S,0,0.0,18,Phase 0
+south,13S,78,58.0833,19,Phase 0
+south,13S,134,58.0833,19,Phase 0
+south,13S,186,183.3167,21,Phase 3
+south,13S,268,266.7,26,Phase 4
+south,13S,365,324.7333,32,Rest
+again1-south,13S,-24,-41.6833,17,Rest
+again1-south,13S,0,0.0,18,Phase 0
+again1-south,13S,78,74.7667,20,Phase 1
+again1-south,13S,134,116.65,23,Phase 2
+again1-south,13S,186,183.3167,26,Phase 3
+again1-south,13S,268,241.6667,32,Phase 4
+again1-south,13S,365,358.3167,38,Rest
+bank,11cB,-24,-25.45,16,Rest
+bank,11cB,0,0.0,18,Phase 0
+bank,11cB,78,49.9833,19,Phase 0
+bank,11cB,134,124.9,20,Phase 2
+bank,11cB,186,183.3333,23,Phase 3
+bank,11cB,268,208.3,24,Phase 3
+bank,11cB,365,358.0833,28,Rest
+again1-bank,11cB,-24,-41.6667,17,Rest
+again1-bank,11cB,0,0.0,18,Phase 0
+again1-bank,11cB,78,75.0167,20,Phase 1
+again1-bank,11cB,134,133.4,24,Phase 2
+again1-bank,11cB,186,183.3167,29,Phase 3
+again1-bank,11cB,268,266.6667,36,Phase 4
+again1-bank,11cB,365,358.3333,47,Rest
+south,15S,-24,-58.3333,17,Rest
+south,15S,0,0.0,18,Phase 0
+south,15S,78,75.0,20,Phase 1
+south,15S,134,133.35,23,Phase 2
+south,15S,186,183.0333,24,Phase 3
+south,15S,268,266.7333,28,Phase 4
+south,15S,365,341.6667,32,Rest
+again1-south,15S,-24,-41.6667,17,Rest
+again1-south,15S,0,0.0,18,Phase 0
+again1-south,15S,78,74.9833,21,Phase 1
+again1-south,15S,134,108.3333,23,Phase 2
+again1-south,15S,186,183.35,26,Phase 3
+again1-south,15S,268,266.65,31,Phase 4
+again1-south,15S,365,349.8,34,Rest

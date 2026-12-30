@@ -1,0 +1,6 @@
+run,status,case,cause
+CR1-contact,Failed,"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WildlifeContactKeepsTheOriginalFieldStance(""Viper"",""11.3"",14)",Expected: 14   But was:  15
+CR1-contact,Failed,"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WildlifeContactKeepsTheOriginalFieldStance(""Reedfrog"",""16.8"",21)",Expected: 21   But was:  22
+CR3-all,Skipped,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.
+CR4-all,Skipped,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.
+CR5-all,Skipped,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.

@@ -1,6 +1,6 @@
 # C · The attack control
 
-[Matched input table](Control.csv) · [See the opening frame](Control.png) · [Earlier field study](../../README.md)
+[Matched input table](Control.csv) · [See the opening frame](Control.png) · [Earlier field study](https://github.com/stevenrichter16/caves_of_ooo/blob/art/wildlife-pilot/Docs/ArtReviews/Wildlife/C/README.md)
 
 At ordinary zoom, identify **who struck, which part reached the traveler and whether it connected**. The raised tail of the scorpion and the probing fork of the Viper already move at rest. Those movements must remain distinguishable from combat.
 

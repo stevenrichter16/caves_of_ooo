@@ -1,5 +1,9 @@
 # Wildlife C · From sun-warmed stone to reed beds
 
+[Later attack review](Contacts/README.md) · [Combat field footage](Contacts/Field/After.mp4) · [Current strike sheet](Contacts/Contact.png) · [Verification](Contacts/Checks/README.md)
+
+The material below covers C4 and its 50 earlier gestures. The later attack pass retains their motion and revises the common Viper's pigmentation.
+
 [Play the comparison](Comparison.mp4) · [Before](Before.mp4) · [After](After.mp4) · [In context](InContext.mp4) · [Ordinary timing](Intervals.mp4) · [Night and regional bodies](Variants.mp4)
 
 [First look at 1×](Studies/C4/Field/00.png) · [Unlabeled lineup](Sheets/Unlabelled.png) · [Matched scenes](Sheets/Comparison.png) · [Silhouettes and values](Sheets/Profiles.png) · [Lookalikes at rest](Sheets/NeighborsAtRest.png) · [Fifty actions](Motion.md) · [Player checks](Checks.md) · [Revisions](Iteration.md)

@@ -1,0 +1,31 @@
+source,reader,stage,series,case,species,owner,player,phase,slot,loadFrame,firstFrame,lastFrame,frames,heldMs,observedTick,playerHP,animalHP,playerEnergy,animalEnergy,playerEffects,animalEffects,replayed,restFrames
+CBaseS,CBaseS,local,1,viper,Viper,63296,2704,control,Quick,175,176,231,56,525.1259,3620,36,8,1000,300,PoisonedEffect/4/63296/1d2,,0,Peat Works 1886
+CBaseS,CR5,cross,1,viper,Viper,63296,2704,import,Quick,124,125,150,26,525.0161,3620,36,8,1000,300,PoisonedEffect/4/63296/1d2,,0,Peat Works 1886
+CBaseS,CR5,cross,1,viper,Viper,63296,2704,reload,Quick,150,151,205,55,524.9933,3620,36,8,1000,300,PoisonedEffect/4/63296/1d2,,0,Peat Works 1886
+CBaseS,CBaseS,local,1,sari,SariSnake,65675,2704,control,Quick,364,365,417,53,525.2401,3630,36,14,1000,1000,BleedingEffect/-1/65675/1d3/15,,0,Live16x24 static SariSnake
+CBaseS,CR5,cross,1,sari,SariSnake,65675,2704,import,Quick,206,207,253,47,525.0923,3630,36,14,1000,1000,BleedingEffect/-1/65675/1d3/15,,0,Live16x24 static SariSnake
+CBaseS,CR5,cross,1,sari,SariSnake,65675,2704,reload,Quick,253,254,297,44,524.1865,3630,36,14,1000,1000,BleedingEffect/-1/65675/1d3/15,,0,Live16x24 static SariSnake
+CBaseS,CBaseS,local,1,sting,Scorpion,67842,2704,control,Quick,486,487,536,50,525.324,3620,40,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CBaseS,CR5,cross,1,sting,Scorpion,67842,2704,import,Quick,298,299,348,50,524.7935,3620,40,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CBaseS,CR5,cross,1,sting,Scorpion,67842,2704,reload,Quick,348,349,402,54,524.9857,3620,40,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CBaseS,CBaseS,local,1,bill,Magpie,70140,2704,control,Quick,673,674,728,55,525.023,3630,39,2,1000,1000,,,0,Live16x24 wild magpie
+CBaseS,CR5,cross,1,bill,Magpie,70140,2704,import,Quick,403,404,451,48,525.2249,3630,39,2,1000,1000,,,0,Live16x24 wild magpie
+CBaseS,CR5,cross,1,bill,Magpie,70140,2704,reload,Quick,451,452,507,56,524.895,3630,39,2,1000,1000,,,0,Live16x24 wild magpie
+CBaseS,CBaseS,local,1,reed,Reedfrog,72927,2704,control,Quick,862,863,914,52,525.0077,3630,40,5,1000,1000,,,0,Peat Works 1887
+CBaseS,CR5,cross,1,reed,Reedfrog,72927,2704,import,Quick,508,509,560,52,525.846,3630,40,5,1000,1000,,,0,Peat Works 1887
+CBaseS,CR5,cross,1,reed,Reedfrog,72927,2704,reload,Quick,560,561,613,53,524.9415,3630,40,5,1000,1000,,,0,Peat Works 1887
+CR5,CR5,local,8,viper,Viper,63291,2705,control,Quick,173,174,221,48,525.2148,3620,35,8,1000,300,PoisonedEffect/4/63291/1d2,,0,Peat Works 1886
+CR5,CBaseS,cross,8,viper,Viper,63291,2705,import,Quick,124,125,157,33,525.5066,3620,35,8,1000,300,PoisonedEffect/4/63291/1d2,,0,Peat Works 1886
+CR5,CBaseS,cross,8,viper,Viper,63291,2705,reload,Quick,157,158,213,56,525.011,3620,35,8,1000,300,PoisonedEffect/4/63291/1d2,,0,Peat Works 1886
+CR5,CR5,local,8,sari,SariSnake,65670,2705,control,Quick,352,353,406,54,524.2409,3630,34,14,1000,1000,,,0,Live16x24 static SariSnake
+CR5,CBaseS,cross,8,sari,SariSnake,65670,2705,import,Quick,214,215,267,53,525.1739,3630,34,14,1000,1000,,,0,Live16x24 static SariSnake
+CR5,CBaseS,cross,8,sari,SariSnake,65670,2705,reload,Quick,267,268,322,55,525.0332,3630,34,14,1000,1000,,,0,Live16x24 static SariSnake
+CR5,CR5,local,8,sting,Scorpion,67837,2705,control,Quick,476,477,526,50,525.2365,3620,37,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CR5,CBaseS,cross,8,sting,Scorpion,67837,2705,import,Quick,323,324,374,51,525.1506,3620,37,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CR5,CBaseS,cross,8,sting,Scorpion,67837,2705,reload,Quick,374,375,429,55,525.1799,3620,37,10,1000,100,,,0,Scorpion 0 / Scorpion 1
+CR5,CR5,local,8,bill,Magpie,70135,2705,control,Quick,780,781,824,44,525.1046,3650,40,4,1000,1000,,,0,Live16x24 wild magpie
+CR5,CBaseS,cross,8,bill,Magpie,70135,2705,import,Quick,430,431,483,53,524.2073,3650,40,4,1000,1000,,,0,Live16x24 wild magpie
+CR5,CBaseS,cross,8,bill,Magpie,70135,2705,reload,Quick,483,484,539,56,525.2028,3650,40,4,1000,1000,,,0,Live16x24 wild magpie
+CR5,CR5,local,6,reed,Reedfrog,63744,2703,control,Quick,231,232,283,52,525.0001,3630,39,5,1000,1000,,,0,Peat Works 1887
+CR5,CBaseS,cross,6,reed,Reedfrog,63744,2703,import,Quick,123,124,150,27,525.0175,3630,39,5,1000,1000,,,0,Peat Works 1887
+CR5,CBaseS,cross,6,reed,Reedfrog,63744,2703,reload,Quick,150,151,200,50,524.2543,3630,39,5,1000,1000,,,0,Peat Works 1887

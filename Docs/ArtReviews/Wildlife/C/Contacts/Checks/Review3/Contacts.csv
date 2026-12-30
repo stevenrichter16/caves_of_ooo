@@ -1,0 +1,27 @@
+path,origin,species,roll_seed,sample,frame,tick,actor,target,action,weapon,rolls,penetrations,damage,x,y,reference_rgb,center_width,lower_width,center_pixels,lower_pixels
+CBaseS/bs-1-CBaseS/bill/paid.png,input,Magpie,,,673,3620,70140,2704,fc53f985e2d84fefb7605f2c96844283,fist,left missed / right hit (visible log),,1,264,484,141/170/149,16,0,64,0
+BR9/paid-bat/encounter.json,input,CaveBat,,14,180,3619,63340,2704,d9e30885bb94418c8e9e716b612239b3,bite,4 missed / 9 landed,1,1,312,244,165/145/122,16,0,64,0
+CR2/bpaired/11LM.json,direct,Viper,236,18,150,3610,63367,2705,984caca01586402c9ed43698d4713ae9,fangs,1 missed / 15 landed,2,4,232,340,141/170/149,16,0,64,0
+CR2/bpaired/13LM.json,direct,Scorpion,236,18,253,3610,65573,2705,7768d689f8894dca82feb81f211440c0,sting,1 missed / 15 landed,2,4,470,340,169/167/166,16,0,62,0
+CR2/bpaired/13RM.json,direct,Scorpion,6177,18,356,3610,65574,2705,6c0a1aaa4597463183913ac34d4dc2bb,sting,15 landed / 2 missed,1,1,470,340,169/167/166,16,0,62,0
+CR2/bpaired/13RO.json,direct,Scorpion,6443,18,459,3610,65575,2705,e00aff0b3d3c418eb7b3b01a26891614,sting,15 landed / 3 missed,1,1,470,340,169/167/166,16,0,64,0
+CR3/bpaired/11LM.json,direct,Viper,236,18,153,3610,63365,2706,7580fc8cca204858867c1249d6556f57,fangs,1 missed / 15 landed,2,4,232,340,141/170/149,0,8,0,16
+CR3/bpaired/13LM.json,direct,Scorpion,236,18,256,3610,65571,2706,d91db8e2f3d44e4da5b266697465d579,sting,1 missed / 15 landed,2,4,470,340,169/167/166,0,8,0,16
+CR3/bpaired/13RM.json,direct,Scorpion,6177,18,359,3610,65572,2706,d48bdd57ba044a158e7a56a444531f0f,sting,15 landed / 2 missed,1,1,470,340,169/167/166,0,8,0,16
+CR3/bpaired/13RO.json,direct,Scorpion,6443,18,462,3610,65573,2706,c9c834989cc349969ab032692aba8de3,sting,15 landed / 3 missed,1,1,470,340,169/167/166,0,8,0,16
+CR3/bhands/14LM.json,direct,Magpie,236,18,154,3610,63368,2704,6082c01c29e2449485b7a4d13a16b4a9,fist,1 missed / 15 landed,0,0,376,388,141/170/149,16,0,64,0
+CR3/bhands/14RM.json,direct,Magpie,1011,18,360,3610,66087,2704,d0dd1869221443018ae4df743ab8dc20,fist,18 landed / 18 landed,0/0,0,376,388,141/170/149,0,0,0,0
+CR3/bhands/15LM.json,direct,Reedfrog,236,18,257,3610,66086,2704,35b600b4c0194deea7c7a4b9b120cd08,fist,1 missed / 15 landed,0,0,470,196,140/145/136,16,0,64,0
+CR3/bhands/15RM.json,direct,Reedfrog,1011,18,463,3610,66088,2704,ad6cf3bfdd5046c8a7fa4fa420424233,fist,18 landed / 18 landed,0/0,0,470,196,140/145/136,0,0,0,0
+CR3/bothers/14LM.json,direct,Magpie,236,18,153,3610,63368,2706,43f2d8b05596448d91194b9e8e57b5ee,fist,1 missed / 15 landed,0,0,376,388,141/170/149,16,0,64,0
+CR3/bothers/14RM.json,direct,Magpie,5888,18,359,3610,66087,2706,752e420bf9fc4515bc31b9b904f4dea0,fist,16 landed / 2 missed,0,0,376,388,141/170/149,16,0,64,0
+CR3/bothers/15LM.json,direct,Reedfrog,236,18,256,3610,66086,2706,96f5d518998d45e8965ff9a4a76a86ff,fist,1 missed / 15 landed,0,0,470,196,140/145/136,16,0,64,0
+CR3/bothers/15RM.json,direct,Reedfrog,5888,18,462,3610,66088,2706,cf1aee40accc4d0f9f273e54dfdade69,fist,16 landed / 2 missed,0,0,470,196,140/145/136,16,0,64,0
+CR4/bpaired/11LM.json,direct,Viper,236,18,153,3610,63367,2706,a6cb6e1bbdb44ed7b5d22883926c6c55,fangs,1 missed / 15 landed,2,4,232,340,141/170/149,0,8,0,16
+CR4/bpaired/13LM.json,direct,Scorpion,236,18,256,3610,65573,2706,6cbb502d1dde4f2b81ffddbe9bc7ce76,sting,1 missed / 15 landed,2,4,470,340,169/167/166,0,8,0,16
+CR4/bpaired/13RM.json,direct,Scorpion,6177,18,359,3610,65574,2706,f765d663aa9949f29d0bc3b0a995d28d,sting,15 landed / 2 missed,1,1,470,340,169/167/166,0,8,0,16
+CR4/bpaired/13RO.json,direct,Scorpion,6443,18,462,3610,65575,2706,7ffd2e793cc84e29858b137818166c63,sting,15 landed / 3 missed,1,1,470,340,169/167/166,0,8,0,16
+CR4/bothers/14LM.json,direct,Magpie,236,18,154,3610,63364,2703,4a547754e23844ab906f9c59dc55fc36,fist,1 missed / 15 landed,0,0,376,388,141/170/149,0,8,0,16
+CR4/bothers/14RM.json,direct,Magpie,5888,18,360,3610,66083,2703,e237a0508c004017bc6ac7012c5b39a1,fist,16 landed / 2 missed,0,0,376,388,141/170/149,0,8,0,16
+CR4/bothers/15LM.json,direct,Reedfrog,236,18,257,3610,66082,2703,d69e40a1ed59423f8d72b63761f3afde,fist,1 missed / 15 landed,0,0,470,196,140/145/136,0,8,0,16
+CR4/bothers/15RM.json,direct,Reedfrog,5888,18,463,3610,66084,2703,59dfbcd86dd149e79704170fda61b3e3,fist,16 landed / 2 missed,0,0,470,196,140/145/136,0,8,0,16

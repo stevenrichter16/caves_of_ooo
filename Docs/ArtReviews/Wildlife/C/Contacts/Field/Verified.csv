@@ -1,0 +1,12 @@
+window,build,shot,id,frames,firstFrame,lastFrame,sourceStart,sourceEnd,startPts,lastPts,tailPts,roundingMaxUs,peakMeanLumaError,peakErrorSample
+Before,CR0,paid-viper,Viper,70,0,69,169,238,0,60035,504,7.8373,0.73007,69
+Before,CBaseS,paid-slope,SariSnake,159,70,228,156,314,60539,230548,1000,8.2979,0.84625,93
+Before,CR0,paid-sting,Scorpion,83,229,311,185,267,231548,295542,501,8.3333,1.11388,82
+Before,CR0,paid-billfight,Magpie,140,312,451,169,308,296043,436997,1000,8.2483,0.88472,33
+Before,CR0,paid-reedfight-2,Reedfrog,82,452,533,167,248,437997,524504,1000,8.3333,0.6849,19
+After,CR5,paid-viper,Viper,59,0,58,163,221,0,62003,1000,8.2908,0.70964,20
+After,CR5,paid-slope-3,SariSnake,166,59,224,161,326,63003,233508,1001,8.2837,0.96855,165
+After,CR5,paid-sting,Scorpion,73,225,297,181,253,234509,295010,981,7.9578,1.05679,72
+After,CR5,paid-billfight-12,Magpie,149,298,446,165,313,295991,437987,998,8.3262,0.90345,40
+After,CR5,paid-reedfight-14,Reedfrog,99,447,545,164,262,438985,526489,991,8.3333,0.70242,14
+Double,CR5,paid-billfight-6,Magpie,88,0,87,167,254,0,90002,1000,8.1704,0.84786,40

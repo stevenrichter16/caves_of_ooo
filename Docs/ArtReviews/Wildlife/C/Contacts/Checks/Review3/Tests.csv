@@ -1,0 +1,7 @@
+suite,utc_end,cases,passed,failed,skipped,contacts,bent,paired,dazed,other_results
+CR1-contact,2026-12-30 06:55:00Z,30,28,2,0,30,0,0,0,"WildlifeContactKeepsTheOriginalFieldStance(""Viper"",""11.3"",14) | WildlifeContactKeepsTheOriginalFieldStance(""Reedfrog"",""16.8"",21)"
+CR1-clock,2026-12-30 06:56:56Z,30,30,0,0,30,0,0,0,
+CR2-focus,2026-12-30 07:20:45Z,674,674,0,0,41,11,0,0,
+CR3-focus,2026-12-30 07:29:45Z,84,84,0,0,46,11,4,1,
+CR3-all,2026-12-30 07:38:56Z,1910,1909,0,1,46,11,4,1,WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks
+CR4-all,2026-12-30 07:49:22Z,1914,1913,0,1,50,11,8,1,WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks

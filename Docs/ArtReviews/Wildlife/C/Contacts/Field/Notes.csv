@@ -1,0 +1,6 @@
+window,build,shot,id,sample,eventMs,category,reason
+Before,CBaseS,paid-slope,SariSnake,113,0.0,context,1 HP lost outside the animal’s melee actions.
+Before,CR0,paid-billfight,Magpie,92,-25.051,context,A fallback glyph immediately precedes the return strike.
+After,CR5,paid-slope-3,SariSnake,116,0.0,context,16 HP lost to another actor.
+After,CR5,paid-sting,Scorpion,16,0.0,context,3 HP lost outside the animal’s melee actions.
+After,CR5,paid-reedfight-14,Reedfrog,47,0.0,context,The traveler is still in the Attack state when the animal acts.

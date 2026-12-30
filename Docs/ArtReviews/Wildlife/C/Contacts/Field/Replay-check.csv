@@ -1,0 +1,11 @@
+side,build,shot,id,frames,firstFrame,lastFrame,nativePeakMeanLuma,detailPeakMeanLuma
+Before,CR0,paid-viper,Viper,72,0,71,0.66475,0.13366
+After,CR5,paid-viper,Viper,72,0,71,0.66009,0.13368
+Before,CBaseS,paid-slope,SariSnake,72,72,143,0.82795,0.19741
+After,CR5,paid-slope-3,SariSnake,72,72,143,0.86661,0.24161
+Before,CR0,paid-sting,Scorpion,72,144,215,0.91817,0.2658
+After,CR5,paid-sting,Scorpion,72,144,215,1.08307,0.32016
+Before,CR0,paid-billfight,Magpie,72,216,287,0.72143,0.15855
+After,CR5,paid-billfight-12,Magpie,72,216,287,0.73944,0.16248
+Before,CR0,paid-reedfight-2,Reedfrog,72,288,359,0.62469,0.1532
+After,CR5,paid-reedfight-14,Reedfrog,72,288,359,0.62764,0.16048

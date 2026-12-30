@@ -1,0 +1,6 @@
+id,before,after,setupSame,sameInputSequence,sameHitDice,beforeHitDice,afterHitDice,beforeStun,afterStun,sameInitialStrikeHP,sameDecision,sameMeleeLoss,sameNetLoss,sameTravelerState,differences,beforeStatus,afterStatus,beforeHPAtLastQueue,afterHPAtLastQueue,beforeDirect,afterDirect,beforeOther,afterOther,beforeInputs,afterInputs,beforeTick,afterTick
+Viper,CR0/viper,CR5/viper,True,True,False,3,2,False,False,True,True,True,True,True,hitDice,miss,miss,40,40,0,0,0,0,1,1,3618,3618
+SariSnake,CBaseS/slope,CR5/slope-3,True,True,False,13,10,False,False,True,True,False,False,True,hitDice melee extra otherLoss lostTotal,damage,damage,40,40,2,1,1,16,5,5,3650,3650
+Scorpion,CR0/sting,CR5/sting,True,True,False,5,11,False,False,True,False,False,False,False,hitDice decisions rollPattern melee extra lostTotal travelerOnStrike,miss,damage,40,40,0,3,0,3,1,1,3620,3620
+Magpie,CR0/billfight,CR5/billfight-12,True,True,False,10 15,9 20,True,True,True,True,True,True,True,hitDice preAttackTexture rollPattern actorBeforeTile,damage,damage,40,40,2,2,0,0,4,4,3640,3640
+Reedfrog,CR0/reedfight-2,CR5/reedfight-14,True,True,False,3 16,1 7,False,False,True,False,False,False,False,hitDice decisions melee lostTotal travelerOnStrike,damage,armor stop,40,40,2,0,0,0,2,2,3620,3620

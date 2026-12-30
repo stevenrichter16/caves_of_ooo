@@ -1,0 +1,8 @@
+build,shot,id,origin,order,actionId,rolls,landed,armorTests,penetrating,actual,critical,weapons,decision
+CR5,paid-viper,Viper,animal,1,a092cdbab0b846c6ac92790d492407a8,1,0,0,0,0,0,fangs,miss
+CR5,paid-slope-3,SariSnake,animal,1,a0c59bb53600403c9860117c1ca8521a,1,1,1,1,1,0,sari-snake,damage
+CR5,paid-sting,Scorpion,animal,1,9c3fae0fb697499ea4910c2e969f2c0c,1,1,1,1,3,0,sting,damage
+CR5,paid-billfight-12,Magpie,animal,1,d890721112a344ad8f8575aa82e03c04,1,1,1,1,2,1,fist,damage
+CR5,paid-billfight-12,Magpie,traveler,1,2a04dab0a8934a31992d4e626ced0c9d,1,1,1,1,2,0,fist,damage
+CR5,paid-reedfight-14,Reedfrog,animal,1,1113235d7aeb45b8a3882b06f3c149bb,1,1,1,0,0,0,fist,armor stop
+CR5,paid-reedfight-14,Reedfrog,traveler,1,76c197ed9aa149cb820be798ba8293e7,1,0,0,0,0,0,fist,miss

@@ -1,0 +1,12 @@
+source,reader,stage,series,case,species,owner,player,eventIndex,receiptIndex,category,ownerAtEvent,sourceActor,target,action,tick,frame,loss,before,after,observedEffectsAtSave
+CBaseS,CBaseS,local,1,viper,Viper,63296,2704,5,4,impact,63296,63296,2704,c184a2557d1a47d58592848aa43a2304,3618,175,3,40,37,PoisonedEffect/4/63296/1d2
+CBaseS,CBaseS,local,1,viper,Viper,63296,2704,6,,outside action,2704,63296,2704,,3620,175,1,37,36,PoisonedEffect/4/63296/1d2
+CBaseS,CBaseS,local,1,sari,SariSnake,65675,2704,7,6,impact,65675,65675,2704,3d15e113ab23410c88f6224f796e08d5,3620,364,1,40,39,BleedingEffect/-1/65675/1d3/15
+CBaseS,CBaseS,local,1,sari,SariSnake,65675,2704,8,,outside action,2704,65675,2704,,3630,364,3,39,36,BleedingEffect/-1/65675/1d3/15
+CBaseS,CBaseS,local,1,bill,Magpie,70140,2704,13,12,impact,70140,70140,2704,fc53f985e2d84fefb7605f2c96844283,3620,673,1,40,39,
+CR5,CR5,local,8,viper,Viper,63291,2705,5,4,impact,63291,63291,2705,930cbcc7b14e44549687503e9a474998,3618,173,1,40,39,PoisonedEffect/4/63291/1d2
+CR5,CR5,local,8,viper,Viper,63291,2705,8,7,impact,63291,63291,2705,930cbcc7b14e44549687503e9a474998,3618,173,2,39,37,PoisonedEffect/4/63291/1d2
+CR5,CR5,local,8,viper,Viper,63291,2705,9,,outside action,2705,63291,2705,,3620,173,2,37,35,PoisonedEffect/4/63291/1d2
+CR5,CR5,local,8,sari,SariSnake,65670,2705,7,6,impact,65670,65670,2705,1446c548c5304f16b162cd6ce60fed1b,3620,352,6,40,34,
+CR5,CR5,local,8,sting,Scorpion,67837,2705,5,4,impact,67837,67837,2705,007873d5d92449c1ac08e66315198376,3620,476,3,40,37,
+CR5,CR5,local,6,reed,Reedfrog,63744,2703,10,9,impact,63744,63744,2703,8a6155f0c7cf4c1abbef1d6548bfdea7,3620,231,1,40,39,

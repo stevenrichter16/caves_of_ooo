@@ -1,0 +1,89 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,actor,target,amount,hp,animal,traveler,detail
+CR5,paid-viper,Viper,0,13,11001,0.18335,13,-25.068,176,3610,queue,2705,,1,40,"8,19","7,19",Period
+CR5,paid-viper,Viper,1,14,12505,0.208417,14,0.0,177,3610,message,,,0,40,"8,19","7,19",[separator]
+CR5,paid-viper,Viper,2,14,12505,0.208417,14,0.0,177,3618,attack,63292,2705,0,40,"8,19","7,19",Viper -> Player
+CR5,paid-viper,Viper,3,14,12505,0.208417,14,0.0,177,3618,receipt,63292,2705,0,40,"8,19","7,19",SwingNatural
+CR5,paid-viper,Viper,4,14,12505,0.208417,14,0.0,177,3618,message,,,0,40,"8,19","7,19",viper [left hand: fangs] misses you!
+CR5,paid-viper,Viper,5,14,12505,0.208417,14,0.0,177,3618,message,,,0,40,"8,19","7,19",[separator]
+CR5,paid-viper,Viper,6,14,12505,0.208417,14,0.0,177,3620,turn,2705,,10,40,"8,19","7,19",Period
+CR5,paid-slope-3,SariSnake,0,72,77505,1.29175,13,-1774.987,174,3610,queue,2704,,1,40,"43,7","39,11",Period
+CR5,paid-slope-3,SariSnake,1,73,78506,1.308433,14,-1758.312,175,3610,message,,,0,40,"43,7","39,11",[separator]
+CR5,paid-slope-3,SariSnake,2,73,78506,1.308433,14,-1758.312,175,3620,turn,2704,,10,40,"43,7","39,11",Period
+CR5,paid-slope-3,SariSnake,3,99,104004,1.7334,40,-1333.337,201,3620,queue,2704,,2,40,"43,7","39,11",Period
+CR5,paid-slope-3,SariSnake,4,100,105002,1.750033,41,-1316.704,202,3620,move,urqu:-1:s0,,0,40,"42,8","39,11","43,7 -> 42,8"
+CR5,paid-slope-3,SariSnake,5,100,105002,1.750033,41,-1316.704,202,3620,message,,,0,40,"42,8","39,11",A shadow crosses you. Move off this spot and stay clear until the dive ends.
+CR5,paid-slope-3,SariSnake,6,100,105002,1.750033,41,-1316.704,202,3620,message,,,0,40,"42,8","39,11",[separator]
+CR5,paid-slope-3,SariSnake,7,100,105002,1.750033,41,-1316.704,202,3630,turn,2704,,10,40,"42,8","39,11",Period
+CR5,paid-slope-3,SariSnake,8,125,130504,2.175067,66,-891.665,227,3630,queue,2704,,3,40,"42,8","39,11",Period
+CR5,paid-slope-3,SariSnake,9,126,131503,2.191717,67,-875.014,228,3630,move,urqu:-1:s0,,0,40,"41,9","39,11","42,8 -> 41,9"
+CR5,paid-slope-3,SariSnake,10,126,131503,2.191717,67,-875.014,228,3640,turn,2704,,10,40,"41,9","39,11",Period
+CR5,paid-slope-3,SariSnake,11,149,156507,2.60845,90,-458.283,251,3640,queue,2704,,4,40,"41,9","39,11",Period
+CR5,paid-slope-3,SariSnake,12,150,157007,2.616783,91,-449.949,252,3640,move,urqu:-1:s0,,0,40,"40,10","39,11","41,9 -> 40,10"
+CR5,paid-slope-3,SariSnake,13,150,157007,2.616783,91,-449.949,252,3640,message,,,0,40,"40,10","39,11",sky-sari drops out of the sky onto you!
+CR5,paid-slope-3,SariSnake,14,150,157007,2.616783,91,-449.949,252,3640,attack,urqu:-1:sky,2704,0,40,"40,10","39,11",SkySari -> Player
+CR5,paid-slope-3,SariSnake,15,150,157007,2.616783,91,-449.949,252,3640,message,,,0,40,"40,10","39,11",sky-sari misses you!
+CR5,paid-slope-3,SariSnake,16,150,157007,2.616783,91,-449.949,252,3640,message,,,0,40,"40,10","39,11",[separator]
+CR5,paid-slope-3,SariSnake,17,150,157007,2.616783,91,-449.949,252,3650,turn,2704,,10,40,"40,10","39,11",Period
+CR5,paid-slope-3,SariSnake,18,174,182505,3.04175,115,-24.988,276,3650,queue,2704,,5,40,"40,10","39,11",Period
+CR5,paid-slope-3,SariSnake,19,175,184004,3.066733,116,0.0,277,3650,attack,urqu:-1:s0,2704,0,40,"40,10","39,11",SariSnake -> Player
+CR5,paid-slope-3,SariSnake,20,175,184004,3.066733,116,0.0,277,3650,receipt,urqu:-1:s0,2704,0,40,"40,10","39,11",SwingNatural
+CR5,paid-slope-3,SariSnake,21,175,184004,3.066733,116,0.0,277,3650,message,,,0,39,"40,10","39,11",sari-snake hits you on the hands for 1 damage! (39 HP remaining)
+CR5,paid-slope-3,SariSnake,22,175,184004,3.066733,116,0.0,277,3650,receipt,urqu:-1:s0,2704,1,39,"40,10","39,11",HitNatural
+CR5,paid-slope-3,SariSnake,23,175,184004,3.066733,116,0.0,277,3650,damage,urqu:-1:s0,2704,1,39,"40,10","39,11",
+CR5,paid-slope-3,SariSnake,24,175,184004,3.066733,116,0.0,277,3650,message,,,0,39,"40,10","39,11",[separator]
+CR5,paid-slope-3,SariSnake,25,175,184004,3.066733,116,0.0,277,3650,attack,urqu:-1:sky,2704,0,39,"40,10","39,11",SkySari -> Player
+CR5,paid-slope-3,SariSnake,26,175,184004,3.066733,116,0.0,277,3650,message,,,0,23,"40,10","39,11",sky-sari hits you in the body for 16 damage! (23 HP remaining)
+CR5,paid-slope-3,SariSnake,27,175,184004,3.066733,116,0.0,277,3650,damage,urqu:-1:sky,2704,16,23,"40,10","39,11",
+CR5,paid-slope-3,SariSnake,28,175,184004,3.066733,116,0.0,277,3650,message,,,0,23,"40,10","39,11",[separator]
+CR5,paid-slope-3,SariSnake,29,175,184004,3.066733,116,0.0,277,3660,turn,2704,,10,23,"40,10","39,11",Period
+CR5,paid-sting,Scorpion,0,240,244979,4.082983,15,-8.862,196,3610,queue,2704,,1,40,"15,8","14,8",Period
+CR5,paid-sting,Scorpion,1,241,245511,4.09185,16,0.0,197,3610,message,,,0,40,"15,8","14,8",[separator]
+CR5,paid-sting,Scorpion,2,241,245511,4.09185,16,0.0,197,3620,attack,63203,2704,0,40,"15,8","14,8",Scorpion -> Player
+CR5,paid-sting,Scorpion,3,241,245511,4.09185,16,0.0,197,3620,receipt,63203,2704,0,40,"15,8","14,8",SwingNatural
+CR5,paid-sting,Scorpion,4,241,245511,4.09185,16,0.0,197,3620,message,,,0,37,"15,8","14,8",scorpion [left hand: sting] hits you in the feet for 3 damage! (37 HP remaining)
+CR5,paid-sting,Scorpion,5,241,245511,4.09185,16,0.0,197,3620,receipt,63203,2704,3,37,"15,8","14,8",HitNatural
+CR5,paid-sting,Scorpion,6,241,245511,4.09185,16,0.0,197,3620,damage,63203,2704,3,37,"15,8","14,8",
+CR5,paid-sting,Scorpion,7,241,245511,4.09185,16,0.0,197,3620,message,,,0,37,"15,8","14,8",You are poisoned!
+CR5,paid-sting,Scorpion,8,241,245511,4.09185,16,0.0,197,3620,message,,,0,37,"15,8","14,8",[separator]
+CR5,paid-sting,Scorpion,9,241,245511,4.09185,16,0.0,197,3620,message,,,0,34,"15,8","14,8",You take 3 poison damage.
+CR5,paid-sting,Scorpion,10,241,245511,4.09185,16,0.0,197,3620,damage,63203,2704,3,34,"15,8","14,8",
+CR5,paid-sting,Scorpion,11,241,245511,4.09185,16,0.0,197,3620,turn,2704,,10,34,"15,8","14,8",Period
+CR5,paid-billfight-12,Magpie,0,311,309486,5.1581,13,-1316.808,178,3610,queue,2706,,1,40,"17,18","16,18",LT + LB RightArrow
+CR5,paid-billfight-12,Magpie,1,312,309986,5.166433,14,-1308.474,179,3610,attack,2706,63295,0,40,"17,18","16,18",Player -> Magpie
+CR5,paid-billfight-12,Magpie,2,312,309986,5.166433,14,-1308.474,179,3610,message,,,0,40,"17,18","16,18",Melee practice gained. Press F3 to see progress.
+CR5,paid-billfight-12,Magpie,3,312,309986,5.166433,14,-1308.474,179,3610,message,,,0,40,"17,18","16,18",You [left hand: fist] hit magpie in the left arm for 2 damage! (4 HP remaining)
+CR5,paid-billfight-12,Magpie,4,312,309986,5.166433,14,-1308.474,179,3610,damage,2706,63295,2,40,"17,18","16,18",
+CR5,paid-billfight-12,Magpie,5,312,309986,5.166433,14,-1308.474,179,3610,message,,,0,40,"17,18","16,18",magpie is stunned!
+CR5,paid-billfight-12,Magpie,6,312,309986,5.166433,14,-1308.474,179,3610,message,,,0,40,"17,18","16,18",[separator]
+CR5,paid-billfight-12,Magpie,7,312,309986,5.166433,14,-1308.474,179,3620,turn,2706,,10,40,"17,18","16,18",RightArrow
+CR5,paid-billfight-12,Magpie,8,347,335484,5.5914,49,-883.507,214,3620,queue,2706,,2,40,"17,18","16,18",Period
+CR5,paid-billfight-12,Magpie,9,348,335984,5.599733,50,-875.17,215,3620,message,,,0,40,"17,18","16,18",magpie is stunned and cannot act!
+CR5,paid-billfight-12,Magpie,10,348,335984,5.599733,50,-875.17,215,3620,message,,,0,40,"17,18","16,18",[separator]
+CR5,paid-billfight-12,Magpie,11,348,335984,5.599733,50,-875.17,215,3630,turn,2706,,10,40,"17,18","16,18",Period
+CR5,paid-billfight-12,Magpie,12,375,361454,6.024233,77,-450.678,242,3630,queue,2706,,3,40,"17,18","16,18",Period
+CR5,paid-billfight-12,Magpie,13,376,362491,6.041517,78,-433.401,243,3630,message,,,0,40,"17,18","16,18",magpie is stunned and cannot act!
+CR5,paid-billfight-12,Magpie,14,376,362491,6.041517,78,-433.401,243,3630,message,,,0,40,"17,18","16,18",magpie is no longer stunned.
+CR5,paid-billfight-12,Magpie,15,376,362491,6.041517,78,-433.401,243,3630,message,,,0,40,"17,18","16,18",[separator]
+CR5,paid-billfight-12,Magpie,16,376,362491,6.041517,78,-433.401,243,3640,turn,2706,,10,40,"17,18","16,18",Period
+CR5,paid-billfight-12,Magpie,17,399,387488,6.458133,101,-16.78,266,3640,queue,2706,,4,40,"17,18","16,18",Period
+CR5,paid-billfight-12,Magpie,18,400,388495,6.474917,102,0.0,267,3640,attack,63295,2706,0,40,"17,18","16,18",Magpie -> Player
+CR5,paid-billfight-12,Magpie,19,400,388495,6.474917,102,0.0,267,3640,receipt,63295,2706,0,40,"17,18","16,18",SwingNatural
+CR5,paid-billfight-12,Magpie,20,400,388495,6.474917,102,0.0,267,3640,message,,,0,38,"17,18","16,18",magpie [left hand: fist] CRITICALLY hits you in the feet for 2 damage! (38 HP remaining)
+CR5,paid-billfight-12,Magpie,21,400,388495,6.474917,102,0.0,267,3640,receipt,63295,2706,2,38,"17,18","16,18",HitNatural
+CR5,paid-billfight-12,Magpie,22,400,388495,6.474917,102,0.0,267,3640,damage,63295,2706,2,38,"17,18","16,18",
+CR5,paid-billfight-12,Magpie,23,400,388495,6.474917,102,0.0,267,3640,message,,,0,38,"17,18","16,18",[separator]
+CR5,paid-billfight-12,Magpie,24,400,388495,6.474917,102,0.0,267,3641,message,,,0,38,"17,18","16,18",viper loses sight of magpie.
+CR5,paid-billfight-12,Magpie,25,400,388495,6.474917,102,0.0,267,3641,message,,,0,38,"17,18","16,18",[separator]
+CR5,paid-billfight-12,Magpie,26,400,388495,6.474917,102,0.0,267,3650,turn,2706,,10,38,"17,18","16,18",Period
+CR5,paid-reedfight-14,Reedfrog,0,457,448984,7.483067,10,-458.289,174,3610,queue,2704,,1,40,"23,0","22,0",LT + LB RightArrow
+CR5,paid-reedfight-14,Reedfrog,1,458,449969,7.499483,11,-441.865,175,3610,attack,2704,63749,0,40,"23,0","22,0",Player -> Reedfrog
+CR5,paid-reedfight-14,Reedfrog,2,458,449969,7.499483,11,-441.865,175,3610,message,,,0,40,"23,0","22,0",Melee practice gained. Press F3 to see progress.
+CR5,paid-reedfight-14,Reedfrog,3,458,449969,7.499483,11,-441.865,175,3610,message,,,0,40,"23,0","22,0",You [left hand: fist] miss reedfrog!
+CR5,paid-reedfight-14,Reedfrog,4,458,449969,7.499483,11,-441.865,175,3610,message,,,0,40,"23,0","22,0",[separator]
+CR5,paid-reedfight-14,Reedfrog,5,458,449969,7.499483,11,-441.865,175,3620,turn,2704,,10,40,"23,0","22,0",RightArrow
+CR5,paid-reedfight-14,Reedfrog,6,493,475490,7.924833,46,-16.511,210,3620,queue,2704,,2,40,"23,0","22,0",Period
+CR5,paid-reedfight-14,Reedfrog,7,494,476481,7.94135,47,0.0,211,3620,attack,63749,2704,0,40,"23,0","22,0",Reedfrog -> Player
+CR5,paid-reedfight-14,Reedfrog,8,494,476481,7.94135,47,0.0,211,3620,receipt,63749,2704,0,40,"23,0","22,0",SwingNatural
+CR5,paid-reedfight-14,Reedfrog,9,494,476481,7.94135,47,0.0,211,3620,message,,,0,40,"23,0","22,0",reedfrog [left hand: fist] hits you in the right arm but fails to penetrate!
+CR5,paid-reedfight-14,Reedfrog,10,494,476481,7.94135,47,0.0,211,3620,message,,,0,40,"23,0","22,0",[separator]
+CR5,paid-reedfight-14,Reedfrog,11,494,476481,7.94135,47,0.0,211,3630,turn,2704,,10,40,"23,0","22,0",Period

@@ -1,0 +1,104 @@
+CBaseSight timeCAct-1-south
+setup 741 frames 0 out of focus at end
+  tracked 10 affected frames peak ms 0.0046
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 244 BentReach 0
+timed 858 frames 0 out of focus at end
+  tracked 5 affected frames peak ms 0.0008
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 277 BentReach 0
+direct 5 frames 0 out of focus at end
+  tracked 5 affected frames peak ms 0.0008
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 5 BentReach 0
+interval scene label phase row focusEnd tick frameMs registrationMs nestedBakeMs selectionMs bakedRows selectedRows
+301 11.3.0 11S 11S 62 1 3610 45.0291 0.0004 0.0 0.0 - -
+603 2.3.0 12S 12S 67 1 3610 12.8597 0.0008 0.0 0.0 - -
+894 16.13.0 13S 13S 61 1 3610 16.4214 0.0005 0.0 0.0 - -
+1189 11.3.0 14S 14S 64 1 3610 7.8071 0.0003 0.0 0.0 - -
+1491 16.8.0 15S 15S 65 1 3610 16.6097 0.0004 0.0 0.0 - -
+CBaseSight standard1
+setup 1027 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+timed 5214 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+move 40 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+direct 6 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+interval scene label phase row focusEnd tick frameMs registrationMs nestedBakeMs selectionMs bakedRows selectedRows
+2945 6.5.0 - melee 12 1 9210 41.616 0.0 0.0 0.0 - -
+3044 6.5.0 - melee 111 1 9210 13.7146 0.0 0.0 0.0 - -
+3145 6.5.0 - melee 212 1 9210 11.6901 0.0 0.0 0.0 - -
+3246 6.5.0 - melee 313 1 9210 16.2438 0.0 0.0 0.0 - -
+3347 6.5.0 - melee 414 1 9210 13.8191 0.0 0.0 0.0 - -
+3453 6.5.0 - melee 520 1 9210 13.5349 0.0 0.0 0.0 - -
+CR5Sight timeCAct-1-south
+setup 764 frames 0 out of focus at end
+  tracked 10 affected frames peak ms 0.5282
+  firstMask 4 affected frames peak ms 0.2211
+  decisions 0 affected frames peak ms 0
+  static body updates 234 BentReach 0
+timed 889 frames 0 out of focus at end
+  tracked 5 affected frames peak ms 0.0027
+  firstMask 0 affected frames peak ms 0
+  decisions 40 affected frames peak ms 0.6551
+  static body updates 362 BentReach 13
+direct 5 frames 0 out of focus at end
+  tracked 5 affected frames peak ms 0.0027
+  firstMask 0 affected frames peak ms 0
+  decisions 5 affected frames peak ms 0.6551
+  static body updates 20 BentReach 10
+interval scene label phase row focusEnd tick frameMs registrationMs nestedBakeMs selectionMs bakedRows selectedRows
+120 11.3.0 11S setup -1 1 - 327.0125 0.5282 0.2211 0.0 Viper-Field,Magpie -
+314 11.3.0 11S 11S 67 1 3610 47.3289 0.0027 0.0 0.6551 - Viper-Field
+422 2.3.0 12S setup -1 1 - 146.7035 0.025 0.0239 0.0 SariSnake -
+615 2.3.0 12S 12S 66 1 3610 14.3053 0.0019 0.0 0.0188 - SariSnake
+728 16.13.0 13S setup -1 1 - 180.551 0.0267 0.0249 0.0 Scorpion -
+925 16.13.0 13S 13S 66 1 3610 14.0869 0.0022 0.0 0.3397 - Scorpion
+1233 11.3.0 14S 14S 66 1 3610 8.4302 0.0015 0.0 0.0044 - Magpie
+1345 16.8.0 15S setup -1 1 - 147.7 0.03 0.0259 0.0 Reedfrog-Marsh -
+1540 16.8.0 15S 15S 65 1 3610 16.5029 0.0027 0.0 0.0059 - Reedfrog-Marsh
+CR5Sight standard1
+setup 1070 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+timed 5377 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+move 40 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+direct 6 frames 0 out of focus at end
+  tracked 0 affected frames peak ms 0
+  firstMask 0 affected frames peak ms 0
+  decisions 0 affected frames peak ms 0
+  static body updates 0 BentReach 0
+interval scene label phase row focusEnd tick frameMs registrationMs nestedBakeMs selectionMs bakedRows selectedRows
+3044 6.5.0 - melee 12 1 9210 32.817 0.0 0.0 0.0 - -
+3150 6.5.0 - melee 118 1 9210 7.8462 0.0 0.0 0.0 - -
+3251 6.5.0 - melee 219 1 9210 7.6759 0.0 0.0 0.0 - -
+3359 6.5.0 - melee 327 1 9210 7.5567 0.0 0.0 0.0 - -
+3466 6.5.0 - melee 434 1 9210 7.769 0.0 0.0 0.0 - -
+3573 6.5.0 - melee 541 1 9210 7.557 0.0 0.0 0.0 - -
