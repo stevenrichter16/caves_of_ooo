@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         private Entity _meleeTarget;
         private bool _meleeHit, _meleeMetal, _meleeNorth;
         private bool _weaponMissed;
-        private StoneBlow _masonry;
+        private StructureHit _structureHit;
         private WorldAudioPlayer _meleeAudio;
         private WorldAudioCue? _swingCue, _impactCue;
         private WorldAudioLibrary.Entry _cutRelease;
@@ -69,7 +69,7 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        private bool BeforeMeleeContact => _meleeTarget != null && _masonry == StoneBlow.None &&
+        private bool BeforeMeleeContact => _meleeTarget != null && _structureHit == StructureHit.None &&
             _meleeTime < (_meleeSequence != null ? FirstSkillContact(false) : _meleeVisual.Duration * _meleeVisual.Contact);
 
         internal bool WaitingForMeleeContact(Entity target, Cell cell)
@@ -261,13 +261,15 @@ namespace CavesOfOoo.Rendering
             return inv?.GetEquippedWithPart<MeleeWeaponPart>();
         }
 
-        internal void StrikeMasonry(Entity attacker, Entity target, Zone zone, Cell face, bool broken)
+        internal void StrikeSurface(Entity attacker, Entity target, Zone zone, Cell face, bool broken)
         {
             if (!_flatPixelMode || _meleeSequence != null || face == null ||
                 !TryFlatEventView(attacker, zone, false, out var view) ||
                 !StartTargetSwing(attacker, target, zone, view, null, face)) return;
 
-            _masonry = broken ? StoneBlow.Break : StoneBlow.Chip;
+            _structureHit = target.BlueprintName == "TentWall"
+                ? broken ? StructureHit.Tear : StructureHit.Snag
+                : broken ? StructureHit.Break : StructureHit.Chip;
             // Aim at the face nearest the fist, well inside its footprint.
             if (face.X != view.CellX) _meleeX -= 5;
             if (face.Y < view.CellY) _meleeY = 44 + 24 + 3;
@@ -284,7 +286,7 @@ namespace CavesOfOoo.Rendering
             else
             {
                 // Input may arrive after the body update. Hold the guard
-                // facing the stone until the first articulated windup,
+                // facing the surface until the first articulated windup,
                 // instead of flashing the unrelated default attack pose.
                 view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, 0);
                 view.Body.flipX = _meleeFacing < 0;
@@ -300,14 +302,14 @@ namespace CavesOfOoo.Rendering
         }
 
         private bool StartTargetSwing(Entity attacker, Entity defender, Zone zone, EntityView view,
-            MeleeSequence blade, Cell masonry)
+            MeleeSequence blade, Cell fixture)
         {
             if (!_flatPixelMode || !_presentationVisible || !isActiveAndEnabled
                 || zone != _zone || attacker == null || !attacker.HasTag("Player")
                 || defender == null || ReferenceEquals(attacker, defender) && blade?.Self != true) return false;
-            if (masonry == null && !defender.HasTag("Creature") && defender.GetStat("Hitpoints") == null) return false;
+            if (fixture == null && !defender.HasTag("Creature") && defender.GetStat("Hitpoints") == null) return false;
 
-            Cell targetCell = masonry ?? blade?.Contact ?? zone.GetEntityCell(defender);
+            Cell targetCell = fixture ?? blade?.Contact ?? zone.GetEntityCell(defender);
             if (targetCell == null || targetCell.ParentZone != zone || !targetCell.IsVisible || !targetCell.Explored) return false;
             Cell originCell = zone.GetEntityCell(attacker);
             if (originCell == null || originCell.ParentZone != zone) return false;
@@ -381,7 +383,7 @@ namespace CavesOfOoo.Rendering
         private void AdvanceMeleeSwing()
         {
             if (_meleeTime >= _meleeActor.StateDuration || _meleeTargetCell == null || !_meleeTargetCell.IsVisible || !_meleeTargetCell.Explored
-                || _masonry == StoneBlow.Chip && _meleeTargetCell.GetTopVisibleObject() != _meleeTarget)
+                || (_structureHit is StructureHit.Chip or StructureHit.Snag) && _meleeTargetCell.GetTopVisibleObject() != _meleeTarget)
             {
                 EndMeleeSwing();
                 return;
@@ -390,7 +392,7 @@ namespace CavesOfOoo.Rendering
             float u = _impactPose.Active ? _impactPose.Progress : Mathf.Clamp01(_meleeTime / _meleeVisual.Duration);
             var view = _meleeActor;
             _workBack.enabled = _workFront.enabled = true;
-            _work.contactSurface = _masonry != StoneBlow.None ? null
+            _work.contactSurface = _structureHit != StructureHit.None ? null
                 : _meleeReceiver != null ? _meleeBody : WorkTerrain ? WorkTerrain.MeleeSurface : null;
             if (_meleeSequence != null)
             {
@@ -405,7 +407,7 @@ namespace CavesOfOoo.Rendering
             }
             else
                 _work.MeleeFrame(_meleeX, _meleeY, _meleeVisual, u, _meleeHit && !_weaponMissed,
-                    _meleeMetal, _meleeNorth, _impactPose, _meleeFacing, _masonry);
+                    _meleeMetal, _meleeNorth, _impactPose, _meleeFacing, _structureHit);
 
             if (view.Lids) view.Lids.enabled = false;
             bool spin = _meleeSequence?.Ability == MeleeAbility.Whirlwind;
@@ -427,7 +429,7 @@ namespace CavesOfOoo.Rendering
                     : ref (peat ? ref _peatCombat : ref _openingCombat));
                 var bodies = cache ??= new PeatWorksFigures.MeleeBodies(peat, behind);
                 view.Body.sprite = _meleeSequence != null ? bodies.Blade(_meleeBeat.Ability, _work.meleePhase)
-                    : _meleeVisual.IsThrust && (_masonry != StoneBlow.None ? !_meleeVisual.IsSpear
+                    : _meleeVisual.IsThrust && (_structureHit != StructureHit.None ? !_meleeVisual.IsSpear
                         : _impactPose.Active && !_impactPose.Spear) ? bodies.Dagger(_work.meleePhase)
                     : bodies[_meleeVisual.Motion, _work.meleePhase];
             }
@@ -475,7 +477,7 @@ namespace CavesOfOoo.Rendering
                 if (!receiver.Dying) receiver.Body.color = Color.white;
             }
             _meleeReceiver = null;
-            _masonry = StoneBlow.None;
+            _structureHit = StructureHit.None;
             _meleeLoss = _priorLoss = 0;
             _meleeCritical = default;
             _meleeDeath = _meleeSpilled = false;

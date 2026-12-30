@@ -2,13 +2,36 @@ using UnityEngine;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum StoneBlow : byte { None, Chip, Break }
+    internal enum StructureHit : byte { None, Chip, Break, Snag, Tear }
 
     public sealed partial class ToolFieldGuide
     {
         internal sealed partial class WorkArt
         {
-            private bool strikingStone;
+            private bool strikingStructure, strikingCloth;
+
+            // The selvedge catches first. Short highlights turn with the
+            // unraveling ends as the loose warp falls away from the hand.
+            private void ThreadEnds(int x, int y, float t, bool tear)
+            {
+                if (t < 0 || t >= .94f) return;
+                int floor = y < 44 ? 21 : y > 67 ? 69 : 45;
+                for (int i = 0; i < (tear ? 3 : 2); i++)
+                {
+                    float f = (1.08f + i * .13f) * t;
+                    if (f >= 1) continue;
+                    int alpha = R(255 * (1 - Smooth(.54f, 1, f)));
+                    int dir = i == 0 ? -1 : 1;
+                    float reach = 1 - (1 - f) * (1 - f);
+                    int px = x + dir * (2 + R((i == 1 ? 4 : 7) * reach));
+                    int py = y + R((floor - y) * f * f + (i == 1 ? 0 : 16) * f * (1 - f));
+                    int bend = R(2 - 5 * f);
+                    front.Line(px, py, px + dir, py + bend, 0x252038, 1, alpha);
+                    front.Line(px + dir, py + bend, px + dir * 3, py + bend - 1,
+                        i == 1 ? 0x693736 : 0x3b3254, 1, alpha);
+                    front.Dot(px + dir, py + bend + 1, i == 1 ? 0xf4bb78 : 0x878ac0, alpha);
+                }
+            }
 
             // Local to the held-weapon sheet. Two small dull clay flakes
             // and the fleck of light between them fall back down the face.

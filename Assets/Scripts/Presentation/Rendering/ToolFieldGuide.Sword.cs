@@ -176,6 +176,7 @@ namespace CavesOfOoo.Rendering
 
             void CutImpact(MeleeWeaponVisual v, MeleeImpact hit, Vector2 target, Vector2 across, int side)
             {
+                if (strikingCloth) return;
                 float u = hit.Progress;
                 var outwards = new Vector2(hit.Direction.x * side, hit.Direction.y);
                 var entry = target + new Vector2(hit.Shift.x * side, hit.Shift.y);

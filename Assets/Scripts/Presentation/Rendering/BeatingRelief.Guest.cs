@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
             && e.GetPart<CavesOfOoo.Core.Body>()?.GetPartByType("Head")?.Equipped?.BlueprintName=="LeatherCap"
             && e.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
 
-        static bool IsGuestScreen(Entity e) =>
+        internal static bool IsGuestScreen(Entity e) =>
             e.BlueprintName=="TentWall" && e.GetIntProperty(StampCatalog.GuestPiece) is
                 1 or 2 or 3 or 6 or 7 or 8 or 9 or 11 or 14 or 16 or 17 or 19 or 22 or 24
             && FlatPixelSharedCampClothCatalog.CanonicalCloth(e);

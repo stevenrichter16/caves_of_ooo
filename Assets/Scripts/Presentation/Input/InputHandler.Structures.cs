@@ -10,17 +10,17 @@ namespace CavesOfOoo.Rendering
         private void StrikeStructureWithFeedback(Entity target)
         {
             var actors = ZoneRenderer ? ZoneRenderer.CombatActors : null;
-            var face = actors ? MasonryFace(target, PlayerEntity, CurrentZone) : null;
-            var stone = face != null ? target.GetPart<DestructiblePart>() : null;
-            int before = stone?.HP ?? 0;
+            var face = actors ? StructureFace(target, PlayerEntity, CurrentZone) : null;
+            var part = face != null ? target.GetPart<DestructiblePart>() : null;
+            int before = part?.HP ?? 0;
             DestructionSystem.StrikeStructure(target, PlayerEntity, CurrentZone, _combatRng);
-            if (actors && stone != null && stone.HP < before)
-                actors.StrikeMasonry(PlayerEntity, target, CurrentZone, face, stone.Gone);
+            if (actors && part != null && part.HP < before)
+                actors.StrikeSurface(PlayerEntity, target, CurrentZone, face, part.Gone);
         }
 
-        internal static Cell MasonryFace(Entity target, Entity player, Zone zone)
+        internal static Cell StructureFace(Entity target, Entity player, Zone zone)
         {
-            if (target?.BlueprintName is not ("SandstoneWall" or "StoneWall" or "Pillar")
+            if (player == null || target?.BlueprintName is not ("SandstoneWall" or "StoneWall" or "Pillar" or "TentWall")
                 || !FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
                 || zone.GetEntityCell(player) is not { Level: WalkLevel.Ground } from
                 || zone.GetEntityCell(target) is not { Level: WalkLevel.Ground, IsVisible: true, Explored: true } face
@@ -28,6 +28,8 @@ namespace CavesOfOoo.Rendering
                 || System.Math.Abs(from.X - face.X) > 1 || System.Math.Abs(from.Y - face.Y) > 1)
                 return null;
 
+            if (target.BlueprintName == "TentWall")
+                return !BeatingRelief.Polished && BeatingRelief.IsGuestScreen(target) ? face : null;
             if (target.BlueprintName != "Pillar")
                 return FlatPixelBeatingMaterialsCatalog.ForegroundFrame(target, null, face.X, face.Y) >= 0 ? face : null;
             return target.GetPart<RenderPart>() is { Visible: true, RenderString: "I" } r

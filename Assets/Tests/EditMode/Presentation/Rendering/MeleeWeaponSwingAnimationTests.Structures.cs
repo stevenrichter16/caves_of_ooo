@@ -23,15 +23,28 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
         [TestCase("ThunderHammer", -1, 1)]
         [TestCase("CryoLance", -1, -1)]
         public void StoneHasNoCombatReceiptAndCannotHoldTheNextSwing(string item, int dx, int dy)
+            => ExerciseFace("SandstoneWall", item, dx, dy);
+
+        [TestCase(null, -1, 0)]
+        [TestCase(null, 1, 0)]
+        [TestCase(null, 0, -1)]
+        [TestCase(null, 0, 1)]
+        [TestCase("Hatchet", 1, 1)]
+        [TestCase("Dagger", -1, 0)]
+        [TestCase("Greatsword", -1, -1)]
+        public void GuestCuesForClothContactAndRecoil(string item, int dx, int dy)
+            => ExerciseFace("TentWall", item, dx, dy);
+
+        void ExerciseFace(string material, string item, int dx, int dy)
         {
             using var f = new MeleeFixture();
             var visual = ToolFieldGuide.ResolveMeleeWeapon(item == null ? null : f.EquipWeapon(item));
-            var wall = f.Factory.CreateEntity("SandstoneWall");
+            var wall = f.Factory.CreateEntity(material);
             Assert.True(f.Zone.AddEntity(wall, 8 + dx, 9 + dy));
             var cell = f.Zone.GetEntityCell(wall);
             f.Frame();
             bool flip = f.Body.flipX;
-            f.Actors.StrikeMasonry(f.Player, wall, f.Zone, cell, false);
+            f.Actors.StrikeSurface(f.Player, wall, f.Zone, cell, false);
             Assert.True(f.Actors.IsMeleeSwingActive);
             Assert.False(f.Actors.WaitingForMeleeMiss(cell.X, cell.Y));
             Assert.False(f.Actors.WaitingForMeleeContact(wall, cell));
@@ -48,13 +61,13 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
             f.Tick(.01f);
             Assert.False(plane.enabled);
             Assert.False(f.Actors.IsMeleeSwingActive);
-            f.Actors.StrikeMasonry(f.Player, wall, f.Zone, cell, false);
+            f.Actors.StrikeSurface(f.Player, wall, f.Zone, cell, false);
             Assert.False(f.Actors.IsMeleeSwingActive);
 
             cell.IsVisible = true;
             f.Zone.RemoveEntity(wall);
-            f.Actors.StrikeMasonry(f.Player, wall, f.Zone, cell, true);
-            Assert.True(plane.enabled, "Contact must be present on the frame the stone vanishes.");
+            f.Actors.StrikeSurface(f.Player, wall, f.Zone, cell, true);
+            Assert.True(plane.enabled, "Contact must be present on the frame the surface vanishes.");
             f.Tick(.001f);
             Assert.True(plane.enabled);
             Assert.That(ReadField<float>(f.Actors, "_meleeTime"), Is.GreaterThanOrEqualTo(visual.Contact * visual.Duration));
@@ -74,23 +87,39 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [Test]
+        public void GuestCuesAdmitOnlyStandingMarkedScreens()
+        {
+            var player = Add("Player");
+            var cloth = Add("TentWall", X - 1, Y);
+            var face = zone.GetEntityCell(cloth);
+            Assert.Null(InputHandler.StructureFace(cloth, player, zone));
+            cloth.SetIntProperty(StampCatalog.GuestPiece, 9);
+            Assert.AreSame(face, InputHandler.StructureFace(cloth, player, zone));
+            face.IsVisible = false;
+            Assert.Null(InputHandler.StructureFace(cloth, player, zone));
+            face.IsVisible = true;
+            cloth.GetPart<RenderPart>().VisualVariant = "local-design";
+            Assert.Null(InputHandler.StructureFace(cloth, player, zone));
+        }
+
         [TestCase("SandstoneWall")]
         [TestCase("StoneWall")]
         [TestCase("Pillar")]
-        public void StoneBlowsRequireAnAdjacentDisclosedOrdinaryFace(string kind)
+        public void StructureHitsRequireAnAdjacentDisclosedOrdinaryFace(string kind)
         {
             var player = Add("Player");
             var stone = Add(kind, X - 1, Y + 1);
             var face = zone.GetEntityCell(stone);
-            Assert.AreSame(face, InputHandler.MasonryFace(stone, player, zone));
+            Assert.AreSame(face, InputHandler.StructureFace(stone, player, zone));
             face.IsVisible = false;
-            Assert.Null(InputHandler.MasonryFace(stone, player, zone));
+            Assert.Null(InputHandler.StructureFace(stone, player, zone));
             face.IsVisible = true;
             stone.GetPart<RenderPart>().VisualVariant = "local-design";
-            Assert.Null(InputHandler.MasonryFace(stone, player, zone));
-            Assert.Null(InputHandler.MasonryFace(Add(kind, X + 2, Y), player, zone));
+            Assert.Null(InputHandler.StructureFace(stone, player, zone));
+            Assert.Null(InputHandler.StructureFace(Add(kind, X + 2, Y), player, zone));
             zone = Attach("Overworld.5.17.0");
-            Assert.Null(InputHandler.MasonryFace(Add(kind, X + 1, Y), Add("Player"), zone));
+            Assert.Null(InputHandler.StructureFace(Add(kind, X + 1, Y), Add("Player"), zone));
         }
     }
 }
