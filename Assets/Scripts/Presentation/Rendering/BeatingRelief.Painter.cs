@@ -58,7 +58,11 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
             for(int i=0;i<HeatFrames;i++) {Start(Track+i);BurningTwigs(i);}
             if(openFlats)
-                for(int i=0;i<2;i++) {Start(Track+HeatFrames+i);CoalBed(i==1);}
+                for(int i=0;i<2;i++)
+                {
+                    Start(Track+Cookfire-BrushFire+i);CoalBed(i==1);
+                    Start(Track+Fracture-BrushFire+i);Foot();Forms.Fracture(i==1);Stamp();
+                }
             Landmarks();
             MineralRim();
             PeatWorksFigures.Draw(pixels,Width,Hood,0,0);

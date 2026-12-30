@@ -38,6 +38,17 @@ namespace CavesOfOoo.Rendering
         internal int RockAt(int x,int y) => variants[y*Zone.Width+x]&15;
         internal int BrushAt(int x,int y) => variants[y*Zone.Width+x]>>4;
 
+        // Use a matched pair of grain directions in the immutable style
+        // field. A missing companion or unseen neighbor never changes the
+        // drawing. A single rock can carry either face of the broken seam.
+        internal int FractureAt(int x,int y)
+        {
+            if (Palette!=16) return -1;
+            bool Bed(int start) => start>=0 && start+1<Zone.Width &&
+                RockAt(start,y)==6 && RockAt(start+1,y)>=4;
+            return Bed(x) ? 0 : Bed(x-1) ? 1 : -1;
+        }
+
         void Distribute(uint address)
         {
             const int stride=Zone.Width;

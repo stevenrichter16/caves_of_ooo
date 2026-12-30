@@ -152,6 +152,60 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.RemoveEntity(old));
         }
 
+        [Test]
+        public void FractureHasTwoIndependentFeetAndNoInvisibleDependency()
+        {
+            zone=Attach("Overworld.0.16.0");
+            const int x=63,y=20;
+            using var art=new BeatingImprint();
+            art.Prepare(zone);
+            Assert.AreEqual(0,art.FractureAt(x,y));
+            Assert.AreEqual(1,art.FractureAt(x+1,y));
+            Add("Sand",x,y);
+            Add("Sand",x+1,y);
+            var heel=Add("Rock",x,y);
+            var sail=Add("Rock",x+1,y);
+            using var paint=new Paint(world,zone);
+            void Refresh()
+            {
+                paint.Dirty(x,y);
+                paint.Dirty(x+1,y);
+                paint.Step();
+            }
+            Refresh();
+            var left=paint.At(x,y);
+            var right=paint.At(x+1,y);
+            Assert.IsNotNull(left);
+            Assert.IsNotNull(right);
+            Assert.AreNotSame(left,right);
+            Assert.AreSame(left.sprite.texture,right.sprite.texture);
+            Assert.AreEqual(left.sprite.rect.x+16,right.sprite.rect.x);
+            foreach (var tile in new[]{left,right})
+            {
+                Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+                Assert.AreEqual(new Vector2(8,12),tile.sprite.pivot);
+                Assert.AreEqual(FilterMode.Point,tile.sprite.texture.filterMode);
+            }
+            zone.GetCell(x,y).IsVisible=false;
+            Refresh();
+            Assert.AreNotSame(left,paint.At(x,y));
+            Assert.AreSame(right,paint.At(x+1,y));
+            Assert.True(zone.RemoveEntity(heel));
+            Refresh();
+            Assert.AreSame(right,paint.At(x+1,y));
+            zone.GetCell(x,y).IsVisible=true;
+            Refresh();
+            Assert.AreNotSame(left,paint.At(x,y));
+            Assert.AreSame(right,paint.At(x+1,y));
+            sail.GetPart<RenderPart>().VisualVariant="elsewhere";
+            Refresh();
+            Assert.AreNotSame(right,paint.At(x+1,y));
+            art.Prepare(manager.GetZone("Overworld.19.14.0"));
+            for(int j=0;j<Zone.Height;j++)
+            for(int i=0;i<Zone.Width;i++)
+                if(art.FractureAt(i,j)>=0) Assert.Fail("Outside the barrens.");
+        }
+
         [TestCase(2)]
         [TestCase(3)]
         public void NewWindVariantsAreStableAndDoNotRepeatNextDoor(int sets)

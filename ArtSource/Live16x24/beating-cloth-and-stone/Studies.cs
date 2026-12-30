@@ -156,6 +156,7 @@ namespace CavesOfOoo.Rendering
             More(args[0]);
             Motion(args[0]);
             StudyCairns(args[0]);
+            Splits(args[0]);
         }
     }
 }

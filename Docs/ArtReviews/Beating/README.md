@@ -155,3 +155,12 @@ Start from `ddd1e8560`. Read a fire near the straw, a spent camp, and a dark haz
 * [Tar](Study/Oil.png) B0, B12b, B12c. Darkened the soft body and broke the stroke into copper and violet. The shape of the purple oil marker still suggests danger. Keep it. The ground retains its actual material with no new track or print under a coating. The fine hot seam needs positive heat and a live visible ash body. Unheated ash stays dark. Native submitted tiles, spent film and board hazard survive. Focused hazard run passed 41/41. Final state sweep pending.
 
 Next compare a coupled wind-cut silhouette at (63–64,20) in 0,16 on the established walk. This is variation on existing solids. No new obstruction or landmark.
+## 16:22–16:26 UTC · B13
+
+Base `8e6f557eb`. At 1× a fracture should interrupt a row of repeated silhouettes. Keep the nearest foot and the dressed cairn to its right clear. [Six cuts and three trials](Study/Forms/sails.png), read top to bottom. The arch invited a step, the broad cap risked another way cairn, and the flared split echoed the existing fork. Chose the low broken heel and narrower sail with a pale vein that carries across the gap.
+
+[Both approaches and three hours](Study/Fracture.png), B12c above B13. Seed 65 walk at [0,16](../../../Tools/FrameStudy/Beating/fracture.tsv) on row 17, toward the west at frame 44 and east at frame 65. Beside the cairn at (64,19) the traveler and the taller stone just clear each other. The player can reach below and loop around either side. No overhang, new interaction, passage, shadow cover or bearing claimed. The 116 + 116 samples and eight marks matched. The original west and south walks also matched 347 and 228 samples.
+
+In the immutable style field the two cuts occupy a single matched combination, independently of any occupants. Only a real, disclosed, ordinary Rock can use its own half. The seed 65 pre-entry inventory gives 34 heel and 28 sail positions among 706 rocks, with both neighbors at four sites out of 25. On 777, 41 + 33 among 699 and five complete pairs in five sites. No changes on the flat control. 33/33 EditMode, no skips, including isolated halves after sight loss, removal or substitution. Both builds also log the existing ComputeBuffer shutdown warning, seen on the baseline in Light00, HeatA and GapA.
+
+Next compare sky and raised surfaces on eight walks at six hours or weather states. Try the missing canopy as long banks of open light. The rain mark in 19,14 currently leaves a sunlit slab floating over a dark floor.

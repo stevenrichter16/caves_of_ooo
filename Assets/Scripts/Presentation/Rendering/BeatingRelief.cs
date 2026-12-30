@@ -20,10 +20,10 @@ namespace CavesOfOoo.Rendering
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
         Texture2D page;
         Texture2D crossings,encampments,frontier,retreat;
-        // Four burning brush silhouettes occupy spare slots at the end of
-        // the first uploaded page. Keep all existing page IDs and seeds.
+        // Additional native drawings occupy spare slots at the end of the
+        // first uploaded page. Keep all existing page IDs and seeds.
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
-            FireSlots=HeatFrames+2;
+            Fracture=Cookfire+2, ExtraSlots=HeatFrames+4;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -64,9 +64,9 @@ namespace CavesOfOoo.Rendering
             drawing=null;
             if (page) return;
             pixels=new Color32[Width*Height];
-            tiles=new Tile[Count+FireSlots];
+            tiles=new Tile[Count+ExtraSlots];
             Draw();
-            page=Upload(0,Track+FireSlots);
+            page=Upload(0,Track+ExtraSlots);
         }
 
         // One CPU copy for the fog and small GPU pages. A first visit
@@ -439,7 +439,9 @@ namespace CavesOfOoo.Rendering
                         int f=Base(flat.ForegroundTile);
                         if (f is >=20 and <28) return Get(Shape(zone,x,y,f<24?Pool:Film));
                         break;
-                    case "Rock" when Base(flat.ForegroundTile) is 18 or 19:return Get(Boulder+(openFlats ? imprint.RockAt(x,y) : v%8));
+                    case "Rock" when Base(flat.ForegroundTile) is 18 or 19:
+                        int fracture=openFlats ? imprint.FractureAt(x,y) : -1;
+                        return fracture>=0 ? Get(Fracture+fracture) : Get(Boulder+(openFlats ? imprint.RockAt(x,y) : v%8));
                     case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:
                         return e.GetPart<RainShootPart>() is { } shoot
                             ? RainTip(shoot.Stage(zone,WorldClock.CurrentTick),v) : Get(Briar+v%6);
