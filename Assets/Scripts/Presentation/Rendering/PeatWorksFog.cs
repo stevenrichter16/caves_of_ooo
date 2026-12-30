@@ -19,6 +19,7 @@ namespace CavesOfOoo.Rendering
         private readonly SpriteRenderer layer;
         private readonly Sprite sprite;
         private readonly Texture2D sheet;
+        internal Texture2D Veil => sheet;
         private readonly Color32[] pixels = new Color32[Width * Height];
         private readonly byte[] billows = new byte[Width * Height];
         private SeenTerrain[] surfaces;

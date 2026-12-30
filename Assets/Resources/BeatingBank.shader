@@ -13,6 +13,8 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
         _Sail ("First cloth tile, offset, dry", Vector) = (-32,0,0,0)
         _Wind ("Direction, strength, phase", Vector) = (1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
+        _SliceHeight ("Pixels per masonry slice", Float) = 48
+        _CourtFog ("Street fog", 2D) = "black" {}
     }
     SubShader
     {
@@ -40,6 +42,7 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
             SAMPLER(sampler_Plants);
             TEXTURE2D(_OpenAir); SAMPLER(sampler_OpenAir);
             TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
+            TEXTURE2D(_CourtFog); SAMPLER(sampler_CourtFog);
             #define DESERT_NOISE(uv) SAMPLE_TEXTURE2D(_Grain,sampler_Grain,uv)
             #include "BeatingLight.cginc"
             #undef DESERT_NOISE
@@ -48,9 +51,9 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                 half4 _Color;
                 float4 _Feet, _Wind, _Sail;
                 float4 _OpenLight, _DesertSun, _OpenAir_TexelSize;
-                float4 _Plants_TexelSize;
+                float4 _Plants_TexelSize, _CourtFog_TexelSize;
                 float4x4 _WorldToMap;
-                float _Seconds;
+                float _Seconds, _SliceHeight;
             CBUFFER_END
 
             Varyings Vert(Attributes v)
@@ -87,10 +90,12 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 p=floor(i.pixel)+.5;
-                const float2 size=float2(16,48);
+                // The high portico vault needs 76 pixels. Read weather and
+                // light at the same owning cell all the way to its crown.
+                float2 size=float2(16,_SliceHeight);
                 float2 atlas=floor(i.uv*_MainTex_TexelSize.zw/size);
                 float slot=atlas.x+16*atlas.y;
-                float h=floor(i.uv.y*_MainTex_TexelSize.w)-48*atlas.y-18;
+                float h=floor(i.uv.y*_MainTex_TexelSize.w)-size.y*atlas.y-18;
                 bool pole=slot>=_Sail.x && slot<_Sail.x+27;
                 float2 rest=i.uv;
                 if(pole && _Sail.y>0)
@@ -138,6 +143,15 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                         half3 light=openLight(surface,_OpenLight,_DesertSun.x,_DesertSun.y,0,1);
                         bank.rgb*=light;
                     }
+                }
+                if(_SliceHeight>48 && bank.a>.1h)
+                {
+                    // Move just the near fringe up by one block. Respect the
+                    // owning row even on the arch and the masonry beneath.
+                    // Full fog already has its own fixed memory tint.
+                    float2 pos=float2(p.x,24*cell.y+clamp(h+.5,1.5,22.5));
+                    half veil=SAMPLE_TEXTURE2D(_CourtFog,sampler_CourtFog,pos*_CourtFog_TexelSize.xy).a;
+                    if(veil<.99h) bank.rgb*=lerp(half3(1,1,1),half3(.38,.49,.72),veil);
                 }
                 if(_Sail.z>0 && h>=2 && h<7 && bank.a>.5)
                 {

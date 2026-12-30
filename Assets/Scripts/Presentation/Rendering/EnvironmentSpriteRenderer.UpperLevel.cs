@@ -18,11 +18,13 @@ namespace CavesOfOoo.Rendering
         }
         private Tile upperShade;
         private bool cutaway;
+        private bool RaisedCourt => upperArt.Desert && upperZone.HasPortico;
         private Material groveBank;
         internal Material DesertMasonry(Zone zone)
             => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
         private Vector2 bankFocus, awningFocus;
         private static readonly int BankFeet=Shader.PropertyToID("_Feet");
+        private static readonly int CourtFog=Shader.PropertyToID("_CourtFog");
 
         // Structural owners and actors can share a cell. Sort local building
         // layers together between the platform and the character sprites.
@@ -87,13 +89,18 @@ namespace CavesOfOoo.Rendering
             upperZone=zone;
             upperArt=new ArchwayArt(zone);
             if(zone.HasBuildingBlocks)BeginBuildingLayers();
-            masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
+            // Projected paving extends north of the cell that owns it.
+            // Ground fog must not erase a remembered flight, or paint a
+            // stripe of low road across an explored court. Keep the deck
+            // above that veil and below the bodies and loose provisions.
+            masonry=LeafLayer("Raised masonry",OverlaySortingOrder+(RaisedCourt ? 2 : 1));
             bool grove=(zone.HasLoamyard || zone.HasSpringwell || zone.HasMossreach || zone.HasSporewalk) &&
                 !zone.HasSupplyYard;
             if ((grove || upperArt.Desert) && upperArt.Style==PlatformArtMode.Original &&
                 Resources.Load<Shader>(upperArt.Desert ? "BeatingBank" : "GroveBank") is { } bankShader)
             {
                 groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
+                if(upperArt.Desert) groveBank.SetFloat("_SliceHeight",upperArt.SliceHeight);
                 groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
                 bankFocus=awningFocus=new Vector2(-100,-100);
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
@@ -144,6 +151,9 @@ namespace CavesOfOoo.Rendering
             if (upperZone==null) return;
             bool open=false;
             var plan=upperZone.UpperLayout;
+            if(RaisedCourt && groveBank && _activeFog!=null &&
+                groveBank.GetTexture(CourtFog)!=_activeFog.Veil)
+                groveBank.SetTexture(CourtFog,_activeFog.Veil);
             // Peel the deck back only for a traveler on the lower road.
             // A passerby never makes the paving disappear under your feet.
             var player=_flatStateOwner?.PlayerEntity;
@@ -216,7 +226,16 @@ namespace CavesOfOoo.Rendering
                 if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
                     FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind) is { } covered && covered.HasTag("Creature")
                     && (covered!=player || !groveBank)) floorTint.a=.62f;
-                PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
+                if(RaisedCourt && !visible)
+                    floorTint=Color.Lerp(new Color(.47f,.53f,.78f),new Color(.25f,.32f,.56f),night);
+                if(RaisedCourt && deck==null)
+                {
+                    // An occupied flight stays beneath the standing body.
+                    // In memory it has no occupants or live light.
+                    PutUpper(streetSteps,pos,visible ? floor : null,floorTint);
+                    PutUpper(masonry,pos,visible ? null : floor,floorTint);
+                }
+                else PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
                 if (deck==null && upperArt.WestHead && plan.TryStair(x,y,out var top) && top.y==y)
                 {
                     bool rise=upperArt.Desert;

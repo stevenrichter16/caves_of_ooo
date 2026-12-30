@@ -45,6 +45,7 @@ namespace CavesOfOoo.Rendering
         const int W=16,H=48,Columns=16,Stride=W*Columns;
         readonly Texture2D sheet;
         readonly int frameHeight;
+        internal int SliceHeight => frameHeight;
         readonly List<Tile> tiles=new();
         internal readonly Dictionary<(int x,int y),Tile> Floor=new();
         // Only solid cells beside a recessed flight have a second face.

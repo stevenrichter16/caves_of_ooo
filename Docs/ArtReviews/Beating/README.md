@@ -6,7 +6,7 @@ At the ordinary Flat16×24 camera in hard light and at night, read the gold hood
 
 | Seed 65 · main walk | Intent | Control | State |
 | --- | --- | --- | --- |
-| 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | B28b · old courts under sand, inspect masonry |
+| 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | B32b · paving, walls, screen and vault verified |
 | 19,13 Caravan Road | Follow freight wear to a busy well | 14,14 and dry court | B5 · reduce switch effect, test drying stops |
 | 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | B19 · ridges removed at user direction |
 | 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | B22 · weathered impression, raised sockets verified |
@@ -368,3 +368,11 @@ From `8e9fc0c59`. [Tapered mats](Study/Forms/mat31f.png) have a recessed upper e
 Informed second read. The animator counted three strikes and saw the breach 0.42 s before the exit step, with the log and sound hidden. The existing log still leads the first two extensions by five frames and there is no dedicated ripping sound. The artist and director both chose one more step north in H and stopped on I. They chose the correct cells in the new rain and night stops. Check “Parched” above the near edge on the southeast approach, A at 4.8 s. It clears in 0.35 s. Rechecking the earlier mistyped test run with the Spread reference restored, sourceLibBase and sourceLibBack each matched 20, 18 passed. The MarlbackPatchbearer fallback frame and SillSettling ground coverage failures are identical on the baseline. No other failure in that set.
 
 Next inspect the portico projection and the original ordinary step at the instant of sight loss.
+
+### B32b · the strip through the vault
+
+From `1f57f977e`. A viewer of Walk30 saw the stairs cut off at 4 s. [Frame 104](Study/roadmist32a.png) confirms ground memory over front steps and through the middle of the upper ring. The old street fog was opaque over the wrong row of disclosed paving. For ordinary Portico only, project already known stone and empty remembered steps above that layer, below people and real supplies. Leave visible stairs under their travelers. The shader assumed a 48-pixel slice even on a 76-pixel vault. Pass the actual height for light and sight. B32b [softens the leading edge](Study/roadmist32b.png) with the alpha of the existing fog map at the owning row. Zero new uploads. The darkened band still signals an actual loss of sight. Do not show the ration, or its disappearance, until disclosed.
+
+[The four walks](../../../Tools/FrameStudy/Beating/vaults.tsv) · VaultsA (first three), VaultsA2 (last, extending the short descent by one step east) to 32a and 32b. Initial conditions, ticks, positions, level changes, shade and overhead admission matched for 1,020 frames per replay. The first sight loss uses a staged destroyed wall for comparison. [Up the front and down the side](Study/steps32a.png) in the day, 19,12 (25,20) to (25,13) then (23,13) to (29,15). [Side to side at night](Study/double32b.png), 4,16 (16,16) to (27,16). Three and six protected cells on the rear course, respectively. The front mosaic offers no protection. In rain 6,18, (47,15) to (52,18), leaving (50,13) for (49,13) on the same back row does remove cover. Self-review of all three and the original failure. EditMode court32a and court32b each matched and passed 471 tests with no skips or inconclusive results, including the test removing the ration outside sight. The single bright ration was first read as a chest. Return to that read after the roads.
+
+Next compare each passing bay with the same brief view from the near side. Test continuous wheel wear, actual signs, a real water stop and a freight-only stop.
