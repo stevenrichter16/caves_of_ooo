@@ -1,0 +1,213 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using CavesOfOoo.Core.Inventory.Commands;
+using CavesOfOoo.Rendering;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Input = UnityEngine.InputSystem.Key;
+using Process = System.Diagnostics.Process;
+
+public sealed partial class GroveDepthFilm
+{
+    static string Option(string key) => Environment.GetEnvironmentVariable("COO_"+key);
+    static string FileAt(string name) => Path.Combine(output,name);
+
+    // Runs before the traveler has entered the zone, without changing sight.
+    void InventoryOf(Zone zone)
+    {
+        var path=FileAt(zone.ZoneID+".tsv");
+        if(File.Exists(path)) return;
+        using var file=new StreamWriter(path);
+        var p = BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ? BeatingCompositionPlan.Create(zone.ZoneID,ViewSeed) : null;
+        file.WriteLine($"# {p?.Formation} {p?.FocalX} {p?.FocalY} {p?.WestY} {p?.EastY} {p?.NorthX} {p?.SouthX} {zone.UpperLayout?.Count}");
+        file.WriteLine("x\ty\tlevel\tblocked\tinside\tstair\tapproach\tactors");
+        void CellRecord(Cell c)
+        {
+            string end="";
+            if(zone.UpperLayout!=null && zone.UpperLayout.TryStair(c.X,c.Y,out var f)) end=$"{f.x},{f.y}";
+            string items=string.Join(",",c.Objects.Select(e=>e.BlueprintName+":"+e.GetIntProperty(BeatingPassageBuilder.Surface)+
+                ":"+e.GetIntProperty(BeatingPassageBuilder.Trace)+":"+(e.GetPart<LiquidPoolPart>()?.Volume??0)));
+            file.WriteLine($"{c.X}\t{c.Y}\t{(int)c.Level}\t{(c.IsFoundation || c.BlocksMovement(input.PlayerEntity)?1:0)}\t{(c.IsInterior?1:0)}\t{end}\t{(p!=null && p.IsApproach(c.X,c.Y)?1:0)}\t{items}");
+        }
+        foreach(var c in zone.Cells) CellRecord(c);
+        if(zone.UpperLayout!=null) foreach(var c in zone.UpperCells.OrderBy(c=>c.Y*Zone.Width+c.X)) CellRecord(c);
+    }
+
+    void Stage(BeatingRun.Take t)
+    {
+        var zone=((OverworldZoneManager)input.ZoneManager).GetZone("Overworld."+t.Address);
+        if(Option("MAPS")=="1") InventoryOf(zone);
+        var c=zone.GetCell(t.X,t.Y);
+        if(c==null || c.IsFoundation || c.BlocksMovement(input.PlayerEntity) && zone.GetEntityCell(input.PlayerEntity)!=c)
+            throw new InvalidOperationException("Blocked mark "+t.Name);
+        site=(t.Address,t.X,t.Y);
+        Enter(t.Tick,false);
+        if(t.Keys.Contains('p') || t.Keys.Contains('s'))
+        {
+            var bag=input.PlayerEntity.GetPart<InventoryPart>();
+            if(!bag.Objects.Exists(e=>e.BlueprintName=="Scraper") && !bag.AddObject(input.EntityFactory.CreateEntity("Scraper")))
+                throw new InvalidOperationException("Scraper unavailable");
+        }
+    }
+
+    void Photograph(string path)
+    {
+        var image=ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes(FileAt(path+".png"),image.EncodeToPNG());
+        Destroy(image);
+    }
+
+    IEnumerator BeatingFilm()
+    {
+        var end=new WaitForEndOfFrame();
+        var takes=BeatingRun.Takes().ToList();
+        bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
+        File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
+        if(atlas && (film || takes.Any(t=>t.Keys.Length!=0))) throw new ArgumentException("Survey is for stills only");
+        using var marks=new StreamWriter(FileAt("marks.tsv")){AutoFlush=true};
+        marks.WriteLine("name\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tvisible");
+        foreach(bool all in atlas ? new[]{false,true} : new[]{false})
+        {
+            Survey=all;
+            if(all) input.CameraFollow.StepGameplayZoom(false);
+            foreach(var t in takes)
+            {
+                Stage(t);
+                for(int k=0;k<24;k++) yield return null;
+                yield return end;
+                var z=input.CurrentZone;
+                var c=z.GetEntityCell(input.PlayerEntity);
+                int seen=0;
+                foreach(var ground in z.Cells) if(ground.IsVisible) ++seen;
+                if(c==null || c.X!=t.X || c.Y!=t.Y || !c.IsVisible || c.Level!=WalkLevel.Ground ||
+                    WorldClock.CurrentTick!=t.Tick || z.ZoneID!="Overworld."+t.Address || (all && seen!=2000))
+                    throw new InvalidOperationException("Camera mismatch "+t.Name);
+                string title=t.Name+(all?"-survey":"");
+                marks.WriteLine($"{title}\t{BeatingRun.CameraMark(input)}\t{seen}");
+                Photograph(title);
+                if(t.Keys.Length>0 || film) yield return Follow(t,film);
+            }
+        }
+        Survey=false;
+        Time.captureDeltaTime=0;
+        BeatingRun.Finish(output);
+    }
+
+    static Key Command(char action) => action switch
+    {
+        '_' or '-' or 'p' or 's' or '!' or '%' or '#' => Key.None,
+        '.' => Key.Numpad5, 'C'=>Key.C, 'K'=>Key.L, 'E'=>Key.Enter, 'X'=>Key.Escape,
+        '[' => Key.F5, ']' => Key.F6,
+        _ => Translate(action)
+    };
+
+    void Operate(char action)
+    {
+        var actor=input.PlayerEntity;
+        var zone=input.CurrentZone;
+        if(action=='p' || action=='s')
+        {
+            var cell=zone.GetCell(40,14);
+            var target=WorldInteractionSystem.ResolveTarget(cell,actor);
+            string verb=action=='p'?"Peel loose brine crust":"Scrape dry brine crust";
+            var row=WorldInteractionSystem.GatherCellActions(target,cell,actor)
+                .Single(a=>!a.IsDisabled && a.Display.StartsWith(verb,StringComparison.OrdinalIgnoreCase));
+            if(!InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(row.Via??target,row.Command),actor,zone).Success)
+                throw new InvalidOperationException("Rim action failed");
+            var stock=target.GetPart<BrineRimStockPart>();
+            Debug.Log($"[Rim] {verb} peeled={stock.Peeled} spent={stock.Spent} brine={zone.GetCell(40,15).Objects.Single(e=>e.BlueprintName=="BrinePool").GetPart<LiquidPoolPart>().Volume}");
+        }
+        else if(action=='!' || action=='%' || action=='#')
+        {
+            // Explicit fixture controls, not player attacks.
+            var entity=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName==(action=='#'?"SandstoneWall":"CampAwning"))
+                .OrderBy(e=>Math.Abs(zone.GetEntityCell(e).X-zone.GetEntityCell(actor).X)+Math.Abs(zone.GetEntityCell(e).Y-zone.GetEntityCell(actor).Y)).First();
+            if(action=='%') DestructionSystem.Damage(entity,4,actor,zone);
+            else DestructionSystem.Destroy(entity,actor,zone,"comparison");
+        }
+        else return;
+        ZoneRenderHooks.MarkFullDirty("Controlled state comparison");
+    }
+
+    IEnumerator Follow(BeatingRun.Take t, bool movie)
+    {
+        using var trace=new StreamWriter(FileAt(t.Name+".tsv")){AutoFlush=true};
+        trace.WriteLine("frame\tcommand\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tshade\toverhead");
+        var end=new WaitForEndOfFrame();
+        int length=2*t.Hold+t.Keys.Length*t.Spacing;
+        using var encoder=movie ? new Recording(FileAt(t.Name),Fps) : null;
+        for(int i=0;i<length;i++)
+        {
+            int k=(i-t.Hold)/t.Spacing;
+            bool due=i>=t.Hold && k<t.Keys.Length && (i-t.Hold)%t.Spacing==0;
+            char key=due ? t.Keys[k] : '-';
+            if(due) Operate(key);
+            Press(Command(key));
+            yield return null;
+            yield return end;
+            var zone=input.CurrentZone;
+            var c=zone.GetEntityCell(input.PlayerEntity);
+            trace.WriteLine($"{i}\t{key}\t{BeatingRun.CameraMark(input)}\t{ShadePart.Covers(zone,c)}\t{ShadePart.CoversFromAbove(zone,c)}");
+            if(movie) encoder.Frame();
+            if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)
+                Photograph(t.Name+"-"+i.ToString("D4"));
+        }
+        Press(Key.None);
+    }
+
+    // Write a single lossless RGB stream instead of thousands of loose PNGs.
+    // Unity owns the offline audio clock and HUD. Timing runs never create this.
+    sealed class Recording : IDisposable
+    {
+        readonly Process pipe;
+        readonly Stream sound;
+        readonly int channels;
+        readonly bool listening;
+        readonly string path;
+        internal Recording(string path,int fps)
+        {
+            this.path=path;
+            channels=(int)AudioSettings.speakerMode;
+            if(channels<1 || channels>2) channels=2;
+            var info=new System.Diagnostics.ProcessStartInfo{
+                FileName=Option("FFMPEG")??"/opt/homebrew/bin/ffmpeg",
+                Arguments=$"-hide_banner -loglevel error -n -f image2pipe -framerate {fps} -vcodec png -i - -an -c:v libx264rgb -preset ultrafast -crf 0 \"{path}.mkv\"",
+                UseShellExecute=false, RedirectStandardInput=true, CreateNoWindow=true
+            };
+            pipe=Process.Start(info);
+            listening=AudioRenderer.Start();
+            File.WriteAllText(path+".audio",$"{AudioSettings.outputSampleRate} {channels} {listening}");
+            if(listening) sound=File.Create(path+".f32");
+        }
+
+        internal void Frame()
+        {
+            if(listening)
+            {
+                using var buf=new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame()*channels,Allocator.Temp);
+                if(!AudioRenderer.Render(buf)) throw new InvalidOperationException("Audio render failed at "+path);
+                byte[] samples=buf.Reinterpret<byte>(sizeof(float)).ToArray();
+                sound.Write(samples,0,samples.Length);
+            }
+            var shot=ScreenCapture.CaptureScreenshotAsTexture();
+            var png=shot.EncodeToPNG();
+            Destroy(shot);
+            pipe.StandardInput.BaseStream.Write(png,0,png.Length);
+        }
+
+        public void Dispose()
+        {
+            if(listening) AudioRenderer.Stop();
+            sound?.Dispose();
+            pipe.StandardInput.Close();
+            pipe.WaitForExit();
+            if(pipe.ExitCode!=0) throw new InvalidOperationException("Video encoding failed for "+path);
+            pipe.Dispose();
+        }
+    }
+}

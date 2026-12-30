@@ -1,0 +1,65 @@
+"""Add the desert study to an already instrumented, disposable FrameStudy project."""
+from pathlib import Path
+import shutil
+import sys
+
+here = Path(__file__).resolve().parent
+project = Path(sys.argv[1]).resolve()
+if not (project / ".frame-study").is_file() or (project / ".git").exists() or project in here.parents:
+    raise SystemExit("Use a disposable FrameStudy directory")
+src = project / "Assets/Scripts"
+
+def patch(file, before, after):
+    text = file.read_text()
+    if text.count(before) != 1:
+        raise ValueError(f"Missing or ambiguous hook in {file}: {before}")
+    file.write_text(text.replace(before, after))
+
+for file in here.glob("*.cs"):
+    shutil.copyfile(file, src / file.name)
+
+# The forest probe deliberately zooms for its walk. Each desert run uses
+# automatic framing throughout, except for the separate final atlas view.
+film = src / "GroveDepthFilm.cs"
+patch(film, 'string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");',
+      '''if (BeatingRun.Table != null)
+        {
+            yield return BeatingFilm();
+            yield break;
+        }
+        string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");''')
+patch(film, "'1' => Key.Numpad1,", "'7' => Key.Numpad7, '1' => Key.Numpad1,")
+patch(src / "GroveDepthFilm.Views.cs", "public static int ViewSeed =>", "public static int ViewSeed => BeatingRun.Table != null ? BeatingRun.Seed :")
+timing = src / "FrameStudy.cs"
+patch(timing, 'if (Environment.GetEnvironmentVariable("COO_GROVE") == "1")',
+      '''if (BeatingRun.Table != null)
+        {
+            yield return BeatingTimings();
+            yield break;
+        }
+        if (Environment.GetEnvironmentVariable("COO_GROVE") == "1")''')
+patch(timing, 'for(int i=0;i<3;++i) input.CameraFollow?.StepGameplayZoom(true);',
+      'if (BeatingRun.Table == null) for(int i=0;i<3;++i) input.CameraFollow?.StepGameplayZoom(true);')
+patch(timing, 'phase == "walk" || phase == "wade"', 'phase == "walk" || phase == "wade" || phase.EndsWith("-walk", StringComparison.Ordinal)')
+patch(timing, 'using var output=new StreamWriter(Path.Combine(destination,label+".csv"));',
+      '''WriteStudy(label);
+    }
+
+    void WriteStudy(string label)
+    {
+        using var output=new StreamWriter(Path.Combine(destination,label+".csv"));''')
+patch(timing, 'rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;',
+      '''rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;
+            if (BeatingRun.Table != null) heights[n]=(int)(cell?.Level ?? WalkLevel.Ground);''')
+patch(timing, 'output.WriteLine(",lastGpuMs");','output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level" : ",lastGpuMs");')
+patch(timing, 'output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture));',
+      '''output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture)+(BeatingRun.Table!=null ? ","+heights[i] : ""));''')
+# A block-in replaces visible ground only. No camera, actor, interaction,
+# simulation, lighting or visibility change. Never compiled into the game.
+patch(src / "Presentation/Rendering/EnvironmentSpriteRenderer.cs",
+      '_beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);',
+      '''_beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
+                            if (global::BeatingRun.Block && !flat.Remembered)
+                                ground=global::BeatingRun.Greybox(zone,cell,ground);''')
+build = project / "Assets/Editor/PlayHarnessBuild.cs"
+patch(build,"com.cavesofooo.framestudy","com.cavesofooo.beatingstudy")
