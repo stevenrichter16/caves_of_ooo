@@ -87,11 +87,29 @@ namespace CavesOfOoo.Rendering
             showerWindow=-1;
         }
 
-        // The player can wait out a shower without moving. Repaint just the
-        // previously painted plants on that transition. No per-frame search.
-        internal void CheckGroveRain(Zone zone, ZoneRenderer renderer)
+        Entity bellTree, bellObserver;
+        bool alarmed;
+
+        // Track only a previously drawn bell tree. A hulk may leave or die
+        // away from the camera without moving the player or the tree.
+        internal void CheckGroveChanges(Zone zone, ZoneRenderer renderer)
         {
-            if (!grove || zone!=glade || !RefreshRain(zone)) return;
+            if (!grove || zone!=glade) return;
+            if (bellTree != null)
+            {
+                var cell = zone.GetEntityCell(bellTree);
+                if (cell == null || !cell.IsVisible || !cell.Explored) bellTree = null;
+                else if (alarmed != GrovelandsLandmarks.Alarmed(zone, cell, renderer.PlayerEntity))
+                {
+                    // Only a live, visible source will register again on repaint.
+                    // A covered or transformed tree must not keep dirtying the grid.
+                    bellTree = null;
+                    renderer.MarkCellDirty(cell, "Grove bells");
+                    for (int dx = -1; dx <= 1; dx++)
+                        renderer.MarkCellDirty(cell.X + dx, cell.Y - 1, "Grove bells");
+                }
+            }
+            if (!RefreshRain(zone)) return;
             foreach (int cell in mendleaf)
                 renderer.MarkCellDirty(cell%Zone.Width,cell/Zone.Width,"Mendleaf.Rain");
         }

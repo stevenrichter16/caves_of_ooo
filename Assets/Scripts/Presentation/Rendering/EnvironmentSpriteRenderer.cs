@@ -674,7 +674,7 @@ namespace CavesOfOoo.Rendering
                 owner.MarkDirty("PeatWorks.Light");
             }
             if (_peatWorks!=null && _activeFog==_peatWorks.Fog)
-                _peatWorks.CheckGroveRain(zone,owner);
+                _peatWorks.CheckGroveChanges(zone,owner);
             _flatPixelGreybox?.ReconcileObservedOwners(zone, _flatStateDirty);
         }
 
@@ -1451,7 +1451,7 @@ namespace CavesOfOoo.Rendering
                 _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
                 if (elders && elders.color != _peatWorks.ElderLight) elders.color = _peatWorks.ElderLight;
-                _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent);
+                _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent,_flatStateOwner?.PlayerEntity);
                 _activeFog = _peatWorks.Fog;
             }
             else if (RenderingEnabled && FlatPixelGreyboxEnabled && BeatingRelief.Supports(zone))

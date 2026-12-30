@@ -1371,6 +1371,8 @@ namespace CavesOfOoo.Core
                 if (zone.PendingBarrens!=null) zone.FinishFirebreak(Factory);
                 if (zone.PendingPortico!=null) zone.FinishPortico(Factory);
                 if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
+                // Keep the original intent until the last bank and stair exist.
+                var grove = zone.PendingFen ?? zone.PendingSpring ?? zone.PendingCompost;
                 if (zone.PendingFen!=null) zone.FinishMossreach();
                 if (zone.PendingWall!=null) zone.FinishSporewalk(this);
                 if (zone.PendingSpring!=null) zone.FinishSpringwell();
@@ -1390,6 +1392,8 @@ namespace CavesOfOoo.Core
                 zone.FinishLarkspur(this);
                 zone.FinishRillway(this);
                 zone.FinishBridleway(this);
+                if (grove != null && !LairStacks.HasSavedColumn(this, zoneID))
+                    GrovelandsLandmarks.Finish(zone, grove);
             }
             return accepted;
         }
