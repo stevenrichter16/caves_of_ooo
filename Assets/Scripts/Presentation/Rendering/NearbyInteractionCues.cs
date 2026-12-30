@@ -120,7 +120,7 @@ namespace CavesOfOoo.Rendering
             var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
                 ? scenery.NearbySprite(zone,cell,owner) : null;
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
-            bool flip=actor && actor.flipX;
+            bool flip=actor ? actor.flipX : rim && scenery && scenery.NearbyMirrored(cell,owner,tile);
             var display=rim ? sprite : mark;
             if (cue.sprite!=display || flipped[index]!=flip)
             {

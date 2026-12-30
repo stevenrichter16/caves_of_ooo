@@ -32,6 +32,38 @@ namespace CavesOfOoo.Rendering
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
             internal void Break() => at = null;
 
+            // Keep a screen side, not a texture flip. In particular the field
+            // and common grazer drawings have their noses at opposite ends.
+            // A vertical step or strike retains the last visible profile.
+            int profile;
+            internal bool Mirrored { get; private set; }
+            internal bool HasProfile => profile != 0;
+            internal bool West => profile < 0;
+
+            internal bool Face(string sheet, EntityVisualFacing direction)
+            {
+                int authored = sheet switch
+                {
+                    "ReedbackGrazer" or "Riverwarden" => -1,
+                    GrazerDay or GrazerNight or "Furrowstalker" or "PrickleBrowGecko" => 1,
+                    _ => 0
+                };
+                if (authored == 0)
+                {
+                    profile = 0;
+                    return Mirrored = false;
+                }
+                int next = direction switch
+                {
+                    EntityVisualFacing.West => -1,
+                    EntityVisualFacing.East => 1,
+                    _ => profile == 0 ? authored : profile
+                };
+                if (profile != 0 && profile != next) Break();
+                profile = next;
+                return Mirrored = profile != authored;
+            }
+
             internal int Sample(Cell cell, int step, int selection, bool dry)
             {
                 // Re-enter on a resting frame after travel, a threat or lost sight.
@@ -139,7 +171,7 @@ namespace CavesOfOoo.Rendering
             bool PlayerCanApproach(int side)
             {
                 var zone = at.ParentZone;
-                int x = at.X + side;
+                int x = at.X + (Mirrored ? -side : side);
                 var landing = zone.GetCell(x, at.Y);
                 if (landing is not { IsVisible: true, Explored: true, Level: WalkLevel.Ground }) return false;
                 // One vertical and two diagonal starts above and below the landing.
@@ -158,7 +190,7 @@ namespace CavesOfOoo.Rendering
 
             bool Occupied(int side)
             {
-                var cell = at.ParentZone.GetCell(at.X + side, at.Y);
+                var cell = at.ParentZone.GetCell(at.X + (Mirrored ? -side : side), at.Y);
                 if (cell is not { IsVisible: true, Explored: true, Level: WalkLevel.Ground }) return false;
                 var other = cell.GetTopVisibleObject();
                 return other != null && (other.HasTag("Creature") || other.HasTag("Player"));

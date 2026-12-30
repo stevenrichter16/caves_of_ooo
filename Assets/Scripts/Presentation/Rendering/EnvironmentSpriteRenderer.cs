@@ -444,6 +444,14 @@ namespace CavesOfOoo.Rendering
             return _overlayTilemap.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
         }
 
+        internal bool NearbyMirrored(Cell cell, Entity owner, Vector3Int pos)
+        {
+            if (cell.Level == WalkLevel.Upper)
+                return upperObjects && upperObjects.GetTransformMatrix(pos).m00 < 0;
+            return _staticAfflictionBodies.TryGetValue(pos, out var body) &&
+                body.Cell == cell && body.Owner == owner && body.Mirrored;
+        }
+
         private Tilemap _flatGroundDecorationTilemap;
         private bool _reuseSurfaceLayers;
         private ZoneRenderer _flatStateOwner;
@@ -602,6 +610,7 @@ namespace CavesOfOoo.Rendering
         private void OnEnable()
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
+            EntityVisualHooks.AttackCallback += OnWildlifeAttack;
             EntityVisualHooks.InteractionCallback += OnFeeding;
             // A short disable clears the observers. The same visible tiles
             // can still advance before a fresh paint replaces their bodies.
@@ -613,6 +622,7 @@ namespace CavesOfOoo.Rendering
         private void OnDisable()
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
+            EntityVisualHooks.AttackCallback -= OnWildlifeAttack;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();
             HideBloomSpores();
