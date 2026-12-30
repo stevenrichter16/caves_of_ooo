@@ -208,14 +208,27 @@ namespace CavesOfOoo.Tests
             paint.Step();
             var missing=new SortedSet<string>();
             var present=new HashSet<string>();
-            int count=0;
+            int count=0, pools=0;
             for(int y=0;y<Zone.Height;y++)
             for(int x=0;x<Zone.Width;x++)
             {
                 var name=zone.GetCell(x,y).GetTopVisibleObject()?.BlueprintName;
                 if (name==null) continue;
                 count++;present.Add(name);
-                if (!DryArt(paint.GroundAt(x,y))) missing.Add("under "+name);
+                // The twin oasis has its own wet atlas. Require a live,
+                // disclosed spring under every single drinkable cell.
+                var floor=paint.GroundAt(x,y);
+                if (name==BeatingOasis.Blueprint)
+                {
+                    Assert.AreEqual("Overworld.9.16.0",id);
+                    var cell=zone.GetCell(x,y);
+                    Assert.True(BeatingOasis.Holds(cell.GetTopVisibleObject(),cell));
+                    Assert.AreSame(cell.GetTopVisibleObject(),BeatingRelief.OasisAt(zone,x,y));
+                    Assert.IsTrue(floor is OasisWaterTile { Spent:false },$"Pool at {x},{y}");
+                    Assert.AreEqual("Oasis banks",floor.sprite.texture.name);
+                    pools++;
+                }
+                else if (!DryArt(floor)) missing.Add("under "+name);
                 if (name=="Saltbriar" && zone.GetCell(x,y).GetTopVisibleObject().GetPart<RainShootPart>() is { } shoot)
                 {
                     var stage=typeof(RainShootPart).GetMethod("Stage",System.Reflection.BindingFlags.Instance
@@ -234,6 +247,7 @@ namespace CavesOfOoo.Tests
             }
             TestContext.Out.WriteLine($"Audited {count} occupied cells in {id}. "+string.Join(", ",present));
             Assert.True(present.Contains("Sand"));
+            if(id=="Overworld.9.16.0") Assert.GreaterOrEqual(pools,12);
             Assert.IsEmpty(missing,string.Join(", ",missing));
         }
 

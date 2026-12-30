@@ -571,7 +571,10 @@ namespace CavesOfOoo.Rendering
                     && (!openFlats || flat.LocalGround && !flat.BlocksMovement && r.ColorString=="&w") =>
                     BrokenShaft(openFlats?imprint.MemberAt(x,y):v%4),
                 "Cistern" when r.RenderString=="O" && r.ColorString=="&W" && e.HasPart<WellPart>() => Get(Tank),
-                "Urn" when r.RenderString=="8" && r.ColorString=="&y" && e.HasPart<ContainerPart>() => Get(Jar),
+                // A regional jar belongs on a disclosed local surface. On an
+                // empty or replaced floor keep the shared body, cue and tint.
+                "Urn" when (!openFlats || flat.LocalGround) && r.RenderString=="8"
+                    && r.ColorString=="&y" && e.HasPart<ContainerPart>() => Get(Jar),
                 "StairsDown" when r.RenderString==">" && e.HasTag("StairsDown") && e.HasPart<StairsDownPart>() => Get(Stair),
                 _=>null
             };
