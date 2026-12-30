@@ -1,0 +1,152 @@
+[
+  {
+    "cel": 0,
+    "name": "SHEAR",
+    "pixels_changed": 10,
+    "f_before": 17,
+    "f_after": 13,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      10,
+      28,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 1,
+    "name": "CLAMP",
+    "pixels_changed": 8,
+    "f_before": 13,
+    "f_after": 9,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      11,
+      27,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 2,
+    "name": "DRAW",
+    "pixels_changed": 12,
+    "f_before": 11,
+    "f_after": 8,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      12,
+      23,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 3,
+    "name": "RECOIL",
+    "pixels_changed": 12,
+    "f_before": 12,
+    "f_after": 9,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      12,
+      23,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 4,
+    "name": "SETTLE",
+    "pixels_changed": 6,
+    "f_before": 10,
+    "f_after": 9,
+    "mask_changes": 0,
+    "bbox": [
+      8,
+      12,
+      24,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 20
+  },
+  {
+    "cel": 5,
+    "name": "SHORT",
+    "pixels_changed": 13,
+    "f_before": 11,
+    "f_after": 7,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      12,
+      23,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 6,
+    "name": "CLOSE",
+    "pixels_changed": 11,
+    "f_before": 9,
+    "f_after": 5,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      13,
+      23,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 7,
+    "name": "REAR",
+    "pixels_changed": 7,
+    "f_before": 15,
+    "f_after": 11,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      8,
+      28,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 8,
+    "name": "FALL",
+    "pixels_changed": 9,
+    "f_before": 14,
+    "f_after": 10,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      11,
+      28,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  },
+  {
+    "cel": 9,
+    "name": "UP",
+    "pixels_changed": 7,
+    "f_before": 14,
+    "f_after": 11,
+    "mask_changes": 0,
+    "bbox": [
+      9,
+      11,
+      26,
+      27
+    ],
+    "vs_D5_changed_mask_pixels": 0
+  }
+]

@@ -57,6 +57,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Direction · 2026-12-30, 03:05–03:06 UTC.** Choose the pose that reads best for each creature. A frontal view, an angle or a profile is valid. Mirror a drawing only where useful. Restore the [Batch A poses](ArtReviews/Wildlife/A/Profiles/Authored-4x.png) from before the horizontal facing experiment. Keep the Gin Frog looking at the camera and the Pricklebrow Gecko in its original stance. The user likes the earlier lizard. This is a preference and restoration request. No candidate received user approval.
 
+- **Study · 2026-12-30, D5.** A front-facing [Glasspane Frog](ArtReviews/Wildlife/D/Comparison/Residents.png) read more clearly than the long-legged three-quarter view. The dark jaw on the [second Maw-Toad](ArtReviews/Wildlife/D/Comparison/Neighbors.png) survived in open water and disappeared into the bank. Test a second resident and the complete silhouette under weather before choosing the preferred pose. Compare the precise limb visible behind the target on each side in [the attack review](ArtReviews/Wildlife/D/Studies/Readback/README.md). These are production observations. No user approval.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

@@ -1,0 +1,7 @@
+run,test,result,reason,message
+D0-original-maw,CavesOfOoo.Tests.FlatPixelMawToadTests.LiveMawToadRemainsPortableOutsideStumpWithoutHabitatOrAttitudeGate,Failed,,Expected: same as <maw-toad (UnityEngine.Texture2D)>
+D1-profile,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,Skipped,Ignored,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.
+D1-profile,CavesOfOoo.Tests.FlatPixelMawToadTests.LiveMawToadRemainsPortableOutsideStumpWithoutHabitatOrAttitudeGate,Failed,,Expected: same as <profile_maw_toad (UnityEngine.Texture2D)>
+D1-register,CavesOfOoo.Tests.FlatPixelMawToadTests.LiveMawToadRemainsPortableOutsideStumpWithoutHabitatOrAttitudeGate,Failed,,Expected: same as <profile_maw_toad (UnityEngine.Texture2D)>
+D4-profiles,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,Skipped,Ignored,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.
+D5-wide,CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks,Skipped,Ignored,This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing.

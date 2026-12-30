@@ -1,0 +1,23 @@
+take,sample,frame,ms,tick,kind,detail,amount,hp,facing,actorId,targetId,paidActor,where,actorAt,playerAt,playerEnergy,actorEnergy
+D5/paid-dive,0,161,-1509.718,3610,countdown,,0,40,South,urqu:-1:sky,,2705,,36 4,39 11,1000,0
+D5/paid-dive,17,178,-1308.096,3610,queue,Period,1,40,South,2705,,2705,,36 4,39 11,1000,0
+D5/paid-dive,18,179,-1299.868,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2705,,36 4,39 11,1000,0
+D5/paid-dive,18,179,-1299.868,3620,turn,Period,10,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,58,219,-874.881,3620,queue,Period,2,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,59,220,-858.204,3620,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D5/paid-dive,59,220,-858.204,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D5/paid-dive,59,220,-858.204,3630,turn,Period,10,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,59,220,-858.204,3630,countdown,Player,2,40,South,urqu:-1:sky,2705,2705,39 11,36 4,39 11,1000,1000
+D5/paid-dive,100,261,-441.592,3630,queue,Period,3,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,101,262,-433.291,3640,turn,Period,10,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,101,262,-433.291,3640,countdown,Player,1,40,South,urqu:-1:sky,2705,2705,39 11,36 4,39 11,1000,1000
+D5/paid-dive,141,302,-8.366,3640,queue,Period,4,40,South,2705,,2705,,36 4,39 11,1000,1000
+D5/paid-dive,142,303,0.0,3640,move,"36,4 -> 38,10",1,40,South,urqu:-1:sky,,urqu:-1:sky,38 10,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,wild,Dive,0,40,South,urqu:-1:sky,,urqu:-1:sky,39 11,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,message,sky-sari drops out of the sky onto you!,0,40,South,,,urqu:-1:sky,,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,attack,SkySari -> Player,0,40,East,urqu:-1:sky,2705,urqu:-1:sky,,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,receipt,SwingNatural,0,40,East,urqu:-1:sky,2705,urqu:-1:sky,,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,message,sky-sari misses you!,0,40,East,,,urqu:-1:sky,,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3640,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,East,,,urqu:-1:sky,,38 10,39 11,0,1000
+D5/paid-dive,142,303,0.0,3650,turn,Period,10,40,East,2705,,2705,,38 10,39 11,1000,1000
+D5/paid-dive,142,303,0.0,3650,countdown,,0,40,East,urqu:-1:sky,,2705,,38 10,39 11,1000,1000
