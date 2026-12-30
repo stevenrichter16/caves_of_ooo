@@ -182,7 +182,7 @@ def _sari(i, f, field):
         breathe = _hold(f, 13, 17, 19, 25)
         return _Pose(
             x=belly-1.3*_hold(f, 2, 6, 8, 12),
-            lift=1.3*_hold(f, 2, 5, 6, 11)-3*settle-breathe,
+            lift=1.3*_hold(f, 2, 5, 6, 11)-(3 if field else 2)*settle-breathe,
             pitch=-_hold(f, 7, 11, 13, 17), bow=1.2*belly,
             wide=2*belly, far=-settle, chest=belly+breathe,
             tip=-1.8*_hold(f, 5, 13, 21, 30), rest_fork=f <= 6 or f >= 30,
@@ -248,7 +248,8 @@ def _sari(i, f, field):
         lift = 1.4*turn-2.4*rub if field else 2.1*turn-3.1*rub
         return _Pose(
             x=x, lift=lift, turn=turn,
-            far=2.1*turn-rub, pitch=-turn, bow=-1.6*turn+rub,
+            far=2.1*turn-rub if field else 1.4*turn-0.6*rub,
+            pitch=-turn, bow=-1.6*turn+rub,
             wide=-1.4*rub, chest=rub, taste=0 if 4 <= f <= 31 else -1,
         )
     if i == 7:
@@ -331,12 +332,12 @@ def _ribs(cell, top, anchor, runs, dx, bow, chest=0, right=False):
         last = x
 
 
-def _fork(cell, x, y, length, side, rise):
+def _fork(cell, x, y, length, side, rise, tip="r"):
     # The root touches the snout, the two points open only at full extension.
     for s in range(length):
         h = round(rise*min(1, s / max(1, length-2)))
         if s == length-1 and length >= 3:
-            cell.paint(x + side*s, y+h-1, "r", ".", "r")
+            cell.paint(x + side*s, y+h-1, tip, ".", tip)
         else:
             cell.paint(x + side*s, y+h, "r")
 
@@ -532,7 +533,7 @@ def _east(p, body):
 # lighter stone under the jaw. The front roll ends in a low, dull taper.
 _STONE = _pigments(
     k="101323", t="322439", b="594046", a="836055", c="ad7462",
-    o="db9163", h="f5c58d", w="fff1bf", r="ff5344", m="752e35",
+    o="db9163", h="f5c58d", w="fff1bf", r="ff5344", m="752e35", f="ff936b",
 )
 _STONE_HEAD = (
     (".....kkkkk", "...kkwhcc", "..kakrktb", ".kckhrktcck", "kohkbbcoak", ".kwwhhckk", "..kkkkk"),
@@ -550,8 +551,9 @@ _STONE_LIFT = (
 )
 _STONE_RIBS = ((11, "khbk"), (11, "khbk"), (10, "khobk"), (9, "kotbak"))
 _STONE_FAR = (
-    ((3, 18, "kkhccaatctbk"),),
-    ((4, 17, "kkkkk"), (2, 18, "kkhcccaatctbk")),
+    # Recess the supporting coil to keep daylight under the snout.
+    ((5, 18, "kkhcatctbk"),),
+    ((2, 18, "kkkkkkcatctbk"),),
     ((4, 16, "kkkkk"), (3, 17, "khocack"), (2, 18, "kaaabbactctbk")),
     ((4, 15, "kkkkk"), (3, 16, "khocack"), (2, 17, "kaababck", "katkkkactctbk")),
     ((4, 14, "kkkkk"), (3, 15, "khocack"), (2, 16, "kaababck", "katkkkabk", "kbbk..kactctk")),
@@ -562,7 +564,7 @@ _STONE_NEAR = (
     ((2, 19, "kacbbtbtcatk", "kkohoccaaabk"), (4, 21, "aabbttabk"), (3, 22, "kkkkkkkkk")),
     ((1, 19, "kacbbktbtcatk", "kkkococcaaabk"), (4, 21, "aabbttabk"), (2, 22, "kkkkkkkkkk")),
     ((2, 19, "kabbktbtcatbk", "kkoccocaabbbk"), (4, 21, "aabbttaabk"), (2, 22, "kkkkkkkkkkk")),
-    ((2, 19, "kkcbktbtcatbbk", "kkcoccooccabk"), (4, 21, "ababbttaabk"), (2, 22, "kkkkkkkkkkkk")),
+    ((4, 19, "kbktbtcatbbk", "koccooccabk"), (4, 21, "ababbttaabk"), (2, 22, "kkkkkkkkkkkk")),
 )
 _STONE_TIP = (
     (),
@@ -617,9 +619,9 @@ def _stone(p):
     # The fork leaves the dark lip as the head rises, then retracts
     # before the chin settles on the near turn.
     if (p.taste < 0 or p.rest_fork) and turn == 0 and pitch == 0 and x >= 1 and y <= 10:
-        cell.paint(x-1, y+4, "r", ".rr", "r")
+        cell.paint(x-1, y+4, "f", ".rr", "f")
     if round(p.taste) > 0:
-        _fork(cell, x, y+5, round(p.taste), -1, 1)
+        _fork(cell, x, y+5, round(p.taste), -1, 1, "f")
     return cell.im
 
 

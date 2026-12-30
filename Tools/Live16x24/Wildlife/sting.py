@@ -205,9 +205,9 @@ OPEN_HEEL = (2, 9, "kkggrkk", "k")
 PLANT = (1, 9, "kgrgrkkk", "k")
 CURL_FOOT = (1, 8, "kk", "kgrdrkkk")
 REACH_FOOT = (1, 8, "kgk", "kgrdrkkk")
-BRUSH_A = (1, 8, "krggk", "kgk..krk", ".krrkk")
-BRUSH_B = (1, 8, "krggrk", "kgk..krk", ".krrkk")
-BRUSH_C = (1, 8, "krgrgk", "kgk..krk", ".krrkk")
+BRUSH_A = (1, 8, "krhgk", "kgk..krk", ".krrkk")
+BRUSH_B = (1, 8, "krghrk", "kgk..krk", ".krrkk")
+BRUSH_C = (1, 8, "krgrhk", "kgk..krk", ".krrkk")
 
 # Opposing claws. Both hands include their wrists. The palm on the
 # right is the near one, broad enough to see its underside on a turn.
@@ -249,9 +249,9 @@ PALM = (8, 15, "..krk", "..krgk", "...kgk", "...krgk", "...kgrk", "..kgrrk", ".k
 # Turn the near hand outward and slide it along the exposed foot.
 R_IN = (8, 15, "..krk", ".krgkk", ".kghgrk", "kgggrrk", "kgrkgrk", "k..kgrk", "..kgrk", ".kkk")
 CATCH = (8, 15, "..krk", ".krk", "kghggk", "kgrkk", "krgggk", ".kkkk")
-COMB = (7, 15, "...krk", "..krk", "kghgggk", "kgrk", "krggghk", ".kkkk")
-GRIP = (7, 15, "...krk", "..kgk", "..krk", "kghgggk", "kgrk", "krggghk", ".kkkk")
-SLIDE = (7, 15, "...krk", "...krk", "..kgk", "..krk", "kghgggk", "kgrk", "krggghk", ".kkkk")
+COMB = (7, 15, "...krk", "..krk", "kghgk", "kgrk", "krggghk", ".kkkk")
+GRIP = (7, 15, "...krk", "..kgk", "..krk", "kghgk", "kgrk", "krggghk", ".kkkk")
+SLIDE = (7, 15, "...krk", "...krk", "..kgk", "..krk", "kghgk", "kgrk", "krggghk", ".kkkk")
 FOOT = (11, 15, "kgrrk", "..kgk", "..krk", "..kgk", "..krk", "..kgk", "...k")
 
 
@@ -381,16 +381,26 @@ def listen(j):
                 look=int(5 <= j <= 28), lids=12 <= j <= 15 or 19 <= j <= 23)
 
 
+# The two-pixel ridge lifts into the gap left by the folded legs.
+# The four pairs are ordered from the tail root to the front claws.
+BENT = (
+    ((1, 8, "khhgk", "k.kgrrkk"), (11, 8, "....k", "krghk", "...hk", "...k")),
+    ((1, 9, ".kk", "khhgk", "k.kgrkk"), (11, 9, "..kk", "..hhk", "krggk")),
+    ((1, 11, ".kk", "khhgk", "k.kgkk"), (10, 11, "...kk", "..khhk", "krrg.k")),
+    ((1, 12, ".kk", "khhgk", "k..rk"), (10, 12, "...kk", "..khhk", "..k")),
+)
+
+
 def ripple(j):
-    # Each knee folds against the body, reaches past its neighbors,
-    # holds for two frames, then folds back. The claws never lift.
+    # Cross the front at frame 16 with both elbows up for one beat.
+    # The root, face and both claws stay fixed through the transfer.
     legs = {}
     for side in (0, 1):
         for pair in range(4):
-            age = j - 2 - (7 - pair if side else pair) * 3
-            if 0 <= age < 8:
-                legs[side, pair] = KNEES[pair][side][at(
-                    age, ((0, 0), (2, 1), (3, 2), (5, 1), (6, 0)))]
+            age = j - 5 - (7 - pair if side else pair) * 3
+            if 2 <= j < 31 and -5 <= age <= 7:
+                raised = 0 <= age <= 2 or (pair == 3 and j == 16)
+                legs[side, pair] = BENT[pair][side] if raised else KNEES[pair][side][0]
     return dict(legs=legs)
 
 
