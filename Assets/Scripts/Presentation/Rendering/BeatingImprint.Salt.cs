@@ -114,66 +114,79 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // One ambiguous mark on the whole map. From the west, a vast fine
-        // midrib. Along the north edge the parallel threads emerge in pairs,
-        // cross, then end in frayed broken lengths. The feature has neither
-        // solidity nor a point of interaction. The wind has taken two bites.
+        // Just one impression, with the scale of a fallen crown. From the
+        // west the fronds seem organic. Across the northern edge, glimpses
+        // of a woven structure. Everything lies flat under the real finds.
         void Leaf(int cx,int cy)
         {
-            const int reach=346;
-            int drift=N(45)-23;
+            const int reach=348;
+            int drift=N(32)-16;
             int wear=0;
-            for (int i=-reach;i<=reach;i++)
+            for(int i=-reach;i<=reach;i++)
             {
-                double t=(double)(i+reach)/(reach*2);
+                double t=(i+reach)/(2.0*reach);
                 double hull=Sin(PI*t);
                 int x=cx+i;
-                int y=cy-(int)Round(.302*i+18*Sin(t*5.2));
-                int top=(int)(hull*(107+12*Sin(t*9)));
-                int bottom=(int)(hull*(83-15*Cos(t*7)));
-                if ((i&1)==0) wear=Clamp(wear+N(5)-2,-6,6);
-                int a=(int)(5*Sin(i*.12))+wear;
-                int b=(int)(5*Cos(i*.16))-wear;
-                for (int j=-top-a;j<=bottom+b;j++)
+                int y=cy-(int)Round(.30*i+hull*(17+25*Sin(9*t)));
+                int top=(int)(hull*(101+22*Sin(8*t+.5)));
+                int bottom=(int)(hull*(85-17*Cos(10*t)));
+                if((i&1)==0) wear=Clamp(wear+N(5)-2,-7,7);
+                int a=(int)(4*Sin(i*.083))+wear;
+                int b=(int)(6*Cos(i*.062))-wear;
+                for(int j=-top-a;j<=bottom+b;j++)
                 {
                     int spread=Abs(j), ledge=(j<0?top+a:bottom+b)-spread;
-                    int rib=j<0 ? i+j*7/9-j*j/400 : i-j*5/4+j*j/390;
-                    int id=rib+702;
-                    int warp=id+((id%127)*12/127);
-                    int tooth=warp/32;
-                    int lane=warp%32;
-                    int tone=0x696c83;
-                    int strength=15+tooth%4;
-                    // Broken-off tip, a buried section and a second shorter
-                    // interruption. The gaps lean in a different direction.
-                    int gouge=Abs(i+116-drift-j/3+a*2+wear), split=Abs(i-145+drift+j/2+b);
-                    if (gouge<15-j/2 || split<j/2-6) continue;
-                    if (ledge<=0 || (ledge<7 && N(8)>ledge+1)) continue;
-                    if (tooth%7==1 && spread>10 && j<0 && ledge<28) continue;
-                    int spur=tooth*37%59+17;
-                    if (lane<2 && (tooth%3!=0 || spread<spur)) { tone=Bone;strength=14+tooth%8; }
-                    else if (lane<4 && spread<spur+11) { tone=0x8a8187;strength=6; }
-                    else if (lane<=6 && tooth%4!=1) { tone=Shadow;strength=12; }
-                    else if (j<0 && ledge>6 && lane%5==1 && N(5)>0)
+                    // Two broad banks of loose material interrupt different
+                    // parts of the stain. Let the underlying plate show.
+                    int split=i+131-drift-j*5/9+a/2;
+                    int wound=Abs(split)-24+j/4+wear;
+                    int end=Abs(i-165+drift+j*2/3+b)-j/2-4;
+                    if(ledge<=0||wound<0||end<0)continue;
+                    // The long strands gather on one side of the spine
+                    // and splay on the other. Several end well inside it.
+                    int id=1024+i-(j<0?spread:spread*5/4)+spread*spread/(j<0?204:261);
+                    int warp=id+id%223/19;
+                    int tooth=warp/36;
+                    int lane=warp%36;
+                    int spur=tooth*31%53+22;
+                    int loss=lane>25?Max(0,spread-spur):0;
+                    if(ledge<loss || spread>spur+Abs(lane-6) && tooth%5==1 && lane<13)continue;
+                    int strength=11+tooth%7;
+                    int tone=j<0?0x686881:0x6a657c;
+                    if(lane<=6 && tooth%4!=1){tone=Shadow;strength=16+tooth%6;}
+                    if(lane>26 && spread>42 && tooth%4==3){tone=Cool;strength=12;}
+                    if(lane<2&&(tooth%3!=1||spread<spur)) {tone=Bone;strength=13+spread%4;}
+                    if(lane==10 && j<0 && tooth%3!=0 && N(4)>0){tone=Glaze;strength=10;}
+                    if(lane>11 && lane<27 && (j+400+i/2)%9<2 && j<0 && tooth%3==0)
                     {
-                        tone=lane==11?Cool:Bone;
-                        strength=lane==11?10:5;
+                        tone=Bone;
+                        strength=7;
                     }
-                    else if (j<0 && ledge>6 && (j-i/6)%13==0 && N(3)>0) strength=6;
-                    if (spread<2+(int)(hull*2))
+                    if(j>0 && lane==10 && spread>27 && tooth%4==2){tone=Cool;strength=18;}
+                    if(j<0 && spread<spur && lane%6<2 && (j-i/5+200)%6<2)strength/=2;
+                    // Preserve only short runs of the central thread. A
+                    // continuous light bar suggests a road through the pan.
+                    int cloud=Min(Abs(i+24+j)-32,Abs(i-86+j/2)-19);
+                    int rubbed=cloud/3+spread+wear;
+                    if(spread<3 && rubbed>2 && (tooth%4!=0 || j<0))
                     {
-                        tone=j==-2 ? Shadow : Glaze;
-                        strength=(int)(hull*14)+2;
+                        tone=j==-2?Cool:Glaze;
+                        strength=Clamp(rubbed/3+3,2,(int)(hull*10)+3);
                     }
-                    if (ledge<3 && N(3)==0) tone=Bone;
-                    if (gouge<30-j/2 || split<j/2+3) strength/=2;
+                    if(spread<28 && rubbed<0 && N(8)+rubbed<1)continue;
+                    if(ledge-loss<4 && spread>22)strength/=2;
+                    if(ledge-loss<10 && N(9)>ledge-loss)continue;
+                    if(ledge<4&&N(3)==0)tone=Bone;
+                    if(wound<17||end<12||rubbed<8)strength/=2;
+                    if(wound<7 || end<4 || rubbed<3)strength/=2;
                     Dot(x,y+j,tone,strength);
                 }
-                if (i>=-90 && i<=115 && i%14==0 && top>42)
+                if(i>-78 && i<195 && top>42 && i%12==0 && N(5)!=0 && Abs(i+131-drift+top/2)>top/4+42)
                 {
-                    int rim=y-top-a;
-                    Line(x,rim+3,x+12,rim-14,Shadow,9);
-                    Line(x+1,rim+3,x+14,rim-14,Bone,12);
+                    int rim=y-top-a+7;
+                    int fray=14+N(15);
+                    Line(x,rim+2,x+fray/2,rim-fray,Cool,11);
+                    Line(x+1,rim+3,x+fray/2+1,rim-fray+1,Bone,16);
                 }
             }
         }

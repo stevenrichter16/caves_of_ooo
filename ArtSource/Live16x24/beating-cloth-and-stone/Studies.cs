@@ -159,6 +159,7 @@ namespace CavesOfOoo.Rendering
             StudyPalms(args[0]);
             StudyCrests(args[0]);
             StudySteps(args[0]);
+            StudyImpression(args[0]);
             Splits(args[0]);
         }
     }
