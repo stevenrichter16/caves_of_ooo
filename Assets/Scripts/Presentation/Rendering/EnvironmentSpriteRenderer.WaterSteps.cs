@@ -84,7 +84,7 @@ namespace CavesOfOoo.Rendering
             if (cell == null || (Zone.Height-1-cell.Y)*Zone.Width + cell.X != slot) return false;
             if (actors && actors.BeforePlant(walker, leadSeconds)) return true;
             return _tileWalks.TryGetValue(walker, out var walk) && walk.Cell == cell
-                && walk.Stride.BeforePlant(_walkClock - walk.Started + leadSeconds);
+                && walk.Stride.BeforePlant(_walkClock - walk.Started - walk.Lead + leadSeconds);
         }
 
         void AdvanceWaterSteps(float time)

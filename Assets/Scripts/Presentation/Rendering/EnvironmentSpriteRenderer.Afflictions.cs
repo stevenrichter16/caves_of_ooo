@@ -26,7 +26,28 @@ namespace CavesOfOoo.Rendering
         {
             public Cell Cell;
             public CellStride Stride;
+            public Vector3 Trace;
             public float Started;
+
+            // A fast animal can take two steps in a turn. Reach the actual
+            // corner before the second stride, even along a one-cell ledge.
+            public Cell Origin, Via;
+            public Vector3 First;
+            public float Lead => Via!=null ? .083f : 0;
+            public float Duration => Lead+Stride.Duration;
+            public Vector3 Position(ref CellStride stride,float age)
+            {
+                if(Origin!=null && (!Origin.IsVisible || !Origin.Explored) ||
+                    Via!=null && (!Via.IsVisible || !Via.Explored))
+                {
+                    stride=default;
+                    return Vector3.zero;
+                }
+                float t=age-Lead;
+                var foot=stride.Offset(Mathf.Max(0,t));
+                if(t<0 && Via!=null)foot+=First*(1-Mathf.SmoothStep(0,1,age/Lead));
+                return foot;
+            }
         }
         private readonly Dictionary<Entity, TileWalk> _tileWalks = new();
         private readonly List<Entity> _finishedWalks = new();
@@ -119,11 +140,23 @@ namespace CavesOfOoo.Rendering
         {
             Vector3Int old = new(x, Zone.Height - 1 - y, 0);
             Cell cell = zone.GetEntityCell(owner);
+            bool onShelf=zone==upperZone && upperArt?.Desert==true;
+            bool desert=onShelf || zone==foliageZone && DrawingOpenFlats;
+            Cell previous=null;
+            if(_staticAfflictionBodies.TryGetValue(old,out var painted) && painted.Owner==owner)
+                previous=painted.Cell;
+            else if(onShelf && deckWalkers!=null && deckWalkers.TryGetValue(old,out var seen) && seen.Owner==owner)
+                previous=seen.Cell;
+            else if(desert && _tileWalks.TryGetValue(owner,out var recent) && recent.Origin!=null && recent.Via==null &&
+                recent.Started==_walkClock && recent.Cell is { } from && from.X==x && from.Y==y)
+                // A second action can commit before the first gets painted.
+                // Continue only the same verified, visible chain.
+                previous=from;
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled || forced || cell == null
                 || Mathf.Abs(x - toX) > 1 || Mathf.Abs(y - toY) > 1
-                || !_staticAfflictionBodies.TryGetValue(old, out var painted) || painted.Owner != owner
-                || painted.Cell.ParentZone != zone || !painted.Cell.IsVisible || !painted.Cell.Explored
-                || !cell.IsVisible || !cell.Explored || cell.Level != painted.Cell.Level
+                || previous==null || previous.ParentZone!=zone || !previous.IsVisible || !previous.Explored
+                || !cell.IsVisible || !cell.Explored
+                || cell.Level!=previous.Level && !(onShelf && zone.UpperLayout.TryStair(x,y,out var end) && end==(cell.X,cell.Y))
                 || owner.HasTag("Corpse") || owner.HasTag("Item") || owner.HasPart<SpatialFootprintPart>())
             {
                 _tileWalks.Remove(owner);
@@ -131,10 +164,16 @@ namespace CavesOfOoo.Rendering
             }
             Vector3Int next = new(toX, Zone.Height - 1 - toY, 0);
             Vector3 step = _overlayTilemap.CellToLocal(next) - _overlayTilemap.CellToLocal(old);
+            if(onShelf) step.y+=(ArchwayArt.FootHeight(cell)-ArchwayArt.FootHeight(previous))/16f;
             if (!_tileWalks.TryGetValue(owner, out var walk)) _tileWalks[owner] = walk = new TileWalk();
             float age = _walkClock - walk.Started;
-            var offset = walk.Stride.Offset(age);
-            walk.Stride.Start(CellStride.IsSmall(owner), step, offset - step, age);
+            var offset=walk.Position(ref walk.Stride,age);
+            bool pair=desert && age==0 && walk.Cell==previous && walk.Origin!=null &&
+                walk.Via==null && walk.Stride.Active;
+            if(!pair)walk.Origin=desert?previous:null;
+            walk.Via=pair?previous:null;
+            walk.First=pair?offset:default;
+            walk.Stride.Start(CellStride.IsSmall(owner),step,(pair?Vector3.zero:offset)-step,age);
             walk.Cell = cell;
             walk.Started = _walkClock;
         }
@@ -148,7 +187,8 @@ namespace CavesOfOoo.Rendering
                 - _overlayTilemap.CellToLocal(Vector3Int.zero);
             var offset = new Vector3((start.X-end.X)*pitch.x, (end.Y-start.Y)*pitch.y);
             if (!_tileWalks.TryGetValue(owner, out var walk)) _tileWalks[owner] = walk = new TileWalk();
-            else if (walk.Cell == start) offset += walk.Stride.Offset(_walkClock - walk.Started);
+            else if (walk.Cell == start) offset += walk.Position(ref walk.Stride,_walkClock-walk.Started);
+            walk.Origin=walk.Via=null;
             walk.Stride.StartSlip(path, CellStride.IsSmall(owner), pitch, offset);
             walk.Cell = end;
             walk.Started = _walkClock;
@@ -234,7 +274,8 @@ namespace CavesOfOoo.Rendering
                 return push.Centre;
             }
             if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell) return Vector3.zero;
-            Vector3 offset = walk.Stride.Offset(_walkClock - walk.Started);
+            Vector3 offset=walk.Position(ref walk.Stride,_walkClock-walk.Started);
+            walk.Trace=offset;
             rotation = walk.Stride.Rotation;
             scale = walk.Stride.Scale;
             offset.y += walk.Stride.Lift / 16f;
@@ -271,6 +312,11 @@ namespace CavesOfOoo.Rendering
             {
                 var cell = pair.Value.Cell;
                 var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+                if(cell.Level==WalkLevel.Upper && upperArt?.Desert==true)
+                {
+                    if(!AdvanceDeckWalker(pos,pair.Key,pair.Value))_finishedWalks.Add(pair.Key);
+                    continue;
+                }
                 if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !cell.IsVisible || !cell.Explored
                     || !_staticAfflictionBodies.TryGetValue(pos, out var body)
                     || body.Owner != pair.Key || body.Cell != cell)
@@ -279,7 +325,7 @@ namespace CavesOfOoo.Rendering
                     continue;
                 }
                 if (!refreshAll) AdvanceStaticAfflictionBody(pos, body, step);
-                if (!pair.Value.Stride.Active || _walkClock - pair.Value.Started >= pair.Value.Stride.Duration)
+                if (!pair.Value.Stride.Active || _walkClock - pair.Value.Started >= pair.Value.Duration)
                     _finishedWalks.Add(pair.Key);
             }
             foreach (var actor in _finishedWalks) _tileWalks.Remove(actor);
@@ -306,7 +352,7 @@ namespace CavesOfOoo.Rendering
             bool walking = _tileWalks.TryGetValue(body.Owner, out var walk) && walk.Cell == body.Cell;
             bool moving = walking || pushed;
             bool contact = _struck.Cell == body.Cell && _struck.Owner == body.Owner;
-            float gait = walking && walk.Stride.Active ? (_walkClock - walk.Started) / walk.Stride.Duration : -1;
+            float gait = walking && walk.Stride.Active ? (_walkClock - walk.Started) / walk.Duration : -1;
             bool west = body.Owner.GetPart<RenderPart>()?.VisualFacing == EntityVisualFacing.West;
             var wound = pushed || contact ? WoundedPose.Posture.None :
                 WoundedPose.Select(body.Owner, step, gait, west);

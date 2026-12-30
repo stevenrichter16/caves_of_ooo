@@ -14,7 +14,9 @@ namespace CavesOfOoo.Rendering
         internal Sprite NearbyBank(Zone zone, Cell cell)
         {
             if (zone!=upperZone || !masonry || !cell.IsFoundation) return null;
-            return masonry.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
+            var pos=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
+            var piece=masonry.GetSprite(pos);
+            return !piece && upperArt.Desert && upperCrowns ? upperCrowns.GetSprite(pos) : piece;
         }
         private Tile upperShade;
         private bool cutaway;
@@ -109,8 +111,13 @@ namespace CavesOfOoo.Rendering
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
             streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
-            if(upperArt.Desert && upperArt.WestHead)
-                upperCrowns=LeafLayer("Stair returns",OverlaySortingOrder+2);
+            if(upperArt.Desert)
+            {
+                // Only the real flight crosses behind the body on its
+                // ground tread. Keep uncut walls on the original layer.
+                upperCrowns=LeafLayer("Stair returns",OverlaySortingOrder-1);
+                if(groveBank)upperCrowns.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
+            }
             else if(upperArt.Crowns.Count!=0)
             {
                 upperCrowns=LeafLayer("Platform crests",OverlaySortingOrder+1);
@@ -134,6 +141,7 @@ namespace CavesOfOoo.Rendering
             }
             masonry=streetSteps=upperObjects=upperLids=upperShadows=upperCrowns=null;
             upperGrowth=upperLeaves=null;
+            ClearDeckWalkers();
             EndBuildingLayers();
             upperShade=null;
             PeatWorksPalette.Release(groveBank);
@@ -229,7 +237,16 @@ namespace CavesOfOoo.Rendering
                     && (covered!=player || !groveBank)) floorTint.a=.62f;
                 if(RaisedCourt && !visible)
                     floorTint=Color.Lerp(new Color(.47f,.53f,.78f),new Color(.25f,.32f,.56f),night);
-                if(RaisedCourt && deck==null)
+                if(upperArt.Desert && deck!=null && !span && plan.TryStair(x,y,out var landing) && landing.y>y)
+                {
+                    // The actor's center is already twenty native pixels
+                    // higher on the lower cell. The projected tread belongs
+                    // under it, including while an approach is in progress.
+                    // In memory the unoccupied step still sits over the fog.
+                    PutUpper(upperCrowns,pos,visible ? floor : null,floorTint);
+                    PutUpper(masonry,pos,visible ? null : floor,floorTint);
+                }
+                else if(RaisedCourt && deck==null)
                 {
                     // An occupied flight stays beneath the standing body.
                     // In memory it has no occupants or live light.
@@ -285,8 +302,13 @@ namespace CavesOfOoo.Rendering
                     else tile=(upperZone.HasSupplyYard || upperZone.HasHeadgate || upperZone.HasGleanbank || upperZone.HasMeadowBank || upperZone.HasFallowBank || upperZone.HasWillowbank) && owner.BlueprintName=="Sack"
                         ? upperArt.Item(owner) : _peatWorks?.UpperBody(owner);
                     if (!tile && owner.HasTag("Creature") && _flatPixelGreybox!=null &&
-                        _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out _))
+                        _flatPixelGreybox.TryGetPresentationSubjectSprite(upperZone,owner,x,y,out var sprite,out var bodyInk))
+                    {
                         tile=upperArt.Icon(sprite);
+                        // Carry the creature's ground palette up the flight.
+                        // The deck's blue stone grade is not a body light.
+                        if(upperArt.Desert && tile)tint=bodyInk;
+                    }
                     if (tile && owner.HasTag("Creature") && !owner.HasTag("Corpse"))
                     {
                         stillBlink??=new FlatBlinkAtlas(false);
@@ -341,6 +363,8 @@ namespace CavesOfOoo.Rendering
                     upperLids.transform.localPosition=upperObjects.transform.localPosition+Vector3.up*(ArchwayArt.FootInset/16f);
                 }
                 if (upperLids) PutUpper(upperLids,pos,lids,tint);
+                if(upperArt.Desert && deck!=null)
+                    RememberDeckWalker(pos,deck,standing ? owner : null);
             }
         }
 

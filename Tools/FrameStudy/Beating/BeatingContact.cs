@@ -15,6 +15,9 @@ internal sealed class BeatingContact : IDisposable
     readonly StreamWriter log;
     readonly EnvironmentSpriteRenderer paint;
     readonly Tilemap tiles;
+    readonly string watch=Environment.GetEnvironmentVariable("COO_WATCH");
+    readonly FieldInfo upper=typeof(EnvironmentSpriteRenderer).GetField("upperObjects",
+        BindingFlags.Instance|BindingFlags.NonPublic);
     readonly Dictionary<Entity,int> pending=new();
     public int Frame;
 
@@ -26,6 +29,12 @@ internal sealed class BeatingContact : IDisposable
         log=new StreamWriter(file);
         EntityVisualHooks.AttackCallback+=Contact;
         EntityVisualHooks.WeaponHitCallback+=Hit;
+        if(!string.IsNullOrEmpty(watch))EntityVisualHooks.MovedCallback+=Moved;
+    }
+    void Moved(Entity owner,Zone zone,int x,int y,int nx,int ny,bool forced)
+    {
+        if(owner?.BlueprintName==watch)
+            log.WriteLine($"{Frame}\tmove\t{watch}\t{x},{y}\t{nx},{ny}\t{zone.LevelOf(owner)}\t{forced}");
     }
     void Contact(Entity actor,Entity target,Zone zone)
     {
@@ -41,6 +50,20 @@ internal sealed class BeatingContact : IDisposable
     }
     internal void Trace(Zone zone)
     {
+        if(!string.IsNullOrEmpty(watch))
+        {
+            foreach(var e in zone.GetReadOnlyEntities())
+            {
+                if(e.BlueprintName!=watch || zone.GetEntityCell(e) is not {IsVisible:true,Explored:true} at)continue;
+                var layer=at.Level==WalkLevel.Upper ? (Tilemap)upper.GetValue(paint) : tiles;
+                if(!layer)continue;
+                var xy=new Vector3Int(at.X,Zone.Height-1-at.Y);
+                var sprite=layer.GetSprite(xy);
+                var foot=layer.GetTransformMatrix(xy);
+                var baseOffset=layer.transform.localPosition;
+                log.WriteLine($"{Frame}\tfeet\t{watch}\t{at.X},{at.Y},{(int)at.Level}\t{sprite?.name}\t{foot.m03+baseOffset.x:F3}\t{foot.m13+baseOffset.y:F3}\t{ColorUtility.ToHtmlStringRGBA(layer.GetColor(xy))}");
+            }
+        }
         foreach(var entry in pending)
         {
             if(Frame>entry.Value || zone.GetEntityCell(entry.Key) is not { IsVisible:true, Explored:true } c)continue;
@@ -54,6 +77,7 @@ internal sealed class BeatingContact : IDisposable
     {
         EntityVisualHooks.AttackCallback-=Contact;
         EntityVisualHooks.WeaponHitCallback-=Hit;
+        if(!string.IsNullOrEmpty(watch))EntityVisualHooks.MovedCallback-=Moved;
         log.Dispose();
     }
 }

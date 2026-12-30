@@ -186,7 +186,7 @@ namespace CavesOfOoo.Rendering
         {
             if(!_tileWalks.TryGetValue(stroke.Actor,out var walk) || walk.Cell!=stroke.From) return false;
             var stride=walk.Stride;
-            var offset=stride.Offset(_walkClock-walk.Started);
+            var offset=walk.Position(ref stride,_walkClock-walk.Started);
             return offset.sqrMagnitude>.25f;
         }
 
