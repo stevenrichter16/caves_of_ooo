@@ -70,6 +70,22 @@ namespace CavesOfOoo.Tests
                     deck.Explored = !cell.Explored;
                 }
 
+                // A composition survey can cast from many prospective
+                // positions. Neither floor should remember those visits.
+                var survey = new FieldOfView.Survey(zone);
+                survey.From(5, 4, 999);
+                var observed = survey.From(cx, cy, radius);
+                for (int i = 0; i < observed.Length; i++)
+                {
+                    int x = i % Zone.Width, y = i / Zone.Width;
+                    var cell = zone.GetCell(x, y);
+                    if (observed[i] != expected[x, y] || !cell.IsVisible || cell.Explored != ((x + y) % 2 == 0))
+                        Assert.Fail($"Survey changed sight or ground memory at ({x}, {y})");
+                    var deck = zone.GetCell(x, y, WalkLevel.Upper);
+                    if (deck != null && (!deck.IsVisible || deck.Explored == cell.Explored))
+                        Assert.Fail($"Survey changed upper memory at ({x}, {y})");
+                }
+
                 FieldOfView.Compute(zone, cx, cy, radius);
                 for (int x = 0; x < Zone.Width; x++)
                 for (int y = 0; y < Zone.Height; y++)

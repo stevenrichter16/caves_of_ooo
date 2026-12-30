@@ -6,12 +6,11 @@ using Object = UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
-    /// <summary>A quiet rim around nearby actors, containers and gear.
-    /// Identifies things worth inspecting, without promising a
-    /// specific action.</summary>
-    public sealed class NearbyInteractionCues : IDisposable
+    /// <summary>A low contour on visible neighbors, including diagonals.
+    /// Expresses position only. The action picker decides what can be done.</summary>
+    public sealed partial class NearbyInteractionCues : IDisposable
     {
-        const int Radius=2, Width=Radius*2+1;
+        const int Width=3;
         readonly Tilemap map;
         readonly Transform parent;
         readonly int layer;
@@ -19,12 +18,14 @@ namespace CavesOfOoo.Rendering
         readonly EnvironmentSpriteRenderer scenery;
         readonly AnimatedEntityRenderer motion;
         readonly bool[] flipped=new bool[Width*Width];
+        readonly Vector4[] profiles=new Vector4[Width*Width], joins=new Vector4[Width*Width];
+        static readonly int Profile=Shader.PropertyToID("_Profile"), EdgesId=Shader.PropertyToID("_Edges");
         static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
         static readonly int ContourAlpha=Shader.PropertyToID("_ContourAlpha");
         Material outline;
         MaterialPropertyBlock properties;
         Texture2D pixels;
-        Sprite mark;
+        Sprite mark,foot;
         Material shared;
         public int Count {get; private set;}
 
@@ -39,7 +40,7 @@ namespace CavesOfOoo.Rendering
         }
 
         // The same visible target as C, including the object beneath the player.
-        static bool HasTarget(Zone zone,Cell cell,Entity player,out Entity owner)
+        static bool UnderfootTarget(Zone zone,Cell cell,Entity player,out Entity owner)
         {
             owner=null;
             if (cell==null || !cell.IsVisible || !cell.Explored || cell.ParentZone!=zone) return false;
@@ -56,17 +57,20 @@ namespace CavesOfOoo.Rendering
         {
             if (player==null || !player.HasTag("Player") || !FlatPixelFallbackCatalog.IsCurrentGraph(zone)
                 || zone.GetEntityCell(player) is not { } origin
-                || !FlatPixelFallbackCatalog.CurrentOwner(zone,origin,player,out _))
+                || !Disclosed(zone,origin) || !FlatPixelFallbackCatalog.CurrentOwner(zone,origin,player,out _))
             { Clear(); return; }
 
             if (scenery) scenery.PrepareNearbyBodies(zone);
+            // Grid occupancy advances before the walk pose. Avoid announcing
+            // the next set of neighbors while the player is still in flight.
+            bool moving=motion && motion.BeforePlant(player,0);
             int next=0;
-            for(int y=origin.Y-Radius;y<=origin.Y+Radius;y++)
-            for(int x=origin.X-Radius;x<=origin.X+Radius;x++)
+            for (int y=origin.Y-1; y<=origin.Y+1; y++)
+            for (int x=origin.X-1; x<=origin.X+1; x++)
             {
-                var cell=zone.GetCell(x,y,origin.Level);
-                if (!HasTarget(zone,cell,player,out var owner)) continue;
-                Place(next++,zone,cell,owner);
+                if (moving && (x!=origin.X || y!=origin.Y)) continue;
+                if (TryContact(zone,origin,player,x,y,out var contact))
+                    Place(next++,zone,origin,in contact);
             }
             Trim(next);
         }
@@ -82,26 +86,41 @@ namespace CavesOfOoo.Rendering
 
             // An item under the player has no visible silhouette. Draw one
             // continuous ellipse behind the player, never a pair of toe marks.
-            pixels=new Texture2D(18,24,TextureFormat.RGBA32,false)
+            const int stride=34;
+            pixels=new Texture2D(stride,24,TextureFormat.RGBA32,false)
                 { name="Interaction footing",filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave };
-            var colors=new Color32[18*24];
+            var colors=new Color32[stride*24];
             for(int x=0;x<18;x++)
             for(int y=0;y<8;y++)
             {
                 float u=(x-8.5f)/8f,v=(y-3.5f)/3f;
                 float d=u*u+v*v;
-                if(d>=.68f && d<1.31f) colors[x+y*18]=new Color32(167,247,215,143);
-                else if(d>=.46f && d<1.6f) colors[x+y*18]=new Color32(6,22,26,83);
+                if(d>=.68f && d<1.31f) colors[x+y*stride]=new Color32(167,247,215,143);
+                else if(d>=.46f && d<1.6f) colors[x+y*stride]=new Color32(6,22,26,83);
+            }
+            // A glyph, packed sprite or missing body still gets a short
+            // contact at its feet. Do not outline a rectangular tile.
+            for (int x=0;x<10;x++)
+            {
+                bool end=x==0 || x==9;
+                int index=21+x+(end ? 3 : 2)*stride;
+                colors[index]=new Color32(123,232,186,end ? (byte)79 : (byte)139);
+                colors[index-stride]=new Color32(6,22,26,83);
             }
             pixels.SetPixels32(colors);pixels.Apply(false,true);
             mark=Sprite.Create(pixels,new Rect(0,0,18,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            foot=Sprite.Create(pixels,new Rect(18,0,16,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            foot.name="Adjacent footing";foot.hideFlags=HideFlags.DontSave;
             mark.name="Nearby interaction";mark.hideFlags=HideFlags.DontSave;
             var shader=Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default") ?? Shader.Find("Sprites/Default");
             if (shader) shared=new Material(shader){name="Nearby interaction",hideFlags=HideFlags.DontSave};
         }
 
-        void Place(int index,Zone zone,Cell cell,Entity owner)
+        void Place(int index,Zone zone,Cell origin,in Contact contact)
         {
+            var cell=contact.Cell;
+            var owner=contact.Owner;
+            var shape=contact.Kind;
             var cue=slots[index];
             if (!cue)
             {
@@ -113,17 +132,44 @@ namespace CavesOfOoo.Rendering
             var tile=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
             var centre=map ? (map.CellToWorld(tile)+map.CellToWorld(tile+new Vector3Int(1,1,0)))*.5f
                 : new Vector3(tile.x+.5f,tile.y*1.5f+.75f);
-            if (zone.UpperLayout!=null)
-                centre.y+=(owner.HasTag("Creature") && !owner.HasTag("Corpse")
+            var edges=Edges(zone,in contact);
+            if (shape==Shape.Tread)
+            {
+                // FrontSteps starts four pixels inside the tile above
+                // Threshold. Meet the lowest riser instead of its shadow.
+                int rise=cell.Level==WalkLevel.Upper ? ArchwayArt.Lift
+                    : edges.y<0 ? 24+2 : ArchwayArt.FootHeight(cell);
+                centre.y+=rise/16f;
+            }
+            else if (zone.UpperLayout!=null && shape!=Shape.Bank)
+                centre.y+=(owner?.HasTag("Creature")==true && !owner.HasTag("Corpse")
                     ? ArchwayArt.FootHeight(cell) : cell.Level==WalkLevel.Upper ? ArchwayArt.Lift : 0)/16f;
-            var actor=motion ? motion.NearbyBody(zone,owner) : null;
-            var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
-                ? scenery.NearbySprite(zone,cell,owner) : null;
+
+            // Follow the submitted body at its anchor. A footprint extending
+            // into the ring must never light up a distant anchor through fog.
+            bool anchored=owner!=null && shape!=Shape.Underfoot && zone.GetEntityCell(owner)==cell;
+            var actor=anchored && motion ? motion.NearbyBody(zone,owner) : null;
+            Sprite sprite=null;
+            if (actor) sprite=actor.sprite;
+            else if (shape is Shape.Shore or Shape.Tread) sprite=foot;
+            else if (shape==Shape.Bank && scenery) sprite=scenery.NearbyBank(zone,cell);
+            else if (anchored && scenery && cell.GetTopVisibleObject()==owner)
+            {
+                if (shape==Shape.Tree && (sprite=scenery.NearbyRoots(zone,cell)))
+                    shape=Shape.Roots;
+                else sprite=scenery.NearbySprite(zone,cell,owner);
+            }
+
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
             bool flip=actor && actor.flipX;
-            var display=rim ? sprite : mark;
-            if (cue.sprite!=display || flipped[index]!=flip)
+            var display=rim ? sprite : shape==Shape.Underfoot ? mark : foot;
+            bool plant=shape is Shape.Tree or Shape.Roots or Shape.Wall ||
+                owner!=null && owner.HasTag("Vegetation") && !owner.HasTag("Creature");
+            var profile=new Vector4((int)shape,origin.X-cell.X,origin.Y-cell.Y,plant?1:0);
+            if (cue.sprite!=display || flipped[index]!=flip || profiles[index]!=profile || joins[index]!=edges)
             {
+                joins[index]=edges;
+                profiles[index]=profile;
                 cue.sprite=display;
                 cue.sharedMaterial=rim ? outline : shared;
 
@@ -133,21 +179,26 @@ namespace CavesOfOoo.Rendering
                     var rect=actor ? motion.InteractionBounds(sprite) : sprite.rect;
                     // The spinning legs are opaque. Keep a mint edge on them
                     // without outlining each translucent thread in the web.
-                    bool web=!actor && scenery && owner.BlueprintName=="GiantSpider"
+                    bool web=!actor && scenery && owner?.BlueprintName=="GiantSpider"
                         && scenery.SpinningWheel(sprite, rect);
-                    properties.SetFloat(ContourAlpha,web ? .99f : .74f);
+                    properties.SetFloat(ContourAlpha,web ? .99f : plant ? .84f : .74f);
+                    properties.SetVector(Profile,profile);
+                    properties.SetVector(EdgesId,edges);
                     properties.SetVector(Box,new Vector4(rect.x,rect.y,rect.width,rect.height));
                     properties.SetVector(Flip,new Vector4(flip?-1:1,1,0,0));
                 }
                 cue.SetPropertyBlock(rim ? properties : null);
             }
-            int order=!rim ? 2 : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder : 7;
+            // A plant on the upper floor must not draw over the player's face.
+            int order=shape==Shape.Underfoot ? 2 : shape==Shape.Roots ? EnvironmentSpriteRenderer.TrunkOrder+1
+                : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder
+                : actor ? AnimatedEntityRenderer.BodySortingOrder+1 : AnimatedEntityRenderer.BodySortingOrder-1;
             if(cue.sortingOrder!=order) cue.sortingOrder=order;
             var pose=rim && actor ? actor.transform : null;
             var rotation=pose ? pose.rotation : Quaternion.identity;
             var scale=pose ? pose.localScale : Vector3.one;
             if (pose) centre=pose.position;
-            else if (!actor && scenery)
+            else if (!actor && anchored && scenery)
                 centre += scenery.TileActorOffset(owner,cell,out rotation,out scale);
             centre.z=-.44f;
             var view=cue.transform;
@@ -172,7 +223,7 @@ namespace CavesOfOoo.Rendering
         {
             Clear();
             foreach (var cue in slots) if (cue) Release(cue.gameObject);
-            Release(mark);Release(pixels);Release(shared);Release(outline);
+            Release(foot);Release(mark);Release(pixels);Release(shared);Release(outline);
         }
     }
 }

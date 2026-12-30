@@ -127,7 +127,8 @@ namespace CavesOfOoo.Rendering
                         Dot(x+dx*t,y+dy*t,c);
                     }
                 }
-                for(int y=top?0:6;y<=(bottom?23:20);y++)
+                bool low=v==1 && !split && (right || left || top && bottom);
+                for(int y=top?0:low?10:6;y<=(bottom?23:low?17:20);y++)
                 {
                     int drift=y<3||y>20?0:(y+v*3)/7%3-1;
                     Bundle(8,y,1,0,drift);
@@ -172,24 +173,71 @@ namespace CavesOfOoo.Rendering
                 else
                 {
                     int hand=(v&1)==0?-1:1;
-                    if (v==3 && mask is 3 or 9)
+                    if (v==3)
                     {
-                        // One full fluted fan at the load-bearing turn. Stay
-                        // inside the common nine-pixel join on all four sides.
-                        Lip(5,7,4,3,-1);
-                        Lip(11,6,4,2,1);
-                        Lip(8,12,7,5,0);
+                        // Overlapping lobes above a single fluted throat.
+                        // Keep all four edges available for the living cord.
+                        Lip(6,6,5,4,-1);
+                        Lip(11,7,4,4,1);
+                        Lip(8,12,7,7,0);
+                        Span(5,6,6,rose);
+                        Span(5,7,4,dusk?0xc5809b:0xde95a0);
+                        Span(4,8,8,plum);
+                        Span(6,9,7,shadow);
+                        Span(3,10,11,rose);
+                        Span(2,11,12,lip);
+                        Span(3,12,10,light);
                         for(int x=3;x<14;x+=2)
-                            Stroke(x,13,8,18,x<8 ? light : lip);
-                        Span(3,11,10,rose); Span(5,9,5,plum);
-                        Span(3,12,10,light); Dot(13,11,light);
-                        Lip(left ? 5 : 10,17,5,2,left ? -1 : 1);
+                            Stroke(x,13,8,19,x<8 ? light : lip);
+                        Lip(left ? 4 : 12,17,4,2,left ? -1 : 1);
+                    }
+                    else if (low)
+                    {
+                        // An older cord covered in buds instead of another
+                        // full-height canopy. Sink its base into the ground.
+                        if (top && bottom)
+                        {
+                            Lip(5,5,4,2,-1);
+                            Lip(9,11,6,4,1);
+                            Lip(5,17,5,3,-1);
+                            Span(5,12,6,fiber);
+                        }
+                        else if (top || bottom)
+                        {
+                            int side=left ? -1 : 1;
+                            Lip(8-side,9,5,3,-side);
+                            Lip(8+3*side,13,5,3,side);
+                            Lip(8-side,17,4,3,-side);
+                        }
+                        else
+                        {
+                            int side=left && !right ? -1 : 1;
+                            Lip(8-3*side,11,4,2,-side);
+                            Lip(8+2*side,13,5,4,side);
+                            Lip(8-2*side,16,5,2,-side);
+                            Span(4,16,7,fiber);
+                            Stroke(8,17,4,19,shadow,2);
+                            Stroke(8,17,4,19,fiber);
+                            Stroke(9,17,12,19,shadow);
+                            Dot(10,14,lip);
+                        }
                     }
                     else if(mask is 1 or 2 or 4 or 8)
                     {
                         // Single-ended stems taper towards the flankable gap.
                         Lip(8,9+(v%3),4,3,hand);
                         Lip(8-hand,15,5,3,-hand);
+                    }
+                    else if (v==2)
+                    {
+                        // One broad fan and the little fist still unfolding
+                        // under its right lip. Ochre gills converge at the root.
+                        Lip(7,9,7,6,-1);
+                        for(int x=2;x<=12;x+=2)
+                            Stroke(x,10,8,16,x<7?lip:fiber);
+                        Span(3,9,7,light);
+                        Lip(11,15,4,3,1);
+                        Lip(5,17,4,2,-1);
                     }
                     else
                     {

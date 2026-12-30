@@ -38,6 +38,9 @@ namespace CavesOfOoo.Core
             }
         }
 
+        internal static bool FruitingSite(int seed,int wx,int wy,int x,int y)
+            => RootHash(seed,wx,wy,x,y)%9==0;
+
         static bool Living(Entity tree,Zone zone) => tree?.BlueprintName=="Tree"
             && tree.HasTag("Vegetation") && !tree.HasTag("Creature") && !tree.HasTag("Wall")
             && tree.GetPart<HarvestablePart>() is {IsTimberChop:true}
@@ -71,7 +74,7 @@ namespace CavesOfOoo.Core
                 var tree=trees[i];
                 if(tree.BlueprintName!="Tree" || tree.HasPart<FruitingBoughPart>())continue;
                 var at=zone.GetEntityCell(tree);
-                if(at!=null && RootHash(world.WorldSeed,p.x,p.y,at.X,at.Y)%9==0 && Soil(at)!=null && Living(tree,zone))
+                if(at!=null && FruitingSite(world.WorldSeed,p.x,p.y,at.X,at.Y) && Soil(at)!=null && Living(tree,zone))
                     tree.AddPart(new FruitingBoughPart {RootX=at.X,RootY=at.Y,Grove=zone.ZoneID});
             }
         }

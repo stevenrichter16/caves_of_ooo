@@ -5,7 +5,7 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Short-lived ground plan shared by the spring, wild growth
     /// and later arrivals. Uses the existing seep location and all four paths.</summary>
-    internal sealed class SpringGrovePlan
+    internal sealed partial class SpringGrovePlan
     {
         readonly GrovelandsCompositionPlan land;
         readonly int cx, cy, rx, ry;
@@ -24,6 +24,8 @@ namespace CavesOfOoo.Core
             // The young colony sends two banks down the watercourse.
             // Older growth turns back on itself. Interrupt both for traffic.
             bool aisle=land.Character=="young fringe";
+            if (land.Site.Current) RaiseColumns();
+            else
             for(int side=-1;side<=1;side+=2)
             {
                 if(aisle)
@@ -57,6 +59,7 @@ namespace CavesOfOoo.Core
 
             // A few outer lights point back from the flanks. They stay
             // with the same curve even if a marked path cuts it short.
+            if (!land.Site.Current)
             for (int side=-1;side<=1;side+=2)
             {
                 int row = land.Roll(side,0,201)<50 ? -1 : 1;
@@ -66,12 +69,18 @@ namespace CavesOfOoo.Core
             FindGate();
             RedPatch(2+land.Roll(0,0,202)%3);
             ChooseSeats();
+            if (land.Site.Layout==GroveLayout.Overgrowth)
+            {
+                Tree(0,-ry-1);
+                Tree(-1,-ry);
+            }
             // Return the trees around the ends rather than filling the
             // center. A break in the aisle opens into a small side yard.
             for (int side=-1;side<=1;side+=2)
             for (int row=-1;row<=1;row+=2)
             {
                 int reach=rx+(aisle?1:0);
+                if (land.Site.Current && !WoodedShoulder(side,row)) continue;
                 Tree(side*reach,row*ry);
                 Tree(side*(reach-1),row*(ry+1));
                 if(land.Roll(side,row,208)<55) Tree(side*(reach+1),row*(ry-1));
@@ -118,15 +127,35 @@ namespace CavesOfOoo.Core
             }
         }
 
+        // A fork can leave a sliver of grass between its arms. Check that
+        // a three-by-three shoulder could carry the crop and a pair of
+        // landings plus the low road behind them.
+        bool HasShoulder(int x,int y)
+        {
+            for(int u=x-2;u<=x;u++)
+            for(int v=y-2;v<=y;v++)
+            {
+                bool free=true;
+                for(int i=u;i<=u+2 && free;i++)
+                for(int j=v-1;j<=v+2;j++)
+                    if(land.IsApproach(i,j) || posts[i,j]) { free=false; break; }
+                if(free) return true;
+            }
+            return false;
+        }
+
         void RedPatch(int count)
         {
             // Score a whole patch, with an open shoulder to stand on.
             int best=int.MinValue;
-            for(int x=cx-rx-5;x<=cx-rx-2;x++)
-            for(int y=cy-ry;y<=cy+ry;y++)
+            int margin=land.Site.Current ? 3 : 0;
+            for(int x=Math.Max(4,cx-rx-5-margin);x<=cx-rx-2;x++)
+            for(int y=Math.Max(3,cy-ry-margin);y<=Math.Min(Zone.Height-4,cy+ry+margin);y++)
             {
                 if(land.IsApproach(x,y) || posts[x,y])continue;
                 int score=land.Roll(x,y,203)%8 + (BesidePath(x,y)?10:0) - Math.Abs(y-cy);
+                if(x<cx-rx-5 || Math.Abs(y-cy)>ry) score-=32;
+                if(land.Site.Current && !HasShoulder(x,y)) score-=64;
                 if(score<=best)continue;
                 var patch=new List<(int,int)>(4){(x,y)};
                 for(int i=0;i<Steps.Length && patch.Count<count;i++)
@@ -176,6 +205,11 @@ namespace CavesOfOoo.Core
         internal bool ReserveTerrain(int x,int y)
         {
             if(Clearing(x,y) || posts[x,y])return true;
+            // When a crossing pushes the patch beyond the old shoulder,
+            // take its clear ground with it. Otherwise canopy placement
+            // can claim an outer plant before the fruit has been sown.
+            if(land.Site.Current && Harvest.Count>0 && Math.Abs(x-Harvest[0].x)<=3 &&
+                Math.Abs(y-Harvest[0].y)<=3) return true;
             if(Math.Abs(y-cy)>ry+4)return false;
             return (x>=cx-rx-7 && x<cx-rx && Math.Abs(y-cy)<=ry+2)
                 || (x>cx+rx && x<=cx+rx+5 && Math.Abs(y-cy)<=ry+3);
@@ -192,8 +226,18 @@ namespace CavesOfOoo.Core
                 Math.Abs(dx-(dy==ry+2 ? rx-2:rx-4))<=4;
         }
 
-        internal bool Protect(int x,int y) =>
-            !seats[x,y] && (land.IsApproach(x,y) || Clearing(x,y) || posts[x,y]);
+        internal bool Protect(int x,int y)
+        {
+            if (seats[x,y]) return false;
+            if (land.IsApproach(x,y) || Clearing(x,y) || posts[x,y]) return true;
+            // Leave a picking spot and a stair runout. A trapper's wall
+            // two cells behind the crop would hide the rear landing.
+            if (land.Site.Current)
+                foreach (var tuft in Harvest)
+                    if (Math.Abs(x-tuft.x)+Math.Abs(y-tuft.y)<=1 ||
+                        x==tuft.x && y==tuft.y-2) return true;
+            return false;
+        }
 
         internal bool Habitat(string name,Cell cell)
         {

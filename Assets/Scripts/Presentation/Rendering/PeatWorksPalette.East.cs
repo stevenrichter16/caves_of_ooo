@@ -128,7 +128,12 @@ namespace CavesOfOoo.Rendering
                         'g'=>dusk?0x29616b:0x306d58, 's'=>dusk?0x1b293f:0x20343a,
                         'f'=>dusk?0x8ab473:0x99c54c, 'r'=>dusk?0xff575b:0xe33849,
                         'c'=>dusk?0xd5925e:0xe4aa62, 'b'=>dusk?0x925450:0xaa633d,
-                        'd'=>dusk?0x573341:0x623a35, _=>Ink
+                        'd'=>dusk?0x573341:0x623a35,
+                        // Cool iron and worn brass from the interrupted smithy.
+                        'H'=>dusk?0xb7d8cd:0xebe8c8, 'I'=>dusk?0x7194a7:0x98a8b5,
+                        'G'=>dusk?0x475c77:0x616679, 'S'=>dusk?0x252a43:0x343340,
+                        'W'=>dusk?0xb77557:0xcb833e, 'Y'=>dusk?0xd79469:0xedaa57,
+                        _=>Ink
                     };
                     Dot(x,H-1-rows.Length+y,color);
                 }

@@ -279,6 +279,10 @@ namespace CavesOfOoo.Core
                 baseLine += "\n\n" + RepairInstructionsHeading.ToUpperInvariant() + "\n" + instructions;
             bool disclosed = inWorld && WorldResourceActions.Ground(viewer, zone)
                 && WorldResourceActions.DisclosedGroundOccupant(ParentEntity, zone, cell);
+            if (disclosed && GrovelandsLandmarks.Read(ParentEntity) == GroveLandmark.Bells)
+                baseLine += GrovelandsLandmarks.Alarmed(zone, cell, viewer)
+                    ? "\nThe bells bare red teeth. A hostile mosshulk is close to this tree."
+                    : "\nThe bells hang pale and shut. They bare their teeth when the roots feel a mosshulk's tread.";
             var repair = RepairExamine.Section(ParentEntity, disclosed ? viewer : null, disclosed ? zone : null);
             if (repair != null) baseLine += "\n\n" + repair.Heading.ToUpperInvariant() + "\n" + repair.Text + "\n";
             if (!string.IsNullOrEmpty(intent)) baseLine += "\n" + intent;

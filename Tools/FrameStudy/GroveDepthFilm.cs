@@ -11,10 +11,42 @@ using UnityEngine.InputSystem.LowLevel;
 // Disposable standalone film probe for the same seed-65 player as FrameStudy.
 // Capture and frame-time trials must be separate processes.
 [DefaultExecutionOrder(-30000)]
-public sealed class GroveDepthFilm : MonoBehaviour
+public sealed partial class GroveDepthFilm : MonoBehaviour
 {
     const int Fps = 24, Frames = 16 * Fps;
-    internal const string Route = "13RRR9RU" + "99R9U" + "LLLLLLLLLL" + "LD33D";
+    const string StandardRoute = "13RRR9RU" + "99R9U" + "LLLLLLLLLL" + "LD33D";
+    // Both walks take 28 inputs and return to the start. In the open
+    // grove the north leg passes directly under the landmark's crown.
+    internal static string Route { get; private set; } = StandardRoute;
+    (string id, int x, int y) site;
+
+    // Same inputs for filmed and timed walks. Residents still act, so a
+    // blocked walk or a combat turn disqualifies the whole trial.
+    internal static bool TryRoute(string directory, out (string id, int x, int y) origin)
+    {
+        string id = Environment.GetEnvironmentVariable("COO_GROVE_SITE");
+        if (string.IsNullOrEmpty(id)) id = "6.5.0";
+        Route = id == "4.7.0" ? "RRRRRRRRRRRUUULLLLLLLLLLLDDD" : StandardRoute;
+        origin = id switch
+        {
+            "4.7.0" => (id, 6, 13),
+            "4.0.0" => (id, 10, 13),
+            "6.5.0" => (id, 35, 13),
+            "2.8.0" => (id, 39, 12),
+            "0.0.0" => (id, 17, 10),
+            "7.5.0" => (id, 42, 15),
+            "1.1.0" => (id, 34, 16),
+            _ => default
+        };
+        if (origin.id == null)
+        {
+            Debug.LogError($"[FrameStudy] Unknown COO_GROVE_SITE '{id}'");
+            Application.Quit(2);
+            return false;
+        }
+        File.WriteAllText(Path.Combine(directory, "site.txt"), id);
+        return true;
+    }
     static string output;
     InputHandler input;
     Keyboard keyboard;
@@ -42,17 +74,20 @@ public sealed class GroveDepthFilm : MonoBehaviour
         'D' => Key.DownArrow, _ => throw new ArgumentOutOfRangeException(nameof(c))
     };
 
-    void Enter(int tick)
+    void Enter(int tick, bool walking = true)
     {
-        var zone = ((OverworldZoneManager)input.ZoneManager).GetZone("Overworld.6.5.0");
+        var zone = ((OverworldZoneManager)input.ZoneManager).GetZone("Overworld." + site.id);
         input.CurrentZone.RemoveEntity(input.PlayerEntity);
         typeof(TurnManager).GetProperty("TickCount").SetValue(TurnManager.Active, tick);
-        if (!zone.AddEntity(input.PlayerEntity, 35, 13)) throw new InvalidOperationException("Occupied grove mark");
+        if (!zone.AddEntity(input.PlayerEntity, site.x, site.y)) throw new InvalidOperationException("Occupied grove mark");
         typeof(InputHandler).GetMethod("CompleteZoneTransition", BindingFlags.Instance | BindingFlags.NonPublic)
-            .Invoke(input, new object[]{ new ZoneTransitionResult { Success = true, NewZone = zone, NewPlayerX = 35, NewPlayerY = 13 }, false });
+            .Invoke(input, new object[]{ new ZoneTransitionResult { Success = true, NewZone = zone, NewPlayerX = site.x, NewPlayerY = site.y }, false });
         input.CameraFollow.SnapToPlayer();
-        for (int i = 0; i < 3; ++i) input.CameraFollow.StepGameplayZoom(true);
-        input.CameraFollow.StepGameplayZoom(false);
+        if (walking)
+        {
+            for (int i = 0; i < 3; ++i) input.CameraFollow.StepGameplayZoom(true);
+            input.CameraFollow.StepGameplayZoom(false);
+        }
         MessageLog.Clear();
         ZoneRenderHooks.MarkFullDirty("Grovelands comparison");
     }
@@ -90,7 +125,7 @@ public sealed class GroveDepthFilm : MonoBehaviour
         }
         Press(Key.None);
         var final = input.CurrentZone.GetEntityCell(input.PlayerEntity);
-        Debug.Log($"[GroveDepthFilm] {phase} tick={WorldClock.CurrentTick} end=({final?.X},{final?.Y}) steps={step} expected=({35},{13})");
+        Debug.Log($"[GroveDepthFilm] {site.id} {phase} tick={WorldClock.CurrentTick} end=({final?.X},{final?.Y}) steps={step} expected=({site.x},{site.y})");
     }
 
     IEnumerator Start()
@@ -122,8 +157,18 @@ public sealed class GroveDepthFilm : MonoBehaviour
         QualitySettings.vSyncCount = 0;
         Application.targetFrameRate = -1;
         Time.captureFramerate = Fps;
-        yield return Shoot("day", 3010);
-        yield return Shoot("night", 9010);
+        string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");
+        if (!string.IsNullOrEmpty(visits))
+        {
+            yield return Views(visits);
+            if (!viewsComplete) yield break;
+        }
+        else
+        {
+            if (!TryRoute(output, out site)) yield break;
+            yield return Shoot("day", 3010);
+            yield return Shoot("night", 9010);
+        }
         Time.captureDeltaTime = 0;
         File.WriteAllText(Path.Combine(output, "done"), "ok");
         Application.Quit(0);

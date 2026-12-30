@@ -184,6 +184,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(POIType.Lair,world.WorldMap.GetPOI(x,0).Type);
             var z=world.GetZone(id);
             Assert.True(z.HasSpringwell);
+            Assert.False(GrovelandsCompositionPlan.ForFloor(z,65).Site.Current);
             Report(z,65);
             var origin=z.GetCell(40,12);
             var low=Dry(z,origin,true);

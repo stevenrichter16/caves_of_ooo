@@ -328,6 +328,18 @@ namespace CavesOfOoo.Core
             string threat = CombatIntentReadout.ThreatLine(zone, cell);
             if (!string.IsNullOrEmpty(threat)) details.Add(threat);
 
+            // Let a walker read the warning at a distance. Only the tree is
+            // disclosed. A hidden mosshulk never becomes a cursor target.
+            if (GrovelandsLandmarks.Read(primary) == GroveLandmark.Bells &&
+                player != null && zone.GetEntityCell(player) != null &&
+                WorldResourceActions.DisclosedGroundOccupant(primary, zone, cell))
+            {
+                header = $"[{x},{y}] Bell tree";
+                details.Add(GrovelandsLandmarks.Alarmed(zone, cell, player)
+                    ? "Hostile mosshulk nearby. The bells warn you."
+                    : "Pale bells hang low. They rise to warn of a hostile mosshulk.");
+            }
+
             // Detail order = value order, because the sidebar FOCUS panel
             // truncates on a line budget (live finding, 2026-07-19: the
             // Afflicted block was built but the Contents line ate the

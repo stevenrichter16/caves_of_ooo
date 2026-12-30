@@ -74,7 +74,9 @@ namespace CavesOfOoo.Rendering
         internal void BeginPass(bool full)
         {
             Array.Clear(sources, 0, sources.Length);
+            markedTree = default;
             if (!full) return;
+            bellTree = null;
             mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
             if (step == Step) return;
@@ -86,6 +88,24 @@ namespace CavesOfOoo.Rendering
         private bool grove;
         internal bool PaintingGrove => grove;
         private readonly byte[] leafSlices=new byte[Zone.Width*Zone.Height];
+        // At most one per grove. Cache only after resolving the live visible
+        // owner, alongside sources, so a cut or hidden tree leaves no crown.
+        private (int x, int y, GroveLandmark form) markedTree;
+        private GroveLandmark MarkAt(int x, int y) =>
+            markedTree.x == x && markedTree.y == y ? markedTree.form : GroveLandmark.None;
+
+        private int GroveBranch(Zone zone, int x, int y, int root)
+        {
+            var mark = MarkAt(root, y);
+            if (root != x)
+                return mark == GroveLandmark.None ? PeatWorksPalette.GroveFrame(root, y) + 1 + x - root
+                    : PeatWorksPalette.LandmarkCrown(mark, x - root, true, true);
+            bool west = OverheadRoot(zone, x - 1, y) == root;
+            bool east = OverheadRoot(zone, x + 1, y) == root;
+            return mark == GroveLandmark.None ? PeatWorksPalette.RoundedCrown(x, y, west, east)
+                : PeatWorksPalette.LandmarkCrown(mark, 0, west, east);
+        }
+
         // The top and foot of a flight need an unbroken tread. Resolve this
         // for the owner and the wings alike, including fruiting boughs.
         static bool GroveCrownSpace(Zone zone,int x,int y) =>
@@ -114,8 +134,9 @@ namespace CavesOfOoo.Rendering
                 && zone.UpperLayout?.TryStair(x,y,out _)!=true;
         }
 
-        internal void BeginFog(Zone zone, Transform grid)
+        internal void BeginFog(Zone zone, Transform grid, Entity viewer = null)
         {
+            bellObserver = viewer;
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             gorge=IsGorge(zone);
@@ -427,13 +448,11 @@ namespace CavesOfOoo.Rendering
                     if (root>=0)
                     {
                         BranchRow=1;
-                        // Returning ordinary crowns can obscure the player.
+                        // Pale flowers and gold spokes compete with the hood.
                         // Clear only the player's tile and retain creature cover.
                         if (flat.Kind==FlatPixelGreyboxKind.Player || flat.Owner?.HasTag("Player")==true)
-                            BranchAlpha=.18f;
-                        ForegroundBranch=At(root==x ? PeatWorksPalette.RoundedCrown(x,y+1,
-                            OverheadRoot(zone,x-1,y+1)==x,OverheadRoot(zone,x+1,y+1)==x)
-                            : PeatWorksPalette.GroveFrame(root,y+1)+1+x-root);
+                            BranchAlpha=MarkAt(root,y+1)==GroveLandmark.None ? .18f : .05f;
+                        ForegroundBranch=At(GroveBranch(zone,x,y+1,root));
                         if (root==x && !IsActor(flat)) WatchRow=1;
                     }
                 }
@@ -495,7 +514,9 @@ namespace CavesOfOoo.Rendering
                         return;
                     }
                     if (source == Source.Crown) WatchRow=-1;
-                    front=At(source == Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
+                    var mark = MarkAt(x,y);
+                    front=At(mark != GroveLandmark.None ? PeatWorksPalette.LandmarkBody(mark,source==Source.Crown)
+                        : source == Source.Crown ? PeatWorksPalette.GroveFrame(x,y)+4
                         : PeatWorksPalette.Woodland+Pattern(x,y)%8);
                 }
                 return;
@@ -796,6 +817,14 @@ namespace CavesOfOoo.Rendering
                         return entry=(Source.None,0f);
                     if (HasElderSite && x==elderSite.x && y==elderSite.y && EnsureElders())
                         return entry=(Source.Elder,1f);
+                    var mark = GrovelandsLandmarks.Read(owner);
+                    if (mark == GroveLandmark.Bells)
+                    {
+                        bellTree = owner;
+                        alarmed = GrovelandsLandmarks.Alarmed(zone, zone.GetCell(x,y), bellObserver);
+                        if (alarmed) mark = GroveLandmark.Alarm;
+                    }
+                    if (mark != GroveLandmark.None) markedTree = (x,y,mark);
                     return entry=GroveCrownSpace(zone,x,y) && leafSlices[(y-1)*Zone.Width+x] is not (>0 and <=6)
                         ? (Source.Crown,1f) : (Source.None,0f);
                 }

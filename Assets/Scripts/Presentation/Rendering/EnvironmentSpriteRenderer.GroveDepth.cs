@@ -10,6 +10,16 @@ namespace CavesOfOoo.Rendering
     public partial class EnvironmentSpriteRenderer
     {
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
+        internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
+
+        // Only the root tile belongs to the occupied square. The upper
+        // trunk is drawn on a separate mesh that can run off the screen.
+        internal UnityEngine.Sprite NearbyRoots(Zone zone, Cell cell)
+        {
+            if (zone!=foliageZone || !elders || leaves==null || cell.Level!=WalkLevel.Ground ||
+                ReferenceEquals(leaves[cell.Y*Zone.Width+cell.X].Elder,null)) return null;
+            return elders.GetSprite(new UnityEngine.Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
+        }
 
         // Both full and incremental paints have already resolved the submitted
         // surfaces. Leaves are in zone order, wind and water in tilemap order.

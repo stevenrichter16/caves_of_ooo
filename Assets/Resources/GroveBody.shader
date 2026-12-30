@@ -91,7 +91,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 float2 p = float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y)+_Seed;
                 half2 depth = tex2D(_GroveDepth,uv).rg;
                 half shaft, cloud;
-                half gap = GroveOpening(p,_GroveDrift.xy,depth.r,shaft,cloud);
+                half gap = GroveOpening(p,_GroveDrift.xyz,depth.r,shaft,cloud);
                 half night = _GroveLight.x;
                 half sun = gap*(1-depth.g)*(1-.76*_Wind.z)*(1-night);
                 half3 gold = lerp(half3(1,.67,.20),half3(1,.36,.09),4*night*(1-night)*_GroveLight.z);

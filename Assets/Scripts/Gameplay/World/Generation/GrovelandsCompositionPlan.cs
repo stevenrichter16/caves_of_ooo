@@ -6,13 +6,15 @@ namespace CavesOfOoo.Core
 {
     /// <summary>Generation-only spatial intent. No entities, Unity objects or mutable
     /// world state: inspect, compare and render previews before realizing a chunk.</summary>
-    public sealed class GrovelandsCompositionPlan
+    public sealed partial class GrovelandsCompositionPlan
     {
         public readonly string ZoneID;
         public readonly int Seed, WorldX, WorldY, FocalX, FocalY, RadiusX, RadiusY;
         public readonly int WestY, EastY, NorthX, SouthX;
         public readonly Formation Formation;
         public readonly string Character;
+        internal readonly GroveSite Site;
+        internal GroveReach Reach => GroveSite.Reach(WorldX, WorldY);
         private readonly bool[,] approaches = new bool[Zone.Width,Zone.Height];
         private readonly bool[,] openings = new bool[Zone.Width,Zone.Height];
         // Grass shading reads only the approaches. Build the basin lazily
@@ -43,11 +45,26 @@ namespace CavesOfOoo.Core
         }
 
         public static GrovelandsCompositionPlan Create(string id,int seed,Formation formation=Formation.None)
+            => Create(id, seed, formation, null);
+
+        internal static GrovelandsCompositionPlan Create(string id, int seed, Formation formation, GrovelandsAtlas atlas)
         {
             var at=WorldMap.FromZoneID(id);
             if(!WorldMapAuthoring.InBounds(at.x,at.y)||at.z!=0)
                 throw new ArgumentException("Composition requires an in-bounds surface chunk.",nameof(id));
-            return new GrovelandsCompositionPlan(id,seed,at.x,at.y,formation);
+            // Standalone design previews can supply just the seed. The game
+            // uses the manager's map, including its actual occupied addresses.
+            var site = IsWildernessZone(id)
+                ? (atlas ?? new GrovelandsAtlas(WorldGenerator.Generate(seed))).At(at.x, at.y)
+                : default;
+            return new GrovelandsCompositionPlan(id,seed,at.x,at.y,formation,site);
+        }
+
+        internal static GrovelandsCompositionPlan ForFloor(Zone zone, int seed)
+        {
+            var at = WorldMap.FromZoneID(zone.ZoneID);
+            return new GrovelandsCompositionPlan(zone.ZoneID,seed,at.x,at.y,Formation.None,
+                IsWildernessZone(zone.ZoneID) ? GroveSite.Read(zone) : default);
         }
         /// <summary>Only authored wilderness, never POIs or subterranean sites.</summary>
         private static readonly HashSet<string> Wilderness = BuildWildernessIndex();
@@ -61,9 +78,9 @@ namespace CavesOfOoo.Core
                     result.Add(WorldMap.ToZoneID(x,y));
             return result;
         }
-        private GrovelandsCompositionPlan(string id,int seed,int wx,int wy,Formation formation)
+        private GrovelandsCompositionPlan(string id,int seed,int wx,int wy,Formation formation,GroveSite site)
         {
-            ZoneID=id;Seed=seed;WorldX=wx;WorldY=wy;
+            ZoneID=id;Seed=seed;WorldX=wx;WorldY=wy;Site=site;
             Formation=formation==Formation.None?FormationSelector.For(BiomeType.Grovelands,id):formation;
             if(Formation<Formation.Grove || Formation>Formation.CompostingField)
                 throw new ArgumentException("Unsupported Grovelands formation.");
@@ -71,37 +88,49 @@ namespace CavesOfOoo.Core
             FocalX=27+rng.Next(26); FocalY=9+rng.Next(7);
             RadiusX=10+rng.Next(4); RadiusY=4+rng.Next(2);
             mirror=rng.Next(2)==0; copseShift=rng.Next(7)-3;
-            Character=new[]{"young fringe","mature sanctuary","reclaiming thicket"}[rng.Next(3)];
+            // The age of a monument belongs to the whole stand, including
+            // the floor and understory. An elder cannot grow on a young fringe.
+            int age=rng.Next(3);
+            Character=age==2 ? "reclaiming thicket" :
+                age==1 || Site.Layout==GroveLayout.Monument ? "mature sanctuary" : "young fringe";
             // Both sides hash the SAME world boundary; chunk-local RNG never
             // chooses portals. Three-cell mouths work with broad footprints.
             WestY=5+Hash(wx,wy,11)%15; EastY=5+Hash(wx+1,wy,11)%15;
             NorthX=12+Hash(wx,wy,23)%56; SouthX=12+Hash(wx,wy+1,23)%56;
-            Ellipse(FocalX,FocalY,RadiusX+2,RadiusY+1);
-            Ellipse(12+rng.Next(8),6+rng.Next(12),7,3);
-            Ellipse(61+rng.Next(8),6+rng.Next(12),7,3);
-            Route(0,WestY,FocalX,FocalY);
-            Route(Zone.Width-1,EastY,FocalX,FocalY);
-            Route(NorthX,0,FocalX,FocalY);
-            Route(SouthX,Zone.Height-1,FocalX,FocalY);
+            if (Site.Current) LayOutWood();
+            else
+            {
+                // Previously grown ground and authored sites keep their wear.
+                Ellipse(FocalX,FocalY,RadiusX+2,RadiusY+1);
+                Ellipse(12+rng.Next(8),6+rng.Next(12),7,3);
+                Ellipse(61+rng.Next(8),6+rng.Next(12),7,3);
+                Route(0,WestY,FocalX,FocalY);
+                Route(Zone.Width-1,EastY,FocalX,FocalY);
+                Route(NorthX,0,FocalX,FocalY);
+                Route(SouthX,Zone.Height-1,FocalX,FocalY);
+            }
             beds=Formation==Formation.CompostingField
                 ? CompostingFieldPlan.Beds(this) : Array.Empty<Bed>();
             foreach(var bed in beds)
                 for(int x=bed.X-1;x<=bed.X+bed.Width;x++)
                     for(int y=bed.Y-1;y<=bed.Y+bed.Height;y++)
                         if(InBounds(x,y)) openings[x,y]=true;
+            if (Site.Layout == GroveLayout.Monument) Elder = FindElder();
         }
         private void Ellipse(int cx,int cy,int rx,int ry)
         {
-            for(int x=0;x<Zone.Width;x++) for(int y=0;y<Zone.Height;y++)
+            for(int x=Math.Max(0,cx-rx);x<=Math.Min(Zone.Width-1,cx+rx);x++)
+            for(int y=Math.Max(0,cy-ry);y<=Math.Min(Zone.Height-1,cy+ry);y++)
                 if(Math.Pow((x-cx)/(double)rx,2)+Math.Pow((y-cy)/(double)ry,2)<=1) openings[x,y]=true;
         }
-        private void Route(int ax,int ay,int bx,int by)
+        private void Route(int ax,int ay,int bx,int by,byte[] spine=null)
         {
             int steps=Math.Max(Math.Abs(bx-ax),Math.Abs(by-ay));
             for(int i=0;i<=steps;i++)
             {
                 double t=steps==0?0:i/(double)steps;
                 int x=(int)Math.Round(ax+(bx-ax)*t), y=(int)Math.Round(ay+(by-ay)*t);
+                if (spine != null) spine[x] = (byte)y;
                 for(int dx=-1;dx<=1;dx++) for(int dy=-1;dy<=1;dy++)
                     if(InBounds(x+dx,y+dy)) approaches[x+dx,y+dy]=true;
             }
@@ -128,7 +157,33 @@ namespace CavesOfOoo.Core
         // it. Keep this decision independent of entity order and of the turn RNG.
         internal string PlantingAt(int x, int y)
         {
+            string plant = Understory(x,y);
+            if (!Site.Current || plant!="Tree" || Elder==(x,y)) return plant;
+            // A foreground crown projected north from the next tile can
+            // disguise the boots of a traveler. Keep a low shoulder along
+            // the road, and stagger neighboring crowns within a stand.
+            if (IsApproach(x,y-1) || IsApproach(x,y-2) ||
+                y==FocalY+3 && Math.Abs(x-FocalX)<=3) return "Bush";
+            int priority = Roll(x,y,418);
+            for (int dx=-1;dx<=1;dx++)
+            for (int dy=-1;dy<=1;dy++)
+            {
+                if (dx==0 && dy==0 || dx*dy!=0 && priority>=35) continue;
+                if (priority<Roll(x+dx,y+dy,418) && Understory(x+dx,y+dy)=="Tree") return "Bush";
+            }
+            return plant;
+        }
+
+        private string Understory(int x, int y)
+        {
             if (x<2 || y<2 || x>=Zone.Width-2 || y>=Zone.Height-2 || IsReserved(x,y)) return null;
+            if (Elder is { } root)
+            {
+                if (x==root.x && y==root.y) return "Tree";
+                if (y<=root.y && Math.Abs(root.x-x)<=ElderClearance)
+                    return Roll(x,y,396)<12 ? "Bush" : null;
+                if (y>root.y && y<=root.y+3 && Math.Abs(root.x-x)<=3) return null;
+            }
             if (Field?.Margin(x,y) is string planting) return planting;
             if (Spring!=null && Spring.TreeAt(x,y)) return "Tree";
             if (Fen!=null && Fen.Distance(x,y)<=5)
@@ -153,7 +208,7 @@ namespace CavesOfOoo.Core
                 return roll<44 ? "Bush" : null;
             }
             double growth=Canopy(x,y) + (Character=="young fringe" ? -.04 : Character=="reclaiming thicket" ? .04 : 0);
-            if (growth>.77 && Roll(x,y,31)<60) return "VineWall";
+            if (Site.Current ? vines[y*Zone.Width+x] : growth>.77 && Roll(x,y,31)<60) return "VineWall";
             if (growth>.60 && Roll(x,y,37)<(Wall!=null || Spring!=null || Field!=null ? 14 : 18)) return "Tree";
             return growth>.49 && Roll(x,y,41)<10+Moisture(x,y)*10 ? "Bush" : null;
         }
@@ -185,6 +240,9 @@ namespace CavesOfOoo.Core
         /// mirror with the bed arrangement; the regional field remains continuous.</summary>
         public double Canopy(int x,int y)
         {
+            if (groves!=null)
+                return (uint)x<=Zone.Width && (uint)y<=Zone.Height
+                    ? groves[y*(Zone.Width+1)+x] : Growth(x,y);
             double px=mirror?Zone.Width-1-x:x;
             double a=Math.Pow((px-14-copseShift)/12,2)+Math.Pow((y-20)/5.0,2);
             double b=Math.Pow((px-66+copseShift)/12,2)+Math.Pow((y-5)/5.0,2);

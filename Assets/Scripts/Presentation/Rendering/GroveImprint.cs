@@ -28,6 +28,7 @@ namespace CavesOfOoo.Rendering
         internal bool Accepts(ForestFloorTile tile) => active && tile.Stone==mouth;
         internal Texture2D Texture => active ? plate : null;
         internal byte[] Canopy { get; private set; }
+        internal float RayFilter { get; private set; }
 
         internal void Prepare(GrovelandsCompositionPlan plan, int site)
         {
@@ -35,6 +36,7 @@ namespace CavesOfOoo.Rendering
             mouth=site>=0;
             active=wild || mouth;
             Canopy=null;
+            RayFilter=0;
             if (!active) return;
             if (!plate)
             {
@@ -49,15 +51,22 @@ namespace CavesOfOoo.Rendering
             seed=unchecked((uint)(wild ? plan.Seed*139 ^ plan.WorldX*563 ^ plan.WorldY*59 : site+781));
             if(wild)
             {
+                if (plan.Site.Current) Subsoil(plan);
                 WeatheredGround(plan);
+                if (plan.Site.Current)
+                {
+                    DrawTrails(plan);
+                    TraceWood(plan);
+                }
                 if(plan.Formation==Formation.Grove)
                 {
-                    SpringLight(plan);
+                    if (!plan.Site.Current) SpringLight(plan);
                     DrawSpring(plan);
                 }
                 else if(plan.Formation==Formation.TendrilFen) DrawFen(plan);
                 else if(plan.Formation==Formation.FruitingWall) DrawWall(plan);
                 else if(plan.Formation==Formation.CompostingField) DrawField(plan);
+                if (plan.Site.Current) CanopyLight(plan);
             }
             else DrawMouth(site);
             plate.SetPixels32(ink);

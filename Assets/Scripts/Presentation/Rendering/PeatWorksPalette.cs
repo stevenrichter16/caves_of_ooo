@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((GathererEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((LandmarkEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -134,6 +134,9 @@ namespace CavesOfOoo.Rendering
             else if((index>=Woodland && index<WoodlandEnd && (index<Broadleaf || (index-Broadleaf)%6<3))
                 || (index>=WindEnd && index<WindEnd+TrimStride))
                 tile=WindTile(index);
+            else if (index >= GathererEnd && index < LandmarkEnd &&
+                (index - GathererEnd) % LandmarkStride < LandmarkPose)
+                tile = LandmarkWind(index);
             else if(index>=Spray && index<QuietSpray && (index-Spray)%4==0)
                 tile=GroveMotion(slot,4,2.75f);
             else if (index==CourtWake || index==CourtWake+4)
@@ -337,6 +340,7 @@ namespace CavesOfOoo.Rendering
                 DrawHaywater();
                 DrawLamplight();
                 DrawGatherer();
+                DrawLandmarks();
                 DrawOldRoad();
                 DrawBells();
                 DrawCrofts();

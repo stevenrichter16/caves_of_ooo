@@ -15,15 +15,16 @@ namespace CavesOfOoo.Rendering
         private GrovelandsCompositionPlan.Bed[] groveBeds;
         private bool youngGrove;
         private int heavyTurn;
+        private (int x,int y)? leadingFan;
         private readonly Tile[] forestFrames = new Tile[4];
         private Zone glade;
         private int gladeSeed;
         private bool raining;
         private int showerWindow = -1;
 
-        // A corner belongs to all four adjoining cells. Soil wear only follows
-        // the generator's broad approaches. It cannot describe the current
-        // contents of a cell, clear a path or predict whether a route is safe.
+        // A corner belongs to all four adjoining cells. The old floor and
+        // authored mouths use whole tiles for roads. New woodland carries
+        // individual tracks on GroveImprint over a continuous bed of moss.
         private void PrepareGrove(Zone zone)
         {
             var manager = WorldLocationContext.For(zone);
@@ -35,14 +36,16 @@ namespace CavesOfOoo.Rendering
                 glade = null;
                 youngGrove = false;
                 heavyTurn = 0;
+                leadingFan = null;
                 groveBeds = null;
                 return;
             }
             // Authored mouths bypass wilderness. A single broad way to
             // the east is the only shared opening in the physical rim.
             bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
-            var plan = mouth ? null : GrovelandsCompositionPlan.Create(zone.ZoneID, seed);
+            var plan = mouth ? null : GrovelandsCompositionPlan.ForFloor(zone, seed);
             var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
+            bool tiledWay = mouth || !plan.Site.Current;
             bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
             System.Span<byte> corners = stackalloc byte[stride * (Zone.Height + 1)];
@@ -51,8 +54,8 @@ namespace CavesOfOoo.Rendering
             {
                 int a = Mathf.Max(0,x-1), b = Mathf.Min(Zone.Width-1,x);
                 int c = Mathf.Max(0,y-1), d = Mathf.Min(Zone.Height-1,y);
-                int count = (Track(a,c)?1:0) + (Track(b,c)?1:0)
-                    + (Track(a,d)?1:0) + (Track(b,d)?1:0);
+                int count = tiledWay ? (Track(a,c)?1:0) + (Track(b,c)?1:0)
+                    + (Track(a,d)?1:0) + (Track(b,d)?1:0) : 0;
                 // Light grass fringes the track. Larger shaded patches interrupt the glades.
                 int wx=mx*Zone.Width+x, wy=my*Zone.Height+y;
                 int patch=Pattern((wx+wy/4)/5,(wy+wx/6)/3);
@@ -72,6 +75,8 @@ namespace CavesOfOoo.Rendering
             if (LairStacks.IsCommittedSurface(manager, zone, BiomeType.Grovelands)) plan=null;
             youngGrove=plan?.Character=="young fringe";
             heavyTurn=plan==null ? 0 : (mx+my)%2==0 ? 3 : 9;
+            leadingFan=plan?.Site.Current==true && plan.Wall?.Shelves.Count>0
+                ? plan.Wall.LeadingFan() : null;
             groveBeds=plan?.BedCount>0 ? new GrovelandsCompositionPlan.Bed[plan.BedCount] : null;
             if (groveBeds!=null)
                 for(int j=0;j<groveBeds.Length;j++) groveBeds[j]=plan.GetBed(j);
@@ -82,11 +87,29 @@ namespace CavesOfOoo.Rendering
             showerWindow=-1;
         }
 
-        // The player can wait out a shower without moving. Repaint just the
-        // previously painted plants on that transition. No per-frame search.
-        internal void CheckGroveRain(Zone zone, ZoneRenderer renderer)
+        Entity bellTree, bellObserver;
+        bool alarmed;
+
+        // Track only a previously drawn bell tree. A hulk may leave or die
+        // away from the camera without moving the player or the tree.
+        internal void CheckGroveChanges(Zone zone, ZoneRenderer renderer)
         {
-            if (!grove || zone!=glade || !RefreshRain(zone)) return;
+            if (!grove || zone!=glade) return;
+            if (bellTree != null)
+            {
+                var cell = zone.GetEntityCell(bellTree);
+                if (cell == null || !cell.IsVisible || !cell.Explored) bellTree = null;
+                else if (alarmed != GrovelandsLandmarks.Alarmed(zone, cell, renderer.PlayerEntity))
+                {
+                    // Only a live, visible source will register again on repaint.
+                    // A covered or transformed tree must not keep dirtying the grid.
+                    bellTree = null;
+                    renderer.MarkCellDirty(cell, "Grove bells");
+                    for (int dx = -1; dx <= 1; dx++)
+                        renderer.MarkCellDirty(cell.X + dx, cell.Y - 1, "Grove bells");
+                }
+            }
+            if (!RefreshRain(zone)) return;
             foreach (int cell in mendleaf)
                 renderer.MarkCellDirty(cell%Zone.Width,cell/Zone.Width,"Mendleaf.Rain");
         }
@@ -192,8 +215,15 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private static int GathererProp(Entity owner) => owner.BlueprintName switch
+        private static int WoodlandProp(Entity owner) => owner.BlueprintName switch
         {
+            "SmithAnvil" when PlainForm(owner,"n") && owner.GetPart<PhysicsPart>() is
+                { Solid:true, Takeable:false, InInventory:null, Equipped:null } iron && iron.ParentEntity==owner
+                => PeatWorksPalette.StumpAnvil,
+            "Warhammer" when PlainForm(owner,"T") && owner.GetPart<PhysicsPart>() is
+                { Takeable:true, InInventory:null, Equipped:null } haft && haft.ParentEntity==owner
+                && owner.GetPart<MeleeWeaponPart>()?.ParentEntity==owner
+                => PeatWorksPalette.DroppedHammer,
             "Bedroll" when PlainForm(owner,"=") && owner.GetPart<BedPart>()?.ParentEntity==owner
                 => PeatWorksPalette.GathererRoll,
             "WaysiteNoteGatherer1" or "WaysiteNoteGatherer2" when PlainForm(owner,"?")
@@ -203,7 +233,7 @@ namespace CavesOfOoo.Rendering
         };
 
         private static bool GroveProp(Entity owner)
-            => GathererProp(owner)>=0 || AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+            => WoodlandProp(owner)>=0 || AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
                 || owner.BlueprintName=="WovenDoll" && PlainForm(owner,"i") && owner.HasTag("Item")
                 || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
@@ -246,9 +276,10 @@ namespace CavesOfOoo.Rendering
             {
                 // Keep the most conspicuous remnants at local low
                 // points in the noise. Never line up a row of shoes.
-                0 when n<9 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<2 ? 1 : 4,
-                0 => n>=26 ? 2 : 0,
-                1 => n<6 ? 3 : n<11 ? 6 : n>26 ? 5 : 2, // shells in mycelium
+                0 when n<9 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<4 ? 1 : 4,
+                0 => n>=19 ? 2 : 0,
+                1 when n<11 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<5 ? 3 : 6,
+                1 => n>23 ? 5 : n<17 ? 2 : 0, // shells in mycelium
                 2 => n<18 ? 7 : n<29 ? 5 : 2,           // almost black humus
                 _ => n%8
             };
@@ -260,8 +291,8 @@ namespace CavesOfOoo.Rendering
             if(owner.BlueprintName=="SinkholeLip" && CairnSite(zone) is int site && site>=0 &&
                 SpireBody(zone,x,y,owner) is int rock)
                 return PeatWorksPalette.CairnLip+site*32+(rock-PeatWorksPalette.Rim)%32;
-            int camp=GathererProp(owner);
-            if(camp>=0) return camp==PeatWorksPalette.GathererRoll ? camp+(Pattern(x,y)&1) : camp;
+            int prop=WoodlandProp(owner);
+            if(prop>=0) return prop==PeatWorksPalette.GathererRoll ? prop+(Pattern(x,y)&1) : prop;
             if(AllotmentPiece(owner) is int tool) return tool;
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
@@ -294,6 +325,14 @@ namespace CavesOfOoo.Rendering
                     if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
+                    if (leadingFan is {} fan && !PeatWorksPalette.PolishedGrove)
+                    {
+                        // The taper is material, never connectivity. Only
+                        // currently visible neighbors can make a continuous lip.
+                        int steps=Mathf.Abs(fan.x-x)+Mathf.Abs(fan.y-y);
+                        cap=steps==0 ? 3 : steps==1 ? 2 : steps==2 ? 0 :
+                            (x+2*y+Pattern(x/3,y/3))%3==0 ? 0 : 1;
+                    }
                     return PeatWorksPalette.Braid+16*cap+joins;
                 case "CompostRow":
                 case "CompostCache":

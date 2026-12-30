@@ -19,10 +19,12 @@ namespace CavesOfOoo.Core
 
         // Retain an older plot on the far side of the clearing. The working
         // plots either face across a passage or stop short of an open square.
+        internal static bool HasYard(GrovelandsCompositionPlan p) => p.Roll(2,1,323) >= 50;
+
         internal static Bed[] Beds(GrovelandsCompositionPlan p)
         {
             int x = p.FocalX, y = Math.Max(10, Math.Min(14,p.FocalY));
-            bool yard = p.Roll(2,1,323) >= 50;
+            bool yard = HasYard(p);
             int gap = yard ? 8 : 3;
             int left = (yard ? 12 : 13) + p.Roll(1,2,324)%3;
             int right = (yard ? 11 : 12) + p.Roll(3,1,325)%4;
@@ -71,13 +73,37 @@ namespace CavesOfOoo.Core
             var old = land.GetBed(2);
             for (int k=0;k<6;k++)
                 Edge(old.X+old.Width-1-k,old.Y+((k+1)%3),k%4==0);
+            if (land.Site.Layout == GroveLayout.Threshold)
+            {
+                // A broken screen across the end of one working plot.
+                // Follow the aisle with a shorter, offset row of saplings.
+                int side=land.LongSide;
+                var plot=land.GetBed(side<0 ? 0 : 1);
+                int x=(side<0 ? plot.X : plot.X+plot.Width-1)+side*2;
+                for (int i=0;i<7;i++)
+                {
+                    Edge(x,cy-3-i,i%3==0);
+                    if (i<5) Edge(x-side*3,cy+3+i,i%3==0);
+                    if (i>=2) Edge(x+side*(i-1),cy-5,i==4);
+                }
+            }
         }
 
         void Edge(int x,int y,bool tree)
         {
             if (x<2 || y<2 || x>=Zone.Width-2 || y>=Zone.Height-2 ||
-                planted[x,y] || land.IsApproach(x,y) || Quiet(x,y)) return;
+                Protect(x,y) || PackingHead(x,y)) return;
             margin[x,y] = tree ? "Tree" : "Bush";
+        }
+
+        // The loading end needs two clear steps behind the first plant.
+        // Leave a notch in the windbreak for an actual basket to occupy.
+        bool PackingHead(int x,int y)
+        {
+            if (!land.Site.Current) return false;
+            foreach (var end in heads)
+                if (Math.Abs(end.x-x)<=1 && y<end.y && y>=end.y-2) return true;
+            return false;
         }
 
         void Sow(Bed bed)
@@ -122,9 +148,19 @@ namespace CavesOfOoo.Core
         }
 
         internal string Margin(int x,int y) => margin[x,y];
-        internal bool Reserve(int x,int y) => Quiet(x,y) ||
+        internal bool Reserve(int x,int y) => Quiet(x,y) || PackingHead(x,y) ||
             Math.Abs(y-cy)<=7 && Math.Abs(x-cx)<=(square?23:19);
-        internal bool Protect(int x,int y) => planted[x,y] || land.IsApproach(x,y) || Quiet(x,y);
+        internal bool Protect(int x,int y) => planted[x,y] || land.IsApproach(x,y) || Quiet(x,y) || Delivery(x,y);
+
+        // A narrow working lane needs one complete course for the harvest.
+        // The open square can take a packing bed here, unless its opposite
+        // side is already occupied by the repair allotment.
+        bool Delivery(int x,int y)
+        {
+            if(!land.Site.Current || square && land.ZoneID!=RepairCultivationSite.ZoneID) return false;
+            var row=land.GetBed(0);
+            return x>=row.X-2 && x<=row.X+row.Width+1 && Math.Abs(y-row.Y)<=1;
+        }
 
         internal bool Habitat(string name,Cell c) =>
             !Protect(c.X,c.Y) && StumpFaunaHabitat.Allows(name,c);
@@ -139,10 +175,27 @@ namespace CavesOfOoo.Core
                 int best=100;
                 var points = name=="HollowLog" ? Breaks : heads;
                 foreach (var point in points)
+                {
+                    if (name=="WovenBasket" && land.Site.Current && point.y==y+1 &&
+                        point.x==x && y>=3 && point.y<Zone.Height-4 &&
+                        PackingRun(x,point.y) && !land.IsApproach(x,y-1))
+                        return tie+24;
                     best=Math.Min(best,Math.Abs(point.x-x)+Math.Abs(point.y-y));
+                }
                 return tie-6*Math.Abs(2-best);
             }
             return Reserve(x,y) ? int.MinValue : tie;
+        }
+
+        bool PackingRun(int x,int y)
+        {
+            int direction=x<cx ? -1 : 1;
+            for(int i=1;i<=4;i++)
+            {
+                int column=x+i*direction;
+                if((uint)column>=Zone.Width || !planted[column,y]) return false;
+            }
+            return true;
         }
     }
 }

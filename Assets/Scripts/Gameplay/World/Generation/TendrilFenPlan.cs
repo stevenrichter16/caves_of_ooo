@@ -12,6 +12,7 @@ namespace CavesOfOoo.Core
         readonly GrovelandsCompositionPlan land;
         readonly bool[,] water=new bool[W,H], path=new bool[W,H], growth=new bool[W,H];
         readonly int[,] distance=new int[W,H];
+        bool[,] campTrails;
         readonly List<(int x,int y)> shores=new List<(int,int)>();
         internal readonly List<(int x,int y)> Shelves=new List<(int,int)>();
         internal readonly List<(int x,int y)> Harvest=new List<(int,int)>();
@@ -38,7 +39,12 @@ namespace CavesOfOoo.Core
             // the vent beds even in years when it has no resident.
             int wanted=Roll(0,75) < 20 ? 1 : Roll(0,75)<80 ? 2 : 3;
             if (Seats.Count>wanted) Seats.RemoveRange(wanted,Seats.Count-wanted);
-            foreach(var shore in shores) Forage(shore);
+            // Reserve each return before shelves grow, but let two plants
+            // share one trail. A dry island encircled by water is not a bank.
+            var trails=land.Site.Current ? new bool[W,H] : null;
+            foreach(var shore in shores) Forage(shore,trails);
+            if (trails!=null)
+                for(int y=0;y<H;y++)for(int x=0;x<W;x++) path[x,y]|=trails[x,y];
             Stands();
         }
 
@@ -173,12 +179,14 @@ namespace CavesOfOoo.Core
 
         // Trace dry footing all the way to a through road before placing
         // trees, shelves or locals. Widen around corners for retreat.
-        bool Land(int sx,int sy)
+        bool Land(int sx,int sy,bool[,] reserve=null,Zone floor=null)
         {
+            reserve??=path;
             var parent=new int[W*H];
             var queue=new Queue<int>();
             int root=sy*W+sx;
             queue.Enqueue(root);
+            parent[root]=root+1;
             while(queue.Count>0)
             {
                 int current=queue.Dequeue(),x=current%W,y=current/W;
@@ -186,11 +194,11 @@ namespace CavesOfOoo.Core
                 {
                     for(int at=current;at!=root;at=parent[at]-1)
                     {
-                        path[at%W,at/W]=true;
+                        reserve[at%W,at/W]=true;
                         foreach(var d in Directions)
                         {
                             int u=at%W+d.x,v=at/W+d.y;
-                            if((uint)u<W && (uint)v<H && !water[u,v])path[u,v]=true;
+                            if((uint)u<W && (uint)v<H && !water[u,v])reserve[u,v]=true;
                         }
                     }
                     return true;
@@ -198,15 +206,23 @@ namespace CavesOfOoo.Core
                 foreach(var d in Directions)
                 {
                     int u=x+d.x,v=y+d.y,at=v*W+u;
-                    if((uint)u<W && (uint)v<H && !water[u,v] && parent[at]==0)
+                    if((uint)u<W && (uint)v<H && !water[u,v] && parent[at]==0 &&
+                        (floor==null || !floor.GetCell(u,v).BlocksMovement()))
                     { parent[at]=current+1;queue.Enqueue(at); }
                 }
             }
             return false;
         }
 
-        void Forage((int x,int y) bank)
+        void Forage((int x,int y) bank,bool[,] trails)
         {
+            bool Plant(int x,int y)
+            {
+                if(!Vacant(x,y) || trails!=null && !Land(x,y,trails)) return false;
+                growth[x,y]=true;
+                Harvest.Add((x,y));
+                return true;
+            }
             int before=Harvest.Count;
             int inward=bank.y<H/2 ? 1 : -1;
             int first=land.Roll(bank.x,bank.y,118)<50 ? -1 : 1;
@@ -216,10 +232,8 @@ namespace CavesOfOoo.Core
                 for(int k=0;k<24;k++)
                 {
                     int x=bank.x+sign*(2+k/4),y=bank.y+inward*(2-k%4);
-                    if(!Vacant(x,y) || distance[x,y]>3)continue;
-                    growth[x,y]=true; Harvest.Add((x,y));
-                    if(i==0 && Vacant(x+sign,y))
-                    { growth[x+sign,y]=true;Harvest.Add((x+sign,y)); }
+                    if(!Inside(x,y) || distance[x,y]>3 || !Plant(x,y))continue;
+                    if(i==0) Plant(x+sign,y);
                     break;
                 }
             }
@@ -227,10 +241,7 @@ namespace CavesOfOoo.Core
             for(int radius=2;radius<=14;radius++)
             for(int x=bank.x-radius;x<=bank.x+radius;x++)
             for(int y=bank.y-radius;y<=bank.y+radius;y++)
-                if(Vacant(x,y) && distance[x,y]<=2)
-                {
-                    growth[x,y]=true;Harvest.Add((x,y));return;
-                }
+                if(Inside(x,y) && distance[x,y]<=2 && Plant(x,y))return;
         }
 
         // The ambient population table can add visitors beyond the one
@@ -248,6 +259,26 @@ namespace CavesOfOoo.Core
 
         internal string SignatureHazard => Roll(0,77)<45 ? "SteamVent" : null;
 
+        // The camp and cave go in after the pools. Trace their actual
+        // exits before the first hazard, then keep the same lanes clear
+        // of wildlife and solid logs through the last population pass.
+        internal bool CampAccess(Cell cell)
+        {
+            if (!land.Site.Current) return false;
+            if (campTrails==null)
+            {
+                campTrails=new bool[W,H];
+                var zone=cell.ParentZone;
+                foreach(var e in zone.GetReadOnlyEntities())
+                {
+                    if(e.BlueprintName!="Bedroll" && !e.HasPart<StairsDownPart>())continue;
+                    var c=zone.GetEntityCell(e);
+                    Land(c.X,c.Y,campTrails,zone);
+                }
+            }
+            return campTrails[cell.X,cell.Y];
+        }
+
         // Rank legal owners from the later passes, never move stocked
         // containers or edit a waysite. Use a different bank for hot work.
         internal int Preference(string name,Cell cell)
@@ -255,6 +286,7 @@ namespace CavesOfOoo.Core
             int x=cell.X,y=cell.Y;
             if(!Inside(x,y)||Protect(x,y)||growth[x,y]||cell.Objects.Count!=1
                 ||cell.Objects[0].BlueprintName!="Grass")return int.MinValue;
+            if(name is not ("WovenBasket" or "Sack") && CampAccess(cell)) return int.MinValue;
             int nearest=int.MaxValue;
             foreach(var tuft in Harvest)
                 nearest=Math.Min(nearest,Math.Abs(x-tuft.x)+Math.Abs(y-tuft.y));

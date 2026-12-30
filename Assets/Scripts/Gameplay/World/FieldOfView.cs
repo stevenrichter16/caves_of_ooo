@@ -38,13 +38,7 @@ namespace CavesOfOoo.Core
                 originCell.Explored = true;
             }
 
-            // Cast light in all 8 octants
-            for (int oct = 0; oct < 8; oct++)
-            {
-                CastLight(zone, originX, originY, radius, 1,
-                    1.0f, 0.0f,
-                    xx[oct], xy[oct], yx[oct], yy[oct]);
-            }
+            Cast(new PlayerSight(zone), originX, originY, radius);
 
             // Both open surfaces share the column's sight limit. A deck
             // never discloses an occupant beyond the ground visibility mask.
@@ -56,9 +50,68 @@ namespace CavesOfOoo.Core
                 }
         }
 
-        private static void CastLight(Zone zone, int cx, int cy, int radius,
+        // Use the same slopes and blockers for a route survey as for the
+        // player. A survey never touches either floor's fog or exploration.
+        private interface ISight
+        {
+            bool Visit(int x, int y, bool inRange);
+        }
+
+        private readonly struct PlayerSight : ISight
+        {
+            private readonly Zone zone;
+            internal PlayerSight(Zone zone) => this.zone = zone;
+
+            public bool Visit(int x, int y, bool inRange)
+            {
+                var cell = zone.GetCell(x, y);
+                if (cell == null) return false;
+                if (inRange) cell.IsVisible = cell.Explored = true;
+                return cell.BlocksSight() || zone.TileState.ObscuresSight(x, y);
+            }
+        }
+
+        // Snapshot the finished zone once. Reuse the output between samples.
+        internal readonly struct Survey : ISight
+        {
+            private readonly bool[] opaque, visible;
+
+            internal Survey(Zone zone)
+            {
+                opaque = new bool[Zone.Width * Zone.Height];
+                visible = new bool[opaque.Length];
+                var sight = new PlayerSight(zone);
+                for (int i = 0; i < opaque.Length; i++)
+                    opaque[i] = sight.Visit(i % Zone.Width, i / Zone.Width, false);
+            }
+
+            internal bool[] From(int x, int y, int radius)
+            {
+                System.Array.Clear(visible, 0, visible.Length);
+                if ((uint)x < Zone.Width && (uint)y < Zone.Height)
+                    visible[y * Zone.Width + x] = true;
+                Cast(this, x, y, radius);
+                return visible;
+            }
+
+            bool ISight.Visit(int x, int y, bool inRange)
+            {
+                int i = y * Zone.Width + x;
+                if (inRange) visible[i] = true;
+                return opaque[i];
+            }
+        }
+
+        private static void Cast<T>(T sight, int x, int y, int radius) where T : struct, ISight
+        {
+            for (int oct = 0; oct < 8; oct++)
+                CastLight(sight, x, y, radius, 1, 1.0f, 0.0f,
+                    xx[oct], xy[oct], yx[oct], yy[oct]);
+        }
+
+        private static void CastLight<T>(T sight, int cx, int cy, int radius,
             int row, float startSlope, float endSlope,
-            int dxx, int dxy, int dyx, int dyy)
+            int dxx, int dxy, int dyx, int dyy) where T : struct, ISight
         {
             if (startSlope < endSlope)
                 return;
@@ -96,14 +149,7 @@ namespace CavesOfOoo.Core
                     if (lSlope < endSlope)
                         break;
 
-                    var cell = zone.GetCell(mapX, mapY);
-                    if (cell != null && dx * dx + dy * dy <= radiusSq)
-                    {
-                        cell.IsVisible = true;
-                        cell.Explored = true;
-                    }
-
-                    bool isOpaque = cell != null && (cell.BlocksSight() || zone.TileState.ObscuresSight(mapX, mapY));
+                    bool isOpaque = sight.Visit(mapX, mapY, dx * dx + dy * dy <= radiusSq);
 
                     if (blocked)
                     {
@@ -120,7 +166,7 @@ namespace CavesOfOoo.Core
                     else if (isOpaque && j < radius)
                     {
                         blocked = true;
-                        CastLight(zone, cx, cy, radius, j + 1,
+                        CastLight(sight, cx, cy, radius, j + 1,
                             startSlope, lSlope,
                             dxx, dxy, dyx, dyy);
                         newStart = rSlope;

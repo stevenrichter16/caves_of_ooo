@@ -882,6 +882,8 @@ namespace CavesOfOoo.Core
             return pipeline;
         }
 
+        private GrovelandsAtlas groveAtlas;
+
         /// <summary>The Grovelands — Choir country. Dense growth with
         /// open cathedral floors between.</summary>
         private ZoneGenerationPipeline CreateGrovelandsPipeline(int tier = 1, bool composed = false, string zoneID = null)
@@ -893,7 +895,7 @@ namespace CavesOfOoo.Core
                 legacy.AddBuilder(new GrovelandsFormationBuilder());
                 return legacy;
             }
-            var composition = new GrovelandsCompositionBuilder(WorldSeed);
+            var composition = new GrovelandsCompositionBuilder(WorldSeed, groveAtlas ??= new GrovelandsAtlas(WorldMap));
             // Defer the lookup until the terrain pass has made this seed's plan.
             var pipeline = FormationSelector.For(BiomeType.Grovelands,zoneID) switch
             {
@@ -1041,7 +1043,9 @@ namespace CavesOfOoo.Core
             pipeline.AddBuilder(new LandmarkBuilder(biome, tier));
             pipeline.AddBuilder(new HazardTerrainBuilder(biome) { PlacementScore=preference, FirstPatch=firstPatch });
             pipeline.AddBuilder(new ContainerBuilder(biome, tier,
-                ContainerPlacementService.ZoneKind.Wilderness) { PlacementScore=preference });
+                ContainerPlacementService.ZoneKind.Wilderness) {
+                    PlacementScore=terrain is GrovelandsCompositionBuilder wood ? wood.StoreSites(preference) : preference
+                });
             var table = PopulationTable.GetBiomeTable(biome, tier);
             pipeline.AddBuilder(terrain is GrovelandsCompositionBuilder grove
                 ? grove.CreatePopulation(table)
@@ -1305,7 +1309,10 @@ namespace CavesOfOoo.Core
             System.Func<int> turnProvider)
         {
             if (worldMap != null)
+            {
                 WorldMap = worldMap;
+                groveAtlas = null;
+            }
 
             if (settlementManager != null)
                 SettlementManager = settlementManager;
@@ -1364,6 +1371,8 @@ namespace CavesOfOoo.Core
                 if (zone.PendingBarrens!=null) zone.FinishFirebreak(Factory);
                 if (zone.PendingPortico!=null) zone.FinishPortico(Factory);
                 if (zone.PendingSaltPan!=null) zone.FinishSaltPan();
+                // Keep the original intent until the last bank and stair exist.
+                var grove = zone.PendingFen ?? zone.PendingSpring ?? zone.PendingCompost;
                 if (zone.PendingFen!=null) zone.FinishMossreach();
                 if (zone.PendingWall!=null) zone.FinishSporewalk(this);
                 if (zone.PendingSpring!=null) zone.FinishSpringwell();
@@ -1383,6 +1392,8 @@ namespace CavesOfOoo.Core
                 zone.FinishLarkspur(this);
                 zone.FinishRillway(this);
                 zone.FinishBridleway(this);
+                if (grove != null && !LairStacks.HasSavedColumn(this, zoneID))
+                    GrovelandsLandmarks.Finish(zone, grove);
             }
             return accepted;
         }

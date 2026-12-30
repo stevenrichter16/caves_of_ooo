@@ -15,6 +15,26 @@ namespace CavesOfOoo.Core
         readonly List<(int x,int y)> hulks = new List<(int,int)>();
         internal readonly List<(int x,int y)> Shelves = new List<(int,int)>();
 
+        // Pick one fruiting fan on the first stand for the caps and the
+        // spore print below. Favor a bend near the middle over the tips.
+        internal (int x,int y) LeadingFan()
+        {
+            int end=0;
+            while (end+1<Shelves.Count &&
+                Math.Abs(Shelves[end].x-Shelves[end+1].x)+Math.Abs(Shelves[end].y-Shelves[end+1].y)==1)
+                end++;
+            int best=int.MaxValue,chosen=end/2;
+            for (int i=2;i<=end-2;i++)
+            {
+                var prev=Shelves[i-1]; var next=Shelves[i+1];
+                int score=Math.Abs(i*2-end)+(prev.x==next.x || prev.y==next.y ? 5 : 0);
+                if (score>=best) continue;
+                chosen=i;
+                best=score;
+            }
+            return Shelves[chosen];
+        }
+
         public FruitingWallPlan(GrovelandsCompositionPlan plan)
         {
             land = plan;
@@ -40,16 +60,62 @@ namespace CavesOfOoo.Core
             int side = plan.Roll(0,0,152) < 50 ? -1 : 1;
             int turn = plan.Roll(0,0,151) < 50 ? 1 : -1;
             int focus = W/2 + turn*(4 + plan.Roll(2,0,151)%7);
+            if (plan.Site.Current && plan.Site.Layout!=GroveLayout.Archipelago)
+            {
+                GrowBends(crescent,side);
+                return;
+            }
             // R, D and U are one horizontal or vertical tile per step.
             bool young = plan.Character == "young fringe";
             Grow(0, focus, side, crescent
                 ? (young ? "DDDRRRRRUU" : "DDDRRDRRRRRUU")
                 : (young ? "RRUURRRUUR" : "RRRUURRRUURRR"));
-            Grow(1, W-focus, -side, crescent ? "RRRUURRDD" : "RRRRDDDRR");
+            Grow(1, W-focus, -side, plan.Site.Layout == GroveLayout.Archipelago
+                ? "RRRRRURR" : crescent ? "RRRUURRDD" : "RRRRDDDRR");
             Grow(2, 15, -side, plan.Roll(2,0,153)<50 ? "DDRRDRRR" : "RRRDDRR");
             Grow(3, W-15, side, plan.Roll(3,0,153)<50 ? "DRRRDRR" : "DDRRRR");
             Grow(4, 18, side, "RRRDD");
             if (!young) Grow(5, W-21, -side, "DDRRR");
+        }
+
+        void GrowBends(bool crescent,int side)
+        {
+            // The longest return belongs to the visible clearing, with its
+            // shorter answer on the far side of one bend. Rigid seats, not
+            // painted mushrooms. A breach changes both cover and movement.
+            int x=land.FocalX, along=land.LongSide;
+            var shape=land.Site.Layout;
+            string first = shape switch
+            {
+                // Step the two long shelves away from the aisle and return
+                // by degrees. A squared lintel can suggest a walkable arch.
+                GroveLayout.Cathedral => side>0 ? "RDRRRDDRRRRURRRUR" : "RURRRUURRRRDRRRDR",
+                GroveLayout.Corridor => "DDRRRRRRRRRRRU",
+                GroveLayout.Overgrowth => "DDDDRRRUURRRDDRRR",
+                GroveLayout.Basin or GroveLayout.Crescent => "DDRRDRRRRRRRURRUU",
+                GroveLayout.Divide => "RRRUUURRRUUURR",
+                GroveLayout.Rupture => "RRRURRRUURRRURRR",
+                GroveLayout.Procession => "DDDRRRRRDRRRR",
+                GroveLayout.Threshold => "DDDDDRRRRRR",
+                _ => crescent ? "DDDRRDRRRRRUU" : "RRRUURRRUURRR"
+            };
+            string second = shape switch
+            {
+                GroveLayout.Cathedral => side>0 ? "RRRURRRDRRR" : "RRRDRRRURRR",
+                GroveLayout.Corridor => "RRRRRRRUU",
+                GroveLayout.Overgrowth => "RRUURRRDD",
+                GroveLayout.Divide => "DDDDRR",
+                GroveLayout.Procession => "DDRRRRR",
+                _ => "RRRDRR"
+            };
+            int offset = shape==GroveLayout.Divide || shape==GroveLayout.Cathedral ? 3 : 6;
+            int echo = shape==GroveLayout.Corridor || shape==GroveLayout.Cathedral ? -3 : -11;
+            Grow(0,x+offset*along,side,first);
+            Grow(1,x+echo*along,-side,second);
+            Grow(2,land.FlankX,-side,shape==GroveLayout.Rupture ? "RRURRRUU" : "DDRRRR");
+            Grow(3,x-along*21,side,land.Reach==GroveReach.Tilth ? "RRRRRRRD" : "RRDDR");
+            Grow(4,land.FlankX+along*10,side,"DRRRR");
+            if (land.Site.Prominence>=GroveProminence.Minor) Grow(5,x-along*16,-side,"DDRRR");
         }
 
         // Evaluate whole shapes, leaving walking room around their ends.
@@ -84,6 +150,10 @@ namespace CavesOfOoo.Core
             {
                 int offset = Math.Abs(x+width/2-target);
                 int score = land.Roll(x,y,160+index)%12 - 3*offset;
+                // The lower return lies between two branches of the path.
+                // Present a broad, single-depth face to either approach.
+                if (index == 1 && land.Site.Layout == GroveLayout.Archipelago)
+                    score -= 10*Math.Abs(y - (land.FocalY + side*3)) + 4*offset;
                 if ((2*y+high-low-H)*side < 0) score -= 16;
                 if (score <= best) continue;
                 int closest = 99;

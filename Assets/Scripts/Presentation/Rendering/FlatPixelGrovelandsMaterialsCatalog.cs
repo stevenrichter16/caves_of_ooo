@@ -440,6 +440,9 @@ namespace CavesOfOoo.Rendering
         }
         static bool HasForeignMeaning(Entity owner)
         {
+            if (owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker"))
+                return true;
+            if (FlatPixelFallbackCatalog.BasicTerrainParts(owner)) return false;
             bool harvest = owner.BlueprintName == "GroveRedGrowth" || owner.BlueprintName == "CompostCache" || owner.BlueprintName == "ChoirIronVein";
             bool seep = owner.BlueprintName == "GroveSeep", column = owner.BlueprintName == "MycelialColumn", sundew = owner.BlueprintName == "WineLeafSundew";
             return owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
@@ -450,8 +453,7 @@ namespace CavesOfOoo.Rendering
                 || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<ContainerPart>() || owner.HasPart<RegionalSignpostPart>()
                 || !sundew && owner.HasPart<TriggerOnStepPart>() || !column && owner.HasPart<LightSourcePart>()
                 || !seep && (owner.HasPart<LiquidPoolPart>() || owner.HasPart<WellPart>())
-                || owner.HasPart<TileStateSourcePart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>() || owner.HasPart<BurnOffGasPart>()
-                || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker");
+                || owner.HasPart<TileStateSourcePart>() || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>() || owner.HasPart<BurnOffGasPart>();
         }
         static bool Harvest(Entity owner, string product, int max, int chance)
         {

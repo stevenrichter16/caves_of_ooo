@@ -216,11 +216,28 @@ namespace CavesOfOoo.Rendering
                     && SpatialQuery.DistanceToCell(zone, owner, cell.X, cell.Y) == 0;
         }
 
+        // An opening in a hedge can change sight over a whole meadow. For
+        // ordinary terrain, one scan proves the absence of every live-state
+        // family below. A new part or subclass always takes the full path.
+        // Inspect the current list on every call, including after a mutation.
+        internal static bool BasicTerrainParts(Entity owner)
+        {
+            foreach (var part in owner.Parts)
+            {
+                var type = part?.GetType();
+                if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart)
+                    && type != typeof(MaterialPart) && type != typeof(ThermalPart) && type != typeof(DestructiblePart))
+                    return false;
+            }
+            return true;
+        }
+
         private static bool CanRemember(Entity owner, RenderPart render)
         {
             if (render.RenderLayer > 1 || !(owner.HasTag("Terrain") || owner.HasTag("Wall"))
                 || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.GetPart<PhysicsPart>()?.Takeable == true) return false;
+            if (BasicTerrainParts(owner)) return true;
             // Reject whole live-state families before examining their values.
             // This is conservative static terrain, not a historical snapshot.
             return !owner.HasPart<CropPart>() && !owner.HasPart<FieldHarvestPart>()

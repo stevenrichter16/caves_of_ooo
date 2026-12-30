@@ -10,8 +10,17 @@ namespace CavesOfOoo.Rendering
         private Zone upperZone;
         private ArchwayArt upperArt;
         private Tilemap masonry, streetSteps, upperObjects, upperLids, upperShadows, upperCrowns;
+
+        internal Sprite NearbyBank(Zone zone, Cell cell)
+        {
+            if (zone!=upperZone || !masonry || !cell.IsFoundation) return null;
+            return masonry.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
+        }
         private Tile upperShade;
         private bool cutaway;
+        private Material groveBank;
+        private Vector2 bankFocus;
+        private static readonly int BankFeet=Shader.PropertyToID("_Feet");
 
         // Structural owners and actors can share a cell. Sort local building
         // layers together between the platform and the character sprites.
@@ -77,6 +86,16 @@ namespace CavesOfOoo.Rendering
             upperArt=new ArchwayArt(zone);
             if(zone.HasBuildingBlocks)BeginBuildingLayers();
             masonry=LeafLayer("Raised masonry",OverlaySortingOrder+1);
+            bool grove=(zone.HasLoamyard || zone.HasSpringwell || zone.HasMossreach || zone.HasSporewalk) &&
+                !zone.HasSupplyYard;
+            if (grove && upperArt.Style==PlatformArtMode.Original &&
+                Resources.Load<Shader>("GroveBank") is { } bankShader)
+            {
+                groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
+                groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
+                bankFocus=new Vector2(-100,-100);
+                masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
+            }
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
             streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
@@ -87,7 +106,7 @@ namespace CavesOfOoo.Rendering
             }
             var shade=Resources.Load<Sprite>("Sprites/Actors/actor_shadow");
             if(shade) upperShade=upperArt.Icon(shade);
-            upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder);
+            upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder-(grove ? 1 : 0));
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
 
@@ -105,6 +124,8 @@ namespace CavesOfOoo.Rendering
             upperGrowth=upperLeaves=null;
             EndBuildingLayers();
             upperShade=null;
+            PeatWorksPalette.Release(groveBank);
+            groveBank=null;
             cascadeLayer=null;
             cascade?.Release();
             cascade=null;
@@ -164,17 +185,22 @@ namespace CavesOfOoo.Rendering
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
                 if (groveNight && visible && plan.TryStair(x,y,out _))
-                    floorTint=Color.Lerp(floorTint,timber,.56f*night);
-                // Do not bury a ground creature behind the north lip. Only
-                // its disclosed row can cause a neighboring tile to lift.
-                if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
-                    FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
-                    floorTint.a=.62f;
+                {
+                    // The low tile is the flight. The top is mostly turf.
+                    // A full tread light there reads as a selected square.
+                    float glow=deck!=null && groveBank ? .08f : .56f;
+                    floorTint=Color.Lerp(floorTint,timber,glow*night);
+                }
                 var floor=known ? pair.Value : null;
                 if(known && hasCut && upperZone.GetCell(cut.stairX,y,WalkLevel.Upper)?.Explored==true)
                     floor=cut.tile;
                 if(visible && deck is { IsVisible:true,Explored:true } && hasCloth)
                     floor=upperArt.AwningTile(x,y) ?? floor;
+                // The Grovelands follow the player's displayed feet, which
+                // can trail a step behind the new cell during movement.
+                if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
+                    FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind) is { } covered && covered.HasTag("Creature")
+                    && (covered!=player || !groveBank)) floorTint.a=.62f;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
                 if (deck==null && upperArt.WestHead && plan.TryStair(x,y,out var top) && top.y==y)
                     PutUpper(masonry,pos,!known ? null : top.x>x ? upperArt.WestHead : upperArt.EastHead,floorTint);
@@ -189,7 +215,16 @@ namespace CavesOfOoo.Rendering
                     DrawBuilding(visible && deck is { IsVisible:true,Explored:true } ? deck : null,pos,tint,ref owner);
                 Tile tile=null;
                 Tile lids=null;
-                if (owner!=null && !upperArt.IsAwning(owner) && _flatActorObserver?.Invoke(upperZone,owner,x,y)!=true)
+                bool drawn=owner!=null && !upperArt.IsAwning(owner);
+                if (drawn && _flatActorObserver?.Invoke(upperZone,owner,x,y)==true)
+                {
+                    // The actor keeps its own interpolated pose. Leave a real
+                    // ground patch in place as the feet cross into this cell.
+                    var low=Underfoot(deck,owner);
+                    drawn=low!=null;
+                    if (drawn) owner=low;
+                }
+                if (drawn)
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
@@ -260,6 +295,24 @@ namespace CavesOfOoo.Rendering
                 }
                 if (upperLids) PutUpper(upperLids,pos,lids,tint);
             }
+        }
+
+        private Entity Underfoot(Cell deck,Entity actor)
+        {
+            if (deck.Occupants.Count<2 || _peatWorks?.PaintingGrove!=true ||
+                !(upperZone.HasSpringwell || upperZone.HasMossreach || upperZone.HasLoamyard) ||
+                upperZone.HasSupplyYard) return null;
+            Entity low=null;
+            int layer=int.MinValue;
+            foreach (var e in deck.Occupants)
+            {
+                if (e==actor || !FlatPixelFallbackCatalog.CurrentOwner(upperZone,deck,e,out var render) ||
+                    render.RenderLayer<layer) continue;
+                low=e; layer=render.RenderLayer;
+            }
+            if (low?.BlueprintName is not ("CompostRow" or "CompostCache" or "GroveRedGrowth")) return null;
+            return FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(low,upperZone,deck,deck.X,deck.Y)>=0
+                ? low : null;
         }
 
         // A portable on the deck has an upper anchor. The ground catalog
