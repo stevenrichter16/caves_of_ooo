@@ -544,12 +544,13 @@ namespace CavesOfOoo.Rendering
                     (source.Duration > 0 || source.Duration == Effect.DURATION_INDEFINITE) && owner.HasTag("Creature");
                 // Keep the wounded silhouette legible during the severance bleed.
                 bool severed = tint == "&r" && owner.GetEffect<BleedingEffect>() != null && LimbSilhouette.Missing(owner) != 0;
-                // A stunned bird used to fall back to "b" as the melee pose
-                // released. The native tile already receives the live cyan cue.
-                bool dazedBird = owner.BlueprintName == "Magpie" && tint == "&C" &&
+                // Retain these articulated bodies as the melee pose releases.
+                // The native tile already receives the live cyan stun cue.
+                bool dazed = tint == "&C" &&
+                    owner.BlueprintName is "Magpie" or "Furrowstalker" or "Riverwarden" or "PrickleBrowGecko" &&
                     source is StunnedEffect && source.Owner == owner &&
                     (source.Duration > 0 || source.Duration == Effect.DURATION_INDEFINITE);
-                if (tint != null && !afflicted && !severed && !dazedBird &&
+                if (tint != null && !afflicted && !severed && !dazed &&
                     !(upperRole && SharedBodies[upperIndex].Bloom && tint == SharedBodies[upperIndex].Color)) return false;
             }
             if (owner.HasPart<SpatialFootprintPart>())

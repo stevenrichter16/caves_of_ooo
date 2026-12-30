@@ -1528,6 +1528,12 @@ namespace CavesOfOoo.Rendering
             Tile incidentalArt = null;
             bool incidentalNative = incidental != null && incidental.TryResolve(owner, out incidentalArt);
             if (incidentalNative) art = incidentalArt;
+            // Only the current living grazer can borrow the ordinary stun
+            // cue. Leave remembered bodies and cosmetic overrides alone.
+            bool dazedGrazer = incidentalNative && !fallback.Remembered && owner.BlueprintName == "ReedbackGrazer" &&
+                owner.GetPart<StatusEffectsPart>() is { } grazerFx && grazerFx.ParentEntity == owner &&
+                grazerFx.GetRenderColorOverride(out var stun) == "&C" && stun is StunnedEffect &&
+                stun.Owner == owner && (stun.Duration > 0 || stun.Duration == Effect.DURATION_INDEFINITE);
             var equipment = IncidentalEquipmentArtFor(owner);
             Tile equipmentArt = null;
             bool equipmentNative = equipment != null && equipment.TryResolve(owner, out equipmentArt);
@@ -1949,7 +1955,7 @@ namespace CavesOfOoo.Rendering
             if (harnessCue) foregroundColor = fallback.ForegroundColor;
             result = new FlatPixelGreyboxCell(groundTile,
                 foreground, groundColor, foregroundColor, owner, kind, ground, fallback.Remembered,
-                fallback.BlocksMovement, rackBehind ?? frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? underlay?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
+                fallback.BlocksMovement, rackBehind ?? frost?.CoveredBody(zone, x, y) ?? coveredAcid ?? coveredMucilage ?? stump?.WetEntrance(zone, x, y) ?? settlement?.MorrowfastBridge(zone, x, y) ?? (local && !fallback.Remembered ? ReserveCord(zone, cell, out _) : null) ?? underlay?.CoveredBoard(zone, x, y), native, local || cultivatedGround || mapGround || spreadGround || sillGround || sillWater || staticMemoryGround || soddenGround || soddenMireGround || beatingGround || grovelandsGround || grovelandsWater || overwritGround || stumpGround || stumpWater || settlementGround || settlementWater || floodWater || caveGround || limestoneGround || shaleGround || slateGround || quartziteGround || obsidianGround, brineNative || beatingBrineNative, mireNative, nellaCornerNative && !local || spreadNative || farmerKnown && incidentalNative || dazedGrazer || faunaNative || groveActorNative || storageNative || furnitureNative || stoneNative || steamNative || residentNative || wildNative || beatingActorNative || soddenFrogNative || sharedVineNative || greatdewNative || essentialsNative || campNative || wellNative || clothNative || harnessCue || owner?.BlueprintName == "Buckler" && equipmentNative, caveBackdrop || limestoneBackdrop || shaleBackdrop || shaleRecessBackdrop || slateBackdrop || quartziteBackdrop || obsidianBackdrop,
                 coveredMucilage != null || grovelandsNative && owner.BlueprintName == "MirrorMucilagePool",
                 coveredAcid != null || soddenNative && owner.BlueprintName == "AcidPool", wellNative || harnessCue);
             if (_loadOptionalResources && zone.ZoneID == MarketLandingSite.ZoneID && MarketLandingSite.Contains(x,y))

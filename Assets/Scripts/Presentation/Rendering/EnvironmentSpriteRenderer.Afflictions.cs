@@ -322,8 +322,7 @@ namespace CavesOfOoo.Rendering
         }
 
         static bool DazedAtRest(StaticAfflictionBody body) =>
-            (body.StrikeRow is WildlifeStrikeArt.Magpie or WildlifeStrikeArt.Reedfrog
-                or WildlifeStrikeArt.MarshReed or WildlifeStrikeArt.NightReed) &&
+            body.StrikeRow is >= WildlifeStrikeArt.Magpie and <= WildlifeStrikeArt.Gecko &&
             body.Owner.HasEffect<StunnedEffect>();
 
         private void AdvanceStaticAfflictionBody(Vector3Int pos, StaticAfflictionBody body, int step)

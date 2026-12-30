@@ -352,6 +352,15 @@ namespace CavesOfOoo.Tests
         [TestCase("Reedfrog", "2.3", WildlifeStrikeArt.Reedfrog)]
         [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.MarshReed)]
         [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.NightReed)]
+        [TestCase("ReedbackGrazer", "12.11", WildlifeStrikeArt.Grazer)]
+        [TestCase("ReedbackGrazer", "11.3", WildlifeStrikeArt.FieldGrazer)]
+        [TestCase("ReedbackGrazer", "11.3", WildlifeStrikeArt.NightGrazer)]
+        [TestCase("Furrowstalker", "11.3", WildlifeStrikeArt.Stalker)]
+        [TestCase("GinFrog", "2.3", WildlifeStrikeArt.Gin)]
+        [TestCase("GinFrog", "16.8", WildlifeStrikeArt.MarshGin)]
+        [TestCase("GinFrog", "16.8", WildlifeStrikeArt.NightGin)]
+        [TestCase("Riverwarden", "16.8", WildlifeStrikeArt.Warden)]
+        [TestCase("PrickleBrowGecko", "2.3", WildlifeStrikeArt.Gecko)]
         public void WildlifeContactStunKeepsTheBodyAndReleasesItsTintBeforeTheCounter(
             string id, string region, int row)
         {
@@ -368,7 +377,8 @@ namespace CavesOfOoo.Tests
             var target = Add("Player", X - 1, Y);
             using var paint = new Paint(world, zone);
             var clock = new TurnManager();
-            int tick = row == WildlifeStrikeArt.NightReed ? 9010 : 3610;
+            int tick = row is WildlifeStrikeArt.NightReed or WildlifeStrikeArt.NightGin
+                or WildlifeStrikeArt.NightGrazer ? 9010 : 3610;
             typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, tick);
             BindStrikes(paint);
             var sample = WildlifeSampler(paint);
@@ -396,10 +406,33 @@ namespace CavesOfOoo.Tests
                 EntityVisualHooks.EmitAttack(actor, target, zone);
                 EntityVisualHooks.EmitDamage(target, actor, zone, 2, false);
             }
-            sample(step);
+            sample(step++);
             CheckContactTile(paint.At(X, Y), row, 0);
+            // Losing a strike to stun must not resume the same attack on
+            // recovery, even if no time elapsed on the strike clock.
+            stun = new StunnedEffect();
+            Assert.True(actor.ApplyEffect(stun, null, zone));
+            sample(step++);
+            paint.Step();
+            Assert.AreSame(body, paint.At(X, Y).sprite);
+            Assert.AreEqual((Color32)QudColorParser.Parse("&C"), (Color32)overlay.GetColor(at));
+            Assert.True(effects.RemoveEffect(stun));
+            sample(step++);
+            paint.Step();
+            sample(step);
+            Assert.AreSame(body, paint.At(X, Y).sprite);
+            Assert.AreEqual(usual, overlay.GetColor(at));
             Assert.AreEqual(tick, WorldClock.CurrentTick);
-            if (row != WildlifeStrikeArt.Magpie) return;
+            if (row == WildlifeStrikeArt.Grazer)
+            {
+                Assert.True(actor.ApplyEffect(new CyanDecoy { Duration = 2 }, null, zone));
+                paint.Dirty(X, Y);
+                paint.Step();
+                Assert.AreSame(body, paint.At(X, Y).sprite);
+                Assert.AreEqual(usual, overlay.GetColor(at));
+            }
+            if (row is not (WildlifeStrikeArt.Magpie or WildlifeStrikeArt.Stalker or
+                WildlifeStrikeArt.Warden or WildlifeStrikeArt.Gecko)) return;
             Assert.True(actor.ApplyEffect(new CyanDecoy { Duration = 2 }, null, zone));
             Assert.AreEqual("&C", effects.GetRenderColorOverride());
             Assert.False(View().NativeForeground);
