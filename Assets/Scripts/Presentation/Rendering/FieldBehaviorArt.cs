@@ -32,6 +32,30 @@ namespace CavesOfOoo.Rendering
             internal Watch(Entity owner) => seed = FormationSelector.StableIndex(owner.ID, 65521);
             internal void Break() => at = null;
 
+            // Mirroring is opt-in per drawing. A frontal or angled body
+            // keeps its authored stance regardless of movement direction.
+            int profile;
+            internal bool HasProfile => profile != 0;
+            internal bool West => profile < 0;
+
+            internal bool Face(string sheet, EntityVisualFacing direction)
+            {
+                if (WildlifeStrikeArt.Row(sheet) < 0)
+                {
+                    profile = 0;
+                    return false;
+                }
+                int next = direction switch
+                {
+                    EntityVisualFacing.West => -1,
+                    EntityVisualFacing.East => 1,
+                    _ => profile == 0 ? 1 : profile
+                };
+                if (profile != 0 && profile != next) Break();
+                profile = next;
+                return West;
+            }
+
             internal int Sample(Cell cell, int step, int selection, bool dry)
             {
                 // Re-enter on a resting frame after travel, a threat or lost sight.

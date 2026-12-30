@@ -17,6 +17,7 @@ namespace CavesOfOoo.Rendering
         public const string WardlineResourcePath = "Sprites/Actors/wardline_sheet";
         public const string SariSnakeResourcePath = "Sprites/Actors/sari_snake_sheet";
         const string SariRest = FieldBehaviorArt.BodyPrefix + "sari_snake";
+        const string ProfilePath = "Sprites/Live16x24/WildlifeProfiles/profile_";
         public const string SummitSingerResourcePath = "Sprites/Environment/summit_singer";
         public const string BrocchiniaSentinelResourcePath = "Sprites/Environment/brocchinia_sentinel";
         public const string SkySariResourcePath = "Sprites/Environment/sky_sari";
@@ -29,9 +30,17 @@ namespace CavesOfOoo.Rendering
         public FlatPixelStumpFaunaCatalog()
             : this(Resources.Load<Texture2D>(CascadeFatherResourcePath), Resources.Load<Texture2D>(GlasspaneFrogResourcePath),
                 Resources.Load<Texture2D>(YellowfootWayfarerResourcePath), Resources.Load<Texture2D>(WardlineResourcePath),
-                Resources.Load<Texture2D>(SariSnakeResourcePath), Resources.Load<Texture2D>(SummitSingerResourcePath),
-                Resources.Load<Texture2D>(BrocchiniaSentinelResourcePath), Resources.Load<Texture2D>(SkySariResourcePath),
-                Resources.Load<Texture2D>(MawToadResourcePath), Resources.Load<Texture2D>(SariRest)) { }
+                Resources.Load<Texture2D>(SariSnakeResourcePath), Profile("summit_singer", SummitSingerResourcePath),
+                Profile("brocchinia_sentinel", BrocchiniaSentinelResourcePath), Profile("sky_sari", SkySariResourcePath),
+                Profile("maw_toad", MawToadResourcePath, 24), Resources.Load<Texture2D>(SariRest),
+                Resources.Load<Texture2D>(ProfilePath + "glasspane_frog")) { }
+
+        // Keep the shared icons and the old actor sheets available to their other owners.
+        static Texture2D Profile(string name, string fallback, int height = 16)
+        {
+            var image = Resources.Load<Texture2D>(ProfilePath + name);
+            return image && image.width == 16 && image.height == height ? image : Resources.Load<Texture2D>(fallback);
+        }
 
         /// <summary>Optional sheets fail independently. Explicit null/malformed
         /// injection never reloads resources or changes a borrowed texture.</summary>
@@ -51,10 +60,12 @@ namespace CavesOfOoo.Rendering
 
         FlatPixelStumpFaunaCatalog(Texture2D cascade, Texture2D glasspane, Texture2D yellowfoot,
             Texture2D wardlineSheet, Texture2D sari, Texture2D singer, Texture2D sentinel, Texture2D sky, Texture2D maw,
-            Texture2D sariRest)
+            Texture2D sariRest, Texture2D glassRest = null)
         {
             cascadeFather = Build(cascade, "CascadeFather");
-            glasspaneFrog = Build(glasspane, "GlasspaneFrog");
+            glasspaneFrog = glassRest && glassRest.width == 16 && glassRest.height == 24
+                ? BuildFrame(glassRest, new Rect(0, 0, 16, 24), "GlasspaneFrog")
+                : Build(glasspane, "GlasspaneFrog");
             yellowfootWayfarer = Build(yellowfoot, "YellowfootWayfarer");
             wardline = Build(wardlineSheet, "Wardline");
             sariSnake = sariRest && sariRest.width == 16 && sariRest.height == 24

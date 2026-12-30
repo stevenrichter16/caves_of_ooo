@@ -1,0 +1,98 @@
+"""Rebuild the wildlife profiles at native resolution. Requires Pillow.
+
+Run with python3 -B render.py --check from this directory to verify all assets.
+The Peat Works body uses its existing regional ink table in PeatWorksFigures.cs.
+"""
+import argparse
+import re
+from pathlib import Path
+from PIL import Image
+import aviary
+import amphibians
+import maw
+import talons
+import throat
+
+ROOT = Path(__file__).resolve().parents[4]
+OUT = ROOT / 'Assets/Resources/Sprites/Live16x24/WildlifeProfiles'
+REGION = ROOT / 'Assets/Scripts/Presentation/Rendering/PeatWorksFigures.cs'
+BODIES = {
+    'sky_sari': aviary.draw('sky_sari'),
+    'brocchinia_sentinel': aviary.draw('brocchinia_sentinel'),
+    'summit_singer': amphibians.body('SummitSinger'),
+    'maw_toad': amphibians.body('MawToad'),
+    'maw_toad_marsh': amphibians.body('MawToad-Marsh'),
+    'glasspane_frog': amphibians.body('GlasspaneFrog'),
+}
+
+
+def centered(body):
+    frame = Image.new('RGBA', (32, 32))
+    frame.paste(body, (8, 16 - body.height // 2))
+    return frame
+
+
+def strikes(choice=None):
+    # The three takes are preserved as editable drawings. Ship one row per
+    # owner and one for the separate airborne Stoop action.
+    output = Image.new('RGBA', (320, 224))
+    for row, (name, body) in enumerate(BODIES.items()):
+        draw = (talons if row < 2 else maw if row in (3, 4) else throat).frames
+        # The glass frog reaches with both hands, keeping the heart in view.
+        take = choice if choice is not None else int(name == 'glasspane_frog')
+        sequence = draw(name, centered(body), take)
+        assert len(sequence) == 10
+        for i, cel in enumerate(sequence):
+            assert cel.size == (32,32) and cel.mode == 'RGBA'
+            output.paste(cel, (32*i,32*row))
+    flight = talons.flight()
+    assert len(flight) == 6
+    for i, cel in enumerate(flight):
+        output.paste(cel, (32*i,192))
+    return output
+
+
+def region(check):
+    original = REGION.read_text()
+    ink, rows = amphibians.BODIES['MawToad-Marsh']
+    for symbol, color in ink.items():
+        assert f"'{symbol}' => 0x{color}" in original
+    assert all(set(row) == {'.'} for row in (*rows[:8], rows[23]))
+    block = ',\n'.join(f'            "{line}"' for line in rows[8:23])
+    expected, count = re.subn(r'(private static readonly string\[\] Maw =\n        \{\n).*?(\n        \};)',
+                              lambda match: match[1] + block + match[2], original, flags=re.S)
+    assert count == 1
+    if check:
+        assert expected == original, 'Regional maw differs'
+    elif expected != original:
+        REGION.write_text(expected)
+
+
+def write(target, image, check):
+    assert image.mode == 'RGBA' and set(image.getchannel('A').tobytes()) == {0, 255}
+    if check:
+        with Image.open(target) as actual:
+            assert actual.mode == image.mode and actual.size == image.size
+            assert actual.tobytes() == image.tobytes(), target.name
+    else:
+        image.save(target)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--bodies-only', action='store_true')
+    args = parser.parse_args()
+    region(args.check)
+    for name, body in BODIES.items():
+        expected = 16 if name in ('sky_sari', 'brocchinia_sentinel', 'summit_singer') else 24
+        assert body.size == (16, expected)
+        if name != 'maw_toad_marsh':
+            write(OUT / ('profile_' + name + '.png'), body, args.check)
+    print('Five native bodies and the Peat Works relief')
+    if not args.bodies_only:
+        write(OUT / 'wildlife_strikes.png', strikes(), args.check)
+
+
+if __name__ == '__main__':
+    main()

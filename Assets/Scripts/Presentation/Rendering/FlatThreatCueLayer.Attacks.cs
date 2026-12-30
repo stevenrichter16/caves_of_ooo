@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
         void Pose(Entity body, Cell at, float dx, float dy, float angle, float width, float height)
         {
             poses[body] = (at, Matrix4x4.TRS(new Vector3(Round(dx),-Round(dy),0)/16f,
-                Quaternion.Euler(0,0,angle),new Vector3(width,height,1)));
+                Quaternion.Euler(0,0,angle),new Vector3(width,height,1)),0,0);
         }
 
         void Dot(Vector2 p, int color, float opacity = 1)

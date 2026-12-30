@@ -16,7 +16,7 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelMawToadTests
     {
         const int X = 10, Y = 10;
-        const string ResourcePath = "Sprites/Live16x24/maw-toad";
+        const string ResourcePath = "Sprites/Live16x24/WildlifeProfiles/profile_maw_toad";
         const BindingFlags I = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         const BindingFlags S = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         static readonly string[] Existing = { "CascadeFather", "GlasspaneFrog", "YellowfootWayfarer", "Wardline", "SariSnake", "SummitSinger", "BrocchiniaSentinel", "SkySari" };
@@ -218,7 +218,21 @@ namespace CavesOfOoo.Tests
             var owner = Add(); owner.GetStat("Hitpoints").BaseValue = 1; owner.GetPart<BrainPart>().Passive = true; owner.GetPart<RenderPart>().DisplayName = "A traveling toad";
             var view = View(); Assert.AreSame(owner, view.Owner); Assert.True(view.NativeForeground); Native(view.ForegroundTile, Resource());
             using (var paint = new Paint(world, zone)) using (var portraits = Portraits())
-            { paint.Step(); Native(paint.At(X, Y), Resource()); Assert.AreSame(Resource(), portraits.GetPortrait(Document(owner), paint.Renderer).Texture); }
+            {
+                paint.Step();
+                // The catalog and portrait retain the original. At 1 HP the
+                // visible actor borrows its own, equally sized wounded pose.
+                var hurt = paint.At(X, Y);
+                Assert.AreEqual("Wounded pose", hurt.sprite.texture.name);
+                Assert.AreNotSame(Resource(), hurt.sprite.texture);
+                Native(hurt, hurt.sprite.texture);
+                Assert.AreSame(Resource(), portraits.GetPortrait(Document(owner), paint.Renderer).Texture);
+                var hp = owner.GetStat("Hitpoints");
+                hp.BaseValue = hp.Max;
+                paint.Dirty(X, Y);
+                paint.Step();
+                Native(paint.At(X, Y), Resource());
+            }
         }
 
         [TestCase(false)] [TestCase(true)]

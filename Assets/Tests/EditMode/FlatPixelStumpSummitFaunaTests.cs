@@ -50,7 +50,7 @@ namespace CavesOfOoo.Tests
         FlatPixelGreyboxCell View(int x = X, int y = Y)
         { Assert.True(world.TryResolvePresentation(zone, x, y, out var value)); return value; }
         static Texture2D Resource(string species)
-        { int index = Array.IndexOf(Species, species); Assert.GreaterOrEqual(index, 0); var texture = Resources.Load<Texture2D>("Sprites/Environment/" + Sheets[index]); Assert.NotNull(texture); return texture; }
+        { int index = Array.IndexOf(Species, species); Assert.GreaterOrEqual(index, 0); var texture = Resources.Load<Texture2D>("Sprites/Live16x24/WildlifeProfiles/profile_" + Sheets[index]); Assert.NotNull(texture); return texture; }
         static void Native(Tile tile, Texture2D texture)
         {
             Assert.NotNull(tile); Assert.NotNull(tile.sprite); Assert.AreSame(texture, tile.sprite.texture);

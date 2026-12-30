@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
             public Matrix4x4 Basis;
             public Vector3Int Position;
             public Vector2 Kick;
-            public bool Lethal, ContactPose;
+            public bool Lethal, ContactPose, Mirrored;
             public float Flash, Fall;
         }
 
@@ -111,7 +111,7 @@ namespace CavesOfOoo.Rendering
         private bool PrepareMeleeTargetBody(Vector2 direction, bool overhead)
         {
             _meleeBody ??= new MeleeTargetBody();
-            return _meleeBody.Prepare(_struck.CombatSprite, direction, overhead: overhead);
+            return _meleeBody.Prepare(_struck.CombatSprite, direction, _struck.Mirrored, overhead);
         }
 
         internal void HoldMeleeHit(Entity target, Cell cell, bool lethal)
@@ -123,6 +123,7 @@ namespace CavesOfOoo.Rendering
             // The held drawing can replace the tracked body before the next
             // idle sample. Keep its pixels but retire the interrupted gesture.
             body.Watch?.Break();
+            CancelStrike(target);
             target.GetPart<DamageFlashPart>()?.ConsumeRenderFlash();
             if (_struck.Owner == target && _struck.Cell == cell)
             {
@@ -131,7 +132,8 @@ namespace CavesOfOoo.Rendering
             }
             _struck = new StruckTile {
                 Owner = target, Cell = cell, Position = pos, Tile = body.Tile, Lethal = lethal,
-                CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos), Basis = body.Base
+                CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos),
+                Basis = body.Base, Mirrored = body.Mirrored
             };
         }
 

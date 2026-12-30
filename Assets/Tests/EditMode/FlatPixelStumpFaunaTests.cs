@@ -53,6 +53,7 @@ namespace CavesOfOoo.Tests
             int index = Array.IndexOf(Species, species);
             Assert.GreaterOrEqual(index, 0);
             var path = species == "SariSnake" ? "Sprites/Live16x24/Wildlife/Bodies/wild_sari_snake"
+                : species == "GlasspaneFrog" ? "Sprites/Live16x24/WildlifeProfiles/profile_glasspane_frog"
                 : "Sprites/Actors/" + Sheets[index];
             var texture = Resources.Load<Texture2D>(path);
             Assert.NotNull(texture);
@@ -87,7 +88,7 @@ namespace CavesOfOoo.Tests
         public void ActualWorldAndAuthorizedReaderShareTheExactNativeRestingCell(string species)
         {
             var owner = Add(species); var viewer = Add("Player", X - 1, Y); var events = new RenderProbe(); owner.AddPart(events);
-            bool single = species == "SariSnake";
+            bool single = species is "SariSnake" or "GlasspaneFrog";
             var texture = Resource(species);
             Assert.AreEqual(single ? 16 : 64, texture.width);
             Assert.AreEqual(single ? 24 : 384, texture.height);

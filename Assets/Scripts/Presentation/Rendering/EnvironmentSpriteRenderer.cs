@@ -444,6 +444,14 @@ namespace CavesOfOoo.Rendering
             return _overlayTilemap.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
         }
 
+        internal bool NearbyMirrored(Cell cell, Entity owner, Vector3Int pos)
+        {
+            if (cell.Level == WalkLevel.Upper)
+                return upperObjects && upperObjects.GetTransformMatrix(pos).m00 < 0;
+            return _staticAfflictionBodies.TryGetValue(pos, out var body) &&
+                body.Cell == cell && body.Owner == owner && body.Mirrored;
+        }
+
         private Tilemap _flatGroundDecorationTilemap;
         private bool _reuseSurfaceLayers;
         private ZoneRenderer _flatStateOwner;
@@ -602,6 +610,8 @@ namespace CavesOfOoo.Rendering
         private void OnEnable()
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
+            EntityVisualHooks.AttackCallback += OnWildlifeAttack;
+            EntityVisualHooks.DamageCallback += OnWildlifeDamage;
             EntityVisualHooks.InteractionCallback += OnFeeding;
             // A short disable clears the observers. The same visible tiles
             // can still advance before a fresh paint replaces their bodies.
@@ -613,6 +623,8 @@ namespace CavesOfOoo.Rendering
         private void OnDisable()
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
+            EntityVisualHooks.AttackCallback -= OnWildlifeAttack;
+            EntityVisualHooks.DamageCallback -= OnWildlifeDamage;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();
             HideBloomSpores();
@@ -1437,6 +1449,7 @@ namespace CavesOfOoo.Rendering
             BeginFoliage(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
             // A body that vanishes and returns between two 12 Hz samples
             // would otherwise continue its old gesture through fog.
+            if (strikes.Count != 0 && AdvanceStrikes(Time.unscaledTimeAsDouble)) _lastAfflictionStep = -1;
             if (fieldArt != null)
                 foreach (var body in _staticAfflictionBodies.Values)
                     if (body.Watch != null && !PresentAt(body.Owner, body.Cell))

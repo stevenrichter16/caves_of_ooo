@@ -81,7 +81,7 @@ namespace CavesOfOoo.Rendering
                 Face(Relief,10,-1,7,0x835733,PeatWorksPalette.YardPorter);
                 Face(Relief,10,-1,10,0x772825,PeatWorksPalette.Snake);
                 Face(Relief,11,-1,8,0x254637,PeatWorksPalette.Adder);
-                Register(Relief,PeatWorksPalette.Toad,new Lid(3,11,10,0xa94828,3,2));
+                Register(Relief,PeatWorksPalette.Toad,new Lid(5,12,11,0xb22f2c,1,2));
                 Register(Relief,PeatWorksPalette.ReedFrog,new Lid(3,10,12,0x306d58,3,3));
                 Register(Relief,PeatWorksPalette.Banded,new Lid(4,10,11,0x913733,3,2));
                 Register(Relief,PeatWorksPalette.Gin,new Lid(3,9,11,0x397756,3,3));
@@ -100,6 +100,8 @@ namespace CavesOfOoo.Rendering
                 Face("reedback-grazer",2,-1,14,0x946235);
                 Face("shambler",10,-1,7,0x805775);
                 Face("maw-toad",8,12,13,0x896539);
+                Register("profile_maw_toad",0,new Lid(5,12,13,0xa36240,1,2));
+                Face("profile_glasspane_frog",11,-1,15,0x396144);
                 Register("reedfrog",0,new Lid(4,10,12,0x527035,2,2));
                 // The bandfrog faces diagonally. Its second eye is one row lower.
                 Register("bandfrog",0,new Lid(9,12,12,0x252a29,2,2,1));
@@ -143,6 +145,7 @@ namespace CavesOfOoo.Rendering
                 Square("pricklebrow_gecko",11,-1,4,0x25334d);
                 Square("wild_pricklebrow_gecko",12,-1,6,0x292760);
                 Pair("sky_sari",4,0xbaaa96);
+                Square("profile_sky_sari",10,-1,4,0xa7999e);
                 Square("riverwarden",2,-1,10,0x344632);
                 Square("wild_riverwarden",7,-1,7,0x243235,2);
                 Square("bloomed_warden",5,8,2,0x9e9fae);
@@ -159,6 +162,7 @@ namespace CavesOfOoo.Rendering
                 Pair("glowmaw",9,0xab783b);
                 Square("helmwood_frog",5,10,5,0x685737);
                 Square("summit_singer",5,10,5,0x5e6233);
+                Square("profile_summit_singer",4,12,4,0x945733);
                 Square("ice_wight",5,9,3,0x87a0ae);
                 Pair("jungle_ape",3,0x396034);
                 Square("jungle_stalker",13,-1,6,0x396034);

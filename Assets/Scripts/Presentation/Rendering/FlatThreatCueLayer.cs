@@ -16,8 +16,9 @@ namespace CavesOfOoo.Rendering
         const double Duration = .46;
 
         readonly List<SpriteRenderer> pool = new();
-        readonly Dictionary<Entity, (Cell cell, Matrix4x4 pose)> poses = new();
-        readonly List<(Entity actor, Cell from, Entity victim, Cell at, WildAttack kind, double time, Cell launch)> actions = new();
+        readonly Dictionary<Entity, (Cell cell, Matrix4x4 pose, int wing, int side)> poses = new();
+        readonly List<(Entity actor, Cell from, Entity victim, Cell at, WildAttack kind, double time,
+            Cell launch, bool hit, bool poised, Entity quarry, bool lethal, int side)> actions = new();
         static FlatThreatCueLayer posing;
         Tilemap world;
         Func<Zone> zoneSource;
@@ -54,18 +55,22 @@ namespace CavesOfOoo.Rendering
         {
             WildAttackHooks.Played -= Capture;
             WildAttackHooks.Played += Capture;
+            EntityVisualHooks.DamageCallback -= ConfirmDive;
+            EntityVisualHooks.DamageCallback += ConfirmDive;
         }
 
         void OnEnable() { if (zoneSource != null) Bind(); }
         void OnDisable()
         {
             WildAttackHooks.Played -= Capture;
+            EntityVisualHooks.DamageCallback -= ConfirmDive;
             Clear();
         }
 
         void Clear()
         {
             if (posing == this) posing = null;
+            approaches.Clear(); previousApproaches.Clear(); flying = false;
             poses.Clear(); actions.Clear(); observed = null; frame = -1;
             ink?.Hide();
             for (int i = 0; i < shown; i++) pool[i].enabled = false;
@@ -83,15 +88,29 @@ namespace CavesOfOoo.Rendering
                 || !at.IsVisible || !at.Explored) return;
             var from = zone.GetEntityCell(actor);
             if (!Body(actor,from) || victim != null && !Body(victim,at)) return;
+            Entity quarry = null;
+            if (kind == WildAttack.Dive && actor.BlueprintName == "SkySari" && from.Level == WalkLevel.Ground)
+            {
+                quarry = actor.GetPart<StoopPart>()?.Quarry;
+                if (quarry == null || zone.GetEntityCell(quarry) != at || !Body(quarry,at)) return;
+            }
             if (observed != zone) { Clear(); observed = zone; }
             for (int i = actions.Count-1; i >= 0; --i)
                 if (actions[i].actor == actor && actions[i].victim == victim) actions.RemoveAt(i);
             // The simulation has landed already. Start from the last hover
             // the player actually saw, never a hidden point on the map.
             Cell launch = null;
+            int side = at.X < from.X ? -1 : 1;
             if (kind is WildAttack.Dive or WildAttack.Miss && poses.TryGetValue(actor,out var hover)
-                && hover.cell != from && ClearFlight(hover.cell,at)) launch = hover.cell;
-            actions.Add((actor,from,victim,at,kind,Time.unscaledTimeAsDouble,launch));
+                && hover.cell != from && ClearFlight(hover.cell,at))
+            {
+                launch = hover.cell;
+                if (hover.side != 0) side = hover.side;
+            }
+            bool poised = approaches.TryGetValue(actor, out var climb) && climb.from == launch &&
+                climb.mark == at && climb.ready;
+            approaches.Remove(actor);
+            actions.Add((actor,from,victim,at,kind,Time.unscaledTimeAsDouble,launch,false,poised,quarry,false,side));
             frame = -1;
         }
 
@@ -108,7 +127,13 @@ namespace CavesOfOoo.Rendering
             frame = next;
             float time = (float)(next/(double)Hz);
             int previous = shown;
+            bool hadFlight = flying;
+            flying = false;
             shown = 0; poses.Clear(); drewInk = false;
+
+            // Only this presentation can renew an approach. A second bird in
+            // view cannot hold a hidden or absent bird at the top of its arc.
+            (previousApproaches, approaches) = (approaches, previousApproaches);
 
             var birds = zone.GetReadOnlyEntitiesWithPart<StoopPart>();
             for (int i = 0; i < birds.Count; i++)
@@ -123,10 +148,13 @@ namespace CavesOfOoo.Rendering
                 if (Body(bird,from))
                 {
                     float beat = Mathf.Sin(10*time);
-                    Pose(bird,from,0,-3-beat,6*Mathf.Sin(4*time),1+.11f*beat,1-.06f*beat);
+                    if (bird.BlueprintName == "SkySari" && from.Level == WalkLevel.Ground)
+                        ApproachMark(bird,from,cell,stoop.Countdown == 1,now,beat);
+                    else Pose(bird,from,0,-3-beat,6*Mathf.Sin(4*time),1+.11f*beat,1-.06f*beat);
                 }
             }
             for (int i = shown; i < previous; i++) pool[i].enabled = false;
+            previousApproaches.Clear();
 
             for (int i = actions.Count-1; i >= 0; --i)
             {
@@ -135,9 +163,15 @@ namespace CavesOfOoo.Rendering
                 if (age >= Duration + (a.launch == null ? 0 : Approach) || !a.at.IsVisible || !a.at.Explored ||
                     a.launch != null && age < Approach && !ClearFlight(a.launch,a.at) ||
                     zone.GetEntityCell(a.actor) != a.from || !Body(a.actor,a.from)
+                    || a.quarry != null && !AtMark(a.quarry,a.at,a.lethal)
                     || a.victim != null && (zone.GetEntityCell(a.victim) != a.at || !Body(a.victim,a.at)))
                     actions.RemoveAt(i);
-                else if (a.victim == null) Dive(a.actor,a.from,a.at,a.kind,(float)age,a.launch);
+                else if (a.victim == null)
+                {
+                    if (a.actor.BlueprintName == "SkySari" && a.from.Level == WalkLevel.Ground)
+                        EagleStrike(a.actor,a.from,a.at,a.kind,(float)age,a.launch,a.hit,a.poised,a.side);
+                    else Dive(a.actor,a.from,a.at,a.kind,(float)age,a.launch);
+                }
             }
 
             // The hold remains visible between turns and after loading a save.
@@ -165,6 +199,7 @@ namespace CavesOfOoo.Rendering
             }
             if (poses.Count != 0) posing = this;
             else if (posing == this) posing = null;
+            if (flying || hadFlight) FlightFrame = Time.frameCount;
             if (drewInk) ink.Submit(); else ink?.Hide();
         }
 

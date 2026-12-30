@@ -13,8 +13,11 @@ namespace CavesOfOoo.Rendering
             public Entity Owner;
             public Tile Tile, Source;
             public Sprite Uninjured, CombatSprite;
-            public string Sheet;
+            public string Sheet, Profile;
+            public int StrikeRow;
+            public Vector3 StrikeOffset;
             public FieldBehaviorArt.Watch Watch;
+            public bool Mirrored;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -25,6 +28,7 @@ namespace CavesOfOoo.Rendering
         private sealed class TileWalk
         {
             public Cell Cell;
+            public StaticAfflictionBody Departure;
             public CellStride Stride;
             public float Started;
         }
@@ -117,6 +121,7 @@ namespace CavesOfOoo.Rendering
         // existing tile and eyelids together without introducing a second body.
         internal void MoveTileActor(Entity owner, Zone zone, int x, int y, int toX, int toY, bool forced)
         {
+            if (strikes.Count != 0) CancelStrike(owner);
             Vector3Int old = new(x, Zone.Height - 1 - y, 0);
             Cell cell = zone.GetEntityCell(owner);
             if (!RenderingEnabled || !FlatPixelGreyboxEnabled || forced || cell == null
@@ -135,6 +140,7 @@ namespace CavesOfOoo.Rendering
             float age = _walkClock - walk.Started;
             var offset = walk.Stride.Offset(age);
             walk.Stride.Start(CellStride.IsSmall(owner), step, offset - step, age);
+            walk.Departure = painted.StrikeRow >= 0 ? painted : null;
             walk.Cell = cell;
             walk.Started = _walkClock;
         }
@@ -150,6 +156,7 @@ namespace CavesOfOoo.Rendering
             if (!_tileWalks.TryGetValue(owner, out var walk)) _tileWalks[owner] = walk = new TileWalk();
             else if (walk.Cell == start) offset += walk.Stride.Offset(_walkClock - walk.Started);
             walk.Stride.StartSlip(path, CellStride.IsSmall(owner), pitch, offset);
+            walk.Departure = null;
             walk.Cell = end;
             walk.Started = _walkClock;
         }
@@ -196,7 +203,12 @@ namespace CavesOfOoo.Rendering
                 Last = _overlayTilemap.GetTransformMatrix(pos),
             };
             body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
-            if (body.Sheet != null)
+            body.Profile = body.Sheet ?? WildlifeStrikeArt.Profile(owner, tile.sprite);
+            body.StrikeRow = WildlifeStrikeArt.Row(body.Profile);
+            if (body.StrikeRow < 0 && strikes.Count != 0) CancelStrike(owner);
+            if (body.StrikeRow >= 0)
+                (strikeArt ??= new WildlifeStrikeArt()).Prepare(body.StrikeRow);
+            if (body.Profile != null)
             {
                 body.Watch = (fieldArt ??= new FieldBehaviorArt()).Observe(owner);
                 // Start lazily, even on the first paint to encounter wildlife.
@@ -233,7 +245,15 @@ namespace CavesOfOoo.Rendering
                 scale = push.Scale;
                 return push.Centre;
             }
-            if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell) return Vector3.zero;
+            if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell)
+            {
+                // The interaction outline borrows the same posed sprite and offset.
+                if (strikes.Count == 0 && !FlatThreatCueLayer.HasPoses || cell.Level != WalkLevel.Ground)
+                    return Vector3.zero;
+                var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
+                return _staticAfflictionBodies.TryGetValue(pos, out var body) &&
+                    body.Owner == owner && body.Cell == cell ? body.StrikeOffset : Vector3.zero;
+            }
             Vector3 offset = walk.Stride.Offset(_walkClock - walk.Started);
             rotation = walk.Stride.Rotation;
             scale = walk.Stride.Scale;
@@ -263,6 +283,8 @@ namespace CavesOfOoo.Rendering
             _bodyFrame = frame;
             int step = AfflictionPose.ClockStep;
             if (AdvanceWildlife(CellStride.FrameDelta)) _lastAfflictionStep = -1;
+            if (frame == FlatThreatCueLayer.FlightFrame) _lastAfflictionStep = -1;
+            if (strikes.Count != 0 && AdvanceStrikes(Time.unscaledTimeAsDouble)) _lastAfflictionStep = -1;
             bool refreshAll = _lastAfflictionStep != step;
             AdvanceStaticAfflictions(step);
             if (_tileWalks.Count == 0) return;
@@ -306,9 +328,24 @@ namespace CavesOfOoo.Rendering
             bool moving = walking || pushed;
             bool contact = _struck.Cell == body.Cell && _struck.Owner == body.Owner;
             float gait = walking && walk.Stride.Active ? (_walkClock - walk.Started) / walk.Stride.Duration : -1;
-            bool west = body.Owner.GetPart<RenderPart>()?.VisualFacing == EntityVisualFacing.West;
+            var direction = body.Owner.GetPart<RenderPart>()?.VisualFacing ?? EntityVisualFacing.South;
+            int airSide = 0;
+            int wing = body.StrikeRow == 0 && !moving && !contact
+                ? FlatThreatCueLayer.Wing(body.Owner, body.Cell, out airSide) : -1;
+            if (wing >= 0 && airSide != 0)
+                direction = airSide < 0 ? EntityVisualFacing.West : EntityVisualFacing.East;
+            bool mirrored = contact ? _struck.Mirrored :
+                body.Watch != null && body.Watch.Face(body.Profile, direction);
+            if (mirrored != body.Mirrored)
+            {
+                // Mirror about the cell centre. Leave the authored pivot and
+                // any archway height in place, then apply movement in world space.
+                body.Mirrored = mirrored;
+                body.Base.SetColumn(0, -body.Base.GetColumn(0));
+            }
+            bool west = body.Watch is { HasProfile: true } ? body.Watch.West : direction == EntityVisualFacing.West;
             var wound = pushed || contact ? WoundedPose.Posture.None :
-                WoundedPose.Select(body.Owner, step, gait, west);
+                WoundedPose.Select(body.Owner, step, gait, west != mirrored);
             Matrix4x4 threat = Matrix4x4.identity;
             bool acting = !moving && !contact && FlatThreatCueLayer.HasPoses &&
                 FlatThreatCueLayer.TryPose(body.Owner, body.Cell, out threat);
@@ -320,8 +357,21 @@ namespace CavesOfOoo.Rendering
             }
             bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
-            Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite) : null;
-            if (body.Watch != null)
+            body.StrikeOffset = Vector3.zero;
+            Tile gesture = body.StrikeRow >= 0 && strikes.Count != 0 ?
+                StrikeFrame(body, free, out body.StrikeOffset) : null;
+            if (wing >= 0 && acting)
+            {
+                // The wing already contains the talons. Carry one translation
+                // into both the tile and its rim, including a missed dive.
+                body.StrikeOffset = threat.GetColumn(3);
+                threat.m03 = threat.m13 = 0;
+                if (active == BodyAffliction.None && wound == WoundedPose.Posture.None &&
+                    LimbSilhouette.Missing(body.Owner) == 0)
+                    gesture = strikeArt.Frame(WildlifeStrikeArt.Flight, wing);
+            }
+            if (!gesture && free) gesture = WildlifeFrame(body.Owner, body.Source.sprite, body.Mirrored);
+            if (body.Sheet != null)
             {
                 var idle = IdleBehavior(body, step, free && !gesture);
                 if (idle) gesture = idle;
@@ -337,6 +387,7 @@ namespace CavesOfOoo.Rendering
                 active = BodyAffliction.None;
                 moving = false;
                 acting = false;
+                body.StrikeOffset = Vector3.zero;
             }
             else if (!contact)
             {
@@ -348,6 +399,9 @@ namespace CavesOfOoo.Rendering
                 if (body.Tile != picture)
                 {
                     PaintSurfaceLayer(_overlayTilemap, pos, picture, _overlayTilemap.GetColor(pos));
+                    // A tile swap may restore the base matrix. A skipped
+                    // recovery must not leave a lid at the attack offset.
+                    body.Last = _overlayTilemap.GetTransformMatrix(pos);
                     // A stationary eyelid must never float over a lowered head.
                     if (body.Lids >= 0 && (picture == body.Source || body.Tile == body.Source))
                         StationaryLids(pos, picture == body.Source ? body.Lids : -1);
@@ -355,10 +409,10 @@ namespace CavesOfOoo.Rendering
                     // Only those gestures need the underlying silhouette at contact.
                     body.CombatSprite = gesture ? body.Source.sprite : picture.sprite;
                     body.Tile = picture;
-                    body.Last = _overlayTilemap.GetTransformMatrix(pos);
                 }
             }
             Matrix4x4 next = AfflictionPose.Sample(active, step).Matrix * body.Base;
+            if (body.StrikeOffset != Vector3.zero) next = Matrix4x4.Translate(body.StrikeOffset) * next;
             if (acting) next = threat * next;
             if (moving)
             {
