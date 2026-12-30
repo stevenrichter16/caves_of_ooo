@@ -240,13 +240,18 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     half n=field(q,wind*s*(high?10:6));
                     half rim=smoothstep(.54,.82,n);
                     a=smoothstep(.43,.84,n)*(high?.35:.18);
-                    // Let dark wings and the snake's jaw hold through a
+                    // Let dark wings and the reptiles' jaws hold through a
                     // passing summit bank. Ease back to the ordinary cloud
                     // before the edge of this visible cell.
                     if (high && sampleCell.b > .5)
                     {
                         float2 local=(uv-cell)*_MainTex_TexelSize.zw;
-                        a*=lerp(.19,1,smoothstep(.055,.25,dot(local,local)));
+                        // The squat gecko spans the width of the cell. Keep
+                        // both low elbows readable and feather the last pixels.
+                        if (sampleCell.g > .5)
+                            a*=lerp(.04,1,smoothstep(.30,.50,max(abs(local.x),abs(local.y))));
+                        else
+                            a*=lerp(.19,1,smoothstep(.055,.25,dot(local,local)));
                     }
                     rgb=high ? lerp(half3(.32,.50,.60),half3(.84,.93,.94),rim)
                              : lerp(half3(.13,.25,.23),half3(.36,.53,.46),rim);

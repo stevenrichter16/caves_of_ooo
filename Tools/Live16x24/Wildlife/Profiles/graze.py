@@ -325,7 +325,27 @@ _SMALL_DOWN = (
 )
 
 
-def _bank(inks, field, take, north, held):
+# In open ground the cheek takes the weight of the shove. The near
+# ear follows the upper lid. Keep the bright nose level with the boot.
+_BROW = (
+    "kkkkk...kk..kk/kggpgkkkkfkkfk/kggggsskksssfk/kkdgkkwkffffhk/"
+    ".kkkhkkkfffhkk/..kkghfffffhk/...kkhhffhhk/.....kkhhhk/.......kkk"
+)
+_SHEAR = (
+    "kkkkk...hh..h/ksssfffffhhfh/hsgggfgffffh/hssfgkfffffh/"
+    ".hhdfffffghh/..hhffffffhh/...hhhhfffh/.....hhhh"
+)
+_PRESS = (
+    "........kk..kk/........kfkkfk/.......ksfffhk/......kksfffhk/"
+    ".....kkswkkffhk/...kkkfffffhkk/.kkpppggffhk/kgggggghhkk/kdgdsdhkk/kkkkkkk"
+)
+_CROWN = (
+    "........h..hh/.......hffgfh/......hhffgh/.....hffkffh/"
+    "...hhfffffgfh/.hhgffgfffhh/kfffgsssddh/kssssdhdhh/kkkkkkk"
+)
+
+
+def _bank(inks, field, take, north, held, open_corner=False):
     pic = Image.new("RGBA", (32, 32))
     # A narrow transfer across the unoccupied corner. Keep the upper
     # shoulder broad. Pay for the last inch with a step onto the forefeet.
@@ -343,7 +363,7 @@ def _bank(inks, field, take, north, held):
             _draw(pic, inks, x + 1, 8 + level, _FIELD_REEDS["back" if not held else "set"])
             _draw(pic, inks, 16, 18, "kghk/kffk/kffk/.kfk/.kfk/.kfk/kkk")
             _draw(pic, inks, 22, 18, "khhk/kfhk/.kfk/.kfk/..fk/..fk")
-            _draw(pic, inks, 5, 5, _FIELD_UP)
+            _draw(pic, inks, 5, 5, _BROW if open_corner else _FIELD_UP)
             if held:
                 _draw(pic, inks, 12, 10, ".fffh/ghhfh/.hhdh")
             if take == 1:
@@ -361,7 +381,7 @@ def _bank(inks, field, take, north, held):
             _draw(pic, inks, x, 10 + level, _SMALL_REEDS["back" if not held else "set"])
             _draw(pic, inks, 17, 17, "fgfh/hffh/.hfh/.hfh/..fh/..kk")
             _draw(pic, inks, 22, 17, "ffhh/hffh/.hfh/.hfh/..fh/..fh")
-            _draw(pic, inks, 5, 5, _SMALL_UP)
+            _draw(pic, inks, 5, 5, _SHEAR if open_corner else _SMALL_UP)
             if held:
                 _draw(pic, inks, 13, 10, "ggfh/hffh/.hhf")
             if take == 2:
@@ -377,7 +397,7 @@ def _bank(inks, field, take, north, held):
                 "...kffffffk/..kffffhhhk/.kfffffhhhk/kfffhffhhhk/"
                 "kfhhhhhddk/khhffhhkk/kkhhhddk/.kkhkk")
             _draw(pic, inks, 18, 15, "..khm/.kfhk/kfhk/kfk/kfk/kfk/.fk/.fk/kkk")
-            _draw(pic, inks, 5, 18, _FIELD_DOWN)
+            _draw(pic, inks, 5, 18, _PRESS if open_corner else _FIELD_DOWN)
             if held:
                 _draw(pic, inks, 12, 21, "kffh/kwkf/kkhf/ghk")
             if take == 1:
@@ -394,7 +414,7 @@ def _bank(inks, field, take, north, held):
                 "...hffffh/..hffffffh/.hfffffffh/hfffffffh/"
                 "hfffffhh/hfffffh/hffffh/.hhfh/..hh")
             _draw(pic, inks, 18, 15, ".hfgh/hffh/hfh/hfh/.fh/.fh/.fh/.kk")
-            _draw(pic, inks, 5, 19, _SMALL_DOWN)
+            _draw(pic, inks, 5, 19, _CROWN if open_corner else _SMALL_DOWN)
             if held:
                 _draw(pic, inks, 13, 21, "ggf/kkf/hfh")
             if take == 2:
@@ -403,7 +423,7 @@ def _bank(inks, field, take, north, held):
 
 
 def frames(name, centered_body, take=0):
-    """Twenty-one 32 px cels. Take 0 braces, 1 lifts, 2 turns the cheek."""
+    """Twenty-five 32 px cels. Take 0 braces, 1 lifts, 2 turns the cheek."""
     assert name in ("ReedbackGrazer", "ReedbackGrazer-Field", "ReedbackGrazer-Field-Night")
     assert centered_body.mode == "RGBA" and centered_body.size == (32, 32)
     assert take in (0, 1, 2)
@@ -431,4 +451,7 @@ def frames(name, centered_body, take=0):
         else:
             pic = _profile(inks, field, take, cel)
         result.append(pic)
+    for held in (False, True):
+        for north in (True, False):
+            result.append(_bank(inks, field, take, north, held, open_corner=True))
     return result

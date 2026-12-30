@@ -141,12 +141,13 @@ namespace CavesOfOoo.Rendering
 
         // Use the authored turn and a brief displacement in whole game pixels.
         // The center of the struck tile stays where the simulation put it.
-        internal static int StrikeCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
+        internal static int StrikeCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset,
+            bool openCorner = false)
         {
             offset = Vector3.zero;
             if (phase < 0 || phase > 4) return -1;
             if (row >= WildlifeStrikeArt.Grazer)
-                return FollowThroughCel(row, phase, hit, dx, dy, west, out offset);
+                return FollowThroughCel(row, phase, hit, dx, dy, west, openCorner, out offset);
             if (row >= WildlifeStrikeArt.Viper)
                 return RiposteCel(row, phase, hit, dx, dy, west, out offset);
             // The hound rests facing right, the steward facing left. Turn
@@ -275,7 +276,8 @@ namespace CavesOfOoo.Rendering
         // These drawings face left for a lateral contact, with separate
         // foreshortened views for the high, low and diagonal reaches. The
         // second beat closes the jaw or flattens the palm against the target.
-        static int FollowThroughCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
+        static int FollowThroughCel(int row, int phase, bool hit, int dx, int dy, bool west, bool openCorner,
+            out Vector3 offset)
         {
             offset = Vector3.zero;
             bool frontal = row is >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin;
@@ -301,6 +303,7 @@ namespace CavesOfOoo.Rendering
                 _ => new(0, -4 * dy)
             };
             offset = new Vector3(step.x, step.y, 0) / 16f;
+            if (!straight && openCorner) return 21 + 2 * phase + (high ? 0 : 1);
             if (phase == 0) return (straight ? 7 : 10) + (high ? 0 : 1);
             return straight ? high ? 9 : 18 : high ? 20 : 19;
         }
@@ -407,7 +410,12 @@ namespace CavesOfOoo.Rendering
                 // without the clamp. A damaging second hand keeps the clamp.
                 bool stopped = body.StrikeRow >= WildlifeStrikeArt.Hound && s.Landed && !s.Hit;
                 int phase = stopped && s.Phase == 1 ? 2 : s.Phase;
-                int cel = StrikeCel(body.StrikeRow, phase, s.Hit || stopped, dx, dy, west, out offset);
+                // Only spread the jaw or palm when both flanking cells are
+                // in view and free of other bodies. Recheck on the press.
+                bool open = body.StrikeRow >= WildlifeStrikeArt.Grazer && phase < 2 &&
+                    (s.Hit || stopped) && dx != 0 && dy != 0 &&
+                    !Crowded(s.From, s.From.X, s.To.Y) && !Crowded(s.From, s.To.X, s.From.Y);
+                int cel = StrikeCel(body.StrikeRow, phase, s.Hit || stopped, dx, dy, west, out offset, open);
                 if (body.StrikeRow >= WildlifeStrikeArt.Viper && phase == 0 && dy != 0 &&
                     s.Hit && !s.Lethal && s.Target.HasTag("Player"))
                 {

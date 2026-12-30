@@ -155,6 +155,12 @@ _DOWN_FOX = (
              "kmkkttk.kmk/kk.kmkk..kk/...kk.k"),
     (16, 8, ".....kk/....kiqk/....kqqk/...krork/..krrdk/.kordk/kdrdk"),
 )
+# Free diagonals lead with the shoulder and jaw. In a crowd the
+# narrow turn leaves room for bodies on either side of the target.
+_HIGH_FOX_OPEN = (7, 8, ".....kk/...kkohkk/..khoorrok/..khooorddk/..kqorrddkk/.ktkcrtttbk/"
+                   "kck.kttk.ktk/kmk..kk..kmk/kk...ktk..kk/.....kmk/.....kk")
+_LOW_FOX_OPEN = (12, 14, ".....kkk/...kkroork/..khoorrdk/..khoordtbk/..koorrk.tk/.kcordk..kmk/"
+                    "kcrtttk..kk/.kkkcbk/....kbk/....kck/....kmk/...kmk/...kk")
 _TURNS_FOX = {
     7: (*_UP_FOX, (10, 4, "...kk/...kek/.kkkek....k/kekkeek..kk/.ke.kee.kqk/"
                           ".kekdqqkork/..keqapkhrk/..kkqkhoork/...kqhoork/...kqordk")),
@@ -199,6 +205,24 @@ _TURNS_FOX = {
     17: (_BRUSH["curve"], _TRACKS["stand"], _BACK["compact"],
          (10, 13, "....k/...kk/...khk....k/...krkk..kk/..khhohkkqk/.kkphhork/kqeaqqrk/"
                   "keeeeqqk/keeeqkk/kqekk/kk")),
+    21: ((15, 9, ".....kk/....kiqk/....kiqk/...korok/.kkorrk/kdrddk/..kkk"),
+         _HIGH_FOX_OPEN,
+         (3, 3, ".......k/.kek...kk/.kek...khk...k/..keekkorkkkqk/...keeaakkhrk/"
+                ".kk.keekpkho/.kerdrkqhhoh/..keeeqqor/...kkkkqc")),
+    23: ((15, 8, "....kk/...kiqk/...kiqk/...korok/..korok/.korrdk/kdrddk/..kkk"),
+         _HIGH_FOX_OPEN,
+         (3, 3, ".......k/.kek..kk/.keek.khk...k/..keekkorkkqk/...keeakkkrok/...keekpkhoh/"
+                "....keeqhhor/.....kkqor/.......kc")),
+    22: ((17, 10, "...kk/..kiqk/..kiqk/.korok/korrk/kdrdk"),
+         _LOW_FOX_OPEN,
+         (3, 16, ".......k/.......kk/.......khk/.......kork....kk/.......khhhkkkqk/"
+                 "......khhohorok/.....kkkhhork/....kakpkroh/...keeaqqhqk/..keeedrqqk/"
+                 ".keek.krqk/kek..keeqk/kek...kkk")),
+    24: ((17, 11, "....kk/...kiqk/..kriqk/.korok/korrk/kdrdk"),
+         _LOW_FOX_OPEN,
+         (3, 16, ".......k/.......kk/.......khk/.......kork....kk/.......khhhkkkqk/"
+                 "......khhohorok/......kkhhork/.....kkkhhoh/....kakpkqh/...keeeqqck/"
+                 "..keeeqqkk/keeeeqk/kekk")),
 }
 
 
@@ -314,6 +338,13 @@ _SOUTHWEST = (
              ".kttkk..ak/......kack/......kkk"),
     (10, 14, "..ka/kka/ka/kaak"),
 )
+# Free diagonals lead with the shoulder and jaw. In a crowd the
+# narrow turn leaves room for bodies on either side of the target.
+_NORTHWEST_OPEN = (6, 9, "..........kk/.......kkack/.....kcccaak/...kkccaaatkk/.kkattattkaak/"
+                    "kaak.kak.ktaak/ka..kaak.ka.kack/kac.ka..ka...kack/....kac.kac..kaccf")
+_SOUTHWEST_OPEN = (12, 11, ".........acf/........ka/.......ka/......kak/.....kaak/....kccak.kk/"
+                      "...kccaakkak/..kcaattk.ak/.kaaattkk.kc/.kattk/..kkaak/.....kaak/"
+                      "......kak/.....kak/....kca")
 _TURNS_GECKO = {
     7: (*_LIFT, (9, 4, "....kk/..kkkak/..kckak/..ka.kak....f/.kaakrak...c/"
                        ".kcarraackc/..kakekcck/..kbmkaacck/.kssmktaccckc/.kbmk.kcaack.f/"
@@ -358,6 +389,20 @@ _TURNS_GECKO = {
     17: (_HIP["bend"], _ELBOW["point"], _STERNUM["whip"],
          (10, 13, "...f/....ck....f/....kck.kc/..kaaccck/.kakekaak/.kaaataak/"
                   "kcaatsmk/.kakbmk/.kak/..kk")),
+    21: (_NORTHWEST_OPEN,
+         (3, 3, ".......f/.kck..kc/.kck..kck....f/..kak.kcck.kc/...kaakkackc/.kk.kaakekac/"
+                ".kcarprttak/..kaacksmk/...kk.kbmk/.......kk")),
+    23: (_NORTHWEST_OPEN,
+         (3, 3, "......f/.kck..ck/.kcak.kck...f/..kcakcck.kc/...kaakkack/...kaakekac/"
+                "....kaaattk/.....kksmk/......kbmk/.......kk")),
+    22: (_SOUTHWEST_OPEN,
+         (3, 16, ".......f/.......ck/.......kck/.......kcck/.......kcck.....f/"
+                 "......kcaack..kc/.....kcaaakcc/....kaakekak/...kcaaatak/..kaaarpkmk/"
+                 ".kaakrrksmk/kak..kackbk/kak...kk")),
+    24: (_SOUTHWEST_OPEN,
+         (3, 16, ".......f/.......ck/.......kck/.......kcck/.......kcck.....f/"
+                 "......kcaack..kc/......kcaaakcc/.....kcaaak/....kaakekak/...kcaaatmk/"
+                 "..kaaatksmk/kaaaack.kk/kakk")),
 }
 
 
@@ -373,4 +418,4 @@ def frames(name, centered_body, take=0):
         raise ValueError(f"Unknown creature {name}")
     level = [draw(*step) for step in steps(take)]
     return (level[:4] + [ImageOps.mirror(centered_body)] + level[4:] +
-            [_paint(ink, *turns[i]) for i in range(7, 21)])
+            [_paint(ink, *turns[i]) for i in range(7, 25)])

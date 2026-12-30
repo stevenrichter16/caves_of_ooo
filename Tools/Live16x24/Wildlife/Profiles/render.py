@@ -124,7 +124,7 @@ def follow_through(take=None):
         ('Riverwarden', pool, 0),
         ('PrickleBrowGecko', pounce, 0),
     )
-    output = Image.new('RGBA', (21 * 32, len(lineup) * 32))
+    output = Image.new('RGBA', (25 * 32, len(lineup) * 32))
     for row, (name, artist, choice) in enumerate(lineup):
         with Image.open(OUT.parent / 'Wildlife' / (name + '.png')) as source:
             assert source.size == (576, 640)
@@ -132,7 +132,7 @@ def follow_through(take=None):
         # Leave the translucent ground shadow on its own tile.
         rest.paste((0, 0, 0, 0), mask=rest.getchannel('A').point(lambda a: 255 if a < 255 else 0))
         sequence = artist.frames(name, rest, choice if take is None else take)
-        assert len(sequence) == 21
+        assert len(sequence) == 25
         settled = sequence[4]
         if row in (1, 2, 3, 8):
             settled = settled.transpose(Image.Transpose.FLIP_LEFT_RIGHT)

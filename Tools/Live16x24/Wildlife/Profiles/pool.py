@@ -135,6 +135,22 @@ _LOWER_WEB = (
 )
 
 
+# Swing a wider elbow through an empty corner. Knuckles fan outward
+# before the elbow drops, with the forearm behind the near eye.
+_FAN = (
+    (1, 4, ".of#.of/.#fbaaffof/ofaaabaa#/..#oaad#/.of#baad#/"
+     "...#aad#/...#bad#/...#aad#/...#daa##/....#baaaad#/.....#baaad#/......#daad#/.......##"),
+    (1, 4, ".of##/.#fbaff#/ofaaaf#/..#oad#/.of#aad#/"
+     "...#aad#/...#bad#/...#aad#/...#daa##/....#baaaad#/.....#daaadd#/......#daad#/.......##"),
+)
+_FLAT = (
+    (1, 19, ".......#bad#/......#aaad#/.....#baad#/.....#baad#/....#aaad#/"
+     "...#baaad#/..#fbaaaofo/.#ofaabaf#/ofabaf#af/of#fof#/.of#"),
+    (1, 19, "........#bad#/.......#aad#/......#bad#/.....#baad#/....#aaad#/"
+     "...#baaadd#/..#faaaaofo/.#ofbaaf#/#fabaf#af/of#fof#/.of#"),
+)
+
+
 def _gin(body, marsh, take):
     ink = _gin_inks(body, marsh)
     face = body.crop((9, 14, 22, 21) if marsh else (10, 12, 22, 17))
@@ -180,7 +196,7 @@ def _gin(body, marsh, take):
     )[take]
     hit, push, release, collect = [side(*p) for p in blows]
 
-    def vault(gesture, press=False):
+    def vault(gesture, press=False, room=False):
         high = gesture in ("north", "rise")
         diagonal = gesture in ("rise", "drop")
         if diagonal:
@@ -191,14 +207,14 @@ def _gin(body, marsh, take):
                       (13, y + 1, _SUPPORT["bend"][2]))
                 # Keep the near eye clear. The wrist wraps around the
                 # outside edge and the elbow crosses below the iris.
-                _draw(out, ink, _UPPER_WEB[press])
+                _draw(out, ink, (_FAN if room else _UPPER_WEB)[press])
                 out.alpha_composite(face, (10, 8))
                 _draw(out, ink, (8, 12, "a#/.a#/..ad#/..#dad#/...###"))
             else:
                 _draw(out, ink, _STOOP[press], (9, 20, "#dwpwwwaa#/#aawwwad##/#daaadad##/.######"),
                       (17, 20, ".#ad#/#ad#/#od#/#ffo#"))
                 out.alpha_composite(face, (8, 21 - face.height))
-                _draw(out, ink, _LOWER_WEB[press])
+                _draw(out, ink, (_FLAT if room else _LOWER_WEB)[press])
             return out
         x = 17 if high else 16
         y = (11 + 2 * marsh if high else 16) + press
@@ -232,6 +248,8 @@ def _gin(body, marsh, take):
         side(16, 16, "high", "full", "plant", "tuck"),
         high_check(), high_check(True), low_check(), low_check(True),
         vault("south", True), vault("drop", True), vault("rise", True),
+        vault("rise", room=True), vault("drop", room=True),
+        vault("rise", True, True), vault("drop", True, True),
     ]
 
 
@@ -324,6 +342,22 @@ _RAKE = (
 )
 
 
+# Let the lower jaw scoop around the boot. Preserve an open pocket of
+# dark water between the teeth until the press.
+_GAPE = (
+    (1, 3, "..##/.#vh###/.#hhcch#/.#shhchh#/...L#L#hhr/#sL...#Lchcc#/"
+     ".#shL..mmmLbhb#/..#shLmmmm#bb#/...#hhrmmbrrb#/....#chhchrb#/.....######"),
+    (1, 3, "..##/.#vh###/.#hhcch#/#schhchh#/.#shL#Lhhr/..#shhmmchcc#/"
+     "...#shhL##bhb#/....#hchh#rbb#/.....#hcrrrcb#/......#hchrb#/.......####"),
+)
+_SEIZE = (
+    (1, 21, ".......#hhhr#/......#hhcrmm#/.....#hchLmmch#/...#hchLmmmcr#/"
+     "..#chhLmmmLcr#/.#hh#..mmLhr#/#vh#...Lshr#/#ch#.L#shr#/.##..shhr#/.....###"),
+    (1, 21, ".......#hhhr#/......#hhcrmm#/.....#hchLmmch#/...#hch##mmcr#/"
+     "..#chhLmLshr#/.#hhLmhshr#/#vh#Lshr#/#chhshr#/.#####"),
+)
+
+
 def _warden(body, take):
     ink = _inks(body, "#rbhQFcvLms", (
         (14, 12), (14, 13), (15, 13), (14, 14), (15, 15), (16, 15),
@@ -362,6 +396,8 @@ def _warden(body, take):
     south = (_DIVE, _DROP, 11, 16)
     rise = (_BEND, _SLOPE, 9, 8)
     drop = (_TURN, _RAKE, 8, 19)
+    gape = (_BEND, _GAPE, 9, 8)
+    seize = (_TURN, _SEIZE, 8, 19)
 
     hit, push, release, collect = [side(*p) for p in blows]
     return [
@@ -372,14 +408,16 @@ def _warden(body, take):
         steep(north, pull=4), side("twist", 13, 9, "watch", "back"),
         steep(south, pull=-4), side("heel", 12, 13, "watch", "curl"),
         steep(south, True), steep(drop, True), steep(rise, True),
+        steep(gape), steep(seize), steep(gape, True), steep(seize, True),
     ]
 
 
 def frames(name, centered_body, take=0):
-    """Return 21 cels at native pitch, authored to the west.
+    """Return 25 cels at native pitch, authored to the west.
 
     The hit and press pairs are W 0/1, N 7/9, S 8/18, NW 10/20 and SW
-    11/19. Use 2, 15 or 17 to release the same limb. The miss pairs are
+    11/19. With free flanks, use NW 21/23 and SW 22/24 instead.
+    Use 2, 15 or 17 to release the same limb. The miss pairs are
     W 5/6, high 14/15 and low 16/17, followed by 13. Gather on 3, then
     4 or 12 for the final change of facing before the regular idle body.
     """

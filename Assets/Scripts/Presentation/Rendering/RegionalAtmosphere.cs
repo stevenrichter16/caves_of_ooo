@@ -187,7 +187,12 @@ namespace CavesOfOoo.Rendering
                     if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat" or "SariSnake" or "PrickleBrowGecko")
                         && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
+                    {
                         next.b = 255;
+                        // The low gecko carries its brow and tail further
+                        // from the center. Green is unused by summit clouds.
+                        if (owner.BlueprintName == "PrickleBrowGecko") next.g = 255;
+                    }
                     ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
