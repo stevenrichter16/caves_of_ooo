@@ -8,11 +8,13 @@ namespace CavesOfOoo.Rendering
     // eagle, portraits, body replacements and shared icon sheets stay independent.
     internal sealed class WildlifeStrikeArt : System.IDisposable
     {
-        const int Size = 32, Columns = 10, Rows = 7;
-        const string Path = "Sprites/Live16x24/WildlifeProfiles/wildlife_strikes";
+        const int Size = 32, Columns = 10;
+        const string Folder = "Sprites/Live16x24/WildlifeProfiles/";
         internal const int Flight = 6;
+        internal const int Hound = 7, Steward = 8, Lantern = 9, Bat = 10, Spider = 11, Grove = 12;
+        const int Rows = Grove + 1;
         readonly Tile[] cels = new Tile[Columns * Rows];
-        readonly Texture2D sheet = Resources.Load<Texture2D>(Path);
+        Texture2D profiles, bites;
 
         internal static int Row(string profile) => profile switch
         {
@@ -25,15 +27,49 @@ namespace CavesOfOoo.Rendering
             _ => -1
         };
 
+        // Attack-only drawings never opt a resting or idling body into
+        // Watch.Face. First require the live idle owner's catalog match.
+        internal static int AttackRow(string profile, Sprite source)
+        {
+            int row = Row(profile);
+            if (row >= 0 || profile == null || !source) return row;
+            row = profile switch
+            {
+                "BrittleHound" => Hound,
+                "SimaSteward" => Steward,
+                "GroveLanternMoth" => Lantern,
+                "CaveBat" => Bat,
+                "GiantSpider" => Spider,
+                "GroveLanternMoth-Grove" => Grove,
+                _ => -1
+            };
+            if (row < 0) return -1;
+            var rect = source.rect;
+            var tex = source.texture;
+            if (source.pixelsPerUnit != 16 || source.pivot != rect.size * .5f) return -1;
+            // Only the hovering row belongs to this owner's normal catalog
+            // tile. Genuine fruit visits borrow other rows until the sip ends.
+            bool exact = row == Grove
+                ? tex.width == 192 && tex.height == 216 && rect == new Rect(176, 96, 16, 24)
+                : tex.width == 16 && tex.height == 16 && rect == new Rect(0, 0, 16, 16);
+            return exact ? row : -1;
+        }
+
         // Bake a row once, outside the combat callback. No texture reads or
         // transient material instances on a swing. The resource stays borrowed.
         internal void Prepare(int row)
         {
-            if ((uint)row >= Rows || cels[row * Columns] || !sheet ||
-                sheet.width != Columns * Size || sheet.height != Rows * Size) return;
+            if ((uint)row >= Rows || cels[row * Columns]) return;
+            bool profile = row <= Flight;
+            var sheet = profile
+                ? (profiles ??= Resources.Load<Texture2D>(Folder + "wildlife_strikes"))
+                : (bites ??= Resources.Load<Texture2D>(Folder + "wildlife_contacts"));
+            int count = profile ? Hound : Rows - Hound;
+            int line = profile ? row : row - Hound;
+            if (!sheet || sheet.width != Columns * Size || sheet.height != count * Size) return;
             for (int i = 0; i < (row == Flight ? 6 : Columns); ++i)
             {
-                var rect = new Rect(i * Size, sheet.height - (row + 1) * Size, Size, Size);
+                var rect = new Rect(i * Size, sheet.height - (line + 1) * Size, Size, Size);
                 var sprite = Sprite.Create(sheet, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
                 var tile = ScriptableObject.CreateInstance<Tile>();
                 tile.sprite = sprite;
@@ -48,6 +84,8 @@ namespace CavesOfOoo.Rendering
 
         internal Tile Frame(int row, int cel) => (uint)row < Rows && (uint)cel < Columns
             ? cels[row * Columns + cel] : null;
+
+        internal bool IsContact(Tile tile) => bites && tile && tile.sprite && tile.sprite.texture == bites;
 
         public void Dispose()
         {

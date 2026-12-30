@@ -75,14 +75,14 @@ namespace CavesOfOoo.Rendering
                     old.Cell is not { IsVisible: true, Explored: true }) return;
                 body = old;
             }
-            if (body.Watch is not { HasProfile: true }) return;
+            if (body.Watch == null || body.StrikeRow < 0) return;
             var other = zone.GetEntityCell(target);
             if (other is not { IsVisible: true, Explored: true } || other.Level != at.Level ||
                 !other.ShowsOccupant(target) || other.GetTopVisibleObject() != target) return;
             int dx = other.X - at.X, dy = other.Y - at.Y;
             if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != 1) return;
             body.Watch.Break();
-            if (dx != 0)
+            if (dx != 0 && body.Watch.HasProfile)
                 body.Watch.Face(body.Profile, dx < 0 ? EntityVisualFacing.West : EntityVisualFacing.East);
             BeginStrike(body, at, target, other);
             _lastAfflictionStep = -1;

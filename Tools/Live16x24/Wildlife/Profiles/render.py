@@ -5,12 +5,16 @@ The Peat Works body uses its existing regional ink table in PeatWorksFigures.cs.
 """
 import argparse
 import re
+import sys
 from pathlib import Path
 from PIL import Image
 import aviary
 import amphibians
+import fangs
 import maw
+import nocturne
 import talons
+import teeth
 import throat
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -30,6 +34,38 @@ def centered(body):
     frame = Image.new('RGBA', (32, 32))
     frame.paste(body, (8, 16 - body.height // 2))
     return frame
+
+
+def encounters(take=None):
+    # Only the contact drawings turn to face the target. The source bodies
+    # and all their field gestures retain their existing viewpoints.
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    try:
+        from wings import lantern_body
+    finally:
+        sys.path.pop(0)
+
+    def wild(name):
+        return Image.open(OUT.parent / 'Wildlife/Bodies' / ('wild_' + name + '.png')).convert('RGBA')
+
+    common = OUT.parent.parent / 'Environment/grove_lantern_moth.png'
+    lineup = (
+        ('BrittleHound', teeth, wild('brittle_hound'), 0),
+        ('SimaSteward', teeth, wild('sima_steward'), 1),
+        ('GroveLanternMoth', nocturne, Image.open(common).convert('RGBA'), 0),
+        ('CaveBat', nocturne, wild('cave_bat'), 0),
+        ('GiantSpider', fangs, wild('giant_spider'), 2),
+        ('GroveLanternMoth-Grove', nocturne, lantern_body(), 0),
+    )
+    output = Image.new('RGBA', (320, len(lineup) * 32))
+    for row, (name, artist, body, choice) in enumerate(lineup):
+        sequence = artist.frames(name, centered(body), choice if take is None else take)
+        assert len(sequence) == 10
+        for i, cel in enumerate(sequence):
+            assert cel.mode == 'RGBA' and cel.size == (32, 32)
+            assert set(cel.getchannel('A').tobytes()) == {0, 255}
+            output.paste(cel, (i * 32, row * 32))
+    return output
 
 
 def strikes(choice=None):
@@ -92,6 +128,7 @@ def main():
     print('Five native bodies and the Peat Works relief')
     if not args.bodies_only:
         write(OUT / 'wildlife_strikes.png', strikes(), args.check)
+        write(OUT / 'wildlife_contacts.png', encounters(), args.check)
 
 
 if __name__ == '__main__':

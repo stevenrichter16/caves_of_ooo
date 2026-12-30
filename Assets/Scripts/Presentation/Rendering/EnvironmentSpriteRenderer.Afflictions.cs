@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
             public int StrikeRow;
             public Vector3 StrikeOffset;
             public FieldBehaviorArt.Watch Watch;
-            public bool Mirrored;
+            public bool Mirrored, StrikeMirror;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -204,7 +204,7 @@ namespace CavesOfOoo.Rendering
             };
             body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
             body.Profile = body.Sheet ?? WildlifeStrikeArt.Profile(owner, tile.sprite);
-            body.StrikeRow = WildlifeStrikeArt.Row(body.Profile);
+            body.StrikeRow = WildlifeStrikeArt.AttackRow(body.Profile, tile.sprite);
             if (body.StrikeRow < 0 && strikes.Count != 0) CancelStrike(owner);
             if (body.StrikeRow >= 0)
                 (strikeArt ??= new WildlifeStrikeArt()).Prepare(body.StrikeRow);
@@ -358,6 +358,7 @@ namespace CavesOfOoo.Rendering
             bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
             body.StrikeOffset = Vector3.zero;
+            body.StrikeMirror = false;
             Tile gesture = body.StrikeRow >= 0 && strikes.Count != 0 ?
                 StrikeFrame(body, free, out body.StrikeOffset) : null;
             if (wing >= 0 && acting)
@@ -388,6 +389,7 @@ namespace CavesOfOoo.Rendering
                 moving = false;
                 acting = false;
                 body.StrikeOffset = Vector3.zero;
+                body.StrikeMirror = false;
             }
             else if (!contact)
             {
@@ -412,6 +414,9 @@ namespace CavesOfOoo.Rendering
                 }
             }
             Matrix4x4 next = AfflictionPose.Sample(active, step).Matrix * body.Base;
+            // A bite can face the other way without turning an existing
+            // standing pose, idle, or subsequent reaction to being hit.
+            if (body.StrikeMirror) next.SetColumn(0, -next.GetColumn(0));
             if (body.StrikeOffset != Vector3.zero) next = Matrix4x4.Translate(body.StrikeOffset) * next;
             if (acting) next = threat * next;
             if (moving)

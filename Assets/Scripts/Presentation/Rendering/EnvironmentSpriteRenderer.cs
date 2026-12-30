@@ -449,7 +449,7 @@ namespace CavesOfOoo.Rendering
             if (cell.Level == WalkLevel.Upper)
                 return upperObjects && upperObjects.GetTransformMatrix(pos).m00 < 0;
             return _staticAfflictionBodies.TryGetValue(pos, out var body) &&
-                body.Cell == cell && body.Owner == owner && body.Mirrored;
+                body.Cell == cell && body.Owner == owner && (body.Mirrored ^ body.StrikeMirror);
         }
 
         private Tilemap _flatGroundDecorationTilemap;

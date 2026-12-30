@@ -130,6 +130,18 @@ namespace CavesOfOoo.Rendering
                 _struck.Lethal |= lethal;
                 return;
             }
+            // Do not let a counterhit capture a transient, facing-specific
+            // bite at the resting pivot. Return the source to the same cell
+            // before recording the held pose for contact and release.
+            if (body.StrikeRow >= WildlifeStrikeArt.Hound && strikeArt.IsContact(body.Tile))
+            {
+                PaintSurfaceLayer(_overlayTilemap, pos, body.Source, _overlayTilemap.GetColor(pos));
+                _overlayTilemap.SetTransformMatrix(pos, body.Base);
+                body.Tile = body.Source;
+                body.Last = body.Base;
+                body.StrikeOffset = Vector3.zero;
+                body.StrikeMirror = false;
+            }
             _struck = new StruckTile {
                 Owner = target, Cell = cell, Position = pos, Tile = body.Tile, Lethal = lethal,
                 CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos),

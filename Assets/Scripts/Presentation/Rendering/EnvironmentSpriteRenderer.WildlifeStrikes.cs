@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
         struct Strike
         {
             internal Entity Actor, Target;
+            internal string ActionId;
             internal Cell From, To;
             internal double Started;
             internal int Frame, Phase;
@@ -39,6 +40,7 @@ namespace CavesOfOoo.Rendering
             strikes.Add(new Strike
             {
                 Actor = body.Owner, Target = target, From = from, To = to,
+                ActionId = MeleeStrikeScope.Current.ActionId,
                 Frame = Time.frameCount, Started = Time.unscaledTimeAsDouble
             });
         }
@@ -49,7 +51,10 @@ namespace CavesOfOoo.Rendering
             for (int i = strikes.Count - 1; i >= 0; --i)
             {
                 var s = strikes[i];
-                if (s.Actor != source || s.Target != target || s.Frame != Time.frameCount) continue;
+                // A poison or bleed tick may follow a miss during the same
+                // Unity frame. Count both hands, but only for this action.
+                if (s.Actor != source || s.Target != target || s.Frame != Time.frameCount ||
+                    s.ActionId != MeleeStrikeScope.Current.ActionId) continue;
                 s.Hit = true;
                 s.Lethal |= lethal;
                 strikes[i] = s;
@@ -103,6 +108,8 @@ namespace CavesOfOoo.Rendering
             offset = Vector3.zero;
             if (phase < 0 || phase > 4) return -1;
             if (phase >= 3) return phase;
+            if (row >= WildlifeStrikeArt.Hound)
+                return ContactCel(row, phase, hit, dx, dy, west, out offset);
             int side = west ? -1 : 1;
             if (!hit)
             {
@@ -142,6 +149,41 @@ namespace CavesOfOoo.Rendering
             return dy < 0 ? 7 : 8;
         }
 
+        // These poses already extend to the left side of the next cell.
+        // The opposite side of the traveler carries a pack. Leave a couple
+        // of pixels for it so the nose and bill stay visible on that side.
+        static int ContactCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
+        {
+            const int dog = WildlifeStrikeArt.Hound, bird = WildlifeStrikeArt.Steward;
+            const int bat = WildlifeStrikeArt.Bat, spider = WildlifeStrikeArt.Spider;
+            offset = Vector3.zero;
+            if (!hit) return phase < 2 ? 5 + phase : 2;
+            if (dy == 0)
+            {
+                int reach = west ? (row is dog or bird or bat ? 0 : -1) : -2;
+                offset.x = (phase == 0 ? reach : phase == 1 && !west ? -1 : 0) / 16f;
+                return phase;
+            }
+
+            // Hook, fangs, and the leading edge of a wing sit at different
+            // heights. Use the upper and lower drawings as the contact
+            // anchors, then gather the feet back underneath the body.
+            bool straight = dx == 0;
+            int side = west ? -1 : 1;
+            int x = straight ? (row == spider ? 5 : 6)
+                : dy < 0 ? (row is dog or bird or bat ? -3 : -4)
+                : row switch { dog => -6, bat or spider => -4, _ => -5 };
+            int y = dy < 0
+                ? row switch { dog or spider => -5, bird => straight ? -4 : -5,
+                    bat => straight ? -3 : -5, _ => straight ? -2 : -4 }
+                : straight ? row switch { dog or bird or spider => 8, bat => 6, _ => 7 }
+                : row == spider ? 10 : 9;
+            float amount = phase == 0 ? 1 : phase == 1 ? .55f : .22f;
+            offset = new Vector3(-side * Mathf.Round(x * amount), -Mathf.Round(y * amount), 0) / 16f;
+            if (dy < 0) return phase == 0 ? 7 : 9;
+            return phase == 0 ? 8 : phase;
+        }
+
         Tile StrikeFrame(StaticAfflictionBody body, bool free, out Vector3 offset)
         {
             offset = Vector3.zero;
@@ -156,8 +198,15 @@ namespace CavesOfOoo.Rendering
                     strikes.RemoveAt(i);
                     return null;
                 }
-                int cel = StrikeCel(body.StrikeRow, s.Phase, s.Hit, s.To.X - s.From.X, s.To.Y - s.From.Y,
-                    body.Watch.West, out offset);
+                int dx = s.To.X - s.From.X;
+                int dy = s.To.Y - s.From.Y;
+                bool west = body.Watch.West;
+                if (body.StrikeRow >= WildlifeStrikeArt.Hound)
+                {
+                    west = dx < 0 || (dx == 0 && body.StrikeRow != WildlifeStrikeArt.Hound);
+                    body.StrikeMirror = !west;
+                }
+                int cel = StrikeCel(body.StrikeRow, s.Phase, s.Hit, dx, dy, west, out offset);
                 return strikeArt.Frame(body.StrikeRow, cel);
             }
             return null;
