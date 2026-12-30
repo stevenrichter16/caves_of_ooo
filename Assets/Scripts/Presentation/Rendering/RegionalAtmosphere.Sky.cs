@@ -57,8 +57,8 @@ namespace CavesOfOoo.Rendering
             // The sky takes as long to darken as the trees take to bend.
             var wind = new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0);
             skyMaterial.SetVector(Wind, wind);
-            if(openDesert) DesertLight(tick);
             float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
+            if(openDesert) DesertLight(tick,night,wind.z);
             float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
             if (region == BiomeType.Sodden)
             {
@@ -158,6 +158,7 @@ namespace CavesOfOoo.Rendering
             maskDirty |= changed;
             if (!outside || !any)
             {
+                ExposeFlats(false);
                 UnbindGroveBodies();
                 if (sky) sky.enabled = false;
                 return;
@@ -190,6 +191,7 @@ namespace CavesOfOoo.Rendering
                 maskDirty = false;
             }
 
+            ExposeFlats(openDesert);
             var mode = region switch
             {
                 BiomeType.Sodden => Sky.Fen,

@@ -141,8 +141,6 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     shade*=.33*(1+.28*rake)*(1-.61*wet)*(1-.48*night);
     // Cool air runs over the lee, with long gaps of raw sun. The band
     // drifts past the floor instead of breathing in the actor's spotlight.
-    float2 motion=_GroveDrift.xy;
-    float2 seed=p+_Air.ww;
     float2 wind=_Wind.xy;
     float along=dot(p,wind);
     float crosswind=dot(p-float2(0,size.y),float2(-wind.y,wind.x));
@@ -150,7 +148,6 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     float eddy=sin(.71*_Seconds-.39*phase-.017*crosswind);
     float front=1.93*_Seconds-phase+.58*eddy;
     half gust=smoothstep(-.55,1,sin(front+.42*sin(front)));
-    half cloud=tex2D(_Grain,(seed-motion*4)*float2(.0038,.0105)/64).g;
     float2 strata=float2(along-_Seconds*61,crosswind+eddy*3+_Air.w);
     half stream=tex2D(_Grain,strata*float2(.012,.085)/64).b;
     half grain=tex2D(_Grain,strata*float2(.028,.28)/64).r;
@@ -161,13 +158,9 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     half dust=_DesertSun.z>.5 ? 0 : openAir*(1-wet)*(.014+.19*gust)
         *smoothstep(.48,.89,stream*.7+grain*.3)*(1-.81*night);
     half heat=(1-rake)*(1-night)*(1-wet)*openAir*.075*gust*smoothstep(.69,.97,grain);
-    half amber=saturate(4*night*(1-night));
     half slip=step(.27,here.r)*step(here.r,.48);
-    half wash=wet*(.082+.26*cloud)*(1-.25*night);
-    half spill=(.025+.042*rake+.056*slip)*(.46+.54*cloud)*(1-wet)*(1-night);
-    half warm=rake*(.054+.17*amber)*(1-night)*(1-wet)*smoothstep(.19,.82,cloud);
-    half dusk=night*(.068+.060*cloud)*(.6+.4*stream);
-    half edge=slip*night*(.018+.029*cloud);
+    half skyGlow=night*(.011+.013*slip)*(.42+.58*stream);
+    half edge=slip*night*.015;
     half fire=0;
     if(openToEmbers(here))
     {
@@ -187,12 +180,11 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
         }
         fire=glow*(.095+.39*night);
     }
-    half3 hot=lerp(half3(1,.69,.40),half3(1,.33,.19),rake);
     half3 ice=half3(.004,.009,.043);
     half3 air=lerp(half3(.91,.62,.36),half3(.085,.155,.37),night);
     half3 silver=half3(.35,.48,.79);
-    half opacity=shade+wash+spill+warm+dusk+edge+fire+dust+heat;
-    half3 rgb=(ice*(shade+wash+dusk)+air*(dust+spill)+hot*warm+silver*edge
+    half opacity=skyGlow+shade+edge+fire+dust+heat;
+    half3 rgb=(ice*shade+air*(dust+skyGlow)+silver*edge
         +half3(1,.86,.63)*heat+half3(1,.27,.052)*fire)/max(.001,opacity);
-    return half4(rgb,min(.62,opacity));
+    return half4(rgb,min(.76,opacity));
 }

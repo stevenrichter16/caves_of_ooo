@@ -6,6 +6,10 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
         _Feet ("Traveler below the lip", Vector) = (-100,-100,0,0)
         _Plants ("Disclosed surfaces", 2D) = "black" {}
+        _OpenAir ("Visible sky", 2D) = "black" {}
+        _Grain ("Passing light", 2D) = "white" {}
+        _OpenLight ("World, cloud cover, dusk", Vector) = (0,0,0,-1)
+        _DesertSun ("Low light, side, rain, phase", Vector) = (0,1,0,0)
         _Sail ("First cloth tile, offset, dry", Vector) = (-32,0,0,0)
         _Wind ("Direction, strength, phase", Vector) = (1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
@@ -34,10 +38,16 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
             TEXTURE2D(_Plants);
             SAMPLER(sampler_Plants);
+            TEXTURE2D(_OpenAir); SAMPLER(sampler_OpenAir);
+            TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
+            #define DESERT_NOISE(uv) SAMPLE_TEXTURE2D(_Grain,sampler_Grain,uv)
+            #include "BeatingLight.cginc"
+            #undef DESERT_NOISE
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 float4 _Feet, _Wind, _Sail;
+                float4 _OpenLight, _DesertSun, _OpenAir_TexelSize;
                 float4 _Plants_TexelSize;
                 float4x4 _WorldToMap;
                 float _Seconds;
@@ -88,9 +98,21 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                     i.uv+=(float2(shifted-16*row,row)-atlas)*size*_MainTex_TexelSize.xy;
                 }
                 half4 bank=CommonUnlitFragment(i,i.color);
+                // Recover the owning cell from the source slice. A screen
+                // coordinate can lie one row north of the visible foot.
+                float2 cell=floor((p-float2(0,h+18))/float2(16,24));
+                if (_OpenLight.w>=0 && bank.a>.5)
+                {
+                    half4 air=SAMPLE_TEXTURE2D(_OpenAir,sampler_OpenAir,(cell+.5)*_OpenAir_TexelSize.xy);
+                    if(air.r>.59 && air.r<.69)
+                    {
+                        float2 surface=float2(p.x,_OpenAir_TexelSize.w*24-p.y+18);
+                        half3 light=openLight(surface,_OpenLight,_DesertSun.x,_DesertSun.y,0,1);
+                        bank.rgb*=light;
+                    }
+                }
                 if(_Sail.z>0 && h>=2 && h<7 && bank.a>.5)
                 {
-                    float2 cell=floor((p-float2(0,h+18))/float2(16,24));
                     float value=round(255*SAMPLE_TEXTURE2D(_Plants,sampler_Plants,(cell+.5)*_Plants_TexelSize.xy).a);
                     if(value==12)
                         bank.rgb=lerp(bank.rgb,half3(1,.84,.52)*i.color.rgb,.74h*Sand(p,h));

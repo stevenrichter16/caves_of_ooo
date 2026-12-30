@@ -1,0 +1,57 @@
+Shader "Hidden/CavesOfOoo/BeatingDaylight"
+{
+    Properties
+    {
+        [PerRendererData] _MainTex ("Open air", 2D) = "black" {}
+        _Grain ("Passing light", 2D) = "white" {}
+        _DesertSun ("Low light, side, rain, phase", Vector) = (0,1,0,0)
+        _OpenLight ("World, cloud cover, dusk", Vector) = (0,0,0,0)
+    }
+    SubShader
+    {
+        Tags { "Queue"="Transparent" "RenderType"="Transparent" }
+        Cull Off Lighting Off ZWrite Off
+        // The product of this light and the current drawing, preserving
+        // the target alpha. Additive glints stay in the ordinary sky pass.
+        Blend DstColor OneMinusSrcAlpha, Zero One
+        Pass
+        {
+            Tags { "LightMode"="Universal2D" }
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+            sampler2D _MainTex, _Grain;
+            float4 _MainTex_TexelSize, _DesertSun, _OpenLight;
+            #define DESERT_NOISE(uv) tex2D(_Grain,uv)
+            #include "BeatingLight.cginc"
+            struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
+            struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
+            Output vert(Input v)
+            {
+                Output o;
+                o.vertex=UnityObjectToClipPos(v.vertex);
+                o.uv=v.uv;
+                return o;
+            }
+            half4 frag(Output i):SV_Target
+            {
+                half4 here=tex2D(_MainTex,i.uv);
+                clip(here.a-.5);
+                // A real pool has its own surface light. Raised surfaces
+                // receive this field at their actual elevation instead.
+                clip(.57-here.r);
+                float2 size=_MainTex_TexelSize.zw*float2(16,24);
+                float2 p=floor(float2(i.uv.x,1-i.uv.y)*size)+.5;
+                int kind=(int)round(255*here.g);
+                half salt=step(.27,here.r)*step(here.r,.48);
+                half3 light=openLight(p,_OpenLight,_DesertSun.x,_DesertSun.y,salt,kind==7 ? 1 : kind==4 ? .58 : 0);
+                // Split off the neutral component so values above unity
+                // also work on eight-bit render targets.
+                half neutral=min(1,min(light.r,min(light.g,light.b)));
+                return half4(light-neutral,1-neutral);
+            }
+            ENDCG
+        }
+    }
+}

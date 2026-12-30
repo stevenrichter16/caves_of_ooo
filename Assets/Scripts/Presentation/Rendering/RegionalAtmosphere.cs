@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
             pixels?.Hide();
             if (vegetation) vegetation.HideWind();
             if (sky) sky.enabled = false;
+            ExposeFlats(false);
             window = -1;
             lastFrame = -1;
         }
@@ -82,6 +83,7 @@ namespace CavesOfOoo.Rendering
             active = region != BiomeType.Overwrit;
             mountain = region == BiomeType.Stump ? StumpBands.BandAt(p.x, p.y) : StumpBand.None;
             salt = Mix((uint)(p.x + p.y * WorldMap.Width + 1) ^ (uint)map.Seed * 131u);
+            skyOrigin = new Vector2(Width*p.x + (map.Seed & 1023),Height*p.y + ((map.Seed >> 10) & 1023));
             window = -1;
         }
 
@@ -180,6 +182,11 @@ namespace CavesOfOoo.Rendering
                 // grove light cannot become water or a break in the cloud.
                 Color32 next = fen || summit || openDesert ? default : sample;
                 next.a = open ? (byte)255 : (byte)0;
+                // Keep the drawn top of a visible canopy in the same light
+                // as its bank. Its covered ground admits no air. Both levels
+                // must be disclosed, even at the back of a raised surface.
+                if (!open && openDesert && hasDecks && shelter[key]!=0 && Exposed(current,cell,false) &&
+                    Exposed(current,current.GetCell(x,y,WalkLevel.Upper),false)) next.r=Raised;
                 if (open)
                 {
                     any = true;
@@ -293,6 +300,7 @@ namespace CavesOfOoo.Rendering
             if (sky) Release(sky.gameObject);
             if (skySprite) Release(skySprite);
             if (skyMaterial) Release(skyMaterial);
+            if (daylightMaterial) Release(daylightMaterial);
             if (mask) Release(mask);
             if (noise) Release(noise);
             ReleaseGroveDepth();

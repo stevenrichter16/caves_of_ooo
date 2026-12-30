@@ -9,7 +9,49 @@ namespace CavesOfOoo.Rendering
         // from fog or remembered terrain. The player may cover a real pool.
         bool openDesert;
         const byte Brine=255, WetGround=210, Raised=160, Mineral=96;
+        Vector2 skyOrigin;
         static readonly int DesertSun=Shader.PropertyToID("_DesertSun");
+        static readonly int OpenAir=Shader.PropertyToID("_OpenAir");
+        static readonly int OpenLight=Shader.PropertyToID("_OpenLight");
+
+        SpriteRenderer daylight;
+        Material daylightMaterial;
+
+        void ExposeFlats(bool enabled)
+        {
+            if (enabled && !daylight)
+            {
+                // Reuse the sky's exact geometry, point map and grain.
+                // Multiplying this field preserves dark contours. The sky
+                // itself still needs alpha blending for sand and glints.
+                var shader=Resources.Load<Shader>("BeatingDaylight");
+                if (shader)
+                {
+                    var layer=new GameObject("Open sunlight") { layer=sky.gameObject.layer };
+                    layer.transform.SetParent(sky.transform,false);
+                    daylight=layer.AddComponent<SpriteRenderer>();
+                    daylightMaterial=new Material(shader){hideFlags=HideFlags.HideAndDontSave};
+                    daylightMaterial.SetTexture("_Grain",noise);
+                    daylight.sharedMaterial=daylightMaterial;
+                    daylight.sprite=skySprite;
+                    daylight.sortingOrder=sky.sortingOrder;
+                }
+            }
+            if(daylight && daylight.enabled!=enabled) daylight.enabled=enabled;
+            if(openDesert) FitMasonryLight(enabled);
+        }
+
+        void FitMasonryLight(bool enabled)
+        {
+            if (!vegetation || vegetation.DesertMasonry(current) is not Material surface) return;
+            if (!enabled)
+            {
+                surface.SetVector(OpenLight,new Vector4(0,0,0,-1));
+                return;
+            }
+            surface.SetTexture(OpenAir,mask);
+            surface.SetTexture("_Grain",noise);
+        }
 
         void ExposedDesert(Cell cell,Entity owner,int slot,ref Color32 mark)
         {
@@ -78,15 +120,27 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        void DesertLight(int tick)
+        void DesertLight(int tick,float night,float wet)
         {
             // Rake from either side of Height. Smooth transitions are
             // uniforms only. Weather never advances the play clock.
             float day=WorldClock.TickOfDay(tick)/(2f*WorldClock.BandLengthTicks);
-            float sun=Mathf.Clamp01(Mathf.Sin(day*Mathf.PI));
+            float altitude=Mathf.Clamp01(Mathf.Sin(day*Mathf.PI));
             float side=Mathf.Cos(day*Mathf.PI);
-            float low=Mathf.SmoothStep(0,1,1-sun);
-            skyMaterial.SetVector(DesertSun,new Vector4(low,side,raining?1:0,salt%997));
+            float low=Mathf.SmoothStep(0,1,1-altitude);
+            var sun=new Vector4(low,side,raining?1:0,salt%997);
+            var weather=new Vector4(skyOrigin.x-(float)driftX*3.5f,skyOrigin.y-(float)driftY*3.5f,wet,night);
+            skyMaterial.SetVector(DesertSun,sun);
+            if (daylightMaterial)
+            {
+                daylightMaterial.SetVector(DesertSun,sun);
+                daylightMaterial.SetVector(OpenLight,weather);
+            }
+            if (vegetation.DesertMasonry(current) is Material surface)
+            {
+                surface.SetVector(DesertSun,sun);
+                surface.SetVector(OpenLight,weather);
+            }
         }
     }
 }

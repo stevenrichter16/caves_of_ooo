@@ -30,6 +30,27 @@ namespace CavesOfOoo.Rendering
         internal byte Palette { get; private set; }
         uint seed;
         int wind;
+        bool splitStrata;
+
+        static uint Address(int mapX,int mapY,int worldSeed)
+            => unchecked((uint)(worldSeed*421+mapX*7919+mapY*9403)^0x97a57307u);
+
+        // One family of wind-cut rock per group of neighboring Barrens.
+        // Rank addresses only, never open a neighbor to inspect its contents.
+        static bool BrokenStrata(int x,int y,int worldSeed)
+        {
+            uint own=WeatherPixels.Mix(Address(x,y,worldSeed));
+            for(int j=y-1;j<=y+1;j++)
+            for(int i=x-1;i<=x+1;i++)
+            {
+                if((i==x && j==y) || !WorldMapAuthoring.InBounds(i,j)) continue;
+                string id=WorldMap.ToZoneID(i,j);
+                if(BeatingCompositionPlan.IsWildernessZone(id) &&
+                    FormationSelector.For(BiomeType.Beating,id)==Formation.WindBarrens &&
+                    WeatherPixels.Mix(Address(i,j,worldSeed))>own) return false;
+            }
+            return true;
+        }
 
         // One byte per possible position, regardless of what lives there.
         // Choose stable variants for adjacent cells before anyone visits
@@ -43,7 +64,7 @@ namespace CavesOfOoo.Rendering
         // drawing. A single rock can carry either face of the broken seam.
         internal int FractureAt(int x,int y)
         {
-            if (Palette!=16) return -1;
+            if (!splitStrata) return -1;
             bool Bed(int start) => start>=0 && start+1<Zone.Width &&
                 RockAt(start,y)==6 && RockAt(start+1,y)>=4;
             return Bed(x) ? 0 : Bed(x-1) ? 1 : -1;
@@ -80,6 +101,7 @@ namespace CavesOfOoo.Rendering
         internal void Prepare(Zone zone)
         {
             Texture=null;
+            splitStrata=false;
             if (!FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)) return;
             var plan=BeatingCompositionPlan.Create(zone.ZoneID,WorldLocationContext.For(zone).WorldSeed);
             if (!plate)
@@ -98,7 +120,8 @@ namespace CavesOfOoo.Rendering
                 Formation.RuinField => 32, Formation.CaravanRoad => 40, _ => 0
             };
             var p=WorldMap.FromZoneID(plan.ZoneID);
-            seed=unchecked((uint)(plan.Seed*421 + p.x*7919 + p.y*9403) ^ 0x97a57307u);
+            seed=Address(p.x,p.y,plan.Seed);
+            splitStrata=plan.Formation==Formation.WindBarrens && BrokenStrata(p.x,p.y,plan.Seed);
             Distribute(seed);
             wind=plan.WindSide;
             Scour(plan);

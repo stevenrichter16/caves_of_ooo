@@ -19,6 +19,8 @@ namespace CavesOfOoo.Rendering
         private Tile upperShade;
         private bool cutaway;
         private Material groveBank;
+        internal Material DesertMasonry(Zone zone)
+            => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
         private Vector2 bankFocus;
         private static readonly int BankFeet=Shader.PropertyToID("_Feet");
 
