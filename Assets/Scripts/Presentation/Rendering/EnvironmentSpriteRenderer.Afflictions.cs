@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
             public int StrikeRow;
             public Vector3 StrikeOffset;
             public FieldBehaviorArt.Watch Watch;
-            public bool Mirrored, StrikeMirror, Dazed;
+            public bool Mirrored, StrikeMirror, Dazed, WetWarden;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -206,6 +206,7 @@ namespace CavesOfOoo.Rendering
             body.Profile = body.Sheet ?? WildlifeStrikeArt.Profile(owner, tile.sprite);
             body.StrikeRow = WildlifeStrikeArt.AttackRow(body.Profile, tile.sprite);
             body.Dazed = DazedAtRest(body);
+            body.WetWarden = WetWardenAtRest(body);
             if (body.StrikeRow < 0 && strikes.Count != 0) CancelStrike(owner);
             if (body.StrikeRow >= 0)
                 (strikeArt ??= new WildlifeStrikeArt()).Prepare(body.StrikeRow);
@@ -325,6 +326,9 @@ namespace CavesOfOoo.Rendering
             body.StrikeRow is >= WildlifeStrikeArt.Magpie and <= WildlifeStrikeArt.Gecko &&
             body.Owner.HasEffect<StunnedEffect>();
 
+        static bool WetWardenAtRest(StaticAfflictionBody body) =>
+            body.StrikeRow == WildlifeStrikeArt.Warden && body.Owner.HasEffect<WetEffect>();
+
         private void AdvanceStaticAfflictionBody(Vector3Int pos, StaticAfflictionBody body, int step)
         {
             BodyAffliction active = AfflictionPose.ForLivingActor(body.Owner);
@@ -360,13 +364,15 @@ namespace CavesOfOoo.Rendering
                 threat = jolt * threat;
                 acting = true;
             }
-            // Stun can expire between two player inputs without a move.
-            // Request the ordinary Render cue once when it changes.
+            // Stun and wetness can expire without a move. Ask for the
+            // regular Render cue once on change. Only stun blocks a strike.
             bool dazed = DazedAtRest(body);
-            if (body.Dazed != dazed && PresentAt(body.Owner, body.Cell))
+            bool wetWarden = WetWardenAtRest(body);
+            if ((body.Dazed != dazed || body.WetWarden != wetWarden) && PresentAt(body.Owner, body.Cell))
             {
                 body.Dazed = dazed;
-                ZoneRenderHooks.MarkCellDirty(body.Cell, "Wildlife stun");
+                body.WetWarden = wetWarden;
+                ZoneRenderHooks.MarkCellDirty(body.Cell, "Wildlife status tint");
             }
             bool free = !moving && !contact && !acting && !body.Dazed && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;

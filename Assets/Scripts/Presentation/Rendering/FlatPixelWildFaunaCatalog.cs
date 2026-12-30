@@ -550,7 +550,13 @@ namespace CavesOfOoo.Rendering
                     owner.BlueprintName is "Magpie" or "Furrowstalker" or "Riverwarden" or "PrickleBrowGecko" &&
                     source is StunnedEffect && source.Owner == owner &&
                     (source.Duration > 0 || source.Duration == Effect.DURATION_INDEFINITE);
-                if (tint != null && !afflicted && !severed && !dazed &&
+                // A Riverwarden can follow a freed traveler into water and
+                // seize again while wet. Keep the existing blue Render cue
+                // on its jaws. Neither a blue lookalike nor the elder qualifies.
+                bool wetWarden = tint == "&B" && owner.BlueprintName == "Riverwarden" &&
+                    source is WetEffect { Moisture: > 0f and <= 1f } && source.Owner == owner &&
+                    (source.Duration > 0 || source.Duration == Effect.DURATION_INDEFINITE);
+                if (tint != null && !afflicted && !severed && !dazed && !wetWarden &&
                     !(upperRole && SharedBodies[upperIndex].Bloom && tint == SharedBodies[upperIndex].Color)) return false;
             }
             if (owner.HasPart<SpatialFootprintPart>())
