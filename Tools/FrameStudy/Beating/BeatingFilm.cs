@@ -68,6 +68,20 @@ public sealed partial class GroveDepthFilm
         var takes=BeatingRun.Takes().ToList();
         bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
+        if(Option("INVENTORY")=="1")
+        {
+            var manager=(OverworldZoneManager)input.ZoneManager;
+            for(int y=0;y<WorldMap.Height;y++)
+            for(int x=0;x<WorldMap.Width;x++)
+            {
+                if(manager.WorldMap.GetBiome(x,y)!=BiomeType.Beating)continue;
+                InventoryOf(manager.GetZone(WorldMap.ToZoneID(x,y)));
+                yield return null;
+            }
+            File.WriteAllText(FileAt("marks.tsv"),"Inventory only, no images.\n");
+            BeatingRun.Finish(output);
+            yield break;
+        }
         if(atlas && (film || takes.Any(t=>t.Keys.Length!=0))) throw new ArgumentException("Survey is for stills only");
         using var marks=new StreamWriter(FileAt("marks.tsv")){AutoFlush=true};
         marks.WriteLine("name\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tvisible");
