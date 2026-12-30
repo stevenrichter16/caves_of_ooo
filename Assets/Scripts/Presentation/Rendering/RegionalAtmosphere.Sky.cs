@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         // Alpha is the visibility bit. In the grove RGB carries light from
         // disclosed columns only. The fen stores water, silhouettes and
         // living fire here. Neither pass samples the scene or the HUD.
-        enum Sky { Shade, Mist, Dust, Shafts, Cloud, Fen }
+        enum Sky { Shade, Mist, Dust, Shafts, Cloud, Fen, OpenDesert }
         SpriteRenderer sky;
         Sprite skySprite;
         Texture2D noise, mask;
@@ -57,6 +57,7 @@ namespace CavesOfOoo.Rendering
             // The sky takes as long to darken as the trees take to bend.
             var wind = new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0);
             skyMaterial.SetVector(Wind, wind);
+            if(openDesert) DesertLight(tick);
             float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
             float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
             if (region == BiomeType.Sodden)
@@ -192,6 +193,7 @@ namespace CavesOfOoo.Rendering
             var mode = region switch
             {
                 BiomeType.Sodden => Sky.Fen,
+                BiomeType.Beating when openDesert => Sky.OpenDesert,
                 BiomeType.Beating when !raining => Sky.Dust,
                 BiomeType.Grovelands => Sky.Shafts,
                 BiomeType.Stump when mountain == StumpBand.Summit => Sky.Cloud,

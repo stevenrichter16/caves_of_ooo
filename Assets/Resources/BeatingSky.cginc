@@ -1,0 +1,145 @@
+// Point-filtered disclosure comes before every light or reflection. Radiance
+// and visibility share the 80 x 25 open-air map, including the real live bed.
+float4 _DesertSun;
+
+half4 desertColumn(float2 center)
+{
+    if(any(center<=0) || any(center>=1)) return 0;
+    half4 value=tex2D(_MainTex,center);
+    return value.a>.5 ? value : 0;
+}
+
+half4 brineLight(float2 center,float2 p,float2 local,half water)
+{
+    if(water<.94) return 0;
+    float night=_GroveLight.x;
+    float wet=_Wind.z;
+    // Only a disclosed dry neighbor makes an edge. Isolated seeps keep
+    // their own, smaller contour, well clear of the long silver line.
+    float2 source=sign(_Wind.xy+float2(.002,.002));
+    float2 stepUV=_MainTex_TexelSize.xy;
+    float2 dist=lerp(float2(16,24)-local,local,step(0,source));
+    float fromY=0,fromX=0;
+    if(dist.y<10)
+    {
+        half4 bank=desertColumn(center+float2(0,source.y*stepUV.y));
+        if(bank.a>.5 && bank.r<.75)
+        {
+            half left=desertColumn(center-float2(stepUV.x,0)).r;
+            half right=desertColumn(center+float2(stepUV.x,0)).r;
+            if(max(left,right)>.94 && (left>.94 || local.x>3) && (right>.94 || local.x<13))
+                fromY=1;
+        }
+    }
+    if(dist.x<7 && abs(_Wind.x)>.41)
+    {
+        half4 bank=desertColumn(center-float2(source.x*stepUV.x,0));
+        if(bank.a>.5 && bank.r<.75 &&
+            (desertColumn(center-float2(0,stepUV.y)).r>.94 ||
+             desertColumn(center+float2(0,stepUV.y)).r>.94)) fromX=1;
+    }
+    // The long waterline holds for a moment as two ripple trains align.
+    // The crosswind bank keeps only short, occasional returns.
+    float time=_Seconds;
+    float seed=_DesertSun.w;
+    float advance=.025*(dot(p,_Wind.xy)-600*_Wind.y)+seed;
+    float front=1.93*time-advance;
+    float lane=sin(.84*time+.031*seed+.003*p.x);
+    half join=smoothstep(.54,.971,lane);
+    float slope=sin(.075*p.x-2.15*time+.12*seed);
+    float chop=sin(.22*p.x+2.80*time+.09*seed);
+    float h=floor(4.5+(slope+.60*chop)*(1.11-.90*join))+.5;
+    half slice=smoothstep(.04,.78,sin(.121*p.x-.8*time)+.48*chop+.20*sin(front)+join*.97);
+    half threadLight=(abs(dist.y-h)<.5 ? 1 : 0)*slice*fromY;
+    half echo=(abs(dist.y-h-3)<.5 ? 1 : 0)*fromY*smoothstep(.73,.94,sin(.24*p.x+1.7*time));
+    float rim=floor(3.6+.67*sin(.121*p.y+time))+.5;
+    half turn=(abs(dist.x-rim)<.5 ? 1 : 0)*fromX*smoothstep(.32,.82,sin(.16*p.y+.94*time));
+    half3 silver=lerp(half3(.38,.85,.82),half3(.59,.89,1),night);
+    half glint=(threadLight+.26*echo+.48*turn)*(.21+.77*join)*(.37+.63*night)*(1-.73*wet);
+    half wash=(fromY*max(0,1-abs(dist.y-4)*.18)+fromX*max(0,1-abs(dist.x-4)*.25))*.058*night*join;
+    return half4(silver,min(.92,glint+wash));
+}
+
+half castDesert(half4 column,float2 q,float lean,float stretch)
+{
+    int kind=(int)round(column.g*255);
+    if(kind==0 || column.a<.5) return 0;
+    bool slab=kind==4 || kind>=7;
+    float dy=q.y-(slab?23:20);
+    if(dy<0 || dy>14) return 0;
+    float tall=kind==2?.46:kind==1?.74:kind==6?.76:kind==7?.61:1;
+    float t=dy/(stretch*tall);
+    if(t>1) return 0;
+    float dx=q.x-8-dy*lean;
+    float span=slab ? 8 : kind==1 ? 7-4*t : kind==5 ? 2+step(.6,t)*3 :
+        kind==6 ? 5-2*t : kind==3 ? (t<.23?7:4) : 4;
+    if(kind==1) dx-=t*3.5;
+    if(kind==6 && t>.48 && dx>1 && dx<2.5) return 0;
+    if(kind==2 && abs(dx)>1 && frac(dx*.37+t*.82)>.45) return 0;
+    half cut=step(abs(dx),span);
+    return cut*(slab?.86:kind==2?.57:1)*(.98-.33*t);
+}
+
+half4 desert(float2 center,float2 uv,float2 size,half4 here)
+{
+    float2 p=float2(uv.x,1-uv.y)*size;
+    float2 local=p-floor(p/float2(16,24))*float2(16,24);
+    if(here.r>.77) return brineLight(center,p,local,here.r);
+    float night=_GroveLight.x;
+    float wet=_Wind.z;
+    float rake=_DesertSun.x;
+    float side=_DesertSun.y;
+    float2 stepUV=_MainTex_TexelSize.xy;
+    float reach=4.5+9*rake;
+    float lean=.31+side*1.21;
+    float facing=lean>=0 ? 1 : -1;
+    float2 lateral=float2(-facing*stepUV.x,0);
+    float2 above=float2(0,stepUV.y);
+    half4 up=desertColumn(center+above);
+    half4 left=desertColumn(center+lateral);
+    half4 across=desertColumn(center+above+lateral);
+    half shade=castDesert(here,local,lean,reach);
+    shade=max(shade,castDesert(up,local+float2(0,24),lean,reach));
+    shade=max(shade,castDesert(left,local+float2(facing*16,0),lean,reach));
+    if(up.a>.5 && left.a>.5)
+        shade=max(shade,castDesert(across,local+float2(facing*16,24),lean,reach));
+    shade*=.33*(1+.28*rake)*(1-.61*wet)*(1-.48*night);
+    // Cool air runs over the lee, with long gaps of raw sun. The band
+    // drifts past the floor instead of breathing in the actor's spotlight.
+    float2 motion=_GroveDrift.xy;
+    float2 seed=p+_Air.ww;
+    float2 wind=_Wind.xy;
+    float along=dot(p,wind);
+    float crosswind=dot(p-float2(0,size.y),float2(-wind.y,wind.x));
+    float phase=.025*(along-size.y*_Wind.y)+_DesertSun.w;
+    float eddy=sin(.71*_Seconds-.39*phase-.017*crosswind);
+    float front=1.93*_Seconds-phase+.58*eddy;
+    half gust=smoothstep(-.55,1,sin(front+.42*sin(front)));
+    half cloud=tex2D(_Grain,(seed-motion*4)*float2(.0038,.0105)/64).g;
+    float2 strata=float2(along-_Seconds*61,crosswind+eddy*3+_Air.w);
+    half stream=tex2D(_Grain,strata*float2(.012,.085)/64).b;
+    half grain=tex2D(_Grain,strata*float2(.028,.28)/64).r;
+    // The real sheltered side of a visible rock interrupts the veil.
+    half obstacle=here.g>0 || here.r>.56 ? 1 : 0;
+    half lee=desertColumn(center-float2(sign(wind.x)*stepUV.x,0)).g>0 ? 1 : 0;
+    half openAir=(1-obstacle)*(1-.82*lee);
+    half dust=_DesertSun.z>.5 ? 0 : openAir*(1-wet)*(.014+.19*gust)
+        *smoothstep(.48,.89,stream*.7+grain*.3)*(1-.81*night);
+    half heat=(1-rake)*(1-night)*(1-wet)*openAir*.075*gust*smoothstep(.69,.97,grain);
+    half amber=saturate(4*night*(1-night));
+    half slip=step(.27,here.r)*step(here.r,.48);
+    half wash=wet*(.082+.26*cloud)*(1-.25*night);
+    half spill=(.025+.042*rake+.056*slip)*(.46+.54*cloud)*(1-wet)*(1-night);
+    half warm=rake*(.054+.17*amber)*(1-night)*(1-wet)*smoothstep(.19,.82,cloud);
+    half dusk=night*(.068+.060*cloud)*(.6+.4*stream);
+    half edge=slip*night*(.018+.029*cloud);
+    half fire=here.b*(.16+.34*night);
+    half3 hot=lerp(half3(1,.69,.40),half3(1,.33,.19),rake);
+    half3 ice=half3(.004,.009,.043);
+    half3 air=lerp(half3(.91,.62,.36),half3(.085,.155,.37),night);
+    half3 silver=half3(.35,.48,.79);
+    half opacity=shade+wash+spill+warm+dusk+edge+fire+dust+heat;
+    half3 rgb=(ice*(shade+wash+dusk)+air*(dust+spill)+hot*warm+silver*edge
+        +half3(1,.86,.63)*heat+half3(1,.27,.052)*fire)/max(.001,opacity);
+    return half4(rgb,min(.62,opacity));
+}

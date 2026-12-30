@@ -124,7 +124,10 @@ namespace CavesOfOoo.Rendering
                         {
                             // Loose sand gives under the pushing foot immediately.
                             // Keep this flick at the old footprint until the next foot lands.
-                            if (s.Bed == DustSurface.Sand && Loose(air, s.Slot-s.DX+s.DY*Zone.Width, s.Bed))
+                            int source=s.Slot-s.DX+s.DY*Zone.Width;
+                            var pushed=Ground[source];
+                            bool sand=pushed==DustSurface.Sand && (air.openDesert || s.Bed==DustSurface.Sand);
+                            if ((sand || air.openDesert && pushed==DustSurface.Path) && Loose(air,source,pushed))
                             {
                                 if (s.PushOff < 0) s.PushOff = time;
                                 ToeFlick(air, s, tick, footX-s.DX*W, footY-s.DY*H, time-s.PushOff);
@@ -174,13 +177,31 @@ namespace CavesOfOoo.Rendering
             static float Light(RegionalAtmosphere air) =>
                 air.band == DayBand.Dark ? .39f : air.band == DayBand.Height ? 1 : .76f;
 
-            static void ToeFlick(RegionalAtmosphere air, in Scuff s, int tick, int x, int y, float age)
+            void ToeFlick(RegionalAtmosphere air, in Scuff s, int tick, int x, int y, float age)
             {
                 float t = age * FramesPerSecond / 3;
                 if (t >= 1) return;
                 int side = s.DX != 0 ? -s.DX : (s.Seed & 1) == 0 ? 1 : -1;
                 int toe = x + side * (s.Small ? 6 : 5);
                 float fade = Dryness(air,tick) * Light(air) * (s.Small ? .72f : 1) * (1-t*t);
+                if(air.openDesert)
+                {
+                    // A compressed heel, one dark crescent, two flying specks.
+                    // Keep the head of the puff on the planted foot even for
+                    // a broad paw. Never reach more than 2 px above it.
+                    int offset=Math.Min(7,(s.Small?6:5)+R(3*t));
+                    int head=x+side*offset;
+                    int height=R(5*t*(1-t));
+                    int dark=air.band==DayBand.Dark?0x382b50:0x7a3d36;
+                    int high=air.band==DayBand.Dark?0xb6c9e5:0xffefbb;
+                    if(Ground[s.Slot-s.DX+s.DY*Zone.Width]==DustSurface.Path) fade*=.72f;
+                    air.Ink(x+(side<0?-7:4),y+1,3,1,dark,R(182*fade));
+                    air.Ink(x+(side<0?-7:5),y,2,1,0xe19962,R(213*fade));
+                    air.Dot(head,y-1,dark,R(198*fade));
+                    air.Dot(head+side,y-height,high,R(239*fade));
+                    air.Dot(toe-side,y-1-height,high,R(180*fade));
+                    return;
+                }
                 air.Ink(side < 0 ? toe : toe-1,y+1,2,1,0x81431d,R(124*fade));
                 air.Dot(toe + side*R(3*t),y-R(4*t*(1-t)),0xffdf94,R(178*fade));
             }
@@ -211,11 +232,19 @@ namespace CavesOfOoo.Rendering
                 bool pale = sand || air.region == BiomeType.Beating;
                 float size = s.Small ? .72f : 1;
                 float strength = s.Strength * size * (s.Arrival ? 1 : .72f);
+                if(air.openDesert && s.Arrival) strength*=1.22f;
                 float side = s.DX != 0 ? s.DX : (s.Seed & 1) == 0 ? 1 : -1;
                 float reach = .86f + ((s.Seed >> 1) & 7)*.04f;
                 int earth = pale ? 0x81431d : 0x713d1c;
                 int grit = pale ? 0xf2b466 : s.Bed == DustSurface.Soil ? 0xb47842 : 0xd49649;
                 int edge = pale ? 0xffdf94 : 0xf1bd6d;
+                if(air.openDesert)
+                {
+                    bool night=air.band==DayBand.Dark;
+                    earth=night?0x362444:0x8f4740;
+                    grit=night?0x8486ae:0xe79b68;
+                    edge=night?0xc3cee6:0xffedb5;
+                }
                 float kick = Mathf.Clamp01(.22f + 7*t);
                 int press = R(134*strength*kick*Mathf.Max(0,1-1.55f*t));
                 // Bounding animals are shorter but their paws are wider apart.
@@ -257,6 +286,11 @@ namespace CavesOfOoo.Rendering
                     {
                         int baseAlpha = R(a*.55f*Mathf.Clamp01((height-.7f)*2));
                         air.Ink(dir < 0 ? gx : gx-1,Mathf.Min(gy+1,floor),2,1,grit,baseAlpha);
+                        if(air.openDesert && s.Arrival)
+                        {
+                            air.Ink(gx-R(dir),gy,1,1,edge,baseAlpha);
+                            air.Ink(gx-R(2*dir),Mathf.Min(gy+1,floor),1,1,earth,baseAlpha);
+                        }
                     }
                 }
             }

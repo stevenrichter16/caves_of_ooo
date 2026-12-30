@@ -148,7 +148,7 @@ namespace CavesOfOoo.Rendering
             if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
             float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
-            Color sky=Color.Lerp(Color.white,new Color(.40f,.51f,.65f),night);
+            Color sky=Color.Lerp(Color.white,upperArt.Desert ? BeatingRelief.Night : new Color(.40f,.51f,.65f),night);
             PaintCascade(sky);
             // Marsh night is cool teal. Match the lower turf without
             // rebuilding the sheet or washing out the people standing on it.

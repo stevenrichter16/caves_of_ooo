@@ -5,6 +5,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         [PerRendererData] _MainTex ("Open air", 2D) = "black" {}
         _Grain ("Cloud grain", 2D) = "white" {}
         _Air ("Sky, daylight, heat, phase", Vector) = (0,1,0,0)
+        _DesertSun ("Low light, side, rain, phase", Vector) = (0,1,0,0)
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
         _GroveDepth ("Canopy, shadow, damp ground and bark", 2D) = "black" {}
         _GroveDrift ("Continuous wind travel", Vector) = (0,0,0,0)
@@ -28,6 +29,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             #include "GroveCanopy.cginc"
             float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
             float _Seconds;
+            #include "BeatingSky.cginc"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             Output vert(Input v)
@@ -221,6 +223,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 clip(sampleCell.a-.5);
                 float2 size=_MainTex_TexelSize.zw*float2(16,24);
                 float2 uv=(floor(i.uv*size)+.5)/size;
+                UNITY_BRANCH
+                if (_Air.x == 6) return desert(cell,uv,size,sampleCell);
                 float2 p=float2(uv.x,1-uv.y)*size+_Air.w;
                 float2 wind=_Seconds*_Wind.xy;
                 float2 d=float2(5,5)/size;

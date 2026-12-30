@@ -77,6 +77,11 @@ namespace CavesOfOoo.Rendering
 
         void Sand(int x, int y, uint pass, float arc, float phase)
         {
+            if(openDesert)
+            {
+                Grains(x,y,pass,arc,phase);
+                return;
+            }
             // One skipping grain kicks up several smaller ones. Alternating
             // long and short hops form low streams along the flats.
             int a = R(arc * (band == DayBand.Dark ? 65 : 166));

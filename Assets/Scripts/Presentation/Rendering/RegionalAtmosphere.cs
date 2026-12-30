@@ -105,7 +105,7 @@ namespace CavesOfOoo.Rendering
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
-            if (sky && sky.enabled && region is BiomeType.Grovelands or BiomeType.Sodden)
+            if (sky && sky.enabled && (openDesert || region is BiomeType.Grovelands or BiomeType.Sodden))
                 SetSkyLight(tick);
 
             if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
@@ -149,6 +149,8 @@ namespace CavesOfOoo.Rendering
             }
 
             sources.Clear();
+            openDesert=region==BiomeType.Beating && vegetation && vegetation.DrawingFlats &&
+                FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
             bool grove = region == BiomeType.Grovelands;
             if (grove)
             {
@@ -176,7 +178,7 @@ namespace CavesOfOoo.Rendering
                 ref var sample = ref exposure[slot];
                 // Clear old channels even under cover. A former column of
                 // grove light cannot become water or a break in the cloud.
-                Color32 next = fen || summit ? default : sample;
+                Color32 next = fen || summit || openDesert ? default : sample;
                 next.a = open ? (byte)255 : (byte)0;
                 if (open)
                 {
@@ -197,6 +199,7 @@ namespace CavesOfOoo.Rendering
                         && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
+                    if(openDesert) ExposedDesert(surface,owner,slot,ref next);
                     ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;

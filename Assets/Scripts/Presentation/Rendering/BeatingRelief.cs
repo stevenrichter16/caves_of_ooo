@@ -32,6 +32,7 @@ namespace CavesOfOoo.Rendering
         internal Texture2D FloorPrint => imprint.Texture;
         internal byte Profile(BeatingFloorTile tile) => (byte)(imprint.Palette+tile.Profile);
         internal int Step { get; private set; }
+        internal static readonly Color Night=new Color(.20f,.429f,.92f);
         Color light;
 
         internal static bool Supports(Zone zone)
@@ -82,7 +83,8 @@ namespace CavesOfOoo.Rendering
             if (full)
             {
                 Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
-                light=Color.Lerp(Color.white,new Color(.48f,.51f,.72f),Step/(float)PeatWorksRelief.DuskSteps);
+                light=Color.Lerp(Color.white,openFlats ? Night : new Color(.48f,.51f,.72f),
+                    Step/(float)PeatWorksRelief.DuskSteps);
             }
             GatherLight(zone);
             ReadTracks(zone);
