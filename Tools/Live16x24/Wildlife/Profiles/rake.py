@@ -96,11 +96,11 @@ _LIFT = (8, 11,
 # adjacent cells are both clear, the other toe can spread into the gap.
 _UP_CORNER = (
     (16, 1,
-     "...........kk.k/.........kkyygk/.......kkyyykkk/......kkyyk/"
+     "...........kk.k/.........kkyygk/........kyyykkk/........kyk/"
      "......kbygk/.....kbyyk/...~~kyyk/...~~kyyk/...~~kbk/"
      "...~kyyk/...~kymk/...kppmk/.kkppmk/kpmmck/.kkk"),
     (16, 1,
-     "...........kkkk/.........kkyygk/.......kkybykkk/......kkyyk/"
+     "...........kkkk/.........kkyygk/........kybykkk/........kyk/"
      ".....kbyyk/.....kyyyk/...~~kbyk/...~~kyyk/...~~kyk/"
      "...~kbyk/...~kyyk/...kymmk/..kppmk/.kpmck/.kkk"),
 )
