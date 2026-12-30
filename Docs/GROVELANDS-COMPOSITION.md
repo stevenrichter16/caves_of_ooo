@@ -1,6 +1,85 @@
 # Grovelands composition system
 
-Status: complete and integrated, 2026-09-12.
+## Regional composition candidate, December 2026
+
+At play size, find the traveler, the next stretch of safe ground and a way
+onto the bank. Then look for the clearing's main shape. The smaller find
+should reward a second look. Judge all three at normal zoom with fog on.
+Use an unobstructed view of the 80 × 25 floor to check spacing and seams.
+
+The Grovelands lie around the Stump. Water seeps through the northern arm,
+roots cross the western slope, the Choir gathers near the Cathedral, shelves
+spread along the return and soil reclaims the southern plots. The floor
+borrows a little of the next region's character at an entrance. The old
+material shows through where a footpath wears it away. Loose chitin, a
+boot and pale threads belong to the compost beds. A violet fan marks a
+turn in a real wall of fungus. Each detail draws from the in-game descriptions
+of the columns, shelves, sign and rows.
+
+| At this scale | Design choice | Where to change it |
+|---|---|---|
+| The whole wood | Count available wilderness only. Aim for 35% quiet, 30% natural, 20% minor, 10% major and 5% exceptional. Separate the largest landmarks and avoid repeating a silhouette next door. | `GrovelandsAtlas` |
+| The journey | Keep a shared three-cell entrance and a straight landing. Let each branch meet a different part of the trail. Use the longer shoulder for a return, a narrow passage or a clearing. | `GrovelandsCompositionPlan.Routes` |
+| The frame | Place related stands together. Leave gaps between short vine walls. Reserve the ground behind a rare elder so younger trees cannot grow through its trunk. | `GrovelandsCompositionPlan.Canopy` |
+| The floor | Show a little high water, buried root, old furrow or fallen spore close to the growth that produced it. Filter light through the local canopy. | `GroveImprint.Reaches`, `GroveImprint.Subsoil` |
+| A step | The player stays visible behind the turf. Real fruit and rows stay under passing feet. Keep the stair tread distinct from the landing and keep the top quiet. | `EnvironmentSpriteRenderer.UpperLevel`, `GroveBank.shader` |
+
+The twelve layouts describe the space a player moves through. Cathedral
+and Procession use repeated forms to guide the eye. Corridor, Divide and
+Threshold put the emphasis on a passage. Basin, Crescent and Archipelago
+open around a pocket or a fork. Overgrowth, Rupture and Wilderness break
+up the sides in different rhythms. Monument reserves a single elder.
+Each can occur in all four formations. A field still needs a barrow aisle.
+A fen needs dry land between its basins. A grove needs access to its seep
+and grown sign. A fruiting wall keeps room to walk around its tips.
+
+### Where the ground wears away
+
+Leave a three-cell landing on all four sides for travel. Only some of those
+openings have worn down to soil. A narrow trace may fade halfway to the
+spring. A pair of entrances can share a corner of the wood and leave the
+middle quiet. If all four landings show wear, give them two separate bends.
+Look for a return around the outer shelves or a short cart lane between
+working beds. Keep stretches of moss where light, columns and open space
+do the work of a trail.
+
+The plan records the bends as it lays out dry ground. Two sides of a
+boundary sample the same world coordinate for traffic. The result is
+stable across visits and independent of the order in which zones load.
+The ground keeps its normal movement rules. Wear cannot guarantee safety
+or reveal what occupies a cell.
+
+`GroveImprint.Trails` rounds the bends at native resolution. Blend the
+wear into the existing soil plate before adding roots and the marks of
+the local formation. Keep the brightest chips dimmer than fruit or gear.
+The plate is built on entry. Walking, wind and changes in lighting reuse
+it. The material only shows this layer on visible, uncovered moss.
+
+See the [regional field study](Verification/FrameStudy/Forest/Region/README.md)
+for matched daylight, night, normal sight and survey captures.
+
+### Gameplay and saves
+
+- The manager builds the atlas once for its current map. The atlas uses
+  its own seed. It reads neither neighboring chunks nor the encounter RNG.
+  POIs, lair entrances, settlements and dedicated story maps keep their own plans.
+- Fresh wilderness records its layout and prominence on the grass at two
+  opposite corners with `GrovelandsSite1`. A single surviving corner suffices.
+  A floor without the mark uses the earlier plan. Existing supports,
+  harvested plants and removed trees always come from the saved zone.
+- Every bank is one block high. Test the dry ground route independently of
+  the upper route. Keep working stair pairs, a useful target, room to speak
+  and a way to the cave. The crowded-site fallback searches along dry steps
+  before placing a shelf. It leaves the first sheltered log behind the fungi.
+- Keep the standard player and the platform art selector. The traveler
+  cutaway uses the on-screen feet during a step in Original mode. The other
+  platform styles keep their own art. A felled elder has no successor.
+
+### Earlier design record
+
+The remaining sections document the original September 2026 implementation
+and its verification. The regional pass above changes the arrangement and
+the Flat16x24 rendering of new wilderness.
 
 ## Intent and art direction
 

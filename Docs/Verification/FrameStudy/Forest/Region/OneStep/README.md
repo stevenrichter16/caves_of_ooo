@@ -1,5 +1,9 @@
 # One step away
 
+**B is the selected direction.** The game now uses the low outline. The
+comparison below records the earlier alternatives. “Current” in those
+captures means the starting point of the study.
+
 At normal zoom, can you tell which of the eight cells touching your feet
 contains something, even when a tree leans across two other cells? Look
 first without a grid. Check the trunk, the anvil beside the hammer and
@@ -19,14 +23,14 @@ grid exists only in the viewer.
 |---|---|---|
 | Current | Selected visible subjects within two cells, including creatures, containers and equipment | The hammer already glows when there is a whole tile between you and it. The anvil does not. |
 | A · Full outline | The existing mint contour on the eligible sprite | Easiest object to identify. On a group of bushes the highlighted leaves compete with the player. |
-| **B · Low outline** | Strongest at the foot of the art, fading higher up | My pick. The trunk gives the direction even when its canopy overlaps your head. It keeps the scene quiet in a crowded hedge. |
+| **B · Low outline** | Strongest at the foot of the art, fading higher up | The trunk gives the direction even when its canopy overlaps your head. It keeps the scene quiet in a crowded hedge. |
 | C · Facing edge | The part of the contour nearest the traveler | Effective on a continuous bank. A diagonal sliver is easy to miss against moving foliage. |
 
 The [early sketches](Sketches.png) explored marks at the player and in the
 surrounding space. The three playable alternatives use the existing outline
 renderer and tint instead. The direction comes from the object itself. In
-the field guide, click **Near** or press **Control J** to cycle Roots (B),
-Near edge (C), Original and Outline (A). Shift reverses the keyboard cycle.
+the archived study, choose B to see the selected treatment. The regular
+game and the updated Grovelands guide both use it automatically.
 
 ## What the light means
 
@@ -64,7 +68,7 @@ W, E, SW, S, SE from low to high. A dash means an empty result.
 [Current trace](Motion-0.tsv) · [A](Motion-8.tsv) ·
 [B](Motion-9.tsv) · [C](Motion-10.tsv)
 
-**Review candidate.** This guide runs with separate saves. Its mode switch,
+**Study scope.** The comparison ran with separate saves. Its mode switch,
 entry point and overlays stay outside the production player. The experiment
 relies on available sprite silhouettes. Other biomes, glyph-only fallbacks
 and every possible overlapping or multi-cell creature have yet to be

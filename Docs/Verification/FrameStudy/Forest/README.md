@@ -1,6 +1,6 @@
 # Grovelands old growth and the 60 FPS target
 
-See the [subsequent bank and clearing study](Banks/README.md) for current landing visibility, giant-tree spacing beside platforms and the 43-chunk survey.
+Start with [Paths through the wood](Region/README.md) for the current Grovelands layout, trail comparisons, one-step outline and frame timings. The [bank and clearing study](Banks/README.md) records the earlier landing and giant-tree work across 43 chunks.
 
 ![The player between two old-growth trunks in the Grovelands](Grovelands-Day.png)
 
