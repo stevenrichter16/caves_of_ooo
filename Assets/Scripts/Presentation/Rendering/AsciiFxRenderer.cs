@@ -81,6 +81,7 @@ namespace CavesOfOoo.Rendering
         /// except owner is allowed through an attribution corridor, never a row.</summary>
         public Func<Zone, int, int, Entity, bool> MovingBodyOverlapsCell { get; set; }
         internal Func<Entity, Cell, bool> WaitingForContact;
+        internal Func<Entity, Cell, bool> WaitingForWaterStep;
         internal Func<Entity, Cell, bool> DrawsDeathParticles;
         internal Func<int, int, bool> WaitingForMiss;
         internal Func<string, bool> WaitingForStrike;
@@ -350,7 +351,9 @@ namespace CavesOfOoo.Rendering
                 // as the damage that caused it. Reveal both on the impact frame.
                 StrikeId = request.StrikeId,
                 BelowCell = SkillReadoutBelow?.Invoke(request.Anchor, request.OriginCell) == true ? request.OriginCell : null,
-                Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId),
+                WetStep = request.LiquidContact,
+                Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId)
+                    || request.LiquidContact && WaitingForWaterStep?.Invoke(request.Anchor,request.OriginCell)==true,
                 Duration = request.Lifetime, Remaining = request.Lifetime,
                 DelayRemaining = Math.Max(0f, request.Delay)
             };
@@ -398,7 +401,8 @@ namespace CavesOfOoo.Rendering
             for (int i = _eventTexts.Count - 1; i >= 0; i--)
             {
                 var text = _eventTexts[i];
-                if (text.Held) text.Held = WaitingForContact?.Invoke(text.Anchor, text.OriginCell) == true || PendingStrike(text.StrikeId);
+                if (text.Held) text.Held = WaitingForContact?.Invoke(text.Anchor, text.OriginCell) == true || PendingStrike(text.StrikeId)
+                        || text.WetStep && WaitingForWaterStep?.Invoke(text.Anchor,text.OriginCell)==true;
                 float elapsed = text.Held ? 0 : delta;
                 if (text.DelayRemaining > 0f)
                 {
@@ -1451,7 +1455,7 @@ namespace CavesOfOoo.Rendering
             public string Text, Color, StrikeId;
             public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX;
             public float Duration, Remaining, DelayRemaining;
-            public bool Numeric, AllowOriginOnly, Placed, Below, Held;
+            public bool Numeric, AllowOriginOnly, Placed, Below, Held, WetStep;
         }
 
         private class AuraEmitterInstance

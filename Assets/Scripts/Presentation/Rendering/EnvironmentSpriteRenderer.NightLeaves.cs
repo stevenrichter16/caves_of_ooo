@@ -87,16 +87,16 @@ namespace CavesOfOoo.Rendering
             var before = plants;
             plants.r = plants.g = plants.b = 0;
             revealHere=foregroundHere=false;
-            ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand);
+            ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand,out var brineAtFeet);
             PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
             // A short ring sits over disclosed wet feet on the existing
             // near-leaf layer. No change to the body or its animation.
-            if((plants.b&16)!=0)
+            if((plants.b&WetFeet)!=0)
             {
                 EnsureBrushLayers(false);
-                PutUpper(lowLeaves,pos,_beating.Heel,_beating.HeelTint);
+                PutUpper(lowLeaves,pos,brineAtFeet ? brineAtFeet : _beating.Heel,_beating.HeelTint);
             }
-            else if((before.b&16)!=0 && lowLeaves && plants.g!=Covered+Rush && plants.g!=Covered+Shrub)
+            else if((before.b&WetFeet)!=0 && lowLeaves && plants.g!=Covered+Rush && plants.g!=Covered+Shrub)
                 PutUpper(lowLeaves,pos,null,Color.white);
             if (!ReferenceEquals(branchHere,null) && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
                 plants.b = (byte)(Crown + _peatWorks.BranchRow);

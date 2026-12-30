@@ -43,12 +43,16 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.MoveEntity(traveler,X,Y));
             var covered=Mark();
             Assert.AreSame(edge,paint.GroundAt(X,Y));
-            Assert.AreEqual(128,covered.b);
+            Assert.AreEqual(144,covered.b);
+            var layer=(UnityEngine.Tilemaps.Tilemap)Read(env,"lowLeaves");
+            var at=new Vector3Int(X,Zone.Height-1-Y);
+            Assert.AreSame(edge,layer.GetTile(at));
             Assert.AreEqual(first.g,covered.r);
             Assert.AreEqual(0,covered.g);
             Assert.True(zone.MoveEntity(traveler,X-1,Y));
             Mark();
             Assert.AreSame(edge,paint.At(X,Y));
+            Assert.IsNull(layer.GetTile(at));
             Assert.True(zone.RemoveEntity(other));
             Mark();
             Assert.AreEqual(0,((BrineEdgeTile)paint.At(X,Y)).Joins);
@@ -64,6 +68,60 @@ namespace CavesOfOoo.Tests
             zone.GetCell(X,Y).IsVisible=true;
             pool.GetPart<RenderPart>().VisualVariant="alternate shore";
             Assert.AreEqual(0,Mark().b);
+        }
+
+        [Test]
+        public void AnkleWaterWaitsForTheCommittedFootThenClearsWithThePool()
+        {
+            Add("Sand");
+            Add("Sand",X-1,Y);
+            var brine=Add("BrinePool").GetPart<LiquidPoolPart>();
+            var walker=Add("Player",X-1,Y);
+            using var paint=new Paint(world,zone);
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var actors=paint.Renderer.gameObject.AddComponent<AnimatedEntityRenderer>();
+            var at=zone.GetCell(X,Y);
+            try
+            {
+                actors.Init(null);
+                actors.SetZone(zone);
+                actors.SetFlatPixelMode(true);
+                actors.WorkTerrain=env;
+                actors.TileActorMoved=env.MoveTileActor;
+                env.SetFlatActorObserver(actors.ObserveFlatCell);
+                paint.Step();
+                Assert.False(env.WaitingForWaterStep(walker,at,actors));
+                Assert.True(MovementSystem.TryMove(walker,zone,1,0));
+                Assert.True(env.WaitingForWaterStep(walker,at,actors),"The status queue drains before the new tile is submitted.");
+                paint.Step();
+                float now=Time.unscaledTime;
+                env.WindFrame(now);
+                Assert.True(env.WaitingForWaterStep(walker,at,actors));
+                Assert.False(env.WaitingForWaterStep(walker,zone.GetCell(X-1,Y),actors));
+                var tips=(UnityEngine.Tilemaps.Tilemap)Read(env,"lowLeaves");
+                var material=tips.GetComponent<UnityEngine.Tilemaps.TilemapRenderer>().sharedMaterial;
+                var foot=new Vector3Int(X,Zone.Height-1-Y);
+                Assert.AreSame(paint.GroundAt(X,Y),tips.GetTile(foot));
+                Assert.AreEqual(1,material.GetFloat("_StepCount"));
+                Assert.Less(material.GetVectorArray("_StepRings")[0].y,0);
+                actors.AdvancePresentation(.18f);
+                env.WindFrame(now+.18f);
+                Assert.False(env.WaitingForWaterStep(walker,at,actors));
+                Assert.AreEqual(0,material.GetVectorArray("_StepRings")[0].y);
+                env.WindFrame(now+1);
+                Assert.Zero(material.GetFloat("_StepCount"));
+                Assert.IsNotNull(tips.GetTile(foot));
+                brine.Volume=0;
+                paint.Dirty(X,Y);
+                paint.Step();
+                Assert.IsNull(tips.GetTile(foot));
+            }
+            finally
+            {
+                env.SetFlatActorObserver(null);
+                // The EditMode rig never activates this component. Release the static visual hooks.
+                typeof(AnimatedEntityRenderer).GetMethod("OnDestroy",I).Invoke(actors,null);
+            }
         }
 
         [Test]

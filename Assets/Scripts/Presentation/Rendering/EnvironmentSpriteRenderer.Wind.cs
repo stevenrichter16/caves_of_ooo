@@ -18,7 +18,8 @@ namespace CavesOfOoo.Rendering
         const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
-        const byte BrineMargin = 128; // Independent blue channel, outside the frond bits.
+        // Independent blue channel, outside the frond bits.
+        const byte BrineMargin = 128, WetFeet = 16;
         static readonly int SaltToSand = Shader.PropertyToID("_SaltToSand");
         static readonly int WaterToSalt = Shader.PropertyToID("_WaterToSalt");
         static readonly int Sail = Shader.PropertyToID("_Sail");
@@ -245,7 +246,7 @@ namespace CavesOfOoo.Rendering
             deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
-            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,flats:oasis);
+            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,flats:DrawingOpenFlats);
             deckTips.Bind(upperLeaves, new Vector4(0,0,0,1), windMask, brush: brushMap);
         }
 
@@ -292,6 +293,7 @@ namespace CavesOfOoo.Rendering
             if (stepCount != 0) System.Array.Clear(steps, 0, stepCount);
             stepCount = 0;
             ShowSteps(0);
+            ShowLandings(0);
             turfWind.Hide();
             vergeWind.Hide();
             plantWind.Hide();

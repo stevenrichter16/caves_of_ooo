@@ -272,7 +272,46 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 if (_FlatsRipple > 0 && (all(_Channel == 0) || _NearLeaves > 0))
                 {
                     float fan = round(255*art.b);
-                    if (_NearLeaves > 0 && fmod(fan,32) >= 16) return CommonLitFragment(i,i.color);
+                    if (_NearLeaves > 0 && fmod(fan,32) >= 16)
+                    {
+                        // Behind the walker the original surface casts rings.
+                        // In front, wait for the same footfall. The slot list
+                        // belongs to this near layer only, latest arrival wins.
+                        float slot=cell.y*_Plants_TexelSize.z+cell.x;
+                        float age=1;
+                        [loop] for (int k=0;k<(int)_StepCount;k++)
+                            if (_StepRings[k].x==slot) age=_StepRings[k].y;
+                        if (age<0) return 0;
+                        if (fan<128) return CommonLitFragment(i,i.color);
+
+                        float2 q=floor(local);
+                        float heel=abs(q.x-7.5);
+                        if (heel>6 || q.y>4) return 0;
+                        // A single crest reaches the ankle on contact. A
+                        // thin broken line stays over the submerged soles.
+                        float stroke=2+step(4.5,heel);
+                        if (age<.17 && heel>=1.5) stroke+=1;
+                        if (q.y>stroke || (q.y<stroke && heel>4.5)) return 0;
+                        if (!WaterInk(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv)))
+                        {
+                            // At a shallow, angled edge only a narrow tongue
+                            // laps up around the planted boots. Borrow the
+                            // water immediately behind them on this same tile.
+                            if (q.y<1 || heel>3.5) return 0;
+                            float2 lipUV=i.uv+upUV*4+stepUV*sign(7.5-q.x)*2;
+                            if (!WaterInk(SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,lipUV))) return 0;
+                            i.uv=lipUV;
+                        }
+                        half4 cuff=CommonLitFragment(i,i.color);
+                        if (q.y==stroke && q.x!=8 && q.x!=12)
+                        {
+                            half lift=.14h+smoothstep(.0h,.22h,cuff.g)*.21h;
+                            if (age<.12) lift+=.18h;
+                            if (q.x>=9) lift*=.67h;
+                            cuff.rgb=lerp(cuff.rgb,half3(.33h,.63h,.69h),lift);
+                        }
+                        return cuff;
+                    }
                     if (all(_Channel == 0) && fan > 0)
                     {
                         fan = fmod(fan,16);

@@ -233,8 +233,9 @@ namespace CavesOfOoo.Core
             if (string.IsNullOrWhiteSpace(label)) return;
             label = label.Trim();
             label = char.ToUpperInvariant(label[0]) + label.Substring(1);
-            AsciiFxBus.EmitEventText(zone ?? owner.SpatialZone, owner, label,
-                effect.IsOfType(Effect.TYPE_NEGATIVE) ? "&R" : "&C");
+            AsciiFxBus.EmitStatusText(zone ?? owner.SpatialZone, owner, label,
+                effect.IsOfType(Effect.TYPE_NEGATIVE) ? "&R" : "&C",
+                effect is WetEffect or LiquidCoveredEffect { LiquidId: "brine" or "water" });
         }
 
         /// <summary>

@@ -9,9 +9,9 @@ At the ordinary Flat16×24 camera in hard light and at night, read the gold hood
 | 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | B4 · break the paving rhythm and check arch |
 | 19,13 Caravan Road | Follow freight wear to a busy well | 14,14 and dry court | B5 · reduce switch effect, test drying stops |
 | 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | B19 · ridges removed at user direction |
-| 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | B21 · weathered impression, verify socket |
+| 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | B22 · weathered impression, raised sockets verified |
 | 17,14 Wind Barrens | Read the wind and find a lee | Burning stand and clear lane | B15/B18 · check burn and palm after crossing |
-| 16,14 Brine Lens | Pick a way through moving water | 17,13 plate at 40,14 | B20e · wet margin and live lift verified, check entry at night |
+| 16,14 Brine Lens | Pick a way through moving water | 17,13 plate at 40,14 | B22d · entry, lift, harvest and return verified, check dry layer |
 
 The seed 65 chain runs from 19,12 south to 19,14 then west to 16,14 and back, at center and both offsets. The three baseline traces are below. Seed 777 is the second inventory and route control. Replay all five seams on the regional candidate. Final named sites, reload, sight, state, movement and timing checks are open. The latest entry below gives the next action.
 
@@ -263,3 +263,22 @@ From `b1ff52119`. One mark, at 18,14. See a shape so big it spills off the scree
 **Independent informed first reads, no captions or other review notes.** The pixel artist called it “an enormous half-erased feather or fern fossil”, followed the center toward the crystal, then wanted to look back at the masonry. The animator remembered following it to the other end, heading toward the steps as a figure came up from below. The director remembered the tip disappearing beneath crust near the stair at 8–10 seconds. The image carries a bearing. No viewer reported a compulsory route or confirmed cover. Kept the ambiguity. The director initially mistook the grey sentry for a token in the short fight. Check its legibility with other active threats. A separate problem at the cistern north of the impression is the two squares below the masonry. Follow up with the Ruin Field.
 
 The artist and animator both saw the hero walking on the surface of the night pool. The artist also steered around several cairns as if they were coiled snakes and missed the small dry flake under the player. Check the feet, stone stacks, flake and raised sockets next.
+
+### B21 · walking the work faces
+
+[Upper mining frames](Study/High21.png). The [three recorded inputs](../../../Tools/FrameStudy/Beating/high.tsv) replayed with HUD, audio and fog in High0 and High21. All 1,018 frame records match. Seed 65, unmodified starting traveler, default 1920×1080 camera.
+
+* At (68,16) on 18,14 at tick 3010, ascend north at frame 20. Use the vein to the left, step onto its old position, save at (67,15,1) at 3040. Descend at 220 and restore at 260 to that same upper cell at 3040. Return to the low approach. Across the pan, approach the second vein at (12,15,1) from (16,15), work it from the right and retreat with a scorpion in pursuit.
+* After dark at 16,14 from (23,15) at 9010, take the lateral cut east, mine down from (28,15,1), walk across the socket at (28,16,1) and descend the front cut at (31,19,0). Return over the empty socket, down to (23,15,0) at 9260. The lower routes remained in play.
+
+### B22d · the sole and the surface
+
+From `ec0c8e0b5`. At 1× the boots should enter a visible pool, stay immersed at rest and emerge dry on shore. [Rain](Study/rain-touch.png), [moon](Study/night-touch.png), [fresh water](Study/OasisStep.png). Upper rows are the earlier pass. Same camera at 1920×1080. [New walks](../../../Tools/FrameStudy/Beating/wade.tsv). Tide0 and Wade22c match 715 frames (19,14 in rain and at night, 16,14 at night). The day control matches all 241 Wade22 frames. Basin15j and Roll19 to Basin22d match 542 frames of [fresh water](../../../Tools/FrameStudy/Beating/oasis-walk.tsv) east and south.
+
+Instead of replacing boots, the existing foreground foliage layer draws a few pixels of *that cell's* submitted brine. Wait for the same planted foot as the ring beneath. B22 left one ankle dry at the angled chalk edge. B22b borrowed water behind it on the same tile. B22c used the wet tile under the landing before the status queue drains. Wait on the display of the true wet or brine condition only at a disclosed Beating pool, with no delay to game input or the status. B22d added the water coat alongside Wet. Existing audio and gameplay timing remain intact. No spent, remembered or flying feet.
+
+**Independent informed animation recheck.** The night entry now joins label to the blue line at frame 47, rain at 63. Both remained submerged after the rings faded. The reviewer heard a wet sound starting at 44 and 60 that continues through contact, and could not distinguish a separate coating cue. The current game plays all step sounds at the start of a stride. Left this outside the visual change. Self-review confirmed fresh water at 147 in the southern inlet.
+
+The first hook test leaked an EditMode-only listener into later fixtures. Fixed its cleanup and repeated 176/176, then 208/208 with the earlier drain covered. A water coat can create both the adjective and Wet in a registry-free test. Checked metadata and release on each. mark22e passed 241/241 with no skips or inconclusive results. Includes status, damage receipts, pooling, water steps, rim and oasis regressions. Next check the stone markers and hard layer at night.
+
+The requested rain collector is recorded under [Weather](../../CONTENT-ROADMAP.md#weather) as a future tool for The Beating. The public installations remain unchanged.

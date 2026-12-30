@@ -80,6 +80,9 @@ namespace CavesOfOoo.Core
         /// its origin after that exact owner is removed. Never grants authority
         /// to follow a removed living owner or a replacement entity.</summary>
         public bool AllowOriginOnly;
+        // Presentation metadata only. A wet foot can arrive later than
+        // the turn that applied its coating.
+        internal bool LiquidContact;
 
         /// <summary>
         /// Wipe all fields back to defaults. Called by
@@ -117,6 +120,7 @@ namespace CavesOfOoo.Core
             OriginCell = null;
             StrikeId = null;
             AllowOriginOnly = false;
+            LiquidContact = false;
         }
     }
 
@@ -448,6 +452,9 @@ namespace CavesOfOoo.Core
         /// labels coalesce; event groups and text width are bounded independently
         /// of decorative requests. A null zone uses the owner's physical zone.</summary>
         public static void EmitEventText(Zone zone, Entity anchor, string text, string colorString)
+            => EmitStatusText(zone,anchor,text,colorString,false);
+
+        internal static void EmitStatusText(Zone zone, Entity anchor, string text, string colorString, bool liquidContact)
         {
             zone ??= anchor?.SpatialZone;
             if (!CanShowEventText(zone, anchor) || string.IsNullOrWhiteSpace(text)) return;
@@ -465,6 +472,7 @@ namespace CavesOfOoo.Core
             var cell = zone.GetEntityCell(anchor);
             var req = Rent();
             req.Type = AsciiFxRequestType.EventText;
+            req.LiquidContact = liquidContact;
             req.Zone = zone; req.Anchor = anchor; req.X = cell.X; req.Y = cell.Y;
             req.OriginCell = cell;
             req.Text = text;

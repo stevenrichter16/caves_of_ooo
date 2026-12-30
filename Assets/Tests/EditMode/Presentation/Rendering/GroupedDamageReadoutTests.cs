@@ -345,6 +345,31 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(42, damaged.GetStatValue("Hitpoints"));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OnlyTheWetLabelWaitsForTheSoleAndStillRequiresDisclosure(bool leaveSight)
+        {
+            var actor=Actor(22,20);
+            var other=Actor(42,20);
+            var cell=zone.GetEntityCell(actor);
+            bool waiting=true;
+            ascii.WaitingForWaterStep=(who,at)=>waiting && who==actor && at==cell;
+            AsciiFxBus.EmitStatusText(zone,actor,"Briny","&C",true);
+            AsciiFxBus.EmitEventText(zone,other,"Stunned","&R");
+            world.Update(0);
+            Assert.Zero(GlyphPositions('B').Count);
+            AssertWordAt("Stunned",SingleGlyph('S'));
+            Assert.False(AsciiFxBus.HasPendingBlocking);
+            if(leaveSight) cell.IsVisible=false;
+            waiting=false;
+            world.Update(.02f);
+            if(leaveSight) Assert.Zero(GlyphPositions('B').Count);
+            else AssertWordAt("Briny",SingleGlyph('B'));
+            cell.IsVisible=true;
+            world.Update(.02f);
+            Assert.AreEqual(leaveSight?0:1,GlyphPositions('B').Count);
+        }
+
         [Test]
         public void EventWordDoesNotPaintOverADisclosedNeighboringActor()
         {

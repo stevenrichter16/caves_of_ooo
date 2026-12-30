@@ -20,6 +20,17 @@ namespace CavesOfOoo.Rendering
         readonly Vector4[] rings = new Vector4[MaxWaterSteps];
         int stepCount, shownSteps;
 
+        // Only the existing foreground strip needs the arrival time. Keep
+        // the pending landing out of the expanding rings behind the body.
+        readonly Vector4[] landings = new Vector4[MaxWaterSteps];
+        int shownLandings;
+        void ShowLandings(int count)
+        {
+            if (count==0 && shownLandings==0) return;
+            shownLandings=count;
+            groundTips.Ripples(landings,count);
+        }
+
         bool WetSlot(int slot)
         {
             var art = windArt[slot];
@@ -30,6 +41,17 @@ namespace CavesOfOoo.Rendering
         // a visible bed beneath a walker. Never reuse a previous zone's art.
         internal bool ShowsWater(Zone zone, int slot)
             => zone == foliageZone && RenderingEnabled && FlatPixelGreyboxEnabled && WetSlot(slot);
+
+        internal bool WaitingForWaterStep(Entity walker, Cell cell, AnimatedEntityRenderer actors)
+        {
+            if (!DrawingOpenFlats || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
+                || walker.HasTag("Flying") || cell.ParentZone!=foliageZone || foliageZone.GetEntityCell(walker)!=cell)
+                return false;
+            int slot=(Zone.Height-1-cell.Y)*Zone.Width+cell.X;
+            // FX drain before the destination is repainted. Both the bare wet
+            // tile and its occupied version describe the same visible pool.
+            return WetSlot(slot) && BeforePlant(walker,actors,slot);
+        }
 
         void WaterStep(Entity actor, int source, int destination, int dx, int dy, AnimatedEntityRenderer actors)
         {
@@ -68,7 +90,7 @@ namespace CavesOfOoo.Rendering
         void AdvanceWaterSteps(float time)
         {
             if (stepCount == 0) return;
-            int kept = 0, visible = 0;
+            int kept = 0, visible = 0, arrivals = 0;
             for (int i = 0; i < stepCount; ++i)
             {
                 var step = steps[i];
@@ -77,6 +99,8 @@ namespace CavesOfOoo.Rendering
                 {
                     if (BeforePlant(step.Walker, step.Actors, step.Slot))
                     {
+                        if ((windArt[step.Slot].b & WetFeet)!=0)
+                            landings[arrivals++]=new Vector4(step.Slot, -1, 0, 0);
                         steps[kept++] = step;
                         continue;
                     }
@@ -84,7 +108,10 @@ namespace CavesOfOoo.Rendering
                     step.Walker = null;
                     step.Actors = null;
                 }
-                float age = (time - step.Start) / (.42f + .40f*step.Size);
+                float elapsed=time-step.Start;
+                if (elapsed<.32f && (windArt[step.Slot].b & WetFeet)!=0)
+                    landings[arrivals++]=new Vector4(step.Slot, elapsed, step.Size, 0);
+                float age = elapsed / (.42f + .40f*step.Size);
                 if (age >= 1) continue;
                 steps[kept++] = step;
                 float radius = step.Size * (3.5f + 11.5f * age * (2 - age));
@@ -94,6 +121,7 @@ namespace CavesOfOoo.Rendering
             if (kept < stepCount) System.Array.Clear(steps, kept, stepCount-kept);
             stepCount = kept;
             ShowSteps(visible);
+            ShowLandings(arrivals);
         }
 
         void ShowSteps(int count)

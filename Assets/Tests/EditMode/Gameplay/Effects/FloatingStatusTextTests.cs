@@ -49,6 +49,29 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(3,effect.Duration,"Feedback must not advance the effect's timer.");
         }
 
+        [TestCase("brine",true)] [TestCase("water",true)] [TestCase("oil",false)]
+        public void OnlyWaterAndBrineCoatsCarryStepMetadata(string liquid, bool waits)
+        {
+            var coat=new LiquidCoveredEffect(liquid,3);
+            Assert.True(actor.ApplyEffect(coat,zone:zone));
+            var texts=Texts();
+            // Water also applies Wet. Equal display names coalesce only
+            // when the liquid registry supplies the same adjective.
+            Assert.AreEqual(liquid=="water" && !string.Equals(coat.DisplayName,"wet",
+                System.StringComparison.OrdinalIgnoreCase) ? 2 : 1,texts.Count);
+            foreach(var text in texts)
+            {
+                Assert.AreEqual(waits,text.LiquidContact);
+                Assert.False(text.BlocksTurnAdvance);
+                AsciiFxBus.Release(text);
+            }
+            AsciiFxBus.EmitEventText(zone,actor,"Wet","&C");
+            texts=Texts();
+            Assert.AreEqual(1,texts.Count);
+            Assert.False(texts[0].LiquidContact,"A reused request and the same word alone carry no contact.");
+            AsciiFxBus.Release(texts[0]);
+        }
+
         [Test] public void BeneficialStatus_UsesReadableNameAndBeneficialColor()
         {
             Assert.True(actor.ApplyEffect(new WellRestedEffect(10),zone:zone));

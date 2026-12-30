@@ -1656,8 +1656,9 @@ namespace CavesOfOoo.Rendering
         /// per dirty cell. (x, zoneY) are ZONE coordinates; pos is the
         /// flipped TILE position (R2 mirror contract).</summary>
         private void ResolveMaterial(Zone zone, int x, int zoneY, Vector3Int pos, ref Color32 plants,
-            out Stand paintedStand)
+            out Stand paintedStand, out BrineEdgeTile brineAtFeet)
         {
+            brineAtFeet = null;
             paintedStand = default;
             int slot = pos.y * Zone.Width + x;
             Dust.Ground[slot] = DustSurface.None;
@@ -1778,7 +1779,15 @@ namespace CavesOfOoo.Rendering
                     {
                         plants.b|=32;
                         if(_beating.ShingleBank(zone,x,zoneY))plants.b|=64;
-                        if(Walker(flat.Owner) && !flat.Owner.HasTag("Flying"))plants.b|=16;
+                        if(Walker(flat.Owner) && !flat.Owner.HasTag("Flying")) plants.b|=WetFeet;
+                    }
+                    else if(outdoors && plants.r==WaterSurface && ground is BrineEdgeTile saltWater &&
+                        Walker(flat.Owner) && !flat.Owner.HasTag("Flying"))
+                    {
+                        // Reuse the exact submerged sprite in front of the feet.
+                        // The shader keeps only the wet pixels at the sole.
+                        plants.b|=BrineMargin|WetFeet;
+                        brineAtFeet=saltWater;
                     }
                     if (outdoors && ground is ForestFloorTile soil && plants.r<=Grass &&
                         _peatWorks?.FloorPrint?.Accepts(soil)==true)
