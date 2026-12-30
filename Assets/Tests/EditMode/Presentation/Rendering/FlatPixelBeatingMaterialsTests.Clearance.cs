@@ -8,6 +8,8 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
         [TestCase("Overworld.19.14.0",45,18,true)]
+        [TestCase("Overworld.19.13.0",41,5,true)]
+        [TestCase("Overworld.2.15.0",46,17,true)]
         [TestCase("Overworld.14.19.0",42,14,false)]
         public void ClothAndPalmsOnlyPartForDisclosedFeet(string id,int x,int y,bool high)
         {
@@ -20,6 +22,7 @@ namespace CavesOfOoo.Tests
                 Reveal(zone);
                 var level=high ? WalkLevel.Upper : WalkLevel.Ground;
                 var site=zone.GetCell(x,y,level);
+                Assert.NotNull(site,id);
                 site.Explored=site.IsVisible=true;
                 var traveler=content.Factory.CreateEntity("Player");
                 Assert.True(zone.AddEntity(traveler,x,y,level));

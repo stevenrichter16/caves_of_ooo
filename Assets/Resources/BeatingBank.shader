@@ -14,6 +14,7 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
         _Wind ("Direction, strength, phase", Vector) = (1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
         _SliceHeight ("Pixels per masonry slice", Float) = 48
+        _Station ("Caravan sail", Float) = 0
         _CourtFog ("Street fog", 2D) = "black" {}
     }
     SubShader
@@ -53,7 +54,7 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                 float4 _OpenLight, _DesertSun, _OpenAir_TexelSize;
                 float4 _Plants_TexelSize, _CourtFog_TexelSize;
                 float4x4 _WorldToMap;
-                float _Seconds, _SliceHeight;
+                float _Seconds, _SliceHeight, _Station;
             CBUFFER_END
 
             Varyings Vert(Attributes v)
@@ -118,6 +119,14 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                     float u=fmod(slot-_Sail.x,3)*16+fmod(p.x,16);
                     half panel=smoothstep(9,14,u)*(1-smoothstep(31,35,u));
                     half heel=.83h*smoothstep(-7,-1,toSoles.y)*(1-smoothstep(1,8,toSoles.y));
+                    // The waystation has short fluted posts. Retain the
+                    // foot of the post and part of its collar under a boot.
+                    if(_Station>.5)
+                    {
+                        reach=1-smoothstep(7,12,abs(toSoles.x));
+                        height=smoothstep(-8,-2,toSoles.y)*(1-smoothstep(16,24,toSoles.y));
+                        heel=smoothstep(-9,-2,toSoles.y)*(1-smoothstep(3,11,toSoles.y));
+                    }
                     height=lerp(height,heel,panel);
                     if(reach*height>.001h)
                     {
@@ -128,7 +137,7 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                         bank.rgb=lerp(bank.rgb,shade.rgb,.94h*reach*height);
                         // A small bed of darker sand anchors the visible sole.
                         float2 q=toSoles*float2(.14,.34);
-                        bank.rgb*=1-.28h*(1-smoothstep(.3,1.25,dot(q,q)));
+                        bank.rgb*=1-(.28h+.14h*_Station)*(1-smoothstep(.3,1.25,dot(q,q)));
                     }
                 }
                 // Recover the owning cell from the source slice. A screen

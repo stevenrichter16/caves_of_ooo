@@ -136,8 +136,9 @@ public sealed partial class GroveDepthFilm
 
     static Key Command(char action) => action switch
     {
-        '_' or '-' or 'p' or 's' or 'v' or '!' or '%' or '#' => Key.None,
+        '_' or '-' or 'p' or 's' or 'v' or 'w' or '!' or '%' or '#' => Key.None,
         '.' => Key.Numpad5, 'C'=>Key.C, 'K'=>Key.L, 'E'=>Key.Enter, 'X'=>Key.Escape,
+        'G'=>Key.G, 'I'=>Key.I,
         '[' => Key.F5, ']' => Key.F6,
         _ => Translate(action)
     };
@@ -146,6 +147,20 @@ public sealed partial class GroveDepthFilm
     {
         var actor=input.PlayerEntity;
         var zone=input.CurrentZone;
+        if(action=='w')
+        {
+            var c=zone.GetEntityCell(actor);
+            var vessel=actor.GetPart<InventoryPart>().Objects.Single(e=>e.BlueprintName=="Waterskin" &&
+                e.GetPart<WaterskinPart>().Charges==1);
+            var skin=vessel.GetPart<WaterskinPart>();
+            var well=zone.GetReadOnlyEntities().Single(e=>e.BlueprintName=="Cistern").GetPart<WellPart>();
+            bool thirsty=actor.HasEffect<ParchedEffect>();
+            int water=well.Stock;
+            if(!InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(vessel,"DrinkWaterskin"),actor,zone).Success)
+                throw new InvalidOperationException("Failed to drink the waystation ration");
+            Debug.Log($"[Gift] {c.X}.{c.Y} shade={ShadePart.Covers(zone,c)} charges=1->{skin.Charges} parched={thirsty}->{actor.HasEffect<ParchedEffect>()} well={water}->{well.Stock}");
+            return;
+        }
         if(action=='v')
         {
             var vessel=actor.GetPart<InventoryPart>().Objects.First(e=>e.BlueprintName=="LiquidFlask");
@@ -211,6 +226,9 @@ public sealed partial class GroveDepthFilm
                 yield break;
             }
             trace.WriteLine($"{i}\t{key}\t{BeatingRun.CameraMark(input)}\t{ShadePart.Covers(zone,c)}\t{ShadePart.CoversFromAbove(zone,c)}");
+            if(key=='G')
+                Debug.Log("[Pickup] "+string.Join(" ",input.PlayerEntity.GetPart<InventoryPart>().Objects
+                    .Select(e=>e.BlueprintName+(e.GetPart<WaterskinPart>() is WaterskinPart s ? "("+s.Charges+")" : ""))));
             contacts?.Trace(zone);
             if(movie) encoder.Frame();
             if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)

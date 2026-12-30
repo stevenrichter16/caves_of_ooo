@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class ArchwayArt
     {
         Tile[] skins,loads;
-        int StationFrames => 4+(peg==null ? 0 : 27);
+        int StationFrames => 4+(peg==null ? 0 : Desert ? 27*TradeWind.Count+9 : 27);
 
         void MakeStationTiles(Color32[] pixels,Zone zone)
         {
@@ -21,7 +21,9 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count,frameHeight).FreightBasket(i!=0);
                 loads[i]=Frame();
             }
-            MakeCanopy(pixels,zone.UpperLayout,zone);
+            stationSail=Desert;
+            if(stationSail) StationSail(pixels,zone.IsWaterCourt);
+            else MakeCanopy(pixels,zone.UpperLayout,zone);
         }
 
         readonly partial struct Painter
@@ -101,19 +103,47 @@ namespace CavesOfOoo.Rendering
 
             // Compose each part on its own visible floor tile. Both pillars
             // and the thrown shadow leave with the cloth when it collapses.
-            internal void CaravanSail(int col,int row,int wear,bool water)
+            internal void CaravanSail(int col,int row,int wear,bool water,int pose=-1,bool bare=false)
             {
                 const int ink=0x502834;
                 for(int i=0;i<W;i++)
                 {
                     int x=col*16+i,d=Math.Min(x,47-x);
                     int sag=7-(int)((x-23.5)*(x-23.5)/55);
+                    int hem=(water ? 40-sag : 38-sag/2)+(pose>0 ? TradeWind.LiftAt(x,pose) : 0);
                     for(int j=0;j<24;j++)
                     {
                         int y=row*24+j;
                         int sx=Math.Abs(2*x-49),sy=Math.Abs(y-29);
                         int c=0;
-                        if(sx<45 && sy<18 && sx+2*sy<68)
+                        if(pose>=0)
+                        {
+                            int pixel=start+(j+Lift)*Stride+i;
+                            var p=pixels[pixel];
+                            if(p.a==255)
+                            {
+                                // All nine covered stones, including the rear
+                                // row. Keep each paving joint and the parapet.
+                                int lean=(y-34)/16;
+                                int edge=Math.Min(x+lean-1,46-x-lean);
+                                edge=Math.Min(edge,Math.Min(y-2-(x-22)*(x-22)/98,
+                                    69-y-(x-27)*(x-27)/96));
+                                int shade=Math.Clamp(2+edge/2,0,6);
+                                // The back corners and near supply stone
+                                // still cover the whole stance of the hood.
+                                if(d>=5 && y>=6 && y<=62)shade=Math.Max(shade,4);
+                                // The worn hem breaks the near penumbra. Keep
+                                // its longest fingers away from the next tread.
+                                if(y<11 && d>8 && x%6==3 && shade>1)shade--;
+                                if(y>12 && y<28 && (wear==1 && x==18 ||
+                                    wear==2 && Math.Abs(x-30)<(28-y)/4))shade-=Math.Min(2,shade);
+                                int blue=Math.Min(255,p.b+shade*3);
+                                pixels[pixel]=new Color32((byte)(p.r*(14-shade)/14),
+                                    (byte)(p.g*(17-shade)/17),(byte)blue,p.a);
+                            }
+                            if(bare)continue;
+                        }
+                        else if(sx<45 && sy<18 && sx+2*sy<68)
                         {
                             c=sy==17 || sx>=43 ? 0xb5653f : 0x864333;
                             if(y%7==2 || (x+(y/7)*6)%13==0) c=0x75382c;
@@ -147,7 +177,6 @@ namespace CavesOfOoo.Rendering
                             if(y==21 || y==23 || y==49 || y==51) c=0xefbc6d;
                             if(y==20 || y==50) c=0x4a2c24;
                         }
-                        int hem=water ? 40-sag : 38-sag/2;
                         int t=y-hem;
                         bool rip=wear>=1 && (x==18 && t<8 || x==17 && t<3) ||
                             wear==2 && x>25 && x<35 && t<13-2*Math.Abs(x-30);
@@ -162,9 +191,23 @@ namespace CavesOfOoo.Rendering
                             if(t>3 && t<11 && Math.Abs((x+1)%8-4)+Math.Abs(t-7)==3) c=0xffdc85;
                             if(wear>0 && x==19 && t<=8) c=0x652627;
                         }
-                        if(d>8 && x%6==3 && t<0 && t>=-4 && !rip)
+                        if(pose<0 && d>8 && x%6==3 && t<0 && t>=-4 && !rip)
                             c=t==-4 ? ink : t==-2 ? 0xfac675 : 0x902626;
                         if(c!=0) Dot(i,j+Lift,c);
+                    }
+                }
+                if(bare || pose<0 || row!=1)return;
+                for(int x=9;x<=38;x+=6)
+                {
+                    if(wear==2 && x>25 && x<35)continue;
+                    int sag=7-(int)((x-23.5)*(x-23.5)/55);
+                    int hem=(water ? 40-sag : 38-sag/2)+TradeWind.LiftAt(x,pose);
+                    int pull=TradeWind.Swing(x,pose);
+                    for(int step=1;step<=4;step++)
+                    {
+                        int u=x+step*pull/4-col*16;
+                        int color=step==4 ? ink : step==2 ? 0xfac675 : water ? 0x902626 : 0x204754;
+                        Dot(u,hem-24+Lift-step,color);
                     }
                 }
             }

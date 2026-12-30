@@ -101,6 +101,7 @@ namespace CavesOfOoo.Rendering
             {
                 groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
                 if(upperArt.Desert) groveBank.SetFloat("_SliceHeight",upperArt.SliceHeight);
+                if(upperArt.Desert && zone.HasWaystation) groveBank.SetFloat("_Station",1);
                 groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
                 bankFocus=awningFocus=new Vector2(-100,-100);
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;

@@ -269,7 +269,7 @@ namespace CavesOfOoo.Rendering
         {
             AdvanceWaterSteps(time);
             var wind = WindAt(time);
-            if(groveBank && upperArt?.Desert==true && upperZone.HasDunePass)
+            if(groveBank && upperArt?.Desert==true && (upperZone.HasDunePass || upperZone.HasWaystation))
             {
                 groveBank.SetVector(Sail,upperArt.Breeze(time,wind,wetLip));
                 groveBank.SetFloat(WindClock,time);

@@ -7,12 +7,13 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class ArchwayArt
     {
         internal readonly bool Desert;
-        int indigo=-32;
+        int firstCloth=-32;
+        bool stationSail;
 
         internal Vector4 Breeze(float time,Vector4 wind,bool wet)
         {
             int pose=0;
-            if(indigo>=0 && condition>0)
+            if(firstCloth>=0 && condition>0)
             {
                 // The same propagating front as the leaves and grains.
                 // Sample once at the knot so all nine pieces stay registered.
@@ -23,9 +24,11 @@ namespace CavesOfOoo.Rendering
                 float front=1.93f*time-along+.58f*eddy;
                 float swell=.70f+.30f*Mathf.Sin(1.17f*time-.79f*along-.009f*across);
                 int phase=Mathf.FloorToInt(front*(16/Mathf.PI))+7;
-                pose=BeatingForms.FoldAt(phase,swell*wind.z);
+                pose=stationSail ? TradeWind.Pose(phase,swell*wind.z,wind.x) :
+                    BeatingForms.FoldAt(phase,swell*wind.z);
             }
-            return new Vector4(indigo,pose*27,wet?0:1,indigo+27*BeatingForms.Folds.Length);
+            int poses=stationSail ? TradeWind.Count : BeatingForms.Folds.Length;
+            return new Vector4(firstCloth,pose*27,wet || stationSail ? 0 : 1,firstCloth+27*poses);
         }
 
         // Sprites belonging to the nine actual upper cells. The visible
@@ -34,7 +37,7 @@ namespace CavesOfOoo.Rendering
         void IndigoTiles(Color32[] data)
         {
             var cloth=new BeatingForms(48,72);
-            indigo=tiles.Count;
+            firstCloth=tiles.Count;
             for(int pose=0;pose<BeatingForms.Folds.Length;pose++)
             for(int k=0;k<27;k++)
             {
@@ -44,7 +47,7 @@ namespace CavesOfOoo.Rendering
                     var fold=BeatingForms.Folds[pose];
                     cloth.Indigo(k/9,fold.tip,fold.belly);
                 }
-                var brush=new Painter(data,indigo+pose*27+k,frameHeight);
+                var brush=new Painter(data,firstCloth+pose*27+k,frameHeight);
                 if(Floor.TryGetValue((peg.X+col-1,peg.Y+1-row),out var deck))
                 {
                     var rect=deck.sprite.rect;
@@ -56,7 +59,7 @@ namespace CavesOfOoo.Rendering
                     // Unused outside the short clearance around moving feet.
                     if(pose==0 && k<9)
                     {
-                        var below=new Painter(data,indigo+27*BeatingForms.Folds.Length+k,frameHeight);
+                        var below=new Painter(data,firstCloth+27*BeatingForms.Folds.Length+k,frameHeight);
                         below.CopyFace(bank);
                         below.Awning(null,col,row);
                     }
