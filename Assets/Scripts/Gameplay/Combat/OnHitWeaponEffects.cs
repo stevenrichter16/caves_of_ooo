@@ -54,7 +54,7 @@ namespace CavesOfOoo.Core
                         kind: "WeaponEffectRolled",
                         actor: attacker,
                         target: defender,
-                        payload: new
+                        payload: new MeleeTrace.WeaponEffectRolled
                         {
                             effectName = spec.EffectName,
                             roll = roll,

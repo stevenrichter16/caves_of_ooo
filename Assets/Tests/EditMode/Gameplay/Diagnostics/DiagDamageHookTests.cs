@@ -32,6 +32,47 @@ namespace CavesOfOoo.Tests
         [SetUp]
         public void SetUp() => Diag.ResetAll();
 
+        [Test]
+        public void PreparedMeleePayloadsKeepRecordedFieldOrderTypesAndCase()
+        {
+            static void Same(object original,object prepared)
+            {
+                Diag.Record("damage","Original",payload:original);
+                Diag.Record("damage","Prepared",payload:prepared);
+                var records=Diag.Snapshot(2);
+                Assert.AreEqual(2,records.Count);
+                Assert.AreEqual("Original",records[0].Kind);
+                Assert.AreEqual("Prepared",records[1].Kind);
+                Assert.IsNotEmpty(records[0].PayloadJson);
+                Assert.AreEqual(records[0].PayloadJson,records[1].PayloadJson);
+            }
+            var tags=new System.Collections.Generic.List<string>{"Melee","Cutting"};
+            Same(new { ActionId="a",RootStrikeId="b",ParentStrikeId=(string)null,StrikeId="d",origin="e",
+                Depth=1,CounterDepth=2,SuppressFollowups=true },
+                new MeleeTrace.StrikeStarted { ActionId="a",RootStrikeId="b",ParentStrikeId=null,StrikeId="d",
+                    origin="e",Depth=1,CounterDepth=2,SuppressFollowups=true });
+            Same(new { weapon="w",hitRoll=1,agilityMod=2,weaponHitBonus=3,skillHitBonus=4,totalHit=5,dv=6,
+                naturalTwenty=false,landed=true },
+                new MeleeTrace.HitRoll { weapon="w",hitRoll=1,agilityMod=2,weaponHitBonus=3,skillHitBonus=4,
+                    totalHit=5,dv=6,naturalTwenty=false,landed=true });
+            Same(new { weapon="w",av=1,weaponPenBonus=2,strMod=3,skillPenBonus=4,momentumPenBonus=5,critPenBonus=6,
+                totalBonus=7,maxBonus=8,naturalTwenty=true,penetrations=9,autoPenForced=false },
+                new MeleeTrace.Penetration { weapon="w",av=1,weaponPenBonus=2,strMod=3,skillPenBonus=4,
+                    momentumPenBonus=5,critPenBonus=6,totalBonus=7,maxBonus=8,naturalTwenty=true,penetrations=9,autoPenForced=false });
+            Same(new { weapon="w",damageDice="1d6",penetrationsRolled=1,baseDamageTotal=5,naturalTwenty=false,attributes="Melee,Cutting" },
+                new MeleeTrace.DamageRoll { weapon="w",damageDice="1d6",penetrationsRolled=1,baseDamageTotal=5,naturalTwenty=false,attributes="Melee,Cutting" });
+            Same(new { amount=6,ActualDamage=5,hpAfter=0,lethal=true,attributes=tags },
+                new MeleeTrace.DamageDealt { amount=6,ActualDamage=5,hpAfter=0,lethal=true,attributes=tags });
+            Same(new { effect="x",roll=6,chancePercent=7,fired=true },
+                new MeleeTrace.ClassEffectRolled { effect="x",roll=6,chancePercent=7,fired=true });
+            Same(new { effectName="x",roll=6,chancePercent=7,fired=true },
+                new MeleeTrace.WeaponEffectRolled { effectName="x",roll=6,chancePercent=7,fired=true });
+            Same(new { bodyPart="arm",outcome="hit",damageRatio=.5f,threshold=.8f,chance=10,roll=12,fired=false },
+                new MeleeTrace.Dismemberment { bodyPart="arm",outcome="hit",damageRatio=.5f,threshold=.8f,chance=10,roll=12,fired=false });
+            Assert.AreEqual(16,Diag.Snapshot().Count);
+            Diag.ResetAll();
+        }
+
         // ====================================================================
         // 1. ApplyDamage produces a DamageDealt record
         // ====================================================================

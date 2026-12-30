@@ -22,6 +22,18 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 EntityVisualHooks.AttackCallback = (_, _, _) => attacks++;
                 foreach (var target in MeleeCodePreparation.Targets)
                     Assert.IsTrue(MeleeCodePreparation.Prepare(target), target.Owner.Name + "." + target.Method);
+                var before=Diagnostics.Diag.Snapshot();
+                using (Diagnostics.Diag.WithCause("pending"))
+                {
+                    foreach(var target in MeleeCodePreparation.DesertTargets)
+                        Assert.True(MeleeCodePreparation.Prepare(target),target.Owner.Name+"."+target.Method);
+                    var steps=MeleeCodePreparation.DesertSteps();
+                    int count=0;
+                    while(steps.MoveNext()) Assert.Less(++count,40);
+                    Assert.GreaterOrEqual(count,MeleeCodePreparation.DesertTargets.Length+1);
+                    Assert.AreEqual("pending",Diagnostics.Diag.CurrentCause);
+                }
+                CollectionAssert.AreEqual(before,Diagnostics.Diag.Snapshot());
                 Assert.Zero(attacks);
                 Assert.AreEqual(random, UnityEngine.Random.state);
             }

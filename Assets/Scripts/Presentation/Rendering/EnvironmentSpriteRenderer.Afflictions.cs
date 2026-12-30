@@ -220,6 +220,7 @@ namespace CavesOfOoo.Rendering
             float delta = CellStride.FrameDelta;
             _walkClock = _tileWalks.Count == 0 ? 0 : _walkClock + delta;
             if (_bloomZone != null) AdvanceBloomSpores(delta);
+            if (!desertReady && DrawingOpenFlats) PrepareDesertStrikes();
         }
 
         internal Vector3 TileActorOffset(Entity owner, Cell cell, out Quaternion rotation, out Vector3 scale)

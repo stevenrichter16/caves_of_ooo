@@ -54,6 +54,23 @@ namespace CavesOfOoo.Rendering
 
         readonly List<DesertStrike> desertStrikes=new(4);
         BeatingFightSheet fightSheet;
+        bool desertReady;
+
+        void PrepareDesertStrikes()
+        {
+            // One renderer-owned sheet regardless of who might be nearby.
+            // Keep the ordinary immediate path for a hit on the entry frame.
+            if (fightSheet==null)
+            {
+                fightSheet=new BeatingFightSheet();
+                return;
+            }
+#if ENABLE_MONO && !ENABLE_IL2CPP && (UNITY_EDITOR || UNITY_STANDALONE)
+            desertReady=MeleeCodePreparation.AdvanceDesert();
+#else
+            desertReady=true;
+#endif
+        }
 
         internal bool DesertStroke(Sprite sprite) => fightSheet!=null && fightSheet.Contains(sprite);
 

@@ -136,7 +136,7 @@ namespace CavesOfOoo.Core
                 kind: "ClassEffectRolled",
                 actor: source,
                 target: defender,
-                payload: new { effect = effect, roll = roll, chancePercent = chancePercent, fired = fired });
+                payload: new MeleeTrace.ClassEffectRolled { effect = effect, roll = roll, chancePercent = chancePercent, fired = fired });
         }
     }
 }

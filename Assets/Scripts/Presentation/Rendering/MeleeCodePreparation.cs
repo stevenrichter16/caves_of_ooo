@@ -3,6 +3,8 @@ using System;
 using System.Collections;
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Diagnostics;
+using Newtonsoft.Json;
 
 namespace CavesOfOoo.Rendering
 {
@@ -42,6 +44,74 @@ namespace CavesOfOoo.Rendering
             (typeof(ToolFieldGuide.WorkArt), "ArticulatedMelee"),
             (typeof(PeatWorksFigures.MeleeBodies), "Paint"),
         };
+
+        // The first night ambush enters the attack and all eight diagnostic
+        // layouts on the same frame. Prepare only data and method bodies,
+        // one per frame, after a first visit to open desert. No zone, die
+        // rolls, traces or other presentation references survive a step.
+        internal static readonly (Type Owner, string Method)[] DesertTargets =
+        {
+            (typeof(EnvironmentSpriteRenderer), "OnDesertStrike"),
+            (typeof(CombatSystem), "GatherMeleeWeapons"),
+            (typeof(CombatSystem), "EmitDismembermentDiag"),
+            (typeof(CombatSystem), "SelectHitLocation"),
+            (typeof(CombatSystem), "FaceToward"),
+            (typeof(MeleeStrikeScope), nameof(MeleeStrikeScope.BeginAction)),
+            (typeof(WorldAudioCombat), nameof(WorldAudioCombat.Begin)),
+            (typeof(WorldAudioCombat), nameof(WorldAudioCombat.Classify)),
+            (typeof(WorldAudioCombat), nameof(WorldAudioCombat.Impact)),
+            (typeof(WorldAudioCombat), "Emit"),
+            (typeof(EntityVisualHooks), nameof(EntityVisualHooks.EmitAttack)),
+            (typeof(EntityVisualHooks), nameof(EntityVisualHooks.EmitDamage)),
+            (typeof(Damage), nameof(Damage.AddAttribute)),
+            (typeof(CompanionCombat), nameof(CompanionCombat.AfterHostileDamage))
+        };
+
+        static IEnumerator desert;
+
+        internal static bool AdvanceDesert()
+        {
+            desert ??= DesertSteps();
+            return !desert.MoveNext();
+        }
+
+        internal static IEnumerator DesertSteps()
+        {
+            // Compile the normal parsing pattern without invoking Roll.
+            DiceRoller.Parse("1d2");
+            yield return null;
+            if (Diag.IsChannelEnabled("damage"))
+            {
+                Contract(new MeleeTrace.DamageDealt { attributes=new System.Collections.Generic.List<string>() });
+                yield return null;
+                Contract(new MeleeTrace.StrikeStarted());
+                yield return null;
+                Contract(new MeleeTrace.HitRoll());
+                yield return null;
+                Contract(new MeleeTrace.Penetration());
+                yield return null;
+                Contract(new MeleeTrace.DamageRoll());
+                yield return null;
+                Contract(new MeleeTrace.WeaponEffectRolled());
+                yield return null;
+                Contract(new MeleeTrace.Dismemberment());
+                yield return null;
+                Contract(new MeleeTrace.ClassEffectRolled());
+                yield return null;
+            }
+            foreach (var target in DesertTargets)
+            {
+                Prepare(target);
+                yield return null;
+            }
+        }
+
+        static void Contract(object sample)
+        {
+            // Warm the normal JSON serializer, outside the diagnostic ring.
+            try { JsonConvert.SerializeObject(sample); }
+            catch (JsonException) { }
+        }
 
         internal static IEnumerator AfterLaunch()
         {

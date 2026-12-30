@@ -267,8 +267,13 @@ namespace CavesOfOoo.Core
             string attackId = provenance.StrikeId;
             using var _attackCause = Diag.WithCause(attackId);
             if(Diag.IsChannelEnabled("damage"))Diag.Record(category:"damage",kind:"StrikeStarted",actor:attacker,target:defender,
-                payload:new{provenance.ActionId,provenance.RootStrikeId,provenance.ParentStrikeId,provenance.StrikeId,
-                    origin=provenance.Origin.ToString(),provenance.Depth,provenance.CounterDepth,provenance.SuppressFollowups});
+                payload: new MeleeTrace.StrikeStarted
+                {
+                    ActionId=provenance.ActionId, RootStrikeId=provenance.RootStrikeId,
+                    ParentStrikeId=provenance.ParentStrikeId, StrikeId=provenance.StrikeId,
+                    origin=provenance.Origin.ToString(), Depth=provenance.Depth,
+                    CounterDepth=provenance.CounterDepth, SuppressFollowups=provenance.SuppressFollowups
+                });
 
             // Selected counters can opt into the existing action cue. Ordinary
             // melee already emits once before gathering hands, so its individual
@@ -334,7 +339,7 @@ namespace CavesOfOoo.Core
                     kind: "HitRoll",
                     actor: attacker,
                     target: defender,
-                    payload: new
+                    payload: new MeleeTrace.HitRoll
                     {
                         weapon = weaponNameHit,
                         hitRoll = hitRoll,
@@ -440,14 +445,14 @@ namespace CavesOfOoo.Core
                     kind: "Penetration",
                     actor: attacker,
                     target: defender,
-                    payload: new
+                    payload: new MeleeTrace.Penetration
                     {
                         weapon = weaponName,
                         av = av,
                         weaponPenBonus = penBonus,
                         strMod = strMod,
                         skillPenBonus = skillPenBonus,
-                        momentumPenBonus,
+                        momentumPenBonus = momentumPenBonus,
                         critPenBonus = critPenBonus,
                         totalBonus = bonus + critPenBonus,
                         maxBonus = maxBonus + critMaxBonus,
@@ -493,7 +498,7 @@ namespace CavesOfOoo.Core
                     kind: "DamageRoll",
                     actor: attacker,
                     target: defender,
-                    payload: new
+                    payload: new MeleeTrace.DamageRoll
                     {
                         weapon = weaponNameDmg,
                         damageDice = damageDice,
@@ -1358,10 +1363,10 @@ namespace CavesOfOoo.Core
                         kind: "DamageDealt",
                         actor: source,
                         target: target,
-                        payload: new
+                        payload: new MeleeTrace.DamageDealt
                         {
                             amount = amount,
-                            committed.ActualDamage,
+                            ActualDamage = committed.ActualDamage,
                             hpAfter = hpStat.BaseValue,
                             lethal = hpStat.BaseValue <= 0,
                             attributes = damage.Attributes
@@ -2032,7 +2037,7 @@ namespace CavesOfOoo.Core
                 category: "damage",
                 kind: "Dismemberment",
                 target: defender,
-                payload: new
+                payload: new MeleeTrace.Dismemberment
                 {
                     bodyPart = hitPart?.GetDisplayName() ?? "(unknown)",
                     outcome = outcome,
