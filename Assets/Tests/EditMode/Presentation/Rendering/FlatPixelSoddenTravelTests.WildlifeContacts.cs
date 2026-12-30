@@ -137,7 +137,7 @@ namespace CavesOfOoo.Tests
             var go = new GameObject("FX", typeof(Tilemap), typeof(TilemapRenderer));
             go.transform.SetParent(grid.transform);
             var map = go.GetComponent<Tilemap>();
-            var fx = new AsciiFxRenderer(map) { CompactReadouts = true, CounterMissLane = env.CounterMissLane };
+            var fx = new AsciiFxRenderer(map) { CompactReadouts = true, WildlifeMissLane = env.WildlifeMissLane };
             var here = new Vector3Int(X, Zone.Height - 1 - Y, 0);
             var there = here + new Vector3Int(1, -dy, 0);
             try
@@ -171,6 +171,21 @@ namespace CavesOfOoo.Tests
                 fx.Update(0);
                 Assert.True(map.HasTile(here));
                 Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(here));
+                fx.Update(.16f);
+                using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                {
+                    EntityVisualHooks.EmitAttack(actor, target, zone);
+                    AsciiFxBus.EmitParticle(zone, X + 1, Y + dy, '-', "&y", .15f);
+                }
+                fx.Update(0);
+                Assert.True(map.HasTile(there));
+                m.m13 = (dy < 0 ? 11 : -11) / 16f;
+                Assert.AreEqual(m, map.GetTransformMatrix(there));
+                fx.CompactReadouts = false;
+                fx.Update(0);
+                Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(there));
+                fx.Update(.16f);
+                Assert.False(map.HasTile(there));
             }
             finally
             {

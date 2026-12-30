@@ -264,39 +264,44 @@ _BANK_CHECK = (9, 8, """
     ......##
     """)
 
-_BANK_SHORT = (9, 6, """
-    .........#
-    ........###
-    ..##.###suv#
-    ..#p#p#mx#x#
-    ..#d#g#x#..#
-    ..#####x#
-    ..#a#xx###
-    ..#r#vx#xv###
-    .#dg##x#xvvx#
-    ##f.p#x#usm###
-    ...#p##x#um#
-    .#pg#..#xvum#
-    ..##....#vxvx#
-    ........#x#.x#
-    ........##..##
-    ........#....#
-    """)
-_BANK_EMPTY = (9, 7, """
+# Lift the far wrist into one continuous edge. Keep the leading eye
+# high and leave room between the near fang and the neighboring hood.
+_BANK_SHORT = (10, 4, """
+    .............#
+    ............##
+    ..........#su
+    .##..##..#um
+    .#p#.#p##mv#
+    .#gd#dg#vvx#
+    #a####xvx#.#
+    #r#xx###...#
+    dg##vx#
+    f..px#xx##
+    ...p#x#usmv#
+    ...g#xx#vmv#
+    #pgd#.#xxuv#
+    .###...#vx##
+    .......##v.#
+    ........##x#
+    .........##
     ..........#
-    ..##.##..###
-    ..#p#p#.#su#
-    ..#d#g##mvx#
-    ..#####x#.##
-    ..#a#xx##..#
-    ..#r#vx#x###
-    .###xv#xvxxx#
-    #dg##x#usm####
-    #f####x#musm#
-    .####..#xvum#
-    ........#x#vx#
-    ........##.#x#
-    ........#..#.#
+    """)
+_BANK_EMPTY = (10, 6, """
+    ...........#
+    ..........##
+    .##.##...#su
+    .#p#p#..#uv#
+    .#d#g###mvx#
+    .#####xx##.#
+    #a#xx##x#..#
+    #r#vx#xvv##
+    dg####xvxxx#
+    fpfp#x#usm##
+    ####..#xvum#
+    .......#v#x#
+    ........#x.#
+    .........##
+    ..........#
     """)
 
 # An undercut. The chin goes up first. The hips swing below the shoulders
@@ -560,8 +565,8 @@ _BUMP = (3, 6, """
     ....#.#sscvhh#
     ...e.##ccvlh#
     ....###vvhlh#
-    ...##eh#vvvl##
-    .#hh##hbvvbb##
+    ...##eh#Vvvl##
+    .#hh##hBVVBb##
     #vlhlh#v#hhhv##
     #hvv##.#hllsvc#
     .##....#lsoscvh#
@@ -578,8 +583,8 @@ _BUMP_FOLD = (3, 7, """
     .....##sscvh#
     ...e.##ccvll#
     ....###vvhh##
-    ...##eh#vvvl#
-    .#hh##hbvvbb#
+    ...##eh#Vvvl#
+    .#hh##hBVVBb#
     #vlhlh#v#hlhv##
     #hvv##.#hllsvc#
     .##...#hlosccv#
@@ -595,7 +600,7 @@ _BUMP_OUT = (9, 6, """
     .#v##hlsscv#
     .#eh#ssccvh#
     #h##hccvlh#
-    .#.#bvvhh##
+    .#.#bVVhh##
     ...#v#hllh#
     ...#v#losvc#
     ....#ssccvh#
@@ -623,8 +628,8 @@ _BUMP_SHORT = (9, 6, """
     ..#.#lsscvvh#
     .e.##sscvhh#
     ..###ccvlh#
-    .##eh#vvhh##
-    #hh##hbvvvh##
+    .##eh#VVhh##
+    #hh##hBVVVh##
     #vlh#v#hlhv##
     .#hv#.#llsvc#
     ..##.#lsoscvh#
@@ -639,8 +644,8 @@ _BUMP_EMPTY = (9, 8, """
     ..##losccv#
     .e#ssccvh#
     ..##cvll##
-    .##eh#vvhh##
-    #hh##hbvvvhl#
+    .##eh#VVhh##
+    #hh##hBVVVhl#
     #vlh#v#hlhvv#
     .#hv##hloscv#
     ..##.#lsccvh#
@@ -811,6 +816,10 @@ def frames(name, body, take=0):
     if inks is _BAT:
         colors["f"] = (255, 240, 195, 255)
     else:
+        # The pale moth has a dark thorax behind its eye. The Grove
+        # form retains the two separate bands through this same turn.
+        colors["B"] = colors["b"] if inks is _GROVE else colors["#"]
+        colors["V"] = colors["v"] if inks is _GROVE else colors["#"]
         colors["o"] = colors["#"] if inks is _GROVE else colors["b"]
         if inks is _COMMON:
             # A thin chalk rim catches the light when the wing turns edge-on.

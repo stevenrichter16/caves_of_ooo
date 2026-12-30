@@ -83,7 +83,7 @@ namespace CavesOfOoo.Rendering
         internal Func<Entity, Cell, bool> WaitingForContact;
         internal Func<Entity, Cell, bool> DrawsDeathParticles;
         internal Func<int, int, bool> WaitingForMiss;
-        internal Func<Zone, int, int, int> CounterMissLane;
+        internal Func<Zone, int, int, int> WildlifeMissLane;
         internal Func<string, bool> WaitingForStrike;
         internal Func<Entity, Cell, bool> SkillReadoutBelow;
 
@@ -1155,8 +1155,8 @@ namespace CavesOfOoo.Rendering
             // Ordinary melee has no ability StrikeId. Use the same stationary
             // miss cue as HeldMiss, including an unarmed counter exchange.
             if (compactReadouts && particle.DY == 0 && particle.Glyph == '-' &&
-                particle.ColorString == "&y" && particle.MissLane == 0 && CounterMissLane != null)
-                particle.MissLane = CounterMissLane(_currentZone, particle.X, particle.Y);
+                particle.ColorString == "&y" && particle.MissLane == 0 && WildlifeMissLane != null)
+                particle.MissLane = WildlifeMissLane(_currentZone, particle.X, particle.Y);
             RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura,
                 missLane: compactReadouts ? particle.MissLane : 0);
         }
@@ -1191,8 +1191,8 @@ namespace CavesOfOoo.Rendering
             // Reset every draw: explicit feedback can reuse an aura cell within
             // this frame, or after the coordinator returns to fallback presentation.
             if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
-            // Keep the existing gray miss for its full lifetime. Only a
-            // simultaneous wildlife counter needs the 8 by 2 pixel dash.
+            // Use a small gray dash for the wildlife exchange. Its owner,
+            // lifetime and color are independent of this presentation.
             var transform = isAura && CompactAuras ? CompactAuraTransform :
                 Matrix4x4.Translate(new Vector3(offset.x,offset.z,0));
             if (missLane != 0)

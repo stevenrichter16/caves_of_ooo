@@ -76,18 +76,20 @@ namespace CavesOfOoo.Rendering
         internal static int StrikePhase(double age) =>
             age < .060 ? 0 : age < .106 ? 1 : age < .160 ? 2 : age < .222 ? 3 : age < .300 ? 4 : -1;
 
-        // A missed swing can land on screen together with the defender's
-        // counter. Leave the bill or jaws visible. Stay inside the same
-        // disclosed cell on the side opposite a high or low extension.
-        internal int CounterMissLane(Zone zone, int x, int y)
+        // A full-width miss bar can read as a weapon across the traveler,
+        // or hide a countering animal's face. Keep the mark inside the
+        // same disclosed cell, away from the other end of the exchange.
+        internal int WildlifeMissLane(Zone zone, int x, int y)
         {
             if (zone == null || zone != foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled) return 0;
             for (int i = strikes.Count - 1; i >= 0; --i)
             {
                 var s = strikes[i];
-                if (s.Row < WildlifeStrikeArt.Hound || s.From.X != x || s.From.Y != y || !StillVisible(s))
-                    continue;
-                return s.To.Y > y ? 11 : -11;
+                if (s.Row < WildlifeStrikeArt.Hound) continue;
+                if (s.From.X == x && s.From.Y == y && StillVisible(s))
+                    return s.To.Y > y ? 11 : -11;
+                if (!s.Landed && s.To.X == x && s.To.Y == y && s.Target.HasTag("Player") && StillVisible(s))
+                    return s.From.Y > y ? 11 : -11;
             }
             return 0;
         }
