@@ -69,6 +69,10 @@ namespace CavesOfOoo.Rendering
                     Start(Track+Sentry-BrushFire+i);
                     Forms.Sentry(i<2,(i&1)!=0);
                     Stamp();
+                    Start(Track+LooseStone-BrushFire+i);
+                    Forms.Spalls(i);Stamp();
+                    Start(Track+Fallen-BrushFire+i);
+                    Foot();Forms.Fragment(4+i);Stamp();
                 }
             Landmarks();
             MineralRim();
@@ -634,11 +638,15 @@ namespace CavesOfOoo.Rendering
             Box(9,13,5,5,Ink);Box(10,14,3,3,Deep);Bar(10,14,3,Aqua);
 
             Start(Pillar);Foot();
-            Box(4,4,8,17,Ink);Box(5,6,6,13,Terra);
-            Box(5,6,2,12,Straw);Box(10,5,1,12,Umber);
-            Box(2,2,12,5,Ink);Box(3,3,10,2,Terra);Bar(3,3,9,Chalk);
-            Box(3,17,10,5,Ink);Bar(4,18,8,Honey);Bar(4,19,8,Red);
-            Bar(5,8,6,Deep);Bar(5,9,6,Aqua);Dot(8,3,Umber);Dot(9,4,Red);
+            if(openFlats) { Forms.Capital();Stamp(); }
+            else
+            {
+                Box(4,4,8,17,Ink);Box(5,6,6,13,Terra);
+                Box(5,6,2,12,Straw);Box(10,5,1,12,Umber);
+                Box(2,2,12,5,Ink);Box(3,3,10,2,Terra);Bar(3,3,9,Chalk);
+                Box(3,17,10,5,Ink);Bar(4,18,8,Honey);Bar(4,19,8,Red);
+                Bar(5,8,6,Deep);Bar(5,9,6,Aqua);Dot(8,3,Umber);Dot(9,4,Red);
+            }
 
             Start(Jar);Foot();
             for(int y=7;y<=20;y++)

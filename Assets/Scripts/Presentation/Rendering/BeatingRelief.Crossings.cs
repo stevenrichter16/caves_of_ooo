@@ -370,7 +370,7 @@ namespace CavesOfOoo.Rendering
             Bar(3,20,10,0x614039);
 
             Start(Column+v);Foot();
-            if(openFlats) { Forms.Flute(v); Stamp(); return; }
+            if(openFlats) { Forms.Fragment(v); Stamp(); return; }
             Box(1,16,14,6,Ink);Box(2,16,12,4,0x94644f);
             Box(3,9,10,8,Umber);Box(4,9,5,8,Terra);Box(4,11,2,6,Honey);
             Bar(3,9,10,Straw);Bar(3,10,6,0xd4955a);Bar(2,17,12,Straw);

@@ -29,6 +29,12 @@ namespace CavesOfOoo.Rendering
         internal Texture2D Texture { get; private set; }
         internal byte Palette { get; private set; }
         uint seed;
+        int firstMember;
+
+        // At stride three across and one down, only opposite corners of
+        // a 3×3 can match. In every rotation a corner of the colonnade
+        // is either empty or occupied by the intact pillar.
+        internal int MemberAt(int x,int y)=>(firstMember+3*x+y)&7;
         int wind;
         bool splitStrata;
 
@@ -121,6 +127,7 @@ namespace CavesOfOoo.Rendering
             };
             var p=WorldMap.FromZoneID(plan.ZoneID);
             seed=Address(p.x,p.y,plan.Seed);
+            firstMember=(int)((seed>>7)&7);
             splitStrata=plan.Formation==Formation.WindBarrens && BrokenStrata(p.x,p.y,plan.Seed);
             Distribute(seed);
             wind=plan.WindSide;

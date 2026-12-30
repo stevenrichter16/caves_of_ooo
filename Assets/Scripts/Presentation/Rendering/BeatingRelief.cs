@@ -30,7 +30,8 @@ namespace CavesOfOoo.Rendering
         // Additional native drawings occupy spare slots at the end of the
         // first uploaded page. Keep all existing page IDs and seeds.
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
-            Fracture=Cookfire+2, Sentry=Fracture+2, ExtraSlots=HeatFrames+8;
+            Fracture=Cookfire+2, Sentry=Fracture+2, LooseStone=Sentry+4,
+            Fallen=LooseStone+4, ExtraSlots=Fallen+4-BrushFire;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -508,6 +509,8 @@ namespace CavesOfOoo.Rendering
             if(e.BlueprintName=="Rubble" && r.RenderString=="," && e.HasTag("Terrain"))
                 return (BeatingTrace)e.GetIntProperty(BeatingPassageBuilder.Trace) switch
                 {
+                    BeatingTrace.None when openFlats && !flat.BlocksMovement &&
+                        FlatPixelLimestoneCavesCatalog.OrdinaryRubble(e) => Get(LooseStone+v%4),
                     BeatingTrace.Cairn=>Get(Cairn+(openFlats ? imprint.RockAt(x,y)%4 : v%4)),BeatingTrace.Hearth=>Get(FireRing+v%4),
                     BeatingTrace.Peg=>Get(Peg+v%4),BeatingTrace.SortingBed=>Get(Sorting+v%4),
                     BeatingTrace.WindScreen=>Get(Screen+v%4*4+(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
@@ -517,13 +520,17 @@ namespace CavesOfOoo.Rendering
             return e.BlueprintName switch
             {
                 "Signpost" when r.RenderString=="I" && e.HasPart<RegionalSignpostPart>() => Get(Waypost+v%4),
-                "BrokenColumn" when r.RenderString=="," && e.HasTag("Terrain") => Get(Column+v%4),
+                "BrokenColumn" when r.RenderString=="," && e.HasTag("Terrain")
+                    && (!openFlats || flat.LocalGround && !flat.BlocksMovement && r.ColorString=="&w") =>
+                    BrokenShaft(openFlats?imprint.MemberAt(x,y):v%4),
                 "Cistern" when r.RenderString=="O" && r.ColorString=="&W" && e.HasPart<WellPart>() => Get(Tank),
                 "Urn" when r.RenderString=="8" && r.ColorString=="&y" && e.HasPart<ContainerPart>() => Get(Jar),
                 "StairsDown" when r.RenderString==">" && e.HasTag("StairsDown") && e.HasPart<StairsDownPart>() => Get(Stair),
                 _=>null
             };
         }
+
+        Tile BrokenShaft(int part)=>part<4?Get(Column+part):Get(Fallen+part-4);
 
         internal void Paint(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Color tint,bool bare)

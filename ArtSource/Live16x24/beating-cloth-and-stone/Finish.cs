@@ -96,6 +96,31 @@ namespace CavesOfOoo.Rendering
                     break;
             }
         }
+        // Retain the forked proposal only for the original comparison.
+        void Flute(int v)
+        {
+            Clear();
+            // A broken member with an older flaring collar. A broad plinth,
+            // a narrow shaft, then two spurs where the grain has split.
+            Rect(1,18,14,4,Basalt); Rect(2,17,12,3,Iron);
+            Row(2,18,10,Sun);Row(2,19,7,Rust);Row(3,20,9,Basalt);
+            Rect(3,15,10,3,Basalt);Row(4,15,8,Tallow);Row(4,16,6,Rust);
+            int y=(v&1)==0 ? 2 : 5;
+            Plane(Basalt,4,15,4,y+5,2,y+1,4,y,9,y+4,12,y+2,10,11,11,15);
+            Plane(Rust,5,14,5,y+5,3,y+2,9,y+5,11,y+4,9,10,10,14);
+            Line(5,y+5,5,14,Sun);Line(6,y+6,6,13,Flame);
+            Line(8,y+6,8,13,Iron);Line(9,y+5,9,12,Basalt);
+            Line(3,y+1,9,y+5,Tallow);Line(9,y+5,11,y+3,Sun);
+            P(4,y+1,Flax);P(5,y+2,Flax);
+            Row(4,13,5,Tallow);Row(4,14,6,Iron);
+            if(v>=2)
+            {
+                Line(7,9,8,11,Basalt);Line(8,11,5,14,Basalt);
+                Line(7,11,5,13,Tallow);
+                Row(11,20,4,Rust);Row(12,19,2,Tallow);
+            }
+        }
+
         int ConvertTone(int c,int channel)
         {
             if (c==0 || channel==0) return c;
