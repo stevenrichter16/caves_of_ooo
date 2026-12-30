@@ -58,17 +58,38 @@ namespace CavesOfOoo.Rendering
         private bool CanTrackFlatSteps() =>
             PlayerEntity != null && FlatPixelModeActive && _flatGraphCurrent && !Paused &&
             !HasVisibleAuthoredScene &&
-            (FlatPixelSoddenTravelCatalog.IsSupportedZone(CurrentZone) ||
-             (FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(CurrentZone) &&
-              !FlatPixelGrovelandsMaterialsCatalog.IsBelowSurface(CurrentZone))) &&
-            PeatWorksRelief.Supports(CurrentZone);
+            (OpenDesertStep() ||
+             ((FlatPixelSoddenTravelCatalog.IsSupportedZone(CurrentZone) ||
+               (FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(CurrentZone) &&
+                !FlatPixelGrovelandsMaterialsCatalog.IsBelowSurface(CurrentZone))) &&
+              PeatWorksRelief.Supports(CurrentZone)));
+
+        private bool OpenDesertStep() =>
+            BeatingCompositionPlan.IsWildernessZone(CurrentZone?.ZoneID) &&
+            FlatPixelBeatingMaterialsCatalog.IsSupportedZone(CurrentZone);
+
+        // These cues can change with weather or age under an unchanged
+        // top owner. Observe only disclosed cells in the sparse part lists.
+        private void RefreshDesertCues<T>() where T : Part
+        {
+            var objects=CurrentZone.GetReadOnlyEntitiesWithPart<T>();
+            for(int i=0;i<objects.Count;i++)
+            {
+                var at=CurrentZone.GetEntityCell(objects[i]);
+                if(at is not { IsVisible:true, Explored:true }) continue;
+                int key=EncodeCellKey(at.X,at.Y);
+                _dirtyCells.Add(key);
+                _tintOnly.Remove(key);
+            }
+        }
 
         private bool TryPrepareFlatStep()
         {
             if (_walkOrigin == null || _nativeGeometryFullDirty || _groundResetRequired ||
                 _walkOrigin.ParentZone != CurrentZone || _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps()) return false;
             var next = CurrentZone.GetEntityCell(PlayerEntity);
-            if (next == null || next.Level != _walkOrigin.Level) return false;
+            bool flats=OpenDesertStep();
+            if (next == null || (!flats && next.Level != _walkOrigin.Level)) return false;
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
             if (next == _walkOrigin)
             {
@@ -118,6 +139,13 @@ namespace CavesOfOoo.Rendering
                 foreach (var deck in CurrentZone.UpperCells)
                     if (deck.IsVisible && deck.Explored && NeedsRender(FlatPixelGreyboxCatalog.VisibleOwner(CurrentZone, deck)))
                         _dirtyCells.Add(EncodeCellKey(deck.X, deck.Y));
+            if(flats)
+            {
+                RefreshDesertCues<SandPrintPart>();
+                RefreshDesertCues<ScouredCampPart>();
+                RefreshDesertCues<RainShootPart>();
+                RefreshDesertCues<BrineRimStockPart>();
+            }
             _walkOrigin = next;
             _paintedDoorVersion = CurrentZone.DoorOcclusionVersion;
             return true;

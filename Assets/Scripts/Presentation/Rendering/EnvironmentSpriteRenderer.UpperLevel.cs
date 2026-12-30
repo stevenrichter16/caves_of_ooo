@@ -99,7 +99,9 @@ namespace CavesOfOoo.Rendering
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
             streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
-            if(upperArt.Crowns.Count!=0)
+            if(upperArt.Desert && upperArt.WestHead)
+                upperCrowns=LeafLayer("Stair returns",OverlaySortingOrder+2);
+            else if(upperArt.Crowns.Count!=0)
             {
                 upperCrowns=LeafLayer("Platform crests",OverlaySortingOrder+1);
                 upperCrowns.transform.localPosition=Vector3.up*3f;
@@ -203,7 +205,13 @@ namespace CavesOfOoo.Rendering
                     && (covered!=player || !groveBank)) floorTint.a=.62f;
                 PutUpper(streetSteps && deck==null ? streetSteps : masonry,pos,floor,floorTint);
                 if (deck==null && upperArt.WestHead && plan.TryStair(x,y,out var top) && top.y==y)
-                    PutUpper(masonry,pos,!known ? null : top.x>x ? upperArt.WestHead : upperArt.EastHead,floorTint);
+                {
+                    bool rise=upperArt.Desert;
+                    bool join=known && (!rise || visible && y>0 &&
+                        upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true });
+                    PutUpper(rise ? upperCrowns : masonry,pos,!join ? null :
+                        top.x>x ? upperArt.WestHead : upperArt.EastHead,floorTint);
+                }
                 if(upperCrowns && upperArt.Crowns.TryGetValue(pair.Key,out var crown))
                     PutUpper(upperCrowns,pos,known ? crown : null,floorTint);
 

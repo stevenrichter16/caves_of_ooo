@@ -59,6 +59,33 @@ namespace CavesOfOoo.Rendering
 
         readonly partial struct Painter
         {
+            // Four level treads cut across the bank. The portion above
+            // the lower cell must sort ahead of the face in the next row.
+            // Split at the grid line so an undisclosed row stays untouched.
+            internal void CutFlight(bool fromWest,bool upper)
+            {
+                for(int i=0;i<16;i++)
+                {
+                    int x=fromWest ? i : 15-i, step=i/4, u=i%4;
+                    int heel=2+step*4, end=heel+17;
+                    for(int y=upper ? 24 : 0;y<=(upper ? end : Math.Min(end,23));y++)
+                    {
+                        if(y<heel-2) continue;
+                        if(y<heel) { Dot(x,y,0x532435,110);continue; }
+                        int fore=y-heel;
+                        int c;
+                        if(fore<5)
+                            c=fore==0 ? 0x603344 : fore==1 || u==3 ? 0x8e4643 : 0xc16b4b;
+                        else if(y==end) c=0x6d3940;
+                        else if(y==end-1 || fore==5) c=u==0?0xbe704c:0xffedb4;
+                        else c=u switch { 0=>0x88403c,1=>0xe89956,2=>0xffe6a6,_=>0xffc57c };
+                        if(u==3 && y>end-5 && step<3) c=0xf1a563;
+                        if(u==1 && fore==9+step%2*4) c=0xc07448;
+                        Dot(x,y,c);
+                    }
+                }
+            }
+
             internal void FacetedVein()
             {
                 var gem=new BeatingForms();
@@ -120,7 +147,19 @@ namespace CavesOfOoo.Rendering
                         if(down && j<27) continue;
                         if(!front && j<Lift) continue;
                         bool side=toWest && i<7 || toEast && i>=9;
-                        if(side && j>=Lift+2 && j<Lift+19) continue;
+                        if(side && j>=Lift && j<Lift+15)
+                        {
+                            int a=toWest ? i : 15-i;
+                            int k=j-Lift;
+                            if(k<=13-a/3)
+                            {
+                                int c=k==0?0xb56646:k==1 || k==12-a/3?0xffe7aa:
+                                    a==0 ? 0xffdf94 : a==1 ? 0xffce7a : a<=3 ? 0xf2ae6c : 0xeaa468;
+                                if(a>=4 && k>=2 && k<11 && (a+k)%11==0) c=0xda9157;
+                                Dot(i,j,c);
+                                continue;
+                            }
+                        }
                         if(j<Lift)
                         {
                             int face=dune ? SlipFace(u,j,y,edge) :

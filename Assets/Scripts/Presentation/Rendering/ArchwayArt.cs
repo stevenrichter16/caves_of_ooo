@@ -201,7 +201,8 @@ namespace CavesOfOoo.Rendering
                 else if(stair)
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
-                    if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
+                    if(lip && foot.y==y) steps.CutFlight(foot.x<x,false);
+                    else if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
                     else if(zone.HasStoneYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
                     else if(zone.HasDunePass || zone.HasFirebreak) steps.DuneSteps(foot.y==y,foot.x<x);
@@ -214,7 +215,14 @@ namespace CavesOfOoo.Rendering
                     Floor.Add(foot,Frame());
                 }
             }
-            if ((grove || lip) && LoadTilesetPixels(lip ? "upper-beating-sandstone" : "upper-grovelands-moss") is { } moss)
+            if(lip)
+            {
+                new Painter(pixels,tiles.Count,frameHeight).CutFlight(true,true);
+                WestHead=Frame();
+                new Painter(pixels,tiles.Count,frameHeight).CutFlight(false,true);
+                EastHead=Frame();
+            }
+            else if (grove && LoadTilesetPixels("upper-grovelands-moss") is { } moss)
             {
                 new Painter(pixels,tiles.Count,frameHeight).StairHead(moss,true);
                 WestHead=Frame();
