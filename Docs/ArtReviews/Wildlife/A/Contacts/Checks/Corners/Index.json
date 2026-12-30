@@ -1,0 +1,24 @@
+{
+  "control": "5e65468bc0ad99cc5ef0005b50eac7cc8d319a80",
+  "candidate": "656bd1f33dbcea8413dd48c62b5934f4754f149f",
+  "frameFields": [
+    "sample",
+    "frame",
+    "seconds",
+    "tick",
+    "hp",
+    "facing",
+    "visible",
+    "owner",
+    "defender",
+    "travelerVisible",
+    "state",
+    "tile"
+  ],
+  "sha256": {
+    "Corners.zip": "7912059132b35e701de9f2d3db8b0dc5ad7102ae0dd64c67d6f87b56cc0b6223",
+    "Pairs.csv": "5f7cd4db95f8743780fc3d3292a1093c99c0bca35c932d188f77123682b77c86",
+    "Submitted.csv": "a824beed7305578cf84be3bffaa1414cfd9d47780b3e605bcc7ee31601c1c403",
+    "Takes.csv": "328bbb83c7b825f3361a89861f40a81a62953764703b898199458f8bd32f0c0d"
+  }
+}

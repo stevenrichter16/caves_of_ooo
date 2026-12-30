@@ -70,6 +70,10 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-30, split results.** The [shorter bar](ArtReviews/Wildlife/C/Contacts/Mix/README.md) belongs to one missed roll, even if another roll in the same action landed. Check both orders with damage and with armor. A number above a downward attack could be mistaken for damage to the attacker. Check the reaction and right-hand log before interpreting an absent number as a miss.
 
+- **Study · 2026-12-30, original poses in motion.** The [frontal Gin Frog](ArtReviews/Wildlife/A/Contacts/Hands/README.md) can strike in either direction without rotating the resting body. The traveler's pack hides much more of the eastward fist. Turn the elbow under the cheek and test both sides at the moment the coat leans. Keep the [angled gecko](ArtReviews/Wildlife/A/Contacts/Studies/LowTail/README.md) low through the first landing. High points can look like wings when the display holds the release. These are study findings, with no new user verdict.
+
+- **Study · 2026-12-30, shared space.** Use the [full jaw](ArtReviews/Wildlife/A/Contacts/Checks/Corners/README.md) only when both flanks can be seen and are clear. Retest after a neighboring animal moves. During a [wet chase](ArtReviews/Wildlife/A/Contacts/Water/README.md), check who owns the tint after the coating ends. A valid status can last longer than its cause.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

@@ -1,0 +1,17 @@
+row,name,take,direction,outcome,phase,cel,old_neighbor_overlap,neighbor_overlap,occupied_edges,contacts_min,contacts_max,Peat_hurt,Peat_hurt_reversed,Opening_hurt,Opening_hurt_reversed,Peat,Peat_reversed,Opening,Opening_reversed
+26,Furrowstalker,0,NW,hit,0,10,10,0,1,2,9,9,5,6,2,9,5,4,3
+26,Furrowstalker,0,NW,hit,1,20,3,0,0,2,10,10,5,8,2,10,5,5,2
+26,Furrowstalker,0,NE,hit,0,10,10,0,1,2,9,5,9,2,6,5,9,3,4
+26,Furrowstalker,0,NE,hit,1,20,3,0,0,2,10,5,10,2,8,5,10,2,5
+26,Furrowstalker,0,SW,hit,0,11,10,0,2,2,10,6,6,2,6,10,7,5,5
+26,Furrowstalker,0,SW,hit,1,19,9,0,2,2,12,6,7,2,6,12,8,5,5
+26,Furrowstalker,0,SE,hit,0,11,10,0,2,2,10,6,6,6,2,7,10,5,5
+26,Furrowstalker,0,SE,hit,1,19,9,0,2,2,12,7,6,6,2,8,12,5,5
+31,PrickleBrowGecko,0,NW,hit,0,10,10,0,0,2,9,9,5,6,2,9,5,4,3
+31,PrickleBrowGecko,0,NW,hit,1,20,3,0,0,2,10,10,5,8,2,10,5,5,2
+31,PrickleBrowGecko,0,NE,hit,0,10,10,0,0,2,9,5,9,2,6,5,9,3,4
+31,PrickleBrowGecko,0,NE,hit,1,20,3,0,0,2,10,5,10,2,8,5,10,2,5
+31,PrickleBrowGecko,0,SW,hit,0,11,10,0,3,2,10,6,6,2,6,10,7,5,5
+31,PrickleBrowGecko,0,SW,hit,1,19,6,0,3,2,12,6,7,2,6,12,8,5,5
+31,PrickleBrowGecko,0,SE,hit,0,11,10,0,3,2,10,6,6,6,2,7,10,5,5
+31,PrickleBrowGecko,0,SE,hit,1,19,6,0,3,2,12,7,6,6,2,8,12,5,5

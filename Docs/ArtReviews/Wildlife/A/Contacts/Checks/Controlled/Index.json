@@ -1,0 +1,59 @@
+{
+  "a14": "e9de244d329cc30ac84887c0611308f791fe66c8",
+  "control": "5e65468bc0ad99cc5ef0005b50eac7cc8d319a80",
+  "candidate": "656bd1f33dbcea8413dd48c62b5934f4754f149f",
+  "counts": {
+    "controls": 126,
+    "pairs": 126,
+    "retakes": 5,
+    "primaryOutcomes": {
+      "stop": 10,
+      "hit": 76,
+      "miss": 40
+    },
+    "diagonalHits": 30,
+    "diagonalTakesWithFlanks": 52,
+    "primaryCoverage": {
+      "complete": 121,
+      "glyph": 4,
+      "skipped": 1
+    },
+    "completeAfterRetakes": 122,
+    "unsampledAfterRetakes": [],
+    "missingDrawingsAfterRetakes": [],
+    "events": 798,
+    "records": 608,
+    "controlSamples": 11592,
+    "candidateSamples": 12052,
+    "activeSamples": 2033,
+    "submittedRows": 2254
+  },
+  "frameFields": [
+    "sample",
+    "frame",
+    "seconds",
+    "tick",
+    "hp",
+    "facing",
+    "visible",
+    "owner",
+    "defender",
+    "travelerVisible",
+    "state",
+    "tile"
+  ],
+  "openCorners": true,
+  "atlasPixels": [
+    928,
+    288
+  ],
+  "atlasSHA256": "5eac39fd16bc6b6212e242e340296bb2116adf1448fb0567294ecc5f3e7ad3e9",
+  "atlasImporterSHA256": "186a6e08cac6e02cc6d96bac1cf7475c36621f51226379b35b325821038edb8b",
+  "sha256": {
+    "Actions.csv": "f14514adeade90b8c5b0df34ca1ef5b785fa56c536412ceababf001c0b9652ae",
+    "Art.csv": "04da3191a13f18089d4b8632272eeb97b27b5d41f46db5a14d9dd8e6b50f70b8",
+    "Receipts.zip": "503f9f0adc36a957e56e45ff91eaf66429dbeaceb3baaba9b82aa9d9d53a7600",
+    "Submitted.csv": "cb54382a1742b468a781194b1b5ab67699ee4b8ac1fe3a6691be891fe4746473",
+    "Takes.csv": "cb656676dd9ace7849a4bc5c284f58f923f1eefb12630bb09cd2ad3328e7b51e"
+  }
+}

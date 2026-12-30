@@ -2,6 +2,12 @@
 
 [Restored poses](Profiles/Authored-4x.png) · [Original gameplay](Profiles/Before/RealTime.mp4) · [Retired facing study](Profiles/README.md)
 
+## Attacks from the restored poses
+
+[Before](Contacts/Field/Before.mp4) · [After](Contacts/Field/After.mp4) · [Corrected wet pursuit](Contacts/Water/After.mp4) · [Watch all](Contacts/Watch.html) · [Attack assessment](Contacts/README.md) · [Checks](Contacts/Checks/README.md)
+
+The restored standing poses, context sheets and idle drawings remain unchanged. The five animals have new attack drawings for the corresponding combat events. The report below records the earlier work on their idle actions.
+
 ## Earlier idle audit
 
 [Play the comparison](Comparison.mp4) · [Original game](Before.mp4) · [Revised game](After.mp4) · [Last two corrections](Studies/Fourteen/Changes.mp4)

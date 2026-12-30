@@ -1,0 +1,17 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 800,
+      "avg_frame_rate": "22080000/261467",
+      "time_base": "1/60000",
+      "duration": "4.357783",
+      "nb_frames": "368"
+    }
+  ],
+  "validated_timestamps": 368,
+  "max_rounding_microseconds": 8.3333
+}

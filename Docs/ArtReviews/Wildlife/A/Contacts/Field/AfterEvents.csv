@@ -1,0 +1,71 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,amount,hp,actor,target,animal,traveler,detail
+AR4,paid-graze,ReedbackGrazer,0,12,11501,0.191683,12,,196,3610,queue,1,40,traveler,,"63,16","62,16",Period
+AR4,paid-graze,ReedbackGrazer,1,13,12500,0.208333,13,,197,3610,message,0,40,,,"63,16","62,16",[separator]
+AR4,paid-graze,ReedbackGrazer,2,13,12500,0.208333,13,,197,3620,turn,10,40,traveler,,"63,16","62,16",Period
+AR4,paid-graze,ReedbackGrazer,3,35,37445,0.624083,35,,219,3620,queue,2,40,traveler,,"63,16","62,16",Period
+AR4,paid-graze,ReedbackGrazer,4,36,38496,0.6416,36,,220,3620,move,0,40,subject,,"64,16","62,16","63,16 -> 64,16"
+AR4,paid-graze,ReedbackGrazer,5,36,38496,0.6416,36,,220,3630,turn,10,40,traveler,,"64,16","62,16",Period
+AR4,paid-hunt,Furrowstalker,0,82,94946,1.582433,11,-8.333,181,3610,queue,1,40,traveler,,"55,4","54,4",Period
+AR4,paid-hunt,Furrowstalker,1,83,95446,1.590767,12,0.0,182,3610,message,0,40,,,"55,4","54,4",[separator]
+AR4,paid-hunt,Furrowstalker,2,83,95446,1.590767,12,0.0,182,3620,attack,0,40,subject,traveler,"55,4","54,4",Furrowstalker -> Player
+AR4,paid-hunt,Furrowstalker,3,83,95446,1.590767,12,0.0,182,3620,receipt,0,40,subject,traveler,"55,4","54,4",SwingNatural
+AR4,paid-hunt,Furrowstalker,4,83,95446,1.590767,12,0.0,182,3620,message,0,36,,,"55,4","54,4",furrowstalker hits you in the head for 4 damage! (36 HP remaining)
+AR4,paid-hunt,Furrowstalker,5,83,95446,1.590767,12,0.0,182,3620,receipt,4,36,subject,traveler,"55,4","54,4",HitNatural
+AR4,paid-hunt,Furrowstalker,6,83,95446,1.590767,12,0.0,182,3620,damage,4,36,subject,traveler,"55,4","54,4",
+AR4,paid-hunt,Furrowstalker,7,83,95446,1.590767,12,0.0,182,3620,message,0,36,,,"55,4","54,4",[separator]
+AR4,paid-hunt,Furrowstalker,8,83,95446,1.590767,12,0.0,182,3620,turn,10,36,traveler,,"55,4","54,4",Period
+AR4,paid-pondfight-2,GinFrog,0,133,155736,2.5956,10,-458.329,175,3610,queue,1,40,traveler,,"22,14","21,14",LT + LB RightArrow
+AR4,paid-pondfight-2,GinFrog,1,134,156237,2.60395,11,-449.977,176,3610,attack,0,40,traveler,subject,"22,14","21,14",Player -> GinFrog
+AR4,paid-pondfight-2,GinFrog,2,134,156237,2.60395,11,-449.977,176,3610,message,0,40,,,"22,14","21,14",Melee practice gained. Press F3 to see progress.
+AR4,paid-pondfight-2,GinFrog,3,134,156237,2.60395,11,-449.977,176,3610,message,0,40,,,"22,14","21,14",You [left hand: fist] miss gin frog!
+AR4,paid-pondfight-2,GinFrog,4,134,156237,2.60395,11,-449.977,176,3610,message,0,40,,,"22,14","21,14",[separator]
+AR4,paid-pondfight-2,GinFrog,5,134,156237,2.60395,11,-449.977,176,3620,turn,10,40,traveler,,"22,14","21,14",RightArrow
+AR4,paid-pondfight-2,GinFrog,6,168,182241,3.03735,45,-16.569,210,3620,queue,2,40,traveler,,"22,14","21,14",Period
+AR4,paid-pondfight-2,GinFrog,7,169,183236,3.053933,46,0.0,211,3620,attack,0,40,subject,traveler,"22,14","21,14",GinFrog -> Player
+AR4,paid-pondfight-2,GinFrog,8,169,183236,3.053933,46,0.0,211,3620,receipt,0,40,subject,traveler,"22,14","21,14",SwingNatural
+AR4,paid-pondfight-2,GinFrog,9,169,183236,3.053933,46,0.0,211,3620,message,0,40,,,"22,14","21,14",gin frog [left hand: fist] hits you in the body but fails to penetrate!
+AR4,paid-pondfight-2,GinFrog,10,169,183236,3.053933,46,0.0,211,3620,message,0,40,,,"22,14","21,14",[separator]
+AR4,paid-pondfight-2,GinFrog,11,169,183236,3.053933,46,0.0,211,3630,turn,10,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,0,232,244733,4.078883,16,-883.311,204,3610,queue,1,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,1,233,246233,4.103883,17,-858.306,205,3610,message,0,40,,,"22,14","21,14",[separator]
+AR4,paid-ward,Riverwarden,2,233,246233,4.103883,17,-858.306,205,3620,turn,10,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,3,259,270731,4.512183,43,-450.01,231,3620,queue,2,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,4,260,271736,4.528933,44,-433.253,232,3630,turn,10,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,5,287,296729,4.945483,71,-16.698,259,3630,queue,3,40,traveler,,"22,14","21,14",Period
+AR4,paid-ward,Riverwarden,6,288,297731,4.962183,72,0.0,260,3632,attack,0,40,subject,traveler,"22,14","21,14",Riverwarden -> Player
+AR4,paid-ward,Riverwarden,7,288,297731,4.962183,72,0.0,260,3632,receipt,0,40,subject,traveler,"22,14","21,14",SwingNatural
+AR4,paid-ward,Riverwarden,8,288,297731,4.962183,72,0.0,260,3632,message,0,16,,,"22,14","21,14",riverwarden hits you in the left arm for 24 damage! (16 HP remaining)
+AR4,paid-ward,Riverwarden,9,288,297731,4.962183,72,0.0,260,3632,receipt,24,16,subject,traveler,"22,14","21,14",HitNatural
+AR4,paid-ward,Riverwarden,10,288,297731,4.962183,72,0.0,260,3632,damage,24,16,subject,traveler,"22,14","21,14",
+AR4,paid-ward,Riverwarden,11,288,297731,4.962183,72,0.0,260,3632,message,0,16,,,"22,14","21,14",[separator]
+AR4,paid-ward,Riverwarden,12,288,297731,4.962183,72,0.0,260,3640,turn,10,16,traveler,,"22,14","21,14",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,0,346,358222,5.970367,8,-1308.326,175,3610,queue,1,40,traveler,,"42,11","41,11",LT + LB RightArrow
+AR4,paid-thornfight-6,PrickleBrowGecko,1,347,358723,5.978717,9,-1299.985,176,3610,attack,0,40,traveler,subject,"42,11","41,11",Player -> PrickleBrowGecko
+AR4,paid-thornfight-6,PrickleBrowGecko,2,347,358723,5.978717,9,-1299.985,176,3610,message,0,40,,,"42,11","41,11",Melee practice gained. Press F3 to see progress.
+AR4,paid-thornfight-6,PrickleBrowGecko,3,347,358723,5.978717,9,-1299.985,176,3610,message,0,40,,,"42,11","41,11",You [left hand: fist] hit sima pricklebrow in the body for 1 damage! (5 HP remaining)
+AR4,paid-thornfight-6,PrickleBrowGecko,4,347,358723,5.978717,9,-1299.985,176,3610,damage,1,40,traveler,subject,"42,11","41,11",
+AR4,paid-thornfight-6,PrickleBrowGecko,5,347,358723,5.978717,9,-1299.985,176,3610,message,0,40,,,"42,11","41,11",sima pricklebrow is stunned!
+AR4,paid-thornfight-6,PrickleBrowGecko,6,347,358723,5.978717,9,-1299.985,176,3610,message,0,40,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,7,347,358723,5.978717,9,-1299.985,176,3620,turn,10,40,traveler,,"42,11","41,11",RightArrow
+AR4,paid-thornfight-6,PrickleBrowGecko,8,368,384223,6.403717,30,-874.978,197,3620,queue,2,40,traveler,,"42,11","41,11",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,9,369,385223,6.420383,31,-858.311,198,3620,message,0,40,,,"42,11","41,11",sima pricklebrow is stunned and cannot act!
+AR4,paid-thornfight-6,PrickleBrowGecko,10,369,385223,6.420383,31,-858.311,198,3620,message,0,40,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,11,369,385223,6.420383,31,-858.311,198,3620,message,0,40,,,"42,11","41,11",A shadow crosses you. Move off this spot and stay clear until the dive ends.
+AR4,paid-thornfight-6,PrickleBrowGecko,12,369,385223,6.420383,31,-858.311,198,3620,message,0,40,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,13,369,385223,6.420383,31,-858.311,198,3630,turn,10,40,traveler,,"42,11","41,11",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,14,398,410221,6.837017,60,-441.673,227,3630,queue,3,40,traveler,,"42,11","41,11",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,15,399,411226,6.853767,61,-424.93,228,3630,message,0,40,,,"42,11","41,11",sima pricklebrow is stunned and cannot act!
+AR4,paid-thornfight-6,PrickleBrowGecko,16,399,411226,6.853767,61,-424.93,228,3630,message,0,40,,,"42,11","41,11",sima pricklebrow is no longer stunned.
+AR4,paid-thornfight-6,PrickleBrowGecko,17,399,411226,6.853767,61,-424.93,228,3630,message,0,40,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,18,399,411226,6.853767,61,-424.93,228,3640,turn,10,40,traveler,,"42,11","41,11",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,19,424,436222,7.270367,86,-8.333,253,3640,queue,4,40,traveler,,"42,11","41,11",Period
+AR4,paid-thornfight-6,PrickleBrowGecko,20,425,436722,7.2787,87,0.0,254,3640,attack,0,40,subject,traveler,"42,11","41,11",PrickleBrowGecko -> Player
+AR4,paid-thornfight-6,PrickleBrowGecko,21,425,436722,7.2787,87,0.0,254,3640,receipt,0,40,subject,traveler,"42,11","41,11",SwingNatural
+AR4,paid-thornfight-6,PrickleBrowGecko,22,425,436722,7.2787,87,0.0,254,3640,message,0,40,,,"42,11","41,11",sima pricklebrow hits you in the right arm but fails to penetrate!
+AR4,paid-thornfight-6,PrickleBrowGecko,23,425,436722,7.2787,87,0.0,254,3640,message,0,40,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,24,425,436722,7.2787,87,0.0,254,3640,message,0,40,,,"42,11","41,11",sky-sari drops out of the sky onto you!
+AR4,paid-thornfight-6,PrickleBrowGecko,25,425,436722,7.2787,87,0.0,254,3640,attack,0,40,other1,traveler,"42,11","41,11",SkySari -> Player
+AR4,paid-thornfight-6,PrickleBrowGecko,26,425,436722,7.2787,87,0.0,254,3640,message,0,10,,,"42,11","41,11",sky-sari hits you in the right hand for 30 damage! (10 HP remaining)
+AR4,paid-thornfight-6,PrickleBrowGecko,27,425,436722,7.2787,87,0.0,254,3640,damage,30,10,other1,traveler,"42,11","41,11",
+AR4,paid-thornfight-6,PrickleBrowGecko,28,425,436722,7.2787,87,0.0,254,3640,message,0,10,,,"42,11","41,11",[separator]
+AR4,paid-thornfight-6,PrickleBrowGecko,29,425,436722,7.2787,87,0.0,254,3650,turn,10,10,traveler,,"42,11","41,11",Period

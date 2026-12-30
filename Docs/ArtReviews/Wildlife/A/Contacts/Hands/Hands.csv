@@ -1,0 +1,17 @@
+group,seed,direction,startHP,hand,roll,total,dv,outcome,damage,hp,stunRoll,stunFired,newStun
+hands,529,West,40,left,2,3,7,miss,0,40,,,no
+hands,529,West,40,right,11,12,7,hit,1,39,34,no,no
+hands,529,East,39,left,2,3,7,miss,0,39,,,no
+hands,529,East,39,right,11,12,7,hit,1,38,34,no,no
+hands,4843,West,38,left,17,18,7,hit,2,36,9,yes,yes
+hands,4843,West,38,right,3,4,3,hit,2,34,65,no,no
+hands,4843,East,34,left,17,18,3,hit,2,32,9,yes,no
+hands,4843,East,34,right,3,4,3,hit,2,30,65,no,no
+hands-two,8916,West,40,left,14,15,7,hit,2,38,46,no,no
+hands-two,8916,West,40,right,2,3,7,miss,0,38,,,no
+hands-two,8916,East,38,left,14,15,7,hit,2,36,46,no,no
+hands-two,8916,East,38,right,2,3,7,miss,0,36,,,no
+hands-two,2684,West,36,left,19,20,7,hit,1,35,96,no,no
+hands-two,2684,West,36,right,1,2,7,miss,0,35,,,no
+hands-two,2684,East,35,left,19,20,7,hit,1,34,96,no,no
+hands-two,2684,East,35,right,1,2,7,miss,0,34,,,no

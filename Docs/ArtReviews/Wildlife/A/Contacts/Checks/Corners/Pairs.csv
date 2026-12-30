@@ -1,0 +1,11 @@
+case,animal,neighbor,bx,by,row,damage,records,events,openTakes,occupiedTakes,measured,nearestManhattan,edgeTouches,openComplete,occupiedComplete,actionSHA256
+01NW,ReedbackGrazer,GlasspaneFrog,26,13,24,2,6,7,1,1,15,1,5,1,1,82149e3986758607bf90aab33a099be4d059d62b966b421846e5e87c3994f7a1
+01SE,ReedbackGrazer,Scorpion,27,14,24,2,6,7,1,2,33,1,15,1,1,9d26a265ff6c1e700b2de94d79d3dbe7a181dc05e4733e628ccfcb77f6ee2fbf
+02NW,Furrowstalker,GlasspaneFrog,17,11,26,4,6,7,1,1,24,2,0,1,1,acade40062bfbd3132a08e2cdb0cf33aec3b5beeaab9d847b4d611dffe3b3f14
+02SE,Furrowstalker,Scorpion,18,12,26,4,6,7,1,2,33,1,8,1,1,0a3d4d627110414727ff43e9688de3e7ad69bb85440e40f0c9c5b89615a6f19f
+03NW,GinFrog,GlasspaneFrog,36,5,28,2,7,7,1,1,12,1,5,1,1,b0dd3f47998090f737fc7abeb631c5e90fa295d0613a10709fe9ab30f409286c
+03SE,GinFrog,Scorpion,37,6,28,2,7,7,1,2,22,1,5,1,2,0fba0b35592cd4b7eec49ad1430ea684a6c6c475512b2133d9f442db270aadba
+04NW,Riverwarden,GlasspaneFrog,32,5,30,7,6,7,1,1,14,1,4,1,1,9e00dd7d4f15e926d23bd01fde35123773166307a1010b3538bfdd83dc973dac
+04SE,Riverwarden,Scorpion,33,6,30,7,6,7,1,1,12,1,4,1,1,26642e9af61f0d5c7dd861d8a93fc50dba8477105c5d6556821cc39d49466a62
+05NW,PrickleBrowGecko,GlasspaneFrog,42,10,31,3,6,7,1,1,15,2,0,1,1,f39e343b9b8bf6449b2266579eb2940b5e0dbdad3e3ed3c8900373646199caa9
+05SE,PrickleBrowGecko,Scorpion,43,11,31,3,6,7,1,1,16,1,4,1,1,f64ca38f9069c23d771b8d4a25fd6637c2284b0f686e46ebcf0fe423d573e127

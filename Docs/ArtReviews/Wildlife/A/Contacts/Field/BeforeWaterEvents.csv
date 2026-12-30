@@ -1,0 +1,143 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,amount,hp,actor,target,animal,traveler,detail
+ABaseSThree,paid-tow,Riverwarden,0,20,11480,0.191333,20,-875.356,209,3610,queue,1,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,1,21,11951,0.199183,21,-867.508,210,3610,message,0,40,,,"22,14","21,14",[separator]
+ABaseSThree,paid-tow,Riverwarden,2,21,11951,0.199183,21,-867.508,210,3620,turn,10,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,3,62,37503,0.62505,62,-441.648,251,3620,queue,2,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,4,63,38003,0.633383,63,-433.315,252,3630,turn,10,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,5,99,63502,1.058367,99,-8.322,288,3630,queue,3,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,6,100,64001,1.066683,100,0.0,289,3632,attack,0,40,subject,traveler,"22,14","21,14",Riverwarden -> Player
+ABaseSThree,paid-tow,Riverwarden,7,100,64001,1.066683,100,0.0,289,3632,receipt,0,40,subject,traveler,"22,14","21,14",SwingNatural
+ABaseSThree,paid-tow,Riverwarden,8,100,64001,1.066683,100,0.0,289,3632,message,0,21,,,"22,14","21,14",riverwarden hits you in the right hand for 19 damage! (21 HP remaining)
+ABaseSThree,paid-tow,Riverwarden,9,100,64001,1.066683,100,0.0,289,3632,receipt,19,21,subject,traveler,"22,14","21,14",HitNatural
+ABaseSThree,paid-tow,Riverwarden,10,100,64001,1.066683,100,0.0,289,3632,damage,19,21,subject,traveler,"22,14","21,14",
+ABaseSThree,paid-tow,Riverwarden,11,100,64001,1.066683,100,0.0,289,3632,message,0,21,,,"22,14","21,14",[separator]
+ABaseSThree,paid-tow,Riverwarden,12,100,64001,1.066683,100,0.0,289,3640,turn,10,21,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,13,144,89500,1.491667,144,424.97,333,3640,queue,4,21,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,14,145,90505,1.508417,145,441.731,334,3642,attack,0,21,subject,traveler,"22,14","21,14",Riverwarden -> Player
+ABaseSThree,paid-tow,Riverwarden,15,145,90505,1.508417,145,441.731,334,3642,receipt,0,21,subject,traveler,"22,14","21,14",SwingNatural
+ABaseSThree,paid-tow,Riverwarden,16,145,90505,1.508417,145,441.731,334,3642,message,0,21,,,"22,14","21,14",riverwarden misses you!
+ABaseSThree,paid-tow,Riverwarden,17,145,90505,1.508417,145,441.731,334,3642,message,0,21,,,"22,14","21,14",[separator]
+ABaseSThree,paid-tow,Riverwarden,18,145,90505,1.508417,145,441.731,334,3650,turn,10,21,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,19,183,116001,1.93335,183,866.668,372,3650,queue,5,21,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-tow,Riverwarden,20,184,116498,1.941633,184,874.944,373,3650,message,0,21,,,"22,14","21,14",The iron strongbox is locked.
+ABaseSThree,paid-tow,Riverwarden,21,184,116498,1.941633,184,874.944,373,3650,message,0,21,,,"22,14","21,14",[separator]
+ABaseSThree,paid-tow,Riverwarden,22,184,116498,1.941633,184,874.944,373,3653,attack,0,21,subject,traveler,"22,14","21,14",Riverwarden -> Player
+ABaseSThree,paid-tow,Riverwarden,23,184,116498,1.941633,184,874.944,373,3653,receipt,0,21,subject,traveler,"22,14","21,14",SwingNatural
+ABaseSThree,paid-tow,Riverwarden,24,184,116498,1.941633,184,874.944,373,3653,message,0,0,,,"22,14","21,14",riverwarden hits you in the head for 21 damage!
+ABaseSThree,paid-tow,Riverwarden,25,184,116498,1.941633,184,874.944,373,3653,receipt,21,0,subject,traveler,"22,14","21,14",HitNatural
+ABaseSThree,paid-tow,Riverwarden,26,184,116498,1.941633,184,874.944,373,3653,damage,21,0,subject,traveler,"22,14","21,14",lethal
+ABaseSThree,paid-tow,Riverwarden,27,184,116498,1.941633,184,874.944,373,3653,message,0,0,,,"22,14","21,14",You are killed by riverwarden!
+ABaseSThree,paid-tow,Riverwarden,28,184,116498,1.941633,184,874.944,373,3653,message,0,0,,,"22,14","21,14",gin frog looks shaken.
+ABaseSThree,paid-tow,Riverwarden,29,184,116498,1.941633,184,874.944,373,3653,message,0,0,,,"22,14",,[separator]
+ABaseSThree,paid-tow,Riverwarden,30,184,116498,1.941633,184,874.944,373,3653,turn,3,0,traveler,,"22,14",,Period
+ABaseSThree,paid-tow,Riverwarden,31,185,119499,1.99165,185,924.958,374,3653,message,0,0,,,"22,14",,"You are dead. Press [L] to load last save, [R] to restart."
+ABaseSThree,paid-tow,Riverwarden,32,185,119499,1.99165,185,924.958,374,3653,message,0,0,,,"22,14",,"Controller: [A] load, [X] restart."
+ABaseSThree,paid-leave,Riverwarden,0,266,179996,2.999933,21,-883.313,210,3610,queue,1,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,1,267,180497,3.008283,22,-874.965,211,3610,message,0,40,,,"22,14","21,14",[separator]
+ABaseSThree,paid-leave,Riverwarden,2,267,180497,3.008283,22,-874.965,211,3620,turn,10,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,3,304,205987,3.433117,59,-450.135,248,3620,queue,2,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,4,305,206483,3.441383,60,-441.859,249,3630,turn,10,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,5,349,232497,3.87495,104,-8.295,293,3630,queue,3,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,6,350,232995,3.88325,105,0.0,294,3632,attack,0,40,subject,traveler,"22,14","21,14",Riverwarden -> Player
+ABaseSThree,paid-leave,Riverwarden,7,350,232995,3.88325,105,0.0,294,3632,receipt,0,40,subject,traveler,"22,14","21,14",SwingNatural
+ABaseSThree,paid-leave,Riverwarden,8,350,232995,3.88325,105,0.0,294,3632,message,0,26,,,"22,14","21,14",riverwarden hits you in the body for 14 damage! (26 HP remaining)
+ABaseSThree,paid-leave,Riverwarden,9,350,232995,3.88325,105,0.0,294,3632,receipt,14,26,subject,traveler,"22,14","21,14",HitNatural
+ABaseSThree,paid-leave,Riverwarden,10,350,232995,3.88325,105,0.0,294,3632,damage,14,26,subject,traveler,"22,14","21,14",
+ABaseSThree,paid-leave,Riverwarden,11,350,232995,3.88325,105,0.0,294,3632,message,0,26,,,"22,14","21,14",[separator]
+ABaseSThree,paid-leave,Riverwarden,12,350,232995,3.88325,105,0.0,294,3640,turn,10,26,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,13,394,258487,4.308117,149,424.874,338,3640,queue,4,26,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-leave,Riverwarden,14,395,258996,4.3166,150,433.349,339,3642,attack,0,26,subject,traveler,"22,14","21,14",Riverwarden -> Player
+ABaseSThree,paid-leave,Riverwarden,15,395,258996,4.3166,150,433.349,339,3642,receipt,0,26,subject,traveler,"22,14","21,14",SwingNatural
+ABaseSThree,paid-leave,Riverwarden,16,395,258996,4.3166,150,433.349,339,3642,message,0,0,,,"22,14","21,14",riverwarden hits you in the feet for 26 damage!
+ABaseSThree,paid-leave,Riverwarden,17,395,258996,4.3166,150,433.349,339,3642,receipt,26,0,subject,traveler,"22,14","21,14",HitNatural
+ABaseSThree,paid-leave,Riverwarden,18,395,258996,4.3166,150,433.349,339,3642,damage,26,0,subject,traveler,"22,14","21,14",lethal
+ABaseSThree,paid-leave,Riverwarden,19,395,258996,4.3166,150,433.349,339,3642,message,0,0,,,"22,14","21,14",You are killed by riverwarden!
+ABaseSThree,paid-leave,Riverwarden,20,395,258996,4.3166,150,433.349,339,3642,message,0,0,,,"22,14","21,14",gin frog looks shaken.
+ABaseSThree,paid-leave,Riverwarden,21,395,258996,4.3166,150,433.349,339,3642,message,0,0,,,"22,14",,[separator]
+ABaseSThree,paid-leave,Riverwarden,22,395,258996,4.3166,150,433.349,339,3642,turn,2,0,traveler,,"22,14",,Period
+ABaseSThree,paid-leave,Riverwarden,23,396,262495,4.374917,151,491.667,340,3642,message,0,0,,,"22,14",,"You are dead. Press [L] to load last save, [R] to restart."
+ABaseSThree,paid-leave,Riverwarden,24,396,262495,4.374917,151,491.667,340,3642,message,0,0,,,"22,14",,"Controller: [A] load, [X] restart."
+ABaseSThree,paid-basin,Riverwarden,0,486,323000,5.383333,17,-891.617,180,3610,queue,1,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,1,487,323997,5.39995,18,-875.003,181,3610,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,2,487,323997,5.39995,18,-875.003,181,3620,turn,10,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,3,517,348997,5.816617,48,-458.328,211,3620,queue,2,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,4,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",cascade-father is coated in water.
+ABaseSThree,paid-basin,Riverwarden,5,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",cascade-father is drenched.
+ABaseSThree,paid-basin,Riverwarden,6,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,7,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",glasspane frog is coated in water.
+ABaseSThree,paid-basin,Riverwarden,8,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",glasspane frog is drenched.
+ABaseSThree,paid-basin,Riverwarden,9,518,349999,5.833317,49,-441.635,212,3620,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,10,518,349999,5.833317,49,-441.635,212,3630,turn,10,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,11,541,375501,6.25835,72,-16.593,235,3630,queue,3,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,12,542,376497,6.27495,73,0.0,236,3630,message,0,40,,,"71,13","70,13",cascade-father is no longer coated in water.
+ABaseSThree,paid-basin,Riverwarden,13,542,376497,6.27495,73,0.0,236,3630,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,14,542,376497,6.27495,73,0.0,236,3630,message,0,40,,,"71,13","70,13",glasspane frog is no longer coated in water.
+ABaseSThree,paid-basin,Riverwarden,15,542,376497,6.27495,73,0.0,236,3630,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,16,542,376497,6.27495,73,0.0,236,3632,attack,0,40,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-basin,Riverwarden,17,542,376497,6.27495,73,0.0,236,3632,receipt,0,40,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-basin,Riverwarden,18,542,376497,6.27495,73,0.0,236,3632,message,0,8,,,"71,13","70,13",riverwarden hits you in the right hand for 32 damage! (8 HP remaining)
+ABaseSThree,paid-basin,Riverwarden,19,542,376497,6.27495,73,0.0,236,3632,receipt,32,8,subject,traveler,"71,13","70,13",HitNatural
+ABaseSThree,paid-basin,Riverwarden,20,542,376497,6.27495,73,0.0,236,3632,damage,32,8,subject,traveler,"71,13","70,13",
+ABaseSThree,paid-basin,Riverwarden,21,542,376497,6.27495,73,0.0,236,3632,message,0,8,,,"71,13","70,13",Your right hand is severed!
+ABaseSThree,paid-basin,Riverwarden,22,542,376497,6.27495,73,0.0,236,3632,message,0,8,,,"71,13","70,13",You lose use of right hands!
+ABaseSThree,paid-basin,Riverwarden,23,542,376497,6.27495,73,0.0,236,3632,message,0,8,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,24,542,376497,6.27495,73,0.0,236,3640,turn,10,8,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,25,566,401498,6.691633,97,416.69,260,3640,queue,4,8,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,26,567,402498,6.7083,98,433.351,261,3642,attack,0,8,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-basin,Riverwarden,27,567,402498,6.7083,98,433.351,261,3642,receipt,0,8,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-basin,Riverwarden,28,567,402498,6.7083,98,433.351,261,3642,message,0,8,,,"71,13","70,13",riverwarden misses you!
+ABaseSThree,paid-basin,Riverwarden,29,567,402498,6.7083,98,433.351,261,3642,message,0,8,,,"71,13","70,13",[separator]
+ABaseSThree,paid-basin,Riverwarden,30,567,402498,6.7083,98,433.351,261,3650,turn,10,8,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,31,591,427968,7.1328,122,857.855,285,3650,queue,5,8,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-basin,Riverwarden,32,592,429001,7.150017,123,875.067,286,3653,attack,0,8,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-basin,Riverwarden,33,592,429001,7.150017,123,875.067,286,3653,receipt,0,8,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-basin,Riverwarden,34,592,429001,7.150017,123,875.067,286,3653,message,0,0,,,"71,13","70,13",riverwarden hits you in the right arm for 8 damage!
+ABaseSThree,paid-basin,Riverwarden,35,592,429001,7.150017,123,875.067,286,3653,receipt,8,0,subject,traveler,"71,13","70,13",HitNatural
+ABaseSThree,paid-basin,Riverwarden,36,592,429001,7.150017,123,875.067,286,3653,damage,8,0,subject,traveler,"71,13","70,13",lethal
+ABaseSThree,paid-basin,Riverwarden,37,592,429001,7.150017,123,875.067,286,3653,message,0,0,,,"71,13","70,13",You are killed by riverwarden!
+ABaseSThree,paid-basin,Riverwarden,38,592,429001,7.150017,123,875.067,286,3653,message,0,0,,,"71,13",,[separator]
+ABaseSThree,paid-basin,Riverwarden,39,592,429001,7.150017,123,875.067,286,3653,turn,3,0,traveler,,"71,13",,Period
+ABaseSThree,paid-basin,Riverwarden,40,593,433995,7.23325,124,958.306,287,3653,message,0,0,,,"71,13",,"You are dead. Press [L] to load last save, [R] to restart."
+ABaseSThree,paid-basin,Riverwarden,41,593,433995,7.23325,124,958.306,287,3653,message,0,0,,,"71,13",,"Controller: [A] load, [X] restart."
+ABaseSThree,paid-release,Riverwarden,0,658,493496,8.224933,15,-891.679,179,3610,queue,1,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,1,659,494498,8.241633,16,-874.98,180,3610,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,2,659,494498,8.241633,16,-874.98,180,3620,turn,10,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,3,683,519497,8.658283,40,-458.331,204,3620,queue,2,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,4,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",cascade-father is coated in water.
+ABaseSThree,paid-release,Riverwarden,5,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",cascade-father is drenched.
+ABaseSThree,paid-release,Riverwarden,6,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,7,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",glasspane frog is coated in water.
+ABaseSThree,paid-release,Riverwarden,8,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",glasspane frog is drenched.
+ABaseSThree,paid-release,Riverwarden,9,684,520497,8.67495,41,-441.654,205,3620,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,10,684,520497,8.67495,41,-441.654,205,3630,turn,10,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,11,709,545996,9.099933,66,-16.672,230,3630,queue,3,40,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,12,710,546997,9.116617,67,0.0,231,3630,message,0,40,,,"71,13","70,13",cascade-father is no longer coated in water.
+ABaseSThree,paid-release,Riverwarden,13,710,546997,9.116617,67,0.0,231,3630,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,14,710,546997,9.116617,67,0.0,231,3630,message,0,40,,,"71,13","70,13",glasspane frog is no longer coated in water.
+ABaseSThree,paid-release,Riverwarden,15,710,546997,9.116617,67,0.0,231,3630,message,0,40,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,16,710,546997,9.116617,67,0.0,231,3632,attack,0,40,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-release,Riverwarden,17,710,546997,9.116617,67,0.0,231,3632,receipt,0,40,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-release,Riverwarden,18,710,546997,9.116617,67,0.0,231,3632,message,0,26,,,"71,13","70,13",riverwarden hits you in the head for 14 damage! (26 HP remaining)
+ABaseSThree,paid-release,Riverwarden,19,710,546997,9.116617,67,0.0,231,3632,receipt,14,26,subject,traveler,"71,13","70,13",HitNatural
+ABaseSThree,paid-release,Riverwarden,20,710,546997,9.116617,67,0.0,231,3632,damage,14,26,subject,traveler,"71,13","70,13",
+ABaseSThree,paid-release,Riverwarden,21,710,546997,9.116617,67,0.0,231,3632,message,0,26,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,22,710,546997,9.116617,67,0.0,231,3640,turn,10,26,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,23,733,572996,9.549933,90,433.319,254,3640,queue,4,26,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,24,734,573496,9.558267,91,441.665,255,3642,attack,0,26,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-release,Riverwarden,25,734,573496,9.558267,91,441.665,255,3642,receipt,0,26,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-release,Riverwarden,26,734,573496,9.558267,91,441.665,255,3642,message,0,26,,,"71,13","70,13",riverwarden misses you!
+ABaseSThree,paid-release,Riverwarden,27,734,573496,9.558267,91,441.665,255,3642,message,0,26,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,28,734,573496,9.558267,91,441.665,255,3650,turn,10,26,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,29,759,598995,9.98325,116,866.638,280,3650,queue,5,26,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,30,760,599995,9.999917,117,883.314,281,3653,attack,0,26,subject,traveler,"71,13","70,13",Riverwarden -> Player
+ABaseSThree,paid-release,Riverwarden,31,760,599995,9.999917,117,883.314,281,3653,receipt,0,26,subject,traveler,"71,13","70,13",SwingNatural
+ABaseSThree,paid-release,Riverwarden,32,760,599995,9.999917,117,883.314,281,3653,message,0,16,,,"71,13","70,13",riverwarden hits you in the body for 10 damage! (16 HP remaining)
+ABaseSThree,paid-release,Riverwarden,33,760,599995,9.999917,117,883.314,281,3653,receipt,10,16,subject,traveler,"71,13","70,13",HitNatural
+ABaseSThree,paid-release,Riverwarden,34,760,599995,9.999917,117,883.314,281,3653,damage,10,16,subject,traveler,"71,13","70,13",
+ABaseSThree,paid-release,Riverwarden,35,760,599995,9.999917,117,883.314,281,3653,wild,0,16,subject,traveler,"71,13","70,13",Seize
+ABaseSThree,paid-release,Riverwarden,36,760,599995,9.999917,117,883.314,281,3653,message,0,16,,,"71,13","70,13",riverwarden seizes you!
+ABaseSThree,paid-release,Riverwarden,37,760,599995,9.999917,117,883.314,281,3653,message,0,16,,,"71,13","70,13",[separator]
+ABaseSThree,paid-release,Riverwarden,38,760,599995,9.999917,117,883.314,281,3660,turn,10,16,traveler,,"71,13","70,13",Period
+ABaseSThree,paid-release,Riverwarden,39,784,624994,10.416567,141,1299.964,305,3660,queue,6,16,traveler,,"71,13","70,13",LeftArrow
+ABaseSThree,paid-release,Riverwarden,40,785,625999,10.433317,142,1316.7,306,3660,wild,0,16,subject,traveler,"71,13","70,13",Strain
+ABaseSThree,paid-release,Riverwarden,41,785,625999,10.433317,142,1316.7,306,3660,message,0,16,,,"71,13","70,13",You're still held. You can attack now or try moving next turn.

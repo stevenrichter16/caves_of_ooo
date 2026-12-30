@@ -1,0 +1,67 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,amount,hp,actor,target,animal,traveler,detail
+ABaseSThree,paid-pondfight,GinFrog,0,9,15492,0.2582,9,,178,3610,queue,1,40,traveler,,"22,14","21,14",LT + LB RightArrow
+ABaseSThree,paid-pondfight,GinFrog,1,10,15992,0.266533,10,,179,3610,attack,0,40,traveler,subject,"22,14","21,14",Player -> GinFrog
+ABaseSThree,paid-pondfight,GinFrog,2,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",Melee practice gained. Press F3 to see progress.
+ABaseSThree,paid-pondfight,GinFrog,3,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",You [left hand: fist] CRITICALLY hit gin frog in the body for 4 damage!
+ABaseSThree,paid-pondfight,GinFrog,4,10,15992,0.266533,10,,179,3610,damage,4,40,traveler,subject,"22,14","21,14",lethal
+ABaseSThree,paid-pondfight,GinFrog,5,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",gin frog is killed by you!
+ABaseSThree,paid-pondfight,GinFrog,6,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",You gain 5 XP.
+ABaseSThree,paid-pondfight,GinFrog,7,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",Your reputation with wild creatures worsens by 10.
+ABaseSThree,paid-pondfight,GinFrog,8,10,15992,0.266533,10,,179,3610,message,0,40,,,"22,14","21,14",reedfrog looks shaken.
+ABaseSThree,paid-pondfight,GinFrog,9,10,15992,0.266533,10,,179,3610,message,0,40,,,,"21,14",[separator]
+ABaseSThree,paid-pondfight,GinFrog,10,10,15992,0.266533,10,,179,3620,turn,10,40,traveler,,,"21,14",RightArrow
+ABaseSThree,paid-pondfight-2,GinFrog,0,65,75990,1.2665,9,,177,3610,queue,1,40,traveler,,"22,14","21,14",LT + LB RightArrow
+ABaseSThree,paid-pondfight-2,GinFrog,1,66,76484,1.274733,10,,178,3610,attack,0,40,traveler,subject,"22,14","21,14",Player -> GinFrog
+ABaseSThree,paid-pondfight-2,GinFrog,2,66,76484,1.274733,10,,178,3610,message,0,40,,,"22,14","21,14",Melee practice gained. Press F3 to see progress.
+ABaseSThree,paid-pondfight-2,GinFrog,3,66,76484,1.274733,10,,178,3610,message,0,40,,,"22,14","21,14",You [left hand: fist] hit gin frog in the feet for 3 damage! (1 HP remaining)
+ABaseSThree,paid-pondfight-2,GinFrog,4,66,76484,1.274733,10,,178,3610,damage,3,40,traveler,subject,"22,14","21,14",
+ABaseSThree,paid-pondfight-2,GinFrog,5,66,76484,1.274733,10,,178,3610,message,0,40,,,"22,14","21,14",[separator]
+ABaseSThree,paid-pondfight-2,GinFrog,6,66,76484,1.274733,10,,178,3620,turn,10,40,traveler,,"22,14","21,14",RightArrow
+ABaseSThree,paid-pondfight-2,GinFrog,7,93,101996,1.699933,37,,205,3620,queue,2,40,traveler,,"22,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,8,94,102992,1.716533,38,,206,3620,move,0,40,subject,,"23,14","21,14","22,14 -> 23,14"
+ABaseSThree,paid-pondfight-2,GinFrog,9,94,102992,1.716533,38,,206,3630,turn,10,40,traveler,,"23,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,10,122,129495,2.15825,66,,234,3630,queue,3,40,traveler,,"23,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,11,123,130494,2.1749,67,,235,3630,move,0,40,subject,,"24,14","21,14","23,14 -> 24,14"
+ABaseSThree,paid-pondfight-2,GinFrog,12,123,130494,2.1749,67,,235,3640,turn,10,40,traveler,,"24,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,13,140,155992,2.599867,84,,252,3640,queue,4,40,traveler,,"24,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,14,141,156990,2.6165,85,,253,3640,move,0,40,subject,,"25,14","21,14","24,14 -> 25,14"
+ABaseSThree,paid-pondfight-2,GinFrog,15,141,156990,2.6165,85,,253,3650,turn,10,40,traveler,,"25,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,16,163,182492,3.041533,107,,275,3650,queue,5,40,traveler,,"25,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,17,164,183492,3.0582,108,,276,3650,move,0,40,subject,,"26,14","21,14","25,14 -> 26,14"
+ABaseSThree,paid-pondfight-2,GinFrog,18,164,183492,3.0582,108,,276,3660,turn,10,40,traveler,,"26,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,19,182,208966,3.482767,126,,294,3660,queue,6,40,traveler,,"26,14","21,14",Period
+ABaseSThree,paid-pondfight-2,GinFrog,20,183,209989,3.499817,127,,295,3660,move,0,40,subject,,"27,14","21,14","26,14 -> 27,14"
+ABaseSThree,paid-pondfight-2,GinFrog,21,183,209989,3.499817,127,,295,3670,turn,10,40,traveler,,"27,14","21,14",Period
+ABaseSThree,paid-pondfight-3,GinFrog,0,250,295489,4.924817,10,,180,3610,queue,1,40,traveler,,"22,14","21,14",LT + LB RightArrow
+ABaseSThree,paid-pondfight-3,GinFrog,1,251,295987,4.933117,11,,181,3610,attack,0,40,traveler,subject,"22,14","21,14",Player -> GinFrog
+ABaseSThree,paid-pondfight-3,GinFrog,2,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",Melee practice gained. Press F3 to see progress.
+ABaseSThree,paid-pondfight-3,GinFrog,3,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",You [left hand: fist] CRITICALLY hit gin frog in the right hand for 4 damage!
+ABaseSThree,paid-pondfight-3,GinFrog,4,251,295987,4.933117,11,,181,3610,damage,4,40,traveler,subject,"22,14","21,14",lethal
+ABaseSThree,paid-pondfight-3,GinFrog,5,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",gin frog is killed by you!
+ABaseSThree,paid-pondfight-3,GinFrog,6,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",You gain 5 XP.
+ABaseSThree,paid-pondfight-3,GinFrog,7,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",Your reputation with wild creatures worsens by 10.
+ABaseSThree,paid-pondfight-3,GinFrog,8,251,295987,4.933117,11,,181,3610,message,0,40,,,"22,14","21,14",reedfrog looks shaken.
+ABaseSThree,paid-pondfight-3,GinFrog,9,251,295987,4.933117,11,,181,3610,message,0,40,,,,"21,14",[separator]
+ABaseSThree,paid-pondfight-3,GinFrog,10,251,295987,4.933117,11,,181,3620,turn,10,40,traveler,,,"21,14",RightArrow
+ABaseSThree,paid-pondfight-4,GinFrog,0,326,356994,5.9499,11,,181,3610,queue,1,40,traveler,,"22,14","21,14",LT + LB RightArrow
+ABaseSThree,paid-pondfight-4,GinFrog,1,327,357995,5.966583,12,,182,3610,attack,0,40,traveler,subject,"22,14","21,14",Player -> GinFrog
+ABaseSThree,paid-pondfight-4,GinFrog,2,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",Melee practice gained. Press F3 to see progress.
+ABaseSThree,paid-pondfight-4,GinFrog,3,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",You [left hand: fist] hit gin frog in the body for 4 damage!
+ABaseSThree,paid-pondfight-4,GinFrog,4,327,357995,5.966583,12,,182,3610,damage,4,40,traveler,subject,"22,14","21,14",lethal
+ABaseSThree,paid-pondfight-4,GinFrog,5,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",gin frog is killed by you!
+ABaseSThree,paid-pondfight-4,GinFrog,6,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",You gain 5 XP.
+ABaseSThree,paid-pondfight-4,GinFrog,7,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",Your reputation with wild creatures worsens by 10.
+ABaseSThree,paid-pondfight-4,GinFrog,8,327,357995,5.966583,12,,182,3610,message,0,40,,,"22,14","21,14",reedfrog looks shaken.
+ABaseSThree,paid-pondfight-4,GinFrog,9,327,357995,5.966583,12,,182,3610,message,0,40,,,,"21,14",[separator]
+ABaseSThree,paid-pondfight-4,GinFrog,10,327,357995,5.966583,12,,182,3620,turn,10,40,traveler,,,"21,14",RightArrow
+ABaseSThree,paid-thornfight,PrickleBrowGecko,0,386,418990,6.983167,9,,176,3610,queue,1,40,traveler,,"42,11","41,11",LT + LB RightArrow
+ABaseSThree,paid-thornfight,PrickleBrowGecko,1,387,419490,6.9915,10,,177,3610,attack,0,40,traveler,subject,"42,11","41,11",Player -> PrickleBrowGecko
+ABaseSThree,paid-thornfight,PrickleBrowGecko,2,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",Melee practice gained. Press F3 to see progress.
+ABaseSThree,paid-thornfight,PrickleBrowGecko,3,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",You [left hand: fist] hit sima pricklebrow in the head for 6 damage!
+ABaseSThree,paid-thornfight,PrickleBrowGecko,4,387,419490,6.9915,10,,177,3610,damage,6,40,traveler,subject,"42,11","41,11",lethal
+ABaseSThree,paid-thornfight,PrickleBrowGecko,5,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",sima pricklebrow is killed by you!
+ABaseSThree,paid-thornfight,PrickleBrowGecko,6,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",You gain 9 XP.
+ABaseSThree,paid-thornfight,PrickleBrowGecko,7,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",Your reputation with the wild beasts worsens by 10.
+ABaseSThree,paid-thornfight,PrickleBrowGecko,8,387,419490,6.9915,10,,177,3610,message,0,40,,,"42,11","41,11",Your reputation with the Villagers improves by 5.
+ABaseSThree,paid-thornfight,PrickleBrowGecko,9,387,419490,6.9915,10,,177,3610,message,0,40,,,,"41,11",[separator]
+ABaseSThree,paid-thornfight,PrickleBrowGecko,10,387,419490,6.9915,10,,177,3620,turn,10,40,traveler,,,"41,11",RightArrow

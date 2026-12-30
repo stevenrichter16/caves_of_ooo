@@ -1,0 +1,51 @@
+build,shot,id,order,filmFrame,pts60000,seconds,sample,eventMs,frame,tick,kind,amount,hp,actor,target,animal,traveler,detail
+AR5,paid-release-3,Riverwarden,0,11,14551,0.242517,11,-908.281,178,3610,queue,1,40,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,1,12,15051,0.25085,12,-899.948,179,3610,message,0,40,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,2,12,15051,0.25085,12,-899.948,179,3620,turn,10,40,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,3,36,41056,0.684267,36,-466.536,203,3620,queue,2,40,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,4,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",cascade-father is coated in water.
+AR5,paid-release-3,Riverwarden,5,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",cascade-father is drenched.
+AR5,paid-release-3,Riverwarden,6,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,7,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",glasspane frog is coated in water.
+AR5,paid-release-3,Riverwarden,8,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",glasspane frog is drenched.
+AR5,paid-release-3,Riverwarden,9,37,42030,0.7005,37,-450.307,204,3620,message,0,40,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,10,37,42030,0.7005,37,-450.307,204,3630,turn,10,40,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,11,62,67537,1.125617,62,-25.177,229,3630,queue,3,40,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,12,63,69048,1.1508,63,0.0,230,3630,message,0,40,,,"71,13","70,13",cascade-father is no longer coated in water.
+AR5,paid-release-3,Riverwarden,13,63,69048,1.1508,63,0.0,230,3630,message,0,40,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,14,63,69048,1.1508,63,0.0,230,3630,message,0,40,,,"71,13","70,13",glasspane frog is no longer coated in water.
+AR5,paid-release-3,Riverwarden,15,63,69048,1.1508,63,0.0,230,3630,message,0,40,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,16,63,69048,1.1508,63,0.0,230,3632,attack,0,40,subject,traveler,"71,13","70,13",Riverwarden -> Player
+AR5,paid-release-3,Riverwarden,17,63,69048,1.1508,63,0.0,230,3632,receipt,0,40,subject,traveler,"71,13","70,13",SwingNatural
+AR5,paid-release-3,Riverwarden,18,63,69048,1.1508,63,0.0,230,3632,message,0,4,,,"71,13","70,13",riverwarden hits you in the body for 36 damage! (4 HP remaining)
+AR5,paid-release-3,Riverwarden,19,63,69048,1.1508,63,0.0,230,3632,receipt,36,4,subject,traveler,"71,13","70,13",HitNatural
+AR5,paid-release-3,Riverwarden,20,63,69048,1.1508,63,0.0,230,3632,damage,36,4,subject,traveler,"71,13","70,13",
+AR5,paid-release-3,Riverwarden,21,63,69048,1.1508,63,0.0,230,3632,wild,0,4,subject,traveler,"71,13","70,13",Seize
+AR5,paid-release-3,Riverwarden,22,63,69048,1.1508,63,0.0,230,3632,message,0,4,,,"71,13","70,13",riverwarden seizes you!
+AR5,paid-release-3,Riverwarden,23,63,69048,1.1508,63,0.0,230,3632,message,0,4,,,"71,13","70,13",[separator]
+AR5,paid-release-3,Riverwarden,24,63,69048,1.1508,63,0.0,230,3640,turn,10,4,traveler,,"71,13","70,13",Period
+AR5,paid-release-3,Riverwarden,25,90,94048,1.567467,90,416.663,257,3640,queue,4,4,traveler,,"71,13","70,13",LeftArrow
+AR5,paid-release-3,Riverwarden,26,91,96050,1.600833,91,450.024,258,3640,message,0,4,,,"71,13","70,13",You tear free of the grip.
+AR5,paid-release-3,Riverwarden,27,91,96050,1.600833,91,450.024,258,3640,move,0,4,traveler,,"71,13","69,13","70,13 -> 69,13"
+AR5,paid-release-3,Riverwarden,28,91,96050,1.600833,91,450.024,258,3640,message,0,4,,,"71,13","69,13",You are coated in water.
+AR5,paid-release-3,Riverwarden,29,91,96050,1.600833,91,450.024,258,3640,message,0,4,,,"71,13","69,13",You are drenched.
+AR5,paid-release-3,Riverwarden,30,91,96050,1.600833,91,450.024,258,3640,message,0,4,,,"71,13","69,13",[separator]
+AR5,paid-release-3,Riverwarden,31,91,96050,1.600833,91,450.024,258,3642,move,0,4,subject,,"70,13","69,13","71,13 -> 70,13"
+AR5,paid-release-3,Riverwarden,32,91,96050,1.600833,91,450.024,258,3642,message,0,4,,,"70,13","69,13",riverwarden is coated in water.
+AR5,paid-release-3,Riverwarden,33,91,96050,1.600833,91,450.024,258,3642,message,0,4,,,"70,13","69,13",riverwarden is drenched.
+AR5,paid-release-3,Riverwarden,34,91,96050,1.600833,91,450.024,258,3642,message,0,4,,,"70,13","69,13",[separator]
+AR5,paid-release-3,Riverwarden,35,91,96050,1.600833,91,450.024,258,3650,turn,10,4,traveler,,"70,13","69,13",LeftArrow
+AR5,paid-release-3,Riverwarden,36,115,120047,2.000783,115,849.985,282,3650,queue,5,4,traveler,,"70,13","69,13",Period
+AR5,paid-release-3,Riverwarden,37,116,121048,2.017467,116,866.661,283,3650,message,0,4,,,"70,13","69,13",You are no longer coated in water.
+AR5,paid-release-3,Riverwarden,38,116,121048,2.017467,116,866.661,283,3650,message,0,4,,,"70,13","69,13",[separator]
+AR5,paid-release-3,Riverwarden,39,116,121048,2.017467,116,866.661,283,3653,attack,0,4,subject,traveler,"70,13","69,13",Riverwarden -> Player
+AR5,paid-release-3,Riverwarden,40,116,121048,2.017467,116,866.661,283,3653,receipt,0,4,subject,traveler,"70,13","69,13",SwingNatural
+AR5,paid-release-3,Riverwarden,41,116,121048,2.017467,116,866.661,283,3653,message,0,0,,,"70,13","69,13",riverwarden hits you in the left arm for 4 damage!
+AR5,paid-release-3,Riverwarden,42,116,121048,2.017467,116,866.661,283,3653,receipt,4,0,subject,traveler,"70,13","69,13",HitNatural
+AR5,paid-release-3,Riverwarden,43,116,121048,2.017467,116,866.661,283,3653,damage,4,0,subject,traveler,"70,13","69,13",lethal
+AR5,paid-release-3,Riverwarden,44,116,121048,2.017467,116,866.661,283,3653,message,0,0,,,"70,13","69,13",You are killed by riverwarden!
+AR5,paid-release-3,Riverwarden,45,116,121048,2.017467,116,866.661,283,3653,message,0,0,,,"70,13",,riverwarden is no longer coated in water.
+AR5,paid-release-3,Riverwarden,46,116,121048,2.017467,116,866.661,283,3653,message,0,0,,,"70,13",,[separator]
+AR5,paid-release-3,Riverwarden,47,116,121048,2.017467,116,866.661,283,3653,turn,3,0,traveler,,"70,13",,Period
+AR5,paid-release-3,Riverwarden,48,117,126051,2.10085,117,950.046,284,3653,message,0,0,,,"70,13",,"You are dead. Press [L] to load last save, [R] to restart."
+AR5,paid-release-3,Riverwarden,49,117,126051,2.10085,117,950.046,284,3653,message,0,0,,,"70,13",,"Controller: [A] load, [X] restart."

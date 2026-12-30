@@ -1,0 +1,11 @@
+build,shot,id,origin,order,rolls,landed,armorTests,penetrating,actual,critical,weapons,decision
+AR4,paid-tow,Riverwarden,animal,1,1,0,0,0,0,0,riverwarden,miss
+AR4,paid-tow,Riverwarden,animal,2,1,0,0,0,0,0,riverwarden,miss
+AR4,paid-tow,Riverwarden,animal,3,1,1,1,1,26,0,riverwarden,damage
+AR4,paid-tow,Riverwarden,animal,4,1,1,1,1,14,0,riverwarden,damage
+AR4,paid-leave,Riverwarden,animal,1,1,0,0,0,0,0,riverwarden,miss
+AR4,paid-leave,Riverwarden,animal,2,1,1,1,1,30,0,riverwarden,damage
+AR4,paid-basin,Riverwarden,animal,1,1,1,1,1,24,0,riverwarden,damage
+AR4,paid-basin,Riverwarden,animal,2,1,1,1,1,12,0,riverwarden,damage
+AR4,paid-release,Riverwarden,animal,1,1,1,1,1,14,0,riverwarden,damage
+AR4,paid-release,Riverwarden,animal,2,1,1,1,1,19,1,riverwarden,damage
