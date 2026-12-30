@@ -198,6 +198,10 @@ namespace CavesOfOoo.Tests
             layer.Present(now+.41,true);
             Assert.False(FlatThreatCueLayer.HasPoses);
             Assert.AreEqual(-1,FlatThreatCueLayer.Wing(bird,landing,out _));
+            var pending = typeof(FlatThreatCueLayer).GetField("actions",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            Assert.IsEmpty((System.Collections.IList)pending.GetValue(layer),
+                "A visible return to rest must release the flight record in that same sample");
             Assert.AreSame(landing,zone.GetEntityCell(bird));
             Assert.AreEqual(after,player.GetStatValue("Hitpoints"));
         }

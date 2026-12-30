@@ -16,10 +16,10 @@ LABELS = {
 TIMES_MS = (0, 60, 106, 160, 222, 300)
 # Sample the exact supplied profile, including its local palette.
 SAMPLES = {
-    "summit_singer": {"k": (16, 12), "s": (12, 15), "m": (14, 13), "l": (12, 14),
-                      "g": (18, 16), "f": (16, 15), "w": (15, 11)},
-    "glasspane_frog": {"k": (18, 17), "s": (19, 21), "m": (17, 19), "l": (18, 18),
-                       "a": (15, 20), "y": (19, 18), "w": (13, 20), "r": (15, 22),
+    "summit_singer": {"k": (13, 12), "s": (12, 15), "m": (13, 13), "l": (12, 14),
+                      "g": (18, 16), "f": (15, 15), "w": (12, 11)},
+    "glasspane_frog": {"k": (18, 17), "s": (16, 20), "m": (19, 21), "l": (18, 18),
+                       "a": (13, 21), "y": (19, 18), "w": (14, 21), "r": (15, 22),
                        "h": (16, 24)},
 }
 
@@ -87,44 +87,44 @@ _SINGER_CHECK = {
         10:kmklmkkmlkklllk
         9:lflk.lflk.kflk"""),
     2: (10, """
-        15:kkk
-        14:kwwfkkfk
-        13:kmwkflmkwk
-        12:kllmllllllk
-        10:kslllsmkkkkkk
-        10:slslslkfwwffk
-        9:klslslmfffgglk
-        9:kmlmsmkggggglk
-        10:kssmlmkllglk
-        11:kmlkmlkkkmk
-        10:kmk.kmk..kmk
-        9:lflk.lflk.kflk"""),
-    3: (9, """
-        14:kkk
-        13:kwffkkfk
-        12:kmwkflgkwk
-        11:klmlllllllk
-        11:slmkkkkkkk
-        10:slslmlfwwfk
-        10:slslslfggglk
-        9:kllslsmggglmk
-        9:kmllsmklllkmk
-        10:kssmlmkkklk
-        11:kmlkmlk.kmk
-        10:kmk.kmk..kmk
-        9:lflk.lflk.kflk"""),
-    4: (10, """
-        15:kkk
-        14:kwffkkfk
-        13:kmwkflgkwk
-        11:kllmlllllllk
-        10:slllsmkkkkkk
+        14:kkk..kk
+        13:kwfwkkwwfk
+        13:klkffklfklk
+        12:kmllllllmlk
+        10:klllmkkkkkkk
         10:slslslfwwffk
         9:klslslmfffgglk
-        9:kmllsmkfggglmk
-        10:kssmlmklglmk
-        11:kmlkmlkkkmk
-        10:kmk.kmk..kmk
+        8:klmlllmfggggllk
+        8:kllmkmkmggllkllk
+        9:kllkmlkkllkmkk
+        10:klkkmkk..kmk
+        9:lflk.lflk.kflk"""),
+    3: (9, """
+        12:kkk...kkk
+        11:kwfwk.kwwfk
+        11:klkffklfkllk
+        11:klmlllllmlmk
+        10:klllkkkkkkkk
+        9:kslslsfwwfflmk
+        9:klslslffgggllk
+        8:klmlllmfgggglmlk
+        8:kllmkmkgggglkllk
+        9:klmlmmggllmlmk
+        11:kmkkllk.kmk
+        10:klkkmkk..kmk
+        9:lflk.lflk.kflk"""),
+    4: (10, """
+        12:kkk...kkk
+        11:kwfwk.kwwfk
+        11:klkffklfkllk
+        11:klmlllllmlmk
+        10:klllkkkkkkkk
+        9:kslslsfwwfflmk
+        9:klslslffgggllk
+        8:klmlllmlfggglmlk
+        8:kllmkmkmggglkllk
+        9:kllkmlkkllkmkk
+        10:klkkmkk..kmk
         9:lflk.lflk.kflk"""),
     5: (11, """
         15:kkk
@@ -679,13 +679,16 @@ _GLASS_TORSO = {
 
 
 def _glass_recover(rest, pal, variant):
+    # The paired wrists fold back inside the raised knees. Keep the pane
+    # and the web outlines fixed while the light shifts onto the pads.
     image = rest.copy()
     if variant == 0:
-        _rows(image, pal, 25, "19:kmk 19:klsk 19:kllmk")
+        _rows(image, pal, 24, "19:alm 19:mlk 18:mlsk 18:laalk")
     elif variant == 1:
-        _rows(image, pal, 24, "11:mssll 11:sllmm 11:mlk")
+        _rows(image, pal, 24, "11:kla 11:smm 11:kalm 10:llaak")
+        _rows(image, pal, 24, "19:am 19:mlk 18:mlsk 18:laalk")
     else:
-        _rows(image, pal, 26, "19:kmlk 19:kmllk")
+        _rows(image, pal, 25, "11:smm 11:kalm 10:llaak")
     return image
 
 

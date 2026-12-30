@@ -101,7 +101,7 @@ namespace CavesOfOoo.Rendering
                 Face("shambler",10,-1,7,0x805775);
                 Face("maw-toad",8,12,13,0x896539);
                 Register("profile_maw_toad",0,new Lid(8,12,12,0xa36240,1,2));
-                Face("profile_glasspane_frog",11,-1,15,0x396144);
+                Face("profile_glasspane_frog",6,11,15,0x396144);
                 Register("reedfrog",0,new Lid(4,10,12,0x527035,2,2));
                 // The bandfrog faces diagonally. Its second eye is one row lower.
                 Register("bandfrog",0,new Lid(9,12,12,0x252a29,2,2,1));
@@ -162,7 +162,7 @@ namespace CavesOfOoo.Rendering
                 Pair("glowmaw",9,0xab783b);
                 Square("helmwood_frog",5,10,5,0x685737);
                 Square("summit_singer",5,10,5,0x5e6233);
-                Square("profile_summit_singer",8,12,4,0x916041);
+                Square("profile_summit_singer",5,11,4,0x916041);
                 Square("ice_wight",5,9,3,0x87a0ae);
                 Pair("jungle_ape",3,0x396034);
                 Square("jungle_stalker",13,-1,6,0x396034);

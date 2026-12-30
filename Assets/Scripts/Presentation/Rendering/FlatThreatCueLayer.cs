@@ -160,7 +160,13 @@ namespace CavesOfOoo.Rendering
             {
                 var a = actions[i];
                 double age = now - a.time;
-                if (age >= Duration + (a.launch == null ? 0 : Approach) || !a.at.IsVisible || !a.at.Explored ||
+                bool eagle = a.victim == null && a.actor.BlueprintName == "SkySari" &&
+                    a.from.Level == WalkLevel.Ground;
+                // Only an early dodge uses a post-resolution approach. Release
+                // the action together with the last visible recovery drawing.
+                double end = eagle ? EagleDuration(a.kind,a.from,a.at,a.launch,a.poised)
+                    : Duration + (a.launch == null ? 0 : Approach);
+                if (age >= end || !a.at.IsVisible || !a.at.Explored ||
                     a.launch != null && age < Approach && !ClearFlight(a.launch,a.at) ||
                     zone.GetEntityCell(a.actor) != a.from || !Body(a.actor,a.from)
                     || a.quarry != null && !AtMark(a.quarry,a.at,a.lethal)
@@ -168,7 +174,7 @@ namespace CavesOfOoo.Rendering
                     actions.RemoveAt(i);
                 else if (a.victim == null)
                 {
-                    if (a.actor.BlueprintName == "SkySari" && a.from.Level == WalkLevel.Ground)
+                    if (eagle)
                         EagleStrike(a.actor,a.from,a.at,a.kind,(float)age,a.launch,a.hit,a.poised,a.side);
                     else Dive(a.actor,a.from,a.at,a.kind,(float)age,a.launch);
                 }

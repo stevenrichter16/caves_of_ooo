@@ -103,11 +103,20 @@ namespace CavesOfOoo.Rendering
             Stroke(foot - new Vector2(2,1), foot + new Vector2(2,-1), 0x21182b, .45f*t);
         }
 
+        static bool BreakAway(WildAttack kind, Cell from, Cell mark) =>
+            kind == WildAttack.PullUp || Abs(mark.X-from.X) > 1 || Abs(mark.Y-from.Y) > 1;
+
+        static bool LateApproach(WildAttack kind, Cell launch, bool poised) =>
+            kind == WildAttack.Miss && launch != null && !poised;
+
+        static double EagleDuration(WildAttack kind, Cell from, Cell mark, Cell launch, bool poised) =>
+            BreakAway(kind,from,mark) ? .4 : .38 + (LateApproach(kind,launch,poised) ? Approach : 0);
+
         void EagleStrike(Entity bird, Cell from, Cell mark, WildAttack kind, float age, Cell launch,
             bool hit, bool poised, int side)
         {
             var delta = Anchor(mark) - Anchor(from);
-            if (kind == WildAttack.PullUp || Abs(mark.X-from.X) > 1 || Abs(mark.Y-from.Y) > 1)
+            if (BreakAway(kind,from,mark))
             {
                 float lift = Pulse(age,.4f);
                 WingPose(bird,from,side,5,new Vector2(0,-6*lift));
@@ -115,7 +124,7 @@ namespace CavesOfOoo.Rendering
             }
             // A sidestep can happen before a full warning was drawn. On that
             // empty attack only, start the arc from the last visible hover.
-            if (kind == WildAttack.Miss && launch != null && !poised)
+            if (LateApproach(kind,launch,poised))
             {
                 if (age < Approach)
                 {
@@ -127,7 +136,6 @@ namespace CavesOfOoo.Rendering
                 }
                 age -= Approach;
             }
-            if (age >= .38f) return;
             // The extended foot is four pixels forward and nine below the
             // center. Meet the hood, or close short over the unoccupied mark.
             float bank = SmoothStep(0,1,InverseLerp(.078f,.346f,age));
