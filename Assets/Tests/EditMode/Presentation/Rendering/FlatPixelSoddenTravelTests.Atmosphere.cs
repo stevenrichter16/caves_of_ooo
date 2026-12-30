@@ -197,7 +197,8 @@ namespace CavesOfOoo.Tests
 
         [TestCase("SimaSteward")]
         [TestCase("CaveBat")]
-        public void SummitCloudFollowsOnlyTheVisibleWingedOwner(string name)
+        [TestCase("SariSnake")]
+        public void SummitCloudFollowsOnlyTheVisibleWildlifeOwner(string name)
         {
             int tick = DryHeight(BiomeType.Stump, 3, 2);
             var grid = new GameObject("Passing summit cloud");

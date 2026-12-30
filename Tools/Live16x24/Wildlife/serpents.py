@@ -181,11 +181,11 @@ def _sari(i, f, field):
         belly = _hold(f, 1, 11, 25, 34)
         breathe = _hold(f, 13, 17, 19, 25)
         return _Pose(
-            x=belly-1.3*_hold(f, 2, 6, 8, 12),
-            lift=1.3*_hold(f, 2, 5, 6, 11)-(3 if field else 2)*settle-breathe,
+            x=(belly if field else .3*belly)-1.3*_hold(f, 2, 6, 8, 12),
+            lift=1.3*_hold(f, 2, 5, 6, 11)-(3 if field else 1)*settle-breathe,
             pitch=-_hold(f, 7, 11, 13, 17), bow=1.2*belly,
             wide=2*belly, far=-settle, chest=belly+breathe,
-            tip=-1.8*_hold(f, 5, 13, 21, 30), rest_fork=f <= 6 or f >= 30,
+            tip=-1.8*_hold(f, 5, 13, 21, 30), rest_fork=f <= 6 or f >= 30 or (not field and 16 <= f <= 22),
             taste=0 if 2 <= f <= 32 else -1,
         )
     if i == 1:
@@ -581,7 +581,13 @@ _STONE_TIP = (
 )
 
 
-def _stone(p):
+def _stone(p, frame=0, bask=False):
+    # The heavy head hangs over a dished throat. Unfold from the
+    # high standing profile, then let the gesture carry the weight.
+    approach = 1 - _hold(frame, 2, 9, 26, 33)
+    p.lift += 1 + approach if bask else 2 * approach
+    p.bow -= 2.2 * approach
+
     cell = _Cell(_STONE)
     x, y = 1 - round(p.x), 9 - round(p.lift)
     turn, pitch = round(p.turn), round(p.pitch)
@@ -721,7 +727,7 @@ def draw(species, i, t, body):
     elif species == "SariSnake":
         field = body.getpixel((6, 10)) == _BANDS["k"]
         pose = _sari(i, frame, field)
-        cell = _bands(pose) if field else _stone(pose)
+        cell = _bands(pose) if field else _stone(pose, frame, i == 0)
     else:
         raise ValueError(species)
     result.paste(cell, (8, 4))

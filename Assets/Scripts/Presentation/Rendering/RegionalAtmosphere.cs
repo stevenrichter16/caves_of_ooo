@@ -182,9 +182,9 @@ namespace CavesOfOoo.Rendering
                     }
                     var surface = deck ?? cell;
                     var owner = reed ?? surface.GetTopVisibleObject();
-                    // An exposed, visible flyer can cross the bright upper bank.
-                    // Reuse the sky sample. A wingbeat never dirties this mask.
-                    if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat")
+                    // Retain the visible wing or snake profile through a bright
+                    // summit bank. Pose changes never invalidate this sample.
+                    if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat" or "SariSnake")
                         && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;

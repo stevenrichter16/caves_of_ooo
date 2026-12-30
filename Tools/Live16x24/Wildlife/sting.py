@@ -381,27 +381,35 @@ def listen(j):
                 look=int(5 <= j <= 28), lids=12 <= j <= 15 or 19 <= j <= 23)
 
 
-# The two-pixel ridge lifts into the gap left by the folded legs.
-# The four pairs are ordered from the tail root to the front claws.
+# Each pair opens at the knee before settling into a lower, wider arch.
+# The two forefeet stay under the wrists to support the lifted plates.
 BENT = (
-    ((1, 8, "khhgk", "k.kgrrkk"), (11, 8, "....k", "krghk", "...hk", "...k")),
-    ((1, 9, ".kk", "khhgk", "k.kgrkk"), (11, 9, "..kk", "..hhk", "krggk")),
-    ((1, 11, ".kk", "khhgk", "k.kgkk"), (10, 11, "...kk", "..khhk", "krrg.k")),
-    ((1, 12, ".kk", "khhgk", "k..rk"), (10, 12, "...kk", "..khhk", "..k")),
+    ((1, 8, "khhgk", "kr.krggk", ".k"), (11, 8, "....k", "krghk", "...k")),
+    ((1, 9, ".kkk", "khhgrk", "k..krk"), (11, 9, "..kk", "..hhk", "krggk")),
+    ((1, 11, ".kkk", "khhgk", "k..rk"), (10, 11, "...kk", "..khhk", "krrg.k")),
+    ((1, 13, "khhgk", "k..rk", "k"), (10, 13, "..khhk", "..krk", "....kk")),
+)
+SPREAD = (
+    ((2, 8, "krgk", "k.krggk"), (11, 9, "krggk")),
+    ((1, 10, "kgrrrkk", "...krk"), (11, 10, "..rgk", "krgk")),
+    ((2, 12, "kgrrk", "k..rk"), (10, 12, "..krgk", "krrk")),
+    ((1, 14, "kgrrk", "k"), (10, 14, ".krgk", "kr..kk")),
 )
 
 
 def ripple(j):
-    # Cross the front at frame 16 with both elbows up for one beat.
-    # The root, face and both claws stay fixed through the transfer.
+    # Spread from the tail toward the face. Fold in the same order,
+    # with the right knee a frame behind its partner on each pass.
     legs = {}
-    for side in (0, 1):
-        for pair in range(4):
-            age = j - 5 - (7 - pair if side else pair) * 3
-            if 2 <= j < 31 and -5 <= age <= 7:
-                raised = 0 <= age <= 2 or (pair == 3 and j == 16)
-                legs[side, pair] = BENT[pair][side] if raised else KNEES[pair][side][0]
-    return dict(legs=legs)
+    for pair in range(4):
+        for side in (0, 1):
+            age = j - 6 - 3 * pair - side
+            if 0 <= age < 14:
+                pose = SPREAD if 3 <= age < 11 else BENT
+                legs[side, pair] = pose[pair][side]
+            elif pair < 3 and 2 + pair <= j < 29 + pair:
+                legs[side, pair] = KNEES[pair][side][0]
+    return dict(legs=legs, rear=-int(6 <= j < 28))
 
 
 def uncoil(j):

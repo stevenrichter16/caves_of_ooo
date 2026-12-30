@@ -115,7 +115,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("wild_magpie", paint.At(X, Y).sprite.texture.name);
         }
 
-        [TestCase("SariSnake", "sari_snake", 6, -1, 11, 2)]
+        [TestCase("SariSnake", "sari_snake", 6, -1, 9, 2)]
         [TestCase("Magpie", "magpie", 11, -1, 7, 1)]
         [TestCase("Scorpion", "scorpion", 5, 8, 15, 1)]
         public void WildlifeRestCoversOnlyTheNativeEyeDuringTheStationaryBlink(

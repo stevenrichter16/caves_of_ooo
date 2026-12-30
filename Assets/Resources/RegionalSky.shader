@@ -240,7 +240,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     half n=field(q,wind*s*(high?10:6));
                     half rim=smoothstep(.54,.82,n);
                     a=smoothstep(.43,.84,n)*(high?.35:.18);
-                    // Let the darkest wing and beak pixels hold through a
+                    // Let dark wings and the snake's jaw hold through a
                     // passing summit bank. Ease back to the ordinary cloud
                     // before the edge of this visible cell.
                     if (high && sampleCell.b > .5)

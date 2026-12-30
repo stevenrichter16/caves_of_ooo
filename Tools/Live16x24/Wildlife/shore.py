@@ -427,15 +427,14 @@ class Reed(Cell):
         outer, sign = (0, 1) if j == 0 else (15, -1)
         knee = 17 - raise_knee
         if tap:
-            # Keep the knee below the eyes. Let the bright toes unfold
-            # from under the joint and flatten for two frames on contact.
+            # Tuck the supporting knee under the cheek. Expose the entire
+            # outer pad on the other side against the empty strip below it.
             level, pose = {
-                1: (16, ("#", "mlg#", "glsg", "#sgg", ".#gs", "mmg")),
-                2: (15, ("#", "ml", "lg", "#sgg", "sglg", "mmg")),
-                3: (15, ("#", "ml", "lg", "sggg", "mmfg", "...s")),
-                4: (15, ("#", "ml", "lg", "mmfg", "##sg", "...s")),
-                5: (15, ("#l", "gl", "mmlg", "##sg", "...s")),
-                -1: (17, (".#sg", "#mls", "#lgg", ".#ss", ".llg", "wmmg")),
+                1: (17, ("...s", "...#", "..#g", "..#g", "..#s", "..lg")),
+                2: (17, (".#lg", ".sgs", ".sgg", ".mlg", "..#s")),
+                3: (15, ("#l", "lg", "mmlg", "#sgg", "...s")),
+                4: (16, ("#l", "mlgg", "glgs", "sggs", "mmfg", "##s")),
+                -1: (17, (".#sg", "#gls", "#sg#", ".#gg", "gmml", "wmmg")),
             }[tap]
             self.stamp(outer, level, pose, sign)
             return
@@ -512,30 +511,43 @@ class Reed(Cell):
              gape=0, swallow=0, oil=0):
         self.lip = (17 if self.east else 16) - lift
         for j in (0, 1):
-            self.haunch(j, knees[j], web if j == 0 else 0, taps[j])
+            if oil and j == 0:
+                # The near knee folds under the chin. Keep the rear toes down.
+                self.stamp(2, 17, (".#s", ".#g", ".sg", ".sg", "#s"))
+            else:
+                self.haunch(j, knees[j], web if j == 0 else 0, taps[j])
         self.belly(lift, lean, palms)
         self.head(lift, lean, lids, roll, gaze, yaw, gape)
         for j, step in enumerate(taps):
-            if step >= 2:
-                # Cut the single-pixel crook back into the cheek outline.
+            if step == 3:
+                # Keep a slit of air between the outer knee and the eye.
                 u, sign = (0, 1) if j == 0 else (15, -1)
-                self.stamp(u, 15, ("#l", "gl") if step == 5 else ("#", "ml", "lg"), sign)
+                self.stamp(u, 15, ("#l", "lg"), sign)
                 for y in (15, 16):
                     self.im.putpixel((u+2*sign, y), (0, 0, 0, 0))
         if swallow:
             self.stamp(5+lean, self.lip+swallow, (".hhhh.", "ghwwhg", ".gccg."))
         if oil:
-            # Dim the raised thigh until the moving palm has crossed it.
-            self.stamp(0, 16, ("#gs", "#gg", "#sg"))
+            # Open a narrow channel between the fingertips and the cheek.
+            self.im.putpixel((2, 16), (0, 0, 0, 0))
+            self.dot("#", 3, 16)
             if oil >= 2:
-                self.stamp(0, 17, ("#l", "lg") if oil == 3 else ("#l", "#g"))
+                self.stamp(3, 17, ("lg", "sg") if oil == 2 else ("lg", "ll"))
         for j, point in enumerate(palms):
-            if point:
+            if point and oil and j == 0:
+                x, y = point
+                if x == 1 and y <= 18:
+                    # Hinge at the elbow. The web can clear the cheek at
+                    # the very edge of the cell without crossing either eye.
+                    self.stamp(0, 18, ("#l###", "#glgl#", ".####"))
+                    self.stamp(0, y-1, ("m.", "lm", "ml", "#g"))
+                else:
+                    self.palm(j, point, lift, lean)
+                    self.stamp(x+2, y-1, ("#", "#"))
+            elif point:
                 self.palm(j, point, lift, lean)
-        if oil and palms[0]:
-            # The dark inside edge travels with the web.
-            x, y = palms[0]
-            self.stamp(x+2, y-1, ("#", "#"))
+        if oil:
+            self.stamp(1, 22, ("mm#" if self.east else "ff",))
         return self.im
 
 
@@ -545,17 +557,16 @@ def reedfrog(body, i, f):
     def k(*p):
         return key(f, *p)
 
-    if i == 0:  # Brace the knee. Two strokes stay below the eye line.
-        palm = (
-            k((3, 5), (9, 2), (12, 2), (16, 3), (19, 2), (21, 2), (25, 3), (30, 5)),
-            k((3, 22), (7, 19), (10, 17), (11, 17), (16, 20), (17, 20),
-              (19, 17), (21, 17), (25, 20), (30, 22)),
-        )
+    if i == 0:  # Lift the web clear of the cheek and drag it down the bent thigh.
+        x = k((4, 5), (8, 1), (12, 1), (14, 2), (17, 3), (18, 3),
+              (21, 1), (22, 1), (23, 2), (26, 3), (30, 5))
+        y = k((3, 22), (6, 20), (8, 18), (10, 16), (12, 16), (17, 21),
+              (18, 21), (21, 17), (22, 17), (25, 20), (27, 21), (30, 22))
+        wet = 3 if f in (17, 18, 25, 26) else 2 if f in (19, 27) else 1
         return c.rest(
-            lean=int(6 <= f <= 28), lift=int(5 <= f <= 8 or 26 <= f <= 28),
-            gaze=-int(5 <= f <= 24), knees=(int(8 <= f <= 26), 0),
-            oil=3 if f in (16, 25) else 2 if f in (17, 26) else int(8 <= f <= 26),
-            palms=(palm if palm[1] < 22 else None, None),
+            lean=int(6 <= f <= 28), gaze=-int(5 <= f <= 25),
+            oil=wet if 6 <= f <= 28 else 0,
+            palms=((x, y) if y < 22 else None, None),
             lids=(1, 1) if f in (26, 27) else (0, 0),
         )
     if i == 1:  # Settle into the peat in two stages. Leave the eyes above it.
@@ -634,10 +645,12 @@ def reedfrog(body, i, f):
         def beat(start, steps):
             return steps[f-start] if start <= f < start+len(steps) else 0
 
-        # Five is the high fold. Stance -1 holds flat before a short recoil.
-        left = beat(4, (1, 2, 4, 5, 5, 4, 2, -1, -1, 1)) or beat(18, (2, 4, 5, 3, -1, -1, 1))
-        right = beat(13, (3, 5, 2, -1, -1, 1)) or beat(24, (2, 5, 3, -1, -1, 1))
-        return c.rest(taps=(left, right))
+        # With the palms planted, the bent knee can clear the ground.
+        # Begin the next lift on the last frame of each grounded pad.
+        left = beat(4, (1, 2, 3, 3, 3, 3, 4, -1, -1, -1)) or beat(18, (3, 3, 3, 4, -1, -1, -1))
+        right = beat(13, (3, 3, 4, -1, -1, -1)) or beat(24, (3, 3, 4, -1, -1, -1))
+        brace = int(4 <= f <= 30)
+        return c.rest(taps=(left or brace, right or brace))
     # Draw the lids separately. The second eye is still watching as the first
     # closes. Hold the lids down before each eye comes back up in sequence.
     left = k((4, 0), (6, 1), (9, 2), (18, 2), (21, 1), (23, 0))
