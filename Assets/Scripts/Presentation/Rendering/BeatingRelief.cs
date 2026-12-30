@@ -624,7 +624,10 @@ namespace CavesOfOoo.Rendering
                 int floorStyle=kind==SeenTerrain.SaltPlate ? Plate : Floor(zone,x,y);
                 if (floorStyle>=Track && floorStyle<=Court)
                 {
-                    ground=Get(GroundShape(zone,x,y,floorStyle));
+                    // Whole-route wear supplies the shoulder on a real
+                    // caravan road. A second per-cell rim fights its curve.
+                    ground=Get(floorStyle==Road && openFlats && imprint.OnRoad(x,y)
+                        ? Road+15 : GroundShape(zone,x,y,floorStyle));
                     // A clay or chalk sheet spans more frames than a path.
                     // Save material identity independently of the sprite layout.
                     kind=floorStyle switch

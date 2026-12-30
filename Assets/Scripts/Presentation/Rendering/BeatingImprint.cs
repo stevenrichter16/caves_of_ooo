@@ -116,6 +116,7 @@ namespace CavesOfOoo.Rendering
         internal void Prepare(Zone zone)
         {
             Texture=null;
+            Palette=0;
             splitStrata=false;
             if (!FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)) return;
             var plan=BeatingCompositionPlan.Create(zone.ZoneID,WorldLocationContext.For(zone).WorldSeed);

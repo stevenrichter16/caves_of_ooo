@@ -60,6 +60,34 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(4,crossings+(first!=previous?1:0),"Two rises and falls, including the wrap");
         }
 
+        [Test] public void CrossingCountryRevealsShingleOnlyAfterSeeingTheDryBankAgain()
+        {
+            const int x=66,y=3,at=y*Zone.Width+x;
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone("Overworld.9.16.0"); manager.SetActiveZone(zone); Reveal(zone);
+            var bed=zone.GetCell(x,y);
+            var source=bed.Objects.Single(o=>BeatingOasis.At(o,bed));
+            var sand=bed.Objects.Single(o=>o.BlueprintName=="Sand");
+            Assert.AreEqual((int)BeatingSurface.Shingle,sand.GetIntProperty(BeatingPassageBuilder.Surface));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            Assert.IsInstanceOf<OasisWaterTile>(paint.GroundAt(x,y));
+            Assert.AreEqual(SeenTerrain.OasisPool,zone.LastSeenTerrain[at]);
+            bed.IsVisible=false;
+            Assert.True(zone.RemoveEntity(source));
+            zone.TileState.Clear(x,y);
+            paint.Dirty(x,y); paint.Step();
+            Assert.AreEqual(SeenTerrain.OasisPool,zone.LastSeenTerrain[at]);
+            bed.IsVisible=true;
+            paint.Dirty(x,y); paint.Step();
+            Assert.AreEqual(SeenTerrain.Shingle,zone.LastSeenTerrain[at]);
+            var dry=paint.GroundAt(x,y);
+            Assert.IsInstanceOf<BeatingFloorTile>(dry);
+            Assert.AreEqual(BeatingFloorTile.Shingle,((BeatingFloorTile)dry).Profile);
+            paint.Renderer.MarkDirty("Recheck dry bank"); paint.Step();
+            Assert.AreSame(dry,paint.GroundAt(x,y));
+        }
+
         [TestCase("Overworld.8.17.0")] [TestCase("Overworld.9.16.0")]
         [TestCase("Overworld.19.12.0")] [TestCase("Overworld.19.13.0")]
         [TestCase("Overworld.19.14.0")] [TestCase(Lens)]
@@ -76,6 +104,23 @@ namespace CavesOfOoo.Tests
             var missing=new HashSet<string>();
             using var paint=new Paint(world,zone);
             paint.Step();
+            bool PaintedBed(int x,int y)
+            {
+                var tile=paint.GroundAt(x,y);
+                var bed=zone.GetCell(x,y);
+                // The old shingle or clay flag survives beneath actual oasis
+                // water. Require its wet page here and the dry art elsewhere.
+                var source=bed.Objects.FirstOrDefault(o=>BeatingOasis.At(o,bed));
+                if(source==null) return DryArt(tile);
+                Assert.False(plan.IsApproach(x,y));
+                Assert.AreSame(source,BeatingRelief.OasisAt(zone,x,y));
+                Assert.AreEqual(SeenTerrain.OasisPool,zone.LastSeenTerrain[y*Zone.Width+x]);
+                Assert.IsInstanceOf<OasisWaterTile>(tile);
+                Assert.False(((OasisWaterTile)tile).Spent);
+                Assert.AreEqual(FilterMode.Point,tile.sprite.texture.filterMode);
+                Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+                return tile.sprite.texture.name=="Oasis banks";
+            }
             foreach(var e in zone.GetReadOnlyEntities())
             {
                 var cell=zone.GetEntityCell(e); int x=cell.X,y=cell.Y;
@@ -88,7 +133,7 @@ namespace CavesOfOoo.Tests
                     if (land==1) paths++;
                     else cover++;
                     Assert.False(plan.IsWater(x,y));
-                    Assert.True(DryArt(paint.GroundAt(x,y)),x+","+y);
+                    Assert.True(PaintedBed(x,y),x+","+y);
                 }
                 if(trace>0)
                 {
@@ -116,7 +161,7 @@ namespace CavesOfOoo.Tests
                     }
                     else if (!DryArt(paint.At(x,y))) missing.Add(e.BlueprintName+" "+trace);
                 }
-                if (!DryArt(paint.GroundAt(x,y))) missing.Add("under "+e.BlueprintName);
+                if (!PaintedBed(x,y)) missing.Add("under "+e.BlueprintName);
             }
             TestContext.Out.WriteLine($"Audited {Zone.Width*Zone.Height} occupied cells in {id}, {paths} tracks, {cover} local surfaces, {sites} traces.");
             Assert.Greater(paths,15);
