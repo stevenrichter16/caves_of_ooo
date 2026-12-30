@@ -92,7 +92,7 @@ _SNOUT = {
                     "keeeeaqhh/.kkeeeqk/...kkqck/.....kk"),
     "pull": (8, 10, "....k/....kk.kk/....khkkk/....korqk/...kkhrok/..kkhhork/"
                     ".kakpkroh/keeeaqho/kkeeeqck/..kkqkk"),
-    "bow": (9, 11, "...k/..kk..kk/..khkkk/..korqk/..khrok/.kkhhork/.kpkrooh/"
+    "bow": (10, 11, "...k/..kk..kk/..khkkk/..korqk/..khrok/.kkhhork/.kpkrooh/"
                   "keeakqho/keeeeqc/.kkekk"),
     "wind": (9, 10, "...k/..kk..kk/..khkkk/..korqk/..khrok/.kkhhork/.kpkrooh/"
                    "keeakqho/keeeeqc/.kkekk"),
@@ -161,12 +161,11 @@ _TURNS_FOX = {
     9: (_UP_FOX[0], (16, 13, ".....kk/....kiqk/....kqqk/....krok/...krrk/..kork/.kdrk"),
         (10, 4, "...kk/..keek/..keek....k/..kqeek..kk/..kqeek.kqk/"
                 "..kqqqakork/..kkqapkhrk/...kqkhhork/...kqhoork/...kqordk")),
-    10: (*_HIGH_FOX, (4, 4, ".kk/.kek/..kek/..keek/..kqeeak...kk/.kk.kqak..kqk/"
-                            ".kek.kkpkkrok/..keerdqkhhok/...kqeqhhork/"
-                            "....kkqroork/......kqordk/.......kk")),
+    10: (*_HIGH_FOX, (4, 4, "kkk/.kek/..kek/.k.ke/..e.ek/...qrdk......k/....eqkpkhhrqk/"
+                            ".....kqkhhrok/.....kqhrork/......kroork/......kqordk/.......kk")),
     20: (*_HIGH_FOX[:2], (17, 11, ".....kk/....kiqk/....kqqk/...krork/..krrdk/.kordk/kdrdk"),
-         (4, 4, ".kk/.kek/.keek/..keek/..kqeeak...kk/...kqqak..kqk/"
-                "....kqkpkkrok/.....kqqkhhok/.....kqhhork/.....kqroork/......kqordk/.......kk")),
+         (4, 4, "kkk/.kek/.keek/..keq/..keek/...kqqk......k/....eqkpkhhrqk/.....kqkhhrok/"
+                ".....kqhrork/......kroork/......kqordk/.......kk")),
     8: (*_DOWN_FOX, (9, 15, ".k.........k/.kk.......kk/.khk.....kqk/.krokk.kkrok/.khhohhhohk/"
                             "..korohork/..kpkoroqk/..kaqkhkpk/..kqeqqak/..keeqqk/"
                             "..keekdrek/...kek.kek/...kek..kk/...kk")),
@@ -174,13 +173,13 @@ _TURNS_FOX = {
          (9, 15, ".k.........k/.kk.......kk/.khk.....kqk/.krokk.kkrok/.khhohhhohk/"
                  "..korohork/..kpkoroqk/..kaqkhkpk/..kqeqqak/..kqeeqk/"
                  "..keeqk/...keeqk/....keek/.....kk")),
-    11: (*_LOW_FOX, (4, 15, ".......k/.......kk/.......khk/.......krok/......kkhhrk..kk/"
-                            "......khhohkkkqk/.....kkorohoork/.....kpkhhork/....keaqhorqk/"
-                            "...keeeqdqkk/..keekdrqk/.keek.kek/kek..kk/kk")),
+    11: (*_LOW_FOX, (3, 15, "........k/........kk/........khk/........krok/........khhrk..kk/"
+                            "........khohkkkqk/........khrohoork/.......kpkh/......eaqh/"
+                            "....keeqk/...keedr/..kek.qk/kke..ek/.kk..k")),
     19: (_LOW_FOX[0], _BRUSH["tall"],
-         (4, 15, ".......k/.......kk/.......khk/.......krok/......kkhhrk..kk/"
-                 "......khhohkkkqk/.....kkorohoork/.....kpkhhork/....keaqhorqk/"
-                 "...keeeqqqkk/..keeeqqkk/.keeeqkk/kekkqk/kk")),
+         (3, 15, "........k/........kk/........khk/........krok/........khhrk..kk/"
+                 "........khohkkkqk/........khrohoork/.......kpkh/......eaqh/....keeqk/"
+                 "...keeqk/..keeeqk/kkeeqqk/.kk")),
     # A quarter turn brings the wedge under both ears before release
     # into the original drawing. The far tip of the brush trails the hip.
     12: ((17, 13, "....kk/...kiqk/...kiqk/..krok/.krrdk/kordk/kdrk"),
@@ -329,19 +328,17 @@ _TURNS_GECKO = {
     18: (*_DESCENT, (9, 15, "........f/..f.....c/...c...kc/...kcckck/..kccaacck/"
                            "..kaakekaak/.kaaaataksmk/.kcaattakmbk/.kaattkakk/"
                            "..kaatak/..kaack/...kak/...kak/....kk")),
-    10: (*_NORTHWEST, (4, 4, ".kk/.kak/..kak/..kcaak/..kkcaak..f/.kk.katakck/"
-                             ".kakkrkekack/..kcaprtackkc/...kaabmaak..f/....kksmktak/"
-                             "......kbk.k")),
+    10: (*_NORTHWEST, (4, 4, "kkk/.kck/..kak/.k.ka/..c.ak/...arpk......f/....kckekaccc/"
+                             ".....ktaacckc/.....kbmaak..f/......smktak/......kbk.k")),
     20: (*_NORTHWEST[:2], (17, 13, "....kk/...kak/..kaak/.ka/kac"),
-         (4, 4, ".kk/.kak/.kaak/..kcaak/..kkcaak..f/...kkatakck/"
-                "....kkkekack/.....ktaackkc/.....kbmaak..f/.....ksmktak/"
-                "......kbk.k")),
-    11: (*_SOUTHWEST, (4, 15, "......f/.......ck/.......kcck/........kcak..f/"
-                             ".......kcaakkc/......kcaacck/.....kkakekak/.....kcaattak/"
-                             "....kaaatksmk/...kaatrkbmk/..kaakprak/.kaak.kck/kak..kk/kk")),
-    19: (*_SOUTHWEST, (4, 15, ".......f/.......ck/.......kcck/........kcak.f/"
-                             ".......kcaakkc/......kcaacck/.....kkakekak/.....kcaattak/"
-                             "....kaaatksmk/...kaaackbk/..kaatkk/.kaakk/kak/kk")),
+         (4, 4, "kkk/.kck/.kcak/..kaa/..kaak/...ktak......f/....kckekaccc/.....ktaacckc/"
+                ".....kbmaak..f/......smktak/......kbk.k")),
+    11: (*_SOUTHWEST, (3, 15, "........f/........ck/........kcck/.........kcak..f/"
+                              "........kcaakkc/........kaacck/........kacatt/.......keks/"
+                              "......caam/....kaatk/...kaarp/..kak.ck/kka..ck/.kk..k")),
+    19: (*_SOUTHWEST, (3, 15, "........f/........ck/........kcck/.........kcak.f/"
+                              "........kcaakkc/........kaacck/........kacatt/.......keks/"
+                              "......caam/....kaatk/...kaatk/..kaaack/kkaatk/.kk")),
     # Both pads spread for the turn. The spine tips stay above the eyes.
     12: ((17, 17, "kaak/.kak/.kck/.kak/..kak/...kak/....acf"),
          (9, 11, "..f......f/...c....c/..kcckkcck/.kaacaacaak/.kekaaakekk/"

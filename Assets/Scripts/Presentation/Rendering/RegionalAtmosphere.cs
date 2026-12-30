@@ -182,9 +182,9 @@ namespace CavesOfOoo.Rendering
                     }
                     var surface = deck ?? cell;
                     var owner = reed ?? surface.GetTopVisibleObject();
-                    // Retain the visible wing or snake profile through a bright
+                    // Retain the visible wildlife profile through a bright
                     // summit bank. Pose changes never invalidate this sample.
-                    if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat" or "SariSnake")
+                    if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat" or "SariSnake" or "PrickleBrowGecko")
                         && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;

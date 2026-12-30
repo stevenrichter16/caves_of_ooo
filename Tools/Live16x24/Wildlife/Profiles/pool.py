@@ -97,8 +97,8 @@ _REACH = {
         (8, 10, ".fo/ofa#/foa#/..ad#/.#ad#/#aad#/#baa#/.#aad#/..##"),
     ),
     "south": (
-        (9, 19, "..#ad#/.#aad#/#abd#/#daa##/.#aaa##/..#fbaa#/.#ofaaaf#/.of#ofo#fo/.....of"),
-        (9, 20, "...#ad#/..#aad#/.#aad#/.#daa##/.#abaad#/.#ofaaaf#/.of#ofo#fo/.....of"),
+        (8, 18, "....#ad#/...#bad#/..#bad#/.#bad#/.#daa##/..#abaaff/..#ffaabaf#/.of#ofa##fo/...#ofaaaf/......of"),
+        (8, 19, "....#ad#/...#aad#/..#bad#/.#dad#/.#baa##/..#ffaabaf#/.of##of##fo/....#fabaf/.....of"),
     ),
     "low": (
         (8, 17, "..#ad#/.#ad#/#aa#/#ad#/.#ad#/.#oaa#/#ofaafo/fo#of#/...fo"),
@@ -121,15 +121,17 @@ _STOOP = (
     (8, 13, "..###.....####/.#bad#..##baab#/#baaaa###adsad#/#addaddsaadssd#/#asdaoaa##dsad#/"
      "#dds#baa#.#aad#/#aad#aas#.#aoa#/.#dd#dsa#.#ofo#/#ad##ddaaad###/#sd#s##ddad#/.#oad#.#adad#"),
 )
+# Curl toward the ankle from outside the cheek. Spread the finger pads
+# above the boot edge. On the second beat the elbow drops, the pads fold.
 _UPPER_WEB = (
-    (1, 4, ".of#.of/.#fbaa#/ofaaaf#/..#oad#/...#faa#/....#fa#/.....#a#/.....#aa#/"
-     "......#aaa#/......#baa#/.......#ad#"),
-    (1, 4, ".of##/.#fbaf#/ofaaa#/..#oad#/...#faa#/....#fa#/.....#a#/.....#aa#/"
-     "......#aaa#/......#bad#/.......###"),
+    (1, 4, ".of#.of/.#fbaff/ofaaaaf/..#oba#/...#faa#/....#oa#/.....#ba#/.....#aad#/"
+     "......#aad#/......#daaa#/.......#bad#"),
+    (1, 4, ".of##/.#fbaf#/ofaaaf/..#oad#/...#faa#/....#fa#/.....#ba#/.....#aa#/"
+     "......#aad#/......#daaa#/.......#bad#"),
 )
 _LOWER_WEB = (
-    (1, 21, ".......#bad#/......#aad#/....##aaa#/..##baad#/..#faa##/..#oaafo/.#abaaf#/of#foofo/.of#"),
-    (1, 21, ".......#bad#/......#aad#/....##aaad#/..##baad#/..#faa##/..#ofafo/.#abaafo/of#foofo/.of#"),
+    (1, 21, ".......#bad#/.......#aad#/......#aaa#/..##baad#/..#faa##/..#oaafo/.#abaaf#/of#foofo/.of#"),
+    (1, 21, ".......#bad#/.......#aad#/......#aaad#/..##baad#/..#faa##/..#ofafo/.#abaafo/of#foofo/.of#"),
 )
 
 
@@ -184,21 +186,22 @@ def _gin(body, marsh, take):
         if diagonal:
             out = Image.new("RGBA", (32, 32))
             if high:
-                y = 11 + 2 * marsh
+                y = 12 + 2 * marsh
                 _draw(out, ink, _ARCH[press], (8, y, _CHEST["low" if press else "full"][2]),
                       (13, y + 1, _SUPPORT["bend"][2]))
-                # The folded hand passes behind the near eye. A layer in
-                # front hides most of the smaller common frog's left iris.
+                # Keep the near eye clear. The wrist wraps around the
+                # outside edge and the elbow crosses below the iris.
                 _draw(out, ink, _UPPER_WEB[press])
-                out.alpha_composite(face, (7, 7))
+                out.alpha_composite(face, (10, 8))
+                _draw(out, ink, (8, 12, "a#/.a#/..ad#/..#dad#/...###"))
             else:
                 _draw(out, ink, _STOOP[press], (9, 20, "#dwpwwwaa#/#aawwwad##/#daaadad##/.######"),
                       (17, 20, ".#ad#/#ad#/#od#/#ffo#"))
                 out.alpha_composite(face, (8, 21 - face.height))
                 _draw(out, ink, _LOWER_WEB[press])
             return out
-        x = 17 if high else 15
-        y = (11 + 2 * marsh if high else 17) + press
+        x = 17 if high else 16
+        y = (11 + 2 * marsh if high else 16) + press
         out = Image.new("RGBA", (32, 32))
         _draw(out, ink, (_HIGH_THIGH if high else _LOW_THIGH)[press],
               (x - 5, y, _CHEST["low" if press else "full"][2]))
@@ -206,7 +209,7 @@ def _gin(body, marsh, take):
             _draw(out, ink, _REACH[gesture][press])
         out.alpha_composite(face, (x - 6, y + 1 - face.height))
         if not high:
-            _draw(out, ink, (17, 18 + press, ".#ad#/.#ad#/#ad#/#od#/#ffo#"), _REACH[gesture][press])
+            _draw(out, ink, (18, 17 + press, "..#ad#/.#ad#/#ad#/#od#/#ffo#"), _REACH[gesture][press])
         return out
 
     def high_check(fold=False):
@@ -266,7 +269,7 @@ _BITE = {
             "#shhhhc##/.####"),
     "give": (8, 15, ".#..#####/#v##rbbrc#/#hchhhhrb#/#crhccrrb#/#L#L#mbc#/"
              "..mmLmhb#/L#L#hrb#/#shhhc#/.#####"),
-    "loose": (8, 16, ".#..#####/#vbrchhhrb#/#hchchccrb#/#L#L#Lbrb#/.mmmmbc#/#shhshrc#/.#####"),
+    "loose": (10, 16, ".#..#####/#vbrchhhrb#/#hchchccrb#/#L#L#Lbrb#/.mmmmbc#/#shhshrc#/.#####"),
     "empty": (10, 13, ".#/#v###/#hhch##/.#L#L#rb#/.#..#Lmrc#/....##mb#/"
               ".....#mb#/....#mb#/..#L#rc#/#shhhc#/.#####"),
     "check": (10, 15, ".#..####/#v##brbb#/#hchhhhrb#/#crhccrrb#/#L#L#mbc#/..mmmmrb#/"
@@ -284,8 +287,8 @@ _PIVOT = (
 # Foreshorten the muzzle, roll the shoulder forward, and leave a few
 # irregular pegs over dark gums. Keep the small amber eye above the hinge.
 _RISE = (9, 11, "...##..###/.##rbbrrbbr#/#brbbccrrrbb#/#cchrccchhrb#/#hhcrrccrbb#/"
-         "#bccrbbrbbrb#/#bbrbbcrbbcc#/#c#bbchrb#bc#/#h##bcrb##h#/#c#.#bb##.#c#/##..#hcb#.##/"
-         ".....#cc#...#/......#bb##b#/.......#rrrc#/........####")
+         "#bccrbbrbbrb#/#bbrbbcrbbcc#/#c#bbchrb#bc#/#h##bcrb##h#/#c#.#bbb#.#cc#/##..#hccb#.##/"
+         ".....#hccb#..#/......#rcb###h#/.......#hccrh#/........#####")
 _BEND = (7, 8, "....####..#/...#rbb##rr##/.##brhhcbrbb#/##hccrrchhbb#/#hccrrbcrbb#/#brrbbrbbrb#/"
          ".##bcrrbrcc#/.#cbchrb#bc#/.#h#crb##h#/.#c#bb#.#c#/.###hcb#.##/....#cc#...#/.....#bb##b#/"
          "......#rrrc#/.......####")
@@ -296,15 +299,15 @@ _DIVE = (10, 10, "......####/......#rcb##/....##rbbcc#/....#rbb##h#/.#.#ccrb#.##
          "#hcbhhcrbch#/#bcrccrhhrb#/.##rbbrbb##/.#rcbhrbcr#/#bchbcrbhcb#/#bcrhbbhrcb#/"
          "##brbbbbbr##/..###..###")
 _LIFT = (
-    (10, 4, "...##/..#vh#..L#/.#hhc#..r#/.#chhL..ch#/.#hcc#mLr#/.#chhLmmcr#/"
-     ".#rch#mmrb#/..#ccrLmbb#/...#hcrrbb#/....#bbbb#"),
+    (10, 4, "...##/..#vh#...L#/.#hhc#...s#/.#hchL...sh#/.#hcc#..Lhr#/.#chhLmmsr#/"
+     ".#rch#mmhr#/..#ccrLmrb#/...#hcrrbb#/....#bbbb#"),
     (10, 4, "...##/..#vh#L#/.#hhc#r#/.#chhLch#/.#hcc#mr#/.#chhLmcr#/"
      ".#rch#mrbb#/..#ccrLmbb#/...#hcrrbb#/....#bbbb#"),
 )
 _SLOPE = (
-    (1, 3, "..##/.#vh##/.#hhcc#/..L#hch/#shL.L#hchh##/...hr##Lchcc#/....rcmmmLbhb#/"
+    (1, 3, "..##/.#vh##/.#hhcc#/..L#hch/#sh..L#h/...sh#mLchcc#/....hsmmmLbhb#/"
      ".....rhLmmm#bb#/......chhmmmcb#/.......#hhchrb#/.........###"),
-    (1, 3, "..##/.#vh##/.#hhcc#/#sL#hch/.#shrL#hchh##/...#s##Lchcc#/....rcmL##bhb#/"
+    (1, 3, "..##/.#vh##/.#hhcc#/#sL#hch/.#shrL#h/...#s##Lchcc#/....rcmL##bhb#/"
      ".....rchh###bb#/......chhrrrcb#/.......#hhchrb#/.........###"),
 )
 _DROP = (
@@ -314,9 +317,9 @@ _DROP = (
      "#hchLmh#/#chh#cr#/.#vh#L#/.###"),
 )
 _RAKE = (
-    (1, 21, ".......#hhhr#/......#hchrmm#/....##chhLmmch#/...#chhLmmr/..#chhLmmr/.#hhLmLcr/#vh#.Lshr/"
-     "#ch#.Lhr/.##..sh#/.....##"),
-    (1, 21, ".......#hhhr#/......#hchrmm#/....##chhLmmch#/...#chh#Lmr/..#chhLmrr/.#hhLmch#/#vh#Lsh#/"
+    (1, 21, ".......#hhhr#/.......#hchrmm#/......#hhLmmch#/...#chhLmmr/..#chh#msh/.#hhL..Lh/#vh#..Lsh/"
+     "#ch#..sh/.##...s#/.....##"),
+    (1, 21, ".......#hhhr#/.......#hchrmm#/......#hhLmmch#/...#chh#Lmr/..#chhLmrr/.#hhLmch#/#vh#Lsh#/"
      "#chhcr#/.####"),
 )
 
@@ -357,7 +360,7 @@ def _warden(body, take):
 
     north = (_RISE, _LIFT, 10, 10)
     south = (_DIVE, _DROP, 11, 16)
-    rise = (_BEND, _SLOPE, 9, 7)
+    rise = (_BEND, _SLOPE, 9, 8)
     drop = (_TURN, _RAKE, 8, 19)
 
     hit, push, release, collect = [side(*p) for p in blows]

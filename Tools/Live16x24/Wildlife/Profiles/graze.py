@@ -149,7 +149,9 @@ def _profile(inks, field, take, cel):
         y += (1, 1, 0)[take] if held else 0
     else:
         face = "check" if away else "chin"
-        x = 8 if cel in (2, 3) else 10
+        # Keep the checked nose tucked throughout the return. Only the
+        # first release of a landed shove follows the weight forward.
+        x = 8 if cel == 2 else 10
         y = {2: 10, 3: 11, 5: 12, 6: 10, 13: 11}[cel] + (0 if field else 4)
         if take == 1 and cel == 5:
             y -= 2
@@ -303,23 +305,23 @@ def _south(inks, field, take, held, miss=False, pivot=False):
 # A diagonal is a different drawing. Project the working corner beyond
 # either occupied neighbor, keeping the legs and rump over the source.
 _FIELD_UP = (
-    "kkkkk/kpgpgkk/.kgdgpkkkfk/...kdgkkssskk/"
-    "....kkwkffffk/.....kkkfffhk/.....khhffhhk/"
+    "kkkkk/kpppgkk/.kgggfkk/...kdggkwkskk/"
+    "....kkkksfffhk/.....khkffffhk/.....khhffhhk/"
     "......khhhhhk/.......kkhhk"
 )
 _SMALL_UP = (
-    "kkkkk/ksssffh/.sssggfffh/...dsgggffh/"
-    "....hfkkffghh/.....hhfffffh/......hfffffh/.......hhffhh"
+    "kkkkk/ksssggh/.sssgffh/...dsgfkffhh/"
+    "....hffkffghh/.....hhfffffh/......hfffffh/.......hhffhh"
 )
 _FIELD_DOWN = (
     ".......kk...kk/.......kfkkkfk/.......ksfffhk/"
-    ".......kksffhk/......kkwkffhk/..kkkfgkkffhk/"
-    ".kppppgffgk/kggggggdk/kkdgsdkk/kkkkk"
+    ".......kkfffhk/.......kwkffhk/......kksffhk/"
+    ".kkkggfffhk/kppppggddk/kgggdggkk/kkddkkk"
 )
 _SMALL_DOWN = (
     ".......h..hh/.......hfggh/.......hffgh/"
-    "......hfkkfh/..hhfffggfh/.hfffgssh/"
-    "kffssssd/kssssh/kkkkk"
+    ".......fkkfh/......hfggh/.hhhffgssh/"
+    "kfffgsssd/ksssdhh/kkkkk"
 )
 
 

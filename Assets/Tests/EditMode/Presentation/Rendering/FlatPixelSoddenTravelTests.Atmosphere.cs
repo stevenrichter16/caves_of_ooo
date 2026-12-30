@@ -198,6 +198,7 @@ namespace CavesOfOoo.Tests
         [TestCase("SimaSteward")]
         [TestCase("CaveBat")]
         [TestCase("SariSnake")]
+        [TestCase("PrickleBrowGecko")]
         public void SummitCloudFollowsOnlyTheVisibleWildlifeOwner(string name)
         {
             int tick = DryHeight(BiomeType.Stump, 3, 2);
