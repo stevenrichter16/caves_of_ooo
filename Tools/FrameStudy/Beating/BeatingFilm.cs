@@ -76,7 +76,7 @@ public sealed partial class GroveDepthFilm
         bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
         // Full visibility for art development at the ordinary gameplay zoom.
         // This probe is compiled only into the isolated FrameStudy player.
-        bool design=Option("DESIGN")=="1";
+        bool design=BeatingRun.Design;
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
         if(Option("RADIANCE")=="1")
         {
@@ -103,7 +103,7 @@ public sealed partial class GroveDepthFilm
             yield break;
         }
         if(design && Option("TREK")=="1") throw new ArgumentException("Use ordinary sight for the seam trace");
-        if(design) File.WriteAllText(FileAt("design.txt"),"Art review with both levels revealed. No fog of war.\n");
+        if(design) File.WriteAllText(FileAt("design.txt"),BeatingRun.DesignMark);
         if(atlas && (film || takes.Any(t=>t.Keys.Length!=0))) throw new ArgumentException("Survey is for stills only");
         using var marks=new StreamWriter(FileAt("marks.tsv")){AutoFlush=true};
         marks.WriteLine("name\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tvisible");
@@ -141,12 +141,12 @@ public sealed partial class GroveDepthFilm
                 else if(t.Keys.Length>0 || film) yield return Follow(t,film);
             }
         }
-        Survey=false;
+        Survey=design;
         Time.captureDeltaTime=0;
         BeatingRun.Finish(output);
     }
 
-    static void VerifyArtView(Zone zone,string name)
+    internal static void VerifyArtView(Zone zone,string name)
     {
         foreach(var cell in zone.Cells)
             if(!cell.IsVisible || !cell.Explored)

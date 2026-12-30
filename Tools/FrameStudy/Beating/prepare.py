@@ -30,6 +30,10 @@ patch(film, 'string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS
         string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");''')
 patch(film, "'1' => Key.Numpad1,", "'7' => Key.Numpad7, '1' => Key.Numpad1,")
 patch(src / "GroveDepthFilm.Views.cs", "public static int ViewSeed =>", "public static int ViewSeed => BeatingRun.Table != null ? BeatingRun.Seed :")
+# Reveal the initial spawn as well as the staged shots. Keep the same
+# explicit opt-in for full-visibility timing on either revision.
+patch(src / "GroveDepthFilm.Views.cs", "public static bool Survey { get; private set; }",
+      "public static bool Survey { get; private set; } = BeatingRun.Design;")
 # Keep the native spell on the same 24 Hz clock as CellStride during a
 # fire capture. In a timed or interactive player this condition is false.
 patch(src / "Presentation/Rendering/ZoneRenderer.cs",

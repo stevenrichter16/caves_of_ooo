@@ -12,6 +12,8 @@ using UnityEngine.Tilemaps;
 internal static class BeatingRun
 {
     internal static readonly string Table = Environment.GetEnvironmentVariable("COO_BEATING");
+    internal static readonly bool Design = Table!=null && Environment.GetEnvironmentVariable("COO_DESIGN")=="1";
+    internal const string DesignMark="Art review with both levels revealed. No fog of war.\n";
     internal static readonly bool Reading = Environment.GetEnvironmentVariable("COO_READ") == "1";
     internal static readonly bool Block = Environment.GetEnvironmentVariable("COO_BLOCK") == "1";
     internal static readonly int Seed = int.TryParse(Environment.GetEnvironmentVariable("COO_BEATING_SEED"), out var n) ? n : 65;
@@ -146,6 +148,7 @@ public sealed partial class FrameStudy
     IEnumerator BeatingTimings()
     {
         if(BeatingRun.Block) throw new InvalidOperationException("Do not benchmark the block-in.");
+        if(BeatingRun.Design)File.WriteAllText(Path.Combine(destination,"design.txt"),BeatingRun.DesignMark);
         using var trace = new StreamWriter(Path.Combine(destination,"marks.tsv")) { AutoFlush=true };
         foreach(var t in BeatingRun.Takes())
         {
@@ -160,9 +163,11 @@ public sealed partial class FrameStudy
             yield return null;
             phase=null;
             WriteStudy(t.Name+"-entry");
+            if(BeatingRun.Design)GroveDepthFilm.VerifyArtView(input.CurrentZone,t.Name);
             trace.WriteLine(t.Name+"\t"+BeatingRun.CameraMark(input));
             yield return Study(t.Name+"-idle",3);
             yield return Study(t.Name+"-walk",.6+.22*t.Keys.Length,t.Keys);
+            if(BeatingRun.Design)GroveDepthFilm.VerifyArtView(input.CurrentZone,t.Name);
         }
         BeatingRun.Finish(destination);
     }

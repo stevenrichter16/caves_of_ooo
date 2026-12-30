@@ -45,6 +45,9 @@ def study(folder, table, compare):
     system=(folder/"system.txt").read_text().strip()
     if f"compare={compare}" not in system or "mode=Flat16x24" not in system:
         raise SystemExit(f"Wrong mode in {folder}: {system}")
+    # Never compare a full-visibility trial to ordinary play. Legacy
+    # records predate the reveal option and all use ordinary sight.
+    system+=" sight="+("full" if (folder/"design.txt").is_file() else "ordinary")
     marks=(folder/"marks.tsv").read_text().splitlines()
     verify(folder,[m.split("\t")[0] for m in marks],list(table))
     series=defaultdict(list)
