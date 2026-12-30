@@ -6,21 +6,11 @@ namespace CavesOfOoo.Rendering
     {
         const int Peach=0xd69368, Loam=0xbc7058;
 
-        // The joining segment is common to a whole run of 24 cells. Keep
-        // untouched areas between little fans of grit in the lee of a ripple.
-        void SlipSand(int k)
+        // Separate grains and occasional grit on a level bed.
+        void SlipSand()
         {
-            const double tau=2*Math.PI;
             for (int y=0;y<H;y++)
-            for (int x=0;x<W;x++)
-            {
-                int u=k%Run*W+x,v=k/Run*H+y;
-                double a=u*tau/(Run*W), b=(v+u*(3d*H/(W*Run)))*tau/(Rows*H);
-                double sweep=3*b-a+.46*Math.Sin(3*a+b);
-                double fold=Math.Cos(sweep)+.54*Math.Cos(2*sweep+a);
-                int q=(int)Math.Round(2.1*fold)+N(3)-1;
-                Dot(x,y,Tone(Peach,q));
-            }
+            for (int x=0;x<W;x++) Dot(x,y,Tone(Peach,N(3)-1));
             if (N(4)!=0) return;
             int cx=4+N(7), cy=5+N(10);
             for (int j=0;j<2+N(3);j++)
@@ -156,7 +146,6 @@ namespace CavesOfOoo.Rendering
                 double a=(v*W+x)*Math.PI*2/(DuneSpan*W);
                 int lift=Math.Clamp((int)(50+135*Math.Sin(2*a)+50*Math.Cos(3*a)),0,100);
                 int lee=(int)(1.8*Math.Sin(a*3)+.7*Math.Cos(9*a));
-                int rake=(int)(4*Math.Sin(a)+2*Math.Sin(3*a));
                 int side=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
                 for (int y=0;y<H;y++)
                 {
@@ -174,14 +163,7 @@ namespace CavesOfOoo.Rendering
                     else if (up==1) c=rim;
                     else if (up==2) c=Mix(lip,rim,lift);
                     else if (up<=3) c=lip;
-                    else
-                    {
-                        int grain=(y+rake+24)%24;
-                        if (grain==5 && lee<0 && N(4)>0) c=0xf9c584;
-                        if (grain==4 && lee<0) c=0xe8a772;
-                        if (grain==13 && rake>1 && N(4)>0) c=0xfdc98c;
-                        if (up<=5) c=Mix(c,lip,40);
-                    }
+                    else if (up<=5) c=Mix(c,lip,40);
                     if (north<9) c=Mix(c,Peach,(9-north)*10);
                     if (side<5) c=Mix(c,x<6?0xd67f5b:0xaf5d54,(5-side)*13);
                     if (side<2) c=Mix(c,Peach,30);

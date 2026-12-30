@@ -8,9 +8,9 @@ At the ordinary Flat16×24 camera in hard light and at night, read the gold hood
 | --- | --- | --- | --- |
 | 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | B4 · break the paving rhythm and check arch |
 | 19,13 Caravan Road | Follow freight wear to a busy well | 14,14 and dry court | B5 · reduce switch effect, test drying stops |
-| 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | B9 · shoulder and top shaping |
+| 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | B19 · ridges removed at user direction |
 | 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | B10 · soften the shaft, verify socket |
-| 17,14 Wind Barrens | Read the wind and find a lee | Burning stand and clear lane | B12 · compare paired rock, burn cycle |
+| 17,14 Wind Barrens | Read the wind and find a lee | Burning stand and clear lane | B15/B18 · check burn and palm after crossing |
 | 16,14 Brine Lens | Pick a way through moving water | 17,13 plate at 40,14 | B10 · test bank under actors, live lift |
 
 The seed 65 chain runs from 19,12 south to 19,14 then west to 16,14 and back, at center and both offsets. The three baseline traces are below. Seed 777 is the second inventory and route control. Replay all five seams on the regional candidate. Final named sites, reload, sight, state, movement and timing checks are open. The latest entry below gives the next action.
@@ -229,3 +229,11 @@ From `9af240f24`. User correction during B16 review. Smooth the jagged ridges. P
 From `cc5d409b8`. See boots on the shaded surface when the hero crosses a fastening or low palm. The moving foot now uncovers a small area of the real shadowed top around a pole. In the first trial the middle of the sail faded too early. Restored the cloth above the feet between the poles. The oasis canopy now parts around the displayed foot as well as the occupied cell. [Rain](Study/post-check.png), [return](Study/drape-check.png) and [palm](Study/palm-check.png), each earlier steps above, correction below. [Takes](../../../Tools/FrameStudy/Beating/feet.tsv) at 24 Hz. The three camera, tick and movement traces in Focus18b are byte identical to Roll17 pass and return and Basin15j shallows (224 + 284 + 278 frames). The earlier focus18 run passed 98 of 98 Unity cases with no skips.
 
 **User direction at 17:48**. Remove the ridges on the ground and platforms. B16–18 ridge artwork, including the tapered small spurs in this study, is retired. Preserve the collision, access and distinct edge of real solid terrain. Leave those surfaces alone once the removal is verified. Keep the cloth and palm corrections.
+
+## 17:48–17:54 UTC · B19
+
+From `a6e9c5308`. The new direction supersedes the earlier smoothing work. [Ground and platform together](Study/LevelSand.png), [platform in moonlight](Study/LevelMoon.png). Old above, revised below. The separate crest painter, height overlay, bank curls and dune sweeps have left production. The old studies remain reproducible under ArtSource. Returned to the original square corners and straight face at an actual change of height. Level sand gets grain and loose flecks. Kept the three tread rises, the shadow beneath the cloth and the short moving grain stream at the real lip. No changes to terrain ownership or play in this correction.
+
+Both sets of 15 [camera positions](../../../Tools/FrameStudy/Beating/dunes.tsv) match, at 1920×1080 versus Sand18 and at 1280×800 versus Sand15one. The [four walks](../../../Tools/FrameStudy/Beating/rollers.tsv) in Roll19 and [the southern palm](../../../Tools/FrameStudy/Beating/feet.tsv) match all five B0 traces, 264+228+224+284+278 frames. B0 reference sets RollA (RollA2 for return) and BasinA for shallows. 108 of 108 targeted EditMode checks passed at level19, no skips or inconclusive. Kept the withdrawal, discovery and custom art cases. New checks reject the retired high pigment on the visible map.
+
+Independent animator retest of the B18b detail frames. “Both post crossings now read as walking under cover.” The night hem clears the soles and the trunk clears on approach and retreat. The animator still noticed a softened patch at the palm. Self-review of the B19 24 Hz shower replay with audio, sampled at 1 Hz, confirms the side climb, cover and retreat on the level surface. Leave these tops alone. Next treat the square night boundaries around chipped salt, the tiny brine hooks mistaken for fresh water and the arrow-like line through the one-off pan.

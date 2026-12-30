@@ -1805,8 +1805,6 @@ namespace CavesOfOoo.Rendering
                                 FlatPixelSharedSteamVentCatalog.IsEligibleAshBody(flat.Owner) &&
                                 zone.TileState.Get(x,zoneY) is { Heat:>0,Cold:0 })
                                 plants.g = HotAsh;
-                            else if (front is DuneFaceTile dune)
-                                plants.g = dune.HasLip ? DuneFaceTile.Lip : DuneFaceTile.Interior;
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }

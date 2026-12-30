@@ -72,7 +72,7 @@ namespace CavesOfOoo.Rendering
         // Low, long brush strokes cross the grid. Only the grain is local.
         void Wind(int k)
         {
-            if (openFlats) { SlipSand(k); return; }
+            if (openFlats) { SlipSand(); return; }
             const float tau=2*Mathf.PI;
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)

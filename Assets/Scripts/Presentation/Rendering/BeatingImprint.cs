@@ -135,7 +135,6 @@ namespace CavesOfOoo.Rendering
                 case Formation.CaravanRoad: Cartway(plan); break;
                 case Formation.RuinField: Street(plan); break;
                 case Formation.WindBarrens: Lee(); break;
-                case Formation.DuneBelt: Saddles(plan); RidgeTops(plan,Address(p.x,p.y,plan.Seed)); break;
             }
             plate.SetPixelData(ink,0);
             plate.Apply(false,false);
@@ -181,8 +180,8 @@ namespace CavesOfOoo.Rendering
                 Dot(x+(u-x)*i/count,y+(v-y)*i/count,hue,density,surface);
         }
 
-        // A scarp of blown sand viewed in plan. The broad wash follows a
-        // bend, the comb teeth and the little lifted edges keep a fixed size.
+        // Wind sorts sand by color. Feather both sides of a patch into the
+        // ground. A line of light against a line of shadow reads as height.
         void Drift(int cx,int cy,int radius,int depth,double slope,int bow,int dark,int light,int strength)
         {
             int rough=0;
@@ -197,16 +196,13 @@ namespace CavesOfOoo.Rendering
                 int top=cy+(int)Round(i*slope+bow*weight+1.9*Sin(u*11+phase)+.8*Sin(u*29+phase));
                 int h=1+(int)(weight*depth), rim=1+(int)(3*weight);
                 int density=(int)(strength*Min(1,weight*2.4));
-                // Work in three value groups so a long wash stays flat. No
-                // continuous outlined cliff or bright stripe across a route.
                 for (int j=-h/2;j<h;j++)
                 {
                     int a=j<0 ? (h+j*2)*density/h : (h-j)*density/h;
-                    int v=(a+2)/3*3;
-                    if (v>0) Dot(x,top+j,j<0?light:dark,v);
+                    if (a>1) Dot(x,top+j,dark,a*2/3);
                 }
-                if (rough>=0 && N(7)!=0) Dot(x,top-1,light,density+2);
-                if (rough>0 && h>13 && N(4)>0) Dot(x,top-rim,light,density);
+                if (rough>=0 && N(7)!=0) Dot(x,top-1,light,2);
+                if (rough>0 && h>13 && N(4)>0) Dot(x,top-rim,light,2);
                 if (N(11)==0 && h>16)
                     Stroke(x-3,top+N(h),2+N(6),dark,3+N(Max(1,density)));
             }
@@ -240,26 +236,6 @@ namespace CavesOfOoo.Rendering
                     Stroke(u,v,3+N(19),Honey,4+N(14));
                     Stroke(u+N(5),v+1,2+N(9),Red,5+N(10));
                 }
-            }
-        }
-
-        void Saddles(BeatingCompositionPlan plan)
-        {
-            bool bend=Abs(plan.WestY-plan.EastY)>=4;
-            int sign=plan.EastY<plan.WestY?-1:1;
-            int sweep=bend?53:21;
-            int x=16*plan.FocalX, y=24*plan.FocalY;
-            // An open bowl and two staggered sweeps across the tight bend.
-            for (int k=0;k<2;k++)
-            {
-                int side=k==0?1:-1;
-                int u=x+(bend?side*260:wind*110);
-                int v=y+side*(110+N(90));
-                int r=bend?410:650;
-                int edge=-side*sweep;
-                Drift(u,v,r,76,sign*.16,edge,Wine,Glaze,17);
-                Drift(u-48,v+8,r-97,13,sign*.16,edge,Red,Glaze,13);
-                Drift(u+55,v-19,r-171,9,sign*.16,edge,Red,Honey,8);
             }
         }
 
