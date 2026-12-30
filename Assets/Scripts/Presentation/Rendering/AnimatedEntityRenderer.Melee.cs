@@ -6,6 +6,7 @@ namespace CavesOfOoo.Rendering
     public sealed partial class AnimatedEntityRenderer
     {
         private EntityView _meleeActor;
+        private bool _replyAfterContact;
         private Cell _meleeTargetCell;
         private ToolFieldGuide.MeleeWeaponVisual _meleeVisual;
         private float _meleeTime;
@@ -408,7 +409,8 @@ namespace CavesOfOoo.Rendering
             }
             else
                 _work.MeleeFrame(_meleeX, _meleeY, _meleeVisual, u, _meleeHit && !_weaponMissed,
-                    _meleeMetal, _meleeNorth, _impactPose, _meleeFacing, _structureHit);
+                    _meleeMetal, _meleeNorth, _impactPose, _meleeFacing, _structureHit,
+                    _replyAfterContact && _impactDirection.y<-.99f);
 
             if (view.Lids) view.Lids.enabled = false;
             bool spin = _meleeSequence?.Ability == MeleeAbility.Whirlwind;
@@ -501,6 +503,7 @@ namespace CavesOfOoo.Rendering
             if (_workBack) _workBack.enabled = false;
             if (_workFront) _workFront.enabled = false;
             _meleeTargetCell = null;
+            _replyAfterContact=false;
             _meleeActor = null;
             _meleeTime = 0f;
         }

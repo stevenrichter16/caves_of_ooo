@@ -425,9 +425,14 @@ namespace CavesOfOoo.Rendering
 
         private void TickFlatView(EntityView view, float deltaTime)
         {
-            if (view.HasPendingReaction && view.StateTime + deltaTime >= MinimumFlatPoseExposure)
+            // Let the original hands and feet reach guard before changing
+            // to the pending reaction. Other reactions keep their own clock.
+            float exposure = _replyAfterContact && view==_meleeActor && _impactPose.Active
+                ? _meleeVisual.Duration*_impactPose.Guard
+                : MinimumFlatPoseExposure;
+            if (view.HasPendingReaction && view.StateTime + deltaTime >= exposure)
             {
-                float remaining = Mathf.Max(0f, deltaTime - Mathf.Max(0f, MinimumFlatPoseExposure - view.StateTime));
+                float remaining = Mathf.Max(0f, deltaTime - Mathf.Max(0f, exposure - view.StateTime));
                 var next = view.PendingReaction; view.HasPendingReaction = false;
                 BeginState(view, next, view.Asset.Definition.GetDuration(next));
                 deltaTime = remaining;

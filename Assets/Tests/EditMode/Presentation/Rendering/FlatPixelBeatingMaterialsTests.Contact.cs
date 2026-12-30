@@ -82,6 +82,19 @@ namespace CavesOfOoo.Tests
         public void BiteFrameRestoresTheSharedBodyAndRespectsHiddenCorners(int dx,int dy)
             => CheckDesertStrike(dx,dy,"BrittleHound");
 
+        [TestCase(1,0)]
+        [TestCase(-1,0)]
+        [TestCase(0,-1)]
+        [TestCase(0,1)]
+        [TestCase(-1,-1)]
+        [TestCase(1,-1)]
+        [TestCase(-1,1)]
+        [TestCase(1,1)]
+        public void SunStrikerShowsOnlyItsOwnBiteOnDisclosedGround(int dx,int dy)
+            => CheckDesertStrike(dx,dy,"SunStriker");
+
+        [TestCase("SunStriker",true)]
+        [TestCase("SunStriker",false)]
         [TestCase("BrittleHound",true)]
         [TestCase("Scorpion",true)]
         [TestCase("BrittleHound",false)]
@@ -120,7 +133,7 @@ namespace CavesOfOoo.Tests
                     if(hit)EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
                 }
                 Emit();
-                bool twice=owner=="BrittleHound";
+                bool twice=owner is "BrittleHound" or "SunStriker";
                 if(twice)Emit();
                 Assert.False(env.DesertStroke(At(.012f,.012f).sprite),"Keep walking until the last half cell.");
                 Assert.AreEqual(hit,env.WaitingForDesertImpact(target,cell));
@@ -213,8 +226,9 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void ACheckedBiteNeverReachesTheNeighboringBody()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ACheckedBiteNeverReachesTheNeighboringBody(bool striker)
         {
             var study=new BeatingForms(32,48);
             for(int dy=-1;dy<=1;dy++)
@@ -224,7 +238,8 @@ namespace CavesOfOoo.Tests
                 for(int phase=1;phase<=2;phase++)
                 for(int contact=0;contact<2;contact++)
                 {
-                    study.BiteAt(dx,dy,phase,contact==1);
+                    if(striker)study.SnapAt(dx,dy,phase,contact==1);
+                    else study.BiteAt(dx,dy,phase,contact==1);
                     bool overlap=false;
                     for(int y=0;y<48;y++)
                     for(int x=0;x<32;x++)

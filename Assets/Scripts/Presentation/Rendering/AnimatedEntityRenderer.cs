@@ -720,7 +720,22 @@ namespace CavesOfOoo.Rendering
                     if (_meleeLoss == 0) LocateMeleeEntry();
                 }
                 if (amount > 0 && _packWork.Actor == target) _packWork = default;
-                if (amount > 0 && _meleeActor != null && _meleeActor.Entity == target) EndMeleeSwing();
+                if (amount > 0 && _meleeActor != null && _meleeActor.Entity == target)
+                {
+                    // An already confirmed empty-hand blow needs its usual
+                    // directional contact before the lizard's reply. Ending
+                    // it here substitutes a sideways attack at the last facing.
+                    if (!lethal && _meleeHit && _meleeTime==0 && _meleeSequence==null &&
+                        _meleeVisual.Motion==ToolFieldGuide.MeleeMotion.UnarmedStrike &&
+                        source==_meleeTarget && WorkTerrain && WorkTerrain.HoldSunReply(source,target,zone))
+                    {
+                        _meleeActor.PendingReaction=EntityVisualState.Hurt;
+                        _meleeActor.HasPendingReaction=true;
+                        _replyAfterContact=true;
+                        return;
+                    }
+                    EndMeleeSwing();
+                }
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
                     RequestFlatReaction(flatView, EntityVisualState.Hurt);
                 return;

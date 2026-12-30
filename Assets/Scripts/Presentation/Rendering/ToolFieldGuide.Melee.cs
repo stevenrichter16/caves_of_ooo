@@ -384,7 +384,7 @@ namespace CavesOfOoo.Rendering
             /// the traveler's foot pivot at (76, 44).
             /// </summary>
             internal void MeleeFrame(int x, int y, MeleeWeaponVisual v, float u, bool landed = true, bool metal = false, bool north = false,
-                MeleeImpact impact = default, int facing = 1, StructureHit surface = StructureHit.None)
+                MeleeImpact impact = default, int facing = 1, StructureHit surface = StructureHit.None, bool outsideFoot = false)
             {
                 strikingStructure = surface != StructureHit.None;
                 strikingCloth = surface is StructureHit.Snag or StructureHit.Tear;
@@ -414,7 +414,7 @@ namespace CavesOfOoo.Rendering
                 else if (v.IsSword) SwordFrame(target, v, u, impact, facing, landed);
                 else if (v.IsSpear) SpearFrame(target, v, impact, facing, landed);
                 else if (landed && v.IsThrust) DaggerFrame(target, v, impact, facing);
-                else ArticulatedMelee(target, v, u, landed, impact, facing);
+                else ArticulatedMelee(target, v, u, landed, impact, facing, outsideFoot);
                 if (strikingStructure)
                 {
                     float t = (u - v.Contact) / (1 - v.Contact);

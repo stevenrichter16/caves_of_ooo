@@ -72,8 +72,14 @@ namespace CavesOfOoo.Rendering
                 f.Blit(board,w,cx,y,0);
             }
             Write(Path.Combine(folder,"jaws.ppm"),board,w,h);
+            ChaseSheet(folder,false);
+            ChaseSheet(folder,true);
+        }
+
+        static void ChaseSheet(string folder,bool striker)
+        {
             const int fw=6*36,fh=5*49;
-            f=new BeatingForms(32,48);
+            var f=new BeatingForms(32,48);
             var holds=new int[fw*fh];
             for(int mode=0;mode<3;mode++)
             {
@@ -82,7 +88,8 @@ namespace CavesOfOoo.Rendering
                 for(int k=0;k<5;k++)
                 {
                     int dx=k<3?1:0,dy=k<3?k-1:k==3?-1:1;
-                    f.BiteAt(dx,dy,t<4?t:t-3,t<4);
+                    if(striker)f.SnapAt(dx,dy,t<4?t:t-3,t<4);
+                    else f.BiteAt(dx,dy,t<4?t:t-3,t<4);
                     for(int j=0;j<24;j++) Array.Fill(holds,0xe5b386,(k*49+12+j)*fw+t*36+10,16);
                     for(int j=0;j<48;j++)
                     for(int i=0;i<32;i++)
@@ -93,7 +100,7 @@ namespace CavesOfOoo.Rendering
                     }
                     f.Blit(holds,fw,t*36+18,k*49,mode);
                 }
-                Write(Path.Combine(folder,"chase"+mode+".ppm"),holds,fw,fh);
+                Write(Path.Combine(folder,(striker?"sandjaw":"chase")+mode+".ppm"),holds,fw,fh);
             }
         }
     }

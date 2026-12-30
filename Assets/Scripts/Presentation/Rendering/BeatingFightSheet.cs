@@ -7,8 +7,8 @@ namespace CavesOfOoo.Rendering
     // on the attacker's tile. Only disclose the space to the actual target.
     internal sealed class BeatingFightSheet : System.IDisposable
     {
-        internal enum Strike { Cut, Sting, Bite }
-        const int W=32, H=48, Columns=10, Rows=24;
+        internal enum Strike { Cut, Sting, Bite, Snap }
+        const int W=32, H=48, Columns=10, Rows=30;
         readonly Tile[] tiles=new Tile[Columns*Rows];
         readonly Texture2D page;
 
@@ -31,7 +31,9 @@ namespace CavesOfOoo.Rendering
                     else if(row<16)drawing.StingAt(dx,dy,row-12,true);
                     else if(row<18)drawing.StingAt(dx,dy,row-15,false);
                     else if(row<22)drawing.BiteAt(dx,dy,row-18,true);
-                    else drawing.BiteAt(dx,dy,row-21,false);
+                    else if(row<24)drawing.BiteAt(dx,dy,row-21,false);
+                    else if(row<28)drawing.SnapAt(dx,dy,row-24,true);
+                    else drawing.SnapAt(dx,dy,row-27,false);
                     bool reflect=row>=18 ? dx<0 || mirror : mirror && row<12;
                     for(int y=yMin;y<yMax;y++)
                     for(int x=xMin;x<xMax;x++)
@@ -59,6 +61,7 @@ namespace CavesOfOoo.Rendering
             int row=!through && phase is 1 or 2 ? (helm?8:10)+phase-1 : (helm?0:4)+phase;
             if(strike==Strike.Sting)row=!through && phase is 1 or 2 ? 15+phase:12+phase;
             if(strike==Strike.Bite)row=!through && phase is 1 or 2 ? 21+phase:18+phase;
+            if(strike==Strike.Snap)row=!through && phase is 1 or 2 ? 27+phase:24+phase;
             int id=row*Columns+col;
             if(tiles[id])return tiles[id];
             var t=ScriptableObject.CreateInstance<Tile>();
@@ -66,7 +69,8 @@ namespace CavesOfOoo.Rendering
             t.hideFlags=t.sprite.hideFlags=HideFlags.HideAndDontSave;
             t.name=t.sprite.name=(strike switch
             {
-                Strike.Bite=>"Beating bite ", Strike.Sting=>"Beating sting ", _=>"Beating cut "
+                Strike.Snap=>"Beating snap ", Strike.Bite=>"Beating bite ",
+                Strike.Sting=>"Beating sting ", _=>"Beating cut "
             })+id;
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;

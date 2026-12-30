@@ -209,7 +209,7 @@ namespace CavesOfOoo.Rendering
             }
 
             void ArticulatedMelee(Vector2 target, MeleeWeaponVisual visual, float u, bool landed,
-                MeleeImpact hit, int side)
+                MeleeImpact hit, int side, bool outsideFoot = false)
             {
                 var style = visual.Motion;
                 var path = meleeNorth ? Rear.Path(visual) : StrokePath(visual);
@@ -258,6 +258,10 @@ namespace CavesOfOoo.Rendering
                 }
                 float plant = Smooth(visual.IsKnife ? .52f : .19f, dagger ? .97f : visual.IsKnife ? 1 : .88f, beat)
                     * (1 - Smooth(1.36f,1.92f,beat));
+                // A low animal is almost directly under the projected
+                // boots. Plant beside it and dip the lead shoulder so the
+                // hand is the first point to cross its silhouette.
+                if (outsideFoot && fist)step += new Vector2(-5,3);
                 actorX = R(Feet.x + step.x * plant);
                 actorY = R(Feet.y + step.y * plant);
                 if (strikingStructure && target.y <= Feet.y) actorY = Mathf.Max(actorY, 43);
@@ -267,6 +271,7 @@ namespace CavesOfOoo.Rendering
                 // Dip the leading shoulder inside the coat on the low
                 // punch. The soles stop short of the projected stone edge.
                 if (strikingStructure && fist && target.y <= Feet.y) shoulder.y -= plant;
+                if (outsideFoot && fist) shoulder += new Vector2(1,-2)*plant;
 
                 // Anticipation and recovery ease into each other. On release
                 // the grip leads the tip and the blade accelerates to contact.

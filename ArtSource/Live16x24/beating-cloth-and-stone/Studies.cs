@@ -175,6 +175,7 @@ namespace CavesOfOoo.Rendering
             Splits(args[0]);
             Kindling(args[0]);
             OxideTrials(args[0]);
+            SunTrials(args[0]);
         }
     }
 }

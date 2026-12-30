@@ -19,6 +19,7 @@ internal sealed class BeatingContact : IDisposable
     readonly FieldInfo upper=typeof(EnvironmentSpriteRenderer).GetField("upperObjects",
         BindingFlags.Instance|BindingFlags.NonPublic);
     readonly Dictionary<Entity,int> pending=new();
+    const int TraceFrames=19;
     public int Frame;
 
     internal BeatingContact(string file)
@@ -40,12 +41,12 @@ internal sealed class BeatingContact : IDisposable
     {
         var a=zone.GetEntityCell(actor); var b=zone.GetEntityCell(target);
         if(a==null || b==null || !a.IsVisible || !b.IsVisible) return;
-        pending[actor]=Frame+9;
+        pending[actor]=Frame+TraceFrames;
         log.WriteLine($"{Frame}\tstart\t{actor.BlueprintName}\t{a.X},{a.Y}\t{target.BlueprintName}\t{b.X},{b.Y}");
     }
     void Hit(Entity actor,Entity target,Zone zone,Entity weapon,bool critical)
     {
-        if(actor!=null && pending.TryGetValue(actor,out var end) && end==Frame+9)
+        if(actor!=null && pending.TryGetValue(actor,out var end) && end==Frame+TraceFrames)
             log.WriteLine($"{Frame}\thit\t{actor.BlueprintName}\t{weapon?.BlueprintName}");
     }
     internal void Trace(Zone zone)

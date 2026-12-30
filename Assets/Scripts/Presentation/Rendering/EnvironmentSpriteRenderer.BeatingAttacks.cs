@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
             internal Entity Actor, Target;
             internal Cell From, To;
             internal float Age;
-            internal bool Through, Landing, Pair, FirstHit;
+            internal bool Through, Landing, Pair, FirstHit, Reply;
             internal ImpactSound Sound, FirstSound;
             internal string SecondBite;
             internal bool Before(float at,int submittedFrame)
@@ -132,7 +132,7 @@ namespace CavesOfOoo.Rendering
         void OnDesertStrike(Entity actor,Entity target,Zone zone)
         {
             if(!RenderingEnabled || !FlatPixelGreyboxEnabled || !enabled || !DrawingOpenFlats ||
-                zone==null || zone!=foliageZone || actor?.BlueprintName is not ("SkeletalSentry" or "Scorpion" or "BrittleHound") ||
+                zone==null || zone!=foliageZone || actor?.BlueprintName is not ("SkeletalSentry" or "Scorpion" or "BrittleHound" or "SunStriker") ||
                 target==null || actor==target) return;
             var from=zone.GetEntityCell(actor);
             var to=zone.GetEntityCell(target);
@@ -143,7 +143,7 @@ namespace CavesOfOoo.Rendering
             {
                 var prior=desertStrikes[i];
                 if(prior.Actor!=actor) continue;
-                if(actor.BlueprintName=="BrittleHound" && prior.Age<0 && prior.Target==target
+                if((actor.BlueprintName=="BrittleHound" || actor.BlueprintName=="SunStriker") && prior.Age<0 && prior.Target==target
                     && prior.From==from && prior.To==to)
                 {
                     stroke.Pair=true;
@@ -157,6 +157,30 @@ namespace CavesOfOoo.Rendering
             _lastAfflictionStep=-1;
         }
 
+        // The world can resolve a fist and its answer before drawing a
+        // single frame. The normal hit already holds the target tile. Wait
+        // on that same owner until the fist has landed and let go.
+        internal bool HoldSunReply(Entity source,Entity target,Zone zone)
+        {
+            if(!DrawingOpenFlats || source==null || source!=_struck.Owner || _struck.Lethal ||
+                source.BlueprintName!="SunStriker" || zone!=foliageZone ||
+                !_staticAfflictionBodies.TryGetValue(_struck.Position,out var body) ||
+                body.Owner!=source || !CanSnap(body))return false;
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(stroke.Actor!=source || stroke.Target!=target || stroke.From!=_struck.Cell ||
+                    stroke.Age>=0 || !stroke.InView(zone))continue;
+                stroke.Reply=stroke.Landing=true;
+                desertStrikes[i]=stroke;
+                return true;
+            }
+            return false;
+        }
+
+        bool WaitingForFist(in DesertStrike stroke) =>
+            stroke.Reply && _struck.Owner==stroke.Actor && _struck.Cell==stroke.From;
+
         void OnDesertHit(Entity actor,Entity target,Zone zone,Entity weapon,bool critical)
         {
             // Only the matching, just-issued blow can draw through the
@@ -169,6 +193,7 @@ namespace CavesOfOoo.Rendering
                     weapon?.BlueprintName!=(actor.BlueprintName switch
                     {
                         "Scorpion"=>"NaturalWeapon_sting",
+                        "SunStriker"=>"NaturalWeapon_bite",
                         "BrittleHound"=>"NaturalWeapon_glass fangs",
                         _=>"NaturalWeapon_bone blade"
                     })) continue;
@@ -201,7 +226,7 @@ namespace CavesOfOoo.Rendering
                 {
                     stroke.Age=0;
                     bool was=stroke.Landing;
-                    stroke.Landing=Approaching(stroke);
+                    stroke.Landing=WaitingForFist(stroke) || Approaching(stroke);
                     changed|=was!=stroke.Landing;
                 }
                 else if(!_flatStateOwner || !_flatStateOwner.Paused)stroke.Age+=delta;
@@ -231,21 +256,30 @@ namespace CavesOfOoo.Rendering
             body.Owner.GetProperty("NaturalWeapon")=="BrittleFangs" &&
             body.Owner.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
 
+        static bool CanSnap(StaticAfflictionBody body) =>
+            body.Source.sprite && body.Source.sprite.name=="Live16x24 wild sun_striker" &&
+            body.Source.sprite.texture.name=="sun_striker" &&
+            body.Owner.GetProperty("NaturalWeapon")=="DefaultBite" &&
+            body.Owner.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
+
         Tile DesertStrikeFrame(StaticAfflictionBody body,bool able,bool west)
         {
             for(int i=desertStrikes.Count-1;i>=0;i--)
             {
                 var stroke=desertStrikes[i];
                 if(stroke.Actor!=body.Owner) continue;
+                if(WaitingForFist(stroke) && stroke.InView(foliageZone))return null;
                 var kind=body.Owner.BlueprintName switch
                 {
                     "Scorpion"=>BeatingFightSheet.Strike.Sting,
+                    "SunStriker"=>BeatingFightSheet.Strike.Snap,
                     "BrittleHound"=>BeatingFightSheet.Strike.Bite,
                     _=>BeatingFightSheet.Strike.Cut
                 };
                 bool authentic=kind switch
                 {
                     BeatingFightSheet.Strike.Sting=>CanUseSting(body),
+                    BeatingFightSheet.Strike.Snap=>CanSnap(body),
                     BeatingFightSheet.Strike.Bite=>CanBite(body),
                     _=>_beating.IsSentry(body.Source)
                 };
