@@ -74,6 +74,9 @@ public sealed partial class GroveDepthFilm
         var end=new WaitForEndOfFrame();
         var takes=BeatingRun.Takes().ToList();
         bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
+        // Full visibility for art development at the ordinary gameplay zoom.
+        // This probe is compiled only into the isolated FrameStudy player.
+        bool design=Option("DESIGN")=="1";
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
         if(Option("RADIANCE")=="1")
         {
@@ -99,12 +102,14 @@ public sealed partial class GroveDepthFilm
             BeatingRun.Finish(output);
             yield break;
         }
+        if(design && Option("TREK")=="1") throw new ArgumentException("Use ordinary sight for the seam trace");
+        if(design) File.WriteAllText(FileAt("design.txt"),"Art review with both levels revealed. No fog of war.\n");
         if(atlas && (film || takes.Any(t=>t.Keys.Length!=0))) throw new ArgumentException("Survey is for stills only");
         using var marks=new StreamWriter(FileAt("marks.tsv")){AutoFlush=true};
         marks.WriteLine("name\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tvisible");
         foreach(bool all in atlas ? new[]{false,true} : new[]{false})
         {
-            Survey=all;
+            Survey=design || all;
             if(all) input.CameraFollow.StepGameplayZoom(false);
             foreach(var t in takes)
             {
@@ -115,12 +120,19 @@ public sealed partial class GroveDepthFilm
                 var c=z.GetEntityCell(input.PlayerEntity);
                 int seen=0;
                 foreach(var ground in z.Cells) if(ground.IsVisible) ++seen;
+                if(Survey) VerifyArtView(z,t.Name);
                 if(c==null || c.X!=t.X || c.Y!=t.Y || !c.IsVisible || c.Level!=WalkLevel.Ground ||
-                    WorldClock.CurrentTick!=t.Tick || z.ZoneID!="Overworld."+t.Address || (all && seen!=2000))
+                    WorldClock.CurrentTick!=t.Tick || z.ZoneID!="Overworld."+t.Address)
                     throw new InvalidOperationException("Camera mismatch "+t.Name);
                 string title=t.Name+(all?"-survey":"");
                 marks.WriteLine($"{title}\t{BeatingRun.CameraMark(input)}\t{seen}");
                 Photograph(title);
+                if(Option("LAYERS") is string area && area.Length>0)
+                {
+                    if(atlas || film || takes.Count!=1 || t.Keys.Length!=0)
+                        throw new ArgumentException("Layers require one still");
+                    yield return InspectLayers(title,area);
+                }
                 if(Option("TREK")=="1")
                 {
                     if(film || all || takes.Count!=1) throw new InvalidOperationException("Use a single movement table for a trek");
@@ -132,6 +144,17 @@ public sealed partial class GroveDepthFilm
         Survey=false;
         Time.captureDeltaTime=0;
         BeatingRun.Finish(output);
+    }
+
+    static void VerifyArtView(Zone zone,string name)
+    {
+        foreach(var cell in zone.Cells)
+            if(!cell.IsVisible || !cell.Explored)
+                throw new InvalidOperationException($"Lost ground at {name} ({cell.X},{cell.Y})");
+        if(zone.UpperLayout==null)return;
+        foreach(var cell in zone.UpperCells)
+            if(!cell.IsVisible || !cell.Explored)
+                throw new InvalidOperationException($"Lost upper at {name} ({cell.X},{cell.Y})");
     }
 
     static Key Command(char action) => action switch
@@ -218,6 +241,7 @@ public sealed partial class GroveDepthFilm
             yield return null;
             yield return end;
             var zone=input.CurrentZone;
+            if(Survey) VerifyArtView(zone,t.Name);
             var c=zone.GetEntityCell(input.PlayerEntity);
             if(c==null)
             {

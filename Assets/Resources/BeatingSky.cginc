@@ -78,6 +78,9 @@ half castDesert(half4 column,float2 q,float lean,float stretch)
 {
     int kind=(int)round(column.g*255);
     if(kind==0 || column.a<.5) return 0;
+    // The short plant behind a side flight is rooted four pixels
+    // farther away. Its shadow still starts at that root.
+    if(kind==9) { kind=2; q.y+=4; }
     bool slab=kind==4 || kind>=7;
     float dy=q.y-(slab?23:20);
     if(dy<0 || dy>14) return 0;
@@ -99,7 +102,7 @@ half castDesert(half4 column,float2 q,float lean,float stretch)
 bool openToEmbers(half4 column)
 {
     int kind=(int)round(column.g*255);
-    return column.a>.5 && column.r<.56 && kind!=4 && kind<7;
+    return column.a>.5 && column.r<.56 && kind!=4 && (kind<7 || kind==9);
 }
 
 // The flame rests just south of center. At a radius of fifteen pixels
@@ -135,7 +138,7 @@ half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
     // A continuous ridge has one shadow at the toe. The surface behind
     // it must not receive the same cast again on every interior row.
     int surfaceId=(int)round(255*here.g);
-    if(surfaceId==4 || surfaceId>=7) shade=0;
+    if(surfaceId==4 || surfaceId==7 || surfaceId==8) shade=0;
     shade*=.33*(1+.28*rake)*(1-.61*wet)*(1-.48*night);
     // Cool air runs over the lee, with long gaps of raw sun. The band
     // drifts past the floor instead of breathing in the actor's spotlight.

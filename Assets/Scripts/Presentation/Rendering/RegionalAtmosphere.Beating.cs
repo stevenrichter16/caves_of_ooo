@@ -90,6 +90,8 @@ namespace CavesOfOoo.Rendering
             {
                 int fuel=BeatingRelief.BurningBrush(current,cell,owner);
                 if(fuel>0) mark.b=(byte)(136+27*fuel);
+                else if(mark.g==2 && BeatingRelief.BehindSideLanding(current,cell.X,cell.Y) &&
+                    FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(owner)) mark.g=9;
                 return;
             }
             if(owner.BlueprintName=="Campfire" && !BeatingRelief.LiveCampfire(owner)) return;

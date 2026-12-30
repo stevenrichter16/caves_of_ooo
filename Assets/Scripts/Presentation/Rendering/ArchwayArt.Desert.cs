@@ -131,6 +131,12 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
 
+                int oxide=0;
+                if(!dune && !salt)
+                {
+                    uint saltKey=WorldRemarks.Hash(zone.ZoneID)^unchecked((uint)(WorldLocationContext.For(zone)?.WorldSeed??0));
+                    oxide=(int)((saltKey^(saltKey>>15))&0xffff);
+                }
                 bool west=!plan.TrySupport(x-1,y,out var left);
                 bool east=!plan.TrySupport(x+1,y,out var right);
                 bool front=!plan.TrySupport(x,y+1,out _), back=!plan.TrySupport(x,y-1,out _);
@@ -163,7 +169,8 @@ namespace CavesOfOoo.Rendering
                         if(j<Lift)
                         {
                             int face=dune ? SlipFace(u,j,y,edge) :
-                                salt ? PlatedFace(u,j,y,edge,shore) : FerrousFace(u,j,y,edge);
+                                salt ? PlatedFace(u,j,y,edge,shore) :
+                                BeatingForms.IronFace(u+Fleck(y,oxide),j,edge);
                             Dot(i,j,face);
                             continue;
                         }
@@ -191,7 +198,7 @@ namespace CavesOfOoo.Rendering
                         }
                         else
                         {
-                            top=Ironstone(u,v);
+                            top=Ironstone(u+oxide,v);
                             if(far<2 || edge<2) top=Math.Min(far,edge)==0 ? 0x713f4b : 0xdb7b52;
                             if(lip<3) top=lip==0 ? 0x914342 : lip==1 && tooth>14 ? 0xffc88c : 0xe68b52;
                         }
@@ -272,27 +279,29 @@ namespace CavesOfOoo.Rendering
                 return c;
             }
 
-            static int FerrousFace(int u,int j,int y,int edge)
-            {
-                int slant=(u+17*y+(j<6?-j/2:-(j-3)))%43;
-                int c=j switch {0=>0x44283b,<4=>0x63313d,<9=>0x813848,
-                    <14=>0x9b4046,_=>0xae4e42};
-                if(j>1 && slant<5) c=slant==0 ? 0x512a3c : 0x683240;
-                if(j>=7 && slant<10 && slant>6) c=0xc46447;
-                if(j>12 && slant>31 || j==6 && slant>18) c=0xd5784c;
-                if(j==17 && slant>2) c=0xdb7c4f;
-                if(edge==0) c=0x64303c;
-                return c;
-            }
+            // Quiet tread. Color sits in patches in the clay. Neither
+            // the mineral stain nor the pits draw a lip across the top.
             static int Ironstone(int u,int v)
             {
-                int path=(v+u/6+Math.Abs(u%91-45)/6)%28;
-                int c=path<12 ? 0xd88059 : 0xd47a55;
-                if(path==12 && u%91<68)c=0xb75f4c;
-                if(path==11 && u%91<56)c=0xed9d64;
-                int r=(u-v+640)%47;
-                if(path>=15 && path<22 && r<2) c=r==0 ? 0xc66b52 : 0xeb9765;
-                return c;
+                int n=Fleck(u,v);
+                // Two fields of scattered mineral color. Blend at
+                // constant native distances independent of the footprint.
+                int broad=Stain(u+v/3,v,54,34);
+                int flakes=Stain(u,v+u/6,19,13);
+                int pigment=3*broad+flakes+Fleck(u/3,v/2)%29;
+                int clay=pigment<265 ? 0xd17853 : pigment<449 ? 0xd67d55 :
+                    pigment<693 ? 0xd98158 : 0xdf8759;
+                if(n%643==0)clay=0xbc684c;
+                if(n%997==0)clay=0xe59a61;
+                return clay;
+            }
+
+            static int Stain(int u,int v,int sx,int sy)
+            {
+                int x=u/sx,y=v/sy,a=u%sx,b=v%sy;
+                int low=(Fleck(x,y)&255)*(sx-a)+(Fleck(x+1,y)&255)*a;
+                int high=(Fleck(x,y+1)&255)*(sx-a)+(Fleck(x+1,y+1)&255)*a;
+                return (low*(sy-b)+high*b)/(sx*sy);
             }
 
             // Respect the existing mosaic, parapets, freight mats and vault

@@ -516,8 +516,7 @@ namespace CavesOfOoo.Rendering
                         return e.GetPart<RainShootPart>() is { } shoot
                             ? RainTip(shoot.Stage(zone,WorldClock.CurrentTick),v) : Get(Briar+v%6);
                     case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):
-                        if (openFlats && zone.HasFirebreak && y+2<Zone.Height &&
-                            zone.UpperLayout.TryStair(x,y+2,out var foot) && foot.y==y+2)
+                        if (openFlats && BehindSideLanding(zone,x,y))
                             return Get(LowTuft);
                         return Get(Grass+(openFlats ? imprint.BrushAt(x,y) : v%12));
                     case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);

@@ -63,6 +63,13 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // Only behind the upper end. A side stair is recorded at both
+        // ends, but a lower approach never puts the hood this high.
+        internal static bool BehindSideLanding(Zone zone,int x,int y) =>
+            zone.HasFirebreak && y+2<Zone.Height &&
+            zone.UpperLayout.TrySupport(x,y+2,out var support) && support==UpperSupport.Solid &&
+            zone.UpperLayout.TryStair(x,y+2,out var foot) && foot.y==y+2;
+
         internal static bool NativeTinder(Entity e) =>
             e?.BlueprintName=="DryBrush" && e.HasTag("Vegetation") &&
             e.GetPart<RenderPart>() is {Visible:true,RenderString:"\""} r &&
