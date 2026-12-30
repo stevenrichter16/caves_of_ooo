@@ -13,6 +13,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Channel ("Map channel", Vector) = (0,1,0,0)
         _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
         _Seconds ("Presentation clock", Float) = 0
+        [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
     }
     SubShader
@@ -52,7 +53,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind;
                 float4x4 _WorldToMap;
                 float _Seconds;
-                float _StepCount, _NearLeaves;
+                float _StepCount, _NearLeaves, _FlatsRipple;
                 float4 _StepRings[16]; // Map pixel centre, radius and strength.
             CBUFFER_END
 
@@ -112,7 +113,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float2 d = (frac(field)-.5 - (seed.xy-.5)*float2(.38,.34))*spacing;
                 float span = spacing.x*(.105 + .08*seed.z + .04*strength) * (.45+.55*life);
                 float end = saturate(span + .5 - abs(d.x));
-                float y = d.y - .035*d.x*d.x + .16*sin(d.x+age);
+                float y = d.y - lerp(.035,.005,_FlatsRipple)*d.x*d.x + .16*sin(d.x+age);
                 float glint = saturate(1.13-abs(y));
                 float hollow = saturate(1.22-abs(y+1.18));
                 return end * life * (glint*(.62+.38*seed.y) - .37*hollow);
@@ -155,8 +156,12 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float gust = Gust(p,_Seconds,phase,across,eddy);
                 float wind = saturate((_Wind.z-.68)/.67);
                 float force = _Wind.z * (.75 + .42*gust);
-                float wake = Wavelets(p, float2(27,9), 5.6, wind);
-                wake += (.12+.56*wind) * Wavelets(p+float2(53,37), float2(18,7), 8.3, wind);
+                // The desert surface holds broad gaps for the windward silver
+                // line. Stretch the swell, never the rings made by a foot.
+                float2 interval = lerp(float2(27,9), float2(52,19), _FlatsRipple);
+                float wake = Wavelets(p, interval, 5.6, wind);
+                wake += (.12+.56*wind) * Wavelets(p+float2(53,37), float2(18,7)+_FlatsRipple*float2(13,5), 8.3, wind);
+                wake *= 1-_FlatsRipple*(.24-.11*wind);
                 float roll = sin(.53*p.y + .09*p.x - 2.1*_Seconds + eddy + .55*sin(2*phase+.08*across));
                 float offset = clamp(.48*force*roll,-.78,.78)*smoothstep(0,1.25,margin);
                 float2 refraction = i.uv - stepUV*offset;

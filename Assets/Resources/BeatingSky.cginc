@@ -9,6 +9,16 @@ half4 desertColumn(float2 center)
     return value.a>.5 ? value : 0;
 }
 
+// The native corners vary by two pixels. Use the inner envelope
+// of BeatingRelief.Ledge, including the full one-pixel tide stain.
+// Extend through the seam only towards another visible liquid cell.
+bool insideBrine(float x,float y)
+{
+    x=floor(x);
+    y=floor(y);
+    return x+y>=10 && x*2+y>=15;
+}
+
 half4 brineLight(float2 center,float2 p,float2 local,half water)
 {
     if(water<.94) return 0;
@@ -20,23 +30,28 @@ half4 brineLight(float2 center,float2 p,float2 local,half water)
     float2 stepUV=_MainTex_TexelSize.xy;
     float2 dist=lerp(float2(16,24)-local,local,step(0,source));
     float fromY=0,fromX=0;
-    if(dist.y<10)
+    if(dist.y>=2 && dist.y<10)
     {
         half4 bank=desertColumn(center+float2(0,source.y*stepUV.y));
         if(bank.a>.5 && bank.r<.75)
         {
             half left=desertColumn(center-float2(stepUV.x,0)).r;
             half right=desertColumn(center+float2(stepUV.x,0)).r;
-            if(max(left,right)>.94 && (left>.94 || local.x>3) && (right>.94 || local.x<13))
+            if(max(left,right)>.94 && (left>.94 || insideBrine(local.x,dist.y))
+                && (right>.94 || insideBrine(16-local.x,dist.y)))
                 fromY=1;
         }
     }
-    if(dist.x<7 && abs(_Wind.x)>.41)
+    if(dist.x>=2 && dist.x<7 && abs(_Wind.x)>.41)
     {
         half4 bank=desertColumn(center-float2(source.x*stepUV.x,0));
-        if(bank.a>.5 && bank.r<.75 &&
-            (desertColumn(center-float2(0,stepUV.y)).r>.94 ||
-             desertColumn(center+float2(0,stepUV.y)).r>.94)) fromX=1;
+        if(bank.a>.5 && bank.r<.75)
+        {
+            half north=desertColumn(center+float2(0,stepUV.y)).r;
+            half south=desertColumn(center-float2(0,stepUV.y)).r;
+            if(max(north,south)>.94 && (north>.94 || insideBrine(dist.x,local.y))
+                && (south>.94 || insideBrine(dist.x,24-local.y))) fromX=1;
+        }
     }
     // The long waterline holds for a moment as two ripple trains align.
     // The crosswind bank keeps only short, occasional returns.

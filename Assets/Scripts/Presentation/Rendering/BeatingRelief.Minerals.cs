@@ -4,7 +4,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class BeatingRelief
     {
-        const int Peach=0xd69368, Loam=0xbc7058, Shell=0xf2d8b7;
+        const int Peach=0xd69368, Loam=0xbc7058;
 
         // The joining segment is common to a whole run of 24 cells. Keep
         // untouched areas between little fans of grit in the lee of a ripple.
@@ -48,6 +48,7 @@ namespace CavesOfOoo.Rendering
 
         void Deposit(int kind,int mask,int v,sbyte[] fractures)
         {
+            if (kind==ChalkBed) { SaltShelf(mask,v,fractures); return; }
             int material=kind switch { Track=>0xdd9e6e, Gravel=>0xb97661, Clay=>0xc77f60, _=>0xe9c7a6 };
             for (int y=0;y<H;y++)
             for (int x=0;x<W;x++)
@@ -56,7 +57,7 @@ namespace CavesOfOoo.Rendering
                 int line=(x*2+y+v*11)/6%3-1;
                 int depth=d+line+(N(5)==0?1:0);
                 int density=kind==Track?Math.Clamp(43+d*12,18,100):
-                    kind==ChalkBed?Math.Clamp(70+depth*26,0,100):Math.Clamp(45+depth*10,0,100);
+                    Math.Clamp(45+depth*10,0,100);
                 int grain=0;
                 if (fractures!=null)
                 {
@@ -64,7 +65,6 @@ namespace CavesOfOoo.Rendering
                     grain=k*density/(kind==Clay?190:320);
                 }
                 int c=Mix(Peach,material,density);
-                if (kind==ChalkBed && depth==0 && d<=1 && x+y>6) c=Mix(c,Shell,45);
                 Dot(x,y,Tone(c,grain+N(5)-2));
             }
             if (kind==Track)
@@ -94,39 +94,6 @@ namespace CavesOfOoo.Rendering
                 Bar(x,y,w,0x965958);
                 Bar(x,y-1,w-1,0xdd9668);
                 if (n==1) Dot(x,y-2,0xf3b47b);
-            }
-        }
-
-        void Crust(int mask,int v)
-        {
-            for (int y=0;y<H;y++)
-            for (int x=0;x<W;x++)
-            {
-                int d=CutBank(mask,x,y,v);
-                int cut=x+y/2+v*3;
-                int edge=d-(cut/5%3==0?1:0);
-                int tone=edge switch
-                {
-                    < -1 => Peach,
-                    -1 => 0xe3af87,
-                    0 => 0xc8927b,
-                    1 => 0xfdeacb,
-                    _ => Shell
-                };
-                if (edge>=2)
-                {
-                    int k=y-7-v*3+(x<9?x/3:3-(x-9)/2);
-                    if (k==0 && x>1 && x<13) tone=0xd5af9a;
-                    else if (k==1 && x>1 && x<12) tone=0xfce6c8;
-                    else if (k>0 && k<6) tone=0xecd0b3;
-                }
-                Dot(x,y,Tone(tone,N(5)-2));
-            }
-            if (v==2)
-            {
-                Bar(5,9,4,0xffefd6);
-                Bar(7,10,3,0xd5a88b);
-                Dot(11,9,0xffefd6);
             }
         }
 

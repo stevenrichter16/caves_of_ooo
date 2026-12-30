@@ -220,7 +220,7 @@ namespace CavesOfOoo.Rendering
 
         void Salt(int mask,int v)
         {
-            if (openFlats) { Crust(mask,v); return; }
+            if (openFlats) { SaltShelf(mask,v,null); return; }
             // A thin scatter of grains gathers into pale fractured plates.
             // Keep most of the brightness for the exposed crystal faces.
             for(int y=0;y<H;y++)
@@ -283,6 +283,7 @@ namespace CavesOfOoo.Rendering
         void Water(int mask,int v,bool film)
         {
             if(mask==0){SeepWater(v,film);return;}
+            if(openFlats){BrineEdge(mask,v,film);return;}
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
