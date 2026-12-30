@@ -836,7 +836,11 @@ namespace CavesOfOoo.Rendering
                 // Tracked moves publish both endpoints. Ordinary doors have a
                 // separate occlusion version and a bounded list of apertures.
                 // Never downgrade a pending structural or bulk invalidation.
-                if (source != "Move.Player" && !trackedDoor)
+                // On the open flats a change in sun angle is a color
+                // update. A failed or untracked step still gets a full pass.
+                bool flatSky = source == "Beating.Light" && _walkOrigin != null &&
+                    _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
+                if (source != "Move.Player" && !trackedDoor && !flatSky)
                 {
                     _nativeGeometryFullDirty = true;
                     // A paid world action can change visibility and geometry.
@@ -873,7 +877,12 @@ namespace CavesOfOoo.Rendering
                 if (x < 0 || y < 0 || x >= Zone.Width || y >= Zone.Height) return;
                 // A targeted reader can still depend on a coating's exact
                 // duration. Never cancel pending work or another dirty cause.
-                if (!_fullDirty && source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
+                // A pending tracked step will compare visibility, tint and
+                // ownership separately. Its full fallback repaints every
+                // cell anyway. Keep the original path for all other zones.
+                if (source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
+                    && (!_fullDirty || _walkOrigin?.ParentZone==CurrentZone && !_nativeGeometryFullDirty
+                        && BeatingCompositionPlan.IsWildernessZone(CurrentZone.ZoneID))
                     && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
                     && _envSpriteRenderer.RetainsPool(CurrentZone,x,y)) return;
                 int key = EncodeCellKey(x, y);

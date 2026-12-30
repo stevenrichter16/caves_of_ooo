@@ -279,6 +279,9 @@ namespace CavesOfOoo.Rendering
                     int gx = x + R(travel + s.Drift.x*drift);
                     int gy = y + Mathf.Clamp(R(depth + Mathf.Clamp(s.Drift.y*drift,-1,1) - size*height),-3,1);
                     int a = R(strength*(i == 0 ? 172 : 150)*Mathf.Clamp01(9*u)*(1-u*u));
+                    // Keep the landing within its six existing quads. A
+                    // restrained highlight reads without a second spray.
+                    if (air.openDesert) a=Math.Min(150,a);
                     air.Dot(gx,gy,i == 0 ? edge : i == 1 && !pale ? grit : earth,a);
                     // Give the first skip a soft, wider base. It thins back
                     // to one grain as it lands, without rising up the leg.
@@ -286,11 +289,6 @@ namespace CavesOfOoo.Rendering
                     {
                         int baseAlpha = R(a*.55f*Mathf.Clamp01((height-.7f)*2));
                         air.Ink(dir < 0 ? gx : gx-1,Mathf.Min(gy+1,floor),2,1,grit,baseAlpha);
-                        if(air.openDesert && s.Arrival)
-                        {
-                            air.Ink(gx-R(dir),gy,1,1,edge,baseAlpha);
-                            air.Ink(gx-R(2*dir),Mathf.Min(gy+1,floor),1,1,earth,baseAlpha);
-                        }
                     }
                 }
             }

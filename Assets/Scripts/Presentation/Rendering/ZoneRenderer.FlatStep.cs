@@ -68,21 +68,6 @@ namespace CavesOfOoo.Rendering
             BeatingCompositionPlan.IsWildernessZone(CurrentZone?.ZoneID) &&
             FlatPixelBeatingMaterialsCatalog.IsSupportedZone(CurrentZone);
 
-        // These cues can change with weather or age under an unchanged
-        // top owner. Observe only disclosed cells in the sparse part lists.
-        private void RefreshDesertCues<T>() where T : Part
-        {
-            var objects=CurrentZone.GetReadOnlyEntitiesWithPart<T>();
-            for(int i=0;i<objects.Count;i++)
-            {
-                var at=CurrentZone.GetEntityCell(objects[i]);
-                if(at is not { IsVisible:true, Explored:true }) continue;
-                int key=EncodeCellKey(at.X,at.Y);
-                _dirtyCells.Add(key);
-                _tintOnly.Remove(key);
-            }
-        }
-
         private bool TryPrepareFlatStep()
         {
             if (_walkOrigin == null || _nativeGeometryFullDirty || _groundResetRequired ||
@@ -91,9 +76,11 @@ namespace CavesOfOoo.Rendering
             bool flats=OpenDesertStep();
             if (next == null || (!flats && next.Level != _walkOrigin.Level)) return false;
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
+            int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
+            bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged) return false;
+                if (!doorsChanged && !sky) return false;
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
@@ -111,6 +98,7 @@ namespace CavesOfOoo.Rendering
 
             _tintOnly.Clear();
             RefreshSightAndLight();
+            if (sky) _envSpriteRenderer.SetDesertLight(lightStep);
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
@@ -119,12 +107,14 @@ namespace CavesOfOoo.Rendering
                 var current = new WalkPaint(cell, _lightMap);
                 ref readonly var prior = ref _walkPaint[key];
                 if (!prior.SameSurface(current)) _dirtyCells.Add(key);
-                else if (!prior.SameTint(current) && !_dirtyCells.Contains(key))
+                else if ((!prior.SameTint(current) || sky && cell.IsVisible && cell.Explored) &&
+                         !_dirtyCells.Contains(key))
                 {
                     // An unchanged, untinted bed has no light-dependent pixels.
                     // Keep independently dirtied cells and shared deck columns.
                     if ((_walkLayout == null || CurrentZone.GetCell(x, y, WalkLevel.Upper) == null)
-                        && current.UnlitBed(prior, _envSpriteRenderer, cell, key))
+                        && current.UnlitBed(prior, _envSpriteRenderer, cell, key)
+                        && (!sky || _envSpriteRenderer.RelightDesertBed(cell,key)))
                     {
                         _walkPaint[key] = current;
                         continue;
@@ -139,13 +129,8 @@ namespace CavesOfOoo.Rendering
                 foreach (var deck in CurrentZone.UpperCells)
                     if (deck.IsVisible && deck.Explored && NeedsRender(FlatPixelGreyboxCatalog.VisibleOwner(CurrentZone, deck)))
                         _dirtyCells.Add(EncodeCellKey(deck.X, deck.Y));
-            if(flats)
-            {
-                RefreshDesertCues<SandPrintPart>();
-                RefreshDesertCues<ScouredCampPart>();
-                RefreshDesertCues<RainShootPart>();
-                RefreshDesertCues<BrineRimStockPart>();
-            }
+            // InvalidateFieldOpportunityPaint already tests each
+            // disclosed print, rain shoot, scoured camp and brine rim.
             _walkOrigin = next;
             _paintedDoorVersion = CurrentZone.DoorOcclusionVersion;
             return true;

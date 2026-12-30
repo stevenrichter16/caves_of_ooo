@@ -1182,6 +1182,41 @@ namespace CavesOfOoo.Rendering
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
             var cell = zone.GetCell(x, y);
+            // A narrow gap in a court can move a whole street in and out of
+            // sight at once. Reuse the same selector and regional validation.
+            // Keep the reader and the unbatched path independent of this cut.
+            if (paired && !local && catalogs.BeatingMaterials is { } flats &&
+                BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) &&
+                owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone" or "SandstoneWall" or "StoneWall")
+            {
+                if (fallback.Remembered &&
+                    flats.TryResolveRemembered(zone,x,y,owner,out var dryMemory,out var ruinMemory))
+                {
+                    var dim = new Color(.35f,.35f,.35f,1);
+                    bool bed = dryMemory != null;
+                    result = new FlatPixelGreyboxCell(bed ? dryMemory : fallback.GroundTile, ruinMemory,
+                        bed ? dim : fallback.GroundColor, bed ? fallback.ForegroundColor : dim, owner,
+                        bed ? FlatPixelGreyboxKind.Ground : FlatPixelGreyboxKind.Wall,
+                        bed ? FlatPixelGreyboxGround.Ground : fallback.GroundKind, true, fallback.BlocksMovement,
+                        nativeForeground: !bed, localGround: bed);
+                    return true;
+                }
+                // Any extra owner, live field cue or special footprint keeps the
+                // full pass, even if it is currently under an ordinary surface.
+                if (!fallback.Remembered && cell.Objects.Count == 1 && cell.Objects[0] == owner &&
+                    cell.SpatialOwners == null && cell.SpatialAnchors == null && !owner.HasTag("PanRim") &&
+                    !owner.HasPart<WalkingFootingPart>() && !owner.HasPart<BrineRimStockPart>() &&
+                    !owner.HasPart<CultivatedSoilPart>() && !owner.HasPart<ScouredCampPart>() &&
+                    !owner.HasPart<SandPrintPart>() && flats.TryResolveGround(zone,x,y,out var dry,out var sole)
+                    && sole == owner && dry != null)
+                {
+                    var substrate = owner.BlueprintName == "SandstoneFloor"
+                        ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
+                    result = new FlatPixelGreyboxCell(dry, null, Color.white, fallback.ForegroundColor,
+                        owner, FlatPixelGreyboxKind.Ground, substrate, false, fallback.BlocksMovement, localGround: true);
+                    return true;
+                }
+            }
             // A vine gap can put hundreds of forest cells back into memory
             // on one step. Revalidate the static owner, including the current
             // graph and atlas, before bypassing live-item and actor lookups.

@@ -18,18 +18,23 @@ namespace CavesOfOoo.Rendering
             Ripples=Stair+1, Stone=Ripples+32, Seep=Stone+64, Slick=Seep+64, Trace=Slick+64,
             Height=((Frontier+Columns-1)/Columns)*H;
         readonly Texture2D materials=Resources.Load<Texture2D>(FlatPixelBeatingMaterialsCatalog.ResourcePath);
-        readonly Texture2D page;
+        Texture2D page;
         Texture2D crossings,encampments,frontier,retreat;
         // Four burning brush silhouettes occupy spare slots at the end of
         // the first uploaded page. Keep all existing page IDs and seeds.
         const int BrushFire=Count, HeatFrames=4;
-        readonly Tile[] tiles=new Tile[Count+HeatFrames];
-        readonly Color32[] pixels=new Color32[Width*Height];
+        Tile[] tiles;
+        Color32[] pixels;
+        // One renderer and one fog surface. Cache the other set of native
+        // floors only after a visit that needs it. The stable tile handles
+        // survive going from a tent court into the wild and back.
+        (Texture2D main, Texture2D road, Tile[] handles, Color32[] cpu) other;
         // Avoid retaining a frontier-sized CPU copy on the open flats.
         Color32[] frontierPixels;
         internal readonly PeatWorksFog Fog;
         readonly BeatingImprint imprint = new();
-        internal Texture2D FloorPrint => imprint.Texture;
+        internal Texture2D FloorPrint => openFlats ? imprint.Texture : null;
+        internal bool OpenFlats => openFlats;
         internal byte Profile(BeatingFloorTile tile) => (byte)(imprint.Palette+tile.Profile);
         internal int Step { get; private set; }
         internal static readonly Color Night=new Color(.20f,.429f,.92f);
@@ -39,15 +44,28 @@ namespace CavesOfOoo.Rendering
             => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
                 || OutlyingFlat(zone);
 
-        readonly bool openFlats;
+        bool openFlats;
         internal BeatingRelief(Transform grid) : this(grid,true) { }
 
         internal BeatingRelief(Transform grid,bool open)
         {
+            SelectGround(open);
+            Fog=new PeatWorksFog(grid,null,this);
+        }
+
+        void SelectGround(bool open)
+        {
+            if (page && openFlats==open) return;
+            var next=other;
+            other=(page,crossings,tiles,pixels);
+            (page,crossings,tiles,pixels)=next;
             openFlats=open;
+            drawing=null;
+            if (page) return;
+            pixels=new Color32[Width*Height];
+            tiles=new Tile[Count+HeatFrames];
             Draw();
             page=Upload(0,Track+HeatFrames);
-            Fog=new PeatWorksFog(grid,null,this);
         }
 
         // One CPU copy for the fog and small GPU pages. A first visit
@@ -76,19 +94,24 @@ namespace CavesOfOoo.Rendering
             Array.Clear(edges,0,edges.Length);
             if (!Fog.Tracks(zone))
             {
+                SelectGround(FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone));
                 EnterCamp(zone);
                 if (openFlats) imprint.Prepare(zone);
             }
             Fog.Begin(zone);
-            if (full)
-            {
-                Step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
-                light=Color.Lerp(Color.white,openFlats ? Night : new Color(.48f,.51f,.72f),
-                    Step/(float)PeatWorksRelief.DuskSteps);
-            }
+            if (full) SetLight(PeatWorksRelief.LightStep(WorldClock.CurrentTick));
             GatherLight(zone);
             ReadTracks(zone);
         }
+
+        internal void SetLight(int step)
+        {
+            Step=step;
+            light=Color.Lerp(Color.white,openFlats ? Night : new Color(.48f,.51f,.72f),
+                step/(float)PeatWorksRelief.DuskSteps);
+        }
+
+        internal Color DryLight(BeatingFloorTile ground) => light;
 
         static void Release(Object o)
         {
@@ -111,9 +134,18 @@ namespace CavesOfOoo.Rendering
             if(driftFrames!=null)foreach(var frame in driftFrames)Release(frame);
             if(drifts!=null)foreach(var tile in drifts)Release(tile);
             Release(driftSheet);
-            foreach (var tile in tiles)
+            ReleaseGround(page,crossings,tiles);
+            ReleaseGround(other.main,other.road,other.handles);
+            Release(encampments);Release(frontier);Release(retreat);
+        }
+
+        static void ReleaseGround(Texture2D main,Texture2D road,Tile[] handles)
+        {
+            if (handles==null) return;
+            foreach (var tile in handles)
                 if (tile) { Release(tile.sprite); Release(tile); }
-            Release(page);Release(crossings);Release(encampments);Release(frontier);Release(retreat);
+            Release(main);
+            Release(road);
         }
 
         private static readonly string HostArt="Beating "+Host, ShopArt="Beating "+Merchant, HoodArt="Beating "+Hood;
@@ -496,7 +528,8 @@ namespace CavesOfOoo.Rendering
                     };
                 }
                 else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
-                tint=bare || (outlying && flat.AmbientBackdrop) ? light : tint*light;
+                var sun=ground is BeatingFloorTile bed ? DryLight(bed) : light;
+                tint=bare || (outlying && flat.AmbientBackdrop) ? sun : tint*sun;
             }
             int water=flat.Owner?.BlueprintName=="BrinePool" ? -1 : CoveredBrine(zone,x,y,flat.Owner);
             if(water>=0 && flat.ForegroundTile)

@@ -314,7 +314,7 @@ namespace CavesOfOoo.Rendering
         private PeatWorksRelief _peatWorks;
         // Keep the established palettes of named settlements and outposts
         // independent of the six open formations. Both atlases load lazily.
-        private BeatingRelief _beating, _openFlats, _desertSites;
+        private BeatingRelief _beating;
         internal bool DrawingFlats => _activeFog!=null && _activeFog==_beating?.Fog;
         private SandstoneRelief _sandstone;
         private SandstoneRelief _limestone, _shale, _pools, _activeRock;
@@ -455,7 +455,8 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
-            internal bool AuthoredBed, WaterBed;
+            internal bool AuthoredBed, WaterBed, NeutralDry;
+            internal int SandWear;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
@@ -515,18 +516,25 @@ namespace CavesOfOoo.Rendering
                 FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
 
-        // Ordinary grass and its flooded variant use authored RGB. A passing
-        // lamp does not tint either tile. Structural edits still go through
-        // PostRender, including the old and new lamp's entire spill footprint.
+        // Bare grass, its flooded variant and the dry native desert floors
+        // use authored RGB. Their pixels do not depend on the player's light.
+        // Structural edits and real lamp spill still go through PostRender.
         internal bool RetainsBed(Cell cell, Entity owner, int key)
         {
             ref readonly var receipt = ref _flatPaintReceipts[key];
             if (!receipt.AuthoredBed || receipt.Cell != cell || receipt.Owner != owner ||
                 (upperZone == receipt.Zone && upperArt.Floor.ContainsKey((cell.X, cell.Y))) ||
                 cell.Objects.Count != 1 || cell.Objects[0] != owner || cell.SpatialOwners != null ||
-                cell.SpatialAnchors != null || owner.BlueprintName != "Grass" || owner.IntProperties.Count != 0 ||
+                cell.SpatialAnchors != null ||
                 owner.SpatialZone != receipt.Zone || receipt.Zone.GetEntityCell(owner) != cell ||
                 receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible) return false;
+            if (owner.BlueprintName == "Grass")
+            {
+                if (owner.IntProperties.Count != 0) return false;
+            }
+            else if (!DrawingFlats || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(owner) ||
+                     owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SandWear ||
+                     owner.GetIntProperty(BeatingPassageBuilder.Trace) != 0 || receipt.WaterBed) return false;
             // Extra parts, including subclasses, can subscribe to Render.
             foreach (var part in owner.Parts)
             {
@@ -542,6 +550,25 @@ namespace CavesOfOoo.Rendering
                 string.IsNullOrEmpty(water.ProjectionOwnerId);
         }
 
+        internal bool DesertLightChanged(Zone zone, int step) =>
+            DrawingFlats && _beating.OpenFlats && _activeFog.Tracks(zone) && step != _beating.Step;
+
+        internal void SetDesertLight(int step) => _beating.SetLight(step);
+
+        // Relight only a confirmed, untouched native floor. Leave every
+        // body, item, standing water, extra mark or changed claim to the
+        // normal paint pass. PeatWorksFog still owns all remembered cells.
+        internal bool RelightDesertBed(Cell cell, int key)
+        {
+            if (!_flatPaintReceipts[key].NeutralDry || !_bgTilemap) return false;
+            var pos = new Vector3Int(cell.X, Zone.Height-1-cell.Y, 0);
+            if (!_bgClaims.TryGetValue(pos,out var claim) || claim.Written is not BeatingFloorTile floor ||
+                _bgTilemap.GetTile(pos) != floor) return false;
+            _bgTilemap.SetColor(pos,_beating.DryLight(floor));
+            Perf.TilemapWrites++;
+            return true;
+        }
+
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result,
             Color tint, Color nativeColorCue, Color mainColor, string pool)
         {
@@ -550,9 +577,13 @@ namespace CavesOfOoo.Rendering
                 && result.Owner?.BlueprintName=="BrinePool" && BeatingRelief.Supports(zone);
             bool mire=result.RepresentedMire && !result.Remembered &&
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
+            bool sand=result.Owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone"
+                && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID);
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
-                AuthoredBed = result.LocalGround && !result.Remembered && result.Owner?.BlueprintName == "Grass"
+                NeutralDry = sand && result.GroundColor.Equals(Color.white),
+                SandWear = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) : 0,
+                AuthoredBed = result.LocalGround && !result.Remembered && (sand || result.Owner?.BlueprintName == "Grass")
                     && !result.ForegroundTile && !result.GroundDecorationTile,
                 WaterBed = result.GroundKind == FlatPixelGreyboxGround.Water,
                 Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
@@ -633,8 +664,7 @@ namespace CavesOfOoo.Rendering
             DisposeUpperFloor();
             DisposeFoliage();
             _peatWorks?.Dispose();
-            _openFlats?.Dispose();
-            _desertSites?.Dispose();
+            _beating?.Dispose();
             _caveFog?.Dispose();
             _sandstone?.Dispose();
             _limestone?.Dispose();
@@ -1459,9 +1489,8 @@ namespace CavesOfOoo.Rendering
             }
             else if (RenderingEnabled && FlatPixelGreyboxEnabled && BeatingRelief.Supports(zone))
             {
-                _beating = FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
-                    ? _openFlats ??= new BeatingRelief(_overlayTilemap.transform.parent)
-                    : _desertSites ??= new BeatingRelief(_overlayTilemap.transform.parent,false);
+                _beating ??= new BeatingRelief(_overlayTilemap.transform.parent,
+                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone));
                 _beating.Begin(zone,dirtyKeys==null || !sameSurface);
                 _activeFog = _beating.Fog;
             }
