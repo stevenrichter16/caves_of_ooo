@@ -62,33 +62,15 @@ namespace CavesOfOoo.Rendering
             // Three broad, pale tread tops. A dark return below each top
             // gives the flight its sideways direction even on the near face.
             // Split at the grid line so an undisclosed row stays untouched.
-            internal void CutFlight(bool fromWest,bool upper)
+            internal void CutFlight(bool fromWest,bool upper,int stone)
             {
                 for(int i=0;i<16;i++)
+                for(int y=upper ? 24 : 0;y<(upper ? 32 : 24);y++)
                 {
+                    int pigment=BeatingForms.CutStone(i,y,stone);
                     int x=fromWest ? i : 15-i;
-                    int step=Math.Min(i/5,2), u=i-step*5;
-                    int heel=3+step*6, end=heel+16;
-                    for(int y=upper ? 24 : 0;y<=(upper ? end : Math.Min(end,23));y++)
-                    {
-                        int j=y-heel;
-                        if(j< -3) continue;
-                        if(j<0) { Dot(x,y,0x44253c,(byte)(130+j*22)); continue; }
-                        int c=j switch
-                        {
-                            0 => 0x492136, 1 => 0x7c3642, <5 => 0xb25849,
-                            5 => 0x673344, <8 => 0x934546, 8 => 0xcc7651,
-                            9 => 0x87394a, 10 => 0xffedbf, <15 => 0xffce8f,
-                            15 => 0xffe2a4, _ => 0x7b3541
-                        };
-                        if(u==0 && j<10) c=j==8 ? 0xf7975f : 0x5f283b;
-                        if(u==0 && j>10) c=0xd5875c;
-                        if(u==4 && step<2 && j>=11 && j<15) c=0xd78358;
-                        if(j==12 && u==1+step) c=0xfff0bd;
-                        if(j==2 && u==3) c=0xdb7649;
-                        if(j==15 && step==2 && u>2) c=0xffedb9;
-                        Dot(x,y,c);
-                    }
+                    if(pigment!=0) Dot(x,y,pigment);
+                    else if(y<3) Dot(x,y,0x44253c,(byte)(50+y*18));
                 }
             }
 
@@ -148,8 +130,19 @@ namespace CavesOfOoo.Rendering
                     int u=x*16+i;
                     int edge=Math.Min(west?i:100,east?15-i:100);
                     int tooth=(u+y*31)%73;
+                    var drift=dune ? new BeatingForms.Shelf(u,y) : default;
+                    // Soften just the very tips. The top stays level over a
+                    // long run. Feet, both landings and the span stay fixed.
+                    int turn=dune && !stair ? edge switch {0=>6,1=>4,2=>3,3 or 4=>2,5 or 6=>1,_=>0} : 0;
+                    int baseY=front ? turn : 0;
+                    int upperY=back ? 41-turn : 41;
                     for(int j=0;j<42;j++)
                     {
+                        if(j<baseY || j>upperY)
+                        {
+                            Dot(i,j,0x67314a,(byte)(j>=baseY ? 0 : 24+j*9));
+                            continue;
+                        }
                         if(down && j<27) continue;
                         if(!front && j<Lift) continue;
                         bool side=toWest && i<7 || toEast && i>=9;
@@ -166,27 +159,28 @@ namespace CavesOfOoo.Rendering
                                 continue;
                             }
                         }
-                        if(j<Lift)
+                        if(j<Lift+baseY)
                         {
-                            int face=dune ? SlipFace(u,j,y,edge) :
+                            int face=dune ? drift.Face(j-baseY,edge,Fleck(u,j+y*24)) :
                                 salt ? PlatedFace(u,j,y,edge,shore) : FerrousFace(u,j,y,edge);
                             Dot(i,j,face);
                             continue;
                         }
                         int v=y*24+41-j;
-                        int lip=front && !down?j-Lift:64;
-                        int far=back?41-j:64;
+                        int lip=front && !down?j-Lift-baseY:64;
+                        int far=back?upperY-j:64;
                         int top;
                         if(dune)
                         {
-                            top=Aeolian(u,v);
-                            if(far<3) top=far==0 ? 0xad5944 : far==1 ? 0xd58055 : 0xed9e63;
-                            if(edge<3) top=edge==0 ? 0xab5c48 : edge==1 ? 0xec9b5c : 0xffd893;
+                            top=drift.Surface(v,Fleck(u,v));
+                            if(far<4) top=far==0 ? 0xba6653 : far==1 ? 0xe89261 :
+                                far==2 ? 0xf7aa74 : 0xffbf81;
+                            if(edge<3) top=edge==0 ? 0xb55b4d : edge==1 ? 0xef9d6b : 0xffcf8f;
                             if(lip<4)
                             {
-                                if(lip==0) top=0xde8555;
-                                if(lip==1) top=tooth<6 ? 0xf9b973 : 0xffe7a9;
-                                if(lip==2 || lip==3 && tooth>45) top=0xffcf85;
+                                if(lip==0) top=0xd87f56;
+                                if(lip==1) top=tooth<9 ? 0xf9be7a : 0xffedad;
+                                if(lip==2 || lip==3 && tooth>45) top=0xffd58e;
                             }
                         }
                         else if(salt)
@@ -205,39 +199,6 @@ namespace CavesOfOoo.Rendering
                     }
                 }
                 if(salt && zone.WasSaltDeposit(x,y)) Socket();
-            }
-
-            // Dry, nearly horizontal bedding at the toe, finer sheets slip
-            // over it with a low angle of repose. No masonry joints in sand.
-            static int SlipFace(int u,int h,int y,int edge)
-            {
-                int phase=(u+19*y)%93;
-                int rift=h+(phase<45 ? phase : 93-phase)/7;
-                int c=h switch {0=>0x673745,1=>0x934941,<5=>0xb35542,
-                    <8=>0xc96c4a,<12=>0xd87c50,<16=>0xe99459,_=>0xf6a960};
-                int slope=(u+(18-h)*3+y*79)%61;
-                if(rift==9 && h>2 || rift==16 && phase>32) c=h<9 ? 0xa94d42 : 0xc46249;
-                if(rift==10 || rift==17 && phase>32) c=h<10 ? 0xdc7548 : 0xf9ad67;
-                if(h>5 && slope<5 && h*3+slope>39) c=slope==0 ? 0xfcba70 : 0xed9557;
-                if(h<6 && phase>66 && h<(phase-64)/6) c=h<2 ? 0x944641 : 0xcd6a49;
-                if(edge==0) c=h<7 ? 0x784140 : 0xbe674c;
-                return c;
-            }
-            static int Aeolian(int u,int v)
-            {
-                int phase=(u+v/4)%122;
-                int arc=Math.Abs(phase-61);
-                int a=(v+u/15+arc*arc/740)%31;
-                int c=a<7 ? 0xf5b775 : a<19 ? 0xf0ac6a : 0xefaa69;
-                int cut=(u+v*3)%113;
-                if(a==6 && cut<81) c=0xf9c27e;
-                if(a==7 && cut<57) c=0xe7a264;
-                if(a==13 && phase>45 && phase<98) c=0xf6b773;
-                if(a==16 && phase>58 && phase<86) c=0xf9bc79;
-                int n=Fleck(u,v);
-                if(n%419==0)c=0xffdc99;
-                if(n%683==0)c=0xcf8858;
-                return c;
             }
 
             // A chipped, shallow concavity remains when its live vertical

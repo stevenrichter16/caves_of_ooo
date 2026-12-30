@@ -188,6 +188,15 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
+                // Reflect open sky in the sand. Keep the small warm pool
+                // from the real light source and leave the standing actor
+                // entirely on its own light path.
+                if (upperArt.Desert && upperZone.HasDunePass && visible && night>0)
+                {
+                    floorTint.r*=1-night*.23f;
+                    floorTint.g*=1+night*.034f;
+                    floorTint.b=Mathf.Min(1,floorTint.b*(1+night*.333f));
+                }
                 if (upperArt.Desert && deck==null && visible && night>0 && plan.TryStair(x,y,out _))
                     floorTint=Color.Lerp(floorTint,new Color(.63f,.69f,.86f),night*.54f);
                 if (groveNight && visible && plan.TryStair(x,y,out _))

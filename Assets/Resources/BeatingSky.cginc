@@ -88,6 +88,9 @@ half castDesert(half4 column,float2 q,float lean,float stretch)
     float dx=q.x-8-dy*lean;
     float span=slab ? 8 : kind==1 ? 7-4*t : kind==5 ? 2+step(.6,t)*3 :
         kind==6 ? 5-2*t : kind==3 ? (t<.23?7:4) : 4;
+    // The dunes have a long lee painted inside the actual footprint.
+    // A wall-width duplicate here left a square step beyond each shoulder.
+    if(kind==7) return .22h*(1-t)*(1-smoothstep(3,8,abs(dx)));
     if(kind==1) dx-=t*3.5;
     if(kind==6 && t>.48 && dx>1 && dx<2.5) return 0;
     if(kind==2 && abs(dx)>1 && frac(dx*.37+t*.82)>.45) return 0;

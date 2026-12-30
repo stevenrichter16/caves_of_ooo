@@ -45,7 +45,10 @@ Shader "Hidden/CavesOfOoo/BeatingDaylight"
                 float2 p=floor(float2(i.uv.x,1-i.uv.y)*size)+.5;
                 int kind=(int)round(255*here.g);
                 half salt=step(.27,here.r)*step(here.r,.48);
-                half3 light=openLight(p,_OpenLight,_DesertSun.x,_DesertSun.y,salt,kind==7 ? 1 : kind==4 ? .58 : 0);
+                // The loose lip and underlying sand darken together. A
+                // second full-cell rain response on the partly transparent
+                // desert bank would put square steps behind its curved foot.
+                half3 light=openLight(p,_OpenLight,_DesertSun.x,_DesertSun.y,salt,kind==4 ? .58 : 0);
                 // Split off the neutral component so values above unity
                 // also work on eight-bit render targets.
                 half neutral=min(1,min(light.r,min(light.g,light.b)));

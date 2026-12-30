@@ -334,17 +334,19 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 if ((kind == 28 || kind == 29) && _NearLeaves == 0 && _FlatsRipple > 0)
                 {
-                    // The bank's true face and its one-pixel lip come from
-                    // the native atlas. A long fold can cross only its top.
+                    // A low dune rolls into the actual ground. The raised
+                    // walkable cut and its stairs have a separate one-block lip.
                     half4 sheet=SAMPLE_TEXTURE2D(_ForestBed,sampler_ForestBed,i.pixel/size*_Plants_TexelSize.xy);
                     float mark=round(255*sheet.a)-224;
                     if (mark > 0)
                     {
                         half3 bed=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
                         half3 slip=sheet.rgb*sheet.rgb;
-                        float weight=mark*.030;
-                        if (kind == 29) weight*=smoothstep(13,19,local.y);
-                        i.color.rgb *= lerp(bed,slip,weight)/max(.006h,bed);
+                        // Keep contact at exposed or recently cut feet.
+                        if (kind == 29 && local.y<5)
+                            slip=lerp(slip,bed,.36h*saturate((5-local.y)*.25h));
+                        i.color.rgb *= slip/max(.006h,bed);
+                        i.color.a *= mark/31;
                     }
                     return CommonLitFragment(i,i.color);
                 }

@@ -81,6 +81,7 @@ namespace CavesOfOoo.Rendering
             var bank=FormationBank(zone);
             bool grove=bank!=Bank.None && Style==PlatformArtMode.Original;
             bool lip=Desert && (salt || zone.HasDunePass || zone.HasFirebreak);
+            int cutRock=salt ? 1 : zone.HasFirebreak ? 2 : 0;
             int rows=((grove || lip ? 2 : 0)+bridleFrames+(zone.HasRillway ? RillFrames : 0)+(zone.HasLarkspur ? LarkspurFrames+RoomFrames : 0)+(zone.HasThornstep ? 8+(zone.HasFallowBank ? FieldFrames : 0) : 0)+(zone.HasWaypost ? RoomFrames+(zone.HasWicketMill ? 1 : 8) : 0)+(zone.HasFarmstead ? RoomFrames+(zone.HasBakehouse ? 4 : 6) : 0)+cuts+layout.Count+layout.StairCount+crates.Length+1+(zone.HasSupplyYard ? 8 : zone.HasRimBank ? BedFrames : zone.HasWaystation ? StationFrames : zone.HasDunePass || zone.HasFirebreak ? DuneFrames : zone.HasProducePorch ? RoomFrames : zone.HasSkycup ? RoomFrames : zone.HasPortico ? 1 : farm ? FieldFrames+(zone.HasGleanbank ? 4 : 0) : zone.HasWillowbank ? RiverFrames : zone.HasMeadowBank || zone.HasFallowBank ? BellFrames : zone.HasHeadgate ? 4 : zone.HasLoamyard ? LoamFrames+2 : peat || zone.HasSpringwell ? 2 : copse ? 2 : salt ? SaltFrames : 0)+Columns-1)/Columns;
             sheet=new Texture2D(Stride,rows*frameHeight,TextureFormat.RGBA32,false)
             {
@@ -201,7 +202,7 @@ namespace CavesOfOoo.Rendering
                 else if(stair)
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
-                    if(lip && foot.y==y) steps.CutFlight(foot.x<x,false);
+                    if(lip && foot.y==y) steps.CutFlight(foot.x<x,false,cutRock);
                     else if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
                     else if(zone.HasStoneYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
@@ -217,9 +218,9 @@ namespace CavesOfOoo.Rendering
             }
             if(lip)
             {
-                new Painter(pixels,tiles.Count,frameHeight).CutFlight(true,true);
+                new Painter(pixels,tiles.Count,frameHeight).CutFlight(true,true,cutRock);
                 WestHead=Frame();
-                new Painter(pixels,tiles.Count,frameHeight).CutFlight(false,true);
+                new Painter(pixels,tiles.Count,frameHeight).CutFlight(false,true,cutRock);
                 EastHead=Frame();
             }
             else if (grove && LoadTilesetPixels("upper-grovelands-moss") is { } moss)
