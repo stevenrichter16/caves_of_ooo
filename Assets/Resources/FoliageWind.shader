@@ -332,6 +332,22 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);
                 }
+                if ((kind == 28 || kind == 29) && _NearLeaves == 0 && _FlatsRipple > 0)
+                {
+                    // The bank's true face and its one-pixel lip come from
+                    // the native atlas. A long fold can cross only its top.
+                    half4 sheet=SAMPLE_TEXTURE2D(_ForestBed,sampler_ForestBed,i.pixel/size*_Plants_TexelSize.xy);
+                    float mark=round(255*sheet.a)-224;
+                    if (mark > 0)
+                    {
+                        half3 bed=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+                        half3 slip=sheet.rgb*sheet.rgb;
+                        float weight=mark*.030;
+                        if (kind == 29) weight*=smoothstep(13,19,local.y);
+                        i.color.rgb *= lerp(bed,slip,weight)/max(.006h,bed);
+                    }
+                    return CommonLitFragment(i,i.color);
+                }
                 if (kind == 31)
                 {
                     // Heat already exists on this ash bed. Pick out a

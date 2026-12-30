@@ -135,7 +135,7 @@ namespace CavesOfOoo.Rendering
                 case Formation.CaravanRoad: Cartway(plan); break;
                 case Formation.RuinField: Street(plan); break;
                 case Formation.WindBarrens: Lee(); break;
-                case Formation.DuneBelt: Saddles(plan); break;
+                case Formation.DuneBelt: Saddles(plan); RidgeTops(plan,Address(p.x,p.y,plan.Seed)); break;
             }
             plate.SetPixelData(ink,0);
             plate.Apply(false,false);

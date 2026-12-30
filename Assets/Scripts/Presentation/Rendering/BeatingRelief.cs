@@ -185,6 +185,12 @@ namespace CavesOfOoo.Rendering
                 };
                 t=dry;
             }
+            else if(openFlats && id>=Crest && id<Cairn)
+            {
+                var wall=ScriptableObject.CreateInstance<DuneFaceTile>();
+                wall.HasLip=((id-Crest)&4)==0;
+                t=wall;
+            }
             else t=ScriptableObject.CreateInstance<Tile>();
             int index=id>=BrushFire ? Track+id-BrushFire : id;
             int row=id>=BrushFire ? 0 : PageRow(id);
