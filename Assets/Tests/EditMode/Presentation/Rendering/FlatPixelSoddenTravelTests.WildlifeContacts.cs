@@ -445,6 +445,64 @@ namespace CavesOfOoo.Tests
             Assert.False(View().NativeForeground);
         }
 
+        sealed class WardenBlueDecoy : Effect
+        {
+            public override string DisplayName => "Blue";
+            public override string GetRenderColorOverride() => "&B";
+        }
+
+        [Test]
+        public void WildlifeContactWardenKeepsTheJawOnASecondWetStep()
+        {
+            zone = Attach("Overworld.3.1.0");
+            for (int x = X - 1; x <= X + 1; ++x)
+            {
+                Add("TepuiStone", x, Y);
+                Add("SprayPool", x, Y);
+            }
+            var animal = Add("Riverwarden", X + 1, Y);
+            using var paint = new Paint(world, zone);
+            BindStrikes(paint);
+            var baseSprite = paint.At(X + 1, Y).sprite;
+            Assert.AreEqual("wild_riverwarden", baseSprite.texture.name);
+            var sample = WildlifeSampler(paint);
+            var overlay = (Tilemap)Read(paint, "overlay");
+            var origin = new Vector3Int(X + 1, Zone.Height - 1 - Y, 0);
+            var usual = overlay.GetColor(origin);
+            var coat = new LiquidCoveredEffect("water", 1);
+            Assert.True(animal.ApplyEffect(coat, null, zone));
+            var fx = animal.GetPart<StatusEffectsPart>();
+            var wet = animal.GetEffect<WetEffect>();
+            Assert.NotNull(wet);
+            Assert.AreEqual("&B", fx.GetRenderColorOverride(out var source));
+            Assert.AreSame(wet, source);
+            for (int x = X; x >= X - 1; --x)
+            {
+                if (x == X - 1) Assert.True(fx.RemoveEffect(coat));
+                Assert.True(zone.MoveEntity(animal, x, Y));
+                paint.Dirty(x + 1, Y);
+                paint.Dirty(x, Y);
+                paint.Step();
+                Assert.AreSame(animal, View(x, Y).Owner);
+                Assert.True(View(x, Y).NativeForeground);
+                Assert.AreSame(baseSprite, paint.At(x, Y).sprite);
+                Assert.AreEqual(WildlifeStrikeArt.Warden,
+                    WildlifeStrikeArt.AttackRow(FieldBehaviorArt.Sheet(animal, baseSprite), baseSprite));
+                Assert.True(world.TryGetPresentationSubjectSprite(zone, animal, x, Y, out var portrait, out _));
+                Assert.AreSame(baseSprite, portrait);
+            }
+            var end = new Vector3Int(X - 1, origin.y, 0);
+            Assert.AreEqual((Color32)QudColorParser.Parse("&B"), (Color32)overlay.GetColor(end));
+            Assert.True(fx.RemoveEffect(wet));
+            sample(AfflictionPose.ClockStep + 1);
+            paint.Step();
+            Assert.AreSame(baseSprite, paint.At(X - 1, Y).sprite);
+            Assert.AreEqual(usual, overlay.GetColor(end));
+            Assert.True(animal.ApplyEffect(new WardenBlueDecoy { Duration = 2 }, null, zone));
+            Assert.AreEqual("&B", fx.GetRenderColorOverride());
+            Assert.False(View(X - 1, Y).NativeForeground);
+        }
+
         sealed class StopOnArmor : System.Random
         {
             public override int Next(int minValue, int maxValue) =>
