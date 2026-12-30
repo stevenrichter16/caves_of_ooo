@@ -15,6 +15,12 @@ public sealed partial class GroveDepthFilm
     IEnumerator Trek(BeatingRun.Take t)
     {
         var player=input.PlayerEntity;
+        if(int.TryParse(Environment.GetEnvironmentVariable("COO_TREK_LEVEL"),out int tier))
+        {
+            for(int lv=player.GetStatValue("Level",1);lv<Math.Min(20,tier);lv++)
+                player.GetStat("Experience").BaseValue+=LevelingSystem.XPToNextLevel(lv);
+            LevelingSystem.CheckLevelUp(player,input.CurrentZone);
+        }
         var bag=player.GetPart<InventoryPart>();
         foreach (string item in new[]{"ShadefanHood","RivetedPlate","TemperedLongSword"})
         {
@@ -32,6 +38,8 @@ public sealed partial class GroveDepthFilm
         Debug.Log($"[Trek] supplies={supplies} head={BeatingGlareSystem.HasHeadCover(player)}");
         var end=new WaitForEndOfFrame();
         var hp=player.GetStat("Hitpoints");
+        int danger=hp.Value-12;
+        Debug.Log($"[Trek] level={player.GetStatValue("Level",1)} hp={hp.Value}");
         using var log=new StreamWriter(FileAt(t.Name+".tsv")) {AutoFlush=true};
         log.WriteLine("frame\tcommand\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\thp\taction");
         int frame=0;
@@ -51,7 +59,7 @@ public sealed partial class GroveDepthFilm
             bool drink=false;
             var at=place.GetEntityCell(player);
             string mode=state.GetValue(input).ToString();
-            if (mode=="Normal" && hp.Value<=28 && (held==0 || held%3==1))
+            if (mode=="Normal" && hp.Value<=danger && (held==0 || held%3==1))
             {
                 var tonic=bag.Objects.FirstOrDefault(e=>e.BlueprintName=="HealingTonic");
                 if (tonic!=null)

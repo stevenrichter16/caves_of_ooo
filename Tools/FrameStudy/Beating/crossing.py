@@ -74,15 +74,30 @@ def walk(directory, offset=0, return_trip=True):
     return f"trip\t{JOURNEY[0]}\t{start[0]}\t{start[1]}\t3010\t{route}\t6\t16"
 
 
-def inspect(file):
+def inspect(file, directory=None, offset=0):
     records=list(csv.DictReader(Path(file).open(),delimiter="\t"))
     print("frame\tcommand\tdepart\tx\ty\tarrival\tx\ty\ttick\texact")
     crossings=[]
+    expected=[]
+    if directory:
+        zones=[Ground(directory,a) for a in JOURNEY]
+        for zone,via in zip(zones,"DDLLL"):
+            (gx,gy)=zone.gates[via]
+            mark=gx+offset if via=="D" else gy+offset
+            expected.append((via,mark))
+        expected.extend((BACK[key],pos) for key,pos in reversed(expected))
     for a,b in zip(records,records[1:]):
         if a["zone"]==b["zone"]: continue
         x,y=int(a["x"]),int(a["y"])
         u,v=int(b["x"]),int(b["y"])
-        good=bool((abs(u-x)==79 and y==v) or (abs(v-y)==24 and u==x))
+        key=b["command"]
+        good=bool(key in KEYS and a["level"]==b["level"]=="0"
+                  and ((key=="D" and y==24 and v==0 and x==u)
+                       or (key=="U" and y==0 and v==24 and x==u)
+                       or (key=="L" and x==0 and u==79 and y==v)
+                       or (key=="R" and x==79 and u==0 and y==v)))
+        if expected:
+            good=good and len(crossings)<len(expected) and (key,x if key in "DU" else y)==expected[len(crossings)]
         crossings.append((b["zone"].removeprefix("Overworld."),good))
         print(b["frame"],b["command"],a["zone"],x,y,b["zone"],u,v,b["tick"],good,sep="\t")
     first,last=records[0],records[-1]
@@ -97,4 +112,4 @@ if __name__=="__main__":
     if arg.is_dir():
         print(walk(arg,int(sys.argv[2]) if len(sys.argv)>2 else 0))
     else:
-        inspect(arg)
+        inspect(arg,sys.argv[2] if len(sys.argv)>2 else None,int(sys.argv[3]) if len(sys.argv)>3 else 0)

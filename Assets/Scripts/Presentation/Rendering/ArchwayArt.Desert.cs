@@ -1,0 +1,265 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class ArchwayArt
+    {
+        internal readonly bool Desert;
+
+        // Sprites belonging to the nine actual upper cells. The visible
+        // surface under the cloth is copied from the local run, including its
+        // joins. Losing the awning never changes the outline of the land.
+        void IndigoTiles(Color32[] data)
+        {
+            var cloth=new BeatingForms(48,72);
+            for(int k=0;k<27;k++)
+            {
+                int col=k%3, row=k/3%3;
+                if(k%9==0) cloth.Indigo(k/9);
+                var brush=new Painter(data,tiles.Count,frameHeight);
+                if(Floor.TryGetValue((peg.X+col-1,peg.Y+1-row),out var deck))
+                {
+                    var rect=deck.sprite.rect;
+                    int slot=(int)rect.x/W+Columns*((int)rect.y/frameHeight);
+                    brush.CopyFace(new Painter(data,slot,frameHeight));
+                    brush.Awning(cloth,col,row);
+                }
+                clothTiles[k]=Frame();
+            }
+        }
+
+        readonly partial struct Painter
+        {
+            internal void FacetedVein()
+            {
+                var gem=new BeatingForms();
+                gem.Vein(2);
+                Fill(1,2,14,3,0x392944,106);
+                for(int k=0;k<16*24;k++)
+                    if(gem.Pixels[k]!=0) Dot(k%16,23-k/16,gem.Pixels[k]);
+            }
+
+            internal void Awning(BeatingForms cloth,int col,int row)
+            {
+                for(int i=0;i<16;i++)
+                for(int j=0;j<24;j++)
+                {
+                    int u=col*16+i, v=71-(row*24+j), ink=cloth.Pixels[v*48+u];
+                    if(ink!=0) { Dot(i,Lift+j,ink);continue; }
+                    // Cool bounce on all nine cells. The darkest portion
+                    // belongs between the pegs. ShadePart owns protection.
+                    ref var p=ref pixels[start+(Lift+j)*Stride+i];
+                    if(p.a==0) continue;
+                    int d=Math.Min(Math.Min(u,47-u)*2,Math.Min(v,71-v));
+                    int t=Math.Min(21,Math.Max(0,d));
+                    int sail=v-20-(44-u)/5;
+                    int depth=Math.Min(Math.Min(sail,30-sail),Math.Min(u-4,43-u));
+                    int shade=t*3+Math.Clamp(15+depth*19,0,123);
+                    if(v>=51-u/12 && v<54-u/12 && u>=6 && u<=43) shade=155;
+                    p.r=(byte)(p.r+(54-p.r)*shade/256);
+                    p.g=(byte)(p.g+(51-p.g)*shade/256);
+                    p.b=(byte)(p.b+(112-p.b)*shade/256);
+                }
+            }
+
+            // All coordinates come from the fixed world pixel lattice, even
+            // at inner corners. Top and face are separate materials. The old
+            // mouth and both landings still use the authored stair silhouettes.
+            internal void DesertFloor(Zone zone,int x,int y)
+            {
+                var plan=zone.UpperLayout;
+                bool dune=zone.HasDunePass, salt=zone.HasSaltShelf, shore=zone.HasStrandline;
+                if(!dune && !salt && !zone.HasFirebreak)
+                {
+                    DressCourt(zone,x,y);
+                    return;
+                }
+
+                bool west=!plan.TrySupport(x-1,y,out var left);
+                bool east=!plan.TrySupport(x+1,y,out var right);
+                bool front=!plan.TrySupport(x,y+1,out _), back=!plan.TrySupport(x,y-1,out _);
+                bool stair=plan.TryStair(x,y,out var foot), down=stair && foot.y>y;
+                bool toWest=stair && foot.y==y && foot.x<x || !west && left==UpperSupport.Span;
+                bool toEast=stair && foot.y==y && foot.x>x || !east && right==UpperSupport.Span;
+                for(int i=0;i<16;i++)
+                {
+                    int u=x*16+i;
+                    int edge=Math.Min(west?i:100,east?15-i:100);
+                    int tooth=(u+y*31)%73;
+                    for(int j=0;j<42;j++)
+                    {
+                        if(down && j<27) continue;
+                        if(!front && j<Lift) continue;
+                        bool side=toWest && i<7 || toEast && i>=9;
+                        if(side && j>=Lift+2 && j<Lift+19) continue;
+                        if(j<Lift)
+                        {
+                            int face=dune ? SlipFace(u,j,y,edge) :
+                                salt ? PlatedFace(u,j,y,edge,shore) : FerrousFace(u,j,y,edge);
+                            Dot(i,j,face);
+                            continue;
+                        }
+                        int v=y*24+41-j;
+                        int lip=front && !down?j-Lift:64;
+                        int far=back?41-j:64;
+                        int top;
+                        if(dune)
+                        {
+                            top=Aeolian(u,v);
+                            if(far<3) top=far==0 ? 0xad5944 : far==1 ? 0xd58055 : 0xed9e63;
+                            if(edge<3) top=edge==0 ? 0xab5c48 : edge==1 ? 0xec9b5c : 0xffd893;
+                            if(lip<4)
+                            {
+                                if(lip==0) top=0xde8555;
+                                if(lip==1) top=tooth<6 ? 0xf9b973 : 0xffe7a9;
+                                if(lip==2 || lip==3 && tooth>45) top=0xffcf85;
+                            }
+                        }
+                        else if(salt)
+                        {
+                            top=Terrace(u,v,shore);
+                            if(far<2 || edge<2) top=Math.Min(far,edge)==0 ? 0x956775 : 0xf4e2c5;
+                            if(lip<3) top=lip==0 ? 0xc08b87 : lip==1 && tooth>9 ? 0xfff2d8 : 0xe8cbb0;
+                        }
+                        else
+                        {
+                            top=Ironstone(u,v);
+                            if(far<2 || edge<2) top=Math.Min(far,edge)==0 ? 0x713f4b : 0xdb7b52;
+                            if(lip<3) top=lip==0 ? 0x914342 : lip==1 && tooth>14 ? 0xffc88c : 0xe68b52;
+                        }
+                        Dot(i,j,top);
+                    }
+                }
+                if(salt && zone.WasSaltDeposit(x,y)) Socket();
+            }
+
+            // Dry, nearly horizontal bedding at the toe, finer sheets slip
+            // over it with a low angle of repose. No masonry joints in sand.
+            static int SlipFace(int u,int h,int y,int edge)
+            {
+                int phase=(u+19*y)%93;
+                int rift=h+(phase<45 ? phase : 93-phase)/7;
+                int c=h switch {0=>0x673745,1=>0x934941,<5=>0xb35542,
+                    <8=>0xc96c4a,<12=>0xd87c50,<16=>0xe99459,_=>0xf6a960};
+                int slope=(u+(18-h)*3+y*79)%61;
+                if(rift==9 && h>2 || rift==16 && phase>32) c=h<9 ? 0xa94d42 : 0xc46249;
+                if(rift==10 || rift==17 && phase>32) c=h<10 ? 0xdc7548 : 0xf9ad67;
+                if(h>5 && slope<5 && h*3+slope>39) c=slope==0 ? 0xfcba70 : 0xed9557;
+                if(h<6 && phase>66 && h<(phase-64)/6) c=h<2 ? 0x944641 : 0xcd6a49;
+                if(edge==0) c=h<7 ? 0x784140 : 0xbe674c;
+                return c;
+            }
+            static int Aeolian(int u,int v)
+            {
+                int phase=(u+v/4)%122;
+                int arc=Math.Abs(phase-61);
+                int a=(v+u/15+arc*arc/740)%31;
+                int c=a<7 ? 0xf5b775 : a<19 ? 0xf0ac6a : 0xefaa69;
+                int cut=(u+v*3)%113;
+                if(a==6 && cut<81) c=0xf9c27e;
+                if(a==7 && cut<57) c=0xe7a264;
+                if(a==13 && phase>45 && phase<98) c=0xf6b773;
+                if(a==16 && phase>58 && phase<86) c=0xf9bc79;
+                int n=Fleck(u,v);
+                if(n%419==0)c=0xffdc99;
+                if(n%683==0)c=0xcf8858;
+                return c;
+            }
+
+            // A chipped, shallow concavity remains when its live vertical
+            // occupant is removed. No facets, glints or loose item icon.
+            void Socket()
+            {
+                Fill(2,Lift+3,11,4,0xb38080);
+                Fill(4,Lift+2,7,2,0x9c747c);
+                Fill(4,Lift+6,7,2,0xb38080);
+                Fill(3,Lift+4,8,2,0x7d5367);
+                Fill(5,Lift+5,5,2,0x765062);
+                Fill(4,Lift+4,6,1,0x9c6b73);
+                Fill(6,Lift+3,6,1,0xdba18a);
+                Fill(1,Lift+5,2,1,0xe8be9e);
+                Dot(12,Lift+8,0x9c747c);Dot(13,Lift+8,0xab7d82);
+            }
+
+            static int PlatedFace(int u,int j,int y,int edge,bool shore)
+            {
+                int layer=(u+23*y)%85;
+                int rise=Math.Abs(layer-43)/14;
+                int band=j+rise;
+                int chip=(u+13*y+j/5*2)%29;
+                int c=band switch {<4=>0x764d62,<9=>0x9e6371,<11=>0xbc7a78,
+                    <13=>0xaf7079,<17=>0xd29183,_=>0xe7ad91};
+                if(shore && j>1 && band<=9)
+                    c=band<7 ? 0x735c72 : band==8 ? 0xdddaca : 0xae939a;
+                if(band==13 && layer>19 || band==6 && layer>48 && !shore) c=0xf5cda9;
+                if(chip==0 && j>5 && j<16) c=0xa26a73;
+                if(chip==1 && j>9 || chip>25 && j==15) c=0xf0b9a3;
+                if(j==0 || edge==0) c=0x66465b;
+                if(j==17 && edge>0) c=0xe6ac98;
+                return c;
+            }
+            static int Terrace(int u,int v,bool shore)
+            {
+                int a=(v+u/4+Math.Abs(u%62-31)/3)%35;
+                int b=(u+v/2)%53;
+                int seam=b<15 ? a : Math.Max(a,b-14);
+                int c=shore ? 0xd2aba1 : 0xe8c3ae;
+                if(seam<=18) c=shore?0xdab6a4:0xefd2bb;
+                if(seam==18 && b<32) c=shore?0xeacdb7:0xfae6ce;
+                if(seam==19 && a>6) c=shore?0xbd9191:0xd4a49b;
+                if(b==34 && a<9) c=0xe6c4ad;
+                return c;
+            }
+
+            static int FerrousFace(int u,int j,int y,int edge)
+            {
+                int slant=(u+17*y+(j<6?-j/2:-(j-3)))%43;
+                int c=j switch {0=>0x44283b,<4=>0x63313d,<9=>0x813848,
+                    <14=>0x9b4046,_=>0xae4e42};
+                if(j>1 && slant<5) c=slant==0 ? 0x512a3c : 0x683240;
+                if(j>=7 && slant<10 && slant>6) c=0xc46447;
+                if(j>12 && slant>31 || j==6 && slant>18) c=0xd5784c;
+                if(j==17 && slant>2) c=0xdb7c4f;
+                if(edge==0) c=0x64303c;
+                return c;
+            }
+            static int Ironstone(int u,int v)
+            {
+                int path=(v+u/6+Math.Abs(u%91-45)/6)%28;
+                int c=path<12 ? 0xd88059 : 0xd47a55;
+                if(path==12 && u%91<68)c=0xb75f4c;
+                if(path==11 && u%91<56)c=0xed9d64;
+                int r=(u-v+640)%47;
+                if(path>=15 && path<22 && r<2) c=r==0 ? 0xc66b52 : 0xeb9765;
+                return c;
+            }
+
+            // Respect the existing mosaic, parapets, freight mats and vault
+            // silhouette. A cool inner recess belongs to covered bays only.
+            void DressCourt(Zone zone,int x,int y)
+            {
+                if(!zone.HasPortico) return;
+                bool shade=zone.GetCell(x,y,WalkLevel.Upper)?.IsInterior==true;
+                for(int j=0;j<height;j++)
+                for(int i=0;i<16;i++)
+                {
+                    ref var p=ref pixels[start+j*Stride+i];
+                    if(p.a==0) continue;
+                    if(shade && j>=Lift && j<Lift+23 && p.r<166)
+                    {
+                        p.r=(byte)(p.r*71/100);
+                        p.g=(byte)(p.g*83/100);
+                        p.b=(byte)(p.b+19);
+                    }
+                    else
+                    {
+                        p.g=(byte)(p.g*98/100);
+                        p.b=(byte)Math.Min(255,p.b+12);
+                    }
+                }
+            }
+        }
+    }
+}

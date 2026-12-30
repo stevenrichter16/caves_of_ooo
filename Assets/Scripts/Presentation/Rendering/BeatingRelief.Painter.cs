@@ -401,9 +401,22 @@ namespace CavesOfOoo.Rendering
             if(!s && v!=1) {Bar(6,6,4,Terra);Bar(6,5,3,Straw);}
         }
 
+        BeatingForms forms;
+        BeatingForms Forms => forms??=new BeatingForms();
+
+        void Stamp()
+        {
+            for(int k=0;k<W*H;k++)
+            {
+                int ink=forms.Pixels[k];
+                if(ink!=0) Dot(k%W,k/W,ink);
+            }
+        }
+
         void Rock(int v)
         {
             Foot();
+            if(openFlats) { Forms.Ventifact(v); Stamp(); return; }
             // Wind-cut slabs and flaking blocks interrupt the rounder
             // boulders. One contiguous, full-size obstacle in every pose.
             if(v is 1 or 4 or 6)
@@ -493,6 +506,7 @@ namespace CavesOfOoo.Rendering
         void Shrub(int v,bool live)
         {
             Bar(2,20,12,Ink,94);Bar(6,21,9,Ink,46);
+            if(openFlats && !live) { Forms.Tuft(v); Stamp(); return; }
             int baseX=6+v%4;
             bool tall=live||v%3==1;
             int count=live?10:tall?11:7;
@@ -526,6 +540,7 @@ namespace CavesOfOoo.Rendering
         void Crystals(int v)
         {
             Foot();
+            if(openFlats) { Forms.Vein(v); Stamp(); return; }
             for(int i=0;i<3;i++)
             {
                 int a=3+4*i,h=(i==1?15:7)+N(4);

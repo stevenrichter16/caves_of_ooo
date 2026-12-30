@@ -57,6 +57,11 @@ namespace CavesOfOoo.Rendering
         {
             if(peg==null) return;
             clothTiles=new Tile[27];
+            if(Desert && station==null)
+            {
+                IndigoTiles(data);
+                return;
+            }
             for(int k=0;k<clothTiles.Length;k++)
             {
                 int dx=k%3,dy=k/3%3;

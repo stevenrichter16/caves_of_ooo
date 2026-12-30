@@ -67,6 +67,8 @@ namespace CavesOfOoo.Rendering
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
             bool wood=zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
             bool brick=zone.HasPortico || zone.HasWaystation;
+            Desert=Style==PlatformArtMode.Original && (zone.HasDunePass || zone.HasFirebreak || salt || brick)
+                && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
             bool pale=salt || !wood && !brick && !zone.HasDunePass && !zone.HasFirebreak;
             Tile threshold=null;
             bool Front(int x,int y)=>layout.TryStair(x,y,out var foot) && foot.y>y;
@@ -172,6 +174,8 @@ namespace CavesOfOoo.Rendering
                 else if(crossing) surface.DrawTrestle(layout,x,y);
                 else surface.Draw(layout,x,y,entry.Value==UpperSupport.Span);
                 bool stair=layout.TryStair(x,y,out var foot);
+                if(Desert && entry.Value==UpperSupport.Solid)
+                    surface.DesertFloor(zone,x,y);
                 if(!fromTileset && stair && foot.y>y)
                     surface.FrontSteps(wood,brick,pale,0,CanCut(x-1,y),CanCut(x+1,y));
                 Floor.Add((x,y),Frame());
@@ -336,7 +340,9 @@ namespace CavesOfOoo.Rendering
                 saltWork=new Tile[SaltFrames];
                 for(int i=0;i<saltWork.Length;i++)
                 {
-                    new Painter(pixels,tiles.Count,frameHeight).SaltGoods(i);
+                    var stock=new Painter(pixels,tiles.Count,frameHeight);
+                    if(Desert && i==0) stock.FacetedVein();
+                    else stock.SaltGoods(i);
                     saltWork[i]=Frame();
                 }
             }
