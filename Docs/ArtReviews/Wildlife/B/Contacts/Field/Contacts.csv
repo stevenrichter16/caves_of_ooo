@@ -1,0 +1,106 @@
+run,case,actor,sample,frame,gameMs,timeStep,action,phase,cel,row,flip,tx,ty,dx,dy,body,targetState,targetFlip,opaqueArea,projectedOverlap,nearOne
+paid-dog,06A,BrittleHound,13,196,0.0,16.727,miss,0,5,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+paid-dog,06A,BrittleHound,14,197,58.226,58.226,miss,0,5,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+paid-dog,06A,BrittleHound,15,198,66.538,8.312,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+paid-dog,06A,BrittleHound,16,199,74.877,8.339,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+paid-dog,06A,BrittleHound,17,200,91.602,16.725,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+paid-dog,06A,BrittleHound,18,201,99.921,8.319,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+paid-dog,06A,BrittleHound,19,202,108.217,8.296,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-dog,06A,BrittleHound,20,203,124.923,16.705,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-dog,06A,BrittleHound,21,204,141.591,16.669,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-dog,06A,BrittleHound,22,205,158.256,16.665,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-dog,06A,BrittleHound,23,206,174.468,16.212,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+paid-dog,06A,BrittleHound,24,207,191.584,17.116,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+paid-dog,06A,BrittleHound,25,208,208.252,16.668,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+paid-dog,06A,BrittleHound,26,209,224.925,16.673,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+paid-dog,06A,BrittleHound,27,210,241.351,16.426,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+paid-dog,06A,BrittleHound,28,211,258.257,16.905,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+paid-dog,06A,BrittleHound,29,212,283.267,25.01,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+paid-beak,07B,SimaSteward,9,198,0.0,16.668,damage,0,0,8,0,0,0,-1,0,Live16x24 Player idle,Attack,False,159,7,10
+paid-beak,07B,SimaSteward,10,199,50.072,50.072,damage,0,0,8,0,0,0,-1,0,Live16x24 Player attack,Attack,False,159,7,10
+paid-beak,07B,SimaSteward,11,200,66.707,16.636,damage,1,1,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,145,3,8
+paid-beak,07B,SimaSteward,12,201,74.994,8.287,damage,1,1,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,145,3,8
+paid-beak,07B,SimaSteward,13,202,83.332,8.338,damage,1,1,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,145,3,8
+paid-beak,07B,SimaSteward,14,203,100.0,16.668,damage,1,1,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,145,3,8
+paid-beak,07B,SimaSteward,15,204,116.672,16.672,damage,2,2,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,137,0,0
+paid-beak,07B,SimaSteward,16,205,124.993,8.321,damage,2,2,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,137,0,0
+paid-beak,07B,SimaSteward,17,206,141.666,16.673,damage,2,2,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,137,0,0
+paid-beak,07B,SimaSteward,18,207,149.998,8.333,damage,2,2,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,137,0,0
+paid-beak,07B,SimaSteward,19,208,158.332,8.333,damage,2,2,8,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,137,0,0
+paid-beak,07B,SimaSteward,20,209,183.395,25.063,damage,3,3,8,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,125,0,0
+paid-beak,07B,SimaSteward,21,210,191.661,8.266,damage,3,3,8,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,125,0,0
+paid-beak,07B,SimaSteward,22,211,200.06,8.399,damage,3,3,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,125,0,0
+paid-beak,07B,SimaSteward,23,212,216.684,16.623,damage,3,3,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,125,0,0
+paid-beak,07B,SimaSteward,24,213,224.87,8.187,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,25,214,241.656,16.786,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,26,215,250.002,8.346,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,27,216,258.333,8.331,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,28,217,266.714,8.382,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,29,218,283.348,16.634,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-beak,07B,SimaSteward,30,219,291.489,8.141,damage,4,4,8,0,0,0,-1,0,Live16x24 Player idle,Idle,False,137,0,0
+paid-check-4,08B,GroveLanternMoth,44,209,0.0,8.333,armor stop,0,0,12,0,0,0,-1,0,Melee stance 127,Attack,False,149,5,9
+paid-check-4,08B,GroveLanternMoth,45,210,16.621,16.621,armor stop,0,0,12,0,0,0,-1,0,Melee stance 127,Attack,False,149,5,9
+paid-check-4,08B,GroveLanternMoth,46,211,41.596,24.975,armor stop,0,0,12,0,0,0,-1,0,Melee stance 128,Attack,False,149,5,9
+paid-check-4,08B,GroveLanternMoth,47,212,58.245,16.649,armor stop,0,0,12,0,0,0,-1,0,Melee stance 128,Attack,False,149,5,9
+paid-check-4,08B,GroveLanternMoth,48,213,74.057,15.812,armor stop,1,2,12,0,0,0,-1,0,Melee stance 128,Attack,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,49,214,91.622,17.565,armor stop,1,2,12,0,0,0,-1,0,Melee stance 128,Attack,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,50,215,108.279,16.657,armor stop,2,2,12,0,0,0,-1,0,Melee stance 119,Attack,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,51,216,124.93,16.651,armor stop,2,2,12,0,0,0,-1,0,Melee stance 119,Attack,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,52,217,141.602,16.671,armor stop,2,2,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,53,218,158.274,16.672,armor stop,2,2,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+paid-check-4,08B,GroveLanternMoth,54,219,174.941,16.667,armor stop,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-check-4,08B,GroveLanternMoth,55,220,191.631,16.689,armor stop,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-check-4,08B,GroveLanternMoth,56,221,208.297,16.667,armor stop,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-check-4,08B,GroveLanternMoth,57,222,233.306,25.009,armor stop,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+paid-check-4,08B,GroveLanternMoth,58,223,250.008,16.702,armor stop,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+paid-check-4,08B,GroveLanternMoth,59,224,266.241,16.233,armor stop,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+paid-check-4,08B,GroveLanternMoth,60,225,283.331,17.09,armor stop,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+paid-check-4,08B,GroveLanternMoth,61,226,299.294,15.962,armor stop,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+paid-bat,09A,CaveBat,14,180,0.0,16.641,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+paid-bat,09A,CaveBat,15,181,58.338,58.338,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+paid-bat,09A,CaveBat,16,182,66.671,8.333,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+paid-bat,09A,CaveBat,17,183,83.338,16.667,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+paid-bat,09A,CaveBat,18,184,91.656,8.318,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+paid-bat,09A,CaveBat,19,185,99.881,8.225,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+paid-bat,09A,CaveBat,20,186,115.868,15.987,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,121,0,0
+paid-bat,09A,CaveBat,21,187,124.998,9.13,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,121,0,0
+paid-bat,09A,CaveBat,22,188,141.659,16.661,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+paid-bat,09A,CaveBat,23,189,150.001,8.342,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+paid-bat,09A,CaveBat,24,190,158.336,8.335,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+paid-bat,09A,CaveBat,25,191,182.547,24.211,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-bat,09A,CaveBat,26,192,200.014,17.467,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-bat,09A,CaveBat,27,193,216.036,16.023,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+paid-bat,09A,CaveBat,28,194,233.318,17.282,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-bat,09A,CaveBat,29,195,250.015,16.696,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-bat,09A,CaveBat,30,196,266.673,16.659,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-bat,09A,CaveBat,31,197,275.006,8.333,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-bat,09A,CaveBat,32,198,299.979,24.973,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+paid-spider,10A,GiantSpider,20,213,0.0,8.333,damage,0,0,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,136,4,7
+paid-spider,10A,GiantSpider,21,214,49.925,49.925,damage,0,0,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,136,4,7
+paid-spider,10A,GiantSpider,22,215,66.583,16.658,damage,1,1,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,0,1
+paid-spider,10A,GiantSpider,23,216,74.266,7.683,damage,1,1,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,0,1
+paid-spider,10A,GiantSpider,24,217,83.255,8.989,damage,1,1,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,0,1
+paid-spider,10A,GiantSpider,25,218,91.575,8.32,damage,1,1,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,0,1
+paid-spider,10A,GiantSpider,26,219,99.236,7.661,damage,1,1,11,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,0,1
+paid-spider,10A,GiantSpider,27,220,108.251,9.015,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,123,0,0
+paid-spider,10A,GiantSpider,28,221,115.869,7.617,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,123,0,0
+paid-spider,10A,GiantSpider,29,222,124.918,9.049,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,123,0,0
+paid-spider,10A,GiantSpider,30,223,133.251,8.333,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,123,0,0
+paid-spider,10A,GiantSpider,31,224,141.59,8.339,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,123,0,0
+paid-spider,10A,GiantSpider,32,225,149.902,8.312,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,123,0,0
+paid-spider,10A,GiantSpider,33,226,158.236,8.334,damage,2,2,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,123,0,0
+paid-spider,10A,GiantSpider,34,227,166.548,8.312,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,35,228,183.243,16.694,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,36,229,191.576,8.333,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,37,230,199.923,8.347,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,38,231,208.239,8.317,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,39,232,216.393,8.153,damage,3,3,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,136,0,0
+paid-spider,10A,GiantSpider,40,233,224.911,8.518,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,41,234,233.296,8.385,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,42,235,241.646,8.35,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,43,236,258.344,16.698,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,44,237,266.669,8.326,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,45,238,275.003,8.333,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,46,239,283.297,8.295,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,47,240,291.631,8.333,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0
+paid-spider,10A,GiantSpider,48,241,299.559,7.928,damage,4,4,11,0,0,0,-1,0,Live16x24 Player idle,Idle,False,131,0,0

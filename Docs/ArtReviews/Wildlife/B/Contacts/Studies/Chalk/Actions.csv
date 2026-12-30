@@ -1,0 +1,4 @@
+run,label,animal,field,dx,dy,ambience,frames,decision,actions,melee,damage,actorSamples,phases,unseen,lost,restoredMs,gap,initial,initialNear,source
+bplain,08CE,GroveLanternMoth,Overworld.2.3.0,1,0,dry,92,damage,1,2,2,25,0 1 2 3 4,,0,308.35,41.665,18,24,grove_lantern_moth
+bplain,08CM,GroveLanternMoth,Overworld.2.3.0,-1,0,dry,92,miss,1,0,0,16,0 1 2 3 4,,0,608.25,58.288,0,0,grove_lantern_moth
+bplain,08CW,GroveLanternMoth,Overworld.2.3.0,-1,0,dry,92,damage,1,2,2,23,0 1 2 3 4,,0,300.1,50.104,2,7,grove_lantern_moth

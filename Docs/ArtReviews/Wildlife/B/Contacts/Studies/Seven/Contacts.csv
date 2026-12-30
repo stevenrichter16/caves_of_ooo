@@ -1,0 +1,329 @@
+run,case,actor,sample,frame,gameMs,timeStep,action,phase,cel,row,flip,tx,ty,dx,dy,body,targetState,targetFlip,opaqueArea,projectedOverlap,nearOne
+bcavern,09UE,CaveBat,18,257,0.0,24.385,damage,0,0,10,1,0,0,1,0,Live16x24 Player hurt,Hurt,False,149,4,10
+bcavern,09UE,CaveBat,19,258,25.614,25.614,damage,0,0,10,1,0,0,1,0,Live16x24 Player hurt,Hurt,False,149,4,10
+bcavern,09UE,CaveBat,20,259,50.633,25.019,damage,0,0,10,1,0,0,1,0,Live16x24 Player hurt,Hurt,False,149,4,10
+bcavern,09UE,CaveBat,21,260,67.156,16.523,damage,1,1,10,1,0,0,1,0,Live16x24 Player hurt,Hurt,False,132,2,7
+bcavern,09UE,CaveBat,22,261,91.516,24.361,damage,1,1,10,1,0,0,1,0,Live16x24 Player hurt,Hurt,False,132,2,7
+bcavern,09UE,CaveBat,23,262,100.688,9.171,damage,1,1,10,1,0,0,1,0,Live16x24 Player idle,Hurt,False,132,2,7
+bcavern,09UE,CaveBat,24,263,125.622,24.934,damage,2,2,10,1,0,0,1,0,Live16x24 Player idle,Hurt,False,121,0,0
+bcavern,09UE,CaveBat,25,264,150.687,25.065,damage,2,2,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,121,0,0
+bcavern,09UE,CaveBat,26,265,167.274,16.588,damage,3,3,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UE,CaveBat,27,266,175.523,8.249,damage,3,3,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UE,CaveBat,28,267,208.626,33.103,damage,3,3,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UE,CaveBat,29,268,225.611,16.984,damage,4,4,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UE,CaveBat,30,269,241.664,16.054,damage,4,4,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UE,CaveBat,31,270,283.951,42.287,damage,4,4,10,1,0,0,1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UM,CaveBat,18,360,0.0,25.408,miss,0,5,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,120,0,0
+bcavern,09UM,CaveBat,19,361,24.872,24.872,miss,0,5,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,120,0,0
+bcavern,09UM,CaveBat,20,362,49.992,25.12,miss,0,5,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,120,0,0
+bcavern,09UM,CaveBat,21,363,66.669,16.677,miss,1,6,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,117,0,0
+bcavern,09UM,CaveBat,22,364,83.335,16.666,miss,1,6,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,117,0,0
+bcavern,09UM,CaveBat,23,365,99.995,16.66,miss,1,6,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,117,0,0
+bcavern,09UM,CaveBat,24,366,125.001,25.006,miss,2,2,10,0,1,0,-1,0,Live16x24 Player idle,Idle,False,121,0,0
+bcavern,09UM,CaveBat,25,367,166.649,41.648,miss,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UM,CaveBat,26,368,182.555,15.906,miss,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UM,CaveBat,27,369,199.993,17.438,miss,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UM,CaveBat,28,370,224.972,24.979,miss,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UM,CaveBat,29,371,241.664,16.692,miss,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UM,CaveBat,30,372,258.323,16.659,miss,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UM,CaveBat,31,373,291.695,33.372,miss,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UM,CaveBat,32,374,299.544,7.849,miss,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UW,CaveBat,18,154,0.0,25.014,damage,0,0,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,149,3,8
+bcavern,09UW,CaveBat,19,155,8.333,8.333,damage,0,0,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,149,3,8
+bcavern,09UW,CaveBat,20,156,58.291,49.958,damage,0,0,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,149,3,8
+bcavern,09UW,CaveBat,21,157,66.632,8.341,damage,1,1,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,2,7
+bcavern,09UW,CaveBat,22,158,74.966,8.333,damage,1,1,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,2,7
+bcavern,09UW,CaveBat,23,159,91.211,16.245,damage,1,1,10,0,0,0,-1,0,Live16x24 Player hurt,Hurt,False,132,2,7
+bcavern,09UW,CaveBat,24,160,116.64,25.43,damage,2,2,10,0,0,0,-1,0,Live16x24 Player idle,Hurt,False,121,0,0
+bcavern,09UW,CaveBat,25,161,141.651,25.011,damage,2,2,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,121,0,0
+bcavern,09UW,CaveBat,26,162,149.962,8.311,damage,2,2,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,121,0,0
+bcavern,09UW,CaveBat,27,163,157.832,7.871,damage,2,2,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,121,0,0
+bcavern,09UW,CaveBat,28,164,183.301,25.469,damage,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UW,CaveBat,29,165,191.527,8.226,damage,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UW,CaveBat,30,166,200.001,8.475,damage,3,3,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,101,0,0
+bcavern,09UW,CaveBat,31,167,224.963,24.962,damage,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UW,CaveBat,32,168,233.302,8.339,damage,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UW,CaveBat,33,169,266.671,33.369,damage,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UW,CaveBat,34,170,274.956,8.285,damage,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+bcavern,09UW,CaveBat,35,171,291.178,16.222,damage,4,4,10,0,0,0,-1,0,Live16x24 Player idle,Idle,False,108,0,0
+beast,06E,BrittleHound,18,154,0.0,16.689,damage,0,0,7,1,0,0,1,0,Peat Works traveler 4,Hurt,False,148,20,26
+beast,06E,BrittleHound,19,155,41.727,41.727,damage,0,0,7,1,0,0,1,0,Peat Works traveler 4,Hurt,False,148,20,26
+beast,06E,BrittleHound,20,156,108.379,66.652,damage,2,2,7,1,0,0,1,0,Peat Works traveler 0,Hurt,False,103,0,0
+beast,06E,BrittleHound,21,157,125.024,16.645,damage,2,2,7,1,0,0,1,0,Peat Works traveler 0,Hurt,False,103,0,0
+beast,06E,BrittleHound,22,158,133.292,8.268,damage,2,2,7,1,0,0,1,0,Peat Works traveler 0,Hurt,False,103,0,0
+beast,06E,BrittleHound,23,159,149.993,16.7,damage,2,2,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,103,0,0
+beast,06E,BrittleHound,24,160,191.663,41.671,damage,3,3,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,116,0,0
+beast,06E,BrittleHound,25,161,199.997,8.333,damage,3,3,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,116,0,0
+beast,06E,BrittleHound,26,162,241.647,41.65,damage,4,4,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,107,0,0
+beast,06E,BrittleHound,27,163,249.968,8.321,damage,4,4,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,107,0,0
+beast,06E,BrittleHound,28,164,258.297,8.329,damage,4,4,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,107,0,0
+beast,06E,BrittleHound,29,165,275.001,16.705,damage,4,4,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,107,0,0
+beast,06E,BrittleHound,30,166,291.331,16.329,damage,4,4,7,1,0,0,1,0,Peat Works traveler 0,Idle,False,107,0,0
+beast,07E,SimaSteward,18,257,0.0,58.662,damage,0,0,8,1,0,0,1,0,Peat Works traveler 4,Hurt,False,159,18,23
+beast,07E,SimaSteward,19,258,8.333,8.333,damage,0,0,8,1,0,0,1,0,Peat Works traveler 4,Hurt,False,159,18,23
+beast,07E,SimaSteward,20,259,49.973,41.639,damage,0,0,8,1,0,0,1,0,Peat Works traveler 4,Hurt,False,159,18,23
+beast,07E,SimaSteward,21,260,91.485,41.513,damage,1,1,8,1,0,0,1,0,Peat Works traveler 4,Hurt,False,145,19,24
+beast,07E,SimaSteward,22,261,108.269,16.784,damage,2,2,8,1,0,0,1,0,Peat Works traveler 0,Hurt,False,137,0,0
+beast,07E,SimaSteward,23,262,124.647,16.378,damage,2,2,8,1,0,0,1,0,Peat Works traveler 0,Hurt,False,137,0,0
+beast,07E,SimaSteward,24,263,132.991,8.344,damage,2,2,8,1,0,0,1,0,Peat Works traveler 0,Hurt,False,137,0,0
+beast,07E,SimaSteward,25,264,166.613,33.622,damage,3,3,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,125,0,0
+beast,07E,SimaSteward,26,265,183.295,16.682,damage,3,3,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,125,0,0
+beast,07E,SimaSteward,27,266,191.592,8.297,damage,3,3,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,125,0,0
+beast,07E,SimaSteward,28,267,216.618,25.026,damage,3,3,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,125,0,0
+beast,07E,SimaSteward,29,268,224.952,8.333,damage,4,12,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,124,0,0
+beast,07E,SimaSteward,30,269,233.064,8.112,damage,4,12,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,124,0,0
+beast,07E,SimaSteward,31,270,241.619,8.555,damage,4,12,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,124,0,0
+beast,07E,SimaSteward,32,271,257.985,16.366,damage,4,12,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,124,0,0
+beast,07E,SimaSteward,33,272,266.62,8.635,damage,4,12,8,1,0,0,1,0,Peat Works traveler 0,Idle,False,124,0,0
+beast,08E,GroveLanternMoth,18,360,0.0,16.687,damage,0,0,12,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,24
+beast,08E,GroveLanternMoth,19,361,41.7,41.7,damage,0,0,12,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,24
+beast,08E,GroveLanternMoth,20,362,83.323,41.623,damage,1,1,12,1,0,0,1,0,Peat Works traveler 4,Hurt,False,129,18,23
+beast,08E,GroveLanternMoth,21,363,108.33,25.007,damage,2,2,12,1,0,0,1,0,Peat Works traveler 0,Hurt,False,106,0,0
+beast,08E,GroveLanternMoth,22,364,133.336,25.006,damage,2,2,12,1,0,0,1,0,Peat Works traveler 0,Hurt,False,106,0,0
+beast,08E,GroveLanternMoth,23,365,141.669,8.333,damage,2,2,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,106,0,0
+beast,08E,GroveLanternMoth,24,366,150.011,8.341,damage,2,2,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,106,0,0
+beast,08E,GroveLanternMoth,25,367,208.321,58.31,damage,3,3,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,08E,GroveLanternMoth,26,368,216.654,8.333,damage,3,3,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,08E,GroveLanternMoth,27,369,224.996,8.342,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,08E,GroveLanternMoth,28,370,233.33,8.334,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,08E,GroveLanternMoth,29,371,241.644,8.313,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,08E,GroveLanternMoth,30,372,250.002,8.358,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,08E,GroveLanternMoth,31,373,266.33,16.328,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,08E,GroveLanternMoth,32,374,283.319,16.989,damage,4,4,12,1,0,0,1,0,Peat Works traveler 0,Idle,False,110,0,0
+beast,09E,CaveBat,18,463,0.0,42.11,damage,0,0,10,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,25
+beast,09E,CaveBat,19,464,41.215,41.215,damage,0,0,10,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,25
+beast,09E,CaveBat,20,465,50.005,8.79,damage,0,0,10,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,25
+beast,09E,CaveBat,21,466,83.321,33.316,damage,1,1,10,1,0,0,1,0,Peat Works traveler 4,Hurt,False,132,14,20
+beast,09E,CaveBat,22,467,91.622,8.301,damage,1,1,10,1,0,0,1,0,Peat Works traveler 4,Hurt,False,132,14,20
+beast,09E,CaveBat,23,468,108.306,16.684,damage,2,2,10,1,0,0,1,0,Peat Works traveler 0,Hurt,False,121,0,0
+beast,09E,CaveBat,24,469,141.021,32.715,damage,2,2,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,121,0,0
+beast,09E,CaveBat,25,470,158.309,17.288,damage,2,2,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,121,0,0
+beast,09E,CaveBat,26,471,166.188,7.879,damage,3,3,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,101,0,0
+beast,09E,CaveBat,27,472,183.336,17.148,damage,3,3,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,101,0,0
+beast,09E,CaveBat,28,473,199.966,16.63,damage,3,3,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,101,0,0
+beast,09E,CaveBat,29,474,208.271,8.305,damage,3,3,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,101,0,0
+beast,09E,CaveBat,30,475,224.37,16.099,damage,4,4,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,09E,CaveBat,31,476,233.352,8.983,damage,4,4,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,09E,CaveBat,32,477,249.974,16.622,damage,4,4,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,09E,CaveBat,33,478,283.367,33.393,damage,4,4,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,09E,CaveBat,34,479,299.954,16.587,damage,4,4,10,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+beast,10E,GiantSpider,18,566,0.0,49.806,damage,0,0,11,1,0,0,1,0,Peat Works traveler 4,Hurt,False,136,18,27
+beast,10E,GiantSpider,19,567,50.229,50.229,damage,0,0,11,1,0,0,1,0,Peat Works traveler 4,Hurt,False,136,18,27
+beast,10E,GiantSpider,20,568,58.534,8.304,damage,0,0,11,1,0,0,1,0,Peat Works traveler 4,Hurt,False,136,18,27
+beast,10E,GiantSpider,21,569,83.589,25.056,damage,1,1,11,1,0,0,1,0,Peat Works traveler 4,Hurt,False,132,11,17
+beast,10E,GiantSpider,22,570,91.856,8.266,damage,1,1,11,1,0,0,1,0,Peat Works traveler 4,Hurt,False,132,11,17
+beast,10E,GiantSpider,23,571,116.884,25.028,damage,2,2,11,1,0,0,1,0,Peat Works traveler 0,Hurt,False,123,0,0
+beast,10E,GiantSpider,24,572,158.555,41.672,damage,2,2,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,123,0,0
+beast,10E,GiantSpider,25,573,166.482,7.927,damage,3,3,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,136,0,0
+beast,10E,GiantSpider,26,574,191.892,25.41,damage,3,3,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,136,0,0
+beast,10E,GiantSpider,27,575,208.556,16.664,damage,3,3,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,136,0,0
+beast,10E,GiantSpider,28,576,216.844,8.288,damage,3,3,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,136,0,0
+beast,10E,GiantSpider,29,577,233.542,16.698,damage,4,4,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,131,0,0
+beast,10E,GiantSpider,30,578,250.005,16.463,damage,4,4,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,131,0,0
+beast,10E,GiantSpider,31,579,266.885,16.88,damage,4,4,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,131,0,0
+beast,10E,GiantSpider,32,580,275.204,8.319,damage,4,4,11,1,0,0,1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,06MW,BrittleHound,18,154,0.0,8.329,miss,0,5,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,19,155,83.348,83.348,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+bmiss-west,06MW,BrittleHound,20,156,91.682,8.333,miss,1,6,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+bmiss-west,06MW,BrittleHound,21,157,108.323,16.641,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bmiss-west,06MW,BrittleHound,22,158,116.656,8.333,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bmiss-west,06MW,BrittleHound,23,159,133.355,16.698,miss,2,13,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bmiss-west,06MW,BrittleHound,24,160,175.033,41.679,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,25,161,183.367,8.333,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,26,162,191.687,8.32,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,27,163,208.157,16.47,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,28,164,216.49,8.333,miss,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,06MW,BrittleHound,29,165,233.326,16.836,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bmiss-west,06MW,BrittleHound,30,166,250.014,16.688,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bmiss-west,06MW,BrittleHound,31,167,258.347,8.333,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bmiss-west,06MW,BrittleHound,32,168,275.005,16.657,miss,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bmiss-west,07MW,SimaSteward,18,257,0.0,66.651,miss,0,5,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bmiss-west,07MW,SimaSteward,19,258,66.384,66.384,miss,1,6,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,99,0,0
+bmiss-west,07MW,SimaSteward,20,259,83.35,16.966,miss,1,6,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,99,0,0
+bmiss-west,07MW,SimaSteward,21,260,91.683,8.333,miss,1,6,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,99,0,0
+bmiss-west,07MW,SimaSteward,22,261,115.811,24.127,miss,2,13,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,133,0,0
+bmiss-west,07MW,SimaSteward,23,262,133.355,17.545,miss,2,13,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,133,0,0
+bmiss-west,07MW,SimaSteward,24,263,141.689,8.333,miss,2,13,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,133,0,0
+bmiss-west,07MW,SimaSteward,25,264,183.39,41.701,miss,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bmiss-west,07MW,SimaSteward,26,265,200.067,16.677,miss,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bmiss-west,07MW,SimaSteward,27,266,216.679,16.612,miss,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bmiss-west,07MW,SimaSteward,28,267,233.163,16.484,miss,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bmiss-west,07MW,SimaSteward,29,268,250.01,16.847,miss,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bmiss-west,07MW,SimaSteward,30,269,266.674,16.663,miss,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bmiss-west,07MW,SimaSteward,31,270,283.019,16.346,miss,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bmiss-west,07MW,SimaSteward,32,271,291.353,8.333,miss,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bmiss-west,08MW,GroveLanternMoth,18,360,0.0,41.911,miss,0,5,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,08MW,GroveLanternMoth,19,361,8.333,8.333,miss,0,5,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,08MW,GroveLanternMoth,20,362,57.325,48.992,miss,0,5,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,08MW,GroveLanternMoth,21,363,75.006,17.681,miss,1,6,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,113,0,0
+bmiss-west,08MW,GroveLanternMoth,22,364,91.681,16.676,miss,1,6,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,113,0,0
+bmiss-west,08MW,GroveLanternMoth,23,365,100.015,8.333,miss,1,6,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,113,0,0
+bmiss-west,08MW,GroveLanternMoth,24,366,140.673,40.659,miss,2,2,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+bmiss-west,08MW,GroveLanternMoth,25,367,158.09,17.417,miss,2,2,12,0,1,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+bmiss-west,08MW,GroveLanternMoth,26,368,166.424,8.333,miss,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,08MW,GroveLanternMoth,27,369,173.996,7.572,miss,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,08MW,GroveLanternMoth,28,370,208.262,34.266,miss,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,08MW,GroveLanternMoth,29,371,215.664,7.402,miss,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,08MW,GroveLanternMoth,30,372,224.746,9.082,miss,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bmiss-west,08MW,GroveLanternMoth,31,373,240.739,15.993,miss,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bmiss-west,08MW,GroveLanternMoth,32,374,258.343,17.604,miss,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bmiss-west,09MW,CaveBat,18,463,0.0,66.691,miss,0,5,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,120,0,0
+bmiss-west,09MW,CaveBat,19,464,33.323,33.323,miss,0,5,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,120,0,0
+bmiss-west,09MW,CaveBat,20,465,49.992,16.668,miss,0,5,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,120,0,0
+bmiss-west,09MW,CaveBat,21,466,66.606,16.614,miss,1,6,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,117,0,0
+bmiss-west,09MW,CaveBat,22,467,82.812,16.207,miss,1,6,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,117,0,0
+bmiss-west,09MW,CaveBat,23,468,99.993,17.181,miss,1,6,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,117,0,0
+bmiss-west,09MW,CaveBat,24,469,141.491,41.498,miss,2,2,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+bmiss-west,09MW,CaveBat,25,470,149.994,8.503,miss,2,2,10,0,1,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+bmiss-west,09MW,CaveBat,26,471,165.87,15.876,miss,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bmiss-west,09MW,CaveBat,27,472,183.326,17.456,miss,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bmiss-west,09MW,CaveBat,28,473,233.41,50.084,miss,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,09MW,CaveBat,29,474,266.686,33.276,miss,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,09MW,CaveBat,30,475,274.997,8.311,miss,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,09MW,CaveBat,31,476,291.717,16.72,miss,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bmiss-west,10MW,GiantSpider,18,566,0.0,41.659,miss,0,5,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,112,0,0
+bmiss-west,10MW,GiantSpider,19,567,41.661,41.661,miss,0,5,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,112,0,0
+bmiss-west,10MW,GiantSpider,20,568,58.337,16.676,miss,0,5,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,112,0,0
+bmiss-west,10MW,GiantSpider,21,569,75.002,16.665,miss,1,6,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,122,0,0
+bmiss-west,10MW,GiantSpider,22,570,91.654,16.653,miss,1,6,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,122,0,0
+bmiss-west,10MW,GiantSpider,23,571,108.328,16.674,miss,2,2,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,123,0,0
+bmiss-west,10MW,GiantSpider,24,572,149.995,41.666,miss,2,2,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,123,0,0
+bmiss-west,10MW,GiantSpider,25,573,175.001,25.007,miss,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bmiss-west,10MW,GiantSpider,26,574,191.657,16.656,miss,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bmiss-west,10MW,GiantSpider,27,575,199.998,8.341,miss,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bmiss-west,10MW,GiantSpider,28,576,216.598,16.6,miss,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bmiss-west,10MW,GiantSpider,29,577,233.337,16.739,miss,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,10MW,GiantSpider,30,578,250.007,16.67,miss,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,10MW,GiantSpider,31,579,266.031,16.024,miss,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bmiss-west,10MW,GiantSpider,32,580,283.356,17.325,miss,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bplain,08CE,GroveLanternMoth,18,257,0.0,33.354,damage,0,0,9,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,24
+bplain,08CE,GroveLanternMoth,19,258,33.333,33.333,damage,0,0,9,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,24
+bplain,08CE,GroveLanternMoth,20,259,58.334,25.002,damage,0,0,9,1,0,0,1,0,Peat Works traveler 4,Hurt,False,149,18,24
+bplain,08CE,GroveLanternMoth,21,260,75.008,16.674,damage,1,1,9,1,0,0,1,0,Peat Works traveler 4,Hurt,False,129,18,23
+bplain,08CE,GroveLanternMoth,22,261,100.001,24.992,damage,1,1,9,1,0,0,1,0,Peat Works traveler 0,Hurt,False,129,18,23
+bplain,08CE,GroveLanternMoth,23,262,108.307,8.306,damage,2,2,9,1,0,0,1,0,Peat Works traveler 0,Hurt,False,106,0,0
+bplain,08CE,GroveLanternMoth,24,263,141.654,33.347,damage,2,2,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,106,0,0
+bplain,08CE,GroveLanternMoth,25,264,158.322,16.668,damage,2,2,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,106,0,0
+bplain,08CE,GroveLanternMoth,26,265,166.644,8.321,damage,3,3,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CE,GroveLanternMoth,27,266,174.98,8.337,damage,3,3,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CE,GroveLanternMoth,28,267,200.029,25.049,damage,3,3,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CE,GroveLanternMoth,29,268,208.331,8.302,damage,3,3,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CE,GroveLanternMoth,30,269,216.544,8.213,damage,3,3,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CE,GroveLanternMoth,31,270,240.997,24.453,damage,4,4,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CE,GroveLanternMoth,32,271,250.082,9.085,damage,4,4,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CE,GroveLanternMoth,33,272,299.985,49.903,damage,4,4,9,1,0,0,1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CM,GroveLanternMoth,18,360,0.0,41.672,miss,0,5,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bplain,08CM,GroveLanternMoth,19,361,33.318,33.318,miss,0,5,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bplain,08CM,GroveLanternMoth,20,362,49.981,16.663,miss,0,5,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bplain,08CM,GroveLanternMoth,21,363,57.649,7.668,miss,0,5,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bplain,08CM,GroveLanternMoth,22,364,74.976,17.327,miss,1,6,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,113,0,0
+bplain,08CM,GroveLanternMoth,23,365,91.653,16.677,miss,1,6,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,113,0,0
+bplain,08CM,GroveLanternMoth,24,366,141.656,50.003,miss,2,2,9,0,1,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+bplain,08CM,GroveLanternMoth,25,367,166.655,24.998,miss,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CM,GroveLanternMoth,26,368,174.983,8.328,miss,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CM,GroveLanternMoth,27,369,190.985,16.003,miss,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CM,GroveLanternMoth,28,370,216.657,25.672,miss,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CM,GroveLanternMoth,29,371,224.965,8.308,miss,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CM,GroveLanternMoth,30,372,241.641,16.676,miss,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CM,GroveLanternMoth,31,373,291.677,50.036,miss,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CM,GroveLanternMoth,32,374,299.962,8.285,miss,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CW,GroveLanternMoth,18,154,0.0,42.541,damage,0,0,9,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,2,7
+bplain,08CW,GroveLanternMoth,19,155,57.695,57.695,damage,0,0,9,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,2,7
+bplain,08CW,GroveLanternMoth,20,156,83.416,25.721,damage,1,1,9,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,7
+bplain,08CW,GroveLanternMoth,21,157,99.471,16.055,damage,1,1,9,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,7
+bplain,08CW,GroveLanternMoth,22,158,124.181,24.71,damage,2,2,9,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,106,0,0
+bplain,08CW,GroveLanternMoth,23,159,132.878,8.697,damage,2,2,9,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,106,0,0
+bplain,08CW,GroveLanternMoth,24,160,174.12,41.242,damage,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CW,GroveLanternMoth,25,161,199.164,25.043,damage,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CW,GroveLanternMoth,26,162,216.144,16.98,damage,3,3,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bplain,08CW,GroveLanternMoth,27,163,232.772,16.628,damage,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CW,GroveLanternMoth,28,164,258.316,25.544,damage,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CW,GroveLanternMoth,29,165,274.077,15.761,damage,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bplain,08CW,GroveLanternMoth,30,166,290.966,16.89,damage,4,4,9,0,0,0,-1,0,Peat Works traveler 0,Idle,False,119,0,0
+bwest,06W,BrittleHound,18,154,0.0,41.698,damage,0,0,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,148,3,9
+bwest,06W,BrittleHound,19,155,58.257,58.257,damage,0,0,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,148,3,9
+bwest,06W,BrittleHound,20,156,66.663,8.405,damage,1,1,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,5
+bwest,06W,BrittleHound,21,157,74.259,7.596,damage,1,1,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,5
+bwest,06W,BrittleHound,22,158,83.39,9.132,damage,1,1,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,5
+bwest,06W,BrittleHound,23,159,91.643,8.253,damage,1,1,7,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,5
+bwest,06W,BrittleHound,24,160,133.339,41.696,damage,2,2,7,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,103,0,0
+bwest,06W,BrittleHound,25,161,141.06,7.721,damage,2,2,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+bwest,06W,BrittleHound,26,162,149.982,8.922,damage,2,2,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+bwest,06W,BrittleHound,27,163,158.305,8.323,damage,2,2,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,103,0,0
+bwest,06W,BrittleHound,28,164,165.914,7.609,damage,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bwest,06W,BrittleHound,29,165,183.31,17.395,damage,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bwest,06W,BrittleHound,30,166,191.64,8.33,damage,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bwest,06W,BrittleHound,31,167,199.977,8.338,damage,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bwest,06W,BrittleHound,32,168,208.298,8.321,damage,3,3,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,116,0,0
+bwest,06W,BrittleHound,33,169,241.652,33.354,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,06W,BrittleHound,34,170,249.97,8.318,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,06W,BrittleHound,35,171,258.009,8.039,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,06W,BrittleHound,36,172,275.039,17.03,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,06W,BrittleHound,37,173,283.297,8.258,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,06W,BrittleHound,38,174,290.956,7.659,damage,4,12,7,0,0,0,-1,0,Peat Works traveler 0,Idle,False,97,0,0
+bwest,07W,SimaSteward,18,257,0.0,41.674,damage,0,0,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,159,4,8
+bwest,07W,SimaSteward,19,258,41.672,41.672,damage,0,0,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,159,4,8
+bwest,07W,SimaSteward,20,259,58.345,16.673,damage,0,0,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,159,4,8
+bwest,07W,SimaSteward,21,260,74.994,16.649,damage,1,1,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,145,6,9
+bwest,07W,SimaSteward,22,261,83.306,8.312,damage,1,1,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,145,6,9
+bwest,07W,SimaSteward,23,262,99.205,15.899,damage,1,1,8,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,145,6,9
+bwest,07W,SimaSteward,24,263,133.321,34.116,damage,2,2,8,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,137,0,0
+bwest,07W,SimaSteward,25,264,141.659,8.338,damage,2,2,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,26,265,158.275,16.616,damage,2,2,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,27,266,166.661,8.387,damage,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bwest,07W,SimaSteward,28,267,174.98,8.319,damage,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bwest,07W,SimaSteward,29,268,191.655,16.675,damage,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bwest,07W,SimaSteward,30,269,199.711,8.056,damage,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bwest,07W,SimaSteward,31,270,216.656,16.945,damage,3,3,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,125,0,0
+bwest,07W,SimaSteward,32,271,224.977,8.321,damage,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,33,272,258.331,33.354,damage,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,34,273,283.324,24.993,damage,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,35,274,291.637,8.313,damage,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,07W,SimaSteward,36,275,299.979,8.342,damage,4,4,8,0,0,0,-1,0,Peat Works traveler 0,Idle,False,137,0,0
+bwest,08W,GroveLanternMoth,18,360,0.0,42.229,damage,0,0,12,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,2,7
+bwest,08W,GroveLanternMoth,19,361,49.282,49.282,damage,0,0,12,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,2,7
+bwest,08W,GroveLanternMoth,20,362,66.782,17.5,damage,1,1,12,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,7
+bwest,08W,GroveLanternMoth,21,363,74.99,8.209,damage,1,1,12,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,129,2,7
+bwest,08W,GroveLanternMoth,22,364,100.04,25.049,damage,1,1,12,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,129,2,7
+bwest,08W,GroveLanternMoth,23,365,108.345,8.305,damage,2,2,12,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,106,0,0
+bwest,08W,GroveLanternMoth,24,366,150.013,41.668,damage,2,2,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,106,0,0
+bwest,08W,GroveLanternMoth,25,367,166.628,16.614,damage,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,08W,GroveLanternMoth,26,368,174.986,8.359,damage,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,08W,GroveLanternMoth,27,369,191.677,16.691,damage,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,08W,GroveLanternMoth,28,370,208.344,16.667,damage,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,08W,GroveLanternMoth,29,371,216.653,8.309,damage,3,3,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,08W,GroveLanternMoth,30,372,224.987,8.334,damage,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bwest,08W,GroveLanternMoth,31,373,258.354,33.367,damage,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bwest,08W,GroveLanternMoth,32,374,275.011,16.658,damage,4,4,12,0,0,0,-1,0,Peat Works traveler 0,Idle,False,110,0,0
+bwest,09W,CaveBat,18,463,0.0,34.125,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+bwest,09W,CaveBat,19,464,33.322,33.322,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+bwest,09W,CaveBat,20,465,49.982,16.66,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+bwest,09W,CaveBat,21,466,58.317,8.334,damage,0,0,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,149,1,7
+bwest,09W,CaveBat,22,467,75.032,16.715,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+bwest,09W,CaveBat,23,468,83.31,8.278,damage,1,1,10,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,1,4
+bwest,09W,CaveBat,24,469,116.485,33.174,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,121,0,0
+bwest,09W,CaveBat,25,470,141.652,25.168,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+bwest,09W,CaveBat,26,471,149.968,8.316,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+bwest,09W,CaveBat,27,472,158.3,8.332,damage,2,2,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,121,0,0
+bwest,09W,CaveBat,28,473,183.397,25.097,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bwest,09W,CaveBat,29,474,191.64,8.243,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bwest,09W,CaveBat,30,475,199.981,8.341,damage,3,3,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,101,0,0
+bwest,09W,CaveBat,31,476,233.313,33.332,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,09W,CaveBat,32,477,241.602,8.289,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,09W,CaveBat,33,478,283.324,41.722,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,09W,CaveBat,34,479,291.655,8.331,damage,4,4,10,0,0,0,-1,0,Peat Works traveler 0,Idle,False,108,0,0
+bwest,10W,GiantSpider,18,566,0.0,40.718,damage,0,0,11,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,136,2,4
+bwest,10W,GiantSpider,19,567,42.547,42.547,damage,0,0,11,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,136,2,4
+bwest,10W,GiantSpider,20,568,67.544,24.997,damage,1,1,11,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,0,1
+bwest,10W,GiantSpider,21,569,75.841,8.297,damage,1,1,11,0,0,0,-1,0,Peat Works traveler 4,Hurt,False,132,0,1
+bwest,10W,GiantSpider,22,570,100.884,25.043,damage,1,1,11,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,132,0,1
+bwest,10W,GiantSpider,23,571,109.177,8.293,damage,2,2,11,0,0,0,-1,0,Peat Works traveler 0,Hurt,False,123,0,0
+bwest,10W,GiantSpider,24,572,150.866,41.69,damage,2,2,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,123,0,0
+bwest,10W,GiantSpider,25,573,175.2,24.334,damage,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bwest,10W,GiantSpider,26,574,184.286,9.085,damage,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bwest,10W,GiantSpider,27,575,192.507,8.222,damage,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bwest,10W,GiantSpider,28,576,217.538,25.031,damage,3,3,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,136,0,0
+bwest,10W,GiantSpider,29,577,225.856,8.318,damage,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bwest,10W,GiantSpider,30,578,234.187,8.331,damage,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bwest,10W,GiantSpider,31,579,259.201,25.014,damage,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0
+bwest,10W,GiantSpider,32,580,267.524,8.323,damage,4,4,11,0,0,0,-1,0,Peat Works traveler 0,Idle,False,131,0,0

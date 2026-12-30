@@ -1,0 +1,139 @@
+case,movie_cut_s,movie_frame,event_index,sample,unity_frame,ms,tick,event,actor,target,detail,hit_receipt,player_hp_loss,player_hp
+BR7-paid-beak,0,13,0,13,202,-8.338,3610,queue,2705,,LT + LB RightArrow,,,40
+BR7-paid-beak,0,14,1,14,203,0.0,3610,attack,2705,68961,Player -> SimaSteward,,,40
+BR7-paid-beak,0,14,3,14,203,0.0,3610,message,,,You [left hand: fist] miss sima-steward!,,,40
+BR7-paid-beak,0,14,5,14,203,0.0,3618,attack,68961,2705,SimaSteward -> Player,,,40
+BR7-paid-beak,0,14,6,14,203,0.0,3618,receipt,68961,2705,SwingNatural,,,40
+BR7-paid-beak,0,14,7,14,203,0.0,3618,message,,,sima-steward hits you in the head for 1 damage! (39 HP remaining),,,39
+BR7-paid-beak,0,14,8,14,203,0.0,3618,receipt,68961,2705,HitNatural,1,,39
+BR7-paid-beak,0,14,9,14,203,0.0,3618,damage,68961,2705,,,1,39
+BR7-paid-beak,0,14,11,14,203,0.0,3620,turn,2705,,RightArrow,,,39
+BR8-paid-beak,1.0833,89,0,7,196,-16.67,3610,queue,2704,,LT + LB RightArrow,,,40
+BR8-paid-beak,1.0833,90,1,8,197,0.0,3610,attack,2704,68961,Player -> SimaSteward,,,40
+BR8-paid-beak,1.0833,90,3,8,197,0.0,3610,message,,,You [left hand: fist] miss sima-steward!,,,40
+BR8-paid-beak,1.0833,90,5,8,197,0.0,3618,attack,68961,2704,SimaSteward -> Player,,,40
+BR8-paid-beak,1.0833,90,6,8,197,0.0,3618,receipt,68961,2704,SwingNatural,,,40
+BR8-paid-beak,1.0833,90,7,8,197,0.0,3618,message,,,sima-steward hits you in the left arm for 6 damage! (34 HP remaining),,,34
+BR8-paid-beak,1.0833,90,8,8,197,0.0,3618,receipt,68961,2704,HitNatural,6,,34
+BR8-paid-beak,1.0833,90,9,8,197,0.0,3618,damage,68961,2704,,,6,34
+BR8-paid-beak,1.0833,90,11,8,197,0.0,3620,turn,2704,,RightArrow,,,34
+BR8-paid-beak-2,2.1499,150,0,12,203,-7.868,3610,queue,2705,,LT + LB RightArrow,,,40
+BR8-paid-beak-2,2.1499,151,1,13,204,0.0,3610,attack,2705,68962,Player -> SimaSteward,,,40
+BR8-paid-beak-2,2.1499,151,3,13,204,0.0,3610,message,,,You [left hand: fist] miss sima-steward!,,,40
+BR8-paid-beak-2,2.1499,151,5,13,204,0.0,3618,attack,68962,2705,SimaSteward -> Player,,,40
+BR8-paid-beak-2,2.1499,151,6,13,204,0.0,3618,receipt,68962,2705,SwingNatural,,,40
+BR8-paid-beak-2,2.1499,151,7,13,204,0.0,3618,message,,,sima-steward hits you in the right arm for 5 damage! (35 HP remaining),,,35
+BR8-paid-beak-2,2.1499,151,8,13,204,0.0,3618,receipt,68962,2705,HitNatural,5,,35
+BR8-paid-beak-2,2.1499,151,9,13,204,0.0,3618,damage,68962,2705,,,5,35
+BR8-paid-beak-2,2.1499,151,11,13,204,0.0,3620,turn,2705,,RightArrow,,,35
+BR8-paid-bat,,,0,12,171,-16.706,3610,queue,2704,,Period,,,40
+BR8-paid-bat,,,2,13,172,0.0,3619,attack,63342,2704,CaveBat -> Player,,,40
+BR8-paid-bat,,,3,13,172,0.0,3619,receipt,63342,2704,SwingNatural,,,40
+BR8-paid-bat,,,4,13,172,0.0,3619,message,,,cave bat [left hand: bite] misses you!,,,40
+BR8-paid-bat,,,6,13,172,0.0,3620,turn,2704,,Period,,,40
+BR8-paid-check-3,10.1402,648,0,11,173,-442.118,3610,queue,2708,,LT + LB RightArrow,,,40
+BR8-paid-check-3,10.1402,649,1,12,174,-433.265,3610,attack,2708,63478,Player -> GroveLanternMoth,,,40
+BR8-paid-check-3,10.1402,649,3,12,174,-433.265,3610,message,,,You [left hand: fist] miss grove lantern-moth!,,,40
+BR8-paid-check-3,10.1402,649,5,12,174,-433.265,3620,turn,2708,,RightArrow,,,40
+BR8-paid-check-3,10.1402,685,6,48,210,-8.279,3620,queue,2708,,Period,,,40
+BR8-paid-check-3,10.1402,686,7,49,211,0.0,3620,attack,63478,2708,GroveLanternMoth -> Player,,,40
+BR8-paid-check-3,10.1402,686,8,49,211,0.0,3620,receipt,63478,2708,SwingNatural,,,40
+BR8-paid-check-3,10.1402,686,9,49,211,0.0,3620,message,,,grove lantern-moth [left hand: fist] misses you!,,,40
+BR8-paid-check-3,10.1402,686,11,49,211,0.0,3630,turn,2708,,Period,,,40
+BR7-beast-10E,3.2332,232,1,18,566,0.0,3610,attack,,,,,,24
+BR7-beast-10E,3.2332,232,2,18,566,0.0,3610,receipt,,,SwingNatural,,,24
+BR7-beast-10E,3.2332,232,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] hits you in the head for 4 damage! (20 HP remaining),,,20
+BR7-beast-10E,3.2332,232,4,18,566,0.0,3610,receipt,,,HitNatural,4,,20
+BR7-beast-10E,3.2332,232,5,18,566,0.0,3610,damage,,,,,4,20
+BR7-beast-10E,3.2332,232,6,18,566,0.0,3610,message,,,You are poisoned!,,,20
+BR7-beast-10E,3.2332,232,7,18,566,0.0,3610,message,,,You are paralyzed!,,,20
+BR8-beast-10E,4.8834,324,1,18,566,0.0,3610,attack,,,,,,24
+BR8-beast-10E,4.8834,324,2,18,566,0.0,3610,receipt,,,SwingNatural,,,24
+BR8-beast-10E,4.8834,324,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] hits you in the head for 4 damage! (20 HP remaining),,,20
+BR8-beast-10E,4.8834,324,4,18,566,0.0,3610,receipt,,,HitNatural,4,,20
+BR8-beast-10E,4.8834,324,5,18,566,0.0,3610,damage,,,,,4,20
+BR8-beast-10E,4.8834,324,6,18,566,0.0,3610,message,,,You are poisoned!,,,20
+BR8-beast-10E,4.8834,324,7,18,566,0.0,3610,message,,,You are paralyzed!,,,20
+BR7-bwest-10W,,,1,18,566,0.0,3610,attack,,,,,,24
+BR7-bwest-10W,,,2,18,566,0.0,3610,receipt,,,SwingNatural,,,24
+BR7-bwest-10W,,,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] hits you in the head for 4 damage! (20 HP remaining),,,20
+BR7-bwest-10W,,,4,18,566,0.0,3610,receipt,,,HitNatural,4,,20
+BR7-bwest-10W,,,5,18,566,0.0,3610,damage,,,,,4,20
+BR7-bwest-10W,,,6,18,566,0.0,3610,message,,,You are poisoned!,,,20
+BR7-bwest-10W,,,7,18,566,0.0,3610,message,,,You are paralyzed!,,,20
+BR8-bwest-10W,6.5078,416,1,18,566,0.0,3610,attack,,,,,,24
+BR8-bwest-10W,6.5078,416,2,18,566,0.0,3610,receipt,,,SwingNatural,,,24
+BR8-bwest-10W,6.5078,416,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] hits you in the head for 4 damage! (20 HP remaining),,,20
+BR8-bwest-10W,6.5078,416,4,18,566,0.0,3610,receipt,,,HitNatural,4,,20
+BR8-bwest-10W,6.5078,416,5,18,566,0.0,3610,damage,,,,,4,20
+BR8-bwest-10W,6.5078,416,6,18,566,0.0,3610,message,,,You are poisoned!,,,20
+BR8-bwest-10W,6.5078,416,7,18,566,0.0,3610,message,,,You are paralyzed!,,,20
+BR7-paid-spider,8.0161,505,0,15,208,-7.619,3610,queue,2704,,Period,,,40
+BR7-paid-spider,8.0161,506,2,16,209,0.0,3619,attack,63371,2704,GiantSpider -> Player,,,40
+BR7-paid-spider,8.0161,506,3,16,209,0.0,3619,receipt,63371,2704,SwingNatural,,,40
+BR7-paid-spider,8.0161,506,4,16,209,0.0,3619,message,,,giant spider [left hand: fangs] hits you in the feet for 1 damage! (39 HP remaining),,,39
+BR7-paid-spider,8.0161,506,5,16,209,0.0,3619,receipt,63371,2704,HitNatural,1,,39
+BR7-paid-spider,8.0161,506,6,16,209,0.0,3619,damage,63371,2704,,,1,39
+BR7-paid-spider,8.0161,506,7,16,209,0.0,3619,message,,,You are paralyzed!,,,39
+BR7-paid-spider,8.0161,506,9,16,209,0.0,3620,message,,,You are paralyzed and cannot act!,,,39
+BR7-paid-spider,8.0161,506,11,16,209,0.0,3628,attack,63371,2704,GiantSpider -> Player,,,39
+BR7-paid-spider,8.0161,506,12,16,209,0.0,3628,receipt,63371,2704,SwingNatural,,,39
+BR7-paid-spider,8.0161,506,13,16,209,0.0,3628,message,,,giant spider [left hand: fangs] hits you in the left hand for 4 damage! (35 HP remaining),,,35
+BR7-paid-spider,8.0161,506,14,16,209,0.0,3628,receipt,63371,2704,HitNatural,4,,35
+BR7-paid-spider,8.0161,506,15,16,209,0.0,3628,damage,63371,2704,,,4,35
+BR7-paid-spider,8.0161,506,17,16,209,0.0,3630,turn,2704,,Period,,,35
+BR8-paid-spider,9.0828,575,0,14,206,-24.965,3610,queue,2707,,Period,,,40
+BR8-paid-spider,9.0828,576,2,15,207,0.0,3619,attack,63374,2707,GiantSpider -> Player,,,40
+BR8-paid-spider,9.0828,576,3,15,207,0.0,3619,receipt,63374,2707,SwingNatural,,,40
+BR8-paid-spider,9.0828,576,4,15,207,0.0,3619,message,,,giant spider [left hand: fangs] hits you in the right arm for 1 damage! (39 HP remaining),,,39
+BR8-paid-spider,9.0828,576,5,15,207,0.0,3619,receipt,63374,2707,HitNatural,1,,39
+BR8-paid-spider,9.0828,576,6,15,207,0.0,3619,damage,63374,2707,,,1,39
+BR8-paid-spider,9.0828,576,7,15,207,0.0,3619,message,,,You are poisoned!,,,39
+BR8-paid-spider,9.0828,576,8,15,207,0.0,3619,receipt,63374,2707,SwingNatural,,,39
+BR8-paid-spider,9.0828,576,9,15,207,0.0,3619,message,,,giant spider [right hand: fangs] hits you in the body for 2 damage! (37 HP remaining),,,37
+BR8-paid-spider,9.0828,576,10,15,207,0.0,3619,receipt,63374,2707,HitNatural,2,,37
+BR8-paid-spider,9.0828,576,11,15,207,0.0,3619,damage,63374,2707,,,2,37
+BR8-paid-spider,9.0828,576,12,15,207,0.0,3619,message,,,You are confused!,,,37
+BR8-paid-spider,9.0828,576,14,15,207,0.0,3620,message,,,You take 2 poison damage.,,,35
+BR8-paid-spider,9.0828,576,15,15,207,0.0,3620,damage,63374,2707,,,2,35
+BR8-paid-spider,9.0828,576,16,15,207,0.0,3620,turn,2707,,Period,,,35
+BR7-bmiss-west-06MW,,,1,18,154,0.0,3610,attack,,,,,,40
+BR7-bmiss-west-06MW,,,2,18,154,0.0,3610,receipt,,,SwingNatural,,,40
+BR7-bmiss-west-06MW,,,3,18,154,0.0,3610,message,,,brittle hound [left hand: glass fangs] misses you!,,,40
+BR8-bmiss-west-06MW,,,1,18,154,0.0,3610,attack,,,,,,40
+BR8-bmiss-west-06MW,,,2,18,154,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bmiss-west-06MW,,,3,18,154,0.0,3610,message,,,brittle hound [left hand: glass fangs] misses you!,,,40
+BR7-bmiss-west-07MW,,,1,18,257,0.0,3610,attack,,,,,,40
+BR7-bmiss-west-07MW,,,2,18,257,0.0,3610,receipt,,,SwingNatural,,,40
+BR7-bmiss-west-07MW,,,3,18,257,0.0,3610,message,,,sima-steward misses you!,,,40
+BR8-bmiss-west-07MW,,,1,18,257,0.0,3610,attack,,,,,,40
+BR8-bmiss-west-07MW,,,2,18,257,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bmiss-west-07MW,,,3,18,257,0.0,3610,message,,,sima-steward misses you!,,,40
+BR7-bmiss-west-08MW,,,1,18,360,0.0,3610,attack,,,,,,40
+BR7-bmiss-west-08MW,,,2,18,360,0.0,3610,receipt,,,SwingNatural,,,40
+BR7-bmiss-west-08MW,,,3,18,360,0.0,3610,message,,,grove lantern-moth [left hand: fist] misses you!,,,40
+BR8-bmiss-west-08MW,,,1,18,360,0.0,3610,attack,,,,,,40
+BR8-bmiss-west-08MW,,,2,18,360,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bmiss-west-08MW,,,3,18,360,0.0,3610,message,,,grove lantern-moth [left hand: fist] misses you!,,,40
+BR7-bmiss-west-09MW,,,1,18,463,0.0,3610,attack,,,,,,40
+BR7-bmiss-west-09MW,,,2,18,463,0.0,3610,receipt,,,SwingNatural,,,40
+BR7-bmiss-west-09MW,,,3,18,463,0.0,3610,message,,,cave bat [left hand: bite] misses you!,,,40
+BR8-bmiss-west-09MW,,,1,18,463,0.0,3610,attack,,,,,,40
+BR8-bmiss-west-09MW,,,2,18,463,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bmiss-west-09MW,,,3,18,463,0.0,3610,message,,,cave bat [left hand: bite] misses you!,,,40
+BR7-bmiss-west-10MW,,,1,18,566,0.0,3610,attack,,,,,,40
+BR7-bmiss-west-10MW,,,2,18,566,0.0,3610,receipt,,,SwingNatural,,,40
+BR7-bmiss-west-10MW,,,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] misses you!,,,40
+BR8-bmiss-west-10MW,,,1,18,566,0.0,3610,attack,,,,,,40
+BR8-bmiss-west-10MW,,,2,18,566,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bmiss-west-10MW,,,3,18,566,0.0,3610,message,,,giant spider [left hand: fangs] misses you!,,,40
+BR8-bguard-08AW,,,1,18,154,0.0,3610,attack,,,,,,40
+BR8-bguard-08AW,,,2,18,154,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bguard-08AW,,,3,18,154,0.0,3610,message,,,grove lantern-moth [left hand: fist] hits you on the hands but fails to penetrate!,,,40
+BR8-bguard-08AW,,,4,18,154,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bguard-08AW,,,5,18,154,0.0,3610,message,,,grove lantern-moth [right hand: fist] hits you in the left arm but fails to penetrate!,,,40
+BR8-bguard-08AE,,,1,18,257,0.0,3610,attack,,,,,,40
+BR8-bguard-08AE,,,2,18,257,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bguard-08AE,,,3,18,257,0.0,3610,message,,,grove lantern-moth [left hand: fist] hits you on the hands but fails to penetrate!,,,40
+BR8-bguard-08AE,,,4,18,257,0.0,3610,receipt,,,SwingNatural,,,40
+BR8-bguard-08AE,,,5,18,257,0.0,3610,message,,,grove lantern-moth [right hand: fist] hits you in the left arm but fails to penetrate!,,,40

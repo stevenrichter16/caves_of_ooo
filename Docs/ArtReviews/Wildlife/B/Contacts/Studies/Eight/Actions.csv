@@ -1,0 +1,24 @@
+run,label,animal,field,dx,dy,ambience,frames,decision,actions,melee,damage,actorSamples,phases,unseen,lost,restoredMs,gap,initial,initialNear,source
+bcavern,09UE,CaveBat,Overworld.2.7.2,1,0,dry,92,damage,1,2,2,20,0 1 2 3 4,,0,300.11,41.65,4,10,wild_cave_bat
+bcavern,09UM,CaveBat,Overworld.2.7.2,-1,0,dry,92,miss,1,0,0,21,0 1 2 3 4,,0,316.68,41.651,0,0,wild_cave_bat
+bcavern,09UW,CaveBat,Overworld.2.7.2,-1,0,dry,92,damage,1,2,2,25,0 1 2 3 4,,0,308.38,41.665,3,8,wild_cave_bat
+beast,06E,BrittleHound,Overworld.16.13.0,1,0,dry,92,damage,1,7,7,17,0 1 2 3 4,,0,308.34,58.333,20,26,wild_brittle_hound
+beast,07E,SimaSteward,Overworld.2.3.0,1,0,dry,92,damage,1,5,5,19,0 1 2 3 4,,0,307.84,41.737,18,23,wild_sima_steward
+beast,08E,GroveLanternMoth,Overworld.6.5.0,1,0,rain,92,damage,1,2,2,13,0 1 2 3 4,,0,308.05,49.529,18,24,Lantern-moth wings
+beast,09E,CaveBat,Overworld.2.3.0,1,0,dry,92,damage,1,2,2,15,0 1 2 3 4,,0,333.32,41.642,18,25,wild_cave_bat
+beast,10E,GiantSpider,Overworld.6.5.0,1,0,rain,92,damage,1,4,4,14,0 1 2 3 4,,0,307.55,50.48,18,27,wild_giant_spider
+bguard,08AE,GroveLanternMoth,Overworld.6.5.0,1,0,rain,92,armor stop,1,0,0,16,0 1 2 3 4,,0,308.29,50.099,14,19,Lantern-moth wings
+bguard,08AW,GroveLanternMoth,Overworld.6.5.0,-1,0,rain,92,armor stop,1,0,0,15,0 2 3 4,1,0,325.03,66.648,8,11,Lantern-moth wings
+bmiss-west,06MW,BrittleHound,Overworld.16.13.0,-1,0,dry,92,miss,1,0,0,13,0 1 2 3 4,,0,317.03,67.051,0,0,wild_brittle_hound
+bmiss-west,07MW,SimaSteward,Overworld.2.3.0,-1,0,dry,92,miss,1,0,0,14,0 1 2 3 4,,0,324.93,49.299,0,0,wild_sima_steward
+bmiss-west,08MW,GroveLanternMoth,Overworld.6.5.0,-1,0,rain,92,miss,1,0,0,14,0 1 2 3 4,,0,308.7,58.679,0,0,Lantern-moth wings
+bmiss-west,09MW,CaveBat,Overworld.2.3.0,-1,0,dry,92,miss,1,0,0,15,0 1 2 3 4,,0,316.67,41.678,0,0,wild_cave_bat
+bmiss-west,10MW,GiantSpider,Overworld.6.5.0,-1,0,rain,92,miss,1,0,0,14,0 1 2 3 4,,0,316.66,50.071,0,0,wild_giant_spider
+bplain,08CE,GroveLanternMoth,Overworld.2.3.0,1,0,dry,92,damage,1,2,2,21,0 1 2 3 4,,0,315.99,74.042,18,24,grove_lantern_moth
+bplain,08CM,GroveLanternMoth,Overworld.2.3.0,-1,0,dry,92,miss,1,0,0,23,0 1 2 3 4,,0,308.33,33.337,0,0,grove_lantern_moth
+bplain,08CW,GroveLanternMoth,Overworld.2.3.0,-1,0,dry,92,damage,1,2,2,19,0 1 2 3 4,,0,300.91,42.593,2,7,grove_lantern_moth
+bwest,06W,BrittleHound,Overworld.16.13.0,-1,0,dry,92,damage,1,7,7,14,0 1 2 3 4,,0,300.62,58.959,3,9,wild_brittle_hound
+bwest,07W,SimaSteward,Overworld.2.3.0,-1,0,dry,92,damage,1,5,5,12,0 1 2 3 4,,0,300.03,66.661,4,8,wild_sima_steward
+bwest,08W,GroveLanternMoth,Overworld.6.5.0,-1,0,rain,92,damage,1,2,2,14,0 1 2 3 4,,0,308.02,82.611,2,7,Lantern-moth wings
+bwest,09W,CaveBat,Overworld.2.3.0,-1,0,dry,92,damage,1,2,2,21,0 1 2 3 4,,0,308.23,58.301,1,7,wild_cave_bat
+bwest,10W,GiantSpider,Overworld.6.5.0,-1,0,rain,92,damage,1,4,4,16,0 1 2 3 4,,0,308.33,50.011,2,4,wild_giant_spider

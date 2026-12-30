@@ -1,0 +1,6 @@
+run,label,animal,field,dx,dy,ambience,frames,decision,actions,melee,damage,actorSamples,phases,unseen,lost,restoredMs,gap,initial,initialNear,source
+brepeat,06N,BrittleHound,Overworld.16.13.0,0,-1,dry,92,damage,1,7,7,23,0 1 2 3 4,,0,308.32,66.66,8,13,wild_brittle_hound
+brepeat,07N,SimaSteward,Overworld.2.3.0,0,-1,dry,92,damage,1,5,5,24,0 1 2 3 4,,0,300.17,41.85,6,13,wild_sima_steward
+brepeat,08N,GroveLanternMoth,Overworld.6.5.0,0,-1,rain,92,damage,1,2,2,24,0 1 2 3 4,,0,307.79,41.677,3,7,Lantern-moth wings
+brepeat,09N,CaveBat,Overworld.2.3.0,0,-1,dry,92,damage,1,2,2,26,0 1 2 3 4,,0,308.24,33.339,8,15,wild_cave_bat
+brepeat,10N,GiantSpider,Overworld.6.5.0,0,-1,rain,92,damage,1,4,4,21,0 1 2 3 4,,0,308.33,41.688,2,5,wild_giant_spider

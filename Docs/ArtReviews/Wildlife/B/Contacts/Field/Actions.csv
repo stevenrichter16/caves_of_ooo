@@ -1,0 +1,6 @@
+run,label,animal,field,dx,dy,ambience,frames,decision,actions,melee,damage,actorSamples,phases,unseen,lost,restoredMs,gap,initial,initialNear,source
+paid-dog,06A,BrittleHound,Overworld.7.18.0,-1,0,dry,63,miss,1,0,0,17,0 1 2 3 4,,0,300.03,58.226,0,0,resident
+paid-beak,07B,SimaSteward,Overworld.2.7.2,-1,0,dry,64,damage,1,10,10,22,0 1 2 3 4,,0,308.34,50.072,7,10,resident
+paid-check-4,08B,GroveLanternMoth,Overworld.6.5.0,-1,0,rain,96,armor stop,1,0,0,18,0 1 2 3 4,,0,315.84,25.009,5,9,staged
+paid-bat,09A,CaveBat,Overworld.2.3.0,-1,0,dry,78,damage,1,1,1,19,0 1 2 3 4,,0,316.66,58.338,1,7,staged
+paid-spider,10A,GiantSpider,Overworld.8.11.0,-1,0,dry,98,damage,1,5,9,29,0 1 2 3 4,,0,308.36,49.925,4,7,resident

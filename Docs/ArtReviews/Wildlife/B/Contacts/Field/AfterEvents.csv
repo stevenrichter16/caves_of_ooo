@@ -1,0 +1,61 @@
+build,shot,id,eventMs,frame,tick,kind,actor,target,amount,hp,detail
+BR9,paid-dog,BrittleHound,-16.7269,195,3610,queue,2705,,1,40,Period
+BR9,paid-dog,BrittleHound,0.0,196,3610,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-dog,BrittleHound,0.0,196,3619,attack,63279,2705,0,40,BrittleHound -> Player
+BR9,paid-dog,BrittleHound,0.0,196,3619,receipt,63279,2705,0,40,SwingNatural
+BR9,paid-dog,BrittleHound,0.0,196,3619,message,,,0,40,brittle hound [left hand: glass fangs] misses you!
+BR9,paid-dog,BrittleHound,0.0,196,3619,receipt,63279,2705,0,40,SwingNatural
+BR9,paid-dog,BrittleHound,0.0,196,3619,message,,,0,40,brittle hound [right hand: glass fangs] misses you!
+BR9,paid-dog,BrittleHound,0.0,196,3619,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-dog,BrittleHound,0.0,196,3620,turn,2705,,10,40,Period
+BR9,paid-beak,SimaSteward,-16.6683,197,3610,queue,2706,,1,40,LT + LB RightArrow
+BR9,paid-beak,SimaSteward,0.0,198,3610,attack,2706,68960,0,40,Player -> SimaSteward
+BR9,paid-beak,SimaSteward,0.0,198,3610,message,,,0,40,Melee practice gained. Press F3 to see progress.
+BR9,paid-beak,SimaSteward,0.0,198,3610,message,,,0,40,You [left hand: fist] miss sima-steward!
+BR9,paid-beak,SimaSteward,0.0,198,3610,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-beak,SimaSteward,0.0,198,3618,attack,68960,2706,0,40,SimaSteward -> Player
+BR9,paid-beak,SimaSteward,0.0,198,3618,receipt,68960,2706,0,40,SwingNatural
+BR9,paid-beak,SimaSteward,0.0,198,3618,message,,,0,30,sima-steward hits you in the right arm for 10 damage! (30 HP remaining)
+BR9,paid-beak,SimaSteward,0.0,198,3618,receipt,68960,2706,10,30,HitNatural
+BR9,paid-beak,SimaSteward,0.0,198,3618,damage,68960,2706,10,30,
+BR9,paid-beak,SimaSteward,0.0,198,3618,message,,,0,30,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-beak,SimaSteward,0.0,198,3620,turn,2706,,10,30,RightArrow
+BR9,paid-check-4,GroveLanternMoth,-441.7618,178,3610,queue,2705,,1,40,LT + LB RightArrow
+BR9,paid-check-4,GroveLanternMoth,-433.4286,179,3610,attack,2705,63474,0,40,Player -> GroveLanternMoth
+BR9,paid-check-4,GroveLanternMoth,-433.4286,179,3610,message,,,0,40,Melee practice gained. Press F3 to see progress.
+BR9,paid-check-4,GroveLanternMoth,-433.4286,179,3610,message,,,0,40,You [left hand: fist] miss grove lantern-moth!
+BR9,paid-check-4,GroveLanternMoth,-433.4286,179,3610,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-check-4,GroveLanternMoth,-433.4286,179,3620,turn,2705,,10,40,RightArrow
+BR9,paid-check-4,GroveLanternMoth,-8.3333,208,3620,queue,2705,,2,40,Period
+BR9,paid-check-4,GroveLanternMoth,0.0,209,3620,attack,63474,2705,0,40,GroveLanternMoth -> Player
+BR9,paid-check-4,GroveLanternMoth,0.0,209,3620,receipt,63474,2705,0,40,SwingNatural
+BR9,paid-check-4,GroveLanternMoth,0.0,209,3620,message,,,0,40,grove lantern-moth [left hand: fist] hits you in the body but fails to penetrate!
+BR9,paid-check-4,GroveLanternMoth,0.0,209,3620,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-check-4,GroveLanternMoth,0.0,209,3630,turn,2705,,10,40,Period
+BR9,paid-bat,CaveBat,-16.6412,179,3610,queue,2704,,1,40,Period
+BR9,paid-bat,CaveBat,0.0,180,3610,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-bat,CaveBat,0.0,180,3619,attack,63340,2704,0,40,CaveBat -> Player
+BR9,paid-bat,CaveBat,0.0,180,3619,receipt,63340,2704,0,40,SwingNatural
+BR9,paid-bat,CaveBat,0.0,180,3619,message,,,0,40,cave bat [left hand: bite] misses you!
+BR9,paid-bat,CaveBat,0.0,180,3619,receipt,63340,2704,0,40,SwingNatural
+BR9,paid-bat,CaveBat,0.0,180,3619,message,,,0,39,cave bat [right hand: bite] hits you in the left arm for 1 damage! (39 HP remaining)
+BR9,paid-bat,CaveBat,0.0,180,3619,receipt,63340,2704,1,39,HitNatural
+BR9,paid-bat,CaveBat,0.0,180,3619,damage,63340,2704,1,39,
+BR9,paid-bat,CaveBat,0.0,180,3619,message,,,0,39,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-bat,CaveBat,0.0,180,3620,turn,2704,,10,39,Period
+BR9,paid-spider,GiantSpider,-8.3333,212,3610,queue,2704,,1,40,Period
+BR9,paid-spider,GiantSpider,0.0,213,3610,message,,,0,40,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-spider,GiantSpider,0.0,213,3619,attack,63373,2704,0,40,GiantSpider -> Player
+BR9,paid-spider,GiantSpider,0.0,213,3619,receipt,63373,2704,0,40,SwingNatural
+BR9,paid-spider,GiantSpider,0.0,213,3619,message,,,0,36,giant spider [left hand: fangs] hits you in the right arm for 4 damage! (36 HP remaining)
+BR9,paid-spider,GiantSpider,0.0,213,3619,receipt,63373,2704,4,36,HitNatural
+BR9,paid-spider,GiantSpider,0.0,213,3619,damage,63373,2704,4,36,
+BR9,paid-spider,GiantSpider,0.0,213,3619,message,,,0,36,You are poisoned!
+BR9,paid-spider,GiantSpider,0.0,213,3619,receipt,63373,2704,0,36,SwingNatural
+BR9,paid-spider,GiantSpider,0.0,213,3619,message,,,0,35,giant spider [right hand: fangs] hits you in the left arm for 1 damage! (35 HP remaining)
+BR9,paid-spider,GiantSpider,0.0,213,3619,receipt,63373,2704,1,35,HitNatural
+BR9,paid-spider,GiantSpider,0.0,213,3619,damage,63373,2704,1,35,
+BR9,paid-spider,GiantSpider,0.0,213,3619,message,,,0,35,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ
+BR9,paid-spider,GiantSpider,0.0,213,3620,message,,,0,31,You take 4 poison damage.
+BR9,paid-spider,GiantSpider,0.0,213,3620,damage,63373,2704,4,31,
+BR9,paid-spider,GiantSpider,0.0,213,3620,turn,2704,,10,31,Period

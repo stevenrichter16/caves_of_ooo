@@ -61,6 +61,9 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-30, crowded attack recovery.** The [westward dodge and the neighboring snake](ArtReviews/Wildlife/D/Studies/Replay/README.md) show why the legible pose must survive the return as well as the impact. The brighter lower mouth in A4 read better at both Peat Works locations. A4 is a Maw-Toad alternative within D. These observations confer no approval.
 
+- **Study · 2026-12-30, B attacks.** On [BR9](ArtReviews/Wildlife/B/Contacts/README.md) the lifted bat wrist and shorter miss mark helped separate a failed bite from a traveler swinging back. Check the gap under the jaw and an unobstructed hand in both directions. A [darker forepart](ArtReviews/Wildlife/B/Contacts/Studies/Chalk/README.md) improved the pale moth’s westward contact and remained ambiguous beside the pack. Keep that variant as a comparison. These are production observations. No user verdict.
+- **Study · 2026-12-30, impact.** The [armor sequence](ArtReviews/Wildlife/B/Contacts/After/Armor.mp4) shows a genuine landing without an HP loss. Preserve the full reach, cut pressure short, and reserve wound feedback for the game’s actual outcome. Check the [player counter](ArtReviews/Wildlife/B/Contacts/Field/README.md) separately because an earlier fist and a new bill or wing can occupy the same pixels.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

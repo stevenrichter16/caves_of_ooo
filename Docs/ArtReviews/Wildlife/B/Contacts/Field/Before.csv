@@ -1,0 +1,6 @@
+build,shot,id,source,zone,animalX,animalY,playerX,playerY,weather,start,inputMs,event,status,buttons,frames,actor,target,melee,allLoss,rawSha256,endTick,attacks,impacts,playerEnds,actorBegins,startHP,endHP,study
+BR0,paid-dog,BrittleHound,resident,Overworld.7.18.0,34,13,33,13,dry,0.0,175.03,0.183283,damage,Period,78,63283,2706,13,15,ff8369e437eb21520f1b0fc9dbba8800f781666039c8c6e0ab0c38bb1e009ff4,3620,1,1,1,1,40,25,0
+BR0pad,paid-beak,SimaSteward,resident,Overworld.2.7.2,48,4,47,4,dry,1.016517,225.05,1.249833,damage,LT + LB RightArrow,95,68961,2704,2,2,93f398f020c5ab682c387ce2547c2b7614efbbaa01ecd36ff6cc6715d9e1cc44,3620,1,1,1,1,40,38,0
+BR0pad,paid-check-3,GroveLanternMoth,staged,Overworld.6.5.0,38,9,37,9,rain,2.08315,233.65,2.757717,damage,LT + LB RightArrow > Period,103,63471,2704,2,2,5ef8beec4326e5cebed0fdf06a67185101a74f3ecd4e8d109236170aaf00f63e,3630,1,1,2,1,40,38,0
+BR0,paid-bat,CaveBat,staged,Overworld.2.3.0,20,8,19,8,dry,3.600083,224.84,3.833267,damage,Period,93,63343,2704,1,1,e1eccda9538124ffcfe53892499266a148cf9d611947a8991b65d13cc7be87ab,3620,1,1,1,1,40,39,0
+BR0,paid-spider,GiantSpider,resident,Overworld.8.11.0,74,13,73,13,dry,4.666567,199.94,4.874883,damage,Period,83,63374,2705,3,3,bedcf2a03d02bb4f978b8c8bee5ba1cff3d29eace53a24bf94ff273804841a2a,3620,1,1,1,1,40,37,0

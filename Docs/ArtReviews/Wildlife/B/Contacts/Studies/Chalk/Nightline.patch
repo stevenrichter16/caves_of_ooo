@@ -1,0 +1,128 @@
+--- a/Tools/Live16x24/Wildlife/Profiles/nocturne.py
++++ b/Tools/Live16x24/Wildlife/Profiles/nocturne.py
+@@ -561,14 +561,14 @@
+     ........#hhhl#
+     .......#hllsc#
+-    ......#hloscc#
++    ......#hlOScc#
+     ....e.#lsscvvh#
+     ....#.#sscvhh#
+     ...e.##ccvlh#
+     ....###vvhlh#
+-    ...##eh#Vvvl##
+-    .#hh##hBVVBb##
+-    #vlhlh#v#hhhv##
+-    #hvv##.#hllsvc#
+-    .##....#lsoscvh#
++    ...##eY#VVvl##
++    .#YY##HBVVBb##
++    #AlYlY#V#hhhv##
++    #YVV##.#hllsvc#
++    .##....#lsOScvh#
+     .......#ssccvh#
+     .......#ccvlh#
+@@ -580,13 +580,13 @@
+     .......#hhh#
+     ......#hllsc#
+-    .....e#loscc#
++    .....e#lOScc#
+     .....##sscvh#
+     ...e.##ccvll#
+     ....###vvhh##
+-    ...##eh#Vvvl#
+-    .#hh##hBVVBb#
+-    #vlhlh#v#hlhv##
+-    #hvv##.#hllsvc#
+-    .##...#hlosccv#
++    ...##eY#VVvl#
++    .#YY##HBVVBb#
++    #AlYlY#V#hlhv##
++    #YVV##.#hllsvc#
++    .##...#hlOSccv#
+     ......#ssccvh#
+     .......#lvhh#
+@@ -597,11 +597,11 @@
+     ....#..#hhl#
+     .e..#.#hlls#
+-    ..####hlosc#
++    ..####hlOSc#
+     .#v##hlsscv#
+-    .#eh#ssccvh#
+-    #h##hccvlh#
+-    .#.#bVVhh##
+-    ...#v#hllh#
+-    ...#v#losvc#
++    .#eY#ssccvh#
++    #Y##Hccvlh#
++    .#.#BVVhh##
++    ...#V#hllh#
++    ...#v#lOSvc#
+     ....#ssccvh#
+     ....#ccvlh#
+@@ -612,8 +612,8 @@
+     ..e..#..#hhhl#
+     ...#.###hllsv#
+-    ..#####hloscc#
++    ..#####hlOScc#
+     .#hhl#hlsscvv#
+     #hlls#h#ccvlh#
+-    #sosc#b#vhlh#
++    #sOSc#b#vhlh#
+     #sscc#v#llh#
+     #ccvvh#####
+@@ -625,13 +625,13 @@
+     ......#hhhl#
+     .....#hllsc#
+-    ..e.#hloscc#
++    ..e.#hlOScc#
+     ..#.#lsscvvh#
+     .e.##sscvhh#
+     ..###ccvlh#
+-    .##eh#VVhh##
+-    #hh##hBVVVh##
+-    #vlh#v#hlhv##
+-    .#hv#.#llsvc#
+-    ..##.#lsoscvh#
++    .##eY#VVhh##
++    #YY##HBVVVh##
++    #AlY#V#hlhv##
++    .#YV#.#llsvc#
++    ..##.#lsOScvh#
+     .....#ssccvh#
+     ......#cvlh#
+@@ -642,11 +642,11 @@
+     ....#hhhl#
+     ..e#hllsc#
+-    ..##losccv#
++    ..##lOSccv#
+     .e#ssccvh#
+     ..##cvll##
+-    .##eh#VVhh##
+-    #hh##hBVVVhl#
+-    #vlh#v#hlhvv#
+-    .#hv##hloscv#
++    .##eY#VVhh##
++    #YY##HBVVVhl#
++    #AlY#V#hlhvv#
++    .#YV##hlOScv#
+     ..##.#lsccvh#
+     ......#vhlh#
+@@ -817,8 +817,14 @@
+         colors["f"] = (255, 240, 195, 255)
+     else:
+-        # The pale moth has a dark thorax behind its eye. The Grove
+-        # form retains the two separate bands through this same turn.
+-        colors["B"] = colors["b"] if inks is _GROVE else colors["#"]
+-        colors["V"] = colors["v"] if inks is _GROVE else colors["#"]
++        # The common moth braces a chalk forefoot under a pale eye.
++        # Grove keeps its local wing bands at every marked pixel.
++        shade = (27, 15, 12, 255)
++        chalk = (255, 247, 205, 255)
++        for tag, mark in (("B", "b"), ("V", "v"), ("H", "h")):
++            colors[tag] = colors[mark] if inks is _GROVE else shade
++        colors["O"] = colors["#"] if inks is _GROVE else shade
++        colors["S"] = colors["s"] if inks is _GROVE else (81, 70, 52, 255)
++        colors["Y"] = colors["h"] if inks is _GROVE else chalk
++        colors["A"] = colors["v"] if inks is _GROVE else chalk
+         colors["o"] = colors["#"] if inks is _GROVE else colors["b"]
+         if inks is _COMMON:

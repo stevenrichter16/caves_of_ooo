@@ -1,0 +1,13 @@
+body,neighbor,xor_alpha,different_rgba,xor_rim
+control,idle,0,0,0
+control,settle W,7,7,13
+control,settle E,7,21,13
+pear,idle,41,94,60
+pear,settle W,44,96,67
+pear,settle E,44,97,67
+pod,idle,55,104,86
+pod,settle W,58,105,93
+pod,settle E,58,106,93
+tucked,idle,57,106,86
+tucked,settle W,60,107,93
+tucked,settle E,60,108,93

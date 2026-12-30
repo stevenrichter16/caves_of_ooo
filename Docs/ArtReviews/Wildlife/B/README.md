@@ -1,5 +1,7 @@
 # Wildlife B · Salt, mist and silk
 
+**Attack update.** [The current five animals in combat](Contacts/README.md) · [Player inputs](Contacts/Field/After.mp4) · [Eight directions](Contacts/Directions.mp4) · [Reloads and timing](Contacts/Checks/README.md). This page retains the earlier fifty idle controls. BR9 changes the bat and spider standing endpoints.
+
 [Play the matched film](Comparison.mp4) · [Before](Before.mp4) · [After](After.mp4) · [Among other animals](InContext.mp4)
 
 Each full film runs **2:30**. The five animals perform ten three-second idles apiece in the standalone game. For a first look without hints, open the [unlabeled lineup](Sheets/Unlabelled.png) at actual size. Then compare the [profiles in silhouette and gray](Sheets/Profiles.png) and the [five gameplay shots](Sheets/Comparison.png).

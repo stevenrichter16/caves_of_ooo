@@ -1,0 +1,118 @@
+// Supplemental clone-only diagnostics. Keep the original test receipts unchanged.
+// Counter strategy from SpreadHuntAllocationTests. Its unit is GC.Alloc events.
+#if UNITY_EDITOR
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using Unity.Profiling;
+using UnityEngine;
+
+namespace CavesOfOoo.Tests
+{
+    static class WildlifeEventControl
+    {
+        static long Count(Action action)
+        {
+            const int capacity = 4096;
+            using var recorder = ProfilerRecorder.StartNew(ProfilerCategory.Internal, "GC.Alloc",
+                capacity, ProfilerRecorderOptions.CollectOnlyOnCurrentThread);
+            action();
+            recorder.Stop();
+            if (!recorder.Valid) Assert.Inconclusive("GC.Alloc is unavailable.");
+            Assert.False(recorder.WrappedAround, "GC.Alloc overflow.");
+            Assert.Less(recorder.Count, capacity, "GC.Alloc sample capacity exhausted.");
+            long count = 0;
+            for (int i = 0; i < recorder.Count; i++) count += recorder.GetSample(i).Count;
+            return count;
+        }
+
+        public static long Observe(Action action)
+        {
+            var keep = new byte[32][];
+            Action empty = () => { };
+            Action one = () => keep[0] = new byte[4096];
+            Action many = () => { for (int i = 0; i < keep.Length; i++) keep[i] = new byte[64]; };
+            Count(one);
+            long a = Count(empty), b = Count(one), c = Count(many);
+            long measured = Count(action);
+            long d = Count(one), e = Count(empty);
+            GC.KeepAlive(keep);
+            TestContext.WriteLine($"Current thread GC.Alloc events. Control {a}/{b}/{c}, measured {measured}, trailing control {d}/{e}.");
+            if (a != 0 || b != 1 || c != 32 || d != 1 || e != 0)
+                Assert.Inconclusive("GC.Alloc calibration failed. Discard the measurement.");
+            return measured;
+        }
+    }
+
+    public sealed class WildlifeWarmPathEvidence
+    {
+        [TestCase(false)]
+        [TestCase(true)]
+        public void WildlifeWarmPathMovingReadout(bool profile)
+        {
+            // Reuse the exact original motion-test scene. Resolve the private fixture and
+            // its accessors before the loop. No reflection runs while recording events.
+            var suite = typeof(FlatPixelActorMotionTests);
+            var type = suite.GetNestedType("Fixture", BindingFlags.NonPublic);
+            using var f = (IDisposable)Activator.CreateInstance(type, new object[] { true, false, "Grass", null });
+            var zone = (Zone)type.GetField("Zone").GetValue(f);
+            var actor = (Entity)type.GetField("Actor").GetValue(f);
+            var actors = (AnimatedEntityRenderer)type.GetField("Actors").GetValue(f);
+            var readouts = (AsciiFxRenderer)type.GetProperty("Readouts").GetValue(f);
+            var actorFactory = suite.GetMethod("Actor", BindingFlags.Static | BindingFlags.NonPublic);
+            List<Vector2Int> Glyphs() => (List<Vector2Int>)type.GetMethod("GlyphPositions").Invoke(f, new object[] { '1' });
+            type.GetMethod("ClearReadouts").Invoke(f, null);
+            Assert.True(MovementSystem.TryMove(actor, zone, 1, 0));
+            type.GetMethod("Tick").Invoke(f, new object[] { .05f });
+            Assert.True(actors.HasDisclosedMovingBodyAt(zone, 8, 9, null));
+            var recipient = (Entity)actorFactory.Invoke(null, new object[] { "visible-warm-recipient", "MarlbackScrabbler" });
+            Assert.True(zone.AddEntity(recipient, 12, 10));
+            CombatSystem.ApplyDamage(recipient, 1, null, zone);
+            type.GetMethod("ReadoutFrame").Invoke(f, null);
+            var expected = new[] { new Vector2Int(12, 9) };
+            CollectionAssert.AreEqual(expected, Glyphs());
+            int version = zone.EntityVersion;
+            Action loop = () => { for (int i = 0; i < 100; i++) readouts.Update(0, 0); };
+            for (int i = 0; i < 20; i++) readouts.Update(0, 0);
+            if (profile) Assert.Zero(WildlifeEventControl.Observe(loop), "100 warmed readout updates");
+            else loop();
+            CollectionAssert.AreEqual(expected, Glyphs());
+            Assert.AreEqual(version, zone.EntityVersion);
+            Assert.AreEqual(19, recipient.GetStatValue("Hitpoints"));
+        }
+    }
+
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        [TestCase(SoddenDistrictPlan.StopZoneID, false)]
+        [TestCase(SoddenDistrictPlan.CrossingZoneID, false)]
+        [TestCase(SoddenDistrictPlan.WorksZoneID, false)]
+        [TestCase(SoddenDistrictPlan.StopZoneID, true)]
+        [TestCase(SoddenDistrictPlan.CrossingZoneID, true)]
+        [TestCase(SoddenDistrictPlan.WorksZoneID, true)]
+        public void WildlifeWarmPathRegionalAuthority(string id, bool profile)
+        {
+            zone = Attach(id);
+            Assert.True(FlatPixelSoddenTravelCatalog.IsSupportedZone(zone));
+            var point = WorldMap.FromZoneID(id);
+            var previous = manager.WorldMap.Tiles[point.x, point.y];
+            try
+            {
+                manager.WorldMap.Tiles[point.x, point.y] = BiomeType.Beating;
+                Assert.False(FlatPixelSoddenTravelCatalog.IsSupportedZone(zone));
+            }
+            finally { manager.WorldMap.Tiles[point.x, point.y] = previous; }
+            Assert.True(FlatPixelSoddenTravelCatalog.IsSupportedZone(zone));
+            bool all = true;
+            Action loop = () => { for (int i = 0; i < 1024; i++) all &= FlatPixelSoddenTravelCatalog.IsSupportedZone(zone); };
+            for (int i = 0; i < 64; i++) FlatPixelSoddenTravelCatalog.IsSupportedZone(zone);
+            if (profile) Assert.Zero(WildlifeEventControl.Observe(loop), "1,024 warmed map checks");
+            else loop();
+            Assert.True(all);
+        }
+    }
+}
+#endif

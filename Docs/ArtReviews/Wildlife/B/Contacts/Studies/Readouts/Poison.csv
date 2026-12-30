@@ -1,0 +1,31 @@
+build,case,mode,wildlife,wildlife_id,player_id,poisoned_id,observation,over_wildlife,cell_x,cell_y,center_x_px,center_y_px,first_sample,last_sample,first_unity_frame,last_unity_frame,first_ms,last_ms,samples,after_rest,matched_samples
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,ring,False,27,16,440,436,27,31,575,579,208.556,266.885,5,False,5
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,ring,True,27,17,440,460,39,43,587,591,407.945,466.898,5,True,5
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,dot,False,29,18,472,484,39,43,587,591,407.945,466.898,5,True,5
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,dot,False,29,18,472,484,62,64,610,612,808.526,850.176,3,True,3
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,ring,False,28,18,456,484,52,54,600,602,608.269,633.379,3,True,3
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,dot,True,27,17,440,460,72,73,620,621,1000.206,1041.943,2,True,2
+143423cd2,BR7-beast-10E,directed,GiantSpider,67990,2706,2706,ring,False,27,18,440,484,81,85,629,633,1208.268,1266.722,5,True,5
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,ring,False,27,16,440,436,26,29,574,577,200.012,250.061,4,False,4
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,dot,False,29,18,472,484,37,40,585,588,416.653,466.651,4,True,4
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,dot,False,29,18,472,484,63,66,611,614,808.309,858.376,4,True,4
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,ring,False,28,18,456,484,49,53,597,601,608.316,674.98,5,True,5
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,ring,False,27,18,440,484,86,89,634,637,1216.552,1265.909,4,True,4
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,absent ring,True,27,17,440,460,37,40,585,588,416.653,466.651,4,True,0
+030df1808,BR8-beast-10E,directed,GiantSpider,67990,2704,2704,absent dot,True,27,17,440,460,74,78,622,626,1008.375,1075.006,5,True,0
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,ring,False,25,16,408,436,28,32,576,580,217.538,267.524,5,False,5
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,ring,False,25,17,408,460,40,44,588,592,400.857,459.204,5,True,5
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,dot,False,27,18,440,484,40,44,588,592,400.857,459.204,5,True,5
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,dot,False,27,18,440,484,64,68,612,616,800.829,850.841,5,True,5
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,ring,False,26,18,424,484,55,58,603,606,600.863,642.548,4,True,4
+143423cd2,BR7-bwest-10W,directed,GiantSpider,67989,2706,2706,dot,False,25,17,408,460,77,81,625,629,1000.851,1050.842,5,True,5
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,ring,False,25,16,408,436,28,32,576,580,224.993,266.676,5,False,5
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,ring,False,25,17,408,460,40,43,588,591,416.594,466.674,4,True,4
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,dot,False,27,18,440,484,40,43,588,591,416.594,466.674,4,True,4
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,dot,False,27,18,440,484,62,65,610,613,816.64,866.672,4,True,4
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,ring,False,26,18,424,484,50,52,598,600,616.688,649.995,3,True,3
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,dot,False,25,17,408,460,75,80,623,628,1008.308,1066.655,6,True,6
+030df1808,BR8-bwest-10W,directed,GiantSpider,67985,2704,2704,ring,False,25,18,408,484,91,91,639,639,1216.639,1216.639,1,True,1
+030df1808,BR8-paid-spider,input,GiantSpider,63374,2707,2707,ring,False,72,12,820,340,29,33,221,225,208.326,258.335,5,False,5
+030df1808,BR8-paid-spider,input,GiantSpider,63374,2707,2707,ring,False,72,13,820,364,44,49,236,241,408.409,474.975,6,True,6
+030df1808,BR8-paid-spider,input,GiantSpider,63374,2707,2707,ring,False,73,14,836,388,59,63,251,255,616.66,666.749,5,True,5

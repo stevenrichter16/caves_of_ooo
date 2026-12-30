@@ -1,0 +1,18 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 800,
+      "time_base": "1/60000",
+      "duration": "11.598583",
+      "nb_frames": "737"
+    }
+  ],
+  "checked": 737,
+  "timing": "One presentation per logged time",
+  "timeMultiplier": 1
+}
