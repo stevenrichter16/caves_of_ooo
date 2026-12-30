@@ -172,6 +172,11 @@ def strikes(choice=None):
             base = throat.frames(name, rest, int(row == 5))
             cels = (croak if row == 2 else hands).attacks(rest, base)
         assert len(cels) == width
+        if choice is None:
+            # A different highlight on the last beat looks like a blink
+            # when the live tile takes the place of the strike drawing.
+            for key in (4, 12):
+                assert cels[key].tobytes() == rest.tobytes(), (name, 'settle', key)
         for i in range(width):
             cel = cels[i]
             assert cel.size == (32, 32) and cel.mode == 'RGBA'

@@ -18,7 +18,7 @@ _SIDE = """
   12:klmawrrhwmksl
   11:klaasawhawlsk
   11:klmssmlmssls.lk
-  12:kslllmsk.slkalaww
+  12:kslllmsk.slkwaaww
   13:ksmmk...slllaalk
   12:klmk.....ssslk
   11:klmk
@@ -35,7 +35,7 @@ _BRAKE = """
   11:klaaawrrhwsmk
   11:klmssawhawlsk
   12:ksllmmsssllk.klaw
-  12:ksmmk...sllkalaww
+  12:ksmmk...sllkwaaww
   11:klmk.....sssllaalk
   10:klmk.......ssslk
   10:klk
@@ -198,8 +198,21 @@ def attacks(rest, original):
 
     def angle(high, tip, y, arm, other):
         out = _sheet()
-        _arm(out,pal,other,"k","m",(),("m",other[-1][1]-1,
-             "10:mlk 9:kmmm 10:mlk" if high else "13:mlk 12:kmmm 13:mlk"))
+        # Both elbows frame the same leg. Keep the darker wrist inside
+        # the corner on a crowded diagonal and tuck it below the chin
+        # on the return.
+        if high and y == 2:
+            pull = int(arm[1] in ((22,15), (25,16)))
+            x = 25 + (pull if arm[1][0] >= 24 else 0)
+            other = ((14,16), (12,11), (16,8+pull), (x-3,7), (x,5))
+            fingers = f"{x}:kla {x-1}:kmlak {x-2}:kmmlk {x-3}:kmlk"
+        elif not high and y == 26:
+            x = 23 if arm[1][0] < 24 else 25
+            other = ((14,19), (15,23), (20,24), (x-2,25), (x,27))
+            fingers = f"{x-2}:kmlk {x-1}:kmlk {x}:kmalk {x+1}:kla"
+        else:
+            fingers = "10:mlk 9:kmmm 10:mlk" if high else "13:mlk 12:kmmm 13:mlk"
+        _arm(out,pal,other,"k","m",(),("m",other[-1][1]-1,fingers))
         _rows(out,pal,11 if high else 10,_ASCENT if high else _DESCENT)
         return _arm(out,pal,arm,"s","l",(),("a",y,tip))
 

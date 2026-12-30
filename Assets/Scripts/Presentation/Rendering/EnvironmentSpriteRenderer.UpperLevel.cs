@@ -165,8 +165,14 @@ namespace CavesOfOoo.Rendering
                 // Do not bury a ground creature behind the north lip. Only
                 // its disclosed row can cause a neighboring tile to lift.
                 if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
-                    FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind)?.HasTag("Creature")==true)
-                    floorTint.a=.62f;
+                    FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind) is Entity walker && walker.HasTag("Creature"))
+                {
+                    // The same 18-pixel rise can hide the whole of a small
+                    // summit or bank profile. Borrow the road cutaway only
+                    // while its actual ground owner remains in view.
+                    floorTint.a = WildlifeStrikeArt.Row(walker.BlueprintName) >= 0 &&
+                        PresentAt(walker, behind) && behind.ShowsOccupant(walker) ? .32f : .62f;
+                }
                 var floor=known ? pair.Value : null;
                 if(known && hasCut && upperZone.GetCell(cut.stairX,y,WalkLevel.Upper)?.Explored==true)
                     floor=cut.tile;

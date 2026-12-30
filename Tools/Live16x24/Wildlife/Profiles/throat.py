@@ -16,9 +16,9 @@ LABELS = {
 TIMES_MS = (0, 60, 106, 160, 222, 300)
 # Sample the exact supplied profile, including its local palette.
 SAMPLES = {
-    "summit_singer": {"k": (14, 12), "s": (11, 18), "m": (16, 13), "l": (12, 14),
+    "summit_singer": {"k": (13, 12), "s": (11, 15), "m": (15, 13), "l": (12, 14),
                       "g": (18, 16), "f": (16, 15), "w": (13, 11)},
-    "glasspane_frog": {"k": (18, 17), "s": (16, 20), "m": (19, 21), "l": (18, 18),
+    "glasspane_frog": {"k": (18, 17), "s": (11, 23), "m": (19, 21), "l": (18, 18),
                        "a": (13, 21), "y": (19, 18), "w": (14, 21), "r": (15, 22),
                        "h": (16, 24)},
 }

@@ -133,9 +133,9 @@ _TUCK_HIGH = """
   26:kkffk
   24:kfwgglk
   23:kfggggk
-  19:kkk.klglk
-  18:kwflklllk
-  17:klkfllkkk
+  19:kkk.kgggk
+  18:kwflklggk
+  17:klkflllkk
   15:kkkllmlmlk
   15:kflmmkllmk
   16:kllmkllk
@@ -145,8 +145,8 @@ _TUCK_PRESS = """
   26:kfffk
   24:kfwgglk
   23:klggglk
-  18:kkk.klllk
-  17:kwflkkkkk
+  18:kkk.klggk
+  17:kwflkllkk
   16:klkflmllk
   16:kllmlmllk
   16:kmmmkllk
@@ -192,10 +192,10 @@ _TUCK_LOW = """
   16:klmklkfk
   17:kmlkllk
   18:kmlklk
-  20:klllk
-  21:kkllkkkk
+  20:klllkk
+  21:kkffggkk
   22:kfwgggglk
-  23:kllllllk
+  23:klgggllk
   26:kkkkk"""
 _TUCK_BEND = """
   14:kllmklkwfk
@@ -204,9 +204,9 @@ _TUCK_BEND = """
   17:kmlkllk
   18:kmlklk
   20:kllkk
-  21:kklllkkk
+  21:kklffkkk
   22:kfwgggglk
-  22:klllllllk
+  22:kllgglllk
   26:kkkkk"""
 
 # The hind webs stay in the same pocket on the release. A miss has
@@ -289,7 +289,12 @@ def attacks(rest, original):
 
     out = dict(enumerate(original))
     out.update({
-        0: pose(11, _SIDE), 1: pose(12, _HELD), 4: rest.copy(),
+        0: pose(11, _SIDE), 1: pose(12, _HELD),
+        3: pose(11, """12:kkk...kkk 11:kfwwkkkwwfk 11:kfkflllfkflk
+                      10:kllllmlmlllllk 9:kllmlkkkkkkkkk 9:klslslklfwwflk
+                      8:kslslslkfgggflk 8:klmsmsklggggglmk
+                      9:klmkklkllllkmlk 10:kmk.klmkk.kmk 9:lflk.lflk.klflk"""),
+        4: rest.copy(),
         5: pose(12, _SHORT), 6: pose(12, _EMPTY),
         7: pose(3, _HIGH, _RISE),
         8: pose(10, _LOW_BODY, "12:kfggggglk", _LOW),

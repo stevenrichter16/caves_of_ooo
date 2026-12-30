@@ -454,6 +454,61 @@ namespace CavesOfOoo.Tests
             Assert.False(StrikeClock(env)(Time.unscaledTimeAsDouble + .08));
         }
 
+        [TestCase("BrocchiniaSentinel", "2.3", .32f)]
+        [TestCase("SummitSinger", "2.3", .32f)]
+        [TestCase("MawToad", "17.0", .32f)]
+        [TestCase("SariSnake", "2.3", .62f)]
+        public void WildlifeStrikeBankCutawayRequiresTheDisclosedGroundOwner(string species, string region, float opacity)
+        {
+            zone = Attach("Overworld." + region + ".0");
+            var bank = new UpperLevelLayout();
+            Assert.True(bank.TryAddSurface(X, Y + 1, UpperSupport.Solid));
+            Assert.True(zone.TryInstallUpperLevel(bank));
+            var deck = zone.GetCell(X, Y + 1, WalkLevel.Upper);
+            deck.IsVisible = deck.Explored = true;
+            var lower = zone.GetCell(X, Y);
+            var lip = zone.GetCell(X, Y + 1);
+            lower.IsVisible = lower.Explored = lip.IsVisible = lip.Explored = true;
+            Add("Grass");
+            var walker = Add(species);
+            var render = walker.GetPart<RenderPart>();
+            using var paint = new Paint(world, zone);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var masonry = (Tilemap)Read(env, "masonry");
+            var front = new Vector3Int(X, Zone.Height - 2 - Y, 0);
+            var tile = masonry.GetTile(front);
+            Assert.True(tile);
+            void Check(float alpha)
+            {
+                paint.Dirty(X, Y);
+                paint.Step();
+                Assert.AreSame(tile, masonry.GetTile(front));
+                Assert.AreEqual(alpha, masonry.GetColor(front).a, .005f);
+            }
+            Check(opacity);
+            render.Visible = false;
+            Check(1);
+            render.Visible = true;
+            Check(opacity);
+            lower.IsVisible = false;
+            Check(1);
+            lower.IsVisible = true;
+            lower.Explored = false;
+            Check(1);
+            lower.Explored = true;
+            Check(opacity);
+            lip.IsVisible = false;
+            paint.Dirty(X, Y + 1);
+            Check(1);
+            lip.IsVisible = true;
+            paint.Dirty(X, Y + 1);
+            Check(opacity);
+            Assert.True(zone.MoveEntity(walker, X + 1, Y));
+            Check(1);
+            Assert.AreSame(walker, zone.GetCell(X + 1,Y).GetTopVisibleObject());
+        }
+
         [Test]
         public void WildlifeStrikeSeparatesTheRaisedBodyAndTheGroundOwner()
         {

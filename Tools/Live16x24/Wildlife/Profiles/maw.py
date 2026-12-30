@@ -209,10 +209,12 @@ def _side(name, rest, variant):
     marsh = name.endswith('_marsh')
     sequence = ((SHEAR,CLAMP,DRAW,RECOIL), (FALL,TRAP,CLOSE,DRAW), (REAR,UP,CLAMP,CLOSE))[variant]
     cels = [draw(sheet,marsh) for sheet in sequence]
-    # Let the weight settle under the same eye before the final still.
+    # The selected take returns to the exact cheek and chin of each
+    # resident. Only the alternate studies lift the chin on that beat.
     settle = rest.copy()
-    for dx, key in enumerate('rssgo'):
-        settle.putpixel((17+dx,24), (*COLORS[marsh][key],255))
+    if variant:
+        for dx, key in enumerate('rssgo'):
+            settle.putpixel((17+dx,24), (*COLORS[marsh][key],255))
     miss = ((SHORT,CLOSE), (CLOSE,SHORT), (UP,SHORT))[variant]
     return cels + [settle] + [draw(pose,marsh) for pose in miss]
 
@@ -224,19 +226,20 @@ _MARSH_INK = (
     ((7,9,'gs'),(5,11,'gs'),(13,18,'gg')),
     ((11,18,'gf'),),
     ((10,18,'gg'),),
-    ((9,19,'gffgs'),),
+    (),
     ((8,11,'s'),(11,19,'gf')),
     ((11,18,'g'),),
 )
 
 
-def _chin(cels, rest):
+def _chin(cels):
     def place(i, x, y, line):
         for col, key in enumerate(line, 8 + x):
             cels[i].putpixel((col, 4 + y), (*COLORS[1][key], 255))
 
-    cels[4] = rest.copy()
     for i, patches in enumerate(_MARSH_INK):
+        if not patches:
+            continue
         for x, y, keys in patches:
             place(i, x, y, keys)
         place(i, 2, 22, 'g')
@@ -688,7 +691,7 @@ def frames(name, rest, variant):
     marsh = name == 'maw_toad_marsh'
     cels = _side(name, rest, variant)
     if marsh and variant == 0:
-        _chin(cels,rest)
+        _chin(cels)
     extra = {12: rest.copy(), 13: cels[2].copy(), **_upright(marsh), **_slant(marsh)}
     cels.extend(extra[i] for i in range(7,29))
     if variant == 0:

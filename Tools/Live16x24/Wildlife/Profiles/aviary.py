@@ -39,7 +39,7 @@ SKY_SARI = (
     ),
 )
 
-# K34. The taper stays low and the lifted brow leads into one clear elbow.
+# Turn up the tail tip while keeping a clear gap behind the low elbow.
 # The far foreleg is hidden. The visible heel and toe hold row 14.
 BROCCHINIA_SENTINEL = (
     {
@@ -56,10 +56,10 @@ BROCCHINIA_SENTINEL = (
         "........kpmkyykk",
         ".......kppmkammk",
         ".....kkppmtfffk.",
-        "...kkppptmdkkk..",
-        ".kkpppmmdpmk....",
-        "kpppmpmkppk.....",
-        ".kkktpkkpk......",
+        "k..kkppptmdkkk..",
+        "kpkpppmmdpmk....",
+        ".kppmpmkppk.....",
+        "..kktpkkpk......",
         "...kpk..kppk....",
         "..kmpmk..kmpmk..",
         "................",
@@ -86,7 +86,7 @@ LANDMARKS = {
         "shoulder": (9, 10),
         "hip": (5, 11),
         "tail_root": (4, 10),
-        "tail_tip": (0, 11),
+        "tail_tip": (0, 9),
         "elbow": (8, 12),
         "hind_pad": (4, 14),
         "fore_pad": (11, 14),
