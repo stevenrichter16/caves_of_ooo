@@ -1,0 +1,28 @@
+A14 revision e9de244d329cc30ac84887c0611308f791fe66c8
+source close.py 7629b6f72c5d537e91c928c1eecce53c73e288c1b3d438eeb7c00aec9dcb2001
+source pricklebrow.py c6c29ce35b095b1f6d2a67acf5079630e945a349e03d5fb9145494c6b13c3a39
+A14 source rerender matches 432 exported poses.
+Trim affected poses {2: 10, 3: 25, 4: 9, 8: 20} sum 64 changed RGBA {2: 40, 3: 125, 4: 45, 8: 29} sum 239 max per pose {2: 4, 3: 5, 4: 5, 8: 2}
+A14 contact checker pass
+resting neighbor overlap differences {}
+A14 compact pairs {1: 2715, 2: 2097, 3: 367, 4: 5}
+ordered RGBA 36dad712dd7865a6f9cbc0575c30253a5dd50118782e35e20de1cc3e7a18119f
+gaps at f11 (shed, lure, stalk), stalk 17, scratch 11 and 14 [3, 3, 3, 3, 2, 2]
+standalone sheet PrickleBrowGecko.png 0cad27023665a93ce4470929c90e13ba88f9860575957f32e0ab88e11b6ac78f
+Upright affected poses {2: 10, 3: 25, 4: 15, 8: 20} sum 70 changed RGBA {2: 60, 3: 175, 4: 98, 8: 29} sum 362 max per pose {2: 6, 3: 7, 4: 7, 8: 2}
+A14 contact checker ['Upright 4/17 missing wrist at (15, 11)', 'Upright 4/18 missing wrist at (16, 13)', 'Upright 4/19 missing wrist at (16, 14)', 'Upright 4/20 missing wrist at (16, 14)', 'Upright 4/21 missing wrist at (16, 14)']
+resting neighbor overlap differences {('open overlap difference', 1, 4, 17): 2}
+A14 compact pairs {1: 2715, 2: 2097, 3: 367, 4: 5}
+ordered RGBA 98ec0b24981108112411a18cce6d113321ce607a45a88336fc5c12183638988a
+gaps at f11 (shed, lure, stalk), stalk 17, scratch 11 and 14 [4, 4, 4, 5, 2, 2]
+standalone sheet PrickleBrowGecko.png 94093b85ff2a1841eb4fdb83e938980dbadc2b63c92ac68a09a413823a5d8a16
+Split affected poses {2: 10, 3: 25, 4: 10, 8: 20} sum 65 changed RGBA {2: 60, 3: 175, 4: 64, 8: 29} sum 328 max per pose {2: 6, 3: 7, 4: 7, 8: 2}
+A14 contact checker pass
+resting neighbor overlap differences {}
+A14 compact pairs {1: 2715, 2: 2097, 3: 367, 4: 5}
+ordered RGBA 2d1eb339d66a2a4b84c923459bc9055469465f38e39c24ccfcd0ebe883d93368
+gaps at f11 (shed, lure, stalk), stalk 17, scratch 11 and 14 [4, 4, 4, 4, 2, 2]
+standalone sheet PrickleBrowGecko.png dc1a4b906b0886db9d2515820f994051cc4664892c2a46bd9c97a619206d5696
+Pass on all 24 direct rest seams, hold indices, pose diversity, bounds, layer contacts, eye/tip and exact effect passes.
+Both compact strips and the six unrelated open actions match A14 pixel-for-pixel.
+The Upright experiment alone is excluded by the wrist marker test. No Unity or approval claim.

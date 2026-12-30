@@ -1,0 +1,9 @@
+Trim patch restores exact proposed source against A14 148d8e6a1a06e0a041acb4c0dfe9585ab0b96264eeb2592db6e6c7e2c06df623
+Trim exact standalone sheet, original BODY, PARTS and shared pose tables, 1240 final toe samples unchanged
+Upright patch restores exact proposed source against A14 7140f99130c86e6e3ee871e1439c5602120180cb9682e02d3ab63473d44a0965
+Upright exact standalone sheet, original BODY, PARTS and shared pose tables, 1239 final toe samples unchanged
+REJECT strike variant hides a far pad [(4, 22, 'fore_far', 17, 12, 'c', (139, 168, 252, 255), (21, 21, 34, 255))]
+Split patch restores exact proposed source against A14 ac550cd20bb5d7c993f4d68be41746968e20e54af692794c25b99f92d7cc01a4
+Split exact standalone sheet, original BODY, PARTS and shared pose tables, 1240 final toe samples unchanged
+Split keeps x9 through x12 at y14 clear on all 44 braced cels, with x10 y13 open above.
+Only the rear ankle outline point x11 y11 is removed at first contact on strike 17.

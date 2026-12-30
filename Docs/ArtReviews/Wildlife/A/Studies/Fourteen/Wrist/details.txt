@@ -1,0 +1,67 @@
+Trim
+   2 affected poses 5–14 transition differences (j, A14, proposal) [(5, 52, 56), (15, 55, 59)]
+   3 affected poses 4–28 transition differences (j, A14, proposal) [(4, 78, 80), (29, 91, 93)]
+   4 affected poses 6–14 transition differences (j, A14, proposal) [(6, 70, 72), (15, 139, 138)]
+   8 affected poses 8–27 transition differences (j, A14, proposal) [(8, 91, 92), (28, 69, 70)]
+Upright
+   2 affected poses 5–14 transition differences (j, A14, proposal) [(5, 52, 58), (15, 55, 61)]
+   3 affected poses 4–28 transition differences (j, A14, proposal) [(4, 78, 82), (29, 91, 95)]
+   4 affected poses 6–14, 17–22 transition differences (j, A14, proposal) [(6, 70, 74), (17, 129, 131), (18, 149, 150), (19, 156, 152), (23, 105, 104)]
+   8 affected poses 8–27 transition differences (j, A14, proposal) [(8, 91, 92), (28, 69, 70)]
+Split
+   2 affected poses 5–14 transition differences (j, A14, proposal) [(5, 52, 58), (15, 55, 61)]
+      open upper row at x10 y13 5–14
+   3 affected poses 4–28 transition differences (j, A14, proposal) [(4, 78, 82), (29, 91, 95)]
+      open upper row at x10 y13 4–28
+   4 affected poses 6–14, 17 transition differences (j, A14, proposal) [(6, 70, 74), (15, 139, 137), (17, 129, 130), (18, 149, 150)]
+      open upper row at x10 y13 6–14
+   8 affected poses 8–27 transition differences (j, A14, proposal) [(8, 91, 92), (28, 69, 70)]
+      elbow clear at x11 y9 8, 10–11, 14, 17–18, 21, 24–25
+      elbow clear at x12 y9 8–27
+Row 2 frame 11
+   Trail ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+   Gleam ground x 27–28 luma x 26 to 31 [24, 104, 110, 144, 73, 73]
+   Trim ground x 27–29 luma x 26 to 31 [24, 104, 110, 104, 144, 73]
+   Upright ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+   Split ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+Row 3 frame 11
+   Trail ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+   Gleam ground x 27 luma x 26 to 31 [24, 104, 24, 144, 73, 73]
+   Trim ground x 27–29 luma x 26 to 31 [24, 104, 110, 104, 144, 73]
+   Upright ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+   Split ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+Row 4 frame 11
+   Trail ground x 27–30 luma x 26 to 31 [25, 104, 110, 104, 104, 73]
+   Gleam ground x 27 luma x 26 to 31 [24, 104, 24, 144, 73, 73]
+   Trim ground x 27–29 luma x 26 to 31 [24, 104, 110, 104, 144, 73]
+   Upright ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+   Split ground x 27–30 luma x 26 to 31 [24, 104, 110, 104, 104, 73]
+Row 4 frame 17
+   Trail ground x 30–34 luma x 28 to 36 [73, 25, 104, 104, 104, 104, 104, 73, 24]
+   Gleam ground x 30–32 luma x 28 to 36 [73, 25, 104, 104, 104, 144, 73, 73, 24]
+   Trim ground x 30–32 luma x 28 to 36 [73, 25, 104, 104, 104, 144, 73, 73, 24]
+   Upright ground x 30–34 luma x 28 to 36 [73, 25, 104, 104, 104, 104, 104, 73, 24]
+   Split ground x 29–32 luma x 28 to 36 [73, 105, 104, 104, 104, 144, 73, 73, 24]
+Row 8 frame 11
+   Trail ground x 29–30 luma x 28 to 31 [26, 104, 104, 73]
+   Gleam ground x none luma x 28 to 31 [24, 73, 25, 74]
+   Trim ground x 29–30 luma x 28 to 31 [24, 104, 104, 74]
+   Upright ground x 29–30 luma x 28 to 31 [24, 104, 104, 74]
+   Split ground x 29–30 luma x 28 to 31 [24, 104, 104, 74]
+Row 8 frame 14
+   Trail ground x 29–30 luma x 28 to 31 [26, 104, 104, 73]
+   Gleam ground x none luma x 28 to 31 [24, 73, 25, 73]
+   Trim ground x 29–30 luma x 28 to 31 [24, 104, 104, 73]
+   Upright ground x 29–30 luma x 28 to 31 [24, 104, 104, 73]
+   Split ground x 29–30 luma x 28 to 31 [24, 104, 104, 73]
+Gleam site special/05g 72/72 original captures in sync at the single eye
+special/05g 11 Gleam x8 to x13 y14 [24, 5, 24, 144, 73, 73]
+Trail site special/05g 72/72 original captures in sync at the single eye
+special/05g 11 Split x8 to x13 y14 [24, 5, 6, 6, 6, 73]
+special/05g 20 Gleam x8 to x13 y14 [24, 5, 24, 144, 73, 73]
+special/05g 20 Split x8 to x13 y14 [24, 5, 6, 6, 6, 73]
+Gleam site crowd/05h 72/72 original captures in sync at the single eye
+crowd/05h 11 Gleam x8 to x13 y14 [39, 52, 39, 143, 79, 79]
+crowd/05h 11 Split x8 to x13 y14 [39, 52, 39, 143, 79, 79]
+crowd/05h 20 Gleam x8 to x13 y14 [50, 60, 39, 143, 79, 79]
+crowd/05h 20 Split x8 to x13 y14 [50, 60, 39, 143, 79, 79]
