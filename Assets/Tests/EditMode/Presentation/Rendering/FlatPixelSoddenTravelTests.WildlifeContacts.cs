@@ -272,6 +272,10 @@ namespace CavesOfOoo.Tests
         [TestCase("Scorpion", "16.13", true, 1)]
         [TestCase("Viper", "11.3", false, -1)]
         [TestCase("Viper", "16.13", true, 0)]
+        [TestCase("Magpie", "11.3", false, 0)]
+        [TestCase("Magpie", "11.3", true, -1)]
+        [TestCase("Reedfrog", "16.8", false, 1)]
+        [TestCase("Reedfrog", "11.3", true, 0)]
         public void WildlifeContactKeepsASecondWeaponMissClearOfTheHit(
             string id, string region, bool missFirst, int dy)
         {
