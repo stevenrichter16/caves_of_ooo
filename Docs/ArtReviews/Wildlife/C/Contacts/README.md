@@ -2,6 +2,8 @@
 
 [Before · five encounters](Field/Before.mp4)　[After · the same inputs](Field/After.mp4)　[Side by side at quarter speed](Field/Paired.mp4)　[Still comparison](Contact.png)
 
+After extracting the folder, [open the film viewer](Watch.html) in a browser. Choose **Actual pixels** for the recorded dimensions. Every film also opens on its own.
+
 **Watch the first two films at game speed.** Look for the part that reaches the traveler, the footing underneath it and the traveler's response. The two runs use the same inputs. They keep the game's independent rolls. At 3.07 seconds in the second reel, a snake bite and a much larger wound from another attacker happen in the same frame. [See who dealt each wound](Field/README.md).
 
 For an exact comparison use the [control](Before/west/RealTime.mp4) and the [candidate](After/west/RealTime.mp4). Each contains one attack by each animal in the same order. Here the starting cells, traveler, rolls, damage and events are matched. [All 38 controlled films](Routes.md) include eight directions of hit and miss plus the other regional bodies. The [original controls](Before/README.md) show why a separate attack was needed.

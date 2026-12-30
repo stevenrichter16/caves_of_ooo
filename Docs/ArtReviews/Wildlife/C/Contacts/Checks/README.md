@@ -55,9 +55,9 @@ python3 -B Calibrate/verify.py
 
 ## Frame times
 
-[Detailed windows](Timing/README.md) · [Matched steps](Matched.txt) · [First sight probe](FirstSight/README.md) · [Full paint](Paint/README.md)
+[Detailed windows](Timing/README.md) · [Matched steps](Matched.txt) · [First sight probe](FirstSight/README.md) · [Full paint](Paint/README.md) · [Reverse order](Repeat/README.md)
 
-**60 FPS remains open.** Across the normal uncaptured runs, 167 of 14,206 intervals exceeded 16.67 ms. The movement rows below are subsets of the full standard windows. Times are milliseconds from early Update to early Update. Percentiles use nearest rank. No screen recording, diagnostic status observer or extra paint in these trials.
+**60 FPS remains open.** Across the normal uncaptured runs, 333 of 26,497 intervals exceeded 16.67 ms. The movement rows below are subsets of the full standard windows. Times are milliseconds from early Update to early Update. Percentiles use nearest rank. No screen recording, diagnostic status observer or extra paint in these trials.
 
 | Revision | Run | Window | Frames | Median | p95 | p99 | Peak | Over 16.67 |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -69,6 +69,12 @@ python3 -B Calibrate/verify.py
 | CR5 | West 2 | 1280 × 800 | 869 | 8.360 | 11.555 | 13.625 | 41.795 | 2 |
 | CR5 | Full route 1 | 1920 × 1080 | 5256 | 8.335 | 12.653 | 24.703 | 50.095 | 79 |
 | CR5 | Movement 1 | 1920 × 1080 | 40 | 24.866 | 33.234 | 40.932 | 40.932 | 38 |
+| Control | West 3 | 1280 × 800 | 841 | 8.341 | 13.076 | 15.056 | 49.623 | 3 |
+| Control | Full route 2 | 1920 × 1080 | 5344 | 8.335 | 10.665 | 23.346 | 56.384 | 69 |
+| Control | Movement 2 | 1920 × 1080 | 40 | 24.827 | 33.135 | 40.908 | 40.908 | 39 |
+| CR5 | West 3 | 1280 × 800 | 876 | 8.367 | 11.354 | 12.251 | 40.956 | 4 |
+| CR5 | Full route 2 | 1920 × 1080 | 5230 | 8.339 | 12.739 | 24.163 | 54.839 | 90 |
+| CR5 | Movement 2 | 1920 × 1080 | 40 | 25.035 | 36.026 | 46.256 | 46.256 | 39 |
 
 The first Viper attack remained the largest direct spike in the initial pairs. AttackCoreMs is nested inside the attack timer. It measures the synchronous resolver, including the event dispatch, and does not isolate the cost of one animal drawing. These are single events in fresh players. Later actions share warmed code paths.
 
@@ -78,7 +84,23 @@ The first Viper attack remained the largest direct spike in the initial pairs. A
 | CBaseS | 2 | 33.359 | 20.614 | 6.612 | 0 |
 | CR5 | 1 | 49.067 | 29.042 | 9.445 | 1 |
 | CR5 | 2 | 41.795 | 28.313 | 8.549 | 0 |
+| CBaseS | 3 | 49.623 | 32.039 | 8.992 | 1 |
+| CR5 | 3 | 40.956 | 29.465 | 8.715 | 0 |
 
 In the first standard pair, 39 of 40 control steps and 38 of 40 candidate steps exceeded budget. Median movement took 24.990 and 24.866 ms. All six dense wades exceeded budget in zone work alone. The nested zone medians on those six were 19.635 and 19.220 ms. The input and zone timers together exceed budget on 18 and 17 steps. Other work, GPU and presentation time contribute to the remaining interval. No movement event in these windows recorded a melee attack or an increase in collection count.
 
 The first route's overall p95 increased from 9.002 to 12.653 ms. Quiet p95 rose from 8.989 to 11.904 ms. Full repaint missed budget in all 20 trials on both builds. The lower movement median does not establish a speedup. Keep the first activation and the long movement tail separate. Focus was recorded for the west studies. The regular standard observer has no focus data. It samples competing players and batch builds periodically.
+
+### Reverse-order retest
+
+CR5 ran first for both the westward attacks and [the second movement comparison](Reverse.txt). This time the first Viper interval was 40.956 ms on CR5 and 49.623 ms on CBaseS. The resolver alone took 29.465 and 32.039 ms. The slower first attack changed sides. A consistent build-specific penalty remains unproven. Every fresh launch across both groups missed the target at that first attack.
+
+CR5 movement took a median 25.035 ms with 39 of 40 steps over 16.67 ms. The control took 24.827 ms with 39 over. None of the 80 steps in the separate [instrumented pair](FirstSight/README.md) selected or prepared a C strike. Work on the long movement frames should investigate input, repeated zone work, the dense wades and presentation delay. Do not reduce the art or skip poses to mask that cost.
+
+Overall route p95 remained higher on CR5 in the repeat, 12.739 versus 10.665 ms. Even the quiet samples show the same direction at 12.084 versus 9.289 ms. In the first pair CR5 had three more late intervals. In the repeat the difference rose to 21. The precise cause remains unresolved. Measure the same executable in alternating launches with per-phase zone, CPU and present timing before attributing the difference to one change. The C-specific selection timers alone cannot explain it.
+
+The full [retest archive](Repeat/README.md) also rechecks with the following command from the Checks folder.
+
+```sh
+python3 -B recheck.py Repeat
+```

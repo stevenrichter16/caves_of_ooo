@@ -1,0 +1,35 @@
+CBaseS/standard2
+window n median p95 p99 over16.67 overExact over20 over33.33 inputOver16.67 inputZoneOver16.67 melee gcRise medianInput medianZone medianInputZone medianRemainder medianCatalog medianEnv medianCell medianFog medianPriorZone medianPriorSidebar medianPriorInput maxEnvMinusCellFogUpper maxNext
+all 40 24.8269 33.1347 40.9083 39 39 36 2 2 16 0 0 3.2001 11.9753 15.7464 8.8131 3.7421 5.6922 4.4633 0.9182 0.4360 0.1649 0.0236 0.4108 10.2070
+first 2 40.5934 40.9083 40.9083 2 2 2 2 2 2 0 0 24.1176 8.8643 32.9819 7.6115 2.3793 3.4983 2.7270 0.4849 0.4604 0.1831 0.0364 0.3368 8.2508
+dense 6 31.4242 33.1347 33.1347 6 6 6 0 0 6 0 0 2.7631 18.7101 21.8640 8.5645 6.8437 9.4230 6.6526 2.4015 0.3775 0.1361 0.0159 0.4108 8.3232
+other-wade 13 24.8024 25.3488 25.3488 12 12 11 0 0 5 0 0 2.7323 12.8886 15.3078 7.3686 4.1636 5.6503 4.4683 0.8216 0.4617 0.1610 0.0203 0.2779 10.0911
+walk-repeat 19 24.8063 27.1433 27.1433 19 19 17 0 0 3 0 0 3.5481 11.4416 14.9317 9.2294 3.6676 5.6005 4.2584 0.9162 0.4226 0.1699 0.0253 0.2578 10.2070
+CR5/standard2
+window n median p95 p99 over16.67 overExact over20 over33.33 inputOver16.67 inputZoneOver16.67 melee gcRise medianInput medianZone medianInputZone medianRemainder medianCatalog medianEnv medianCell medianFog medianPriorZone medianPriorSidebar medianPriorInput maxEnvMinusCellFogUpper maxNext
+all 40 25.0345 36.0260 46.2562 39 39 38 3 2 20 0 0 3.1951 12.4352 16.3730 8.5585 3.8790 5.7153 4.5114 0.9524 0.3445 0.1290 0.0152 0.3937 9.4353
+first 2 41.5946 46.2562 46.2562 2 2 2 2 2 2 0 0 24.0267 9.0832 33.1099 8.4848 2.3293 3.3907 2.5849 0.5191 0.3807 0.1535 0.0219 0.3490 8.2657
+dense 6 29.6470 36.0260 36.0260 6 6 6 1 0 6 0 0 3.3007 18.4943 21.3953 8.9801 6.8660 9.0052 6.4755 2.4856 0.3319 0.1229 0.0132 0.3937 9.4353
+other-wade 13 25.0926 29.6058 29.6058 12 12 12 0 0 6 0 0 2.8249 12.6811 15.0922 9.5842 3.8309 5.5477 4.3747 0.9637 0.3286 0.1234 0.0152 0.3323 8.7422
+walk-repeat 19 24.7175 30.9430 30.9430 19 19 18 0 0 6 0 0 3.2473 11.7592 15.6531 8.4104 3.8077 5.5419 4.4708 0.8701 0.3774 0.1438 0.0166 0.2438 9.2896
+comparison CBaseS/standard2 CR5/standard2 intended event route matched
+all 40 matched
+frameMs 24.8269 25.0345 secondHigher 23
+quietZone 0.436 0.3445 secondHigher 17
+quietSidebar 0.1649 0.129 secondHigher 12
+quietInput 0.0236 0.0152 secondHigher 14
+InputMs 3.2001 3.1951 secondHigher 20
+ZoneMs 11.9753 12.4352 secondHigher 23
+CatalogMs 3.7421 3.879 secondHigher 24
+cells 226.5 232.5 secondHigher 20
+catalogCount 193.5 195.0 secondHigher 26
+exact-counts 7 matched
+frameMs 24.9636 25.2599 secondHigher 5
+quietZone 0.4814 0.396 secondHigher 3
+quietSidebar 0.1836 0.1568 secondHigher 1
+quietInput 0.0309 0.0181 secondHigher 3
+InputMs 2.9864 2.8548 secondHigher 3
+ZoneMs 11.8832 12.1954 secondHigher 3
+CatalogMs 3.6606 3.6332 secondHigher 3
+cells 218.0 218.0 secondHigher 0
+catalogCount 195.0 195.0 secondHigher 0

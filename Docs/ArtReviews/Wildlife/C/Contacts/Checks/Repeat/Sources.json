@@ -1,0 +1,2076 @@
+{
+  "CBaseS": {
+    "revision": "98f77bee1e109a49821146b3f955f703e1082c62",
+    "probe": {
+      "FrameStudy.cs": "03b7b67dfb4526783511649aa197b65b9bd0832afd63a738a898a7ae7c3a2248",
+      "DTime.cs": "fe947849f48d4a025b26fd4e4e7c31ae60e3b10d418980c36b05e559a5ac9572",
+      "FieldWork.cs": "95cee1b6e09e8a404074dd0fbf48740ffc9113321fd71e9a270b437d011f1393"
+    },
+    "westSHA256": "8d1ba3b33661843ee5090c2543e9cc0d9af3a262148d088a2340bd9a3fdc10e2",
+    "trials": {
+      "timeCAct-3-west": {
+        "revision": "98f77bee1e109a49821146b3f955f703e1082c62",
+        "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1280x800 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+        "started": "2026-12-30T08:26:42+00:00",
+        "ended": "2026-12-30T08:27:23+00:00",
+        "observerOK": true,
+        "unfocused": 0,
+        "focus": "held during sampling",
+        "comparable": true,
+        "cases": {
+          "11W": {
+            "setup": {
+              "label": "11W",
+              "id": "Viper",
+              "map": "Overworld.11.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 14,
+              "y": 12,
+              "tick": 3610,
+              "ax": 15,
+              "ay": 12,
+              "sx": 248.0,
+              "sy": 340.0,
+              "tx": 232.0,
+              "ty": 340.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2317,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 40,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Peat Works 1886",
+              "texture": "Peat Works relief",
+              "tile": "Peat Works 1886",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 36,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 164,
+            "unfocused": 0,
+            "trigger": 60
+          },
+          "12W": {
+            "setup": {
+              "label": "12W",
+              "id": "SariSnake",
+              "map": "Overworld.2.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 39,
+              "y": 11,
+              "tick": 3610,
+              "ax": 40,
+              "ay": 11,
+              "sx": 486.0,
+              "sy": 316.0,
+              "tx": 470.0,
+              "ty": 316.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": false,
+              "Raining": false,
+              "wet": false,
+              "population": 2274,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 36,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Live16x24 static SariSnake",
+              "texture": "wild_sari_snake",
+              "tile": "Live16x24 static SariSnake",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 31,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 173,
+            "unfocused": 0,
+            "trigger": 64
+          },
+          "13W": {
+            "setup": {
+              "label": "13W",
+              "id": "Scorpion",
+              "map": "Overworld.16.13.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 40,
+              "y": 12,
+              "tick": 3610,
+              "ax": 41,
+              "ay": 12,
+              "sx": 486.0,
+              "sy": 340.0,
+              "tx": 470.0,
+              "ty": 340.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2190,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 31,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Scorpion 0",
+              "texture": "wild_scorpion",
+              "tile": "Scorpion",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 27,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 164,
+            "unfocused": 0,
+            "trigger": 62
+          },
+          "14W": {
+            "setup": {
+              "label": "14W",
+              "id": "Magpie",
+              "map": "Overworld.11.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 23,
+              "y": 14,
+              "tick": 3610,
+              "ax": 24,
+              "ay": 14,
+              "sx": 392.0,
+              "sy": 388.0,
+              "tx": 376.0,
+              "ty": 388.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2317,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 27,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Live16x24 wild magpie",
+              "texture": "wild_magpie",
+              "tile": "Live16x24 wild magpie",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 25,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 169,
+            "unfocused": 0,
+            "trigger": 61
+          },
+          "15W": {
+            "setup": {
+              "label": "15W",
+              "id": "Reedfrog",
+              "map": "Overworld.16.8.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 33,
+              "y": 6,
+              "tick": 3610,
+              "ax": 34,
+              "ay": 6,
+              "sx": 486.0,
+              "sy": 196.0,
+              "tx": 470.0,
+              "ty": 196.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": true,
+              "wet": false,
+              "population": 2709,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 25,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Peat Works 1887",
+              "texture": "Peat Works relief",
+              "tile": "Peat Works 1887",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 23,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 171,
+            "unfocused": 0,
+            "trigger": 63
+          }
+        },
+        "sceneMatch": true
+      },
+      "standard2": {
+        "revision": "98f77bee1e109a49821146b3f955f703e1082c62",
+        "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1920x1080 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+        "started": "2026-12-30T08:28:46+00:00",
+        "ended": "2026-12-30T08:30:09+00:00",
+        "observerOK": true,
+        "unfocused": null,
+        "focus": "unrecorded",
+        "comparable": true,
+        "cases": {
+          "start": {
+            "frames": 236,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                40,
+                12,
+                10
+              ]
+            ]
+          },
+          "shore": {
+            "frames": 234,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3010
+              ]
+            ]
+          },
+          "repaint": {
+            "frames": 276,
+            "eventRows": [
+              12,
+              21,
+              32,
+              43,
+              54,
+              65,
+              76,
+              87,
+              98,
+              109,
+              120,
+              131,
+              142,
+              153,
+              164,
+              175,
+              186,
+              197,
+              208,
+              219
+            ],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ]
+            ]
+          },
+          "rain": {
+            "frames": 236,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3620
+              ]
+            ]
+          },
+          "wade": {
+            "frames": 551,
+            "eventRows": [
+              14,
+              37,
+              61,
+              86,
+              112,
+              137,
+              161,
+              186,
+              209,
+              232,
+              257,
+              282,
+              307,
+              333,
+              358,
+              382,
+              406,
+              430,
+              454,
+              478
+            ],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3620
+              ],
+              [
+                29,
+                16,
+                3630
+              ],
+              [
+                30,
+                16,
+                3640
+              ],
+              [
+                31,
+                16,
+                3650
+              ],
+              [
+                32,
+                16,
+                3660
+              ],
+              [
+                32,
+                17,
+                3670
+              ],
+              [
+                32,
+                18,
+                3680
+              ],
+              [
+                31,
+                18,
+                3690
+              ],
+              [
+                30,
+                18,
+                3700
+              ],
+              [
+                30,
+                17,
+                3710
+              ],
+              [
+                30,
+                16,
+                3720
+              ],
+              [
+                29,
+                16,
+                3730
+              ],
+              [
+                28,
+                16,
+                3740
+              ],
+              [
+                29,
+                16,
+                3750
+              ],
+              [
+                30,
+                16,
+                3760
+              ],
+              [
+                31,
+                16,
+                3770
+              ],
+              [
+                32,
+                16,
+                3780
+              ],
+              [
+                32,
+                17,
+                3790
+              ],
+              [
+                32,
+                18,
+                3800
+              ],
+              [
+                31,
+                18,
+                3810
+              ],
+              [
+                30,
+                18,
+                3820
+              ]
+            ]
+          },
+          "night": {
+            "frames": 236,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9010
+              ]
+            ]
+          },
+          "walk": {
+            "frames": 551,
+            "eventRows": [
+              13,
+              35,
+              59,
+              83,
+              108,
+              133,
+              158,
+              183,
+              209,
+              234,
+              258,
+              283,
+              308,
+              332,
+              357,
+              381,
+              407,
+              432,
+              457,
+              482
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9010
+              ],
+              [
+                32,
+                9,
+                9020
+              ],
+              [
+                33,
+                9,
+                9030
+              ],
+              [
+                34,
+                9,
+                9040
+              ],
+              [
+                35,
+                9,
+                9050
+              ],
+              [
+                36,
+                9,
+                9060
+              ],
+              [
+                37,
+                9,
+                9070
+              ],
+              [
+                38,
+                9,
+                9080
+              ],
+              [
+                39,
+                9,
+                9090
+              ],
+              [
+                40,
+                9,
+                9100
+              ],
+              [
+                41,
+                9,
+                9110
+              ],
+              [
+                40,
+                9,
+                9120
+              ],
+              [
+                39,
+                9,
+                9130
+              ],
+              [
+                38,
+                9,
+                9140
+              ],
+              [
+                37,
+                9,
+                9150
+              ],
+              [
+                36,
+                9,
+                9160
+              ],
+              [
+                35,
+                9,
+                9170
+              ],
+              [
+                34,
+                9,
+                9180
+              ],
+              [
+                33,
+                9,
+                9190
+              ],
+              [
+                32,
+                9,
+                9200
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "melee": {
+            "frames": 696,
+            "eventRows": [
+              13,
+              115,
+              219,
+              324,
+              428,
+              533
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "door": {
+            "frames": 346,
+            "eventRows": [
+              12,
+              38,
+              64,
+              90,
+              116,
+              141,
+              167,
+              193,
+              219,
+              245,
+              270,
+              296
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "crowd": {
+            "frames": 235,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "stride": {
+            "frames": 462,
+            "eventRows": [
+              12,
+              38,
+              64,
+              90,
+              115,
+              142,
+              169,
+              195,
+              220,
+              245,
+              270,
+              295,
+              321,
+              347,
+              373,
+              398
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "turn-dagger": {
+            "frames": 641,
+            "eventRows": [
+              13,
+              128,
+              244,
+              364,
+              482
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9220
+              ],
+              [
+                31,
+                9,
+                9230
+              ],
+              [
+                31,
+                9,
+                9240
+              ],
+              [
+                31,
+                9,
+                9250
+              ],
+              [
+                31,
+                9,
+                9260
+              ]
+            ]
+          },
+          "turn-sword": {
+            "frames": 644,
+            "eventRows": [
+              14,
+              132,
+              250,
+              368,
+              486
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9260
+              ],
+              [
+                31,
+                9,
+                9270
+              ],
+              [
+                31,
+                9,
+                9280
+              ],
+              [
+                31,
+                9,
+                9290
+              ],
+              [
+                31,
+                9,
+                9300
+              ],
+              [
+                31,
+                9,
+                9310
+              ]
+            ]
+          }
+        },
+        "sceneMatch": true
+      }
+    }
+  },
+  "CR5": {
+    "revision": "5e65468bc0ad99cc5ef0005b50eac7cc8d319a80",
+    "probe": {
+      "FrameStudy.cs": "03b7b67dfb4526783511649aa197b65b9bd0832afd63a738a898a7ae7c3a2248",
+      "DTime.cs": "fe947849f48d4a025b26fd4e4e7c31ae60e3b10d418980c36b05e559a5ac9572",
+      "FieldWork.cs": "95cee1b6e09e8a404074dd0fbf48740ffc9113321fd71e9a270b437d011f1393"
+    },
+    "westSHA256": "8d1ba3b33661843ee5090c2543e9cc0d9af3a262148d088a2340bd9a3fdc10e2",
+    "trials": {
+      "timeCAct-3-west": {
+        "revision": "5e65468bc0ad99cc5ef0005b50eac7cc8d319a80",
+        "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1280x800 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+        "started": "2026-12-30T08:26:01+00:00",
+        "ended": "2026-12-30T08:26:42+00:00",
+        "observerOK": true,
+        "unfocused": 0,
+        "focus": "held during sampling",
+        "comparable": true,
+        "cases": {
+          "11W": {
+            "setup": {
+              "label": "11W",
+              "id": "Viper",
+              "map": "Overworld.11.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 14,
+              "y": 12,
+              "tick": 3610,
+              "ax": 15,
+              "ay": 12,
+              "sx": 248.0,
+              "sy": 340.0,
+              "tx": 232.0,
+              "ty": 340.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2317,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 40,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Peat Works 1886",
+              "texture": "Peat Works relief",
+              "tile": "Peat Works 1886",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 36,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 173,
+            "unfocused": 0,
+            "trigger": 62
+          },
+          "12W": {
+            "setup": {
+              "label": "12W",
+              "id": "SariSnake",
+              "map": "Overworld.2.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 39,
+              "y": 11,
+              "tick": 3610,
+              "ax": 40,
+              "ay": 11,
+              "sx": 486.0,
+              "sy": 316.0,
+              "tx": 470.0,
+              "ty": 316.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": false,
+              "Raining": false,
+              "wet": false,
+              "population": 2274,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 36,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Live16x24 static SariSnake",
+              "texture": "wild_sari_snake",
+              "tile": "Live16x24 static SariSnake",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 31,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 173,
+            "unfocused": 0,
+            "trigger": 65
+          },
+          "13W": {
+            "setup": {
+              "label": "13W",
+              "id": "Scorpion",
+              "map": "Overworld.16.13.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 40,
+              "y": 12,
+              "tick": 3610,
+              "ax": 41,
+              "ay": 12,
+              "sx": 486.0,
+              "sy": 340.0,
+              "tx": 470.0,
+              "ty": 340.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2190,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 31,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Scorpion 0",
+              "texture": "wild_scorpion",
+              "tile": "Scorpion",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 27,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 177,
+            "unfocused": 0,
+            "trigger": 66
+          },
+          "14W": {
+            "setup": {
+              "label": "14W",
+              "id": "Magpie",
+              "map": "Overworld.11.3.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 23,
+              "y": 14,
+              "tick": 3610,
+              "ax": 24,
+              "ay": 14,
+              "sx": 392.0,
+              "sy": 388.0,
+              "tx": 376.0,
+              "ty": 388.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": false,
+              "wet": false,
+              "population": 2317,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 27,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Live16x24 wild magpie",
+              "texture": "wild_magpie",
+              "tile": "Live16x24 wild magpie",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 25,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 175,
+            "unfocused": 0,
+            "trigger": 63
+          },
+          "15W": {
+            "setup": {
+              "label": "15W",
+              "id": "Reedfrog",
+              "map": "Overworld.16.8.0",
+              "worldSeed": "65",
+              "staged": true,
+              "seed": 2,
+              "x": 33,
+              "y": 6,
+              "tick": 3610,
+              "ax": 34,
+              "ay": 6,
+              "sx": 486.0,
+              "sy": 196.0,
+              "tx": 470.0,
+              "ty": 196.0,
+              "scale": 1.0,
+              "light": 0,
+              "Valid": true,
+              "Raining": true,
+              "wet": false,
+              "population": 2709,
+              "facing": "South",
+              "weapon": "NaturalWeapon_fist",
+              "startHP": 25,
+              "energy": 1000
+            },
+            "key": {
+              "sprite": "Peat Works 1887",
+              "texture": "Peat Works relief",
+              "tile": "Peat Works 1887",
+              "width": 16.0,
+              "height": 24.0
+            },
+            "outcome": {
+              "resolved": true,
+              "endHP": 23,
+              "endTick": 3610,
+              "endFacing": "West"
+            },
+            "frames": 178,
+            "unfocused": 0,
+            "trigger": 66
+          }
+        },
+        "sceneMatch": true
+      },
+      "standard2": {
+        "revision": "5e65468bc0ad99cc5ef0005b50eac7cc8d319a80",
+        "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1920x1080 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+        "started": "2026-12-30T08:27:24+00:00",
+        "ended": "2026-12-30T08:28:46+00:00",
+        "observerOK": true,
+        "unfocused": null,
+        "focus": "unrecorded",
+        "comparable": true,
+        "cases": {
+          "start": {
+            "frames": 236,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                40,
+                12,
+                10
+              ]
+            ]
+          },
+          "shore": {
+            "frames": 222,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3010
+              ]
+            ]
+          },
+          "repaint": {
+            "frames": 268,
+            "eventRows": [
+              12,
+              21,
+              32,
+              43,
+              53,
+              63,
+              73,
+              84,
+              94,
+              105,
+              115,
+              125,
+              135,
+              146,
+              157,
+              167,
+              178,
+              188,
+              198,
+              208
+            ],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ],
+              [
+                28,
+                16,
+                3010
+              ]
+            ]
+          },
+          "rain": {
+            "frames": 234,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3620
+              ]
+            ]
+          },
+          "wade": {
+            "frames": 535,
+            "eventRows": [
+              13,
+              33,
+              58,
+              82,
+              104,
+              127,
+              151,
+              174,
+              197,
+              221,
+              244,
+              267,
+              292,
+              318,
+              342,
+              366,
+              391,
+              414,
+              438,
+              462
+            ],
+            "initialAndEventPositions": [
+              [
+                28,
+                16,
+                3620
+              ],
+              [
+                29,
+                16,
+                3630
+              ],
+              [
+                30,
+                16,
+                3640
+              ],
+              [
+                31,
+                16,
+                3650
+              ],
+              [
+                32,
+                16,
+                3660
+              ],
+              [
+                32,
+                17,
+                3670
+              ],
+              [
+                32,
+                18,
+                3680
+              ],
+              [
+                31,
+                18,
+                3690
+              ],
+              [
+                30,
+                18,
+                3700
+              ],
+              [
+                30,
+                17,
+                3710
+              ],
+              [
+                30,
+                16,
+                3720
+              ],
+              [
+                29,
+                16,
+                3730
+              ],
+              [
+                28,
+                16,
+                3740
+              ],
+              [
+                29,
+                16,
+                3750
+              ],
+              [
+                30,
+                16,
+                3760
+              ],
+              [
+                31,
+                16,
+                3770
+              ],
+              [
+                32,
+                16,
+                3780
+              ],
+              [
+                32,
+                17,
+                3790
+              ],
+              [
+                32,
+                18,
+                3800
+              ],
+              [
+                31,
+                18,
+                3810
+              ],
+              [
+                30,
+                18,
+                3820
+              ]
+            ]
+          },
+          "night": {
+            "frames": 233,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9010
+              ]
+            ]
+          },
+          "walk": {
+            "frames": 548,
+            "eventRows": [
+              13,
+              36,
+              60,
+              83,
+              107,
+              131,
+              156,
+              181,
+              206,
+              231,
+              256,
+              279,
+              301,
+              326,
+              350,
+              375,
+              400,
+              426,
+              451,
+              476
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9010
+              ],
+              [
+                32,
+                9,
+                9020
+              ],
+              [
+                33,
+                9,
+                9030
+              ],
+              [
+                34,
+                9,
+                9040
+              ],
+              [
+                35,
+                9,
+                9050
+              ],
+              [
+                36,
+                9,
+                9060
+              ],
+              [
+                37,
+                9,
+                9070
+              ],
+              [
+                38,
+                9,
+                9080
+              ],
+              [
+                39,
+                9,
+                9090
+              ],
+              [
+                40,
+                9,
+                9100
+              ],
+              [
+                41,
+                9,
+                9110
+              ],
+              [
+                40,
+                9,
+                9120
+              ],
+              [
+                39,
+                9,
+                9130
+              ],
+              [
+                38,
+                9,
+                9140
+              ],
+              [
+                37,
+                9,
+                9150
+              ],
+              [
+                36,
+                9,
+                9160
+              ],
+              [
+                35,
+                9,
+                9170
+              ],
+              [
+                34,
+                9,
+                9180
+              ],
+              [
+                33,
+                9,
+                9190
+              ],
+              [
+                32,
+                9,
+                9200
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "melee": {
+            "frames": 690,
+            "eventRows": [
+              12,
+              110,
+              211,
+              317,
+              422,
+              527
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "door": {
+            "frames": 332,
+            "eventRows": [
+              10,
+              35,
+              61,
+              87,
+              113,
+              137,
+              162,
+              188,
+              213,
+              237,
+              261,
+              285
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "crowd": {
+            "frames": 227,
+            "eventRows": [],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "stride": {
+            "frames": 458,
+            "eventRows": [
+              13,
+              39,
+              65,
+              90,
+              116,
+              141,
+              167,
+              191,
+              215,
+              241,
+              267,
+              293,
+              319,
+              345,
+              368,
+              394
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9210
+              ]
+            ]
+          },
+          "turn-dagger": {
+            "frames": 623,
+            "eventRows": [
+              13,
+              126,
+              240,
+              356,
+              468
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9210
+              ],
+              [
+                31,
+                9,
+                9220
+              ],
+              [
+                31,
+                9,
+                9230
+              ],
+              [
+                31,
+                9,
+                9240
+              ],
+              [
+                31,
+                9,
+                9250
+              ],
+              [
+                31,
+                9,
+                9260
+              ]
+            ]
+          },
+          "turn-sword": {
+            "frames": 624,
+            "eventRows": [
+              14,
+              127,
+              243,
+              354,
+              468
+            ],
+            "initialAndEventPositions": [
+              [
+                31,
+                9,
+                9260
+              ],
+              [
+                31,
+                9,
+                9270
+              ],
+              [
+                31,
+                9,
+                9280
+              ],
+              [
+                31,
+                9,
+                9290
+              ],
+              [
+                31,
+                9,
+                9300
+              ],
+              [
+                31,
+                9,
+                9310
+              ]
+            ]
+          }
+        },
+        "sceneMatch": true
+      }
+    }
+  }
+}
