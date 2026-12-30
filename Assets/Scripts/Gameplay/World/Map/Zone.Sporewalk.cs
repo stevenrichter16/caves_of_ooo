@@ -27,7 +27,7 @@ namespace CavesOfOoo.Core
             readonly GrovelandsCompositionPlan site;
             readonly FruitingWallPlan wall;
             readonly Cell start;
-            readonly List<Cell> required=new(), camp=new();
+            readonly List<Cell> required=new(), camp=new(), visits=new();
             readonly List<Entity> stores=new();
             readonly List<Shelf> offers=new();
             readonly HashSet<Cell> dry;
@@ -107,6 +107,8 @@ namespace CavesOfOoo.Core
                 {
                     if(e.HasPart<StairsDownPart>()) descents.Add(e);
                     if(e.BlueprintName=="Bedroll") camp.Add(z.GetEntityCell(e));
+                    if(e.BlueprintName is "ChoirTendril" or "SmithAnvil" or "Warhammer" or "Bedroll")
+                        visits.Add(z.GetEntityCell(e));
                     if(e.BlueprintName is "HollowLog" or "WovenBasket" or "Sack") stores.Add(e);
                 }
                 foreach(var stairs in descents) required.Add(Descent(stairs,world));
@@ -160,6 +162,9 @@ namespace CavesOfOoo.Core
                 var visit=new List<(Cell cell,int distance)>{(home,0)};
                 var seen=new HashSet<Cell>{home};
                 int first=offers.Count;
+                // Twin forks can force a long detour around a bend. Search
+                // one short map dimension at most, only on the rescue pass.
+                int limit=!tight ? 4 : site.Site.Current ? Height : 7;
                 for(int i=0;i<visit.Count;i++)
                 {
                     var (seat,distance)=visit[i];
@@ -172,7 +177,7 @@ namespace CavesOfOoo.Core
                             Offer(item,home,seat,distance,shape,sign);
                         if(offers.Count-first>=(tight?48:12)) return;
                     }
-                    if(distance==(tight?7:4)) continue;
+                    if(distance==limit) continue;
                     foreach(var d in Steps)
                     {
                         var n=z.GetCell(seat.X+d.x,seat.Y+d.y);
@@ -307,6 +312,9 @@ namespace CavesOfOoo.Core
                         foreach(var d in Steps) if(route.Contains(z.GetCell(c.X+d.x,c.Y+d.y,c.Level))) return true;
                         return false;
                     }
+                    // A speaker may stand in the final notch between two
+                    // trunks. A shelf cannot claim the only conversation tile.
+                    foreach(var c in visits) if(!Beside(c,low)) return false;
                     foreach(var store in stores)
                     {
                         var c=z.GetEntityCell(store);

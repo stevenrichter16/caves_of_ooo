@@ -15,6 +15,7 @@ namespace CavesOfOoo.Rendering
         private GrovelandsCompositionPlan.Bed[] groveBeds;
         private bool youngGrove;
         private int heavyTurn;
+        private (int x,int y)? leadingFan;
         private readonly Tile[] forestFrames = new Tile[4];
         private Zone glade;
         private int gladeSeed;
@@ -35,13 +36,14 @@ namespace CavesOfOoo.Rendering
                 glade = null;
                 youngGrove = false;
                 heavyTurn = 0;
+                leadingFan = null;
                 groveBeds = null;
                 return;
             }
             // Authored mouths bypass wilderness. A single broad way to
             // the east is the only shared opening in the physical rim.
             bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
-            var plan = mouth ? null : GrovelandsCompositionPlan.Create(zone.ZoneID, seed);
+            var plan = mouth ? null : GrovelandsCompositionPlan.ForFloor(zone, seed);
             var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
             bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
@@ -72,6 +74,8 @@ namespace CavesOfOoo.Rendering
             if (LairStacks.IsCommittedSurface(manager, zone, BiomeType.Grovelands)) plan=null;
             youngGrove=plan?.Character=="young fringe";
             heavyTurn=plan==null ? 0 : (mx+my)%2==0 ? 3 : 9;
+            leadingFan=plan?.Site.Current==true && plan.Wall?.Shelves.Count>0
+                ? plan.Wall.LeadingFan() : null;
             groveBeds=plan?.BedCount>0 ? new GrovelandsCompositionPlan.Bed[plan.BedCount] : null;
             if (groveBeds!=null)
                 for(int j=0;j<groveBeds.Length;j++) groveBeds[j]=plan.GetBed(j);
@@ -192,8 +196,15 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private static int GathererProp(Entity owner) => owner.BlueprintName switch
+        private static int WoodlandProp(Entity owner) => owner.BlueprintName switch
         {
+            "SmithAnvil" when PlainForm(owner,"n") && owner.GetPart<PhysicsPart>() is
+                { Solid:true, Takeable:false, InInventory:null, Equipped:null } iron && iron.ParentEntity==owner
+                => PeatWorksPalette.StumpAnvil,
+            "Warhammer" when PlainForm(owner,"T") && owner.GetPart<PhysicsPart>() is
+                { Takeable:true, InInventory:null, Equipped:null } haft && haft.ParentEntity==owner
+                && owner.GetPart<MeleeWeaponPart>()?.ParentEntity==owner
+                => PeatWorksPalette.DroppedHammer,
             "Bedroll" when PlainForm(owner,"=") && owner.GetPart<BedPart>()?.ParentEntity==owner
                 => PeatWorksPalette.GathererRoll,
             "WaysiteNoteGatherer1" or "WaysiteNoteGatherer2" when PlainForm(owner,"?")
@@ -203,7 +214,7 @@ namespace CavesOfOoo.Rendering
         };
 
         private static bool GroveProp(Entity owner)
-            => GathererProp(owner)>=0 || AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
+            => WoodlandProp(owner)>=0 || AllotmentPiece(owner).HasValue || FlatPixelGrovelandsMaterialsCatalog.WallPlant(owner) || owner.BlueprintName=="MendleafPlant" || HasBeam(owner) || GrovePlot(owner)
                 || owner.BlueprintName=="WovenDoll" && PlainForm(owner,"i") && owner.HasTag("Item")
                 || owner.BlueprintName=="HollowLog" && PlainForm(owner,"=") && owner.HasPart<ContainerPart>();
 
@@ -246,9 +257,10 @@ namespace CavesOfOoo.Rendering
             {
                 // Keep the most conspicuous remnants at local low
                 // points in the noise. Never line up a row of shoes.
-                0 when n<9 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<2 ? 1 : 4,
-                0 => n>=26 ? 2 : 0,
-                1 => n<6 ? 3 : n<11 ? 6 : n>26 ? 5 : 2, // shells in mycelium
+                0 when n<9 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<4 ? 1 : 4,
+                0 => n>=19 ? 2 : 0,
+                1 when n<11 && n<Pattern(x-1,y) && n<Pattern(x+1,y) => n<5 ? 3 : 6,
+                1 => n>23 ? 5 : n<17 ? 2 : 0, // shells in mycelium
                 2 => n<18 ? 7 : n<29 ? 5 : 2,           // almost black humus
                 _ => n%8
             };
@@ -260,8 +272,8 @@ namespace CavesOfOoo.Rendering
             if(owner.BlueprintName=="SinkholeLip" && CairnSite(zone) is int site && site>=0 &&
                 SpireBody(zone,x,y,owner) is int rock)
                 return PeatWorksPalette.CairnLip+site*32+(rock-PeatWorksPalette.Rim)%32;
-            int camp=GathererProp(owner);
-            if(camp>=0) return camp==PeatWorksPalette.GathererRoll ? camp+(Pattern(x,y)&1) : camp;
+            int prop=WoodlandProp(owner);
+            if(prop>=0) return prop==PeatWorksPalette.GathererRoll ? prop+(Pattern(x,y)&1) : prop;
             if(AllotmentPiece(owner) is int tool) return tool;
             int v=(Pattern(x,y/3)+3*y)%8;
             switch(owner.BlueprintName)
@@ -294,6 +306,14 @@ namespace CavesOfOoo.Rendering
                     if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
+                    if (leadingFan is {} fan && !PeatWorksPalette.PolishedGrove)
+                    {
+                        // The taper is material, never connectivity. Only
+                        // currently visible neighbors can make a continuous lip.
+                        int steps=Mathf.Abs(fan.x-x)+Mathf.Abs(fan.y-y);
+                        cap=steps==0 ? 3 : steps==1 ? 2 : steps==2 ? 0 :
+                            (x+2*y+Pattern(x/3,y/3))%3==0 ? 0 : 1;
+                    }
                     return PeatWorksPalette.Braid+16*cap+joins;
                 case "CompostRow":
                 case "CompostCache":

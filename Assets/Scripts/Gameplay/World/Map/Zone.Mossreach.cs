@@ -8,6 +8,18 @@ namespace CavesOfOoo.Core
     {
         const string FenMarker="Grovelands.Mossreach";
         internal GrovelandsCompositionPlan PendingFen;
+
+        // A bank behind a wet neck can be passable to waders yet isolated
+        // on foot. Reserve it from later dry-ground placements before the
+        // cave builder commits both ends of a descent.
+        internal bool[,] DryGroveGround(GrovelandsCompositionPlan site)
+        {
+            var ground=new bool[Width,Height];
+            var dry = SurfaceReach(GetCell(0,site.WestY),dry:true,groundOnly:true);
+            foreach(var c in dry) ground[c.X,c.Y]=true;
+            return ground;
+        }
+
         public bool HasMossreach { get; private set; }
 
         sealed class FenBank
@@ -39,7 +51,8 @@ namespace CavesOfOoo.Core
             var harvest=new List<Cell>();
             foreach(var e in GetReadOnlyEntities())
             {
-                if(e.BlueprintName=="ChoirTendril" || e.HasPart<StairsDownPart>()) locals.Add(e);
+                if(e.BlueprintName is "ChoirTendril" or "HollowLog" or "WovenBasket" or "Sack" or "Bedroll"
+                    || e.HasPart<StairsDownPart>()) locals.Add(e);
                 if(e.BlueprintName!="ChoirTendril" && e.BlueprintName!="GroveRedGrowth") continue;
                 var c=GetEntityCell(e);
                 if(e.BlueprintName=="ChoirTendril" && fen.Seats.Contains((c.X,c.Y)) &&
@@ -90,16 +103,48 @@ namespace CavesOfOoo.Core
                     Propose(GetCell(c.X,c.Y+(c.Y<Height/2 ? 1 : -1)),e,c);
                 }
             foreach(var c in harvest) Propose(c,null,null);
-            candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
-            foreach(var first in candidates)
+            if(OpenBanks()) return;
+
+            // A crowded inside bend may have no room for two clear flights.
+            // Follow the same shore to the nearest usable shoulder. Only move
+            // a real plant, never across water. A failed fit leaves it home.
+            var ends=new Queue<(Cell home,Cell at,int distance)>();
+            var visited=new HashSet<Cell>();
+            foreach(var c in harvest)
+                if(Usable(c) && visited.Add(c)) ends.Enqueue((c,c,0));
+            while(ends.Count>0)
             {
-                foreach(var second in candidates)
+                var (home,at,distance)=ends.Dequeue();
+                if(distance<12)
+                    foreach(var d in steps)
+                    {
+                        var next=GetCell(at.X+d.x,at.Y+d.y);
+                        if(dry.Contains(next) && fen.Distance(next.X,next.Y)<=7 && visited.Add(next))
+                            ends.Enqueue((home,next,distance+1));
+                    }
+                if(at==home || !Clear(at) || !Usable(at) || fen.Distance(at.X,at.Y)>5) continue;
+                var plant=home.Objects[1];
+                if(!PlaceEntity(plant,at)) continue;
+                candidates.Clear();
+                Propose(at,null,null,true);
+                if(OpenBanks()) return;
+                PlaceEntity(plant,home);
+            }
+
+            bool OpenBanks()
+            {
+                candidates.Sort((a,b)=>b.Score.CompareTo(a.Score));
+                foreach(var first in candidates)
                 {
-                    if(second.Voice!=null || second.Land.Count<10 ||
-                       Distance(first.Seed,second.Seed)<17) continue;
-                    if(TryOpen(first,second)) return;
+                    foreach(var second in candidates)
+                    {
+                        if(second.Voice!=null || second.Land.Count<10 ||
+                           Distance(first.Seed,second.Seed)<17) continue;
+                        if(TryOpen(first,second)) return true;
+                    }
+                    if(TryOpen(first,null)) return true;
                 }
-                if(TryOpen(first,null)) return;
+                return false;
             }
 
             int Distance(Cell a,Cell b)=>Math.Abs(a.X-b.X)+Math.Abs(a.Y-b.Y);
@@ -115,16 +160,16 @@ namespace CavesOfOoo.Core
                     c.Objects.Count==2 && c.Objects[0].BlueprintName=="Grass" && c.Objects[1].BlueprintName=="GroveRedGrowth";
             }
 
-            void Propose(Cell seed,Entity voice,Cell source)
+            void Propose(Cell seed,Entity voice,Cell source,bool narrow=false)
             {
                 if(!Usable(seed) || voice!=null && !Clear(seed)) return;
                 // Let each bend set the width. Try a narrow shoulder when a
                 // long bank would close a path beside a shelf or a resident.
                 int roll=site.Roll(seed.X,seed.Y,92);
-                for(int pass=0;pass<3;pass++)
+                for(int pass=0;pass<(narrow?4:3);pass++)
                 {
-                    int radius=pass==0 ? 6+roll%4 : pass==1 ? 4 : 2;
-                    int depth=pass==0 ? 4 : pass==1 ? 3 : 2;
+                    int radius=pass==0 ? 6+roll%4 : pass==1 ? 4 : pass==2 ? 2 : 3;
+                    int depth=4-pass;
                     var b=new FenBank{Seed=seed,Source=source,Voice=voice};
                     var cells=new HashSet<Cell>();
                     void Grow(Cell root,int length)
@@ -140,7 +185,7 @@ namespace CavesOfOoo.Core
                                 var q=GetCell(c.X+d.x,c.Y+d.y);
                                 if(cells.Contains(q) || !Usable(q)) continue;
                                 int x=Math.Abs(q.X-root.X), y=Math.Abs(q.Y-root.Y);
-                                if(x>length || y>depth || x+y>length+1 || fen.Distance(q.X,q.Y)>depth+1) continue;
+                                if(x>length || y>depth || x+y>length+1 || fen.Distance(q.X,q.Y)>(narrow ? 5 : depth+1)) continue;
                                 cells.Add(q);
                                 b.Land.Add(q);
                             }
@@ -195,7 +240,7 @@ namespace CavesOfOoo.Core
                             int best=-1;
                             foreach(var resident in locals)
                             {
-                                if(resident==voice || resident.BlueprintName!="ChoirTendril") continue;
+                                if(resident==voice || resident.HasPart<StairsDownPart>()) continue;
                                 var at=GetEntityCell(resident);
                                 if(Array.Exists(steps,d=>Reached(GetCell(at.X+d.x,at.Y+d.y)))) continue;
                                 foreach(var d in steps)
@@ -225,6 +270,25 @@ namespace CavesOfOoo.Core
                             if(release==null) return false;
                             cells.Remove(release);
                             b.Land.Remove(release);
+                            // A cut for a dry path can leave a little lobe
+                            // detached from the landing. Give that lobe back
+                            // to the ground too, before choosing the stairs.
+                            if(b.Boards.Count==0)
+                            {
+                                var connected=new List<Cell>{seed};
+                                cells.Clear();
+                                cells.Add(seed);
+                                for(int j=0;j<connected.Count;j++)
+                                {
+                                    var c=connected[j];
+                                    foreach(var d in steps)
+                                    {
+                                        var q=GetCell(c.X+d.x,c.Y+d.y);
+                                        if(b.Land.Contains(q) && cells.Add(q)) connected.Add(q);
+                                    }
+                                }
+                                b.Land.RemoveAll(c=>!cells.Contains(c));
+                            }
                         }
                         return false;
                     }

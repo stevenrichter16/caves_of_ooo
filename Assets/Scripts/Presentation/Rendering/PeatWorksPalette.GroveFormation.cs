@@ -694,11 +694,12 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // Rows have a continuous dark underside with common pixels at
-            // shared edges. Fragments vanish back into the ridges of soil.
+            // Straight courses grew here on their own. Keep the bed low and
+            // soft at the ends, with stretches of bare earth between finds.
+            // A hard continuous rim reads as a wall, especially after dusk.
             private void ReturnedSoil(int mask,int v)
             {
-                int left=(mask&1)!=0?0:2, right=(mask&2)!=0?15:13;
+                int left=(mask&1)!=0?0:1, right=(mask&2)!=0?15:14;
                 int mud=dusk?0x4c3433:0x56392f, ash=dusk?0x795349:0x885741;
                 int thread=dusk?0xaca382:0xb8b782, fern=dusk?0x586a39:0x717c3f;
                 bool old=v==5 || v==7;
@@ -707,74 +708,90 @@ namespace CavesOfOoo.Rendering
                 {
                     int k=Mathf.Min(x,15-x);
                     int drop=k<2?0:N(3)-1;
-                    int bevel=(left>0 && x<=3 || right<15 && x>=12)?2:0;
-                    // A spread of damp, disturbed soil rather than a thin,
-                    // wall-like black edge. Joined tiles share both shoulders.
-                    int top=11+drop+bevel;
-                    int bottom=22+drop-bevel;
+                    int taper=left>0 && x<6 ? 6-x : right<15 && x>9 ? x-9 : 0;
+                    int crest=k<2 ? 0 : (x+v*3)%12<6 ? (old?1:2) : -1;
+                    int top=11+drop+taper-crest;
+                    int bottom=22+drop-taper;
                     for(int y=top;y<=bottom;y++)
                     {
-                        int earth = y==top || y==bottom ? 0x403729
-                            : y==top+1 ? 0x443128 : y==bottom-1 ? 0x382a27
-                            : y==top+2 && x%5!=0 ? ash : k<2 ? mud : loam;
-                        Dot(x,y,earth);
+                        // Every course joins the next through the same
+                        // opaque strip of earth, even across decay stages.
+                        bool rim=y==top || y==bottom;
+                        int earth=rim ? 0x51432d : k==0 || y==top+1 || y==bottom-1 ? mud :
+                            y<=top+4 && crest>0 ? ash : loam;
+                        Dot(x,y,earth,(byte)(rim ? 126 : k==0 ? 255 : 235));
                     }
-                    if(k<2) Dot(x,17,fern);
                     if(k>=2 && (x+3*v)%4==0)
                     {
-                        Dot(x,top-1,0x453c2d);
-                        Span(x,bottom-3,2,0x6e4631);
+                        Dot(x,top-1,0x655733);
+                        Span(x,bottom-2,2,old ? 0x484124 : 0x795036);
                     }
                 }
-                for(int j=0;j<13;j++)
+                for(int j=0;j<6;j++)
                 {
                     int x=left+1+N(right-left-2), y=15+N(5);
                     Span(x,y,N(2)+1,N(2)==0?ash:0x3f2e2a);
                 }
-                Stroke(2,17,6,16+v%2,fern);
-                Stroke(10,18-v%2,13,17,fern);
                 switch(v)
                 {
-                    case 0: // Folds of russet sacking, no metal glint.
-                        Stroke(3,13,9,15,0x944937,2);
-                        Stroke(4,12,8,13,0xbd7955);
-                        Span(8,15,4,0x783d37); Dot(11,14,ash);
-                        break;
-                    case 2: // The edge of a shell disappearing in a fork.
-                        int shift=N(3)-1;
-                        Stroke(3,16,8,13+shift,thread);
-                        Stroke(8,13+shift,12,14,0x888562);
-                        Stroke(7,14+shift,6,12,thread);
-                        Dot(11,13,thread);
-                        break;
+                    case 0: // Collapsed folds of russet sacking.
+                        Span(3,13,6,0x713d33); Span(4,14,3,0x834831);
+                        Span(4,12,4,0xaa6243); Span(5,11,3,0xc38151);
+                        Span(8,17,4,0x4b302a); Dot(11,16,ash);
+                        return;
+                    case 2: // Disturbed soil and one or two new pale threads.
+                        Span(8,13,5,0x775540);
+                        Span(9,12,3,0xa57b52);
+                        Stroke(8,17,10,15,0x95805e);
+                        Dot(6,17,0xaf975c);
+                        return;
                     case 5:
                     case 7:
                         Stroke(3,16,8,14,0x261e22,2);
                         Stroke(7,17,12,15,0x291f20,2);
-                        Stroke(3,15,7,13,fern);
-                        if(v==5) Stroke(9,15,10,11,fern);
+                        Span(3,15,3,fern);
+                        Stroke(5,15,6,17,0x405127);
+                        if(v==5)
+                        {
+                            Stroke(9,15,10,11,fern,2);
+                            Span(11,11,3,0x8a9848);
+                            Dot(10,14,0xa6a667);
+                        }
                         return;
                     case 1: // Buckled heel caught in the threads.
-                        Rect(4,10,5,6,Ink);
-                        Rect(4,14,9,4,Ink);
-                        Rect(5,11,3,5,0x965936);
-                        Span(5,15,6,0x945839);
-                        Span(8,15,3,0xcb8656);Span(5,11,3,0xd59452);
-                        Dot(7,13,0xcab272);
+                        Rect(3,7,7,10,Ink);
+                        Rect(4,13,10,5,Ink);
+                        Rect(4,8,5,8,0x854d33);
+                        Rect(5,13,7,3,0x9b5a35);
+                        Span(5,8,4,0xe0a261);
+                        Span(4,10,5,0x502f28);Dot(7,10,0xe1bb77);
+                        Span(9,13,3,0xcc8451); Dot(12,14,0xb96e43);
+                        Span(6,16,6,0x502f28);
                         break;
-                    case 3: // Half a curling shell.
+                    case 3: // The broken carapace lies on its side. Only
+                            // the upper ribs remain above the soil.
                     case 6:
-                        int x=v==3?6:9;
-                        Span(x-3,15,7,0x302832);Span(x-2,14,5,0x426664);
-                        Span(x-1,13,3,0x77937b);Dot(x,14,0x96b487);
-                        Dot(x-2,15,0x6a846c);Dot(x+1,15,0x77937b);
+                        for (int rib=0;rib<(v==3?3:2);rib++)
+                        {
+                            int x=3+rib*3, y=(v==3?10:12)+Mathf.Abs(1-rib);
+                            Span(x,y-1,3,0x302832);
+                            Span(x,y,4,0x798067);
+                            Span(x,y,2,0xbeae7d);
+                            Stroke(x,y+1,x+1,15,0x302832);
+                            Stroke(x+1,y+1,x+2,15,0x79795e);
+                            Stroke(x+2,y+1,x+3,15,0x405a57);
+                            Dot(x+1,16,0x423635);
+                        }
+                        Dot(13,14,ash); Dot(11,17,0xa38869);
                         break;
                     case 4: // Pale, frayed woven cloth.
-                        for(int i=0;i<7;i++)
+                        for(int i=0;i<10;i++)
                         {
-                            int tip=11+i/3;
-                            Dot(i+4,tip,thread); Dot(i+4,tip+1,0x8a7557);
-                            if(i%2==0)Stroke(i+4,tip+1,i+3,tip+4,thread);
+                            int tip=9+i/4;
+                            Stroke(i+3,tip,i+2,tip+4,0x816953);
+                            Dot(i+3,tip,thread); Dot(i+3,tip+1,0xa58d63);
+                            if (i%3==1) Dot(i+3,tip+2,0x544139);
+                            if(i%2==0)Stroke(i+2,tip+3,i+1,tip+6,thread);
                         }
                         break;
                     default:
@@ -782,11 +799,9 @@ namespace CavesOfOoo.Rendering
                         Span(7,13,3,0x495832);
                         break;
                 }
-                int root=4+v%7;
-                Stroke(root-1,16,root+2,18,thread);
-                Stroke(root+2,18,root+4,17,0x898355);
-                Dot(root+1,19,fern);
-                Dot(root+2,16,fern);
+                Stroke(3,18,7,15,0x9a9463);
+                Stroke(6,18,8,17,thread);
+                Dot(9,17,fern);
             }
 
             private void PlantingPocket(bool wet)

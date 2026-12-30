@@ -270,6 +270,12 @@ namespace CavesOfOoo.Core
             zone.PendingFen=Plan;
             foreach(var p in fen.Seats)
                 PlaceSolidIfHarmless(zone,factory,"ChoirTendril",p.x,p.y);
+            if (Plan.Site.Current)
+            {
+                var dry=zone.DryGroveGround(Plan);
+                foreach(var c in zone.Cells)
+                    if(!dry[c.X,c.Y] && !c.BlocksMovement()) zone.GenReservedCells.Add((c.X,c.Y));
+            }
         }
 
         private void TendrilFen(Zone zone, EntityFactory factory, System.Random rng)

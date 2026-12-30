@@ -94,6 +94,9 @@ namespace CavesOfOoo.Core
                 var cell = zone.GetCell(x, y);
                 if (cell == null || cell.BlocksMovement() || (suggestion.HasValue && cell.Objects.Count!=1)) continue;
                 if (zone.GenReservedCells.Contains((x, y))) continue;
+                // A passable bush can share a cave mouth. A fallen beam
+                // cannot. Reroll only this prop, after the wildlife pass.
+                if (_biome==BiomeType.Grovelands && cell.Objects.Exists(e=>e.HasPart<StairsDownPart>())) continue;
 
                 // Never wall off a doorway or a corridor: a solid object in
                 // a one-cell gap can seal a zone, and the player has no verb

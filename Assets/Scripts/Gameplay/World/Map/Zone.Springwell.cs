@@ -309,6 +309,8 @@ namespace CavesOfOoo.Core
                     {
                         if(Math.Abs(dx)+Math.Abs(dy)!=radius) continue;
                         var edge=z.GetCell(home.X+dx,home.Y+dy);
+                        if(site!=null && site.Site.Current &&
+                           (edge==null || edge.X>=site.FocalX-5 || !CompactPatch(edge,home))) continue;
                         if(!Clear(edge) || !CanLift(edge) || !Clear(z.GetCell(edge.X,edge.Y-1)) ||
                            !z.PlaceEntity(plant,edge)) continue;
                         red[i]=edge;
@@ -319,6 +321,18 @@ namespace CavesOfOoo.Core
                         red[i]=home;
                     }
                 }
+            }
+
+            bool CompactPatch(Cell next,Cell home)
+            {
+                int left=next.X,right=next.X,top=next.Y,bottom=next.Y;
+                foreach(var c in red)
+                {
+                    if(c==home) continue;
+                    left=Math.Min(left,c.X); right=Math.Max(right,c.X);
+                    top=Math.Min(top,c.Y); bottom=Math.Max(bottom,c.Y);
+                }
+                return right-left+bottom-top<=6;
             }
 
             bool TryOffers()

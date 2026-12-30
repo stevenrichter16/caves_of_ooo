@@ -1,7 +1,9 @@
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Tests
 {
@@ -35,6 +37,115 @@ namespace CavesOfOoo.Tests
             paint.Dirty(X,Y);paint.Step();
             Assert.Zero(Profile());
             Assert.AreEqual(version,plate.updateCount);
+        }
+
+        [Test]
+        public void GroveBankShowsOnlyTheDisclosedLowRoadWalker()
+        {
+            var previous=ArchwayArt.PlatformSetting;
+            try
+            {
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                zone=manager.GetZone("Overworld.5.6.0");
+                manager.SetActiveZone(zone);
+                Reveal(zone);
+                var ground=zone.Cells.Cast<Cell>().First(c=>ArchwayArt.BehindBank(c) && !c.BlocksMovement());
+                var bank=zone.GetCell(ground.X,ground.Y+1);
+                var deck=zone.GetCell(ground.X,ground.Y+1,WalkLevel.Upper);
+                deck.Explored=deck.IsVisible=true;
+                var player=Add("Player",ground.X,ground.Y);
+                using var paint=new Paint(world,zone);
+                paint.Step();
+                var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+                var material=(Material)Read(env,"groveBank");
+                Assert.True(material);
+                Vector4 Focus()
+                {
+                    env.FocusGrove(zone,player,null);
+                    return material.GetVector("_Feet");
+                }
+                Assert.AreEqual(new Vector4(ground.X*16+8,(Zone.Height-1-ground.Y)*24,0,0),Focus());
+                bank.IsVisible=false;
+                Assert.Less(Focus().x,0);
+                bank.IsVisible=true;
+                ground.IsVisible=false;
+                Assert.Less(Focus().x,0);
+                ground.IsVisible=true;
+                Assert.Greater(Focus().x,0);
+                Assert.True(zone.RemoveEntity(player));
+                Assert.Less(Focus().x,0);
+                Assert.True(zone.AddEntity(player,deck.X,deck.Y,WalkLevel.Upper));
+                Assert.Less(Focus().x,0);
+            }
+            finally { ArchwayArt.PlatformSetting=previous; }
+        }
+
+        [TestCase("Overworld.7.3.0","GroveRedGrowth")]
+        [TestCase("Overworld.6.2.0","CompostRow")]
+        public void GroveUpperGrowthStaysBeneathPassingActorsUntilRemovedOrHidden(string id,string blueprint)
+        {
+            zone=manager.GetZone(id);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            foreach (var c in zone.UpperCells) c.Explored=c.IsVisible=true;
+            var plant=zone.GetReadOnlyEntities().First(e=>e.BlueprintName==blueprint &&
+                zone.LevelOf(e)==WalkLevel.Upper && zone.GetEntityCell(e).GetTopVisibleObject()==e);
+            var deck=zone.GetEntityCell(plant);
+            var pos=new Vector3Int(deck.X,Zone.Height-1-deck.Y,0);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var objects=(Tilemap)Read(env,"upperObjects");
+            var sprite=objects.GetSprite(pos);
+            Assert.True(sprite);
+            var player=content.Factory.CreateEntity("Player");
+            env.SetFlatActorObserver((_,e,x,y)=>e==player);
+            Assert.True(zone.AddEntity(player,deck.X,deck.Y,WalkLevel.Upper));
+            Assert.AreSame(player,deck.GetTopVisibleObject());
+            Sprite Refresh()
+            {
+                paint.Dirty(deck.X,deck.Y);
+                paint.Step();
+                return objects.GetSprite(pos);
+            }
+            Assert.AreSame(sprite,Refresh());
+            deck.IsVisible=false;
+            Assert.IsNull(Refresh());
+            deck.IsVisible=true;
+            Assert.AreSame(sprite,Refresh());
+            Assert.True(zone.RemoveEntity(plant));
+            Assert.IsNull(Refresh());
+        }
+
+        [Test]
+        public void GroveWorkshopLeavesOnlyTheAnvilAfterPickup()
+        {
+            zone=Attach("Overworld.5.6.0");
+            Add("Grass");
+            Add("Grass",X+1,Y);
+            Add("Grass",X+1,Y+1);
+            var iron=Add("SmithAnvil");
+            var hammer=Add("Warhammer",X+1,Y);
+            var user=Add("Player",X+1,Y+1);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var relief=(PeatWorksRelief)Read(Read(paint.Renderer,"_envSpriteRenderer"),"_peatWorks");
+            var block=paint.At(X,Y);
+            var tool=paint.At(X+1,Y);
+            Assert.NotNull(block);
+            Assert.NotNull(tool);
+            Assert.AreNotSame(block,tool);
+            Assert.AreSame(block.sprite,relief.ResidentPortrait(zone,iron,X,Y,world));
+            Assert.AreSame(tool.sprite,relief.ResidentPortrait(zone,hammer,X+1,Y,world));
+            Assert.True(zone.GetCell(X,Y).BlocksMovement());
+            Assert.False(zone.GetCell(X+1,Y).BlocksMovement());
+            Assert.True(InventorySystem.Pickup(user,hammer,zone));
+            paint.Dirty(X+1,Y);
+            paint.Step();
+            Assert.AreSame(block,paint.At(X,Y));
+            Assert.AreNotSame(tool,paint.At(X+1,Y));
+            Assert.IsNull(relief.ResidentPortrait(zone,hammer,X+1,Y,world));
+            Assert.IsNull(zone.GetEntityCell(hammer));
         }
 
         [TestCase("Bedroll")]

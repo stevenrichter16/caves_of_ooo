@@ -3,7 +3,7 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class PeatWorksPalette
     {
         internal const int GathererRoll=LamplightEnd, GathererLetter=GathererRoll+2,
-            GathererEnd=GathererLetter+1;
+            StumpAnvil=GathererLetter+1, DroppedHammer=StumpAnvil+1, GathererEnd=DroppedHammer+1;
 
         private sealed partial class Painter
         {
@@ -67,6 +67,47 @@ namespace CavesOfOoo.Rendering
                 Dot(9,9,white); Span(9,10,2,white);
                 Span(4,13,6,crease); Span(4,15,4,crease);
                 Rect(9,16,3,3,crease); Span(9,16,2,0xb3382d); Dot(10,17,0xf07145);
+
+                // A short horn over a pinched waist, on a piece of the old
+                // grove. Keep the space under the horn clear of the moss.
+                Field(StumpAnvil,
+                    ".....#########..",
+                    ".####HHHHHHHHH#.",
+                    "#IIHHHIIIIIIGI#.",
+                    ".#GGGIIIIIIIGG#.",
+                    "..#SSSSGSSSSSG#.",
+                    "...##SGGSSSS##..",
+                    ".....##GSS##....",
+                    ".....#GGGGG#....",
+                    "....#IIIIIII#...",
+                    "..##SSSSSSSSS#..",
+                    ".#WWWWWWWWWfWW#.",
+                    "..#bbbbbbbbdb#..",
+                    ".#fdWdddddddd#..",
+                    "#gggWddbddddd#..",
+                    ".##Wddbdddddgg#.",
+                    "...###########..");
+                // A loose two-handed weapon. The square face, copper eye and
+                // intact grip read separately from the stationary block.
+                Field(DroppedHammer,
+                    "....###..##.....",
+                    "...#HHH##Yb####.",
+                    "...#IGGII#HHIH#.",
+                    "...#GSGGGYIIIG#.",
+                    "...#GSSGGbGGGG#.",
+                    "...#SSSSS#SGGS#.",
+                    "....####bbSSSS#.",
+                    ".......#Yd####..",
+                    ".......#Wd#.....",
+                    "......#cb#......",
+                    "......#Wb#......",
+                    "......#bb#......",
+                    ".....#Yd#.......",
+                    ".....#Wd#.......",
+                    ".....#bd#.......",
+                    "....#Ybd#.......",
+                    "....#bb#........",
+                    ".....##.........");
             }
         }
     }

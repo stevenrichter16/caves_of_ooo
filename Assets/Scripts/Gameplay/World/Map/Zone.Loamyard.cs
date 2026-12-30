@@ -59,6 +59,7 @@ namespace CavesOfOoo.Core
             // old logs is a second choice. Don't roll or reorder population.
             bool square=site.GetBed(1).X-site.FocalX==8;
             var tried=new HashSet<(int,int)>();
+            var returns=new List<(int left,int right,int y,Entity pocket,int target)>();
             Entity transplant=null;
             int targetX=0;
             for(int pass=0;pass<2;pass++)
@@ -108,8 +109,19 @@ namespace CavesOfOoo.Core
                 if(TryBed(left,right,y,square) || square && TryBed(left,right,y,false)) return;
             }
 
+            // If a through road runs along the entire south face, try a
+            // shorter loading strip behind the course. Keep the whole row
+            // together, its original cache, and two clear side landings.
+            foreach (var row in returns)
+            {
+                transplant=row.pocket;
+                targetX=row.target;
+                if (Build(row.left,row.right,row.y,false,null,0,0,0,0,false,true)) return;
+            }
+
             bool TryBed(int left,int right,int y,bool apron)
             {
+                if (!apron && site.Site.Current) returns.Add((left,right,y,transplant,targetX));
                 // Each attempt assembles a complete layout before touching
                 // any cells. A failed second bed cannot spoil the first one.
                 foreach(var store in work)
@@ -155,7 +167,7 @@ namespace CavesOfOoo.Core
                 bool Fit(bool broaden)=>Build(left,right,y,apron,basket,lo,hi,headX,rowY,broaden);
             }
 
-            bool Build(int left,int right,int y,bool apron,Entity basket,int lo,int hi,int headX,int rowY,bool broaden)
+            bool Build(int left,int right,int y,bool apron,Entity basket,int lo,int hi,int headX,int rowY,bool broaden,bool rear=false)
             {
                 var origin=basket==null ? null : GetEntityCell(basket);
                 var plan=new UpperLevelLayout();
@@ -180,6 +192,25 @@ namespace CavesOfOoo.Core
                 }
                 int a=westRow ? left : left+recess;
                 int b=westRow ? right-recess : right;
+                int lane=rear ? y-1 : y+1;
+                if (rear)
+                {
+                    int start=left;
+                    b=a-1;
+                    for (int x=left;x<=right;x++)
+                    {
+                        if (!CanBuild(x,lane) || !Free(GetCell(x,lane-1)) || !Free(GetCell(x,lane)))
+                        {
+                            start=x+1;
+                            continue;
+                        }
+                        if(!Free(GetCell(start-1,lane)) || !Free(GetCell(start-2,lane))) { start++; continue; }
+                        if(x-start<=b-a || !Free(GetCell(x+1,lane)) || !Free(GetCell(x+2,lane))) continue;
+                        a=start;
+                        b=x;
+                    }
+                    if (b-a<3) return false;
+                }
                 bool Shelf(int x,int row)=>CanBuild(x,row) && Free(GetCell(x,row)) &&
                     plan.TryAddSurface(x,row,UpperSupport.Solid);
                 for(int x=left;x<=right;x++)
@@ -199,15 +230,15 @@ namespace CavesOfOoo.Core
                     // Leave a loading bay open on both sides of a barrel or
                     // other obstruction, without taking a stair's runout.
                     if(!apron && x>=a+2 && x<=b-2 &&
-                        (!Free(GetCell(x-1,y+1)) || !Free(GetCell(x+1,y+1)))) continue;
-                    if(!Shelf(x,y+1) && (x<a+2 || x>b-2 || apron)) return false;
+                        (!Free(GetCell(x-1,lane)) || !Free(GetCell(x+1,lane)))) continue;
+                    if(!Shelf(x,lane) && (x<a+2 || x>b-2 || apron)) return false;
                 }
                 // Both use the same render layer. Seat the find last so
                 // the planted course cannot hide it from the player.
                 if(transplant!=null) moved.Add(transplant);
                 if(pockets==0 || pockets>=finds.Count) return false;
-                bool Side(int x,int dx)=>Free(GetCell(x+dx,y+1)) && Free(GetCell(x+2*dx,y+1)) &&
-                    plan.TryAddStair(x+dx,y+1,x,y+1);
+                bool Side(int x,int dx)=>Free(GetCell(x+dx,lane)) && Free(GetCell(x+2*dx,lane)) &&
+                    plan.TryAddStair(x+dx,lane,x,lane);
                 if(apron)
                 {
                     // Turn one end into the square. The wide tread has solid
@@ -218,7 +249,7 @@ namespace CavesOfOoo.Core
                     for(int x=front-radius;x<=front+radius;x++) if(!Shelf(x,y+2)) return false;
                     if(!plan.TryAddStair(front,y+3,front,y+2) || !(westRow ? Side(b,1) : Side(a,-1))) return false;
                 }
-                else if(!Side(left,-1) || !Side(right,1)) return false;
+                else if(!Side(a,-1) || !Side(b,1)) return false;
 
                 if(basket!=null)
                 {
@@ -290,7 +321,7 @@ namespace CavesOfOoo.Core
                     foreach(var c in dry) if(!c.IsFoundation && !low.Contains(c)) return false;
                     foreach(var c in mustReach) if(!low.Contains(c)) return false;
                     foreach(var e in work) if(e!=basket && !Beside(GetEntityCell(e),low)) return false;
-                    var high=SurfaceReach(GetCell(a,y+1,WalkLevel.Upper),sameLevel:true);
+                    var high=SurfaceReach(GetCell(a,lane,WalkLevel.Upper),sameLevel:true);
                     var packing=basket==null ? null : SurfaceReach(GetCell(lo,rowY+1,WalkLevel.Upper),sameLevel:true);
                     if(packing!=null && (packing.Overlaps(high) || !Beside(GetEntityCell(basket),packing))) return false;
                     int exits=0,loadingExits=0;

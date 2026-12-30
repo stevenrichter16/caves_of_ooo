@@ -70,6 +70,8 @@ namespace CavesOfOoo.Rendering
             {
                 var light = new Vector4(night, raining ? 1 : 0, setting, (float)skyDistance);
                 var travel = new Vector4((float)driftX, (float)driftY, 0, 0);
+                if (region==BiomeType.Grovelands && vegetation)
+                    travel.z=vegetation.GroveRayFilter*(1-night);
                 skyMaterial.SetVector(GroveLight, light);
                 skyMaterial.SetVector(GroveDrift, travel);
                 if (region == BiomeType.Grovelands && vegetation && vegetation.TrunkLight is Material bark)

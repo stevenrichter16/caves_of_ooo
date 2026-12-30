@@ -117,7 +117,9 @@ namespace CavesOfOoo.Core
                GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID) &&
                FormationSelector.For(plan.Biome,zone.ZoneID)==Formation.Grove)
             {
-                zone.PendingSpring=GrovelandsCompositionPlan.Create(zone.ZoneID,manager.WorldSeed,Formation.Grove);
+                // The lair already owns this entrance. Read its unstamped
+                // floor instead of rolling the world's POIs a second time.
+                zone.PendingSpring=GrovelandsCompositionPlan.ForFloor(zone,manager.WorldSeed);
                 zone.PendingGroveCache=reward;
             }
             return true;

@@ -16,13 +16,16 @@ namespace CavesOfOoo.Rendering
 
         // The widest elder branch reaches 44 pixels from center. At 16 px
         // per cell it grazes column three. Allow one more for a small crown.
-        private const int ElderClearance = 4;
+        private const int ElderClearance = GrovelandsCompositionPlan.ElderClearance;
 
         // Rank only isolated trees in the original planting. Felling, fruit,
         // visibility and formation clearances must never promote a replacement.
         internal static (int x, int y, int variant) ElderSite(GrovelandsCompositionPlan plan)
         {
             var site = (-1, -1, -1);
+            if (plan != null && plan.Site.Current)
+                return plan.Elder is { } root
+                    ? (root.x,root.y,(int)(TreeHash(plan,root.x,root.y) >> 30)) : site;
             if (plan == null || plan.Character == "young fringe" ||
                 !GrovelandsCompositionPlan.IsWildernessZone(plan.ZoneID)) return site;
 

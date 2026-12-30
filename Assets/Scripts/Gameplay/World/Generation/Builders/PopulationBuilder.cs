@@ -39,6 +39,9 @@ namespace CavesOfOoo.Core
         /// <summary>Optional cold-generation habitat predicate. A rolled
         /// animal with no eligible unoccupied cell is skipped and diagnosed.</summary>
         public System.Func<string, Cell, bool> HabitatFilter;
+        // Optional access mask for an otherwise valid habitat. Applying
+        // this after the habitat test preserves the number of RNG draws.
+        internal System.Func<Cell,bool> KeepClear;
         internal System.Action<Zone, Entity, int, int> RecordNativePlacement;
 
         public PopulationBuilder(PopulationTable table)
@@ -154,8 +157,17 @@ namespace CavesOfOoo.Core
                     for (int test = 0; test < openCells.Count; test++)
                     {
                         var pos = openCells[test];
-                        if (HabitatFilter(blueprintName, zone.GetCell(pos.x, pos.y))
-                            && rng.Next(++eligible) == 0) candidate = test;
+                        var cell = zone.GetCell(pos.x, pos.y);
+                        if (!HabitatFilter(blueprintName, cell)) continue;
+                        // Keep the reservoir uniform among legal sites. Retain
+                        // the single draw per habitat so reserving a landing
+                        // doesn't reroll all later wildlife and provisions.
+                        if (KeepClear?.Invoke(cell)==true)
+                        {
+                            rng.Next();
+                            continue;
+                        }
+                        if (rng.Next(++eligible) == 0) candidate = test;
                     }
                     if (candidate < 0)
                     {

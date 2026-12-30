@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
     public partial class EnvironmentSpriteRenderer
     {
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
+        internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
 
         // Both full and incremental paints have already resolved the submitted
         // surfaces. Leaves are in zone order, wind and water in tilemap order.

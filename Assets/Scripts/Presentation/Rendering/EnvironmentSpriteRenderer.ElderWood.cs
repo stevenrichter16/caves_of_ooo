@@ -17,19 +17,30 @@ namespace CavesOfOoo.Rendering
                 elderWood.Present(elders.transform.parent, leaves, elders.color);
         }
 
-        internal void FocusElders(Zone zone, Entity player, AnimatedEntityRenderer actors)
+        internal void FocusGrove(Zone zone, Entity player, AnimatedEntityRenderer actors)
         {
-            if (zone != foliageZone || elderWood == null || !elderWood.Visible) return;
+            if (zone==null || zone!=foliageZone) return;
+            bool tree=elderWood!=null && elderWood.Visible;
+            bool bank=groveBank && upperZone==zone;
+            if (!tree && !bank) return;
             var at = player == null ? null : zone.GetEntityCell(player);
-            Vector2 center = new(-100, -100);
-            if (at is { IsVisible:true, Explored:true })
+            Vector2 away=new(-100,-100);
+            Vector2 soles=away;
+            bool seen=at is { IsVisible:true, Explored:true };
+            if (seen)
             {
-                center = actors && actors.TryGetWalkingAnchor(zone, player, out var feet)
-                    ? (Vector2)elders.transform.parent.InverseTransformPoint(feet) * 16
+                soles = actors && actors.TryGetWalkingAnchor(zone, player, out var feet)
+                    ? (Vector2)_overlayTilemap.transform.parent.InverseTransformPoint(feet) * 16
                     : new Vector2(at.X*16+8, (Zone.Height-1-at.Y)*24 + ArchwayArt.FootHeight(at));
-                center.y += 12;
             }
-            elderWood.Focus(center);
+            if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
+            if (bank)
+            {
+                var focus=seen && ArchwayArt.BehindBank(at) ? soles : away;
+                if (focus==bankFocus) return;
+                bankFocus=focus;
+                groveBank.SetVector(BankFeet,new Vector4(focus.x,focus.y,0,0));
+            }
         }
 
         // One atlas shared by two ordered strips. The root tile remains the only gameplay

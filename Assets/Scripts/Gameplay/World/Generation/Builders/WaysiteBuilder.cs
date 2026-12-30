@@ -91,11 +91,19 @@ namespace CavesOfOoo.Core
             if (maxX <= EdgeMargin || maxY <= EdgeMargin) { Refuse(zone, kindId, "too-large"); return false; }
             int expected = ExpectedOwners(stamp);
             int before = -1, partsBefore = -1;
+            bool[,] dry = null;
             string reason = "no-anchor";
             for (int attempt = 0; attempt < AnchorAttempts; attempt++)
             {
                 int ax = local.Next(EdgeMargin, maxX), ay = local.Next(EdgeMargin, maxY);
                 if (!LandmarkBuilder.CanPlaceAt(zone, stamp, ax, ay) || !OpenGround(zone, stamp, ax, ay)) continue;
+                // A landmark can close the last landward entrance to a fen
+                // pocket before the gatherer pitches camp.
+                if(kindId=="GatherersRest" && zone.PendingFen is {} fen && fen.Site.Current)
+                {
+                    dry??=zone.DryGroveGround(fen);
+                    if(!dry[ax,ay]) continue;
+                }
                 if (before < 0) (before, partsBefore) = Reach(zone);
                 var placement = biome == BiomeType.Grovelands && kindId == "GatherersRest" &&
                     ReferenceEquals(kinds, WaysiteCatalog.For(biome))
