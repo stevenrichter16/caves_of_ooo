@@ -95,6 +95,9 @@ namespace CavesOfOoo.Tests
                         bool arc = dx != 0 && row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward;
                         if (i == 0) Assert.AreEqual(!hit ? 5 : dy == 0 ? 0 :
                             (dy < 0 ? 7 : 8) + (arc ? 3 : 0), cel);
+                        if (i == 2 && !hit) Assert.AreEqual(row <= WildlifeStrikeArt.Steward ? 13 : 2, cel);
+                        if (i == 4) Assert.AreEqual(row == WildlifeStrikeArt.Hound && dx < 0 ||
+                            row == WildlifeStrikeArt.Steward && dx > 0 ? 12 : 4, cel);
                         CheckContactTile(paint.At(X, Y), row, cel);
                         var expected = initial;
                         if (mirror) expected.SetColumn(0, -expected.GetColumn(0));
@@ -139,11 +142,11 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void WildlifeContactKeepsTheFourExtraTurnsOutOfOtherRows()
+        public void WildlifeContactKeepsTheExtraTurnsOutOfOtherRows()
         {
             var texture = Resources.Load<Texture2D>("Sprites/Live16x24/WildlifeProfiles/wildlife_contacts");
             Assert.NotNull(texture);
-            Assert.AreEqual(384, texture.width);
+            Assert.AreEqual(448, texture.width);
             Assert.AreEqual(192, texture.height);
             Assert.AreEqual(FilterMode.Point, texture.filterMode);
             Assert.AreEqual(1, texture.mipmapCount);
@@ -155,7 +158,7 @@ namespace CavesOfOoo.Tests
                 {
                     Assert.IsNull(art.Frame(row, 0));
                     art.Prepare(row);
-                    int length = row <= WildlifeStrikeArt.Steward ? 12 : 10;
+                    int length = row <= WildlifeStrikeArt.Steward ? 14 : 10;
                     for (int i = 0; i < length; ++i)
                     {
                         var tile = art.Frame(row, i);
@@ -171,7 +174,7 @@ namespace CavesOfOoo.Tests
                 }
                 Assert.IsNull(art.Frame(0, 0));
                 Assert.IsNull(art.Frame(WildlifeStrikeArt.Flight, 0));
-                Assert.AreEqual(64, count);
+                Assert.AreEqual(68, count);
             }
             Assert.True(texture);
         }
@@ -198,6 +201,81 @@ namespace CavesOfOoo.Tests
                 finally { Object.DestroyImmediate(visit); }
             }
             Assert.AreEqual(-1, WildlifeStrikeArt.AttackRow(id, null));
+        }
+
+        [Test]
+        public void WildlifeContactTouchesBothTravelerViewsAndKeepsTheMissBarFree()
+        {
+            using var figures = new PeatWorksFigures();
+            using var art = new WildlifeStrikeArt();
+            using var tip = new BodySample();
+            using var still = new BodySample();
+            using var hurt = new BodySample();
+            Assert.True(still.Read(figures.Traveler.GetFrame(EntityVisualState.Idle, Face.South, 0)));
+            Assert.True(hurt.Read(figures.Traveler.GetFrame(EntityVisualState.Hurt, Face.South, 0)));
+            CheckBounds();
+            var rest = Resources.Load<Texture2D>("Sprites/Live16x24/opening-base");
+            var moves = Resources.Load<Texture2D>("Sprites/Live16x24/opening-motion");
+            var opening = Sprite.Create(rest, new Rect(0, rest.height - 24, 16, 24), Vector2.one * .5f, 16);
+            var reaction = Sprite.Create(moves, new Rect(48, moves.height - 24, 16, 24), Vector2.one * .5f, 16);
+            try
+            {
+                Assert.True(still.Read(opening));
+                Assert.True(hurt.Read(reaction));
+                CheckBounds();
+            }
+            finally
+            {
+                Object.DestroyImmediate(opening);
+                Object.DestroyImmediate(reaction);
+            }
+
+            void CheckBounds()
+            {
+                for (int row = WildlifeStrikeArt.Hound; row <= WildlifeStrikeArt.Grove; ++row)
+                {
+                    art.Prepare(row);
+                    for (int dx = -1; dx <= 1; ++dx)
+                    for (int dy = -1; dy <= 1; ++dy)
+                    {
+                        if (dx == 0 && dy == 0) continue;
+                        bool west = dx < 0 || dx == 0 && row != WildlifeStrikeArt.Hound;
+                        // Opening contact and the three short miss poses.
+                        for (int i = -1; i <= 2; ++i)
+                        {
+                            bool hit = i < 0;
+                            int cel = EnvironmentSpriteRenderer.StrikeCel(row, Mathf.Max(i, 0), hit,
+                                dx, dy, west, out var offset);
+                            Assert.True(tip.Read(art.Frame(row, cel).sprite));
+                            int x0 = Mathf.RoundToInt(16 * offset.x) - 8 - 16 * dx;
+                            int y0 = Mathf.RoundToInt(16 * offset.y) - 4 + 24 * dy;
+                            int left = 0, right = 0, obscured = 0;
+                            for (int x = tip.Left; x <= tip.Right; ++x)
+                            for (int y = tip.Foot; y <= tip.Crown; ++y)
+                            {
+                                if (tip.Pixel(x, y).a == 0) continue;
+                                int u = (west ? x : 31 - x) + x0;
+                                int v = y + y0;
+                                if (hit)
+                                {
+                                    if (hurt.Pixel(u, v).a > 0) ++left;
+                                    if (hurt.Pixel(15 - u, v).a > 0) ++right;
+                                    continue;
+                                }
+                                // A one-pixel interaction rim and one open
+                                // pixel must fit before the hood or miss cue.
+                                for (int j = -2; j <= 2; ++j)
+                                for (int k = Mathf.Abs(j) - 2; k <= 2 - Mathf.Abs(j); ++k)
+                                    if (still.Pixel(u+j, v+k).a > 0 || still.Pixel(15-u-j, v+k).a > 0 ||
+                                        (uint)(u+j) < 16 && v+k >= 10 && v+k < 14) ++obscured;
+                            }
+                            string note = $"row {row}, cel {cel}, target ({dx},{dy})";
+                            if (hit) Assert.Greater(Mathf.Min(left, right), 0, note);
+                            else Assert.Zero(obscured, note);
+                        }
+                    }
+                }
+            }
         }
     }
 }

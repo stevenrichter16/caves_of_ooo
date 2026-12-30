@@ -141,6 +141,9 @@ _HOUND_STEEP = (
            "........kkbkk..katk/.......kwkpk..bk.kak/.......kbktcakkk.kbk/"
            ".......kekcwk.kt..kk/......kctdbck.bk/......kwkmcwkkk/...kkkwcmwk/.kkwcbkmk/"
            "kwcck.kck/kckk.kck/kk...kk"),
+    # Three-quarter return when the strike faces away from the standing pose.
+    (10, 10, "..k.....k/..kk...kk/..kpkkkwk/.kkbtbtbk/.kbckekcwk/.kwcbkcbwkk/.ktbwctbkkk/"
+             ".ktbkwttbk/.ktkkcbktk/ktk.kak.kak/kbk.kbk.kbk/kk..kb..kbk/....kk..kk"),
 )
 
 
@@ -288,6 +291,10 @@ _BIRD_STEEP = (
            ".......kkkkrbbktkk/.......kaarrbkk.kak/.......kbkkkrbkk.kpk/.......kkekrbkak.kk/"
            "......kmpktbbkpk/......ksmpkpakkk/...kkksmppk/.kksmppkk/ksmppkpk/kmpkk.kpk/"
            "kpk...kk/kk"),
+    # Three-quarter return when the strike faces away from the standing pose.
+    (10, 9, "....kkkk/...krraak/..kbrkkkbk/..kbkekmkk/.kbkkpmsk/.kbrkpmskk/.kapkkppkakk/"
+            "karpm.kpkapk/kpkapk.kkbrak/.kbrkbbrkbbrk/.kkbtkttkkbtk/...kkkkkk.kk/...ak..ak/"
+            "...pk..pk/..kmmk.kpk"),
 )
 
 
@@ -340,13 +347,32 @@ def _bird_takes(rest, take):
     return hit + [settle] + miss + [_paint(LEAF, cel) for cel in _BIRD_STEEP]
 
 
+# A side miss must also clear the traveler's hood and the miss bar
+# during the break. Keeping it separate preserves the longer hit poses.
+def _shorten(frame, ink, patches):
+    out = frame.copy()
+    for left, top, scanlines in patches:
+        for y, line in enumerate(scanlines.split("/"), top):
+            for x, key in enumerate(line, left):
+                out.putpixel((x, y), (0, 0, 0, 0) if key == "." else ink[key])
+    return out
+
+
 def frames(name, body, take=0):
-    """Return hit, clamp, break, recoil, settle, miss, whiff, high, low,
-    high return, diagonal high and diagonal low in native west orientation.
+    """Hit, clamp, break, recoil, settle, miss, whiff, high, low, high
+    return, diagonal high, diagonal low, turn and short break.
     """
     assert body.size == (32, 32) and body.mode == "RGBA" and take in range(3)
     if name in ("brittle_hound", "BrittleHound"):
-        return _hound_takes(body, take)
-    if name in ("sima_steward", "SimaSteward"):
-        return _bird_takes(body, take)
-    raise ValueError(name)
+        row = _hound_takes(body, take)
+        if take == 0:
+            row[5] = _shorten(row[5], SALT, ((9, 14, ".kw/.kb/.kw"),))
+            row[6] = _shorten(row[6], SALT, ((9, 15, ".kw/.k"),))
+            return row + [_shorten(row[2], SALT, ((9, 15, ".kw/.k"),))]
+    elif name in ("sima_steward", "SimaSteward"):
+        row = _bird_takes(body, take)
+        if take == 2:
+            return row + [_shorten(row[2], LEAF, ((9, 11, ".ksm/.kpa/.kk./.k"), (22, 16, "k./k.")))]
+    else:
+        raise ValueError(name)
+    return row + [row[2]]

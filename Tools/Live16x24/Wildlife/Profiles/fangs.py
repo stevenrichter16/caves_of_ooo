@@ -95,7 +95,7 @@ BREAK = (
     '...kk.kmcmmk.kk',
     '..kgskcmgmmkmgdk',
     '.kd..kggmggdk..k',
-    '.k..kkgmmgddkk',
+    '..k.kkgmmgddkk',
     '...kgkdggddkgmk',
     '..kd.kkbbkkgd.dk',
     '..k.kbbbmggkd..k',

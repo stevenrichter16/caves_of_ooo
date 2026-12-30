@@ -107,6 +107,10 @@ namespace CavesOfOoo.Rendering
         {
             offset = Vector3.zero;
             if (phase < 0 || phase > 4) return -1;
+            // The hound rests facing right, the steward facing left. Turn
+            // the head through a three-quarter view before restoring either.
+            if (phase == 4 && (row == WildlifeStrikeArt.Hound && dx < 0 ||
+                               row == WildlifeStrikeArt.Steward && dx > 0)) return 12;
             if (phase >= 3) return phase;
             if (row >= WildlifeStrikeArt.Hound)
                 return ContactCel(row, phase, hit, dx, dy, west, out offset);
@@ -162,12 +166,14 @@ namespace CavesOfOoo.Rendering
                 // The grounded poses plant their feet in the source cell.
                 if (wing)
                 {
+                    int straightUp = dx == 0 ? 1 : 2;
                     float amount = phase == 0 ? 1 : phase == 1 ? .75f : .5f;
                     offset = dy == 0 ? new Vector3(back, 0, 0) / 16f :
                         new Vector3(Mathf.Round((dx == 0 ? back : dx) * amount),
-                            Mathf.Round((dy < 0 ? 2 : -3) * amount), 0) / 16f;
+                            Mathf.Round((dy < 0 ? straightUp : -3) * amount), 0) / 16f;
                 }
-                return phase < 2 ? 5 + phase : 2;
+                if (phase < 2) return 5 + phase;
+                return row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward ? 13 : 2;
             }
             if (dy == 0) return phase;
 
@@ -211,7 +217,7 @@ namespace CavesOfOoo.Rendering
                 {
                     0 => new(6 * back, north ? (dog ? 5 : 4) : -8),
                     1 when north => new(straight ? 3 * back : 2 * dx, straight && !dog ? 2 : 3),
-                    1 => new(straight ? 3 * back : 2 * back, -4),
+                    1 => new((straight ? 3 : 2) * back, -4),
                     _ => north ? new(side, 1) : new(0, -2)
                 };
             }

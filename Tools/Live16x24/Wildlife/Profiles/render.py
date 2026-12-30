@@ -57,10 +57,10 @@ def encounters(take=None):
         ('GiantSpider', fangs, wild('giant_spider'), 2),
         ('GroveLanternMoth-Grove', nocturne, lantern_body(), 0),
     )
-    output = Image.new('RGBA', (384, len(lineup) * 32))
+    output = Image.new('RGBA', (448, len(lineup) * 32))
     for row, (name, artist, body, choice) in enumerate(lineup):
         sequence = artist.frames(name, centered(body), choice if take is None else take)
-        assert len(sequence) == (12 if artist is teeth else 10)
+        assert len(sequence) == (14 if artist is teeth else 10)
         for i, cel in enumerate(sequence):
             assert cel.mode == 'RGBA' and cel.size == (32, 32)
             assert set(cel.getchannel('A').tobytes()) == {0, 255}
