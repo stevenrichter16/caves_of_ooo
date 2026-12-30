@@ -60,3 +60,40 @@ The standard timing route ran at 1920 × 1080 on Apple M5 Metal, quality 5, sync
 | All scenarios | 5,480 | 9.073 | 16.703 | 62 | 5,379 | 8.965 | 24.845 | 88 |
 
 The first direct weapon hit increased from 24.83 to 38.47 ms. The five repeats stayed under 16.67 ms. Median movement increased from 17.10 to 24.97 ms. The tests use identical action positions and ticks but were recorded two hours apart. The direct wildlife timings use a separate 1280 × 800 setup.
+
+### Five direct wildlife attacks in a fresh player
+
+[Per-frame CSV files](Timing/Frames.zip) · [Timing windows](Timing/Windows.csv) · [All 40 triggers](Timing/Triggers.csv) · [Versions, rosters and observers](Timing/Sources.json)
+
+Every trial launched a separate 1280 × 800 player at world 65, ordinary zoom, the same quality and sync, with no image capture. The sequence went west toward the traveler, beginning at tick 3610 and 40 HP. The hound went first, then the steward, moth, bat and spider. The verifier matched the route and probe, scene conditions, roster, camera, positions, damage and 40 → 33 → 28 → 26 → 24 → 20 HP across the runs. Timing windows overlap. Only the all-frames row from each run appears here.
+
+| Player | Frames | FPS | p95 ms | p99 ms | Over 16.67 ms | First hound ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Control 1 | 891 | 118.09 | 8.90 | 12.76 | 2 | 41.60 |
+| Control 2 | 896 | 118.54 | 8.53 | 11.87 | 3 | 41.47 |
+| BR8 | 894 | 118.28 | 9.05 | 13.58 | 6 | 46.98 |
+| BR9 run 1 | 895 | 118.47 | 8.74 | 12.01 | 2 | 46.19 |
+| BR9 run 2 | 896 | 118.56 | 9.13 | 9.28 | 2 | 50.16 |
+| Private shortcut 1 | 895 | 118.66 | 8.78 | 9.20 | 4 | 41.50 |
+| Private shortcut 2 | 897 | 118.79 | 8.72 | 9.17 | 3 | 41.41 |
+| BR9 run 3 | 897 | 118.66 | 9.00 | 9.95 | 2 | 39.11 |
+
+The two early BR9 hound intervals exceeded both controls. The first included a compiler during startup that had ended before the sampler began. The third trial was faster, but the following bird strike cost 24.99 ms. Across BR9 the first hound's melee core alone took 24.44–30.31 ms. Zone LateUpdate took 7.33–8.83 ms. A slower first appearance matters even though almost all other frames completed in budget.
+
+The [private dispatch change](../Studies/FirstHit/README.md) at `797ddb703` bypassed the angle helper for level landings. All 2,912 offline pose and offset results matched. Both unfilmed trials were close to the controls, but within the BR9 range. It could simply move a first-use cost to the next angle or miss. Leave it out of production. A useful next timing test rotates which species attacks first and separates solver initialization, tile submission and present wait.
+
+### Repeat route
+
+[Individual steps](Steps.png) · [Walk and wade costs](Steps.csv) · [Second pair](RepeatRoute/Standard.md) · [Input trace](RepeatRoute/Events.csv)
+
+The repeat ran the standard route with D5 immediately before BR9. The gap between those two runs was substantial. **39 of 40 BR9 movement intervals exceeded 16.67 ms**, compared with 16 of 40 on D5. The respective medians were 24.94 and 16.58 ms. Median Zone time on dry steps went from 5.92 to 11.89 ms. The camera covered identical positions at identical ticks. Actual partial paint counts can differ between live runs. Quiet-view p99 remained close, 9.28 versus 9.24 ms. Across the whole route BR9 had 5,407 frames, p95 9.16 ms, p99 22.79 ms and 81 over budget. D5 had 5,509 frames, p95 9.01 ms, p99 16.56 ms and 49 over budget.
+
+The D5 run overlapped a low-priority Git transfer of the review. Both observers logged zero other Unity launches. The two builds include different private capture helpers even when those helpers are dormant. The difference in measured frame times is real in these runs. Attribution to a particular drawing, effect or shared subsystem would be premature. The next control should be the same runtime revision rebuilt with identical private instrumentation. Check zone and catalog work, input time, player process state and the frame after the first hit before promoting a fix. Keep the same art quality, active population and zoom.
+
+### Is the first pose actually submitted?
+
+A separate [uncaptured observer](Clock/BR3N.1-Roles.csv) logged [560 consecutive samples](Clock/BR3N.1-Step.csv) over the five westward cases in the earlier `937dd7700` build. It saw all five authored windows for every animal. The second hound sample arrived 33.32 ms after the trigger. This verifies submission in the earlier player. It cannot establish exact presentation time on the display, and the observer's own work excludes that run from the cost table.
+
+A [third control after the transfer](LastRoute/Standard.md) measured a 24.98 ms movement median and 40 of 40 over 16.67 ms, with p95 33.32 and p99 40.20 ms. Across 5,403 frames the control measured p95 8.96 ms and p99 21.31 ms with 85 over budget. The comparison reuses BR9's second route. Treat this as an extra control, counted once in the chart.
+
+The final control also spent 37.93 ms on its first direct hit, close to BR9’s 38.43 ms. **The slow state reproduces on both builds.** The controls vary by more than 8 ms in median step time, so this series cannot attribute the gap to the wildlife renderer. Neither build maintained the target consistently. Compare short alternating runs and check process priority, system load and elapsed work inside Zone before changing the art.
