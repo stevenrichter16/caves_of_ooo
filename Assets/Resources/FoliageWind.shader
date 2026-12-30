@@ -261,6 +261,21 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 // A single point-sampled plate across the chunk. Multiply
                 // the original color so local and seasonal lighting still
                 // act on the mark. No material change on fog or coatings.
+                // The open desert shares the print slot. Three high alpha bits
+                // identify the native floor that can carry a specialized stroke.
+                // The remaining bits hold opacity. A dry rut can never keep
+                // drawing through replaced paving, water, a coating or memory.
+                if (kind >= 32)
+                {
+                    half4 earth = SAMPLE_TEXTURE2D(_ForestBed, sampler_ForestBed, i.pixel/size*_Plants_TexelSize.xy);
+                    float code = round(255.0 * earth.a);
+                    float surface = floor(code / 32);
+                    float weight = (code - 32 * surface) / 31;
+                    half3 pigment = earth.rgb * (255.0h / 128.0h);
+                    if (surface == 0 || surface == kind-32)
+                        i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
+                    return CommonLitFragment(i, i.color);
+                }
                 if (kind >= 16)
                 {
                     kind -= 16;

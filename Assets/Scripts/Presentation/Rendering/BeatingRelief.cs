@@ -28,6 +28,8 @@ namespace CavesOfOoo.Rendering
         // Avoid retaining a frontier-sized CPU copy on the open flats.
         Color32[] frontierPixels;
         internal readonly PeatWorksFog Fog;
+        readonly BeatingImprint imprint = new();
+        internal Texture2D FloorPrint => imprint.Texture;
         internal int Step { get; private set; }
         Color light;
 
@@ -66,7 +68,11 @@ namespace CavesOfOoo.Rendering
         {
             Array.Clear(floors,0,floors.Length);
             Array.Clear(edges,0,edges.Length);
-            if (!Fog.Tracks(zone)) EnterCamp(zone);
+            if (!Fog.Tracks(zone))
+            {
+                EnterCamp(zone);
+                imprint.Prepare(zone);
+            }
             Fog.Begin(zone);
             if (full)
             {
@@ -86,6 +92,7 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             Fog.Dispose();
+            imprint.Dispose();
             ReleasePolish();
             ReleaseTracks();
             if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
@@ -113,7 +120,23 @@ namespace CavesOfOoo.Rendering
         {
             if (Polished && PolishedFrame(id) && LoadPolish()) return PolishedTile(id);
             if (tiles[id]) return tiles[id];
-            var t=ScriptableObject.CreateInstance<Tile>();
+            Tile t;
+            if (id < Pool || id is >=Track and <Crest)
+            {
+                var dry=ScriptableObject.CreateInstance<BeatingFloorTile>();
+                dry.Profile=id switch
+                {
+                    >=Court => BeatingFloorTile.Court,
+                    >=Road => BeatingFloorTile.Road,
+                    >=ChalkBed => BeatingFloorTile.Salt,
+                    >=Clay => BeatingFloorTile.Sand,
+                    >=Track => BeatingFloorTile.Track,
+                    >=Plate => BeatingFloorTile.Salt,
+                    _ => BeatingFloorTile.Sand
+                };
+                t=dry;
+            }
+            else t=ScriptableObject.CreateInstance<Tile>();
             int index=id>=BrushFire ? Track+id-BrushFire : id;
             int row=id>=BrushFire ? 0 : PageRow(id);
             var frame=new Rect(index%Columns*W,(index/Columns-row)*H,W,H);

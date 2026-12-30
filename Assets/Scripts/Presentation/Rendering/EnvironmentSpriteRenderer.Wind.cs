@@ -201,7 +201,8 @@ namespace CavesOfOoo.Rendering
                 brushMap.Apply(false, false);
                 brushDirty = false;
             }
-            turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap, _peatWorks?.FloorPrint?.Texture);
+            turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap,
+                DrawingFlats ? _beating.FloorPrint : _peatWorks?.FloorPrint?.Texture);
             // At the landing the outermost shore tiles are painted over turf.
             vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID ? _flatGroundDecorationTilemap : null,
                 Vector4.zero, windMask);

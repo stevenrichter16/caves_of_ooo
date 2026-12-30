@@ -1,0 +1,205 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using static System.Math;
+
+namespace CavesOfOoo.Rendering
+{
+    // Encoded only for the dry floor pass. Use the accepted tile itself as
+    // authority, rather than inferring the material from an actor standing on it.
+    internal sealed class BeatingFloorTile : Tile
+    {
+        internal const byte Sand=32, Track=33, Road=34, Court=35, Salt=36;
+        internal byte Profile;
+    }
+
+    // A single world-registered pigment plate, in 16 by 24 art pixels. Marks
+    // know the address and immutable composition, never current sight, water,
+    // actors, finds or walls. The disclosed tile decides whether to admit them.
+    internal sealed partial class BeatingImprint : IDisposable
+    {
+        const int W=Zone.Width*16, H=Zone.Height*24;
+        const int Any=0, Track=1, Paving=2, Flags=3, Salt=4;
+        // 0x808080 is neutral in FoliageWind. Keep headroom for real cues.
+        const int Honey=0x89948f, Glaze=0x919ca4, Red=0x797078, Wine=0x66596a,
+            Cool=0x71798b, Shadow=0x61617d, Bone=0x8995a1;
+        Color32[] ink;
+        Texture2D plate;
+        internal Texture2D Texture { get; private set; }
+        uint seed;
+        int wind;
+
+        internal void Prepare(Zone zone)
+        {
+            Texture=null;
+            if (!FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)) return;
+            var plan=BeatingCompositionPlan.Create(zone.ZoneID,WorldLocationContext.For(zone).WorldSeed);
+            if (!plate)
+            {
+                plate=new Texture2D(W,H,TextureFormat.RGBA32,false,true)
+                {
+                    name="The Beating · ground", filterMode=FilterMode.Point,
+                    wrapMode=TextureWrapMode.Clamp, hideFlags=HideFlags.HideAndDontSave
+                };
+                ink=new Color32[W*H];
+            }
+            else Array.Clear(ink,0,ink.Length);
+            var p=WorldMap.FromZoneID(plan.ZoneID);
+            seed=unchecked((uint)(plan.Seed*421 + p.x*7919 + p.y*9403) ^ 0x97a57307u);
+            wind=plan.WindSide;
+            Scour(plan);
+            Traces(plan);
+            switch (plan.Formation)
+            {
+                case Formation.SaltPan:
+                    Pan(plan, p.x==18 && p.y==14);
+                    break;
+                case Formation.BrineLens: Strand(); break;
+                case Formation.CaravanRoad: Cartway(plan); break;
+                case Formation.RuinField: Street(plan); break;
+                case Formation.WindBarrens: Lee(); break;
+                case Formation.DuneBelt: Saddles(plan); break;
+            }
+            plate.SetPixelData(ink,0);
+            plate.Apply(false,false);
+            Texture=plate;
+        }
+
+        public void Dispose()
+        {
+            PeatWorksPalette.Release(plate);
+            Texture=plate=null;
+            ink=null;
+        }
+
+        int N(int bound)
+        {
+            seed=unchecked(seed*1664525u+1013904223u);
+            return (int)((seed>>9)%(uint)bound);
+        }
+
+        // Alpha 0..31 is ordinary dust. Higher groups admit only the substrate
+        // they depict. The shader can drop a rut without repainting this image.
+        static Color32 Pigment(int hue,int density,int surface)
+            =>new((byte)(hue>>16),(byte)(hue>>8),(byte)hue,(byte)(surface*32+Clamp(density,0,31)));
+
+        void Dot(int x,int y,int hue,int density,int surface=Any)
+        {
+            if ((uint)x<W && (uint)y<H && density>0)
+                ink[(H-1-y)*W+x]=Pigment(hue,density,surface);
+        }
+
+        void Stroke(int x,int y,int length,int hue,int density,int surface=Any)
+        {
+            if ((uint)y>=H || density<=0) return;
+            int from=Max(0,x), end=Min(W,x+length);
+            if (from<end) Array.Fill(ink,Pigment(hue,density,surface),(H-1-y)*W+from,end-from);
+        }
+
+        void Line(int x,int y,int u,int v,int hue,int density,int surface=Any)
+        {
+            int count=Max(Abs(u-x),Abs(v-y));
+            if (count==0) { Dot(x,y,hue,density,surface);return; }
+            for (int i=0;i<=count;i++)
+                Dot(x+(u-x)*i/count,y+(v-y)*i/count,hue,density,surface);
+        }
+
+        // A scarp of blown sand viewed in plan. The broad wash follows a
+        // bend, the comb teeth and the little lifted edges keep a fixed size.
+        void Drift(int cx,int cy,int radius,int depth,double slope,int bow,int dark,int light,int strength)
+        {
+            int rough=0;
+            double phase=N(50)*.16;
+            for (int i=-radius;i<=radius;i++)
+            {
+                double u=(double)i/radius;
+                double weight=1-u*u;
+                int x=cx+i;
+                if ((uint)x>=W) continue;
+                if ((i&3)==0) rough=Clamp(rough+N(3)-1,-2,2);
+                int top=cy+(int)Round(i*slope+bow*weight+1.9*Sin(u*11+phase)+.8*Sin(u*29+phase));
+                int h=1+(int)(weight*depth), rim=1+(int)(3*weight);
+                int density=(int)(strength*Min(1,weight*2.4));
+                // Work in three value groups so a long wash stays flat. No
+                // continuous outlined cliff or bright stripe across a route.
+                for (int j=-h/2;j<h;j++)
+                {
+                    int a=j<0 ? (h+j*2)*density/h : (h-j)*density/h;
+                    int v=(a+1)/3*3;
+                    if (v>0) Dot(x,top+j,j<0?light:dark,v);
+                }
+                if (rough>=0 && N(7)!=0) Dot(x,top-1,light,density+2);
+                if (rough>0 && h>13 && N(4)>0) Dot(x,top-rim,light,density);
+                if (N(11)==0 && h>16)
+                    Stroke(x-3,top+N(h),2+N(6),dark,3+N(Max(1,density)));
+            }
+        }
+
+        void Scour(BeatingCompositionPlan p)
+        {
+            bool plain=p.Formation is Formation.BrineLens or Formation.SaltPan;
+            bool crossing=p.Formation==Formation.WindBarrens;
+            int lift=crossing?8:plain?3:6;
+            int slope=wind*(3+N(8));
+            // Let two gusts reach almost all the way across a quiet scene.
+            int high=40+N(105);
+            for (int i=0;i<3;i++)
+            {
+                int y=i==0?high:i==1?H-60-N(80):180+N(220);
+                int x=330+N(W-660), span=380+N(390);
+                Drift(x,y,span,25+N(45),slope*.01,N(69)-34,Red,Honey,i==2?lift/2:lift);
+            }
+            for (int i=0;i<(plain?10:20);i++)
+            {
+                int x=N(W), y=N(H);
+                if (Abs(y-300)<115 && N(3)!=0) continue;
+                int span=95+N(195);
+                double pitch=(slope+N(6)-3)*.01;
+                Drift(x,y,span,8+N(19),pitch,N(13)-6,i%4==0?Cool:Red,Honey,4+N(lift));
+                for (int k=0;k<9;k++)
+                {
+                    int d=N(2*span)-span;
+                    int u=x+d, v=y-9+N(25)+(int)(d*pitch);
+                    Stroke(u,v,3+N(19),Honey,4+N(14));
+                    Stroke(u+N(5),v+1,2+N(9),Red,5+N(10));
+                }
+            }
+        }
+
+        void Saddles(BeatingCompositionPlan plan)
+        {
+            bool bend=Abs(plan.WestY-plan.EastY)>=4;
+            int sign=plan.EastY<plan.WestY?-1:1;
+            int sweep=bend?53:21;
+            int x=16*plan.FocalX, y=24*plan.FocalY;
+            // An open bowl and two staggered sweeps across the tight bend.
+            for (int k=0;k<2;k++)
+            {
+                int side=k==0?1:-1;
+                int u=x+(bend?side*260:wind*110);
+                int v=y+side*(110+N(90));
+                int r=bend?410:650;
+                int edge=-side*sweep;
+                Drift(u,v,r,68,sign*.16,edge,Wine,Glaze,11);
+                Drift(u-48,v+8,r-97,13,sign*.16,edge,Red,Glaze,8);
+                Drift(u+55,v-19,r-171,9,sign*.16,edge,Red,Honey,8);
+            }
+        }
+
+        void Lee()
+        {
+            int bank=wind>0?105:470;
+            for (int group=0;group<5;group++)
+            {
+                int x=80+N(W-160), y=group==0?bank:N(H);
+                int r=80+N(210);
+                for (int j=0;j<8;j++)
+                {
+                    int u=x+N(110)-55,v=y+N(54)-27;
+                    Drift(u,v,r/2+N(r),4+N(13),.07*wind,3,Shadow,Honey,5+N(11));
+                }
+            }
+        }
+    }
+}

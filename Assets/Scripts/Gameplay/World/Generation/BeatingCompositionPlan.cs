@@ -13,6 +13,7 @@ namespace CavesOfOoo.Core
         public readonly Formation Formation;
         public readonly bool RoadEastWest;
         private readonly int worldX,worldY,wind;
+        internal int WindSide => wind;
         private readonly double phase;
         private readonly bool[,] approach=new bool[Zone.Width,Zone.Height];
         private readonly bool[,] road=new bool[Zone.Width,Zone.Height];
@@ -172,7 +173,8 @@ namespace CavesOfOoo.Core
             return false;
         }
         private bool IsFocalClearing(int x,int y)=>Math.Pow((x-FocalX)/6.0,2)+Math.Pow((y-FocalY)/2.5,2)<1;
-        private double RoadCentre(int along)
+        // The painter samples the same authored line between centers of the packed cells.
+        internal double RoadCentre(int along)
         {
             double t=along/(RoadEastWest?79.0:24.0);
             return RoadEastWest?WestY+(EastY-WestY)*t+Math.Sin(t*Math.PI)*Math.Sin(phase+along*.065)*1.3
