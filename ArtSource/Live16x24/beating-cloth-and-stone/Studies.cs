@@ -166,6 +166,7 @@ namespace CavesOfOoo.Rendering
             StudyGuest(args[0]);
             StudySigns(args[0]);
             WayStudy(args[0]);
+            StudyStop(args[0]);
             StudyPalms(args[0]);
             StudyCrests(args[0]);
             StudySteps(args[0]);

@@ -112,6 +112,13 @@ namespace CavesOfOoo.Rendering
                     Start(WildSlot(GuestPole+k));
                     Forms.GuestSign(k);Stamp();
                 }
+                for(int k=0;k<4;k++)
+                {
+                    Start(WildSlot(Draws+k));Foot();
+                    Forms.RainJar(k);Stamp();
+                    Start(WildSlot(Arms+k));Foot();
+                    Forms.RouteBoards(k);Stamp();
+                }
             }
         }
 

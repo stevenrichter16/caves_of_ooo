@@ -317,9 +317,21 @@ namespace CavesOfOoo.Core
         {
             var physics = source?.GetPart<PhysicsPart>();
             if (sourceCell == null || source?.SpatialZone != zone || zone?.GetEntityCell(source) != sourceCell
-                || !sourceCell.Objects.Contains(source) || pool == null || pool.ParentEntity != source
-                || source.GetPart<LiquidPoolPart>() != pool || physics == null || physics.ParentEntity != source
+                || !sourceCell.Objects.Contains(source) || source.GetPart<LiquidPoolPart>() != pool
+                || physics == null || physics.ParentEntity != source
                 || physics.Takeable || physics.InInventory != null || physics.Equipped != null || source.HasTag("Creature")) return;
+            if (pool == null)
+            {
+                // A wayside cistern draws from Well.Stock. Notify the visible
+                // cap after a committed drink or waterskin fill, without
+                // creating, refreshing or retiring a ground coating.
+                if (source.BlueprintName == "Cistern" && sourceCell.IsVisible && sourceCell.Explored
+                    && source.GetPart<WellPart>() is { Stock: >= 0 } well && well.ParentEntity == source
+                    && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                    ZoneRenderHooks.MarkCellDirty(sourceCell, "Cistern.SourceChanged");
+                return;
+            }
+            if (pool.ParentEntity != source) return;
             if (source.GetPart<TileStateSourcePart>() is { RequiresLiquid: true } surface)
                 surface.RefreshCoating(zone, sourceCell.X, sourceCell.Y);
             MireFieldSites.RecordDraw(source, zone);

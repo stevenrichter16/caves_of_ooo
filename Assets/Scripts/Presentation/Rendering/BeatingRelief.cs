@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
         // Keep the numbered originals and alternate atlas unchanged.
         const int WildDoor=Count+ExtraSlots, GuestScreen=WildDoor+4, OtherPanels=GuestScreen+32,
             CoolFloor=OtherPanels+24, GuestPole=CoolFloor+10, GuestKeeper=GuestPole+1,
-            GuestWell=GuestKeeper+1, WildEnd=GuestWell+1;
+            GuestWell=GuestKeeper+1, Draws=GuestWell+1, Arms=Draws+4, WildEnd=Arms+4;
         static int WildSlot(int id) => Indigo+id-WildDoor;
         Tile[] tiles;
         Color32[] pixels;
@@ -527,6 +527,13 @@ namespace CavesOfOoo.Rendering
             if(openFlats && !Polished && e.BlueprintName=="Well" && WellInCamp(e,r)
                 && Disclosed(zone,x,y,e) && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 return Get(GuestWell);
+            if(openFlats && !Polished && !outlying && e.BlueprintName=="Cistern" && r.ColorString=="&W"
+                && e.GetPart<WellPart>() is { Stock:>=0 and <=WaysiteCatalog.CisternDraws } supply
+                && OrdinaryWell(e,r) && Disclosed(zone,x,y,e))
+                return Get(Draws+supply.Stock);
+            if(openFlats && !Polished && !outlying && e.BlueprintName=="Signpost" && r.ColorString=="&y"
+                && FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)==8 && Disclosed(zone,x,y,e))
+                return Get(Arms+imprint.RockAt(x,y)%4);
             if(openFlats && !Polished && IsGuestScreen(e) && Disclosed(zone,x,y,e))
             {
                 int mask=(Shape(zone,x,y,GuestScreen)-GuestScreen)%16;

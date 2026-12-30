@@ -7,10 +7,13 @@ namespace CavesOfOoo.Rendering
         // A travelling camp is separate from fixed guest towns, freight
         // and waterworks. Leave custom, metered and altered fixtures alone.
         static bool WellInCamp(Entity e,RenderPart r) =>
-            e.GetIntProperty(StampCatalog.GuestPiece)==35 && r.RenderString=="O" &&
-            r.RenderLayer==1 && r.ColorString=="&c" && string.IsNullOrEmpty(r.BackgroundColor) &&
+            e.GetIntProperty(StampCatalog.GuestPiece)==35 && r.ColorString=="&c" &&
+            e.GetPart<WellPart>() is { Stock:-1 } && OrdinaryWell(e,r);
+
+        static bool OrdinaryWell(Entity e,RenderPart r) =>
+            r.RenderString=="O" && r.RenderLayer==1 && string.IsNullOrEmpty(r.BackgroundColor) &&
             e.GetPart<PhysicsPart>() is { Solid:true, Takeable:false } && e.HasTag("Solid") &&
-            e.GetPart<WellPart>() is { IsUsable:true, Stock:-1, MeteredHydration:false } well &&
+            e.GetPart<WellPart>() is { IsUsable:true, MeteredHydration:false } well &&
             well.ParentEntity==e && e.HasPart<ExaminablePart>() && !e.HasPart<WellSitePart>() &&
             !e.HasPart<RepairablePart>() && !e.HasPart<LiquidPoolPart>() && !e.HasPart<TileStateSourcePart>() &&
             !e.HasPart<SpatialFootprintPart>() && !e.HasPart<ContainerPart>() && !e.HasPart<DestructiblePart>() &&
