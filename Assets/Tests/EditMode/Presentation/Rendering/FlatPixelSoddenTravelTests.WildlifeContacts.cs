@@ -81,6 +81,15 @@ namespace CavesOfOoo.Tests
                     var times = new[] { 0, .075, .120, .180, .250, .310 };
                     for (int i = 0; i < times.Length; ++i)
                     {
+                        if (i == 2 && hit)
+                        {
+                            advance(start + .108);
+                            sample(++step);
+                            int hold = row == WildlifeStrikeArt.Hound ? 1 : 2;
+                            CheckContactTile(paint.At(X, Y), row,
+                                EnvironmentSpriteRenderer.StrikeCel(row, hold, true, dx, dy,
+                                    dx < 0 || dx == 0 && row != WildlifeStrikeArt.Hound, out _));
+                        }
                         if (i != 0) advance(start + times[i]);
                         sample(++step);
                         if (i == 5)
@@ -111,6 +120,63 @@ namespace CavesOfOoo.Tests
                 CollectionAssert.AreEqual(saved, SavedAnimal(actor));
                 CollectionAssert.AreEqual(defender, SavedAnimal(target));
                 Assert.AreEqual(tick, WorldClock.CurrentTick);
+            }
+        }
+
+        [TestCase(0, -11)]
+        [TestCase(1, 11)]
+        [TestCase(-1, -11)]
+        public void WildlifeContactKeepsTheMissOffACounteringFace(int dy, int lane)
+        {
+            zone = Attach("Overworld.2.3.0");
+            var actor = Add("SimaSteward");
+            var target = Add("Player", X + 1, Y + dy);
+            using var paint = new Paint(world, zone);
+            var env = BindStrikes(paint);
+            var grid = new GameObject("Counters", typeof(Grid));
+            var go = new GameObject("FX", typeof(Tilemap), typeof(TilemapRenderer));
+            go.transform.SetParent(grid.transform);
+            var map = go.GetComponent<Tilemap>();
+            var fx = new AsciiFxRenderer(map) { CompactReadouts = true, CounterMissLane = env.CounterMissLane };
+            var here = new Vector3Int(X, Zone.Height - 1 - Y, 0);
+            var there = here + new Vector3Int(1, -dy, 0);
+            try
+            {
+                AsciiFxBus.Clear();
+                fx.SetZone(zone);
+                using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                    AsciiFxBus.EmitParticle(zone, X, Y, '-', "&y", .15f);
+                using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                {
+                    EntityVisualHooks.EmitAttack(actor, target, zone);
+                    EntityVisualHooks.EmitDamage(target, actor, zone, 2, false);
+                    AsciiFxBus.EmitParticle(zone, X + 1, Y + dy, '-', "&y", .15f);
+                }
+                fx.Update(0);
+                Assert.True(map.HasTile(here));
+                Assert.True(map.HasTile(there));
+                Assert.AreSame(map.GetTile(here), map.GetTile(there));
+                Assert.AreEqual(map.GetColor(there), map.GetColor(here));
+                var m = map.GetTransformMatrix(here);
+                Assert.AreEqual(.5f, m.m00);
+                Assert.AreEqual(.5f, m.m11);
+                Assert.AreEqual(lane / 16f, m.m13);
+                Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(there));
+                fx.Update(.125f);
+                Assert.AreEqual(m, map.GetTransformMatrix(here));
+                fx.Update(.035f);
+                Assert.False(map.HasTile(here));
+                StrikeClock(env)(Time.unscaledTimeAsDouble + .31);
+                AsciiFxBus.EmitParticle(zone, X, Y, '-', "&y", .15f);
+                fx.Update(0);
+                Assert.True(map.HasTile(here));
+                Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(here));
+            }
+            finally
+            {
+                fx.CompactReadouts = false;
+                AsciiFxBus.Clear();
+                Object.DestroyImmediate(grid);
             }
         }
 

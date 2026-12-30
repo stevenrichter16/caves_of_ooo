@@ -83,6 +83,7 @@ namespace CavesOfOoo.Rendering
         internal Func<Entity, Cell, bool> WaitingForContact;
         internal Func<Entity, Cell, bool> DrawsDeathParticles;
         internal Func<int, int, bool> WaitingForMiss;
+        internal Func<Zone, int, int, int> CounterMissLane;
         internal Func<string, bool> WaitingForStrike;
         internal Func<Entity, Cell, bool> SkillReadoutBelow;
 
@@ -601,7 +602,7 @@ namespace CavesOfOoo.Rendering
                         aura.SpawnTimer -= config.AuraInterval;
                         int particleCount = 1 + _rng.Next(2);
                         for (int i = 0; i < particleCount; i++)
-                            SpawnAuraParticle(anchorCell.X, anchorCell.Y, config);
+                            SpawnAuraParticle(anchorCell.X, anchorCell.Y, config, aura.Anchor);
                     }
                 }
 
@@ -610,7 +611,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private void SpawnAuraParticle(int centerX, int centerY, FxThemeConfig config)
+        private void SpawnAuraParticle(int centerX, int centerY, FxThemeConfig config, Entity owner)
         {
             if (config.AuraRising)
             {
@@ -651,6 +652,7 @@ namespace CavesOfOoo.Rendering
                     Glyph = config.AuraGlyphs[_rng.Next(config.AuraGlyphs.Length)],
                     ColorString = config.AuraColors[_rng.Next(config.AuraColors.Length)],
                     Remaining = ParticleLifetime,
+                    PoisonOwner = config == PoisonConfig ? owner : null,
                     IsAura = true
                 });
             }
@@ -1144,10 +1146,23 @@ namespace CavesOfOoo.Rendering
         {
             if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
                 return;
-            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura);
+            // A free poison mote over the spider can imply the wrong
+            // recipient. Clip just that decoration over a visible neighbor.
+            // Keep the emitter, rolls, expiry, text and static marker intact.
+            if (compactReadouts && particle.PoisonOwner != null &&
+                HasDisclosedActorAt(particle.X, particle.Y, particle.PoisonOwner))
+                return;
+            // Ordinary melee has no ability StrikeId. Use the same stationary
+            // miss cue as HeldMiss, including an unarmed counter exchange.
+            if (compactReadouts && particle.DY == 0 && particle.Glyph == '-' &&
+                particle.ColorString == "&y" && particle.MissLane == 0 && CounterMissLane != null)
+                particle.MissLane = CounterMissLane(_currentZone, particle.X, particle.Y);
+            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura,
+                missLane: compactReadouts ? particle.MissLane : 0);
         }
 
-        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null)
+        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false,
+            bool isReadout = false, ThrowFlightPoint? flight = null, int missLane = 0)
         {
             if (_tilemap == null || _currentZone == null || !_currentZone.InBounds(x, y))
                 return;
@@ -1176,7 +1191,16 @@ namespace CavesOfOoo.Rendering
             // Reset every draw: explicit feedback can reuse an aura cell within
             // this frame, or after the coordinator returns to fallback presentation.
             if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
-            _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform : Matrix4x4.Translate(new Vector3(offset.x,offset.z,0)));
+            // Keep the existing gray miss for its full lifetime. Only a
+            // simultaneous wildlife counter needs the 8 by 2 pixel dash.
+            var transform = isAura && CompactAuras ? CompactAuraTransform :
+                Matrix4x4.Translate(new Vector3(offset.x,offset.z,0));
+            if (missLane != 0)
+            {
+                transform.m00 = transform.m11 = .5f;
+                transform.m13 = missLane / 16f;
+            }
+            _tilemap.SetTransformMatrix(tilePos, transform);
             _tilemap.SetColor(tilePos, QudColorParser.Parse(colorString));
         }
 
@@ -1435,6 +1459,8 @@ namespace CavesOfOoo.Rendering
             public float Remaining;
             public float DelayRemaining;
             public bool IsAura, HeldMiss;
+            public int MissLane;
+            public Entity PoisonOwner;
             public string StrikeId;
             public Entity HitTarget;
             public Cell HitOrigin;

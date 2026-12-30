@@ -248,10 +248,10 @@ _BILL = {
                       ".....kk"),
     "shut": (3, 11, ".......kkkkk/......kaarrbk/....kmmkkkkbk/..ksmmppkekrbk/.ksmppppkktbbk/"
                     "ksmppkkkbbbk/kpkkpkrbbk/kk...kpabk"),
-    "chop": (3, 10, ".......kkkkk/......karrbk/.....kbkkkrbk/....kmpkekrbk/...ksmpkktbbk/"
-                    "..ksmppkrbbk/.ksmppkkpabk/ksmpkk.pkk/kpk...kk/kk"),
-    "cut": (3, 11, ".......kkkkk/......karrbk/.....kbkkkrbk/....kmpkekrbk/...ksmpkktbbk/"
-                   "..ksmppkrbbk/.ksmppkkpabk/ksmpkk.k/kpk/kk"),
+    "chop": (3, 10, ".......kkkkk/......karrbk/.....kbkkkrbk/....ksmkekrbk/...ksmpkktbbk/"
+                    "..ksmmpkrbbk/.ksmmpkkpabk/ksmpkk.pkk/kpk...kk/kk"),
+    "cut": (3, 11, ".......kkkkk/......karrbk/.....kbkkkrbk/....ksmkekrbk/...ksmpkktbbk/"
+                   "..ksmmpkrbbk/.ksmmpkkpabk/ksmpkk.k/kpk/kk"),
     "release": (9, 10, ".....kkkkk/....karrbbk/...kbkkkrbk/..kmpkekrbk/.ksmppktbbk/"
                        "ksmppkrbbk/kpakkbrbbk/kkk..kpabk/k"),
     "down": (9, 11, "....kkkkk/...kaarrbk/..kbkkkrbk/.kmpkekrbk/.ksmkkkbbk/.kmpkrbbk/"

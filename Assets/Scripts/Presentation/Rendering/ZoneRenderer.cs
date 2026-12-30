@@ -435,6 +435,7 @@ namespace CavesOfOoo.Rendering
                 _asciiFxRenderer.WaitingForContact = _entityVisualRenderer.WaitingForVisibleContact;
                 _asciiFxRenderer.DrawsDeathParticles = _entityVisualRenderer.DrawsDeathParticles;
                 _asciiFxRenderer.WaitingForMiss = _entityVisualRenderer.WaitingForMeleeMiss;
+                _asciiFxRenderer.CounterMissLane = _envSpriteRenderer.CounterMissLane;
                 _asciiFxRenderer.WaitingForStrike = _entityVisualRenderer.WaitingForSkillStrike;
                 _asciiFxRenderer.SkillReadoutBelow = _entityVisualRenderer.SkillReadoutBelow;
                 _entityVisualRenderer.SetSourceEntityPredicate(IsSourceSceneBody);

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
             internal string ActionId;
             internal Cell From, To;
             internal double Started;
-            internal int Frame, Phase;
+            internal int Frame, Phase, Row;
             internal bool Landed, Hit, Lethal;
         }
 
@@ -39,7 +39,7 @@ namespace CavesOfOoo.Rendering
             _tileWalks.Remove(body.Owner);
             strikes.Add(new Strike
             {
-                Actor = body.Owner, Target = target, From = from, To = to,
+                Actor = body.Owner, Target = target, From = from, To = to, Row = body.StrikeRow,
                 ActionId = MeleeStrikeScope.Current.ActionId,
                 Frame = Time.frameCount, Started = Time.unscaledTimeAsDouble
             });
@@ -76,6 +76,22 @@ namespace CavesOfOoo.Rendering
         internal static int StrikePhase(double age) =>
             age < .060 ? 0 : age < .106 ? 1 : age < .160 ? 2 : age < .222 ? 3 : age < .300 ? 4 : -1;
 
+        // A missed swing can land on screen together with the defender's
+        // counter. Leave the bill or jaws visible. Stay inside the same
+        // disclosed cell on the side opposite a high or low extension.
+        internal int CounterMissLane(Zone zone, int x, int y)
+        {
+            if (zone == null || zone != foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled) return 0;
+            for (int i = strikes.Count - 1; i >= 0; --i)
+            {
+                var s = strikes[i];
+                if (s.Row < WildlifeStrikeArt.Hound || s.From.X != x || s.From.Y != y || !StillVisible(s))
+                    continue;
+                return s.To.Y > y ? 11 : -11;
+            }
+            return 0;
+        }
+
         static bool StillVisible(in Strike s)
         {
             if (!PresentAt(s.Actor, s.From) || s.To is not { IsVisible:true, Explored:true }) return false;
@@ -94,7 +110,12 @@ namespace CavesOfOoo.Rendering
             for (int i = strikes.Count - 1; i >= 0; --i)
             {
                 var s = strikes[i];
-                int phase = StrikePhase(now - s.Started);
+                double age = now - s.Started;
+                int phase = StrikePhase(age);
+                // The hound's two glass jaws need a visible closed pose.
+                // Borrow 10 ms from release, keeping the same .300 s end.
+                if (s.Row == WildlifeStrikeArt.Hound && s.Hit && phase == 2 && age < .116)
+                    phase = 1;
                 if (phase < 0 || !StillVisible(s))
                 {
                     strikes.RemoveAt(i);

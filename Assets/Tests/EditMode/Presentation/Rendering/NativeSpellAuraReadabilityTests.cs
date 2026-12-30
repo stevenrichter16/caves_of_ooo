@@ -126,6 +126,40 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void PoisonMotesLeaveAnotherVisibleBodyClearWithoutLosingTheAura()
+        {
+            var f = Create();
+            f.Renderer.CompactReadouts = true;
+            f.Start(AsciiFxTheme.Poison);
+            f.Renderer.Update(.19f);
+            f.Renderer.Update(.02f);
+            var sites = f.Cells();
+            int original = f.Renderer.ActiveParticleCount;
+            Assert.Greater(sites.Count, 0);
+            f.Renderer.MovingBodyOverlapsCell = (zone, x, y, except) =>
+                zone == f.Zone && except != null && f.Zone.GetEntityCell(except) == f.Zone.GetCell(10, 10);
+            f.Renderer.Update(0);
+            Assert.Zero(f.Cells().Count);
+            Assert.AreEqual(original, f.Renderer.ActiveParticleCount);
+            Assert.AreEqual(1, f.Renderer.ActiveAuraCount);
+            f.Renderer.CompactReadouts = false;
+            f.Renderer.Update(0);
+            CollectionAssert.AreEquivalent(sites, f.Cells());
+            f.Renderer.CompactReadouts = true;
+            var at = sites[0];
+            f.Particle(at.x, Zone.Height - 1 - at.y, 'o', .01f);
+            f.Renderer.Update(0);
+            AssertScale(f.Tiles, at, 1);
+            f.Renderer.MovingBodyOverlapsCell = null;
+            f.Renderer.Update(.02f);
+            CollectionAssert.AreEquivalent(sites, f.Cells());
+            f.Renderer.Update(.07f);
+            Assert.Zero(f.Renderer.ActiveParticleCount);
+            Assert.False(f.Renderer.HasBlockingFx);
+            f.Renderer.CompactReadouts = false;
+        }
+
+        [Test]
         public void SameCellExplicitFeedback_ResetsAuraMatrixAndAuraReturnsCompactAfterItExpires()
         {
             var f = Create(true); f.StartAndEmit(AsciiFxTheme.Fire); var at = f.Cells()[0]; AssertScale(f.Tiles, at, .35f);
