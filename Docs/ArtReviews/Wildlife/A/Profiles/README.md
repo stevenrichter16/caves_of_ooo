@@ -1,8 +1,8 @@
-# Wildlife A · Turn toward the traveler
+# Wildlife A · Restored poses and the retired facing study
 
-[Before](Before/RealTime.mp4) · [Facing correction](Side/RealTime.mp4) · [Compare at the event](Side/Compare.mp4) · [Both sides at a glance](Side/Compare.png) · [Separate attack trial](Trial/RealTime.mp4) · [Trial keyframes](Trial/Bites-3x.png)
+[Restored poses at 1×](Authored.png) · [4× detail](Authored-4x.png) · [Pre-direction gameplay](Before/RealTime.mp4) · [Archived side trial](Side/RealTime.mp4) · [Comparison](Side/Compare.mp4) · [Separate attack trial](Trial/RealTime.mp4)
 
-At normal zoom the muzzle should lead the strike on either side of the traveler. A player should see which animal made contact before reading a damage number. **Still in progress.** Four existing profiles turn toward the target. The new frog drawing and the first three bite actions are isolated studies. Neither a passing test nor this assessment is user approval.
+**The user withdrew forced horizontal facing on December 30 at 03:05 UTC.** The runtime returns to A14 (`e9de244d3`). The Gin Frog faces the camera and the gecko keeps its original stance. The above stills are crops of the earlier A14 player, just before each attack. The top row places the traveler on the left and the bottom row on the right. The user requested these poses. No candidate has been marked approved. The PA1, PA2 and PA3 notes below document the earlier trials.
 
 ## What changed
 

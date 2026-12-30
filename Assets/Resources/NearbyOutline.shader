@@ -5,7 +5,7 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
         [PerRendererData] _MainTex ("Body", 2D) = "white" {}
         _ContourAlpha ("Minimum outline coverage", Float) = 0.74
         _Box ("Atlas", Vector) = (0,0,1,1)
-        _NearbyFacing ("Facing", Vector) = (1,1,1,1)
+        _Flip ("Facing", Vector) = (1,1,1,1)
     }
     SubShader
     {
@@ -19,7 +19,7 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex;
-            float4 _MainTex_TexelSize, _Box, _NearbyFacing;
+            float4 _MainTex_TexelSize, _Box, _Flip;
             float _ContourAlpha;
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -27,7 +27,7 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
             {
                 Output o;
                 float2 signOfCorner = sign(i.uv-(_Box.xy+_Box.zw*0.5)*_MainTex_TexelSize.xy);
-                i.vertex.xy=(i.vertex.xy+signOfCorner/16.0)*_NearbyFacing.xy;
+                i.vertex.xy=(i.vertex.xy+signOfCorner/16.0)*_Flip.xy;
                 o.vertex=UnityObjectToClipPos(i.vertex);
                 o.uv=i.uv+signOfCorner*_MainTex_TexelSize.xy;
                 return o;

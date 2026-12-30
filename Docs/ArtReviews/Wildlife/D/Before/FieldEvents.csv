@@ -1,0 +1,56 @@
+take,sample,frame,ms,tick,kind,detail,amount,hp,facing,actorId,targetId,paidActor,where,actorAt,playerAt,playerEnergy,actorEnergy
+D0arrival/paid-dive,0,165,-1516.606,3610,countdown,,0,40,South,urqu:-1:sky,,2707,,36 4,39 11,1000,0
+D0arrival/paid-dive,14,179,-1333.293,3610,queue,Period,1,40,South,2707,,2707,,36 4,39 11,1000,0
+D0arrival/paid-dive,15,180,-1324.961,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2707,,36 4,39 11,1000,0
+D0arrival/paid-dive,15,180,-1324.961,3620,turn,Period,10,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,45,210,-899.975,3620,queue,Period,2,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,46,211,-891.645,3620,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D0arrival/paid-dive,46,211,-891.645,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D0arrival/paid-dive,46,211,-891.645,3630,turn,Period,10,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,46,211,-891.645,3630,countdown,Player,2,40,South,urqu:-1:sky,2707,2707,39 11,36 4,39 11,1000,1000
+D0arrival/paid-dive,81,246,-459.088,3630,queue,Period,3,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,82,247,-441.618,3640,turn,Period,10,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,82,247,-441.618,3640,countdown,Player,1,40,South,urqu:-1:sky,2707,2707,39 11,36 4,39 11,1000,1000
+D0arrival/paid-dive,115,280,-16.622,3640,queue,Period,4,40,South,2707,,2707,,36 4,39 11,1000,1000
+D0arrival/paid-dive,116,281,0.0,3640,move,"36,4 -> 38,10",1,40,South,urqu:-1:sky,,urqu:-1:sky,38 10,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,wild,Dive,0,40,South,urqu:-1:sky,,urqu:-1:sky,39 11,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,message,sky-sari drops out of the sky onto you!,0,40,South,,,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,attack,SkySari -> Player,0,40,East,urqu:-1:sky,2707,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,receipt,SwingNatural,0,40,East,urqu:-1:sky,2707,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,message,sky-sari hits you in the body for 38 damage! (2 HP remaining),0,2,East,,,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,receipt,HitNatural,38,2,East,urqu:-1:sky,2707,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,damage,,38,2,East,urqu:-1:sky,2707,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3640,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,2,East,,,urqu:-1:sky,,38 10,39 11,0,1000
+D0arrival/paid-dive,116,281,0.0,3650,turn,Period,10,2,East,2707,,2707,,38 10,39 11,1000,1000
+D0arrival/paid-dive,116,281,0.0,3650,countdown,,0,2,East,urqu:-1:sky,,2707,,38 10,39 11,1000,1000
+D0arrival/paid-dodge,0,167,-1508.269,3610,countdown,,0,40,South,urqu:-1:sky,,2706,,36 4,39 11,1000,0
+D0arrival/paid-dodge,17,184,-1317.595,3610,queue,Period,1,40,South,2706,,2706,,36 4,39 11,1000,0
+D0arrival/paid-dodge,18,185,-1309.262,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2706,,36 4,39 11,1000,0
+D0arrival/paid-dodge,18,185,-1309.262,3620,turn,Period,10,40,South,2706,,2706,,36 4,39 11,1000,1000
+D0arrival/paid-dodge,53,220,-883.308,3620,queue,Period,2,40,South,2706,,2706,,36 4,39 11,1000,1000
+D0arrival/paid-dodge,54,221,-866.627,3620,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D0arrival/paid-dodge,54,221,-866.627,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D0arrival/paid-dodge,54,221,-866.627,3630,turn,Period,10,40,South,2706,,2706,,36 4,39 11,1000,1000
+D0arrival/paid-dodge,54,221,-866.627,3630,countdown,Player,2,40,South,urqu:-1:sky,2706,2706,39 11,36 4,39 11,1000,1000
+D0arrival/paid-dodge,90,257,-441.645,3630,queue,LeftArrow,3,40,South,2706,,2706,,36 4,39 11,1000,1000
+D0arrival/paid-dodge,91,258,-425.015,3630,move,"39,11 -> 38,11",0,40,South,2706,,2706,38 11,36 4,38 11,1000,1000
+D0arrival/paid-dodge,91,258,-425.015,3640,turn,LeftArrow,10,40,South,2706,,2706,,36 4,38 11,1000,1000
+D0arrival/paid-dodge,91,258,-425.015,3640,countdown,Player,1,40,South,urqu:-1:sky,2706,2706,39 11,36 4,38 11,1000,1000
+D0arrival/paid-dodge,122,289,-8.313,3640,queue,Period,4,40,South,2706,,2706,,36 4,38 11,1000,1000
+D0arrival/paid-dodge,123,290,0.0,3640,move,"36,4 -> 38,10",1,40,South,urqu:-1:sky,,urqu:-1:sky,38 10,38 10,38 11,0,1000
+D0arrival/paid-dodge,123,290,0.0,3640,wild,Miss,0,40,South,urqu:-1:sky,,urqu:-1:sky,39 11,38 10,38 11,0,1000
+D0arrival/paid-dodge,123,290,0.0,3640,message,Talons close on empty ground. The shadow clears.,0,40,South,,,urqu:-1:sky,,38 10,38 11,0,1000
+D0arrival/paid-dodge,123,290,0.0,3640,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,38 10,38 11,0,1000
+D0arrival/paid-dodge,123,290,0.0,3650,turn,Period,10,40,South,2706,,2706,,38 10,38 11,1000,1000
+D0arrival/paid-dodge,123,290,0.0,3650,countdown,,0,40,South,urqu:-1:sky,,2706,,38 10,38 11,1000,1000
+D0paid/paid-maw,15,175,-441.727,3610,queue,Period,1,40,South,2706,,2706,,28 2,27 2,1000,0
+D0paid/paid-maw,16,176,-433.329,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2706,,28 2,27 2,1000,0
+D0paid/paid-maw,16,176,-433.329,3620,turn,Period,10,40,South,2706,,2706,,28 2,27 2,1000,1000
+D0paid/paid-maw,46,206,-8.344,3620,queue,Period,2,40,South,2706,,2706,,28 2,27 2,1000,1000
+D0paid/paid-maw,47,207,0.0,3620,attack,MawToad -> Player,0,40,West,63232,2706,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3620,receipt,SwingNatural,0,40,West,63232,2706,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3620,message,maw-toad [left hand: bite] hits you in the body for 4 damage! (36 HP remaining),0,36,West,,,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3620,receipt,HitNatural,4,36,West,63232,2706,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3620,damage,,4,36,West,63232,2706,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,36,West,,,63232,,28 2,27 2,0,1000
+D0paid/paid-maw,47,207,0.0,3630,turn,Period,10,36,West,2706,,2706,,28 2,27 2,1000,1000

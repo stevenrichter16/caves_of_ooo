@@ -1,0 +1,23 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 1280,
+      "height": 800,
+      "avg_frame_rate": "9800000/123841",
+      "time_base": "1/60000",
+      "duration": "6.192050",
+      "nb_frames": "490"
+    }
+  ],
+  "decoded": 490,
+  "sampleClock": "Time.unscaledTimeAsDouble",
+  "denominator": 60000,
+  "speed": "1",
+  "source": "RGB24 1280x800 after camera and HUD",
+  "silent": true,
+  "allPresentationTimestampsVerified": true
+}

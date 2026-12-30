@@ -56,30 +56,6 @@ namespace CavesOfOoo.Rendering
         bool hadThreat;
         internal SharedWoundArt Filaments;
 
-        // The combat event arrives before damage, even for a miss. Read
-        // the two occupied cells here. Never turn an actor to point at a
-        // hidden target, write to RenderPart or start another simulation act.
-        void OnWildlifeAttack(Entity actor, Entity target, Zone zone)
-        {
-            if (!RenderingEnabled || !FlatPixelGreyboxEnabled || !enabled || actor == null ||
-                target == null || zone == null || zone != foliageZone || fieldArt == null) return;
-            var at = zone.GetEntityCell(actor);
-            if (!PresentAt(actor, at)) return;
-            var pos = new Vector3Int(at.X, Zone.Height - 1 - at.Y, 0);
-            if (!_staticAfflictionBodies.TryGetValue(pos, out var body) || body.Cell != at ||
-                body.Owner != actor || body.Watch is not { HasProfile: true }) return;
-            var other = zone.GetEntityCell(target);
-            if (other is not { IsVisible: true, Explored: true } || other.Level != at.Level ||
-                !other.ShowsOccupant(target)) return;
-            int dx = other.X - at.X, dy = other.Y - at.Y;
-            if (Mathf.Max(Mathf.Abs(dx), Mathf.Abs(dy)) != 1) return;
-            body.Watch.Break();
-            if (dx != 0)
-                body.Watch.Face(body.Sheet, dx < 0 ? EntityVisualFacing.West : EntityVisualFacing.East);
-            _lastAfflictionStep = -1;
-            _bodyFrame = -1;
-        }
-
         void OnFeeding(Entity actor, Entity target, Zone zone)
         {
             if (actor == null || target == null || zone != foliageZone || zone == null) return;
@@ -200,7 +176,6 @@ namespace CavesOfOoo.Rendering
         void DisposeWildlife()
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
-            EntityVisualHooks.AttackCallback -= OnWildlifeAttack;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();
             wildArt?.Dispose();

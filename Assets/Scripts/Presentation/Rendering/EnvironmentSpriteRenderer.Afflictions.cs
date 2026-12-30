@@ -15,7 +15,6 @@ namespace CavesOfOoo.Rendering
             public Sprite Uninjured, CombatSprite;
             public string Sheet;
             public FieldBehaviorArt.Watch Watch;
-            public bool Mirrored;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -307,19 +306,9 @@ namespace CavesOfOoo.Rendering
             bool moving = walking || pushed;
             bool contact = _struck.Cell == body.Cell && _struck.Owner == body.Owner;
             float gait = walking && walk.Stride.Active ? (_walkClock - walk.Started) / walk.Stride.Duration : -1;
-            var direction = body.Owner.GetPart<RenderPart>()?.VisualFacing ?? EntityVisualFacing.South;
-            bool mirrored = contact ? _struck.Mirrored :
-                body.Watch != null && body.Watch.Face(body.Sheet, direction);
-            if (mirrored != body.Mirrored)
-            {
-                // Mirror about the cell centre. Leave the authored pivot and
-                // any archway height in place, then apply movement in world space.
-                body.Mirrored = mirrored;
-                body.Base.SetColumn(0, -body.Base.GetColumn(0));
-            }
-            bool west = body.Watch is { HasProfile: true } ? body.Watch.West : direction == EntityVisualFacing.West;
+            bool west = body.Owner.GetPart<RenderPart>()?.VisualFacing == EntityVisualFacing.West;
             var wound = pushed || contact ? WoundedPose.Posture.None :
-                WoundedPose.Select(body.Owner, step, gait, west != mirrored);
+                WoundedPose.Select(body.Owner, step, gait, west);
             Matrix4x4 threat = Matrix4x4.identity;
             bool acting = !moving && !contact && FlatThreatCueLayer.HasPoses &&
                 FlatThreatCueLayer.TryPose(body.Owner, body.Cell, out threat);
@@ -331,7 +320,7 @@ namespace CavesOfOoo.Rendering
             }
             bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
-            Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite, body.Mirrored) : null;
+            Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite) : null;
             if (body.Watch != null)
             {
                 var idle = IdleBehavior(body, step, free && !gesture);

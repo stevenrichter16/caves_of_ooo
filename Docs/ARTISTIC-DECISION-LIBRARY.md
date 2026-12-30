@@ -53,7 +53,9 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 **Study · 2026-12-30, A14.** An improved still can close a gap in motion. Compare the stance at the deepest brace and first landing as well as at rest. The [new contact notes](ArtReviews/Wildlife/Lessons.md#corrections-from-the-return-to-a) also separate a missing particle from a hidden one, and a crop staging error from a weak drawing. Preserve the failed frame or setup beside the retest. There is no new user verdict.
 
-- **Direction · 2026-12-30, 02:16 UTC.** The user limited current creature animation work to attacks and requires creatures to face left or right only. Keep vertical and diagonal target cells in gameplay. Display the last side on a vertical move and use the horizontal component on a diagonal. The [A profile comparison](ArtReviews/Wildlife/A/Profiles/README.md) records the working interpretation. Existing non-attack work is parked. This instruction grants no aesthetic approval.
+- **Direction · 2026-12-30, 02:16 UTC.** Limit new creature animation work to attacks. Preserve the existing non-attack work. The two-sided facing restriction from this message, relaxed at 02:35, was withdrawn at 03:05.
+
+- **Direction · 2026-12-30, 03:05–03:06 UTC.** Choose the pose that reads best for each creature. A frontal view, an angle or a profile is valid. Mirror a drawing only where useful. Restore the [Batch A poses](ArtReviews/Wildlife/A/Profiles/Authored-4x.png) from before the horizontal facing experiment. Keep the Gin Frog looking at the camera and the Pricklebrow Gecko in its original stance. The user likes the earlier lizard. This is a preference and restoration request. No candidate received user approval.
 
 ## Record the next decision
 

@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
             public Matrix4x4 Basis;
             public Vector3Int Position;
             public Vector2 Kick;
-            public bool Lethal, ContactPose, Mirrored;
+            public bool Lethal, ContactPose;
             public float Flash, Fall;
         }
 
@@ -111,7 +111,7 @@ namespace CavesOfOoo.Rendering
         private bool PrepareMeleeTargetBody(Vector2 direction, bool overhead)
         {
             _meleeBody ??= new MeleeTargetBody();
-            return _meleeBody.Prepare(_struck.CombatSprite, direction, _struck.Mirrored, overhead);
+            return _meleeBody.Prepare(_struck.CombatSprite, direction, overhead: overhead);
         }
 
         internal void HoldMeleeHit(Entity target, Cell cell, bool lethal)
@@ -131,8 +131,7 @@ namespace CavesOfOoo.Rendering
             }
             _struck = new StruckTile {
                 Owner = target, Cell = cell, Position = pos, Tile = body.Tile, Lethal = lethal,
-                CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos),
-                Basis = body.Base, Mirrored = body.Mirrored
+                CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos), Basis = body.Base
             };
         }
 

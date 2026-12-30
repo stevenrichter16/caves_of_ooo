@@ -19,7 +19,7 @@ namespace CavesOfOoo.Rendering
         readonly EnvironmentSpriteRenderer scenery;
         readonly AnimatedEntityRenderer motion;
         readonly bool[] flipped=new bool[Width*Width];
-        static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_NearbyFacing");
+        static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
         static readonly int ContourAlpha=Shader.PropertyToID("_ContourAlpha");
         Material outline;
         MaterialPropertyBlock properties;
@@ -120,7 +120,7 @@ namespace CavesOfOoo.Rendering
             var sprite=actor ? actor.sprite : scenery && cell.GetTopVisibleObject()==owner
                 ? scenery.NearbySprite(zone,cell,owner) : null;
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
-            bool flip=actor ? actor.flipX : rim && scenery && scenery.NearbyMirrored(cell,owner,tile);
+            bool flip=actor && actor.flipX;
             var display=rim ? sprite : mark;
             if (cue.sprite!=display || flipped[index]!=flip)
             {

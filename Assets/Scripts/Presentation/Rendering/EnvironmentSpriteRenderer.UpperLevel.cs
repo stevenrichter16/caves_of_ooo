@@ -232,37 +232,18 @@ namespace CavesOfOoo.Rendering
                 PaintStand(pos, visible ? deck : null, stand, plants.a, ref profile, true);
                 windDirty |= plants.a != profile;
                 plants.a = profile;
-                bool mirrored = false;
-                if (standing && visible && FieldBehaviorArt.Sheet(owner, tile.sprite) is string sheet)
+                if(PutUpper(upperObjects,pos,tile,tint) && tile)
                 {
-                    var facing = owner.GetPart<RenderPart>()?.VisualFacing ?? EntityVisualFacing.South;
-                    mirrored = (fieldArt ??= new FieldBehaviorArt()).Observe(owner).Face(sheet, facing);
-                }
-                bool replaced = PutUpper(upperObjects,pos,tile,tint);
-                if(tile && (replaced || standing))
-                {
-                    var matrix = standing ? Matrix4x4.Translate(Vector3.up*(ArchwayArt.FootInset/16f)) : Matrix4x4.identity;
-                    if (mirrored) matrix.m00 = -1;
-                    if (replaced || upperObjects.GetTransformMatrix(pos) != matrix)
-                    {
-                        upperObjects.SetTransformMatrix(pos,matrix);
-                        Perf.TilemapWrites++;
-                    }
+                    upperObjects.SetTransformMatrix(pos,standing
+                        ? Matrix4x4.Translate(Vector3.up*(ArchwayArt.FootInset/16f)) : Matrix4x4.identity);
+                    Perf.TilemapWrites++;
                 }
                 if (lids && !upperLids)
                 {
                     upperLids=LeafLayer("Upper eyelids",AnimatedEntityRenderer.BodySortingOrder+1);
                     upperLids.transform.localPosition=upperObjects.transform.localPosition+Vector3.up*(ArchwayArt.FootInset/16f);
                 }
-                if (upperLids)
-                {
-                    PutUpper(upperLids,pos,lids,tint);
-                    if (lids && upperLids.GetTransformMatrix(pos).m00 != (mirrored ? -1 : 1))
-                    {
-                        upperLids.SetTransformMatrix(pos, Matrix4x4.Scale(new Vector3(mirrored ? -1 : 1, 1, 1)));
-                        Perf.TilemapWrites++;
-                    }
-                }
+                if (upperLids) PutUpper(upperLids,pos,lids,tint);
             }
         }
 

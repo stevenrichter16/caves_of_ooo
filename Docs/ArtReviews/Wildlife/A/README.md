@@ -1,6 +1,6 @@
 # Wildlife A · From the furrows to the river
 
-[Current attack review](Profiles/README.md) · [Left and right in gameplay](Profiles/Side/Compare.mp4)
+[Restored poses](Profiles/Authored-4x.png) · [Original gameplay](Profiles/Before/RealTime.mp4) · [Retired facing study](Profiles/README.md)
 
 ## Earlier idle audit
 
