@@ -19,39 +19,50 @@ namespace CavesOfOoo.Rendering
         internal void WayCairn(int v)
         {
             Clear();
-            // A rough triangular stack. A narrow strip of faded madder is
-            // pinned under the cap, folded across one stone by the wind.
-            int side=v==1?1:0;
+            // A broad foot, a pair of offset fieldstones and a thin cap.
+            // Keep the shadow under the slab, away from the bright edge.
+            bool low=v==1;
+            int top=low?10:v==2?6:7;
+            int left=v==2?3:v==3?5:4;
+            int right=v==2?11:13;
             FloatStone(0,17,15,false);
-            FloatStone(3-side,13,11+side,true);
-            FloatStone(2-side,9,13-side,false);
-            Row(2-side,11,5,0xcd885f);
-            Row(4-side,12,4,0xa16152);
-            P(2-side,12,Basalt);
-
-            const int cloth=0xc44a44, edge=0xfe8c59, fold=0x862c45;
-            int tip=v==2 ? 13 : v==3 ? 11 : 14;
-            Plane(Prune,6,9,11,8,tip,10,tip+1,15,13,14,12,16,10,12,6,10);
-            Plane(fold,7,10,11,8,tip-1,11,tip,13,12,14,10,11);
-            Line(7,9,11,9,cloth);
-            Line(11,9,tip-1,12,cloth);
-            Line(10,9,tip-2,12,edge);
-            P(tip,13,edge);
-            if (v==2) P(13,15,cloth);
-            if (v==3) Row(12,15,3,Rust);
-            int x=5-side;
-            FloatStone(x,5,11+side,true);
-            P(x,8,0);
-            P(4,17,Basalt);
+            FloatStone(low?1:3,13,low?13:12,true);
             Row(5,15,5,0xc08266);
             P(4,16,0xb4755a);
             Line(3,19,6,18,0xaa6959);
             Row(11,20,2,0x64374b);
-            P(x+1,6,Basalt);
-            P(x+2,5,0xffdc8e);
+            if(!low)
+            {
+                int a=v==3?4:2;
+                FloatStone(a,9,v==2?13:12,false);
+                Row(a+1,11,4,0xd68960);
+                Row(a+2,12,3,0xa16152);
+            }
+            if(v==3)
+            {
+                Line(6,17,8,21,Basalt);
+                Line(5,18,6,19,0xc8835e);
+            }
+
+            // A short faded ribbon hangs straight from the joint.
+            int tie=v==2 ? 4:10;
+            int end=top+7;
+            Rect(tie-1,top+2,4,5,Basalt);
+            Rect(tie,top+3,2,4,0xb23f40);
+            Rect(tie,top+3,1,3,0xeb5841);
+            Row(tie,top+3,2,0xff8d5f);
+            P(tie,end,0x922f42);
+            P(tie+2,end-1,0x922f42);
+            P(tie+1,end-1,Basalt);
+            Plane(Basalt,left-1,top+2,left+1,top-1,right-2,top-1,right,top+1,right-1,top+2);
+            Row(left+1,top-1,right-left-2,0xe9aa72);
+            Row(left,top,right-left,0xc8835e);
+            Row(left,top+1,right-left,0x9c6051);
+            Row(left+1,top-1,3,0xffd58e);
+            Row(left,top,3,0xe9aa72);
+            if(v==2 || low) Row(left+3,top-2,3,0xe9aa72);
             Row(2,20,3,0x60384a);
-            Row(1+side,21,3,Basalt);
-            P(9,20,Basalt);P(14,20,Iron);
+            Row(1,21,3,Basalt); P(9,20,Basalt); P(14,20,Iron);
         }
     }
 }

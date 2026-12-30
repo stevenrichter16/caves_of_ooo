@@ -137,13 +137,16 @@ namespace CavesOfOoo.Rendering
                 // Stepped leading edge and blue underside cast a gap on the lower layer.
                 for (int x=1;x<=14;x++)
                 {
-                    int y=x<4 ? 11 : x<7 ? 10 : x<10 ? 9 : x<12 ? 7 : 5;
-                    int depth=x<3 ? 2 : x>=13 ? 5 : 4;
+                    // A triangular gap shows through to the bank even between
+                    // glints. Keep the left edge attached to the hard plate.
+                    int y=x<4 ? 11 : x<6 ? 10 : x<8 ? 9 : x<10 ? 8 : x<12 ? 6 : 5;
+                    int depth=x<3 ? 2 : x<6 ? 4 : x<12 ? 3 : 4;
                     Pixel(x,y-1,shadow);
                     for(int j=0;j<depth;j++)Pixel(x,y+j,j==0?white:j==1?ice:j==2?blue:facet);
                     Pixel(x,y+depth,shadow);
                 }
                 Line(3,9,3,white);Line(7,8,3,ice);Line(10,6,2,white);
+                Line(9,7,2,white);Line(6,12,2,shadow);Line(8,11,2,shadow);
                 Pixel(1,12,shadow);Pixel(14,8,shadow);Pixel(14,9,shadow);
                 Line(11,10,2,blue);Pixel(6,12,white);Pixel(3,12,facet);
                 Pixel(12,5,Chalk);Pixel(12,6,0xffe48c);
@@ -203,16 +206,18 @@ namespace CavesOfOoo.Rendering
                 }
                 if(i==1)
                 {
-                    Bar(4,15,9,0x965e43);Bar(5,14,7,0x52444d);
-                    for(int j=0;j<6;j++)
-                    {
-                        int x=3+j/2,y=13-j;
-                        Bar(x,y,6,0x5a5360);Bar(x+1,y,4,j<2?0xa4cdca:0xfff9df);
-                        Dot(x+5,y,j>=3?0x8a9f9d:0x514351);
-                    }
-                    Bar(6,7,5,0x7a5b53);Bar(5,11,3,0xd6eeee);
-                    Bar(9,7,5,0xfffbe2);Box(11,5,1,5,0xfffdf2);
-                    Dot(2,13,Chalk);Dot(11,15,Chalk);
+                    // The single hard plate left after peeling. A shallow
+                    // cleavage plane, a deep lower edge and no moving glint.
+                    Bar(4,15,9,0x67404a); Bar(3,14,10,0x443449);
+                    Bar(2,13,12,0x493953); Bar(4,13,7,0x76839a);
+                    Bar(2,12,11,0x413449); Bar(3,12,8,0xc0dfdc);
+                    Bar(3,11,11,0x57445a); Bar(4,11,7,0xffffef);
+                    Bar(5,10,9,0x4d4056); Bar(6,10,7,0xe6f3e6);
+                    Bar(7,9,7,0x58495a); Bar(8,9,5,0xfffff5);
+                    Bar(8,8,5,0x493953); Bar(10,8,2,0xfbffee);
+                    Bar(11,11,2,0x92b7be); Dot(11,12,0x649299);
+                    Dot(3,13,0x93b8b6); Dot(7,12,0xffffff);
+                    Bar(7,14,3,0x6d5362); Dot(12,14,0x89718a);
                     continue;
                 }
                 for(int j=0;j<3;j++)
