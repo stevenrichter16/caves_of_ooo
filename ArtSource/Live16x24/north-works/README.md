@@ -1,5 +1,12 @@
 # North works, forage and creature art
 
+The wildlife pilot revises the Viper in cell 6. A dark lower jaw separates
+the cream lip and pale eye, and a few lit scales carry the curve across
+olive ground. The 60 occupied pixels, pivot and other eight cells match
+the earlier render. The original review below describes the first pass.
+The existing Viper field sheet uses the same new inks on its old masks.
+Attack drawings are separate, in `Tools/Live16x24/Wildlife/Profiles/coils.py`.
+
 Status: original source art rendered and independently reviewed, 2026-10-23. This packet supplies nine static frames for existing north-route owners. Native runtime selection, owner/state invalidation and bounded ordinary Play acceptance are now complete in [the integration record](../../../Docs/LIVE-16X24-NORTH-WORKS.md): 755 selected Unity cases pass; actual harvest, batch brewing and matching examine portraits are captured. The packet does not complete the route or introduce new mechanics.
 
 ## Rebuild and inspect

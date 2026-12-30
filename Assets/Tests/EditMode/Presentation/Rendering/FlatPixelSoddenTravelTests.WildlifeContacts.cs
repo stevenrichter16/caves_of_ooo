@@ -45,13 +45,7 @@ namespace CavesOfOoo.Tests
         public void WildlifeContactKeepsTheOriginalFieldStance(string id, string region, int row)
         {
             var prior = TurnManager.Active;
-            try
-            {
-                var clock = new TurnManager();
-                bool night = row is WildlifeStrikeArt.NightViper or WildlifeStrikeArt.NightReed;
-                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, night ? 9010 : 3610);
-                CheckStrikeOwner(id, region, row);
-            }
+            try { CheckStrikeOwner(id, region, row); }
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
         }
 
@@ -63,6 +57,16 @@ namespace CavesOfOoo.Tests
             var target = Add("Player", X + 2, Y);
             var part = actor.GetPart<RenderPart>();
             using var paint = new Paint(world, zone);
+            // Paint creates its own fixture clock. Set the observation time
+            // after construction and before the first flush of the tilemap.
+            bool tall = row >= WildlifeStrikeArt.Viper;
+            if (tall)
+            {
+                var clock = new TurnManager();
+                int atTick = row is WildlifeStrikeArt.NightViper or WildlifeStrikeArt.NightReed ? 9010 : 3610;
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, atTick);
+                Assert.AreEqual(atTick, WorldClock.CurrentTick);
+            }
             var env = BindStrikes(paint);
             var rest = paint.At(X, Y);
             var at = zone.GetEntityCell(actor);
@@ -74,7 +78,6 @@ namespace CavesOfOoo.Tests
             var advance = StrikeClock(env);
             var sample = WildlifeSampler(paint);
             var pos = new Vector3Int(X, Zone.Height - 1 - Y, 0);
-            bool tall = row >= WildlifeStrikeArt.Viper;
             bool east = row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Viper or
                 WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie;
             bool turn = row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward or WildlifeStrikeArt.Magpie
@@ -156,6 +159,41 @@ namespace CavesOfOoo.Tests
                 CollectionAssert.AreEqual(defender, SavedAnimal(target));
                 Assert.AreEqual(tick, WorldClock.CurrentTick);
             }
+        }
+
+        [TestCase(0, 0, 1, 0, 0)]
+        [TestCase(3, 0, 1, 1, -3)]
+        [TestCase(4, 0, 1, 1, -4)]
+        [TestCase(6, 0, 1, 2, -7)]
+        [TestCase(6, 0, -1, 0, 4)]
+        [TestCase(6, -1, 0, 0, 0)]
+        [TestCase(6, 1, 0, 0, 0)]
+        [TestCase(6, -1, 1, 0, -5)]
+        [TestCase(6, 1, 1, 3, -4)]
+        [TestCase(6, -1, -1, 0, 2)]
+        [TestCase(6, 1, -1, 0, 4)]
+        public void WildlifeContactTracksABentHoodInWholePixels(int step, int dx, int dy, int x, int y)
+        {
+            zone = Attach("Overworld.2.3.0");
+            var from = zone.GetCell(X, Y);
+            var to = zone.GetCell(X + dx, Y + dy);
+            var bent = AfflictionPose.Sample(BodyAffliction.Poison, step);
+            Assert.AreEqual(new Vector3(x, y, 0) / 16f, EnvironmentSpriteRenderer.BentReach(bent, from, to));
+            var tall = AfflictionPose.Sample(BodyAffliction.Shock, 3);
+            Assert.AreEqual(Vector3.zero, EnvironmentSpriteRenderer.BentReach(tall, from, to));
+            if (dy == 0) return;
+            if (x > 0)
+            {
+                Add("Magpie", X + 1, Y);
+                Assert.AreEqual(new Vector3(0, y, 0) / 16f, EnvironmentSpriteRenderer.BentReach(bent, from, to));
+            }
+            if (dx == 0) return;
+            var corner = zone.GetCell(X, Y + dy);
+            corner.IsVisible = false;
+            Assert.AreEqual(Vector3.zero, EnvironmentSpriteRenderer.BentReach(bent, from, to));
+            corner.IsVisible = true;
+            Add("Reedfrog", X, Y + dy);
+            Assert.AreEqual(Vector3.zero, EnvironmentSpriteRenderer.BentReach(bent, from, to));
         }
 
         [TestCase(0, -11)]

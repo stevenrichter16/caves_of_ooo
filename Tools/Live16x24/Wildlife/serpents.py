@@ -342,35 +342,36 @@ def _fork(cell, x, y, length, side, rise, tip="r"):
             cell.paint(x + side*s, y+h, "r")
 
 
-# North Works. Keep the small amber eye and soft, uninked olive contour.
-_GRASS = _pigments(b="435a35", c="53683e", d="75834b", e="c99538", r="e05446")
+# North Works. Catch light on the turns, leaving the lower coil unlit.
+_GRASS = _pigments(b="18212d", c="2d553a", d="bed065", e="fff09b", f="e8d483",
+                   g="689947", r="e05446")
 
 _GRASS_HEAD = (
-    (".ddd", "dddcc", "cccec", "ccccb"),
-    (".ddd", "ddccc", "ceceb", ".cccb"),
-    (".ddd", "ddccc", "ecbce", ".ccc."),
-    (".ddd", "cccdd", "becec", "bccc."),
-    (".ddd", "ccddd", "ceccc", "bcccc"),
+    (".ddd", "dggcc", "cccec", "gffcb"),
+    (".ddd", "dggcc", "ceceb", ".ffcb"),
+    (".ddd", "ggccg", "ecbce", ".cfc."),
+    (".ddd", "ccggd", "becec", "bcff."),
+    (".ddd", "ccggd", "ceccc", "bcffg"),
 )
 _GRASS_NEAR = (
-    ((3, 19, "cc", "cd", "bb"), (5, 21, "bcccc"), (5, 22, "cccccc")),
-    ((3, 19, "cc", "cd", "bbb"), (5, 22, "cccccc")),
-    ((2, 19, "cc", "ccd", ".bb"), (4, 22, "ccccccc")),
-    ((1, 19, "ccc", "ccd", ".bbc"), (3, 22, "cccccccc")),
-    ((1, 19, "cc", "cd", "cbbcc"), (2, 22, "ccccccccc")),
+    ((3, 19, "cg", "cd", "bb"), (5, 21, "bcccc"), (5, 22, "cccccc")),
+    ((3, 19, "cg", "cd", "bbb"), (5, 22, "cccccc")),
+    ((2, 19, "cg", "cgd", ".bb"), (4, 22, "ccccccc")),
+    ((1, 19, "cgg", "cgd", ".bbc"), (3, 22, "cccccccc")),
+    ((1, 19, "cg", "cd", "cbbcc"), (2, 22, "ccccccccc")),
 )
 _GRASS_FAR = (
-    ((7, 17, "ccc"), (3, 18, "ccccccc")),
-    ((3, 17, "ccccccc"), (2, 18, "ccccccc")),
-    ((4, 16, "dddc"), (3, 17, "dccbccc"), (2, 18, "ccb..cc")),
+    ((7, 17, "gcc"), (3, 18, "ggdggcc")),
+    ((3, 17, "ggdggcc"), (2, 18, "ccccccc")),
+    ((4, 16, "gdgg"), (3, 17, "gccbccc"), (2, 18, "ccb..cc")),
     ((4, 15, "ddc"), (3, 16, "dccbc"), (2, 17, "cc..bccc", "cc...cc")),
     ((4, 14, "ddc"), (3, 15, "dccbc"), (3, 16, "cb..cc"),
      (2, 17, "cc...ccc", "cc...cc")),
 )
 _GRASS_TIP = (
-    ((10, 19, "ccc", "ccc", "ccc"),),
-    ((10, 19, ".dc", "ccc", "ccb"),),
-    ((10, 18, ".dc", "ccc", "cc", "cc"),),
+    ((10, 19, "dgc", "cgc", "cbc"),),
+    ((10, 19, ".dc", "cgc", "ccb"),),
+    ((10, 18, ".dc", "cgc", "cc", "cc"),),
     ((10, 17, "..d", ".cc", "ccb", "cc", "cc"),),
     ((10, 16, "...d", "..cc", ".cc", "ccb", "cc", "cc"),),
     ((10, 15, "....d", "...cc", "..cc", ".cc", ".cb", ".cc", "cc"),),
@@ -433,8 +434,8 @@ def _north(p):
             last = u
     head = _GRASS_HEAD[turn]
     if turn in (0, 4) and pitch:
-        head = ((".dddc", "ddcec", "ccccc", "cccb.") if pitch > 0
-                else ("ddd..", "ddcc.", "cccec", "ccccc", "...cb"))
+        head = ((".dddc", "dgcec", "cgffc", "cccb.") if pitch > 0
+                else ("ddd..", "dggc.", "cccec", "cgffc", "...cb"))
         if turn == 4:
             head = tuple(row.ljust(5, ".")[::-1] for row in head)
     cell.paint(x, y, *head)

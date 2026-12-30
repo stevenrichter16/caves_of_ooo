@@ -24,6 +24,8 @@ PALETTE = {
     "wood_dark": "5F4830", "wood": "94713D", "copper": "A97542", "ochre": "C99538",
     "linen": "B5A47E", "cream": "E4D0A0", "leaf_dark": "435A35", "forest": "53683E",
     "leaf": "75834B", "stone_dark": "3C5148", "stone": "526657", "stone_light": "7D8E71",
+    "snake_shadow": "18212D", "willow": "2D553A", "blade": "BED065",
+    "snake_eye": "FFF09B", "scute": "689947", "throat": "E8D483",
     "cold": "70A68A", "water": "196463", "ink": "233C32", "skin": "A97542",
 }
 
@@ -168,20 +170,30 @@ def make_frames():
     p = Frame("viper", "Viper", "Low angular S-shaped snake with a broad raised head, narrow neck and open lower coil.",
               "Actual hostile creature with ViperBite; poison and corpse/gland outcomes remain simulation state.",
               "No permanent poison, tongue flick, invented limbs or new directional motion.")
-    p.rect("lower-coil", "leaf_dark", 3, 20, 9, 2)
-    p.rect("lower-coil-base", "forest", 4, 22, 7, 1)
+    p.rect("lower-coil", "snake_shadow", 3, 20, 9, 2)
+    p.rect("lower-coil-base", "willow", 4, 22, 7, 1)
     # A two-pixel bend with open negative space, not a filled snake-shaped mound.
-    p.rect("left-turn", "forest", 2, 18, 2, 3)
-    p.rect("upper-bend", "forest", 3, 17, 6, 2)
-    p.rect("lower-back", "forest", 10, 19, 3, 3)
-    p.rect("lower-top", "leaf", 4, 20, 6, 1)
-    p.rect("neck", "forest", 8, 14, 2, 4)
-    p.rect("neck-edge", "leaf", 8, 14, 1, 3)
-    p.rect("head", "forest", 9, 12, 5, 3)
-    p.rect("head-crown", "leaf", 10, 11, 3, 1)
-    p.rect("head-edge", "leaf", 9, 12, 3, 1)
-    p.dot("head-eye", "ochre", 12, 13)
-    p.dot("head-nose", "leaf_dark", 13, 14)
+    p.rect("left-turn", "willow", 2, 18, 2, 3)
+    p.rect("upper-bend", "willow", 3, 17, 6, 2)
+    p.rect("lower-back", "willow", 10, 19, 3, 3)
+    p.rect("lower-top", "blade", 4, 20, 6, 1)
+    p.rect("neck", "willow", 8, 14, 2, 4)
+    p.rect("neck-edge", "blade", 8, 14, 1, 3)
+    p.rect("head", "willow", 9, 12, 5, 3)
+    p.rect("head-crown", "blade", 10, 11, 3, 1)
+    p.rect("head-edge", "blade", 9, 12, 3, 1)
+    p.dot("head-eye", "snake_eye", 12, 13)
+    p.dot("head-nose", "snake_shadow", 13, 14)
+    # Separate the lip from the eye and catch light at each turn.
+    p.rect("head-brow", "scute", 10, 12, 2, 1)
+    p.dot("head-hinge", "scute", 9, 14)
+    p.rect("head-throat", "throat", 10, 14, 2, 1)
+    p.rect("upper-bend-scutes", "scute", 3, 17, 5, 1)
+    p.dot("upper-bend-ridge", "blade", 5, 17)
+    p.rect("left-turn-edge", "scute", 3, 19, 1, 2)
+    p.dot("lower-turn-ridge", "blade", 10, 19)
+    p.rect("lower-turn-scutes", "scute", 11, 19, 1, 2)
+    p.dot("lower-turn-shadow", "snake_shadow", 11, 21)
     # Remove the inner loop before mesh generation, leaving actual transparent cells.
     for y in (20, 21):
         for x in range(5, 10):

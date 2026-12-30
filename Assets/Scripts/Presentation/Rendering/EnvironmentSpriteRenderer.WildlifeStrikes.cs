@@ -291,12 +291,46 @@ namespace CavesOfOoo.Rendering
                 <= WildlifeStrikeArt.FieldSnake => new(0, -dy * (straight ? 3 : 4)),
                 WildlifeStrikeArt.Scorpion when straight => high ? new(2 * back, 2) : new(4 * back, -3),
                 WildlifeStrikeArt.Scorpion => new(2 * dx, -3 * dy),
-                WildlifeStrikeArt.Magpie when straight => high ? new(1, 4) : new(2, -4),
+                WildlifeStrikeArt.Magpie when straight => high ? new(1, 4) : new(0, -4),
                 _ when straight => new(1, -dy),
                 _ => new(3 * dx, high ? 3 : -4)
             };
             offset = new Vector3(step.x, step.y, 0) / 16f;
             return (straight ? 7 : 10) + (high ? 0 : 1);
+        }
+
+        // On the impact frame a poisoned traveler can already be doubled
+        // over. Follow the near edge of the hood or boot in whole pixels.
+        // Keep the original registration if a diagonal crosses another body.
+        internal static Vector3 BentReach(in AfflictionPose pose, Cell from, Cell to)
+        {
+            int dx = to.X - from.X, dy = to.Y - from.Y;
+            if (dy == 0 || pose.Scale.y >= 1f) return Vector3.zero;
+            var anchor = new Vector3(-4 * dx, 9 * dy, 0);
+            var shift = pose.Rotation * Vector3.Scale(anchor, pose.Scale) + pose.Offset * 16 - anchor;
+            int x = 0, y = Mathf.RoundToInt(shift.y);
+            // Leave one pixel of purchase through the horizontal hurt shake.
+            // On the low west diagonal the traveler leans into the attack.
+            if (dy < 0) y = Mathf.Clamp(y + 1, 1, 4);
+            else if (dx < 0) y = Mathf.Clamp(y + 2, -5, -1);
+            else
+            {
+                x = Mathf.Clamp(Mathf.RoundToInt(shift.x), 0, 2) + dx;
+                y = Mathf.Clamp(y + dx - 1, -7, -1);
+            }
+            if (dx != 0 && Crowded(from, from.X, to.Y)) return Vector3.zero;
+            if (x > 0 && (Crowded(from, from.X + 1, from.Y) ||
+                dx == 0 && Crowded(from, from.X + 1, to.Y))) x = 0;
+            return new Vector3(x, y, 0) / 16f;
+        }
+
+        static bool Crowded(Cell from, int x, int y)
+        {
+            var cell = from.ParentZone.GetCell(x, y, from.Level);
+            if (cell is not { IsVisible:true, Explored:true }) return true;
+            var other = cell.GetTopVisibleObject();
+            return other != null && cell.ShowsOccupant(other) &&
+                (other.HasTag("Creature") || other.HasTag("Player"));
         }
 
         Tile StrikeFrame(StaticAfflictionBody body, bool free, out Vector3 offset)
@@ -326,6 +360,13 @@ namespace CavesOfOoo.Rendering
                 bool stopped = body.StrikeRow >= WildlifeStrikeArt.Hound && s.Landed && !s.Hit;
                 int phase = stopped && s.Phase == 1 ? 2 : s.Phase;
                 int cel = StrikeCel(body.StrikeRow, phase, s.Hit || stopped, dx, dy, west, out offset);
+                if (body.StrikeRow >= WildlifeStrikeArt.Viper && phase == 0 && dy != 0 &&
+                    s.Hit && !s.Lethal && s.Target.HasTag("Player"))
+                {
+                    int step = (int)(s.Started * AfflictionPose.StepsPerSecond);
+                    var pose = AfflictionPose.Sample(AfflictionPose.ForLivingActor(s.Target), step);
+                    offset += BentReach(pose, s.From, s.To);
+                }
                 return strikeArt.Frame(body.StrikeRow, cel);
             }
             return null;

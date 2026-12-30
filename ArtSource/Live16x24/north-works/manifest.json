@@ -23,7 +23,7 @@
   "concept": "ArtSource/Live16x24/concepts/north-works-concept.png",
   "capture": "Docs/Verification/Live16x24/north-greybox-works.png",
   "scope": "Nine static functional/creature identity states. No animation or runtime integration claim.",
-  "sha256": "fb318bdbf5e49c4a0efd36639415e92fc27a548559fc5574de5deee58bdaeab4",
+  "sha256": "3f806283619e1f7312ca94e075bae6e7f4220189b87e96cdb81b77d801811482",
   "frames": [
     {
       "index": 0,
@@ -232,10 +232,12 @@
       "limits": "No permanent poison, tongue flick, invented limbs or new directional motion.",
       "occupiedPixels": 60,
       "palette": [
-        "435A35",
-        "53683E",
-        "75834B",
-        "C99538"
+        "18212D",
+        "2D553A",
+        "689947",
+        "BED065",
+        "E8D483",
+        "FFF09B"
       ],
       "footprintCells": [
         1,

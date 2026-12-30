@@ -36,6 +36,7 @@ _TOES = {
     "back": (10, 20, ".hk..khk/.hk...khk/.hk....khht/..hk....kkk/..hk/thk/k.kk"),
     "kneel": (10, 21, ".hk..hk/.hk..hhk/.hhk..hhk/..hk...hk/thk..thk/k.kk.k.kk"),
     "rise": (11, 16, "..hk..hk/..hk..hhk/..hk...hk/.thk...hk/.kkk...thk/.......kkk"),
+    "curl": (17, 17, "...hk/...hk/...hk/....hk/....hk/...thk/...k.kk"),
     "tuck": (15, 18, ".hk..hk/.hk..hk/..hk..hk/..khk.hk/...hk.thk/..kkk.kk"),
     "dive": (15, 19, "..hk.hk/..hk.hhk/..hk..hk/..hk..hk/..hk..hk/..hk..hk/.thk.thk/.k.kkk.k"),
 }
@@ -51,8 +52,10 @@ _TRAIN = {
     "fold": (17, 8, "....k/...lk/...lk/..gkk/..gk..k/..gk.lk/.gk.lkk/.gk.gk/gkkgkk/ggggk/ggkk/gkk"),
     "fall": (16, 9, ".......k/......lk/.....lkk/....gkk/...gkk/..gkk..k/.ggk.llk/.gk.ggkk/ggggkk/ggkk"),
     "low": (16, 11, "......k/.....lk/....lkk/...ggk/..ggk..k/.ggk.llk/.ggkggk/.kgggk/..kkk"),
+    "clear": (16, 11, "......k/.....lk/....lkk/...ggk/..ggk.k/.ggk.lk/.ggkggk/.kgggk/..kkk"),
     "skate": (15, 8, "......k/.....lk/....lkk/...ggk/..ggk..k/.ggk.llk/.ggkggk/.kgggk/..kkk"),
-    "bank": (16, 7, ".....k/....lk/...lkk/..ggk/.ggk/.ggk..k/..kg.llk/..kggkk/...kkk"),
+    # Drop the two quills clear of the other sole during the upward peck.
+    "bank": (16, 10, ".....k/....lk/...lkk/..ggk..k/.ggk..lk/.kgg.llk/..kggkk/...kkk"),
     "point": (16, 6, "...k/..lk/..lk/..gk/.gkk..k/.gk..lk/.gk.lkk/.gk.gk/gkkgkk/gkggk/gggkk/ggkk/gkk"),
     "turn": (13, 5, "...k/..lk/..lk..k/..gk.lk/..gk.lk/..gkgkk/.kgkgk/.kgkgk/.kggk/.kggk/.kggk"),
 }
@@ -102,8 +105,12 @@ _SKULL = {
     "tilt": "...kkk/..kbbbk/..k@bkbk/.khkbbbk/.whkkbk/htk_kk/k___",
     "lift": "hhk/.thhkkk/..kkkbbk/...k@bkbk/...kbbbk/....kkk",
     "up": "h/wh/khhk/.khkkkk/.kkkbbbk/..k@kbkk/..kbbbbk/...kkbbk/....kkkk/.....kk",
-    "climb": "hk/.whk/..hhk/..kkwkkk/....kkbbbk/.....k@bkk/.....kbbbk/......kkkk",
-    "down": "....kkkk/...kbbbk/..k@bkbkk/.kkbbbbk/.khkkbkk/.whkkk/.hk__/.hk___/hk/h",
+    # Only the north hit turns inward. Cut a notch above the shoulder
+    # so the bill reads through the boot. The short miss still uses "up".
+    "inward": ".......h/......hh/......h/.....hh/....hhk/...hhwk/..khww/..hwk___/.kkkk__/.k@bbk/.kbbbk/..kkbk",
+    "unwind": ".h/.hh/.hhk/.khwk/.kkwk/.k@kkk/.kbbbk/..kbbk/...kk",
+    "climb": "hk/.whk/..hhk/..kkwhkk/....khwkkk/.....khkbbbk/......kk@bkbk/......kbbbbk/.......kkkk",
+    "center": "....kkkk/...kbbbbk/..k@bkbkk/..kbbbbkk/..kkhwkk/...khwk/...khwk/....khk/....kh/.....h",
     "dive": ".......kkk/......kbbbk/.....k@bkbk/....khkbbbk/...khwkkkk/..khhkkk/.khhk/hhk/h",
     "stoop": "....kkk/...kbbbk/..k@bkbkk/.kkbbbbk/.khkkbk/.whkk/.hk__/.hk__/hk",
     "swoop": "......kkk/.....kbbbk/....k@bkbk/...khkbbbk/..khhkkbk/.kwhkkk/hhk__/k___",
@@ -157,9 +164,9 @@ def _magpie(rest, take):
          ("lift", 10, 8, "set", "sweep", "fold", "stand")),
     )[take]
     steep = (
-        ("up", 10, 3, "rise", "fold", "bank", "rise"),
-        ("down", 9, 20, "headlong", "edge", "point", "dive"),
-        ("lift", 10, 8, "lift", "sweep", "low", "stand"),
+        ("inward", 8, 2, "rise", "fold", "bank", "rise"),
+        ("center", 10, 20, "headlong", "edge", "point", "tuck"),
+        ("unwind", 9, 8, "lift", "sweep", "clear", "stand"),
         ("climb", 4, 3, "rise", "fold", "skate", "rise"),
         ("dive", 4, 21, "headlong", "edge", "flag", "tuck"),
         ("turn", 13, 9, "turn", "turn", "turn", "stand"),
@@ -171,7 +178,7 @@ def _magpie(rest, take):
         ("lift", 10, 9, "lift", "edge", "fall", "stand"),
         ("stoop", 10, 17, "headlong", "edge", "raise", "dive"),
         ("tilt", 10, 13, "lift", "sweep", "fold", "stand"),
-        ("down", 10, 16, "headlong", "edge", "fold", "dive"),
+        ("center", 10, 16, "headlong", "edge", "fold", "curl"),
         ("swoop", 8, 17, "headlong", "edge", "raise", "dive"),
     )
     folded = ImageOps.mirror(rest)
@@ -242,11 +249,13 @@ _WRIST = {
     "knot": (16, 16, ".#lg#/..#gl#/...#sg#/...#gs#/...#lg#/...m#m"),
     "high": (10, 11, "....#lg#/...#gl#/..#sg#/..#gs#/..#lg#/..m#m"),
 }
-# Snout and folded cheek. A dark recess at the hinge opens into an empty
-# wedge. The target can cover the tip without hiding the interior or chin.
+# A black seam separates upper lip and pale gular fold. Keep the two
+# chin rows behind the shoulder of a west-facing traveler.
 _CHEEK = {
-    "snap": "....#glmmgglg#/....#lgg#ggggs#/.#lgf######gg#/......#rrr##g#/......#ppr#g#/#hhwwwchhh#/...#cchhl#/....####",
-    "press": "....#glmmgglg#/....#lgg#ggggs#/#lgg########gg#/...#hwwhhcclg#/....#lhcclg#/.....#ggll#/......###",
+    "setlip": "...#glmmgglg#/.#lgg#gggggs#/#llggglggggg#/#lg######gg#/.#hhwwhclg#/..#cclg##",
+    "checklip": "...#glmmgglg#/.#lgg#gggggs#/#llggggglggg#/#lg######gg#/.#hwwhhclg#/..#hwclg#/...#clg#/....###",
+    "bite": "....#glmmgglg#/..##llgg#ggggs#/#llgllgglgggg#/.#gg######lg#/...#hhwwcclg#/....#hcclg#/.....####",
+    "seal": "....#glmmgglg#/....#lgg#gggls#/.#llgggglgggg#/#lggg#####ggg#/.#g#hhwwhclg#/...#chwhclg#/.....#cclg#/......###",
     "pull": "..#gmmgglg#/.#lgfggggs#/#sgg#gg#gs#/.########g#/.#hhwwchh#/..#lcclg#/...#####",
     "whiff": "...#glmmgglg#/.#lgg#gggggs#/#lg#######gg#/......#rr#g#/.....#ppr#g#/.#hhwwwchh#/..##cchg#/....####",
     "shut": "...#glmmgglg#/.#lgg#gggggs#/#lg#######gg#/.#hwwhhcclg#/..#hcclggs#/....#####",
@@ -352,8 +361,8 @@ def _reed(rest, take):
 
     # Braced jaw snap, full-width cheek check, folded-wrist leap.
     hit = (
-        (("snap", 3, 15, 5, 10, "lunge", "push", "reach"),
-         ("press", 3, 17, 5, 9, "roll", "bunch", "land"),
+        (("seal", 3, 15, 5, 10, "lunge", "push", "reach"),
+         ("bite", 3, 17, 5, 9, "roll", "bunch", "land"),
          ("pull", 8, 15, 1, 5, "sit", "fold", "draw"),
          ("yaw", 9, 18, 1, 5, "tight", "hug", "brace", "blink")),
         (("check", 3, 15, 5, 11, "roll", "bunch", "land"),
@@ -366,8 +375,8 @@ def _reed(rest, take):
          ("yaw", 9, 15, 1, 6, "sit", "fold", "draw")),
     )[take]
     miss = (
-        (("whiff", 9, 14, 2, 6, "sit", "fold", "draw"),
-         ("shut", 9, 17, 2, 6, "tight", "hug", "wrist"),
+        (("checklip", 9, 14, 2, 6, "sit", "fold", "draw"),
+         ("setlip", 9, 17, 2, 6, "tight", "hug", "wrist"),
          ("pull", 10, 16, 1, 5, "sit", "bunch", "brace")),
         (("square", 10, 16, 1, 7, "tight", "hug", "brace"),
          ("scrunch", 10, 18, 1, 7, "tight", "hug", "brace"),

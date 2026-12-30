@@ -99,7 +99,7 @@
     },
     {
       "frame": "viper",
-      "colors": 4,
+      "colors": 6,
       "opaquePixels": 60,
       "bounds": [
         2,
@@ -241,8 +241,8 @@
       "sha256": "f6d1ede626402f9b7963b4aba7434044f10a925376e4da74c73e4dfb94e68777"
     }
   ],
-  "sha256": "fb318bdbf5e49c4a0efd36639415e92fc27a548559fc5574de5deee58bdaeab4",
-  "rgbaSha256": "d58e3964a4d269bf017f75358ac7c49768c0acb786a8ff579f0b625ddaad9366",
+  "sha256": "3f806283619e1f7312ca94e075bae6e7f4220189b87e96cdb81b77d801811482",
+  "rgbaSha256": "141ae8537daf9d318de2b1d6d05d74519889bfe631881f1043d0c2003d0a2cf0",
   "scope": "Static editable source/native/contact verification only; no Unity, owner routing, animation, gameplay or performance claim.",
   "reproducibility": "Exact RGBA/source cells; Cycles timing metadata can change whole-file PNG hashes."
 }
