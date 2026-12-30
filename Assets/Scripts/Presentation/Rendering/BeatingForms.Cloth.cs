@@ -51,16 +51,23 @@ namespace CavesOfOoo.Rendering
             for (int x=8;x<37;x++)
             {
                 double f=(x-8)/28.0, load=4*f*(1-f);
-                int y=18+(int)Math.Round(load*(4+belly*.45)-f*5);
-                int end=29+(int)Math.Round(load*(6+belly)-f*6);
+                // A broken selvage changes the silhouette at the exposed
+                // side of the hood. Keep the stitched crown under tension.
+                int sag=(int)Math.Round(load*damage*1.6);
+                int y=18+sag+(int)Math.Round(load*(4+belly*.45)-f*5);
+                int end=29+sag+(int)Math.Round(load*(6+belly)-f*6);
                 int straight=end;
-                if (damage==1 && x>=20 && x<=22)
-                    end-=x==21?6:2;
+                if (damage>0 && x>=10 && x<=18)
+                {
+                    int torn=x<=13 ? (x-10)*3 : 9-(x-13)*2;
+                    end-=Math.Max(0,torn+damage-1);
+                }
                 if (damage==2)
                 {
                     if (x>=24 && x<=31)
                         end=y+Math.Max(1,Math.Abs(x-28)*3);
-                    if (x>=12 && x<16) end-=7-x%4*2;
+                    if (x>=16 && x<=19) end-=x-15;
+                    if (x==33 || x==34) end-=4;
                 }
                 for (int j=y;j<=end;j++)
                 {
@@ -89,7 +96,8 @@ namespace CavesOfOoo.Rendering
                         }
                         if (v==5 && (x==11 || x==12)) c=Stitch;
                     }
-                    if (damage>0 && x==21 && j==end) c=Prune;
+                    if (j==end && end<straight) c=Return;
+                    if (j==end-1 && end<straight && x%3!=0) c=Stitch;
                     if (damage>1 && (x==27 || x==28) && v>0) c=0;
                     P(x,j,c);
                 }
@@ -112,7 +120,17 @@ namespace CavesOfOoo.Rendering
                 if (damage==0) P(47,y+4,Iris);
                 else { Row(44,y+3,4,0); P(44,y+1,Tallow); }
             }
-            if (damage>0) Line(18,27,20,32,Navy);
+            if (damage>0)
+            {
+                // Two unequal strips pull free of the torn panel. Keep the
+                // remaining guy lines and the wooden button unmistakable.
+                int pull=belly>0 ? 1 : 0;
+                Line(10,29,9+pull,39,Prune);
+                Line(11,29,10+pull,37,Blue);
+                P(9+pull,40,Flax);
+                Line(16,29,14+pull,35,Navy);
+                P(14+pull,36,Stitch);
+            }
             if (damage>1)
             {
                 Line(23,27,25,37,Prune);

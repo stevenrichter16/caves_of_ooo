@@ -59,28 +59,34 @@ namespace CavesOfOoo.Rendering
 
         readonly partial struct Painter
         {
-            // Four level treads cut across the bank. The portion above
-            // the lower cell must sort ahead of the face in the next row.
+            // Three broad, pale tread tops. A dark return below each top
+            // gives the flight its sideways direction even on the near face.
             // Split at the grid line so an undisclosed row stays untouched.
             internal void CutFlight(bool fromWest,bool upper)
             {
                 for(int i=0;i<16;i++)
                 {
-                    int x=fromWest ? i : 15-i, step=i/4, u=i%4;
-                    int heel=2+step*4, end=heel+17;
+                    int x=fromWest ? i : 15-i;
+                    int step=Math.Min(i/5,2), u=i-step*5;
+                    int heel=3+step*6, end=heel+16;
                     for(int y=upper ? 24 : 0;y<=(upper ? end : Math.Min(end,23));y++)
                     {
-                        if(y<heel-2) continue;
-                        if(y<heel) { Dot(x,y,0x532435,110);continue; }
-                        int fore=y-heel;
-                        int c;
-                        if(fore<5)
-                            c=fore==0 ? 0x603344 : fore==1 || u==3 ? 0x8e4643 : 0xc16b4b;
-                        else if(y==end) c=0x6d3940;
-                        else if(y==end-1 || fore==5) c=u==0?0xbe704c:0xffedb4;
-                        else c=u switch { 0=>0x88403c,1=>0xe89956,2=>0xffe6a6,_=>0xffc57c };
-                        if(u==3 && y>end-5 && step<3) c=0xf1a563;
-                        if(u==1 && fore==9+step%2*4) c=0xc07448;
+                        int j=y-heel;
+                        if(j< -3) continue;
+                        if(j<0) { Dot(x,y,0x44253c,(byte)(130+j*22)); continue; }
+                        int c=j switch
+                        {
+                            0 => 0x492136, 1 => 0x7c3642, <5 => 0xb25849,
+                            5 => 0x673344, <8 => 0x934546, 8 => 0xcc7651,
+                            9 => 0x87394a, 10 => 0xffedbf, <15 => 0xffce8f,
+                            15 => 0xffe2a4, _ => 0x7b3541
+                        };
+                        if(u==0 && j<10) c=j==8 ? 0xf7975f : 0x5f283b;
+                        if(u==0 && j>10) c=0xd5875c;
+                        if(u==4 && step<2 && j>=11 && j<15) c=0xd78358;
+                        if(j==12 && u==1+step) c=0xfff0bd;
+                        if(j==2 && u==3) c=0xdb7649;
+                        if(j==15 && step==2 && u>2) c=0xffedb9;
                         Dot(x,y,c);
                     }
                 }

@@ -37,8 +37,8 @@ namespace CavesOfOoo.Rendering
         internal bool OpenFlats => openFlats;
         internal byte Profile(BeatingFloorTile tile) => (byte)(imprint.Palette+tile.Profile);
         internal int Step { get; private set; }
-        internal static readonly Color Night=new Color(.20f,.429f,.92f);
-        Color light;
+        internal static readonly Color Night=new Color(.302f,.425f,.776f);
+        Color light, mineralLight, waterLight, standingLight;
 
         internal static bool Supports(Zone zone)
             => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
@@ -107,11 +107,17 @@ namespace CavesOfOoo.Rendering
         internal void SetLight(int step)
         {
             Step=step;
-            light=Color.Lerp(Color.white,openFlats ? Night : new Color(.48f,.51f,.72f),
-                step/(float)PeatWorksRelief.DuskSteps);
+            float t=step/(float)PeatWorksRelief.DuskSteps;
+            light=Color.Lerp(Color.white,openFlats ? Night : new Color(.48f,.51f,.72f),t);
+            // Dry clay retains its red edge under a clear night sky. The
+            // last neutral values sit on the salt, not the smooth liquid.
+            mineralLight=openFlats ? Color.Lerp(Color.white,new Color(.465f,.563f,.745f),t) : light;
+            waterLight=openFlats ? Color.Lerp(Color.white,new Color(.24f,.454f,.784f),t) : light;
+            standingLight=openFlats ? Color.Lerp(Color.white,new Color(.536f,.585f,.803f),t) : light;
         }
 
-        internal Color DryLight(BeatingFloorTile ground) => light;
+        internal Color DryLight(BeatingFloorTile ground) =>
+            ground.Profile==BeatingFloorTile.Salt ? mineralLight : light;
 
         static void Release(Object o)
         {
@@ -536,7 +542,7 @@ namespace CavesOfOoo.Rendering
             {
                 ground=Get(Shape(zone,x,y,water));
                 kind=SeenTerrain.SaltWater;
-                tint=light;
+                tint=waterLight;
             }
             if (body)
             {
@@ -549,13 +555,24 @@ namespace CavesOfOoo.Rendering
             Fog.Observe(x,y,kind);
         }
 
-        internal Color Tint(Tile t,Color color)
+        internal Color Tint(Tile t,Color color) => TintMaterial(t,color,light);
+
+        internal Color ForegroundInk(Tile t,Color color,Entity owner)
+        {
+            if (!openFlats || owner?.BlueprintName is "DuneCrest" or "SandstoneWall" or "StoneWall")
+                return Tint(t,color);
+            return TintMaterial(t,color,owner?.BlueprintName=="BrinePool" ? waterLight : standingLight);
+        }
+
+        Color TintMaterial(Tile t,Color color,Color grade)
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
             if(t==tiles[Flame] || t==tiles[BrushFire] || t==tiles[BrushFire+1] ||
                t==tiles[BrushFire+2] || t==tiles[BrushFire+3]) return Color.white;
             var source=t.sprite.texture;
-            return source==page || source==polishedSheet || source==saltSheet || source==crossings || source==encampments || source==frontier || source==retreat ? color*light : color;
+            if (source!=page && source!=polishedSheet && source!=saltSheet && source!=crossings &&
+                source!=encampments && source!=frontier && source!=retreat) return color;
+            return color*grade;
         }
     }
 }

@@ -76,7 +76,10 @@ public sealed partial class GroveDepthFilm
             for(int x=0;x<WorldMap.Width;x++)
             {
                 if(manager.WorldMap.GetBiome(x,y)!=BiomeType.Beating)continue;
-                InventoryOf(manager.GetZone(WorldMap.ToZoneID(x,y)));
+                var siteZone=manager.GetZone(WorldMap.ToZoneID(x,y));
+                InventoryOf(siteZone);
+                if(Option("BEARINGS")=="1" && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(siteZone))
+                    new BeatingScout(siteZone,input.PlayerEntity,ViewSeed,output).Inspect();
                 yield return null;
             }
             File.WriteAllText(FileAt("marks.tsv"),"Inventory only, no images.\n");

@@ -186,6 +186,8 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
+                if (upperArt.Desert && deck==null && visible && night>0 && plan.TryStair(x,y,out _))
+                    floorTint=Color.Lerp(floorTint,new Color(.63f,.69f,.86f),night*.54f);
                 if (groveNight && visible && plan.TryStair(x,y,out _))
                 {
                     // The low tile is the flight. The top is mostly turf.

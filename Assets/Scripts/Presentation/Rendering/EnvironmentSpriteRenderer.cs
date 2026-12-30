@@ -1790,7 +1790,7 @@ namespace CavesOfOoo.Rendering
                             && flat.Owner != null && flat.Owner.HasPart<Body>())
                             front = InjuredTile(front, flat.Owner, cell);
                         // The well's live repair cue has already supplied its final tint.
-                        if (DrawingFlats && !flat.PreserveAuthoredNativeColor) ink = _beating.Tint(front,ink);
+                        if (DrawingFlats && !flat.PreserveAuthoredNativeColor) ink = _beating.ForegroundInk(front,ink,flat.Owner);
                         ClaimCell(pos,front,ink);
                         if (plants.g == Shrub || plants.g == Rush && flat.Owner.BlueprintName == "Reeds")
                             paintedStand = new Stand(flat.Owner, front, ink);

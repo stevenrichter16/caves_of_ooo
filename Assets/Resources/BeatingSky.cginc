@@ -103,6 +103,10 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     shade=max(shade,castDesert(left,local+float2(facing*16,0),lean,reach));
     if(up.a>.5 && left.a>.5)
         shade=max(shade,castDesert(across,local+float2(facing*16,24),lean,reach));
+    // A continuous ridge has one shadow at the toe. The surface behind
+    // it must not receive the same cast again on every interior row.
+    int surfaceId=(int)round(255*here.g);
+    if(surfaceId==4 || surfaceId>=7) shade=0;
     shade*=.33*(1+.28*rake)*(1-.61*wet)*(1-.48*night);
     // Cool air runs over the lee, with long gaps of raw sun. The band
     // drifts past the floor instead of breathing in the actor's spotlight.
