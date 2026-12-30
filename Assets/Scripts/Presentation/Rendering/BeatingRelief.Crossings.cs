@@ -128,6 +128,7 @@ namespace CavesOfOoo.Rendering
 
         void Surface(int kind,int mask,int v,sbyte[] fractures=null)
         {
+            if (openFlats) { Deposit(kind,mask,v,fractures); return; }
             int baseColor=kind switch {Track=>0xca905a,Gravel=>0x96644e,Clay=>0xb66d48,_=>0xdbb77d};
             int drift=N(7)-3;
             for(int y=0;y<H;y++)
@@ -179,6 +180,7 @@ namespace CavesOfOoo.Rendering
 
         void Paving(int mask,int v,bool court)
         {
+            if (openFlats) { WornStone(mask,v,court); return; }
             // Most of the road is packed dust. The surviving curb is
             // intermittent. Only the sheltered courts still have dressed flags.
             int shift=N(5);
@@ -226,6 +228,7 @@ namespace CavesOfOoo.Rendering
         // and the wind marks keep their grain when the height changes.
         void Dune(int mask,int v)
         {
+            if (openFlats) { Scarp(mask,v); return; }
             for(int x=0;x<W;x++)
             {
                 double wave=(v*W+x)*Math.PI*2/(W*DuneSpan);

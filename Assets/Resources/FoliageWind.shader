@@ -272,7 +272,25 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     float surface = floor(code / 32);
                     float weight = (code - 32 * surface) / 31;
                     half3 pigment = earth.rgb * (255.0h / 128.0h);
-                    if (surface == 0 || surface == kind-32)
+                    float palette = floor((kind - 32) / 8);
+                    float material = kind - 32 - palette * 8;
+                    // Bleached strata cover even the sand in the pans. Retain
+                    // its actual grain and the value step into the solid crust.
+                    // Work in linear light, before the normal tile lighting.
+                    if (palette == 1)
+                    {
+                        half3 rock = material == 5 ? half3(.55,.383,.38) :
+                            material == 4 ? half3(.88,.758,.666) :
+                            material == 1 ? half3(.83,.627,.50) :
+                            half3(.78,.55,.46);
+                        half3 bed = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+                        i.color.rgb *= lerp(bed,rock,.82h) / max(bed,.006h);
+                    }
+                    else if (palette == 2) i.color.rgb *= half3(.91h,.92h,1.17h);
+                    else if (palette == 3) i.color.rgb *= half3(.94h,1.04h,1.27h);
+                    else if (palette == 4)
+                        i.color.rgb *= material == 2 ? half3(.91h,.92h,1.18h) : half3(.95h,.91h,1.08h);
+                    if (surface == 0 || surface == material)
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);
                 }

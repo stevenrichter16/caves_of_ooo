@@ -66,6 +66,7 @@ namespace CavesOfOoo.Rendering
         // Low, long brush strokes cross the grid. Only the grain is local.
         void Wind(int k)
         {
+            if (openFlats) { SlipSand(k); return; }
             const float tau=2*Mathf.PI;
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
@@ -219,6 +220,7 @@ namespace CavesOfOoo.Rendering
 
         void Salt(int mask,int v)
         {
+            if (openFlats) { Crust(mask,v); return; }
             // A thin scatter of grains gathers into pale fractured plates.
             // Keep most of the brightness for the exposed crystal faces.
             for(int y=0;y<H;y++)

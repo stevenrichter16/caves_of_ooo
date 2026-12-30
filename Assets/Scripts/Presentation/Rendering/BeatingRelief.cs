@@ -30,6 +30,7 @@ namespace CavesOfOoo.Rendering
         internal readonly PeatWorksFog Fog;
         readonly BeatingImprint imprint = new();
         internal Texture2D FloorPrint => imprint.Texture;
+        internal byte Profile(BeatingFloorTile tile) => (byte)(imprint.Palette+tile.Profile);
         internal int Step { get; private set; }
         Color light;
 
@@ -37,8 +38,12 @@ namespace CavesOfOoo.Rendering
             => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
                 || OutlyingFlat(zone);
 
-        internal BeatingRelief(Transform grid)
+        readonly bool openFlats;
+        internal BeatingRelief(Transform grid) : this(grid,true) { }
+
+        internal BeatingRelief(Transform grid,bool open)
         {
+            openFlats=open;
             Draw();
             page=Upload(0,Track+HeatFrames);
             Fog=new PeatWorksFog(grid,null,this);
@@ -71,7 +76,7 @@ namespace CavesOfOoo.Rendering
             if (!Fog.Tracks(zone))
             {
                 EnterCamp(zone);
-                imprint.Prepare(zone);
+                if (openFlats) imprint.Prepare(zone);
             }
             Fog.Begin(zone);
             if (full)
@@ -121,7 +126,7 @@ namespace CavesOfOoo.Rendering
             if (Polished && PolishedFrame(id) && LoadPolish()) return PolishedTile(id);
             if (tiles[id]) return tiles[id];
             Tile t;
-            if (id < Pool || id is >=Track and <Crest)
+            if (openFlats && (id < Pool || id is >=Track and <Crest))
             {
                 var dry=ScriptableObject.CreateInstance<BeatingFloorTile>();
                 dry.Profile=id switch
@@ -129,7 +134,8 @@ namespace CavesOfOoo.Rendering
                     >=Court => BeatingFloorTile.Court,
                     >=Road => BeatingFloorTile.Road,
                     >=ChalkBed => BeatingFloorTile.Salt,
-                    >=Clay => BeatingFloorTile.Sand,
+                    >=Gravel => BeatingFloorTile.Shingle,
+                    >=Clay => BeatingFloorTile.Clay,
                     >=Track => BeatingFloorTile.Track,
                     >=Plate => BeatingFloorTile.Salt,
                     _ => BeatingFloorTile.Sand

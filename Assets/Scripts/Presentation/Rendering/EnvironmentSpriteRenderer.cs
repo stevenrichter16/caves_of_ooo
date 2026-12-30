@@ -312,7 +312,9 @@ namespace CavesOfOoo.Rendering
         public bool FlatPixelGreyboxEnabled { get; set; }
         private FlatPixelGreyboxCatalog _flatPixelGreybox;
         private PeatWorksRelief _peatWorks;
-        private BeatingRelief _beating;
+        // Keep the established palettes of named settlements and outposts
+        // independent of the six open formations. Both atlases load lazily.
+        private BeatingRelief _beating, _openFlats, _desertSites;
         internal bool DrawingFlats => _activeFog!=null && _activeFog==_beating?.Fog;
         private SandstoneRelief _sandstone;
         private SandstoneRelief _limestone, _shale, _pools, _activeRock;
@@ -631,7 +633,8 @@ namespace CavesOfOoo.Rendering
             DisposeUpperFloor();
             DisposeFoliage();
             _peatWorks?.Dispose();
-            _beating?.Dispose();
+            _openFlats?.Dispose();
+            _desertSites?.Dispose();
             _caveFog?.Dispose();
             _sandstone?.Dispose();
             _limestone?.Dispose();
@@ -1456,7 +1459,9 @@ namespace CavesOfOoo.Rendering
             }
             else if (RenderingEnabled && FlatPixelGreyboxEnabled && BeatingRelief.Supports(zone))
             {
-                _beating ??= new BeatingRelief(_overlayTilemap.transform.parent);
+                _beating = FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
+                    ? _openFlats ??= new BeatingRelief(_overlayTilemap.transform.parent)
+                    : _desertSites ??= new BeatingRelief(_overlayTilemap.transform.parent,false);
                 _beating.Begin(zone,dirtyKeys==null || !sameSurface);
                 _activeFog = _beating.Fog;
             }
@@ -1731,7 +1736,7 @@ namespace CavesOfOoo.Rendering
                         plants.r |= ForestBed;
                     else if (outdoors && plants.r==0 && DrawingFlats && ground is BeatingFloorTile dry &&
                         _beating.FloorPrint && zone.TileState.Get(x,zoneY) is not { IsEmpty:false })
-                        plants.r=dry.Profile;
+                        plants.r=_beating.Profile(dry);
                     if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))
                     {
                         ClaimCell(pos, _struck.Tile, _struck.Before);

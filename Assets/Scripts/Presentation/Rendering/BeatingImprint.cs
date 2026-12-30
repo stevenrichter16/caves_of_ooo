@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
     // authority, rather than inferring the material from an actor standing on it.
     internal sealed class BeatingFloorTile : Tile
     {
-        internal const byte Sand=32, Track=33, Road=34, Court=35, Salt=36;
+        internal const byte Sand=32, Track=33, Road=34, Court=35, Salt=36, Shingle=37, Clay=38;
         internal byte Profile;
     }
 
@@ -27,6 +27,7 @@ namespace CavesOfOoo.Rendering
         Color32[] ink;
         Texture2D plate;
         internal Texture2D Texture { get; private set; }
+        internal byte Palette { get; private set; }
         uint seed;
         int wind;
 
@@ -45,6 +46,11 @@ namespace CavesOfOoo.Rendering
                 ink=new Color32[W*H];
             }
             else Array.Clear(ink,0,ink.Length);
+            Palette=plan.Formation switch
+            {
+                Formation.SaltPan => 8, Formation.WindBarrens => 16, Formation.BrineLens => 24,
+                Formation.RuinField => 32, Formation.CaravanRoad => 40, _ => 0
+            };
             var p=WorldMap.FromZoneID(plan.ZoneID);
             seed=unchecked((uint)(plan.Seed*421 + p.x*7919 + p.y*9403) ^ 0x97a57307u);
             wind=plan.WindSide;
@@ -126,7 +132,7 @@ namespace CavesOfOoo.Rendering
                 for (int j=-h/2;j<h;j++)
                 {
                     int a=j<0 ? (h+j*2)*density/h : (h-j)*density/h;
-                    int v=(a+1)/3*3;
+                    int v=(a+2)/3*3;
                     if (v>0) Dot(x,top+j,j<0?light:dark,v);
                 }
                 if (rough>=0 && N(7)!=0) Dot(x,top-1,light,density+2);
@@ -140,7 +146,7 @@ namespace CavesOfOoo.Rendering
         {
             bool plain=p.Formation is Formation.BrineLens or Formation.SaltPan;
             bool crossing=p.Formation==Formation.WindBarrens;
-            int lift=crossing?8:plain?3:6;
+            int lift=crossing?15:plain?9:12;
             int slope=wind*(3+N(8));
             // Let two gusts reach almost all the way across a quiet scene.
             int high=40+N(105);
@@ -181,8 +187,8 @@ namespace CavesOfOoo.Rendering
                 int v=y+side*(110+N(90));
                 int r=bend?410:650;
                 int edge=-side*sweep;
-                Drift(u,v,r,68,sign*.16,edge,Wine,Glaze,11);
-                Drift(u-48,v+8,r-97,13,sign*.16,edge,Red,Glaze,8);
+                Drift(u,v,r,76,sign*.16,edge,Wine,Glaze,17);
+                Drift(u-48,v+8,r-97,13,sign*.16,edge,Red,Glaze,13);
                 Drift(u+55,v-19,r-171,9,sign*.16,edge,Red,Honey,8);
             }
         }
