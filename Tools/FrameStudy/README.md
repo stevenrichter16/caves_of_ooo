@@ -107,3 +107,49 @@ python3 Tools/FrameStudy/check_grove.py "$film"
 ```
 
 Pass both film directories to `check_grove.py` to compare the traces. Pool valid timing directories from one build by passing them together to `grove_report.py`.
+
+### Regional walks
+
+Set `COO_GROVE_SITE` to use the same 28 inputs in a different clearing,
+for both timing and film. Use the same location on both builds. Each
+player writes `site.txt` beside its traces. The reporters check this
+against the known origin and reject mixed locations. Archives without
+a marker use the original spring at 6.5.0.
+
+| Seed 65 | Start | Formation |
+|---|---|---|
+| 6.5.0 | 35,13 | Original spring walk. Watch for combat on the return. |
+| 2.8.0 | 39,12 | Spring grove |
+| 0.0.0 | 17,10 | Tendril fen |
+| 7.5.0 | 42,15 | Fruiting wall |
+| 1.1.0 | 34,16 | Composting field |
+
+```sh
+COO_GROVE=1 COO_GROVE_SITE=2.8.0 Tools/FrameStudy/run.sh HEAD
+```
+
+Each location starts a fresh game. Reuse the built executable with a
+fresh trial folder for the remaining sites. As on the original route,
+leave the residents active. Inspect the film if a movement key spent
+a turn in combat. Keep rejected trials separate from timing summaries.
+
+### Regional survey
+
+The [regional review](../../Docs/Verification/FrameStudy/Forest/Region/README.md)
+uses a separate run of the instrumented player. Point `bin` at the already
+built study executable. Use the same instrumenter and table for both revisions.
+
+```sh
+output=$(mktemp -d)
+COO_GROVE_VIEWS="$PWD/Docs/Verification/FrameStudy/Forest/Region/Sites.tsv" \
+COO_GROVE_FILM="$output" "$bin" -screen-fullscreen 0 -screen-width 1920 \
+    -screen-height 1080 -logFile "$output/game.log"
+test -f "$output/done" && wc -l "$output/visits.tsv"
+```
+
+The first three columns give the seed-65 wilderness address and player
+coordinates. The remaining columns supply captions. Every gameplay view
+finishes before the survey reveals all cells on both levels. The study
+records coordinates, visibility counts, world ticks and filenames. The
+35-site table produces 140 images and a header row. Keep this session
+separate from frame timings and normal saves.

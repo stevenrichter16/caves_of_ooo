@@ -180,9 +180,10 @@ public sealed partial class FrameStudy : MonoBehaviour
         if (Environment.GetEnvironmentVariable("COO_GROVE") == "1")
         {
             if (compare) { Fail("Use a separate paint run"); yield break; }
+            if (!GroveDepthFilm.TryRoute(destination, out var site)) yield break;
             foreach (string period in new[] { "day", "night" })
             {
-                Enter("6.5.0",35,13,period == "day" ? 3010 : 9010);
+                Enter(site.id,site.x,site.y,period == "day" ? 3010 : 9010);
                 input.CameraFollow.StepGameplayZoom(false);
                 yield return Study(period+"-idle", 3);
                 yield return Study(period+"-walk", 7, GroveDepthFilm.Route);

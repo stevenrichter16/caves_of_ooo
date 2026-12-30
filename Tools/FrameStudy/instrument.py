@@ -37,6 +37,11 @@ build = clone/'Assets/Editor/PlayHarnessBuild.cs'
 shutil.copyfile(tools.parent/'PlayHarness/BuildOnly/PlayHarnessBuild.cs',build)
 patch(build,'com.cavesofooo.playharness','com.cavesofooo.framestudy')
 shutil.copyfile(tools/'GroveDepthFilm.cs',src/'GroveDepthFilm.cs')
+shutil.copyfile(tools/'GroveDepthFilm.Views.cs',src/'GroveDepthFilm.Views.cs')
+# Only a disposable capture player can reveal an entire bank. Timings,
+# walks and the standard camera still run with normal line of sight.
+fov = 'FieldOfView.Compute(CurrentZone, playerCell.X, playerCell.Y, FovRadius);'
+patch(zone, fov, fov + '\n                    if (global::GroveDepthFilm.Survey) global::GroveDepthFilm.Reveal(CurrentZone);')
 shutil.copyfile(tools/'ComparePaint.cs',src/'ComparePaint.cs')
 
 def method(file,signature,section,counter=''):

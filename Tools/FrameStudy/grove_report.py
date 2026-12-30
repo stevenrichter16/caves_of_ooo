@@ -8,11 +8,22 @@ from pathlib import Path
 # Tile transitions are the same ones validated by check_grove.py in the film.
 route = "13RRR9RU99R9ULLLLLLLLLLLD33D"
 delta = {"1":(-1,1), "3":(1,1), "9":(1,-1), "R":(1,0), "L":(-1,0), "U":(0,-1), "D":(0,1)}
+origins = {"6.5.0": (35,13), "2.8.0": (39,12), "0.0.0": (17,10),
+           "7.5.0": (42,15), "1.1.0": (34,16)}
+
+
+def site(folder):
+    # Old archives predate site.txt. They only used the 6.5.0 spring.
+    marker = folder / "site.txt"
+    name = marker.read_text().strip() if marker.is_file() else "6.5.0"
+    if name not in origins:
+        raise ValueError(f"{folder} unknown Grovelands location {name!r}")
+    return name
 
 
 def trial(folder, period, phase):
     start = 3010 if period == "day" else 9010
-    positions = [(start, 35, 13)]
+    positions = [(start, *origins[site(folder)])]
     if phase == "walk":
         for key in route:
             t, x, y = positions[-1]
@@ -48,6 +59,8 @@ def main(paths):
         raise ValueError("unfinished trial")
     if len({(path/"system.txt").read_text() for path in paths}) != 1:
         raise ValueError("different hardware or settings")
+    if len({site(path) for path in paths}) != 1:
+        raise ValueError("different Grovelands locations")
     report = []
     report.append("period phase frames fps median_ms p95_ms p99_ms max_ms over_60fps_budget over_20ms over_33ms air_p95_ms idle_gpu_p95_ms zone_p95_ms turns_p95_ms".split())
     for period in ("day","night"):
