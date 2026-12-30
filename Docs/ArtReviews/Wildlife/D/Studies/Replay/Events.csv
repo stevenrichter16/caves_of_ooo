@@ -1,0 +1,41 @@
+take,sample,frame,ms,tick,kind,detail,amount,hp,facing,actorId,targetId,paidActor,where,actorAt,playerAt,playerEnergy,actorEnergy
+D7trial/paid-dodge,0,168,-1491.896,3610,countdown,,0,40,South,urqu:-1:sky,,2704,,36 4,39 11,1000,0
+D7trial/paid-dodge,20,188,-1308.272,3610,queue,Period,1,40,South,2704,,2704,,36 4,39 11,1000,0
+D7trial/paid-dodge,21,189,-1299.946,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2704,,36 4,39 11,1000,0
+D7trial/paid-dodge,21,189,-1299.946,3620,turn,Period,10,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-dodge,51,219,-874.955,3620,queue,Period,2,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-dodge,52,220,-849.961,3620,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D7trial/paid-dodge,52,220,-849.961,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D7trial/paid-dodge,52,220,-849.961,3630,turn,Period,10,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-dodge,52,220,-849.961,3630,countdown,Player,2,40,South,urqu:-1:sky,2704,2704,39 11,36 4,39 11,1000,1000
+D7trial/paid-dodge,83,251,-441.677,3630,queue,LeftArrow,3,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-dodge,84,252,-433.298,3630,move,"39,11 -> 38,11",0,40,South,2704,,2704,38 11,36 4,38 11,1000,1000
+D7trial/paid-dodge,84,252,-433.298,3640,turn,LeftArrow,10,40,South,2704,,2704,,36 4,38 11,1000,1000
+D7trial/paid-dodge,84,252,-433.298,3640,countdown,Player,1,40,South,urqu:-1:sky,2704,2704,39 11,36 4,38 11,1000,1000
+D7trial/paid-dodge,111,279,-8.336,3640,queue,Period,4,40,South,2704,,2704,,36 4,38 11,1000,1000
+D7trial/paid-dodge,112,280,0.0,3640,move,"36,4 -> 38,10",1,40,South,urqu:-1:sky,,urqu:-1:sky,38 10,38 10,38 11,0,1000
+D7trial/paid-dodge,112,280,0.0,3640,wild,Miss,0,40,South,urqu:-1:sky,,urqu:-1:sky,39 11,38 10,38 11,0,1000
+D7trial/paid-dodge,112,280,0.0,3640,message,Talons close on empty ground. The shadow clears.,0,40,South,,,urqu:-1:sky,,38 10,38 11,0,1000
+D7trial/paid-dodge,112,280,0.0,3640,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,38 10,38 11,0,1000
+D7trial/paid-dodge,112,280,0.0,3650,turn,Period,10,40,South,2704,,2704,,38 10,38 11,1000,1000
+D7trial/paid-dodge,112,280,0.0,3650,countdown,,0,40,South,urqu:-1:sky,,2704,,38 10,38 11,1000,1000
+D7trial/paid-escape-right,0,168,-1574.243,3610,countdown,,0,40,South,urqu:-1:sky,,2704,,36 4,39 11,1000,0
+D7trial/paid-escape-right,12,180,-1332.773,3610,queue,Period,1,40,South,2704,,2704,,36 4,39 11,1000,0
+D7trial/paid-escape-right,13,181,-1324.43,3610,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,2704,,36 4,39 11,1000,0
+D7trial/paid-escape-right,13,181,-1324.43,3620,turn,Period,10,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-escape-right,34,202,-899.438,3620,queue,Period,2,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-escape-right,35,203,-891.108,3620,message,A shadow crosses you. Move off this spot and stay clear until the dive ends.,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D7trial/paid-escape-right,35,203,-891.108,3620,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,36 4,39 11,0,1000
+D7trial/paid-escape-right,35,203,-891.108,3630,turn,Period,10,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-escape-right,35,203,-891.108,3630,countdown,Player,2,40,South,urqu:-1:sky,2704,2704,39 11,36 4,39 11,1000,1000
+D7trial/paid-escape-right,56,224,-441.123,3630,queue,RightArrow,3,40,South,2704,,2704,,36 4,39 11,1000,1000
+D7trial/paid-escape-right,57,225,-432.79,3630,move,"39,11 -> 40,11",0,40,South,2704,,2704,40 11,36 4,40 11,1000,1000
+D7trial/paid-escape-right,57,225,-432.79,3640,turn,RightArrow,10,40,South,2704,,2704,,36 4,40 11,1000,1000
+D7trial/paid-escape-right,57,225,-432.79,3640,countdown,Player,1,40,South,urqu:-1:sky,2704,2704,39 11,36 4,40 11,1000,1000
+D7trial/paid-escape-right,80,248,-8.333,3640,queue,Period,4,40,South,2704,,2704,,36 4,40 11,1000,1000
+D7trial/paid-escape-right,81,249,0.0,3640,move,"36,4 -> 38,10",1,40,South,urqu:-1:sky,,urqu:-1:sky,38 10,38 10,40 11,0,1000
+D7trial/paid-escape-right,81,249,0.0,3640,wild,Miss,0,40,South,urqu:-1:sky,,urqu:-1:sky,39 11,38 10,40 11,0,1000
+D7trial/paid-escape-right,81,249,0.0,3640,message,Talons close on empty ground. The shadow clears.,0,40,South,,,urqu:-1:sky,,38 10,40 11,0,1000
+D7trial/paid-escape-right,81,249,0.0,3640,message,ÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍÍ,0,40,South,,,urqu:-1:sky,,38 10,40 11,0,1000
+D7trial/paid-escape-right,81,249,0.0,3650,turn,Period,10,40,South,2704,,2704,,38 10,40 11,1000,1000
+D7trial/paid-escape-right,81,249,0.0,3650,countdown,,0,40,South,urqu:-1:sky,,2704,,38 10,40 11,1000,1000

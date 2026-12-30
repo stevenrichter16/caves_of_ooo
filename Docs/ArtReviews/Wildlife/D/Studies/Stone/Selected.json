@@ -1,0 +1,301 @@
+{
+  "K1": {
+    "rows": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "................",
+      "..........kkkk..",
+      ".........kmppmk.",
+      "........kpmkyykk",
+      "k....kkkmtmkakmk",
+      "kp.kkpmppmmfffmk",
+      ".kppmtmtppdkkkk.",
+      "..kmmmpmmmk.....",
+      "...kpmkkpmk.....",
+      "..kpmk..kpmk....",
+      "..kmmmk..kmpk...",
+      "................"
+    ],
+    "bounds": [
+      0,
+      5,
+      16,
+      15
+    ],
+    "landmarks": {
+      "eye": [
+        12,
+        7
+      ],
+      "snout": [
+        15,
+        8
+      ],
+      "chin": [
+        14,
+        9
+      ],
+      "jaw_hinge": [
+        10,
+        9
+      ],
+      "shoulder": [
+        9,
+        10
+      ],
+      "hip": [
+        5,
+        11
+      ],
+      "tail_root": [
+        4,
+        10
+      ],
+      "tail_tip": [
+        0,
+        8
+      ],
+      "hind_pad": [
+        4,
+        14
+      ],
+      "fore_pad": [
+        11,
+        14
+      ]
+    },
+    "palette": {
+      "k": "161914",
+      "d": "36472b",
+      "t": "663d2d",
+      "m": "839746",
+      "p": "b5c669",
+      "f": "cab76b",
+      "y": "fff549",
+      "a": "ed9328"
+    },
+    "strike_palette": {
+      "k": "161914",
+      "d": "36472b",
+      "t": "663d2d",
+      "m": "839746",
+      "p": "b5c669",
+      "f": "cab76b",
+      "y": "fff549",
+      "a": "ed9328",
+      "j": "641f28",
+      "o": "e56246",
+      "s": "ffe5aa"
+    },
+    "strikes": [
+      [
+        13,
+        "21:kkk 3:kk...............kppmkkk 3:km............kkkpmkyykmk 4:kmk.......kkppmtmmkakmmk 5:kmmkk...kmpptkmmdjoosk 7:kmtmmkpmpmkppmkjo 9:kkktmpkkmtdkkfoommk 11:kmtmkkpmk..kkkkk 10:kpmk..kpmk 10:kmmmk..kmpk"
+      ],
+      [
+        14,
+        "20:kkk 5:kmk...........kppmkk 6:kpmk.......kkpmkyykk 7:ktmpmk.kkpptmmkakmmk 8:kkdmkpmmttmmdjjjjkk 11:ktmpkmkpkdffmmk 11:kmtmkkpmkkkkkk 10:kpmkkkkpmk 10:kmmmk..kmpk"
+      ],
+      [
+        12,
+        "16:kkk 15:kppmk 6:km......kpmkyykk 7:kp.....tmmkakmmk 7:kmmk...mmdjoskk 8:ktmpmmkmkjo..k 10:kkkpmpkffmmk 11:kmpptkkkkk 11:ktmkkkpmk 10:kpmk..kpmk 10:kmmmk..kmpk"
+      ],
+      [
+        11,
+        "17:kkk 16:kppmk 7:k.......kpmttmkk 7:km......tmmkkmmk 8:km.....mmdffmk 8:kmmk...kkkkkkk 9:ktmmmkpmtppmk 9:kkdkpmppmkkkk 11:kmpptkpmmk 11:ktmkkkpmk 10:kpmk..kpmk 10:kmmmk..kmpk"
+      ],
+      [
+        13,
+        "18:kkkk 17:kmppmk 7:kk.......kpmkyykk 7:kmk...kkkmtmkakmk 8:kppkkpmppmmfffmk 9:kppmtmtppdkkkk 10:kmmmpmmmk 11:kpmkkpmk 10:kpmk..kpmk 10:kmmmk..kmpk"
+      ],
+      [
+        13,
+        "16:kkk 3:kk..........kppmkkk 3:km.........kpmkyykmk 4:kmk.......tmmkakmmk 5:kmmkk...kmmdjoosk 7:kmtmmkpmmkjo...k 9:kkktmpkkfoommk 11:kmtmkkkkkkk 10:kpmk..kpmk 10:kmmmk..kmpk"
+      ],
+      [
+        15,
+        "5:kmk........kkk 6:kpmk.....kppmkkk 7:ktmpmk.kpmkyykkk 8:kkdmkptmmkakmmkk 11:ktmmmdjjjjkk 11:kmtmkdffmmk 10:kpmkkkkkkkk 10:kmmmk..kmpk"
+      ],
+      [
+        9,
+        "25:kkk 22:kkkmpk 20:kppmpmk 19:kpmkyyk 18:ktmmkajo 3:kk............kmmmdjoopmk 3:km...........kpmkkdfmmmk 4:kmk........ktmkpkkkkkk 5:kmmkk...kkkmkmpdmk 7:kmtmmkpmmkkmk.ktk 9:kkkmpmtkkmpk.kk 11:ktmkkkkkk 10:kpmk 10:kmmmk"
+      ],
+      [
+        12,
+        "6:k 6:km 6:kmm 7:kmk 7:ktmk...kkkk...kkk 8:kmmpmkkpppkkkppmk 9:kkdkpmtmtmkpmkyykk 11:ktmpkmpktmmkakmk 11:kmtmkkpmmmdjopmmk 10:kpmkkkkpmkkdjoskkk 10:kmmmk..kmpkkfo..k 22:kfmkk 23:kkk"
+      ],
+      [
+        11,
+        "22:kk 18:kkkmpmk 17:kpmkmmkk 8:kkk.....kpmkyykk 7:kmmk.....tmmkajffk 6:kp.......kmmdffmk 6:km......kpmkkkkk 6:kdmmm.kpmppkmktmk 7:kdtmkmpptdmkpmkk 8:kkkktmkkkkkkk 10:kpmk 10:kmmmk"
+      ]
+    ]
+  },
+  "F2": {
+    "rows": [
+      "................",
+      "................",
+      "......kkk.......",
+      ".....kwffk.kkk..",
+      "....klfkkllfwfk.",
+      "..kkllllmllkklk.",
+      ".klklllklmlllllk",
+      ".klklklklkkkkkk.",
+      "kllklklklkfwwffk",
+      "klmlklklmkffgglk",
+      "klmllllkskggglk.",
+      ".kllkkkmlkkllmk.",
+      "..kmk.kmlk.kmk..",
+      ".lflk.lflk.kflk.",
+      "................",
+      "................"
+    ],
+    "bounds": [
+      0,
+      2,
+      16,
+      14
+    ],
+    "landmarks": {
+      "pupil": [
+        12,
+        5
+      ],
+      "near_pupil": [
+        8,
+        4
+      ],
+      "snout": [
+        15,
+        6
+      ],
+      "jaw": [
+        11,
+        7
+      ],
+      "throat": [
+        11,
+        9
+      ],
+      "shoulder": [
+        8,
+        9
+      ],
+      "wrist": [
+        7,
+        12
+      ],
+      "near_web": [
+        7,
+        13
+      ],
+      "hock": [
+        3,
+        12
+      ],
+      "rear_web": [
+        2,
+        13
+      ],
+      "far_web": [
+        12,
+        13
+      ],
+      "fold": [
+        5,
+        7
+      ]
+    },
+    "palette": {
+      "k": "130d18",
+      "s": "4a2825",
+      "m": "916041",
+      "l": "c2995b",
+      "g": "ecab22",
+      "f": "ffdc72",
+      "w": "fffbdc"
+    },
+    "strike_palette": {
+      "k": "130d18",
+      "s": "4a2825",
+      "m": "916041",
+      "l": "c2995b",
+      "g": "ecab22",
+      "f": "ffdc72",
+      "w": "fffbdc"
+    },
+    "strikes": [
+      [
+        11,
+        "17:kkk 16:kwffk.kkk 15:klfkkllfwfk 13:kkkllllllkklk 10:klklllklkkkkkkk 10:klklklkmkfffggglk 9:klmklklkkfwwffggglk 9:klmlklklkffgggggglk 10:kslmkmlmkllgggglk 10:kmklmk.kmlkkllk 9:lflk.lflk.kflk"
+      ],
+      [
+        12,
+        "16:kkk 15:kwffk.kkk 14:klfkkllfwfk 12:kkkllllllkklk 10:klklllkkkkkkkk 10:klklklkmkfffgglk 9:klllklklkfwwffggglk 9:klmsklmlkffgggglk 10:kmklmkkmlkklllk 9:lflk.lflk.kflk"
+      ],
+      [
+        10,
+        "14:kkk 13:kwffk.kkk 12:klfkkllfwfk 10:kkllllmllkklk 9:klklllklmlllk 9:klklklklkkkkk 8:kllklklklkfwwfk 8:klmlklklmkffggk 8:klmllllkskgggllk 9:kllkkkmlkkllmk 10:kmk.kmlk.kmk 9:lflk.lflk.kflk"
+      ],
+      [
+        9,
+        "14:kkk 13:kwffk.kkk 12:klfkkllfwfk 10:kkllllmllkklk 9:klklllklmlllk 9:klklklklkkkkkk 8:kllklklklkfwwfk 8:klmlklklmkfggglk 8:klmllllkskggglk 9:kllkkkmlkkllmk 10:klkkkmlkkllk 10:kmk.kmlk.kmk 9:lflk.lflk.kflk"
+      ],
+      [
+        10,
+        "14:kkk 13:kwffk.kkk 12:klfkkllfwfk 10:kkllllmllkklk 9:klklllklmlllllk 9:klklklklkkkkkk 8:kllklklklkfwwflk 8:klmlklklmkffgglk 8:klmllllkskggglk 9:kllkkkmlkkllmk 10:kmk.kmlk.kmk 9:lflk.lflk.kflk"
+      ],
+      [
+        11,
+        "15:kkk 14:kwffkkfk 13:klfkkllfwk 11:kllmllllkllk 9:klklllkkkkkkk 9:klklklkkfwffgk 9:klklklkffggglk 9:kmlklklfgggglk 10:kssmlmkllggk 10:kmk.kmk.kkmk 9:lflk.lflk.kflk"
+      ],
+      [
+        12,
+        "14:kkk 13:kwffkkfk 12:klfkkllfwk 10:kllmllllkllk 9:klklllkkkkkkk 9:ksklklkkfwfgk 9:kllklklffgglk 9:kmllsmkfggglk 10:kmk.kmkkllmk 9:lflk.lflk.kfl"
+      ],
+      [
+        6,
+        "18:kk....kk 17:kwfk..klmk 16:klfkkllfwfk 15:klmllllkklmk 14:kmmmlmmkkkkk 14:kmlmkkfwwfggk 13:klmlmkffggglk 12:klmmlmkllgglk 11:klmmlklmkkllk 10:klklllklmkkk 9:klmklklkllk 9:klslklklmlk 10:kmslk..kmlk 10:kslmk...kmlk 10:kmklmk..kmlk 9:lflk.lflk.kflk"
+      ],
+      [
+        13,
+        "17:kkk 15:kkwffk.kkk 13:klllfkkllfwfk 10:klklllklllkkllk 10:klklklkkkkkkkkk 9:klllklklmkkffffggk 9:klmsklmlkffwwfgggk 10:kmklmkkmlklggggk 9:lflk.lflk.kflk"
+      ],
+      [
+        8,
+        "15:kkk 14:kwffk.kkk 13:klfkkllfwfk 12:klmllllkkllmk 12:kmmlllllmmkk 11:klmkkkkkkkkk 11:kmmlkfwwffggk 10:klklllkffgglk 10:klklklkklllk 9:klmlklklkkmk 10:kmslk..kmlk 10:kslmk...kmlk 10:kmklmk..kmlk 9:lflk.lflk.kflk"
+      ]
+    ],
+    "samples": {
+      "k": [
+        16,
+        12
+      ],
+      "s": [
+        16,
+        18
+      ],
+      "m": [
+        15,
+        19
+      ],
+      "l": [
+        12,
+        13
+      ],
+      "g": [
+        18,
+        18
+      ],
+      "f": [
+        18,
+        16
+      ],
+      "w": [
+        14,
+        11
+      ]
+    }
+  }
+}

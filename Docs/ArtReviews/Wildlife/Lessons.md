@@ -55,6 +55,14 @@ Use these observations before drawing the next animal. Follow each link to see t
 | Count an overlap as a visible hit. | The [eastward clasp and vertical bite](D/Studies/Readback/Focus-4x.png) crossed the right tiles. The pack hid both hands and the toad led with its crown. | Label the actual pad, jaw or toe. Count what remains visible on each side, then check the pointing angle and ground support from the player frames. |
 | Rely on the drawing name to count attack poses. | A north return reused drawing 9 with a new offset. A [separate 83 ms capture interval](D/Studies/Readback/README.md) skipped a short miss drawing entirely. | Index the drawing, transform and elapsed time together. Repeat missing samples separately and keep the first trace. Check a run without readback before making timing claims. |
 
+## Check both neighbors
+
+| Observation | Cause | Retest |
+| --- | --- | --- |
+| The [first bank](D/Studies/Replay/Bank.png) freed the traveler's hood but crossed a snake on the other side. | The rear feather swept the full width of the neighboring cell during the return. The first check had measured only the victim. | Trace every nearby body at the slowest point of the return, then check it again at speed. In the [second trial](D/Studies/Replay/Return-3x.png) the masks separated but there was no empty pixel between them in five west-facing samples. Try a folded feather. |
+| Moving both hands back made a grip visible on one side and thin on the other. | The [traveler’s Hurt pose](D/Studies/Replay/Sides.png) occupies different pixels near the pack. Reflection alone missed the asymmetry. | Record the edges of both hands after compositing. Keep a finger in contact and a clear separation between wrists. |
+| One run makes a first-use delay look better, another makes it look worse. | The [wildlife trigger](D/Checks/Timing/Contacts.csv) and [standard melee](D/Checks/Standard/Events.csv) enter combat from different contexts. A faster median can also hide a worse peak. | Compare equal routes, separate cold and steady inputs, and expose caller timings before changing art or game logic. |
+
 ## Handoff
 
 Append a case when a new observation changes the way the next creature should be drawn or tested. Include the original clue, the evidence for the cause, what was kept or rejected, the exact retest and anything still unresolved. Keep test setup failures separate from an art defect. Link the specific build in the batch review and carry unresolved work in the [backlog](../../ART-PRODUCTION-BACKLOG.md).

@@ -1,0 +1,21 @@
+2 private player captures. 392 submitted frames. 0 check failures.
+392 decoded real-time frame timestamps matched the unscaled Unity clock to within 8.333 microseconds.
+All runs start at ordinary 1280×800 zoom. Staging places the traveler and sets only the initial world tick.
+Resident provenance uses the generated ID before entry. Arrival provenance checks the Urqu receipt and the newly present owner. A staged actor uses an explicit factory placement.
+Period and arrow input run through the normal scheduler. NPC turn receipts and attack rolls are in Turns.csv.
+Zero milliseconds is the special resolution hook when present, otherwise the first adjacent attack or the first paid observation.
+Strikes.csv groups individual ordinary strikes by ActionId and paid tick. Each strike requires one roll and swing receipt. Raw damage may exceed HP loss.
+The center uses the submitted tile matrix. Cell entry uses 16×24 native mark boundaries even if death changes the camera. Neither measures exact talon or jaw contact.
+Departure is the first movement beyond 8 native pixels and 10% progress down the line to the mark. The final warning and the paid landing are sampled separately.
+HP loss, sound receipts, Hurt and apparent impact are separate. Check the visible leading edge against the traveler in the unscaled replay.
+The data include readback overhead and are unsuitable for performance claims. Sound receipts do not establish audible playback.
+Elapsed times and one-to-one frame order are measured separately. Clips are silent. The optional quarter-speed movie contains the same frames.
+Check failures
+None.
+Observations
+- D5/paid-dodge • Over 40 ms between sampled frames
+- D6trial/paid-dodge • Over 40 ms between sampled frames
+Setup and observed outcomes are evaluated separately. Random rolls are retained.
+D5/paid-dodge and D6trial/paid-dodge • setup matched True. HP loss 0 and 0. Observed differences in none of the listed outcome fields.
+Alignment.csv uses the union of the two unscaled clocks relative to their resolution hooks. Each side holds the most recent visible frame until its next sample. Blank time outside a take is black. No gameplay clock or random roll was changed.
+Aligned.mp4 shows the original capture on the left and the candidate on the right. Each half retains its complete 1280×800 camera and HUD.

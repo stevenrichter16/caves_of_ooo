@@ -1,12 +1,14 @@
 # Wildlife D · The summit and the drowned wood
 
-[Original encounters](Before/Field.mp4) · [Original side strikes](Before/Melee.mp4) · [D5 side strikes](After/Melee.mp4) · [D5 misses](After/Miss.mp4) · [Compare attacks](Comparison/Compare.mp4)
+[Before](Before/Field.mp4) · [After](After/Field.mp4) · [Matched paid turns](Comparison/Field/Aligned.mp4) · [All eight directions](Comparison/Angles.mp4) · [Frame guide](After/README.md)
 
-[Field comparison](Comparison/Residents.png) · [Second animals](Comparison/Neighbors.png) · [Unlabeled lineup](Comparison/Field.png) · [Animation review](Studies/Readback/README.md) · [Design studies](Studies/README.md) · [Verification](Checks/README.md)
+[Original side strikes](Before/Melee.mp4) · [D5 side strikes](After/Melee.mp4) · [D5 misses](After/Miss.mp4) · [Compare attacks](Comparison/Compare.mp4)
+
+[Field comparison](Comparison/Residents.png) · [At the mark](Comparison/Field/Foot.png) · [Hits](Comparison/Hit.png) · [Misses](Comparison/Miss.png) · [Second animals](Comparison/Neighbors.png) · [Unlabeled lineup](Comparison/Field.png) · [Animation review](Studies/Readback/README.md) · [Design studies](Studies/README.md) · [Verification](Checks/README.md)
 
 At ordinary zoom, identify the animal by its silhouette, follow the attacking limb and see which cell is threatened. Choose the view that makes each creature clear. The Gin Frog in A looks at the camera. The lizard keeps its original angle. [Ten control attacks](Checks/OriginalA/README.md) checked the restoration in this player.
 
-**Still in progress.** This window started at 02:33:53 UTC on December 30. The original is `59c83db89`. The current player is `1c3007a6c`. No user approval. Further non-attack animation work is parked.
+**Still in progress.** This window started at 02:33:53 UTC on December 30. The original is `59c83db89`. The measured candidate is `1c3007a6c`. No user approval. Further non-attack animation work is parked.
 
 ## What reads at gameplay size
 
@@ -29,3 +31,19 @@ The [baseline](Before/README.md) separates ordinary paid turns from staged attac
 - [A successful sidestep](Studies/Readback/Dodge-5x.png) left bare ground beneath the feet. The wing still obscures the traveler. [The geometric check](Studies/Readback/Dodge.csv) keeps the actual and proposed paths separate.
 
 All three passive controls, the Sentinel, Singer and Glasspane Frog, remained passive for two waits. The direct strike films use a staged resolver to show the available attack. This does not change the animals’ behavior.
+
+## Verification at a glance
+
+- [The event and foot positions](Comparison/Field/Foot.png) separate a hit, an occupied miss and a vacated target. The [paired field log](Comparison/Field/Matched.csv) records the different rolls beside the matching positions, input counts and turns. All [ten held-mark attempts](Checks/Rolls.csv) are retained.
+- [Direct combat](After/README.md) covered 80 hit and miss cases plus three common-form bites. All 48 setups shared with the original reproduced the actor, positions, tick, seed, attack count and HP loss. [One repeated capture](Checks/SampleGap-4x.png) filled the missing sample in a south miss. The first result stays visible.
+- [Ten saves](Checks/Saves/Saves.md) each passed a local load and a cross-version transfer, including a save at each warning stage. All ten imported slots saved and loaded again.
+- [The five resident windows](Checks/Timing/Timing.md) averaged 119.9 FPS with two late intervals on D5. The first eagle strike took 41.42 ms. The project still misses a consistent 60 FPS.
+- [Lizard and throat studies](Studies/Stone/README.md) compare three new drawings per owner. The [swamp jaw study](Studies/Bank/README.md) tests a brighter lower edge without expanding the overall rectangle.
+
+## Last correction before rotation
+
+[Two-location comparison](Studies/Replay/Field.png) · [Paid dodges](Studies/Replay/RealTime.mp4) · [Three trajectories](Studies/Replay/Return-3x.png) · [Independent reading and remaining problems](Studies/Replay/README.md)
+
+The private jaw trial improved the mouth in both habitats. The revised grip exposed more of the hand but brought the opposite grip down to two pixels of contact. The earlier bank cleared the traveler and ran into the snake. The tighter return separated the traveler masks on both sides but left no guaranteed background gap in the west. These are studies for another pass. The shipping candidate on this branch remains D5.
+
+[1080p route](Checks/Standard/Standard.md) · [Scope and interpretation](Checks/README.md). All 68 paint comparisons matched. The 40 movement steps still included 34 late intervals, with six more across ten weapon inputs. The first direct hit was slower in the wildlife fixture and faster on the standard route. Repeat measurements before assigning a cause.

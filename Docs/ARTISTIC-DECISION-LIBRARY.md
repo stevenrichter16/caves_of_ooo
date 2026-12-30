@@ -59,6 +59,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-30, D5.** A front-facing [Glasspane Frog](ArtReviews/Wildlife/D/Comparison/Residents.png) read more clearly than the long-legged three-quarter view. The dark jaw on the [second Maw-Toad](ArtReviews/Wildlife/D/Comparison/Neighbors.png) survived in open water and disappeared into the bank. Test a second resident and the complete silhouette under weather before choosing the preferred pose. Compare the precise limb visible behind the target on each side in [the attack review](ArtReviews/Wildlife/D/Studies/Readback/README.md). These are production observations. No user approval.
 
+- **Study · 2026-12-30, crowded attack recovery.** The [westward dodge and the neighboring snake](ArtReviews/Wildlife/D/Studies/Replay/README.md) show why the legible pose must survive the return as well as the impact. The brighter lower mouth in A4 read better at both Peat Works locations. A4 is a Maw-Toad alternative within D. These observations confer no approval.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

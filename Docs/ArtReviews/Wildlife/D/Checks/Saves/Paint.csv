@@ -1,0 +1,99 @@
+build,source,scenario,sample,seed,zone,tick,species,id,x,y,hp,energy,facing,player,playerHP,playerEnergy,countdown,markX,markY,quarry,cues,sx,sy,scale,tile,texture,matrixX,matrixY
+D0save,D0save,summit,entry,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D0save,summit,entry,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D0save,summit,entry,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D0save,D0save,summit,control-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D0save,summit,control-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D0save,summit,control-first,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D0save,D0save,summit,control-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D0save,summit,control-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D0save,summit,control-held,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D5,D0save,summit,import-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D0save,summit,import-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D0save,summit,import-first,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D5,D0save,summit,import-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D0save,summit,import-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D0save,summit,import-held,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D5,D0save,summit,reload-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D0save,summit,reload-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D0save,summit,reload-first,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D5,D0save,summit,reload-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2707,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D0save,summit,reload-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63280,19,18,10,0,South,2707,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D0save,summit,reload-held,65,Overworld.2.3.0,3610,SummitSinger,63279,17,8,8,0,South,2707,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D0save,D0save,maw,entry,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D0save,maw,control-first,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D0save,maw,control-held,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D0save,maw,import-first,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D0save,maw,import-held,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D0save,maw,reload-first,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D0save,maw,reload-held,65,Overworld.17.0.0,3610,MawToad,63235,28,2,22,0,South,2704,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D0save,glass,entry,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D0save,D0save,glass,control-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D0save,D0save,glass,control-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D5,D0save,glass,import-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D5,D0save,glass,import-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D5,D0save,glass,reload-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D5,D0save,glass,reload-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63163,47,9,3,0,South,2708,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D0save,D0save,warning,entry,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D0save,warning,control-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D0save,warning,control-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D5,D0save,warning,import-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,0.0,0.125
+D5,D0save,warning,import-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,0.0,0.1875
+D5,D0save,warning,reload-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,0.0,0.125
+D5,D0save,warning,reload-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,2,39,11,2704,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,0.0,0.1875
+D0save,D0save,crest,entry,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D0save,crest,control-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.125
+D0save,D0save,crest,control-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.1875
+D5,D0save,crest,import-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,0.0,0.25
+D5,D0save,crest,import-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,2.625,-8.9375
+D5,D0save,crest,reload-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,0.0,0.1875
+D5,D0save,crest,reload-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2704,40,1000,1,39,11,2704,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,2.625,-8.875
+D5,D5,summit,entry,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D5,summit,entry,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D5,summit,entry,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D5,D5,summit,control-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D5,summit,control-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D5,summit,control-first,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D5,D5,summit,control-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,profile_sky_sari,0.0,0.0
+D5,D5,summit,control-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,profile_brocchinia_sentinel,0.0,0.0
+D5,D5,summit,control-held,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,profile_summit_singer,0.0,0.0
+D0save,D5,summit,import-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D5,summit,import-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D5,summit,import-first,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D0save,D5,summit,import-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D5,summit,import-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D5,summit,import-held,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D0save,D5,summit,reload-first,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D5,summit,reload-first,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D5,summit,reload-first,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D0save,D5,summit,reload-held,65,Overworld.2.3.0,3610,SkySari,urqu:-1:sky,36,4,58,0,South,2704,40,1000,0,-1,-1,,0,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.0
+D0save,D5,summit,reload-held,65,Overworld.2.3.0,3610,BrocchiniaSentinel,63278,19,18,10,0,South,2704,40,1000,0,-1,-1,,0,150,484,1.0,Live16x24 static BrocchiniaSentinel,brocchinia_sentinel,0.0,0.0
+D0save,D5,summit,reload-held,65,Overworld.2.3.0,3610,SummitSinger,63277,17,8,8,0,South,2704,40,1000,0,-1,-1,,0,118,244,1.0,Live16x24 static SummitSinger,summit_singer,0.0,0.0
+D5,D5,maw,entry,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D5,maw,control-first,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D5,maw,control-held,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D5,maw,import-first,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D5,maw,import-held,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D5,maw,reload-first,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D0save,D5,maw,reload-held,65,Overworld.17.0.0,3610,MawToad,63237,28,2,22,0,South,2705,40,1000,0,-1,-1,,0,456,100,1.0,Peat Works 943,Peat Works relief,0.0,0.0
+D5,D5,glass,entry,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D5,D5,glass,control-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D5,D5,glass,control-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,profile_glasspane_frog,0.0,0.0
+D0save,D5,glass,import-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D0save,D5,glass,import-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D0save,D5,glass,reload-first,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D0save,D5,glass,reload-held,64,Overworld.2.1.0,3610,GlasspaneFrog,63159,47,9,3,0,South,2707,40,1000,0,-1,-1,,0,420,268,1.0,Live16x24 static GlasspaneFrog,glasspane_frog_sheet,0.0,0.0
+D5,D5,warning,entry,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,0.0,0.125
+D5,D5,warning,control-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,0.0,0.1875
+D5,D5,warning,control-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,0.0,0.25
+D0save,D5,warning,import-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.1875
+D0save,D5,warning,import-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D5,warning,reload-first,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.1875
+D0save,D5,warning,reload-held,65,Overworld.2.3.0,3630,SkySari,urqu:-1:sky,36,4,58,1000,South,2706,40,1000,2,39,11,2706,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.125
+D5,D5,crest,entry,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Wild strike 6 1,wildlife_strikes,2.625,-9.0
+D5,D5,crest,control-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,0.0,0.1875
+D5,D5,crest,control-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Wild strike 6 0,wildlife_strikes,2.625,-8.875
+D0save,D5,crest,import-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D5,crest,import-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.25
+D0save,D5,crest,reload-first,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.1875
+D0save,D5,crest,reload-held,65,Overworld.2.3.0,3640,SkySari,urqu:-1:sky,36,4,58,1000,South,2705,40,1000,1,39,11,2705,1,422,148,1.0,Live16x24 static SkySari,sky_sari,0.0,0.125

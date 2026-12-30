@@ -1,0 +1,32 @@
+{
+  "measured": [
+    {
+      "rev": "D0",
+      "commit": "59c83db895283bae47368bbe3f83fdc8a126ab32",
+      "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1920x1080 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+      "guard": {
+        "start": "2026-12-30T03:17:55+00:00",
+        "end": "2026-12-30T03:19:19+00:00",
+        "otherLaunch": [],
+        "result": "OK"
+      }
+    },
+    {
+      "rev": "D5",
+      "commit": "1c3007a6ce2f594773fbe8a0d4ed228a304a6f93",
+      "system": "6000.3.4f1 Apple M5 Apple M5 Metal 1920x1080 quality=5 sync=1 target=-1 clockHz=10000000 mode=Flat16x24 compare=False",
+      "guard": {
+        "start": "2026-12-30T04:23:53+00:00",
+        "end": "2026-12-30T04:25:16+00:00",
+        "otherLaunch": [],
+        "result": "OK"
+      }
+    }
+  ],
+  "paint": {
+    "start": "2026-12-30T04:25:16+00:00",
+    "end": "2026-12-30T04:26:18+00:00",
+    "otherLaunch": [],
+    "result": "OK"
+  }
+}

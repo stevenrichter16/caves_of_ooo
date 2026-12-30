@@ -1,0 +1,23 @@
+{
+  "programs": [],
+  "stream_groups": [],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 2560,
+      "height": 800,
+      "avg_frame_rate": "3712000/25001",
+      "time_base": "1/60000",
+      "duration": "6.250250",
+      "nb_frames": "928"
+    }
+  ],
+  "decoded": 928,
+  "sampleClock": "Time.unscaledTimeAsDouble",
+  "denominator": 60000,
+  "speed": "1",
+  "source": "Two full 1280\u00d7800 RGB24 captures synchronized at the paid hook",
+  "silent": true,
+  "allPresentationTimestampsVerified": true
+}
