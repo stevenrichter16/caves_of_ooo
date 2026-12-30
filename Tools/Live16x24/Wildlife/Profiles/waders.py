@@ -254,8 +254,8 @@ _WRIST = {
 _CHEEK = {
     "setlip": "...#glmmgglg#/.#lgg#gggggs#/#llggglggggg#/#lg######gg#/.#hhwwhclg#/..#cclg##",
     "checklip": "...#glmmgglg#/.#lgg#gggggs#/#llggggglggg#/#lg######gg#/.#hwwhhclg#/..#hwclg#/...#clg#/....###",
-    "bite": "....#glmmgglg#/..##llgg#ggggs#/#llgllgglgggg#/.#gg######lg#/...#hhwwcclg#/....#hcclg#/.....####",
-    "seal": "....#glmmgglg#/....#lgg#gggls#/.#llgggglgggg#/#lggg#####ggg#/.#g#hhwwhclg#/...#chwhclg#/.....#cclg#/......###",
+    "bite": "....#glmmgglg#/..##llgg#ggggs#/#lgg######clg#/chhhcchwwhhg#/..#hhwwcclg#/....#cclg#/.....####",
+    "seal": "....#glmmgglg#/....#lgg#gggls#/.#llgggglg##gg#/#lgg######clg#/chhhcchwwhhlg#/.#chhwwwccglg#/...#gcccglg#/.....####",
     "pull": "..#gmmgglg#/.#lgfggggs#/#sgg#gg#gs#/.########g#/.#hhwwchh#/..#lcclg#/...#####",
     "whiff": "...#glmmgglg#/.#lgg#gggggs#/#lg#######gg#/......#rr#g#/.....#ppr#g#/.#hhwwwchh#/..##cchg#/....####",
     "shut": "...#glmmgglg#/.#lgg#gggggs#/#lg#######gg#/.#hwwhhcclg#/..#hcclggs#/....#####",
@@ -286,8 +286,12 @@ def _face(ink, local, cheek, x, y, a, b, far="far", near="bank"):
 
 def _side(ink, local, face, x, y, a, b, belly, knee, arm, near="bank"):
     far = "bank" if face in ("check", "squash", "square", "scrunch") else "far"
+    edges = ()
+    if not local and face in ("seal", "bite"):
+        # Join the small pale eye flecks to the olive brow on the dry bank.
+        edges = ((x+a, y-1, "#.g#"), (x+b, y-2, "#..#"))
     return _paint(ink, _HAUNCH[knee], _FLANK[belly], _WRIST[arm],
-                  *_face(ink, local, face, x, y, a, b, far, near))
+                  *_face(ink, local, face, x, y, a, b, far, near), *edges)
 
 
 def _frontal(body, ink, local, blink=False):
@@ -318,22 +322,19 @@ def _steep(ink, local):
     rise = (10, 8, ".#gg#/#glgg#/#lg#hh#/##g#hwh#/..###cch#/....#glg#")
     climb = (4, 3, "gg#../glg#..h/#lg#.wh/.#g#rrwh#/...#gg#phc#/.....#g###g#/"
              ".....#lgggglg#/......#glgggs#/......#ggggs#/.......###")
-    low = (9, 21, "..#lmmffggg#/.#lggg#gglg#/#gg#####ggs#/#lg#rrr#gg#/#gg#ppphh#/"
+    check_low = (10, 17, "..#lmmffggg#/.#lggg#gglg#/#gg#####ggs#/#lg#rrr#gg#/#gg#ppphh#/"
            ".#g#hwh#/.#glchh#/.#hwch#/hhwwh#")
-    drop = (4, 21, ".......#mggggg#/......#glg#glg#/.....#lg#ggg#/....#gg####/"
-            "...#lg#rr#/..#gg#pr#/.#gg#hwh#/gg#..#h#/gg#..#h#")
+    low = (9, 21, "..#lmmffggg#/#llggggggll#/#gggggglggs#/#lggg##ggg#/#lg######g#/#ghhwwwwhg#/.#lhhwwhc#/..#hchcl#/...cchh#")
+    drop = (4, 21, "......#gllgggg/...#llgggggg#/..#lggggggg#/..#lgggg##/.#lggg###/.#gg#chwh/#gg#hwwc/gl#hwhc/chhwc#")
     def pair(x, y):
         return ((x, y, eye), (x+6, y, eye))
 
     check_up = (10, 8, up[2])
     check_rise = (11, 10, rise[2])
-    check_low = (10, 17, low[2])
     curl = (10, 18, "..#gmgflggg#/.#lggg#ggg#/#gg######g#/#g#rrrpr#/."
             "#g#hwwh#/.#hcch#/..#hh#")
-    pluck = (9, 17, ".#lmmffggg#/#lggg#gglg#/#gg#####ggs#/#lg#rrr#gg#/#gg#ppphh#/"
-             ".#g#hww#/.#gl#hh#/#hwwch#/hh##")
-    angle = (8, 17, ".....#mggggg#/....#glg#glg#/...#lg#ggg#/..#gg####/.#lg#rr#/#gg#pr#/"
-             "#gl#hwh#/#g#hch#/.#hh#")
+    pluck = (9, 17, "..#lffgggg#/.#lggggglg#/#ggggggggs#/#lggg##ggs#/#lg######g#/#ghhwwwhg#/.#hhwwhc#/.#hhccl#/..#chh#")
+    angle = (8, 17, ".....#mggggg#/....#glg#glg#/...#llggggg#/..#gggg##/.#lgg###/#gg##hc#/#g#hww#/#lhwhh#/..hh#")
     return (
         _paint(ink, _HAUNCH["rise"], _FLANK["up"], _WRIST["high"], up,
                (8, 7, eye), (15, 8, eye)),
@@ -341,8 +342,8 @@ def _steep(ink, local):
         _paint(ink, _HAUNCH["heel"], _FLANK["jump"], _WRIST["tuck"], rise, (10, 11, eye), (16, 12, eye)),
         _paint(ink, _HAUNCH["rise"], _FLANK["high"], _WRIST["curve"], climb,
                (9, 6, eye), (14, 8, eye)),
-        _paint(ink, _HAUNCH["knee"], _FLANK["slope"], _WRIST["knot"], drop,
-               (11, 18, eye), (16, 16, eye)),
+        _paint(ink, _HAUNCH["knee"], _FLANK["slope"], _WRIST["knot"],
+               (11, 19, "#glggg#/#gggggs#"), drop, (10, 21, eye), (14, 18, eye)),
         _paint(ink, _HAUNCH["heel"], _FLANK["jump"], _WRIST["tuck"], check_up, *pair(9, 12)),
         _paint(ink, _HAUNCH["bunch"], _FLANK["roll"], _WRIST["land"], check_rise, *pair(10, 13)),
         _paint(ink, _HAUNCH["heel"], _FLANK["slope"], _WRIST["knot"], check_low, *pair(10, 14)),

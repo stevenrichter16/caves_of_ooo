@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
             public int StrikeRow;
             public Vector3 StrikeOffset;
             public FieldBehaviorArt.Watch Watch;
-            public bool Mirrored, StrikeMirror;
+            public bool Mirrored, StrikeMirror, DazedBird;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -205,6 +205,7 @@ namespace CavesOfOoo.Rendering
             body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
             body.Profile = body.Sheet ?? WildlifeStrikeArt.Profile(owner, tile.sprite);
             body.StrikeRow = WildlifeStrikeArt.AttackRow(body.Profile, tile.sprite);
+            body.DazedBird = body.StrikeRow == WildlifeStrikeArt.Magpie && owner.HasEffect<StunnedEffect>();
             if (body.StrikeRow < 0 && strikes.Count != 0) CancelStrike(owner);
             if (body.StrikeRow >= 0)
                 (strikeArt ??= new WildlifeStrikeArt()).Prepare(body.StrikeRow);
@@ -355,7 +356,15 @@ namespace CavesOfOoo.Rendering
                 threat = jolt * threat;
                 acting = true;
             }
-            bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
+            // Stun can expire between two player inputs without a move.
+            // Request the ordinary Render cue once when it changes.
+            if (body.StrikeRow == WildlifeStrikeArt.Magpie &&
+                body.DazedBird != body.Owner.HasEffect<StunnedEffect>() && PresentAt(body.Owner, body.Cell))
+            {
+                body.DazedBird = !body.DazedBird;
+                ZoneRenderHooks.MarkCellDirty(body.Cell, "Magpie stun");
+            }
+            bool free = !moving && !contact && !acting && !body.DazedBird && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
             body.StrikeOffset = Vector3.zero;
             body.StrikeMirror = false;

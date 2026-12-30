@@ -268,6 +268,103 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Scorpion", "16.13", false, 0)]
+        [TestCase("Scorpion", "16.13", true, 1)]
+        [TestCase("Viper", "11.3", false, -1)]
+        [TestCase("Viper", "16.13", true, 0)]
+        public void WildlifeContactKeepsASecondWeaponMissClearOfTheHit(
+            string id, string region, bool missFirst, int dy)
+        {
+            zone = Attach("Overworld." + region + ".0");
+            var actor = Add(id);
+            var target = Add("Player", X - 1, Y + dy);
+            using var paint = new Paint(world, zone);
+            var env = BindStrikes(paint);
+            var grid = new GameObject("Paired weapons", typeof(Grid));
+            var go = new GameObject("FX", typeof(Tilemap), typeof(TilemapRenderer));
+            go.transform.SetParent(grid.transform);
+            var map = go.GetComponent<Tilemap>();
+            var fx = new AsciiFxRenderer(map) { CompactReadouts = true, WildlifeMissLane = env.WildlifeMissLane };
+            var there = new Vector3Int(X - 1, Zone.Height - 1 - Y - dy, 0);
+            try
+            {
+                AsciiFxBus.Clear();
+                fx.SetZone(zone);
+                using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+                {
+                    EntityVisualHooks.EmitAttack(actor, target, zone);
+                    if (missFirst) AsciiFxBus.EmitParticle(zone, X - 1, Y + dy, '-', "&y", .15f);
+                    EntityVisualHooks.EmitDamage(target, actor, zone, 1, false);
+                    if (!missFirst) AsciiFxBus.EmitParticle(zone, X - 1, Y + dy, '-', "&y", .15f);
+                }
+                fx.Update(0);
+                Assert.True(map.HasTile(there));
+                var m = map.GetTransformMatrix(there);
+                Assert.AreEqual(.5f, m.m00);
+                Assert.AreEqual(.5f, m.m11);
+                Assert.AreEqual((dy < 0 ? 11 : -11) / 16f, m.m13);
+                fx.Update(.125f);
+                Assert.AreEqual(m, map.GetTransformMatrix(there));
+                fx.Update(.035f);
+                Assert.False(map.HasTile(there));
+                StrikeClock(env)(Time.unscaledTimeAsDouble + .31);
+                Assert.Zero(env.WildlifeMissLane(zone, X - 1, Y + dy));
+            }
+            finally
+            {
+                fx.CompactReadouts = false;
+                AsciiFxBus.Clear();
+                Object.DestroyImmediate(grid);
+            }
+        }
+
+        sealed class CyanDecoy : Effect
+        {
+            public override string DisplayName => "Cyan";
+            public override string GetRenderColorOverride() => "&C";
+        }
+
+        [Test]
+        public void WildlifeContactStunKeepsTheMagpieAndReleasesItsTintBeforeTheCounter()
+        {
+            zone = Attach("Overworld.11.3.0");
+            Add("Grass");
+            var actor = Add("Magpie");
+            var target = Add("Player", X - 1, Y);
+            using var paint = new Paint(world, zone);
+            BindStrikes(paint);
+            var sample = WildlifeSampler(paint);
+            var overlay = (Tilemap)Read(paint, "overlay");
+            var at = new Vector3Int(X, Zone.Height - 1 - Y, 0);
+            var body = paint.At(X, Y).sprite;
+            var usual = overlay.GetColor(at);
+            Assert.AreEqual("wild_magpie", body.texture.name);
+            int step = AfflictionPose.ClockStep + 1;
+            var stun = new StunnedEffect();
+            Assert.True(actor.ApplyEffect(stun, null, zone));
+            var effects = actor.GetPart<StatusEffectsPart>();
+            Assert.AreEqual("&C", effects.GetRenderColorOverride());
+            sample(step++);
+            paint.Step();
+            Assert.AreSame(body, paint.At(X, Y).sprite);
+            Assert.AreEqual((Color32)QudColorParser.Parse("&C"), (Color32)overlay.GetColor(at));
+            Assert.True(effects.RemoveEffect(stun));
+            sample(step++);
+            paint.Step();
+            Assert.AreSame(body, paint.At(X, Y).sprite);
+            Assert.AreEqual(usual, overlay.GetColor(at));
+            using (MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary))
+            {
+                EntityVisualHooks.EmitAttack(actor, target, zone);
+                EntityVisualHooks.EmitDamage(target, actor, zone, 2, false);
+            }
+            sample(step);
+            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Magpie, 0);
+            Assert.True(actor.ApplyEffect(new CyanDecoy { Duration = 2 }, null, zone));
+            Assert.AreEqual("&C", effects.GetRenderColorOverride());
+            Assert.False(View().NativeForeground);
+        }
+
         sealed class StopOnArmor : System.Random
         {
             public override int Next(int minValue, int maxValue) =>

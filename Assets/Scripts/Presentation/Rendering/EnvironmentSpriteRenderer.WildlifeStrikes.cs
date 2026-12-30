@@ -88,7 +88,12 @@ namespace CavesOfOoo.Rendering
                 if (s.Row < WildlifeStrikeArt.Hound) continue;
                 if (s.From.X == x && s.From.Y == y && StillVisible(s))
                     return s.To.Y > y ? 11 : -11;
-                if (!s.Landed && s.To.X == x && s.To.Y == y && s.Target.HasTag("Player") && StillVisible(s))
+                // Either fang or sting may miss while the other connects.
+                // The shared action then has a landing and a real miss bar.
+                bool paired = s.Row is >= WildlifeStrikeArt.Viper and <= WildlifeStrikeArt.NightViper
+                    or WildlifeStrikeArt.Scorpion;
+                if ((!s.Landed || paired) && s.To.X == x && s.To.Y == y &&
+                    s.Target.HasTag("Player") && StillVisible(s))
                     return s.From.Y > y ? 11 : -11;
             }
             return 0;
