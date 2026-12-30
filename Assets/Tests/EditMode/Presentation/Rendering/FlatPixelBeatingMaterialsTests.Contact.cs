@@ -161,6 +161,113 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(confirmations,EntityVisualHooks.WeaponHitCallback);
         }
 
+        [TestCase(-1)]
+        [TestCase(1)]
+        public void DiagonalGuardLeavesRoomForBladeBleedAndTheTick(int side)
+        {
+            var player=Add("Player");
+            var cell=zone.GetCell(X,Y);
+            Add("SkeletalSentry",X+side,Y-1);
+            Add("SkeletalSentry",X+side,Y+1);
+            var grid=new GameObject("Beating combat",typeof(Grid));
+            var layer=new GameObject("Notices",typeof(Tilemap),typeof(TilemapRenderer));
+            layer.transform.SetParent(grid.transform,false);
+            var map=layer.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var mode=SpellFxSettings.Mode;
+            try
+            {
+                AsciiFxBus.Clear();
+                SpellFxSettings.Mode=SpellFxMode.Full;
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                bool waiting=true;
+                fx.WaitingForContact=(target,at)=>target==player && at==cell && waiting;
+                AsciiFxBus.EmitFloatingNumber(zone,player,12,"&R");
+                Assert.True(player.ForceApplyEffect(new BleedingEffect(),null,zone));
+                AsciiFxBus.EmitFloatingNumber(zone,player,1,"&R");
+                fx.Update(0);
+                Assert.AreEqual(0,map.GetUsedTilesCount());
+                waiting=false;
+                fx.Update(.02f);
+                Vector3Int At(int x,int dy)=>new Vector3Int(x,Zone.Height-1-Y+dy,0);
+                Tile ReadLabel(int dy)
+                {
+                    for(int x=X-3;x<=X+3;x++)
+                    {
+                        var t=map.GetTile<Tile>(At(x,dy));
+                        if(t!=null)return t;
+                    }
+                    return null;
+                }
+                Assert.AreEqual("12",ReadLabel(1)?.name);
+                Assert.AreEqual("Bleeding",ReadLabel(2)?.name);
+                Assert.AreEqual("1",ReadLabel(3)?.name);
+                Assert.False(fx.HasReadoutAt(zone,X+side,Y-1));
+                for(int i=1;i<=3;i++)Assert.True(fx.HasReadoutAt(zone,X,Y-i));
+                Assert.True(player.GetPart<StatusEffectsPart>().RemoveEffect<BleedingEffect>());
+                fx.Update(.02f);
+                Assert.AreEqual("12",ReadLabel(1)?.name);
+                Assert.IsNull(ReadLabel(2));
+                Assert.AreEqual("1",ReadLabel(3)?.name);
+                cell.IsVisible=false;
+                fx.Update(0);
+                Assert.AreEqual(0,map.GetUsedTilesCount());
+                cell.IsVisible=true;
+                fx.Update(.02f);
+                Assert.AreEqual(0,map.GetUsedTilesCount());
+                Assert.False(fx.HasBlockingFx);
+
+                // A new periodic loss just before the old digits expire.
+                AsciiFxBus.EmitFloatingNumber(zone,player,2,"&R");
+                AsciiFxBus.EmitEventText(zone,player,"Poisoned","&R");
+                AsciiFxBus.EmitFloatingNumber(zone,player,3,"&R");
+                fx.Update(.46f);
+                Assert.AreEqual("2",ReadLabel(1)?.name);
+                Assert.AreEqual("Poisoned",ReadLabel(2)?.name);
+                Assert.AreEqual("3",ReadLabel(3)?.name);
+                AsciiFxBus.EmitFloatingNumber(zone,player,4,"&R");
+                fx.Update(.02f);
+                Assert.AreEqual("2",ReadLabel(1)?.name);
+                cell.IsVisible=side>0;
+                fx.Update(.08f);
+                cell.IsVisible=true;
+                fx.Update(.06f);
+                Assert.AreEqual(side>0?"4":null,ReadLabel(1)?.name);
+                Assert.IsNull(ReadLabel(3));
+                Assert.False(fx.HasBlockingFx);
+                fx.Update(1.5f);
+
+                void Venom(AsciiFxRequestType type)=>fx.AcceptRequest(new AsciiFxRequest {
+                    Type=type, Theme=AsciiFxTheme.Poison, Zone=zone,Anchor=player });
+                Venom(AsciiFxRequestType.AuraStart);
+                SpellFxSettings.Mode=SpellFxMode.Off;
+                fx.Update(0);
+                Assert.AreEqual("Venom",map.GetTile(At(X,0))?.name);
+                Assert.AreEqual(1,map.GetUsedTilesCount());
+                cell.IsVisible=false;
+                fx.Update(0);
+                Assert.IsNull(map.GetTile(At(X,0)));
+                cell.IsVisible=true;
+                SpellFxSettings.Mode=SpellFxMode.Full;
+                for(int i=0;i<10;i++) fx.Update(.021f);
+                Assert.AreEqual("Venom",map.GetTile(At(X,0))?.name);
+                Assert.AreEqual(1,map.GetUsedTilesCount());
+                Venom(AsciiFxRequestType.AuraStop);
+                fx.Update(0);
+                Assert.AreEqual(0,map.GetUsedTilesCount());
+                Assert.False(fx.HasBlockingFx);
+            }
+            finally
+            {
+                fx.ClearAll();
+                fx.CompactReadouts=false;
+                Object.DestroyImmediate(grid);
+                SpellFxSettings.Mode=mode;
+                AsciiFxBus.Clear();
+            }
+        }
+
         [Test]
         public void AVisibleMissClearsTheHoodAndLeavesTheLegacyDashAlone()
         {

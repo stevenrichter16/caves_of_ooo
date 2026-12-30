@@ -29,6 +29,20 @@ namespace CavesOfOoo.Rendering
 
         internal bool DesertStroke(Sprite sprite) => fightSheet!=null && fightSheet.Contains(sprite);
 
+        internal bool WaitingForDesertImpact(Entity target, Cell at)
+        {
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(!stroke.Through || stroke.Target!=target || stroke.To!=at || !DrawingOpenFlats ||
+                    !stroke.InView(foliageZone)) continue;
+                // The queue can be drained before or after the tile body pass.
+                if(stroke.Age>=0 && _bodyFrame!=Time.frameCount) stroke.Age+=CellStride.FrameDelta;
+                if(stroke.Phase==0) return true;
+            }
+            return false;
+        }
+
         void OnDesertStrike(Entity actor,Entity target,Zone zone)
         {
             if(!RenderingEnabled || !FlatPixelGreyboxEnabled || !enabled || !DrawingOpenFlats ||

@@ -342,6 +342,9 @@ namespace CavesOfOoo.Rendering
                     // have the same value and owner. Words retain their policy.
                     if (!active.Numeric && active.Anchor == request.Anchor && active.Text == request.Text) return;
                 }
+            var bleed=!numeric && CompactReadouts && request.Anchor?.HasTag("Player")==true &&
+                FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone)
+                ? request.Anchor.GetPart<StatusEffectsPart>()?.GetEffect<BleedingEffect>() : null;
             var text = new EventTextFxInstance
             {
                 Anchor = request.Anchor, Text = request.Text, Color = request.ColorString,
@@ -352,6 +355,8 @@ namespace CavesOfOoo.Rendering
                 StrikeId = request.StrikeId,
                 BelowCell = SkillReadoutBelow?.Invoke(request.Anchor, request.OriginCell) == true ? request.OriginCell : null,
                 WetStep = request.LiquidContact,
+                Bleed = bleed!=null && string.Equals(request.Text,bleed.DisplayName,StringComparison.OrdinalIgnoreCase)
+                    ? bleed : null,
                 Held = WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId)
                     || request.LiquidContact && WaitingForWaterStep?.Invoke(request.Anchor,request.OriginCell)==true,
                 Duration = request.Lifetime, Remaining = request.Lifetime,
@@ -374,6 +379,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!AsciiFxBus.IsReadoutOriginVisible(_currentZone, text.OriginCell)) return false;
             if (text.Anchor == null) return text.Numeric && text.AllowOriginOnly;
+            if (text.Bleed!=null && text.Anchor.GetPart<StatusEffectsPart>()?.GetEffect<BleedingEffect>()!=text.Bleed) return false;
             if (AsciiFxBus.CanShowEventText(_currentZone, text.Anchor)) return true;
             // Only a receipt explicitly captured on a lethal hit can outlive
             // exact-owner removal. It never follows a different entity by ID.
@@ -423,6 +429,7 @@ namespace CavesOfOoo.Rendering
         {
             var cell = text.Anchor == null ? text.OriginCell : _currentZone.GetEntityCell(text.Anchor) ?? text.OriginCell;
             text.Width = CompactReadouts ? FieldReadouts.Span(text.Text,text.Numeric) : text.Text.Length;
+            text.Shift = 0;
             text.StartX = Math.Clamp(cell.X - (text.Width - 1) / 2,0,Zone.Width-text.Width);
             if (CompactReadouts)
             {
@@ -476,6 +483,19 @@ namespace CavesOfOoo.Rendering
                     for (int lane = 0; lane < (CompactReadouts ? EventTextLanes*2 : EventTextLanes); lane++)
                         if (CanPlaceEventText(text, lane, i))
                         { text.Lane = lane; placed = true; break; }
+                if (!placed && CompactReadouts && text.Width>1 && text.Anchor?.HasTag("Player")==true &&
+                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone))
+                    placed=TryBesideThreat(ref text,i);
+                if (!placed && previousLane<0 && !text.Waited && text.Numeric && CompactReadouts &&
+                    text.Anchor?.HasTag("Player")==true && !text.AllowOriginOnly &&
+                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone) &&
+                    SoonFreeAfterStatus(text.Anchor,i,out float after))
+                {
+                    text.Waited=true;
+                    text.DelayRemaining=after;
+                    _eventTexts[i++]=text;
+                    continue;
+                }
                 if (!placed)
                 {
                     // The log keeps the outcome. Do not fragment a value or
@@ -486,6 +506,49 @@ namespace CavesOfOoo.Rendering
                 text.Placed = true;
                 _eventTexts[i++] = text;
             }
+        }
+
+        // A shifted status can occupy the last local row just as a poison
+        // tick arrives. One value may wait for an already expiring number.
+        // All-numeric volleys keep the normal three-receipt budget. Never
+        // retry a hidden word or reserve another row above a different body.
+        private bool SoonFreeAfterStatus(Entity recipient,int before,out float after)
+        {
+            after=float.PositiveInfinity;
+            bool status=false;
+            int rows=0;
+            for(int i=0;i<before;i++)
+            {
+                var prior=_eventTexts[i];
+                if(prior.Anchor!=recipient) continue;
+                if(prior.Waited && prior.DelayRemaining>0) return false;
+                if(!prior.Placed)continue;
+                rows++;
+                if(prior.Numeric)after=Math.Min(after,prior.Remaining);
+                else status=true;
+            }
+            return status && rows==EventTextLanes && after>0 && after<=.25f;
+        }
+
+        // A guard one step diagonally above the recipient can rule out
+        // every centered row. Keep the pointer in the recipient's column.
+        // Test the complete word, intervening bodies and earlier values again.
+        private bool TryBesideThreat(ref EventTextFxInstance text,int precedingCount)
+        {
+            text.Width=FieldReadouts.TightSpan(text.Text,text.Numeric);
+            text.Shift=text.Width%2==0?-8:0;
+            for(int row=-1;row<EventTextLanes*2;row++)
+            for(int side=0;side<2;side++)
+            {
+                int lane=row<0?text.Lane:row;
+                if(lane<0 || row>=0 && row==text.Lane)continue;
+                text.StartX=side==0?text.RecipientX:text.RecipientX-text.Width+1;
+                if(text.StartX<0 || text.StartX+text.Width>Zone.Width ||
+                    !CanPlaceEventText(text,lane,precedingCount)) continue;
+                text.Lane=lane;
+                return true;
+            }
+            return false;
         }
 
         private bool CanPlaceEventText(EventTextFxInstance text, int lane, int precedingCount)
@@ -559,7 +622,7 @@ namespace CavesOfOoo.Rendering
                     panels ??= new FieldReadouts(MaxEventTexts);
                     panels.Draw(_tilemap,i,text.StartX+text.Width/2,row,text.RecipientX,
                         row<text.BaseY,text.Text,text.Color,text.Numeric,
-                        text.Numeric && text.Anchor?.HasTag("Player")==true);
+                        text.Numeric && text.Anchor?.HasTag("Player")==true,text.Shift);
                     continue;
                 }
                 for (int j = 0; j < text.Text.Length; j++)
@@ -605,7 +668,7 @@ namespace CavesOfOoo.Rendering
                         aura.SpawnTimer -= config.AuraInterval;
                         int particleCount = 1 + _rng.Next(2);
                         for (int i = 0; i < particleCount; i++)
-                            SpawnAuraParticle(anchorCell.X, anchorCell.Y, config);
+                            SpawnAuraParticle(anchorCell.X, anchorCell.Y, config,aura);
                     }
                 }
 
@@ -614,7 +677,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        private void SpawnAuraParticle(int centerX, int centerY, FxThemeConfig config)
+        private void SpawnAuraParticle(int centerX, int centerY, FxThemeConfig config,AuraEmitterInstance source)
         {
             if (config.AuraRising)
             {
@@ -655,6 +718,7 @@ namespace CavesOfOoo.Rendering
                     Glyph = config.AuraGlyphs[_rng.Next(config.AuraGlyphs.Length)],
                     ColorString = config.AuraColors[_rng.Next(config.AuraColors.Length)],
                     Remaining = ParticleLifetime,
+                    Venom = config==PoisonConfig ? source : null,
                     IsAura = true
                 });
             }
@@ -939,6 +1003,7 @@ namespace CavesOfOoo.Rendering
                         {
                             var at = _currentZone.GetEntityCell(aura.Anchor);
                             var config = GetThemeConfig(aura.Theme);
+                            if (DrawVenom(aura)) continue;
                             if (at != null && config.AuraGlyphs.Length > 0 && config.AuraColors.Length > 0)
                                 RenderGlyphAt(at.X, at.Y, config.AuraGlyphs[0], config.AuraColors[0], isAura: true);
                         }
@@ -1144,10 +1209,32 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        // A green square on nearby sand reads as a target. Keep the real
+        // pulse and leave a pair of drops at the poisoned owner's hem.
+        private bool DrawVenom(AuraEmitterInstance source)
+        {
+            var actor=source.Anchor;
+            if(!CompactReadouts || source.Theme!=AsciiFxTheme.Poison || actor?.HasTag("Player")!=true ||
+                !FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone)) return false;
+            if(!_auras.TryGetValue(new AuraKey(actor,source.Theme),out var current) || current!=source ||
+                !AsciiFxBus.CanShowEventText(_currentZone,actor) ||
+                _currentZone.GetEntityCell(actor) is not { Level:WalkLevel.Ground } at ||
+                at.GetTopVisibleObject()!=actor) return true;
+            var pos=new Vector3Int(at.X,Zone.Height-1-at.Y,0);
+            if(_tilemap.HasTile(pos)) return true;
+            panels??=new FieldReadouts(MaxEventTexts);
+            _tilemap.SetTile(pos,panels.Venom());
+            _tilemap.SetTileFlags(pos,TileFlags.None);
+            _tilemap.SetTransformMatrix(pos,Matrix4x4.identity);
+            _tilemap.SetColor(pos,Color.white);
+            return true;
+        }
+
         private void RenderParticle(ParticleFxInstance particle)
         {
             if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
                 return;
+            if (particle.Venom!=null && DrawVenom(particle.Venom)) return;
             bool miss = CompactReadouts && !particle.IsAura && particle.Glyph=='-' && particle.ColorString=="&y"
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
             RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss);
@@ -1446,6 +1533,7 @@ namespace CavesOfOoo.Rendering
             public float Remaining;
             public float DelayRemaining;
             public bool IsAura, HeldMiss;
+            public AuraEmitterInstance Venom;
             public string StrikeId;
             public Entity HitTarget;
             public Cell HitOrigin;
@@ -1459,10 +1547,11 @@ namespace CavesOfOoo.Rendering
         {
             public Entity Anchor;
             public Cell OriginCell, BelowCell;
+            public BleedingEffect Bleed;
             public string Text, Color, StrikeId;
-            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX;
+            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX, Shift;
             public float Duration, Remaining, DelayRemaining;
-            public bool Numeric, AllowOriginOnly, Placed, Below, Held, WetStep;
+            public bool Numeric, AllowOriginOnly, Placed, Below, Held, WetStep, Waited;
         }
 
         private class AuraEmitterInstance
@@ -1539,10 +1628,14 @@ namespace CavesOfOoo.Rendering
             public float DelayRemaining;
         }
 
-        private struct AuraKey
+        private readonly struct AuraKey : IEquatable<AuraKey>
         {
             public readonly Entity Anchor;
             public readonly AsciiFxTheme Theme;
+
+            public bool Equals(AuraKey other) => ReferenceEquals(Anchor,other.Anchor) && Theme==other.Theme;
+            public override bool Equals(object value) => value is AuraKey key && Equals(key);
+            public override int GetHashCode() => unchecked((Anchor?.GetHashCode()??0)*397^(int)Theme);
 
             public AuraKey(Entity anchor, AsciiFxTheme theme)
             {

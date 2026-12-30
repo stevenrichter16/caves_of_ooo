@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
 
         internal FieldReadouts(int capacity)
         {
-            tiles=new Tile[capacity+1];
+            tiles=new Tile[capacity+2];
             keys=new (string,string,bool,int,bool,bool)[capacity];
             sheet=new Texture2D(Width,tiles.Length*Height,TextureFormat.RGBA32,false)
             {
@@ -58,8 +58,13 @@ namespace CavesOfOoo.Rendering
         internal static int Span(string value,bool number)
             => 1+2*((InkWidth(value,number)+4+15)/32);
 
+        // If a centered value would hide a neighboring body, reserve only
+        // its ink plus padding. Pair even widths across a tile boundary.
+        internal static int TightSpan(string value,bool number)
+            => (InkWidth(value,number)+4+15)/16;
+
         internal void Draw(Tilemap map,int index,int x,int y,int recipientX,bool above,
-            string value,string color,bool number,bool incoming)
+            string value,string color,bool number,bool incoming,int shift=0)
         {
             if (!tiles[index])
             {
@@ -71,7 +76,7 @@ namespace CavesOfOoo.Rendering
                 tile.hideFlags=HideFlags.HideAndDontSave;
                 tiles[index]=tile;
             }
-            int pointer=(recipientX-x)*16;
+            int pointer=(recipientX-x)*16-shift;
             var key=(value,color,number,pointer,above,incoming);
             if (keys[index]!=key)
             {
@@ -84,8 +89,37 @@ namespace CavesOfOoo.Rendering
             var pos=new Vector3Int(x,Zone.Height-1-y,0);
             map.SetTile(pos,tiles[index]);
             map.SetTileFlags(pos,TileFlags.None);
-            map.SetTransformMatrix(pos,Matrix4x4.identity);
+            map.SetTransformMatrix(pos,shift==0?Matrix4x4.identity:Matrix4x4.Translate(Vector3.right*(shift/16f)));
             map.SetColor(pos,Color.white);
+        }
+
+        internal Tile Venom()
+        {
+            int index=tiles.Length-2;
+            if (tiles[index]) return tiles[index];
+            Array.Clear(pixels,0,pixels.Length);
+            void Drop(int x,int y)
+            {
+                var rim=new Color32(40,36,50,255);
+                for(int j=-1;j<=1;j++)
+                for(int i=-1;i<=1;i++)
+                    pixels[(y+j)*Width+x+i]=rim;
+                pixels[(y+2)*Width+x]=rim;
+                pixels[(y+1)*Width+x]=new Color32(222,244,117,255);
+                pixels[y*Width+x]=new Color32(110,191,56,255);
+            }
+            Drop(1,9);
+            Drop(3,4);
+            sheet.SetPixels32(0,Height*index,Width,Height,pixels);
+            dirty=true;
+            var sprite=Sprite.Create(sheet,new Rect(0,Height*index,16,Height),
+                new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            sprite.name="Venom"; sprite.hideFlags=HideFlags.HideAndDontSave;
+            var tile=ScriptableObject.CreateInstance<Tile>();
+            tile.name=sprite.name; tile.sprite=sprite;
+            tile.colliderType=Tile.ColliderType.None;
+            tile.hideFlags=HideFlags.HideAndDontSave;
+            return tiles[index]=tile;
         }
 
         // The ordinary dash spans the whole torso. In the desert keep
