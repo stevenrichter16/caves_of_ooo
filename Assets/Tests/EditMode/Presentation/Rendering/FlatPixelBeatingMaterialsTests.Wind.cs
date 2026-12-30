@@ -48,6 +48,110 @@ namespace CavesOfOoo.Tests
             Assert.False(zone.TileState.HasCoating(X,Y,"oil"));
         }
 
+        [Test]
+        public void ColdAndExhaustedFireCannotRetainTheWhiteHotCenter()
+        {
+            Add("Sand");
+            var fire=Add("Campfire");
+            var thermal=fire.GetPart<ThermalPart>();
+            var fuel=fire.GetPart<FuelPart>();
+            using var paint=new Paint(world,zone);
+            TileAtFire();
+            var live=paint.At(X,Y);
+            Assert.IsTrue(BeatingRelief.LiveCampfire(fire));
+            Assert.NotNull(live);
+            Assert.That(live.name,Does.StartWith("Beating "));
+            thermal.Temperature=thermal.FlameTemperature-1;
+            TileAtFire();
+            var spent=paint.At(X,Y);
+            Assert.NotNull(spent);
+            Assert.AreNotSame(live,spent);
+            thermal.Temperature=thermal.FlameTemperature+1;
+            fuel.FuelMass=0;
+            TileAtFire();
+            Assert.AreSame(spent,paint.At(X,Y));
+            fuel.FuelMass=1;
+            TileAtFire();
+            Assert.AreSame(live,paint.At(X,Y));
+            zone.GetCell(X,Y).IsVisible=false;
+            TileAtFire();
+            Assert.AreNotSame(live,paint.At(X,Y));
+            zone.GetCell(X,Y).IsVisible=true;
+            fire.GetPart<RenderPart>().VisualVariant="elsewhere";
+            TileAtFire();
+            Assert.AreNotSame(live,paint.At(X,Y));
+            void TileAtFire()
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+            }
+        }
+
+        [Test]
+        public void HotAshFissureRequiresBothAVisibleBedAndLiveHeat()
+        {
+            Add("Sand");
+            var ash=Add("AshBed");
+            using var paint=new Paint(world,zone);
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            byte Profile()
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+                return ((Color32[])Read(env,"windArt"))[(Zone.Height-1-Y)*Zone.Width+X].g;
+            }
+            zone.TileState.AddHeat(X,Y,1);
+            Assert.AreEqual(31,Profile());
+            Assert.AreSame(View().ForegroundTile,paint.At(X,Y));
+            var viewer=Add("Player");
+            Assert.AreEqual(0,Profile());
+            Assert.True(zone.RemoveEntity(viewer));
+            Assert.AreEqual(31,Profile());
+            zone.TileState.Clear(X,Y);
+            Assert.AreEqual(0,Profile());
+            Assert.True(zone.RemoveEntity(ash));
+            zone.TileState.AddHeat(X,Y,1);
+            Assert.AreEqual(0,Profile());
+        }
+
+        [TestCase(true,1)]
+        [TestCase(false,0)]
+        public void OnePlantBordersBothEndsOfTheStride(bool desert,int carried)
+        {
+            var traveler=Add("Player");
+            var old=Add("DryBrush",X-1,Y);
+            var same=Add("DryBrush",X,Y-1);
+            var arriving=Add("DryBrush",X+2,Y);
+            using var cues=new NearbyInteractionCues(null,null,0);
+            void Frame(bool moving)=>cues.RefreshContacts(traveler,zone,zone.GetEntityCell(traveler),moving,desert);
+            Frame(false);
+            Assert.AreEqual(2,cues.Count);
+            Assert.True(zone.MoveEntity(traveler,X+1,Y));
+            Frame(true);
+            Assert.AreEqual(carried,cues.Count);
+            Frame(true);
+            Assert.AreEqual(carried,cues.Count);
+            Assert.True(zone.RemoveEntity(same));
+            Add("DryBrush",X,Y-1);
+            Frame(true);
+            Assert.Zero(cues.Count,"A different owner at the same coordinates waits for the foot.");
+            Frame(false);
+            Assert.AreEqual(2,cues.Count);
+            zone.GetCell(X,Y-1).IsVisible=false;
+            Assert.True(zone.RemoveEntity(arriving));
+            Frame(true);
+            Assert.Zero(cues.Count,"Sight loss and removal clear immediately.");
+            zone.GetCell(X,Y-1).IsVisible=true;
+            Frame(true);
+            Assert.Zero(cues.Count,"Sight restored mid-stride.");
+            Frame(false);
+            Assert.AreEqual(1,cues.Count);
+            cues.Clear();
+            Frame(true);
+            Assert.Zero(cues.Count,"A cleared zone never carries a contact.");
+            Assert.True(zone.RemoveEntity(old));
+        }
+
         [TestCase(2)]
         [TestCase(3)]
         public void NewWindVariantsAreStableAndDoNotRepeatNextDoor(int sets)

@@ -57,6 +57,8 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<6;i++) {Start(Briar+i);Shrub(i,true);}
             for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
             for(int i=0;i<HeatFrames;i++) {Start(Track+i);BurningTwigs(i);}
+            if(openFlats)
+                for(int i=0;i<2;i++) {Start(Track+HeatFrames+i);CoalBed(i==1);}
             Landmarks();
             MineralRim();
             PeatWorksFigures.Draw(pixels,Width,Hood,0,0);
@@ -473,6 +475,46 @@ namespace CavesOfOoo.Rendering
                 if(i==2) Bar(l+1,t+i,3,Straw);
             }
             Bar(8,16,3,0x92574c);Bar(9,17,2,0x51373e);
+        }
+
+        // Same 16×24 standing footprint as the open hearth. Keep the
+        // crossed black fuel in both conditions, even below the bright core.
+        void CoalBed(bool lit)
+        {
+            Foot();
+            const int coal=0x422636, ash=0x81606a, wood=0x783836;
+            Bar(1,18,14,coal);
+            Bar(2,19,12,wood);
+            Bar(4,20,8,coal);
+            for(int j=0;j<5;j++)
+            {
+                int x=2+j*2;
+                Bar(x,j+15,4,coal);Bar(x,19-j,4,coal);
+                Bar(x,j+15,2,ash);Bar(x,19-j,2,wood);
+            }
+            Box(1,18,3,3,coal);Bar(2,18,2,ash);
+            Box(11,19,3,2,coal);Bar(11,19,2,wood);
+            Bar(5,16,5,0x604053);
+            if(!lit) return;
+            const int shell=0xb63124, blaze=0xf2631a, flame=0xffa918, hot=0xfff5a1;
+            for(int h=0;h<14;h++)
+            {
+                int tip=h>10 ? 8-(h-10)/2 : h>7 ? 9 : 7;
+                int breadth=h<4 ? 4 : h<8 ? 3 : h<11 ? 1 : 0;
+                int y=17-h;
+                Bar(tip-breadth,y,breadth*2+1,shell);
+                if(breadth>0) Bar(tip-breadth+1,y,breadth*2-1,blaze);
+            }
+            Dot(5,4,blaze);
+            Box(3,10,2,5,shell);Dot(3,9,shell);
+            Bar(3,12,4,blaze);Box(11,12,2,4,shell);Dot(12,11,shell);
+            Box(5,13,6,4,flame);Box(7,9,2,5,flame);
+            Bar(8,8,2,blaze);Bar(7,11,3,flame);
+            Dot(4,13,flame);Dot(11,14,flame);
+            Box(6,14,3,3,hot);Bar(7,13,2,hot);Bar(7,15,3,hot);
+            Dot(7,12,hot);Dot(5,16,hot);
+            Bar(5,17,5,blaze);Dot(3,17,flame);Bar(9,19,2,blaze);
+            Dot(6,20,shell);
         }
 
         void BurningTwigs(int fuel)

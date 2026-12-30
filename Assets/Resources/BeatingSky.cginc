@@ -95,6 +95,22 @@ half castDesert(half4 column,float2 q,float lean,float stretch)
     return cut*(slab?.86:kind==2?.57:1)*(.98-.33*t);
 }
 
+bool openToEmbers(half4 column)
+{
+    int kind=(int)round(column.g*255);
+    return column.a>.5 && column.r<.56 && kind!=4 && kind<7;
+}
+
+// The flame rests just south of center. At a radius of fifteen pixels
+// only the nearer horizontal neighbor and the row to the north can reach.
+// A closed corner, a wet bank or an unseen tile ends the light.
+half emberPool(half4 cell,float2 p)
+{
+    if(cell.b==0 || !openToEmbers(cell)) return 0;
+    float2 d=p-float2(8,16);
+    return cell.b*(1-smoothstep(1,15,length(d)));
+}
+
 half4 desert(float2 center,float2 uv,float2 size,half4 here)
 {
     float2 p=float2(uv.x,1-uv.y)*size;
@@ -152,7 +168,25 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     half warm=rake*(.054+.17*amber)*(1-night)*(1-wet)*smoothstep(.19,.82,cloud);
     half dusk=night*(.068+.060*cloud)*(.6+.4*stream);
     half edge=slip*night*(.018+.029*cloud);
-    half fire=here.b*(.16+.34*night);
+    half fire=0;
+    if(openToEmbers(here))
+    {
+        half glow=emberPool(here,local);
+        float dir=local.x<8 ? 1 : -1;
+        float2 nearUV=float2(-dir*stepUV.x,0);
+        half4 closeSide=dir==facing ? left : desertColumn(center+nearUV);
+        glow=max(glow,emberPool(closeSide,local+float2(16*dir,0)));
+        if(local.y<7)
+        {
+            glow=max(glow,emberPool(up,local+float2(0,24)));
+            if(openToEmbers(up) && openToEmbers(closeSide))
+            {
+                half4 corner=dir==facing ? across : desertColumn(center+nearUV+above);
+                glow=max(glow,emberPool(corner,local+float2(16*dir,24)));
+            }
+        }
+        fire=glow*(.095+.39*night);
+    }
     half3 hot=lerp(half3(1,.69,.40),half3(1,.33,.19),rake);
     half3 ice=half3(.004,.009,.043);
     half3 air=lerp(half3(.91,.62,.36),half3(.085,.155,.37),night);

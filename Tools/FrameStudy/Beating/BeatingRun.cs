@@ -12,6 +12,7 @@ using UnityEngine.Tilemaps;
 internal static class BeatingRun
 {
     internal static readonly string Table = Environment.GetEnvironmentVariable("COO_BEATING");
+    internal static readonly bool Reading = Environment.GetEnvironmentVariable("COO_READ") == "1";
     internal static readonly bool Block = Environment.GetEnvironmentVariable("COO_BLOCK") == "1";
     internal static readonly int Seed = int.TryParse(Environment.GetEnvironmentVariable("COO_BEATING_SEED"), out var n) ? n : 65;
     static readonly Dictionary<int,Tile> blocks = new();

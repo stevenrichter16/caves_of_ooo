@@ -6,14 +6,14 @@ At the ordinary Flat16×24 camera in hard light and at night, read the gold hood
 
 | Seed 65 · main walk | Intent | Control | State |
 | --- | --- | --- | --- |
-| 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | Surveyed · drawing open |
-| 19,13 Caravan Road | Follow freight wear to a busy well | 14,14 and dry court | Surveyed · drawing open |
-| 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | Surveyed · drawing open |
-| 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | Surveyed · drawing open |
-| 17,14 Wind Barrens | Read the wind and find a lee | Burning stand and clear lane | Surveyed · drawing open |
-| 16,14 Brine Lens | Pick a way through moving water | 17,13 plate at 40,14 | Surveyed · drawing open |
+| 19,12 Ruin Field | Find a street through broken rooms | Roofless wall and vault | B4 · break the paving rhythm and check arch |
+| 19,13 Caravan Road | Follow freight wear to a busy well | 14,14 and dry court | B5 · reduce switch effect, test drying stops |
+| 19,14 Dune Belt | Feel exposed before the cloth appears | 0,14 and broken shade | B9 · shoulder and top shaping |
+| 18,14 Salt Pan | Let distance and silence carry the view | 1,14 and spent sockets | B10 · soften the shaft, verify socket |
+| 17,14 Wind Barrens | Read the wind and find a lee | Burning stand and clear lane | B12 · compare paired rock, burn cycle |
+| 16,14 Brine Lens | Pick a way through moving water | 17,13 plate at 40,14 | B10 · test bank under actors, live lift |
 
-The five seams in walk order, off-center return landings, a second seed, named sites, visibility memory, upper and lower travel, variable wear, cloth, foot contact, rain and low light remain open. Record captures, tests, critique and timing with each pass. Next action is a normal-camera survey before committing to an arrangement.
+The seed 65 chain runs from 19,12 south to 19,14 then west to 16,14 and back, at center and both offsets. The three baseline traces are below. Seed 777 is the second inventory and route control. Replay all five seams on the regional candidate. Final named sites, reload, sight, state, movement and timing checks are open. The latest entry below gives the next action.
 
 ## 14:15–14:30 UTC · B0
 
@@ -142,3 +142,16 @@ Base `d7d774579`. At 1× distinguish piles of rough stone, slanting fins and ind
 The first distribution avoided matching immediate neighbors but fell into a four-cell rhythm. Replaced that pattern with a stable choice from eight or twelve drawings, excluding all eight neighbors and two more axial positions. Two choices remain even in the densest group. The 2,000 bytes are shared across all occupants. They depend on the same seed and address as the floor, independently of movement, visibility or other residents. Broke the gravel edge into fingers of sand. At 0,16 (54,14) and (29,10) all Examine and movement samples matched. The heat and shadow sweep, two weather controls and quiet salt bank match at all nine camera marks. The two journey movies again reached (40,12) on the original traces, 347 and 228 samples. Focused EditMode B11a passed 173/173. B11b passed 186/186. Includes the stocked, spent, carried, covered, altered, hidden and absent tar guards.
 
 **Independent informed pixel artist.** “The lineup reads as wind-cut rocks, balanced capstones, tied cairns, and dry grass.” Open sand east, striped steps north and hood under pressure read. Proposed a high asymmetrical table rock with room on either side. Check one existing owner against the bearing survey before deciding. The flattest pan still has sequences of flakes that look like stepping stones. The paired tar seeps read as traps or holes despite the first subtle sheen. The tan square at their base and the weak glow of a campfire beside dry straw at (15,18) in 2,18 need a second paint. The three dark spots in 17,14 read as hazards, correctly. Keep their actual hot ash cues. No promotion or new state.
+## 16:10–16:22 UTC · B12
+
+Start from `ddd1e8560`. Read a fire near the straw, a spent camp, and a dark hazard without a false pit. Keep the subtle outline on an adjacent object that remains in reach.
+
+**Independent informed direction and motion.** Two reviewers of the unnamed west and south walks, climb and night crossing with sound, at real duration with sampled frames. Both followed the gap between leaning rocks, remembered the orange line over a cold heap at 10–13 s and stopped under the blue cloth at 5–6 s. “The footsteps falling quiet while its loose corner lifted above the gold hood.” The shade and dive check was true there. The parched condition persisted. Neither trusted the rag for shelter. On the night crossing the silver line met at 3.5–4.5 s. The scorpion caused hesitation at 4.5 s. Its poised tail did not explain the repeated buckling at 5.54–6.10 s. Investigate that contact. On the west walk at 4.9 s the director saw planted borders. Try a single broken slant across the two stones left of the cairn. Keep both feet on the earth and space between the tips.
+
+**Independent informed recognition.** Separate 1280 × 800 native captures, ordinary sight. [First three](Study/Read/A.png) included [the pan](Study/Read/B.png) and [the climb](Study/Read/C.png). Suppressed decorative grains and removed names by cropping out the HUD in [read.sh](../../../Tools/FrameStudy/Beating/read.sh). The 12 frames A–L were unnamed. The hood was clear in all and the viewer distinguished all six formations. A east across the open strip. B along a giant fish spine or feather, the barbs suggest a marked path. C, H, K side flight, loop to the front stair or central gap, avoid the other ridges. On 19,14 and 0,14 all 552 + 491 ground DuneCrest cells actually block movement. D, G and I across the dry neck even at night. E and J wheel wear to a staffed stop, bay briefly reads as a rail switch. F, L paved street interrupted by sand, arch interior might be a passage. Some small stacks still read as creatures. Check these in movement.
+
+* [Contact](Study/Contact.png) at 6 Hz, first two rows west from 6.30 s, next two south from 5.70 s. Each pair B11 then B12. Carry a previously drawn matching contact through the first part of a step in open desert only. Recheck visible owner, position, height and kind each time. Hold new neighbors until the planted foot. The 347 and 228 samples again matched B0. Focused interaction and hazard run passed 135/135, including sight loss, replacement and the non-desert control.
+* [Fire](Study/Hearth.png), original above B12b day and night. Rejected a square orange apron. Actual Metal pixel readback with a private 5×5 point map and the live regional sky shader in [eight cases](Study/LightFalloff.tsv). No leaked pixels. Concealed source changed none, restored source lit the original 680 pixels. The [state walk](../../../Tools/FrameStudy/Beating/hazards.tsv) reached Rest next to the same burning campfire at (15,18) in 2,18 and advanced 3010→3070. B0 and B12c matched camera and action traces. Discarded two earlier takes due to a pause menu.
+* [Tar](Study/Oil.png) B0, B12b, B12c. Darkened the soft body and broke the stroke into copper and violet. The shape of the purple oil marker still suggests danger. Keep it. The ground retains its actual material with no new track or print under a coating. The fine hot seam needs positive heat and a live visible ash body. Unheated ash stays dark. Native submitted tiles, spent film and board hazard survive. Focused hazard run passed 41/41. Final state sweep pending.
+
+Next compare a coupled wind-cut silhouette at (63–64,20) in 0,16 on the established walk. This is variation on existing solids. No new obstruction or landmark.

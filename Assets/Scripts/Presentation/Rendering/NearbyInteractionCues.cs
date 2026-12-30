@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
         readonly EnvironmentSpriteRenderer scenery;
         readonly AnimatedEntityRenderer motion;
         readonly bool[] flipped=new bool[Width*Width];
+        Contact[] previous=new Contact[Width*Width], current=new Contact[Width*Width];
         readonly Vector4[] profiles=new Vector4[Width*Width], joins=new Vector4[Width*Width];
         static readonly int Profile=Shader.PropertyToID("_Profile"), EdgesId=Shader.PropertyToID("_Edges");
         static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
@@ -61,17 +62,37 @@ namespace CavesOfOoo.Rendering
             { Clear(); return; }
 
             if (scenery) scenery.PrepareNearbyBodies(zone);
-            // Grid occupancy advances before the walk pose. Avoid announcing
-            // the next set of neighbors while the player is still in flight.
             bool moving=motion && motion.BeforePlant(player,0);
+            RefreshContacts(player,zone,origin,moving,scenery && scenery.DrawingOpenFlats);
+        }
+
+        // A dry stalk which borders both ends of the stride must not blink
+        // off and on. Carry only the same previously drawn contact, after
+        // rechecking visibility, level and the live owner. Newly adjacent
+        // objects still wait for the planted foot.
+        bool WasShown(in Contact contact)
+        {
+            for(int i=0;i<Count;i++)
+                if (previous[i].Cell==contact.Cell && previous[i].Owner==contact.Owner &&
+                    previous[i].Kind==contact.Kind) return true;
+            return false;
+        }
+
+        internal void RefreshContacts(Entity player,Zone zone,Cell origin,bool moving,bool flats)
+        {
             int next=0;
             for (int y=origin.Y-1; y<=origin.Y+1; y++)
             for (int x=origin.X-1; x<=origin.X+1; x++)
             {
-                if (moving && (x!=origin.X || y!=origin.Y)) continue;
-                if (TryContact(zone,origin,player,x,y,out var contact))
-                    Place(next++,zone,origin,in contact);
+                bool between=moving && (x!=origin.X || y!=origin.Y);
+                if (between && (!flats || Count==0)) continue;
+                if (!TryContact(zone,origin,player,x,y,out var contact)) continue;
+                if (between && !WasShown(in contact)) continue;
+                if (flats) current[next]=contact;
+                Place(next++,zone,origin,in contact);
             }
+            if(Count>0) Array.Clear(previous,0,Count);
+            (previous,current)=(current,previous);
             Trim(next);
         }
 
@@ -213,7 +234,11 @@ namespace CavesOfOoo.Rendering
             for(int i=next;i<Count;i++) if (slots[i]) slots[i].enabled=false;
             Count=next;
         }
-        public void Clear() => Trim(0);
+        public void Clear()
+        {
+            if(Count>0) Array.Clear(previous,0,Count);
+            Trim(0);
+        }
         static void Release(Object item)
         {
             if (!item) return;

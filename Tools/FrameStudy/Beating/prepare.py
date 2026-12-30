@@ -63,3 +63,12 @@ patch(src / "Presentation/Rendering/EnvironmentSpriteRenderer.cs",
                                 ground=global::BeatingRun.Greybox(zone,cell,ground);''')
 build = project / "Assets/Editor/PlayHarnessBuild.cs"
 patch(build,"com.cavesofooo.framestudy","com.cavesofooo.beatingstudy")
+
+# Recognition-only capture. Suppress the moving dry grains, leaving
+# wetness, sources, hazards, foot contacts and actual sight intact.
+render = src / "Presentation/Rendering"
+patch(render / "RegionalAtmosphere.cs", "if (outside) Air();",
+      "if (outside && !global::BeatingRun.Reading) Air();")
+desert = render / "RegionalAtmosphere.Beating.cs"
+if desert.exists():
+    patch(desert, "raining?1:0,salt%997", "raining || global::BeatingRun.Reading ? 1:0,salt%997")

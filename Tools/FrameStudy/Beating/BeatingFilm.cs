@@ -69,6 +69,13 @@ public sealed partial class GroveDepthFilm
         var takes=BeatingRun.Takes().ToList();
         bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
+        if(Option("RADIANCE")=="1")
+        {
+            CheckRadiance();
+            File.WriteAllText(FileAt("marks.tsv"),"GPU mask fixture, no images.\n");
+            BeatingRun.Finish(output);
+            yield break;
+        }
         if(Option("INVENTORY")=="1")
         {
             var manager=(OverworldZoneManager)input.ZoneManager;

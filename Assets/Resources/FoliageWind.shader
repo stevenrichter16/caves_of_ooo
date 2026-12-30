@@ -277,6 +277,9 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     float surface = floor(code / 32);
                     float weight = (code - 32 * surface) / 31;
                     half3 pigment = earth.rgb * (255.0h / 128.0h);
+                    // A coated floor keeps its material color. This does
+                    // not admit a tread, print or drift under the hazard.
+                    if (kind >= 128) { kind-=128; weight=0; }
                     float palette = floor((kind - 32) / 8);
                     float material = kind - 32 - palette * 8;
                     // Bleached strata cover even the sand in the pans. Retain
@@ -297,6 +300,22 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     if (surface == 0 || surface == material)
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);
+                }
+                if (kind == 31)
+                {
+                    // Heat already exists on this ash bed. Pick out a
+                    // fissure between the coals, keeping coverage and the
+                    // separate board hazard intact.
+                    half4 bed = CommonLitFragment(i,i.color);
+                    float phase=dot(cell,float2(4.03,1.27));
+                    float2 q=floor(local);
+                    float ridge=floor(4.5+sin(phase+.67*q.x));
+                    float warm=.83+.17*sin(phase+.87*_Seconds);
+                    if(q.y==ridge && q.x>=4 && q.x<=10)
+                        bed.rgb+=warm*half3(.21,.023,.006);
+                    if(q.y==ridge+1 && q.x==floor(8+3*sin(phase)))
+                        bed.rgb+=warm*half3(.49,.135,.014);
+                    return bed;
                 }
                 if (kind >= 16)
                 {
@@ -320,19 +339,24 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 if (kind == 15)
                 {
                     // Only the visible texels of a stocked tar seep. A
-                    // rose-gold meniscus and a second, dull violet curve
-                    // distinguish the oil from a dark hole. No water wake.
+                    // tilted crescent breaks from copper into violet over
+                    // the dense black body. No entry ring or blue water.
                     half4 tar = CommonLitFragment(i,i.color);
                     float2 q=floor(local);
-                    float swing=sin(.83*_Seconds+cell.x+3.7*cell.y);
-                    float bead=floor(6.6+.051*(q.x-7)*(q.x-7)+.59*swing);
-                    half heat=clamp(2.1*tar.r,0,.25);
-                    if(q.y==bead && q.x>=2 && q.x<12)
-                        tar.rgb += heat*half3(1.57,.62,.36);
-                    if(q.y==bead+1 && q.x>=4 && q.x<9)
-                        tar.rgb += heat*half3(1.05,.78,1.29);
-                    if(q.y==bead-3 && q.x>=7 && q.x<14)
-                        tar.rgb += heat*half3(.56,.32,1.1);
+                    float phase=cell.x+3.7*cell.y;
+                    float swing=sin(.83*_Seconds+phase);
+                    float bend=q.x-floor(7.5+2.8*sin(phase));
+                    float bead=floor(7.2-.085*bend*bend+.22*bend+.60*swing);
+                    half heat=min(.48,8*tar.r+1.65*tar.b);
+                    tar.rgb*=half3(.55,.47,.82);
+                    if(q.y==bead && bend>=-4 && bend<=5)
+                        tar.rgb+=heat*lerp(half3(1.16,.52,.23),half3(.36,.18,.66),smoothstep(-3,2,bend));
+                    if(q.y==bead+1 && bend>=-2 && bend<=0)
+                        tar.rgb+=heat*half3(1.58,1.11,.56);
+                    if(q.y==bead+2 && bend>=1 && bend<=4)
+                        tar.rgb+=heat*half3(.23,.40,.58);
+                    if(q.y==4 && q.x>=5 && q.x<10)
+                        tar.rgb+=heat*half3(.33,.14,.74);
                     return tar;
                 }
                 if (kind == 10)

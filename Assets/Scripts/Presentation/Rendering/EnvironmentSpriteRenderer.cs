@@ -315,6 +315,7 @@ namespace CavesOfOoo.Rendering
         // Keep the established palettes of named settlements and outposts
         // independent of the six open formations. Both atlases load lazily.
         private BeatingRelief _beating;
+        internal bool DrawingOpenFlats => DrawingFlats && _beating.OpenFlats;
         internal bool DrawingFlats => _activeFog!=null && _activeFog==_beating?.Fog;
         private SandstoneRelief _sandstone;
         private SandstoneRelief _limestone, _shale, _pools, _activeRock;
@@ -1764,8 +1765,11 @@ namespace CavesOfOoo.Rendering
                         _peatWorks?.FloorPrint?.Accepts(soil)==true)
                         plants.r |= ForestBed;
                     else if (outdoors && plants.r==0 && DrawingFlats && ground is BeatingFloorTile dry &&
-                        _beating.FloorPrint && zone.TileState.Get(x,zoneY) is not { IsEmpty:false })
+                        _beating.FloorPrint)
+                    {
                         plants.r=_beating.Profile(dry);
+                        if(zone.TileState.Get(x,zoneY) is { IsEmpty:false }) plants.r|=DesertBaseOnly;
+                    }
                     if (_struck.Cell == cell && _struck.Lethal && !flat.Remembered && CanHoldMeleeTile(flat.Owner))
                     {
                         ClaimCell(pos, _struck.Tile, _struck.Before);
@@ -1783,6 +1787,11 @@ namespace CavesOfOoo.Rendering
                                 front == flat.ForegroundTile && flat.Owner?.BlueprintName == "TarSeep" &&
                                 FlatPixelBeatingMaterialsCatalog.TarFrame(flat.Owner,zone.TileState.Get(x,zoneY)) == 0)
                                 plants.g = LiveTar;
+                            else if (DrawingFlats && _beating.OpenFlats && flat.NativeForeground &&
+                                front == flat.ForegroundTile && flat.Owner?.BlueprintName == "AshBed" &&
+                                FlatPixelSharedSteamVentCatalog.IsEligibleAshBody(flat.Owner) &&
+                                zone.TileState.Get(x,zoneY) is { Heat:>0,Cold:0 })
+                                plants.g = HotAsh;
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }

@@ -22,7 +22,8 @@ namespace CavesOfOoo.Rendering
         Texture2D crossings,encampments,frontier,retreat;
         // Four burning brush silhouettes occupy spare slots at the end of
         // the first uploaded page. Keep all existing page IDs and seeds.
-        const int BrushFire=Count, HeatFrames=4;
+        const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
+            FireSlots=HeatFrames+2;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -63,9 +64,9 @@ namespace CavesOfOoo.Rendering
             drawing=null;
             if (page) return;
             pixels=new Color32[Width*Height];
-            tiles=new Tile[Count+HeatFrames];
+            tiles=new Tile[Count+FireSlots];
             Draw();
-            page=Upload(0,Track+HeatFrames);
+            page=Upload(0,Track+FireSlots);
         }
 
         // One CPU copy for the fog and small GPU pages. A first visit
@@ -403,6 +404,9 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            if (openFlats && e.BlueprintName=="Campfire" && FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(e) &&
+                zone.GetCell(x,y) is { IsVisible:true,Explored:true } hearth && zone.GetEntityCell(e)==hearth)
+                return Get(Cookfire+(LiveCampfire(e)?1:0));
             // A burning plant no longer qualifies for the neutral material
             // catalog. Never use a live body from a remembered or covered cell.
             if (e.BlueprintName=="DryBrush" && r.RenderString=="\"" && e.HasTag("Vegetation")
@@ -555,6 +559,13 @@ namespace CavesOfOoo.Rendering
             Fog.Observe(x,y,kind);
         }
 
+        // Keep the old village hearth distinct from packable finite
+        // hearths. This is the same flame test used for the spark source.
+        internal static bool LiveCampfire(Entity e) =>
+            e?.GetPart<CampfirePart>() is { FiniteCooking:false } &&
+            e.GetPart<ThermalPart>() is { IsAflame:true } &&
+            e.GetPart<FuelPart>() is { IsExhausted:false };
+
         internal Color Tint(Tile t,Color color) => TintMaterial(t,color,light);
 
         internal Color ForegroundInk(Tile t,Color color,Entity owner)
@@ -568,7 +579,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!t || !t.sprite || t==tiles[Hood]) return color;
             if(t==tiles[Flame] || t==tiles[BrushFire] || t==tiles[BrushFire+1] ||
-               t==tiles[BrushFire+2] || t==tiles[BrushFire+3]) return Color.white;
+               t==tiles[BrushFire+2] || t==tiles[BrushFire+3] || t==tiles[Cookfire+1]) return Color.white;
             var source=t.sprite.texture;
             if (source!=page && source!=polishedSheet && source!=saltSheet && source!=crossings &&
                 source!=encampments && source!=frontier && source!=retreat) return color;
