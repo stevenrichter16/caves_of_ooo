@@ -21,3 +21,34 @@ These are recorded sightings. The [queue](../../../ART-PRODUCTION-BACKLOG.md) li
 ## C2 · The new standing profiles
 
 [Second test and independent reviews](Studies/C2/README.md) · [Matched film](Studies/C2/Comparison.mp4). The open hook now identifies the scorpion in the first field still. The dark bird and pale chest survive night. The upright train still led one field reader toward an insect until the peck. The cheek on stone, a near-hood tongue and the two knee beats warrant focused corrections. These are study results. The user retains approval.
+
+## C3 · The space beside the hood
+
+[Third field test](Studies/C3/README.md) · [Close view](Studies/C3/Hood.png) · [Intermediate film](Studies/C3/Comparison.mp4). The tongue tip comes in one column. The interaction rim now leaves open ground next to the traveler. The peck and splayed tail survived the horn bill change. The low Sari still resembled a sleeping mammal and the hand stayed hidden in its own thigh. Two variant takes skipped animation steps. C4 repeated those routes in full.
+
+## C4 · Stone, shell and web
+
+[Fourth field test](Studies/C4/README.md) · [Comparison](Comparison.mp4) · [Night and regional bodies](Variants.mp4) · [Close encounters](InContext.mp4). W11 retains the C2 wave and W14 the C3 bill and planted contacts. A higher brow and bowed ribs improve the Sari Snake before its first motion. The paired knee sequence opens both sides of the Scorpion. The frog now raises its hand outside the cheek and holds the four alternating pad contacts for three exposures each. [The traveler's view](Studies/C4/Adjacent.png) shows why the first palm stroke still disappears on arrival.
+
+The first eight pairs in the 48-second field film compare C1 `c97b95f45` and C4 `79e8bd43e` at matching poses. The final eight compare conditions within C4. Each pair occupies three seconds.
+
+| Starts | Compare |
+| --- | --- |
+| 00:00, 00:03 | Night peck and the weight settling over the stone coil |
+| 00:06, 00:09 | Two brushes against the hook and two strokes down the flank |
+| 00:12, 00:15 | Alternating pads and a cheek rubbing through summit cloud |
+| 00:18, 00:21 | Wing over the bill and a full uncoiling beside other scorpions |
+| 00:24, 00:27 | Green bodies over different ground and the rolling belly in two light levels |
+| 00:30, 00:33 | Field Viper at dusk and night, then the two Sari profiles |
+| 00:36, 00:39 | Traveler to either side of the hook, then a peck in company |
+| 00:42, 00:45 | Tongue on either side of the traveler, then a working web on stone and at night |
+
+## Proposals after C4
+
+These are isolated drawings. They do not appear in the C4 gameplay, and they carry no approval.
+
+- [W12 · Litter test](Studies/Next/Stone/README.md). Draw in the taper and opening of the tongue in sequence. The low sample needs daylight between the fork and the front of the coil.
+- [W13 · The brushing heel and shield](Studies/Next/Sting/README.md). Anchor both sides below the raised claws and bring the heel up before the point moves across it. Compare against the unchanged Dust hollow and Tail uncoils.
+- [W15 · A separate hand and an open web](Studies/Next/Drum/README.md). Keep the front hand clear of the hind toe. Move the oil glint down the thigh and bend the lifted shank outside the brow. Check against the existing Face wash.
+
+Repeat the failed moments in the player, including live weather and the traveler on either side. Use fresh first impressions before adopting any revision. W11’s small tail hook and W14’s short cheek scratch remain candidates for focused trials. Preserve the passing controls.

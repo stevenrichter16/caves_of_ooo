@@ -1,0 +1,24 @@
+{
+  "baseline": "048695a84",
+  "source_sha256": "38d54dc44b0ff603c4e248830ab23e6f3fb11994b298067abfd4a7f3fcacf9f7",
+  "proposal_sha256": "a3ef10b6bb1604d2a3af12ed37a79734deffd5b0713ce4fde47d583190a27c29",
+  "stand_identical": true,
+  "other_324_frames_identical": true,
+  "eyes_tail_claws_front_toes_fixed": true,
+  "outer_columns_use_only_previous_extent": true,
+  "x0_empty_through_y14": true,
+  "x15_only_dark_or_empty_through_y14": true,
+  "c3": {
+    "unique_poses": 24,
+    "unique_alpha_masks": 24,
+    "peak_outline_pixels_from_stand": 16,
+    "peak_RGBA_pixels_from_stand": 23
+  },
+  "candidate": {
+    "unique_poses": 24,
+    "unique_alpha_masks": 24,
+    "peak_outline_pixels_from_stand": 39,
+    "peak_RGBA_pixels_from_stand": 76
+  },
+  "gif_native_exact_exposures": 72
+}

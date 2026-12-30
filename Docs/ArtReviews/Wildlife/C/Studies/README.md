@@ -39,3 +39,9 @@ The [informed art direction notes](C1/art-informed.md) include a measurement of 
 The first 34 Unity cases failed on the control. With C1, 148 focused tests passed. A broader run passed 2,504 cases, with zero failures, one skip and three inconclusive results. Four allocation checks lacked a working runtime counter. A separate warm run passed 114 checks. These suites overlap.
 
 Additional tests reproduced two presentation defects. The wet Magpie resumed a dry silt probe at pose 18 if the wing dried before the next body step. The striped Sari Snake showed the stone portrait in five of seven locations. The corrections interrupt the existing performance when the wet body appears and use the same visible local rest in Examine. The two unaffected locations remain controls. All 62 follow-up cases passed, including visibility, portrait variants and the wet transition. Those fixes follow the recorded C1 build.
+
+## Later field tests
+
+[Second pass](C2/README.md) · [Third pass](C3/README.md) · [Fourth pass](C4/README.md) · [Revised comparison](../Comparison.mp4) · [Current assessment](../README.md)
+
+The identity tests above apply to the first build. New readers saw the bird and scorpion after their profiles changed. The stone snake needed a higher rest and a separate visibility test against summit cloud. The final recorded film here uses C4. [Further drawing trials](../Iteration.md#proposals-after-c4) address remaining misreads.

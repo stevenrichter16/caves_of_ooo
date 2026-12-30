@@ -41,6 +41,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-29, first C field test.** In the [C1 lineup](ArtReviews/Wildlife/C/Studies/README.md), the bird’s bill landed on the ground at the right times but the toes nearly vanished at night. Judge a small contact using the local ground value at the moment it happens. The scorpion’s hook became clear during extension. Test the returning silhouette too. These are review observations. User judgment remains open.
 
+- **Study · 2026-12-30, Batch C.** A synchronized outline can still change the apparent anatomy. In [the close views](ArtReviews/Wildlife/C/Studies/C4/Adjacent.png) the first frog stroke joins two identical greens at (2,21) and (2,22). The second stroke retains a dark separator. Compare both contact and release before recoloring the animal. In [summit cloud](ArtReviews/Wildlife/C/Studies/C4/Stone/Summit.png) the Sari Snake needed a stronger standing profile before the first animation. The exposure mask follows a living visible owner. These are measured study findings. No user verdict is recorded.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

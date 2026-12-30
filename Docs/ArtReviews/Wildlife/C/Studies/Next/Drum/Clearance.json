@@ -1,0 +1,26 @@
+{
+  "reference": "C4/15a frame 17, traveler east contour. Hand-traced relative to left edge of frog.",
+  "edge_x_by_frog_row_y": {
+    "8": -4,
+    "9": -4,
+    "10": -4,
+    "11": -4,
+    "12": -4,
+    "13": -3,
+    "14": -2,
+    "15": -3,
+    "16": -3,
+    "17": -3,
+    "18": -4,
+    "19": -4,
+    "20": -4,
+    "21": -3,
+    "22": -3
+  },
+  "check": "Minimum Manhattan distance from opaque pixels in columns 0 through 3 to reference contour, minus one for opposing pixel and one for a four-neighbor rim. Source geometry estimate.",
+  "gap_to_frame_count": {
+    "2": 48,
+    "1": 72
+  },
+  "connected": "Every opaque pixel in x 0 through 3, rows 0 through 19 reaches (6,18) via an opaque 4-neighbor path in all 120 changed poses."
+}
