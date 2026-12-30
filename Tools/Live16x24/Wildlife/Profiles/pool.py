@@ -138,7 +138,7 @@ _LOWER_WEB = (
 # Swing a wider elbow through an empty corner. Knuckles fan outward
 # before the elbow drops, with the forearm behind the near eye.
 _FAN = (
-    (1, 4, ".of#.of/.#fbaaffof/ofaaabaa#/..#oaad#/.of#baad#/"
+    (1, 4, "of#..of/.ofaaf#of/ofbfaabaf/..#bbad#/.of#baad#/"
      "...#aad#/...#bad#/...#aad#/...#daa##/....#baaaad#/.....#baaad#/......#daad#/.......##"),
     (1, 4, ".of##/.#fbaff#/ofaaaf#/..#oad#/.of#aad#/"
      "...#aad#/...#bad#/...#aad#/...#daa##/....#baaaad#/.....#daaadd#/......#daad#/.......##"),
@@ -208,8 +208,11 @@ def _gin(body, marsh, take):
                 # Keep the near eye clear. The wrist wraps around the
                 # outside edge and the elbow crosses below the iris.
                 _draw(out, ink, (_FAN if room else _UPPER_WEB)[press])
-                out.alpha_composite(face, (10, 8))
-                _draw(out, ink, (8, 12, "a#/.a#/..ad#/..#dad#/...###"))
+                out.alpha_composite(face, (9 if room else 10, 8 if press or not room else 7))
+                if room:
+                    _draw(out, ink, (8, 13, "a#/ba#/abd#/..#dad#/...###"))
+                else:
+                    _draw(out, ink, (8, 12, "a#/.a#/..ad#/..#dad#/...###"))
             else:
                 _draw(out, ink, _STOOP[press], (9, 20, "#dwpwwwaa#/#aawwwad##/#daaadad##/.######"),
                       (17, 20, ".#ad#/#ad#/#od#/#ffo#"))
@@ -237,6 +240,13 @@ def _gin(body, marsh, take):
         return pose(14 if fold else 15, 17 + fold, "brace" if fold else "high", "low",
                     "tuck", _REACH["low"][fold])
 
+    # A raised hand must fold down around the eye, rather than disappear
+    # into the chin. Brake at the elbow with the finger pads still apart.
+    fold_up = (9, 6, "..fo/#ofaafo/foaab#/..#ad#/.#ad#/#aad#/#bad#/##aad#/.#aad#/..##")
+    fold_out = (8, 7, ".of..fo/foaaf#/#obafo/.#ad#/.#ad#/.#ad#/.#ad#/.#bad#/..#aaad#/...##ad#/.....##")
+    fold_down = (9, 18, "...#ad#/..#bad#/.#bad#/#aad#/#ad#/.#aaofo/ofbaafo#/.of#ofafo/...fo")
+    fold_in = (9, 19, "....#ad#/...#bad#/..#bad#/.#baad#/#baaafo/#faaf#/of#fof#/.fo")
+
     pivot = body.copy()
     # The shoulder is back in place while the reaching web finishes folding.
     _draw(pivot, ink, (10, 18 + lift, "...#ad#/..#ad#/.#ad#/.#od#/#ofo#"))
@@ -250,6 +260,10 @@ def _gin(body, marsh, take):
         vault("south", True), vault("drop", True), vault("rise", True),
         vault("rise", room=True), vault("drop", room=True),
         vault("rise", True, True), vault("drop", True, True),
+        pose(15, 13 + 2 * marsh, "spring", "full", "long", fold_up, behind=True),
+        pose(15, 18 + marsh, "high", "low", "bend", fold_down),
+        pose(15, 13 + 2 * marsh, "spring", "full", "long", fold_out, behind=True),
+        pose(15, 18 + marsh, "high", "low", "bend", fold_in),
     ]
 
 
@@ -393,6 +407,9 @@ def _warden(body, take):
                      (eye_x, eye_y + pull // 2, _BROW["watch"][2]))
 
     north = (_RISE, _LIFT, 10, 10)
+    # Curl the tail tip inside the hip on the way back from the boots.
+    tucked = ((9, 11, _RISE[2].rsplit("/", 4)[0] +
+               "/.....#hccb##c#/......#rcb#h#/.......#hcch#/........####"), _LIFT, 10, 10)
     south = (_DIVE, _DROP, 11, 16)
     rise = (_BEND, _SLOPE, 9, 8)
     drop = (_TURN, _RAKE, 8, 19)
@@ -409,15 +426,19 @@ def _warden(body, take):
         steep(south, pull=-4), side("heel", 12, 13, "watch", "curl"),
         steep(south, True), steep(drop, True), steep(rise, True),
         steep(gape), steep(seize), steep(gape, True), steep(seize, True),
+        # Close the long axis of the snout before swinging across the body.
+        steep(tucked, True, pull=2), steep(south, True, pull=-3),
+        paint(_BACK["twist"], (8, 6, _BITE["back"][2]), (13, 9, _BROW["tilt"][2])),
+        paint((12, 13, _BACK["heel"][2]), (9, 18, _BITE["curl"][2]), (12, 15, _BROW["watch"][2])),
     ]
 
 
 def frames(name, centered_body, take=0):
-    """Return 25 cels at native pitch, authored to the west.
+    """Return 29 cels at native pitch, authored to the west.
 
     The hit and press pairs are W 0/1, N 7/9, S 8/18, NW 10/20 and SW
     11/19. With free flanks, use NW 21/23 and SW 22/24 instead.
-    Use 2, 15 or 17 to release the same limb. The miss pairs are
+    Release on W 2, N 25, S 26, NW 27 or SW 28. The miss pairs are
     W 5/6, high 14/15 and low 16/17, followed by 13. Gather on 3, then
     4 or 12 for the final change of facing before the regular idle body.
     """

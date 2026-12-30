@@ -164,6 +164,11 @@ namespace CavesOfOoo.Tests
                             Assert.AreEqual(!hit ? shortReach + 1 : dy == 0 ? 1 : spread ? dy < 0 ? 23 : 24 :
                                 dy < 0 ? 9 : dx == 0 ? 18 : 19, cel);
                         if (i == 2 && !hit) Assert.AreEqual(tall || row <= WildlifeStrikeArt.Steward ? 13 : 2, cel);
+                        if (i == 2 && hit && native && dy != 0)
+                        {
+                            Assert.AreEqual((dx == 0 ? 25 : 27) + (dy > 0 ? 1 : 0), cel);
+                            Assert.AreEqual(Vector3.zero, offset);
+                        }
                         if (i == 4) Assert.AreEqual(turn && mirror != east ? 12 : 4, cel);
                         CheckContactTile(paint.At(X, Y), row, cel);
                         var expected = initial;
@@ -739,7 +744,7 @@ namespace CavesOfOoo.Tests
                     Assert.AreEqual(FilterMode.Point, sheet.filterMode);
                     Assert.AreEqual(1, sheet.mipmapCount);
                     uint version = sheet.updateCount;
-                    for (int i = 0; i < 25; i++)
+                    for (int i = 0; i < 29; i++)
                     {
                         var source = art.Frame(row, i);
                         CheckContactTile(source, row, i);
@@ -747,7 +752,7 @@ namespace CavesOfOoo.Tests
                         if (step is 0 or end) Assert.AreSame(source, art.PaintedFrame(row, i));
                     }
                     Assert.AreEqual(version, sheet.updateCount);
-                    Assert.IsNull(art.Frame(row, 25));
+                    Assert.IsNull(art.Frame(row, 29));
                     if (step is 0 or end) continue;
                     var original = art.Frame(row, 0).sprite.texture;
                     Assert.AreNotSame(original, sheet);

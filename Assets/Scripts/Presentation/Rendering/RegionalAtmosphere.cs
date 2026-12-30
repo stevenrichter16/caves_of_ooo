@@ -153,7 +153,7 @@ namespace CavesOfOoo.Rendering
             bool fen = region == BiomeType.Sodden;
             bool summit = mountain == StumpBand.Summit;
             bool surfaces = fen && vegetation;
-            bool changed = false, any = false;
+            bool changed = false, any = false, gecko = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
@@ -191,7 +191,11 @@ namespace CavesOfOoo.Rendering
                         next.b = 255;
                         // The low gecko carries its brow and tail further
                         // from the center. Green is unused by summit clouds.
-                        if (owner.BlueprintName == "PrickleBrowGecko") next.g = 255;
+                        if (owner.BlueprintName == "PrickleBrowGecko")
+                        {
+                            next.g = 255;
+                            gecko = true;
+                        }
                     }
                     ObserveSource(surface, owner, key, ref next);
                 }
@@ -200,7 +204,7 @@ namespace CavesOfOoo.Rendering
                 changed = true;
             }
             if (region == BiomeType.Grovelands) changed |= ResolveColumnLight();
-            UpdateSky(changed, any);
+            UpdateSky(changed, any, gecko);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
 

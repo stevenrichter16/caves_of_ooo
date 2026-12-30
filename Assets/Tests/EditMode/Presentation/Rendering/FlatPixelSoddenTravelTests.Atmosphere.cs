@@ -213,6 +213,9 @@ namespace CavesOfOoo.Tests
                 var mask = grid.GetComponentInChildren<SpriteRenderer>().sprite.texture;
                 Color Sample(int dx = 0) => mask.GetPixel(X + dx, Zone.Height - Y - 1);
                 float low = name == "PrickleBrowGecko" ? 1f : 0f;
+                float Reach() => grid.GetComponentInChildren<SpriteRenderer>(true)
+                    .sharedMaterial.GetVector("_Wind").w;
+                Assert.AreEqual(low, Reach());
                 Assert.AreEqual(low, Sample().g);
                 Assert.AreEqual(1f, Sample().b);
                 Assert.AreEqual(1f, Sample().a);
@@ -225,6 +228,7 @@ namespace CavesOfOoo.Tests
 
                 at.IsVisible = false;
                 air.Present(zone, tick, 4, true);
+                Assert.AreEqual(0f, Reach());
                 Assert.AreEqual(0f, Sample().b);
                 Assert.AreEqual(0f, Sample().g);
                 Assert.AreEqual(0f, Sample().a);
@@ -236,10 +240,12 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(1f, Sample().a);
                 render.Visible = true;
                 air.Present(zone, tick, 6, true);
+                Assert.AreEqual(low, Reach());
                 Assert.AreEqual(1f, Sample().b);
                 zone.RemoveEntity(actor);
                 Add("Furrowstalker");
                 air.Present(zone, tick, 7, true);
+                Assert.AreEqual(0f, Reach());
                 Assert.AreEqual(0f, Sample().b);
                 Assert.AreEqual(0f, Sample().g);
                 Assert.True(zone.AddEntity(actor, X + 1, Y));

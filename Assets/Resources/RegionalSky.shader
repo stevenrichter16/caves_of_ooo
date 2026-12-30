@@ -240,18 +240,29 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     half n=field(q,wind*s*(high?10:6));
                     half rim=smoothstep(.54,.82,n);
                     a=smoothstep(.43,.84,n)*(high?.35:.18);
-                    // Let dark wings and the reptiles' jaws hold through a
-                    // passing summit bank. Ease back to the ordinary cloud
-                    // before the edge of this visible cell.
-                    if (high && sampleCell.b > .5)
+                    // The gecko's head reaches past its own tile. Soften the
+                    // cloud across the visible part of that reach. Each tap
+                    // reads an exposed owner, never a hidden creature.
+                    UNITY_BRANCH
+                    if (high && _Wind.w > .5)
                     {
                         float2 local=(uv-cell)*_MainTex_TexelSize.zw;
-                        // The squat gecko spans the width of the cell. Keep
-                        // both low elbows readable and feather the last pixels.
-                        if (sampleCell.g > .5)
-                            a*=lerp(.04,1,smoothstep(.30,.50,max(abs(local.x),abs(local.y))));
-                        else
-                            a*=lerp(.19,1,smoothstep(.055,.25,dot(local,local)));
+                        float2 dir=sign(local)*_MainTex_TexelSize.xy;
+                        float2 dist=abs(local);
+                        float2 across=1-dist;
+                        half x=tex2D(_MainTex,cell+float2(dir.x,0)).g;
+                        half y=tex2D(_MainTex,cell+float2(0,dir.y)).g;
+                        half corner=tex2D(_MainTex,cell+dir).g;
+                        float2 near2=dist*dist, far2=across*across;
+                        float r2=min(min(near2.x+near2.y+2*(1-sampleCell.g),far2.x+near2.y+2*(1-x)),
+                                     min(near2.x+far2.y+2*(1-y),far2.x+far2.y+2*(1-corner)));
+                        a*=lerp(.055,1,smoothstep(.27,1,r2));
+                    }
+                    // Other silhouettes remain within the original cell.
+                    if (high && sampleCell.b > .5 && sampleCell.g < .5)
+                    {
+                        float2 local=(uv-cell)*_MainTex_TexelSize.zw;
+                        a*=lerp(.19,1,smoothstep(.055,.25,dot(local,local)));
                     }
                     rgb=high ? lerp(half3(.32,.50,.60),half3(.84,.93,.94),rim)
                              : lerp(half3(.13,.25,.23),half3(.36,.53,.46),rim);

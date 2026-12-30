@@ -422,8 +422,70 @@ def _bank(inks, field, take, north, held, open_corner=False):
     return pic
 
 
+# At the release the nose has just cleared the traveler. Keep the cheek
+# pitched toward the blow while the crest springs back over the shoulder.
+# The forefoot lands under the chest before the next, more compact drawing.
+_FIELD_RELEASE = (
+    (10, 6, "..kkkkk/.kpppgk/kggdggkk/kggkkffkk/.kkwkfsfk/kfhkffsfk/"
+     "kkkhffffk/..khffffk/...khhhhk/...kkhhk"),
+    (10, 16, "kk.......kk/kfkk.ss.kkfk/.khksssfkhk/.kffffffhk/"
+     ".kwkffkwkk/.kkkffkkk/.kppppppk/.kgdggdgk/.kkggsgkk/..kkkkkk"),
+    (8, 5, "......kk..k/kkkk.kfkkkfk/kppgkkhfkhfk/kgggkkssffk/.kdkwkfsfhk/"
+     "..kkkhfffhk/...kghffhhk/....khffhk/....kkhhhk/.....kkhk"),
+    (9, 17, "...kk...kk/...kfkkkfk/..kksssfhk/.kkfffffhk/"
+     ".kwkfffhhk/.kkkffhhk/kpppffhk/kgggdgk/kkdggk/.kkkk"),
+)
+_SMALL_RELEASE = (
+    (10, 9, ".kkkk/kssggs/kfsfkgfh/.fkffgfh/.hfffggfh/.hhfffffh/"
+     "..hhffffh/...hhfffh/....hhfhh"),
+    (10, 18, "h........h/hhhggffghh/.hffffffh/.ffkffkff/.hfggffh/"
+     "..sggggs/..skssks/...kkkk"),
+    (8, 7, ".......h.h/hhhh..hfhfh/.ksggghffffh/.ksskgfgffh/.hhkkfffgfh/"
+     "..hhhffgfh/...hhffffh/....hhfffh/.....hhffh/......hhh"),
+    (9, 19, "...h...hh/...hfggfh/..hfffgfh/.hkffggh/.kffffh/"
+     "ksssgfh/kfsgdh/kkkkk"),
+)
+
+
+def _release(inks, field, index):
+    pic = Image.new("RGBA", (32, 32))
+    if index in (0, 2):
+        if field:
+            _draw(pic, inks, 10, 16,
+                "..kfkkfhkdhhk/.kdhkffk.kdfk/kdhkkfk.kdkfk/"
+                "kdk.kfk.kdkfk/kkk.kfk.kkkfk/....kfk....fk/"
+                "....kfk....fk/...kkk.....fk/..........kkk")
+            _draw(pic, inks, 11, 10, _FIELD_AWAY)
+            _draw(pic, inks, 16, 8, _FIELD_HAUNCH)
+        else:
+            _draw(pic, inks, 10, 17,
+                ".hffhffhhhffh/hfhhfh.h.hffh/hfh.fh.h..hfh/"
+                "kk..fh.k..hfh/....fh....fh/...kk.....fh/..........kk")
+            _draw(pic, inks, 12, 13, _SMALL_AWAY)
+            _draw(pic, inks, 17, 11, _SMALL_HAUNCH)
+    elif field:
+        _draw(pic, inks, 9, 17,
+            "..khfkkhkdkkk/.kkhfkdhkkdfk/kfk..kdk..kfk/"
+            "kfk..kdk..kfk/kfk..kkk..kfk/kfk........fk/"
+            "kkk........fk/...........fk/..........kkk")
+        if index == 3:
+            _draw(pic, inks, 15, 19, ".khk/.kfk/.kfk/.kfk/.kfk/.kfk/kkk")
+        _draw(pic, inks, 10, 11, _FIELD_CHEST)
+        _draw(pic, inks, 12, 8, _FIELD_REEDS["set"])
+    else:
+        _draw(pic, inks, 9, 18,
+            "..hfh.hhhfhfh/.hfhh.fh.hffh/hfh.h.fh.h.ffh/"
+            "hfh.k.fh.k.fh/kk....kk...fh/...........fh/...........kk")
+        if index == 3:
+            _draw(pic, inks, 15, 20, ".hfh/.hfh/.fh/.fh/.kk")
+        _draw(pic, inks, 11, 14, _SMALL_CHEST)
+        _draw(pic, inks, 12, 13, _SMALL_REEDS["set"])
+    _draw(pic, inks, *(_FIELD_RELEASE if field else _SMALL_RELEASE)[index])
+    return pic
+
+
 def frames(name, centered_body, take=0):
-    """Twenty-five 32 px cels. Take 0 braces, 1 lifts, 2 turns the cheek."""
+    """Twenty-nine 32 px cels. Take 0 braces, 1 lifts, 2 turns the cheek."""
     assert name in ("ReedbackGrazer", "ReedbackGrazer-Field", "ReedbackGrazer-Field-Night")
     assert centered_body.mode == "RGBA" and centered_body.size == (32, 32)
     assert take in (0, 1, 2)
@@ -454,4 +516,6 @@ def frames(name, centered_body, take=0):
     for held in (False, True):
         for north in (True, False):
             result.append(_bank(inks, field, take, north, held, open_corner=True))
+    # N, S, NW and SW at the original world pivot.
+    result.extend(_release(inks, field, i) for i in range(4))
     return result

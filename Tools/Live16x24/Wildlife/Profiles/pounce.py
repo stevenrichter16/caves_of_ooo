@@ -223,6 +223,21 @@ _TURNS_FOX = {
          (3, 16, ".......k/.......kk/.......khk/.......kork....kk/.......khhhkkkqk/"
                  "......khhohorok/......kkhhork/.....kkkhhoh/....kakpkqh/...keeeqqck/"
                  "..keeeqqkk/keeeeqk/kekk")),
+    # Release straight up, straight down, high diagonal, low diagonal.
+    # Fold the leading paw as the far hock drops. The brush follows the
+    # shoulder one beat later, before the animal turns home.
+    25: ((10, 8, ".kk....k/.kek..kk/.keekkqk/.keeeakrk/.kqakpkok/.kkqkhork.kk/..kqhorok.iq/"
+                 "..kqorrdkiqk/..kqorrdkrrk/.kmkttrrdok/.kmk.kbddk/..kk.kmtktk/.....kk.kbk/"
+                 "........kmk/.......kmk/.......kk"),),
+    26: ((10, 10, ".........kk/........kiqk/........kiqk/....kkkkork/...kohoorrk/k.khoorrrdk/"
+                  "kkkrrrttbk.k/khkttk.kbkkq/krokkkkrokk/khhhohhrktk/.kpkorqkkmk/.kaqkhkpkmk/"
+                  ".keeqqak.kk/..keeek.ktk/..keek.kmk/...kk..kk"),),
+    27: ((9, 6, "kk....k/kek..kk...k/.keekhk..kk/.keeakrkkqk/.keakpkrok/..kqkhhok.kk/"
+                "..kqqorrkkiqk/...khoorrkiqk/...khoorrrok/..kkqoordrdk/.kcktrrdkkk/"
+                ".kmk.kttk.ktk/..kk.kbkk.kbk/.....kmk..kmk/.....kk..kmk/.........kk"),),
+    28: ((10, 12, ".........kk/........kiqk/........kiqk/.k...kkkorok/.kk.khoorrdk/.khkorrrdk/"
+                  ".kroktttk..k/.khrkk.tk.kk/khhorkkorkqk/khhkroorkkk/kkpkhhorkmk/kaqqqck.kmk/"
+                  "keeeqk..kk/keekk"),),
 }
 
 
@@ -403,6 +418,20 @@ _TURNS_GECKO = {
          (3, 16, ".......f/.......ck/.......kck/.......kcck/.......kcck.....f/"
                  "......kcaack..kc/......kcaaakcc/.....kcaaak/....kaakekak/...kcaaatmk/"
                  "..kaaatksmk/kaaaack.kk/kakk")),
+    # Keep the two bright spine tips and the amber throat together on
+    # the way back. The upper jaw still leads as the near elbow lowers.
+    25: ((10, 7, "..kk/..kak..f/..kcak.c/.kaaaack...f/.kaacack.kkc/.ktkekackck/.ksmkaacck/"
+                 ".kbmktack.kk/..kkkaackka/.kk.kaat.ka/kakcaaatkac/ka.kattak/.kckak.kak/"
+                 "..kkka..ka/....katkkac/....ka.kak/....kc..kacf"),),
+    26: ((10, 11, ".......kacf/......ka/.....ka/.....kak/.kk.kcaak..f/fakkcaatkkc/kc.kcaackc/"
+                  ".kcckcckkak/.kcccaak.ka/.kaakekak.kc/.kcaatatksmk/.kcaattk.bmk/..kaatk..ka/"
+                  "..kack..kac/...kk"),),
+    27: ((9, 6, "kk...f/kck..c....f/.kaakck..kc/.kcaackkkc/.kakekack/.ktaattak/.kbmstcaak.kk/"
+                "..kbkaata.ka/...kkcaatkkc/..kkcaattk/.ka.kattak/.ka.ka..kak/.kac.ka..kk/"
+                ".....ka.kak/.....ka..ka/.....kac..acf"),),
+    28: ((10, 12, ".........acf/........ka/.......ka/......ka/f.....kak/ck...kcaak.f/"
+                  "kckkkcaakkc/.kcckaackckk/.kacccktk.ka/kaakekakk.ka/kcaatmkka.kc/kaatksmkkak/"
+                  "kack.kbkka/kk......kac"),),
 }
 
 
@@ -418,4 +447,4 @@ def frames(name, centered_body, take=0):
         raise ValueError(f"Unknown creature {name}")
     level = [draw(*step) for step in steps(take)]
     return (level[:4] + [ImageOps.mirror(centered_body)] + level[4:] +
-            [_paint(ink, *turns[i]) for i in range(7, 25)])
+            [_paint(ink, *turns[i]) for i in range(7, 29)])

@@ -285,16 +285,10 @@ namespace CavesOfOoo.Rendering
             if (phase >= 3) return phase;
             if (!hit) return phase == 2 ? 13 : (dy < 0 ? 14 : dy > 0 ? 16 : 5) + phase;
             if (dy == 0) return phase;
-            // Fold the raised foreleg or jaw before returning to the
-            // ordinary view. A direct switch to the side would skip the turn.
-            if (phase == 2)
-            {
-                if (frontal || row == WildlifeStrikeArt.Warden) return dy < 0 ? 15 : 17;
-                if (row <= WildlifeStrikeArt.NightGrazer) return dy < 0 ? 14 : 16;
-                return 2;
-            }
-
             bool straight = dx == 0, high = dy < 0;
+            // Keep the working limb or jaw on its line of approach for
+            // one more drawing before it comes to ground and turns.
+            if (phase == 2) return (straight ? 25 : 27) + (high ? 0 : 1);
             Vector2Int step = row switch
             {
                 <= WildlifeStrikeArt.NightGrazer when straight => new(0, high ? 7 : -3),

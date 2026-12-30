@@ -130,7 +130,7 @@ namespace CavesOfOoo.Rendering
             return changed;
         }
 
-        void UpdateSky(bool changed, bool any)
+        void UpdateSky(bool changed, bool any, bool gecko)
         {
             maskDirty |= changed;
             if (!outside || !any)
@@ -186,7 +186,7 @@ namespace CavesOfOoo.Rendering
             if (mode != Sky.Shafts) skyMaterial.SetVector(GroveLight, Vector4.zero);
             if (mode != Sky.Fen) skyMaterial.SetVector(FenLight, Vector4.zero);
             if (lit) strength = 1;
-            else skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));
+            else skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, gecko ? 1 : 0));
             mask.filterMode = lit ? FilterMode.Bilinear : FilterMode.Point;
             bool heat = mode == Sky.Dust && band == DayBand.Height;
             skyMaterial.SetVector("_Air", new Vector4((float)mode, strength, heat ? 1 : 0, salt & 2047));

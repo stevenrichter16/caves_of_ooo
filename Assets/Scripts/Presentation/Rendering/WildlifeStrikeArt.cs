@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
     // eagle, portraits, body replacements and shared icon sheets stay independent.
     internal sealed class WildlifeStrikeArt : System.IDisposable
     {
-        const int Size = 32, Columns = 25, RiposteColumns = 20, ContactColumns = 14, ProfileColumns = 10;
+        const int Size = 32, Columns = 29, RiposteColumns = 20, ContactColumns = 14, ProfileColumns = 10;
         const string Folder = "Sprites/Live16x24/WildlifeProfiles/";
         internal const int Flight = 6;
         internal const int Hound = 7, Steward = 8, Lantern = 9, Bat = 10, Spider = 11, Grove = 12;
