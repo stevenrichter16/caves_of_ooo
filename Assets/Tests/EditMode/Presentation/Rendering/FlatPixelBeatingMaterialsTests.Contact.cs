@@ -49,6 +49,98 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(Body());
         }
 
+        [TestCase(1,0)]
+        [TestCase(-1,0)]
+        [TestCase(0,-1)]
+        [TestCase(0,1)]
+        [TestCase(-1,-1)]
+        [TestCase(1,-1)]
+        [TestCase(-1,1)]
+        [TestCase(1,1)]
+        public void BoneCutBorrowsOnlyTheRevealedBladeAndReleasesTheRealBody(int dx,int dy)
+        {
+            Add("Sand");
+            Add("Sand",X+dx,Y+dy);
+            var actor=Add("SkeletalSentry");
+            var traveler=Add("Player",X+dx,Y+dy);
+            var from=zone.GetCell(X,Y);
+            var to=zone.GetCell(X+dx,Y+dy);
+            var elbow=zone.GetCell(X+dx,Y);
+            var opposite=zone.GetCell(X,Y+dy);
+            elbow.IsVisible=elbow.Explored=opposite.IsVisible=opposite.Explored=true;
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var renderer=typeof(EnvironmentSpriteRenderer);
+            var old=EntityVisualHooks.AttackCallback;
+            var confirmations=EntityVisualHooks.WeaponHitCallback;
+            renderer.GetMethod("OnEnable",I).Invoke(env,null);
+            var idle=paint.At(X,Y);
+            Tile Tick(float dt)
+            {
+                renderer.GetMethod("AdvanceDesertStrikes",I).Invoke(env,new object[] {dt});
+                Write(env,"_lastAfflictionStep",-1);
+                renderer.GetMethod("AdvanceStaticAfflictions",I).Invoke(env,new object[]{3});
+                return paint.At(X,Y);
+            }
+            Tile Strike()
+            {
+                EntityVisualHooks.EmitAttack(actor,traveler,zone);
+                return Tick(.01f);
+            }
+            var low=Strike();
+            Assert.AreNotSame(idle,low);
+            Assert.AreEqual(FilterMode.Point,low.sprite.texture.filterMode);
+            Assert.AreEqual(16,low.sprite.pixelsPerUnit);
+            Assert.AreEqual(new Vector2(16,20),low.sprite.pivot);
+            var reach=Tick(.043f);
+            Assert.AreNotSame(low,reach);
+            Assert.AreSame(low.sprite.texture,reach.sprite.texture);
+            Assert.AreSame(idle.sprite,env.DisclosedBody(actor,from));
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(reach,paint.At(X,Y));
+            var high=Tick(.044f);
+            Assert.AreNotSame(reach,high);
+            var recover=Tick(.05f);
+            Assert.AreNotSame(high,recover);
+            Assert.AreNotSame(idle,recover);
+            Assert.AreSame(idle,Tick(.06f));
+            EntityVisualHooks.EmitAttack(actor,traveler,zone);
+            EntityVisualHooks.EmitWeaponHit(traveler,actor,zone,actor,false);
+            Assert.AreSame(low,Tick(.01f));
+            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,actor,false);
+            Assert.AreSame(reach,Tick(.043f),"A delayed or reversed hit cannot replace a checked cut.");
+            EntityVisualHooks.EmitAttack(actor,traveler,zone);
+            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,actor,false);
+            Assert.AreSame(low,Tick(.01f));
+            var drawn=Tick(.043f);
+            Assert.AreNotSame(reach,drawn);
+            Assert.AreSame(reach.sprite.texture,drawn.sprite.texture);
+            Assert.AreSame(idle,Tick(.2f));
+            Assert.AreSame(low,Strike());
+            to.IsVisible=false;
+            Assert.AreSame(idle,Tick(.01f));
+            Assert.AreSame(idle,Strike());
+            to.IsVisible=true;
+            Assert.AreSame(idle,Tick(.04f));
+            if(dx!=0 && dy!=0)
+            {
+                elbow.IsVisible=false;
+                Assert.AreSame(idle,Strike());
+                elbow.IsVisible=true;
+                opposite.IsVisible=false;
+                Assert.AreSame(idle,Strike());
+                opposite.IsVisible=true;
+            }
+            Assert.AreSame(low,Strike());
+            Assert.True(zone.RemoveEntity(traveler));
+            Assert.AreSame(idle,Tick(.02f));
+            renderer.GetMethod("OnDisable",I).Invoke(env,null);
+            Assert.AreEqual(old,EntityVisualHooks.AttackCallback);
+            Assert.AreEqual(confirmations,EntityVisualHooks.WeaponHitCallback);
+        }
+
         [Test]
         public void AVisibleMissClearsTheHoodAndLeavesTheLegacyDashAlone()
         {

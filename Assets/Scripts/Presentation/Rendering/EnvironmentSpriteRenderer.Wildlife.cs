@@ -166,6 +166,7 @@ namespace CavesOfOoo.Rendering
         {
             _flatPixelGreybox?.CancelLanternVisits();
             responses.Clear();
+            desertStrikes.Clear();
             fieldArt?.Clear();
             wildlifeTime = 0;
             wildlifeFrame = -1;
@@ -178,6 +179,9 @@ namespace CavesOfOoo.Rendering
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();
+            EntityVisualHooks.AttackCallback -= OnDesertStrike;
+            EntityVisualHooks.WeaponHitCallback -= OnDesertHit;
+            fightSheet?.Dispose();
             wildArt?.Dispose();
             fieldArt?.Dispose();
             litter?.Dispose();

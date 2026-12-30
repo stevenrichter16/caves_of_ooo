@@ -45,7 +45,7 @@ namespace CavesOfOoo.Rendering
             if(!above) Forearm();
         }
 
-        internal void CutAt(int dx,int dy,int pose,bool helm)
+        internal void CutAt(int dx,int dy,int pose,bool helm,bool through=true)
         {
             Clear();
             int x=(width-16)/2,y=(height-24)/2;
@@ -53,6 +53,17 @@ namespace CavesOfOoo.Rendering
             bool reach=pose==1, high=pose==2;
             if(pose==0)
                 ReadyBones(x,y,0,2,0,7,15,10,16,15,21,helm);
+            else if(!through && (reach || high))
+            {
+                // A checked swing glances across the gap. Keep the point
+                // clear of the receiving body, even along a diagonal.
+                if(dy>0)
+                    ReadyBones(x,y,1,high?1:2,0,9,15,12,17,high?15:13,high?22:24,helm);
+                else if(dy<0)
+                    ReadyBones(x,y,0,0,0,11,11,12,8,high?9:14,high?-1:0,helm,true);
+                else
+                    ReadyBones(x,y,1,high?0:1,0,10,14,12,high?10:13,high?14:17,high?2:8,helm);
+            }
             else if(reach || high)
             {
                 int targetX=side ? (dy==0?22:19) : 9;

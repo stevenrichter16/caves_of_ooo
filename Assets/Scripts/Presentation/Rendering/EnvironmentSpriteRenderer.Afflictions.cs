@@ -262,6 +262,7 @@ namespace CavesOfOoo.Rendering
             _bodyFrame = frame;
             int step = AfflictionPose.ClockStep;
             if (AdvanceWildlife(CellStride.FrameDelta)) _lastAfflictionStep = -1;
+            if (desertStrikes.Count != 0 && AdvanceDesertStrikes(CellStride.FrameDelta)) _lastAfflictionStep = -1;
             bool refreshAll = _lastAfflictionStep != step;
             AdvanceStaticAfflictions(step);
             if (_tileWalks.Count == 0) return;
@@ -320,6 +321,7 @@ namespace CavesOfOoo.Rendering
             bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
             Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite) : null;
+            if (desertStrikes.Count != 0 && !gesture) gesture = DesertStrikeFrame(body, free, west);
             if (body.Watch != null)
             {
                 var idle = IdleBehavior(body, step, free && !gesture);

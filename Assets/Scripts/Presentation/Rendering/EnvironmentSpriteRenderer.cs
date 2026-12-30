@@ -644,6 +644,8 @@ namespace CavesOfOoo.Rendering
         private void OnEnable()
         {
             EntityVisualHooks.WildlifeCallback += OnWildlife;
+            EntityVisualHooks.AttackCallback += OnDesertStrike;
+            EntityVisualHooks.WeaponHitCallback += OnDesertHit;
             EntityVisualHooks.InteractionCallback += OnFeeding;
             // A short disable clears the observers. The same visible tiles
             // can still advance before a fresh paint replaces their bodies.
@@ -655,6 +657,8 @@ namespace CavesOfOoo.Rendering
         private void OnDisable()
         {
             EntityVisualHooks.WildlifeCallback -= OnWildlife;
+            EntityVisualHooks.AttackCallback -= OnDesertStrike;
+            EntityVisualHooks.WeaponHitCallback -= OnDesertHit;
             EntityVisualHooks.InteractionCallback -= OnFeeding;
             ClearWildlife();
             HideBloomSpores();

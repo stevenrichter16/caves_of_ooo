@@ -629,6 +629,8 @@ namespace CavesOfOoo.Rendering
             return TintMaterial(t,color,owner?.BlueprintName=="BrinePool" ? waterLight : standingLight);
         }
 
+        internal bool WearingHelm(Tile tile) => tile==tiles[Sentry] || tile==tiles[Sentry+1];
+
         internal bool IsSentry(Tile tile)
             => openFlats && tile && (tile==tiles[Sentry] || tile==tiles[Sentry+1]
                 || tile==tiles[Sentry+2] || tile==tiles[Sentry+3]);
