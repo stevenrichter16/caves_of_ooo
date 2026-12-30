@@ -1,4 +1,4 @@
-"""W18 and W20, third study. Hand-authored native attack drawings for the registered right view.
+"""W18 and W20, fourth study. Hand-authored native attack drawings for the registered right view.
 
 frames(short_name, rest, variant) accepts an RGBA 32-square source and returns
 ten independent 32-square cels in the order specified by SLOTS. Spans are
@@ -16,8 +16,8 @@ LABELS = {
 TIMES_MS = (0, 60, 106, 160, 222, 300)
 # Sample the exact supplied profile, including its local palette.
 SAMPLES = {
-    "summit_singer": {"k": (12, 10), "s": (12, 18), "m": (12, 13), "l": (15, 12),
-                      "g": (16, 17), "f": (13, 12), "w": (12, 11)},
+    "summit_singer": {"k": (16, 12), "s": (12, 15), "m": (14, 13), "l": (12, 14),
+                      "g": (18, 16), "f": (16, 15), "w": (15, 11)},
     "glasspane_frog": {"k": (18, 17), "s": (19, 21), "m": (17, 19), "l": (18, 18),
                        "a": (15, 20), "y": (19, 18), "w": (13, 20), "r": (15, 22),
                        "h": (16, 24)},
@@ -70,11 +70,11 @@ _SINGER_CHECK = {
         13:kkklmllklmlgk
         11:kkllmmlkkkkkkk
         10:klmllmkmkfffggglk
-        9:klmlmmkmkfwwffgggk
-        9:klmsklmlkffggggglk
-        10:kslmkmlmkllggglk
+        9:klmlmmkmkfwwffggglk
+        9:klmsklmlkffgggggglk
+        10:kslmkmlmkllgggglk
         10:kmklmk.kmlkkllk
-        9:lflkflk..kflfl"""),
+        9:lflk.lflk.kflk"""),
     1: (12, """
         16:kk....kk
         15:kwwk..kfwk
@@ -82,73 +82,73 @@ _SINGER_CHECK = {
         12:kkklmllklmlgk
         11:klmmlmkkkkkkk
         10:klmllmkmkfffgglk
-        9:kllmmskmkfwwffgggk
+        9:kllmmskmkfwwffggglk
         9:klmsklmlkffgggglk
         10:kmklmkkmlkklllk
-        9:lflkflk..kflfl"""),
+        9:lflk.lflk.kflk"""),
     2: (10, """
-        13:kk....kk
-        12:kwwk..kwwk
-        11:kwkfklkfkwk
-        10:kllmllklkllmk
-        10:kmmllllllmmk
-        10:kmkkkkkkkkk
-        9:klmkffwwfgklk
-        9:kllmkffggglmk
-        9:klmskllgggkmlk
-        10:kslmkkkkkklk
-        10:kmklmk..kmlk
-        9:lflkflk..kflfl"""),
+        15:kkk
+        14:kwwfkkfk
+        13:kmwkflmkwk
+        12:kllmllllllk
+        10:kslllsmkkkkkk
+        10:slslslkfwwffk
+        9:klslslmfffgglk
+        9:kmlmsmkggggglk
+        10:kssmlmkllglk
+        11:kmlkmlkkkmk
+        10:kmk.kmk..kmk
+        9:lflk.lflk.kflk"""),
     3: (9, """
-        11:kk.....kk
-        10:kwwk...kwwk
-        9:kwkfklklkfkwk
-        9:klmllklkllmlk
-        10:kmmlllllmmk
-        10:kkkkkkkkkk
-        10:klkfwwffgklk
-        9:kllmkffgggkmlk
-        9:klmskllgglkmlk
-        10:kslmkkkkkklk
-        10:kmklmk..kmlk
-        10:klklmk..kmlk
-        9:lflkflk..kflfl"""),
+        14:kkk
+        13:kwffkkfk
+        12:kmwkflgkwk
+        11:klmlllllllk
+        11:slmkkkkkkk
+        10:slslmlfwwfk
+        10:slslslfggglk
+        9:kllslsmggglmk
+        9:kmllsmklllkmk
+        10:kssmlmkkklk
+        11:kmlkmlk.kmk
+        10:kmk.kmk..kmk
+        9:lflk.lflk.kflk"""),
     4: (10, """
-        12:kk.....kk
-        11:kwwk...kwwk
-        10:kwkfklklkfkwk
-        10:klmllklkllmlk
-        11:kmmlllllmmk
-        10:kmkkkkkkkkk
-        9:klmkfwwffgklk
-        9:kllmkffgggkmlk
-        9:klmskllgggkmlk
-        10:kslmkllllklk
-        10:kmklmkkkkmlk
-        9:lflkflk..kflfl"""),
+        15:kkk
+        14:kwffkkfk
+        13:kmwkflgkwk
+        11:kllmlllllllk
+        10:slllsmkkkkkk
+        10:slslslfwwffk
+        9:klslslmfffgglk
+        9:kmllsmkfggglmk
+        10:kssmlmklglmk
+        11:kmlkmlkkkmk
+        10:kmk.kmk..kmk
+        9:lflk.lflk.kflk"""),
     5: (11, """
-        14:kk...kk
-        13:kwwk.kwwk
-        12:kwkfklkfkwk
-        11:klmllklkllmk
-        10:kmmlllllmmk
-        10:kmkkkkkkkkk
-        9:klmlkmkfwwffgk
-        9:kllmsmkffggggk
-        10:kslmklkllgglk
-        10:kmklmk.kkllk
-        9:lflkflk..kflfl"""),
+        15:kkk
+        14:kwffkkfk
+        13:kmwkflgkwk
+        11:kllmlllllllk
+        10:slllsmkkkkkk
+        10:slslslkfwffgk
+        9:klslslmffggglk
+        9:kmllsmkfgggglk
+        10:kssmlmkllggk
+        10:kmk.kmk.kkmk
+        9:lflk.lflk.kflk"""),
     6: (12, """
-        13:kk...kk
-        12:kwwk.kwwk
-        11:kwkfklkfkwk
-        10:kllmllklkllk
-        10:kmmlllllmmk
-        9:klmkkkkkkkkk
-        9:klmlkmkfwwfgk
-        9:klmsmlkffgglk
-        10:kmklmkkllgkk
-        9:lflkflk..kflf"""),
+        14:kkk
+        13:kwffkkfk
+        12:kmwkflgkwk
+        10:kllmlllllllk
+        10:slllsmkkkkkk
+        9:kslslslkfwfgk
+        9:klslslmffgglk
+        9:kmllsmkfggglk
+        10:kmk.kmkkllmk
+        9:lflk.lflk.kfl"""),
     7: (6, """
         18:kk....kk
         17:kwwk..kfwk
@@ -165,7 +165,7 @@ _SINGER_CHECK = {
         10:kmslk..kmlk
         10:kslmk...kmlk
         10:kmklmk..kmlk
-        9:lflkflk..kflfl"""),
+        9:lflk.lflk.kflk"""),
     8: (13, """
         17:kk....kk
         15:kkwwk..kfwk
@@ -175,7 +175,7 @@ _SINGER_CHECK = {
         9:kllmmmskmkkffffggk
         9:klmsklmlkffwwfgggk
         10:kmklmkkmlklggggk
-        9:lflkflk..kflfl"""),
+        9:lflk.lflk.kflk"""),
     9: (8, """
         15:kk....kk
         14:kwwk..kwwk
@@ -190,7 +190,7 @@ _SINGER_CHECK = {
         10:kmslk..kmlk
         10:kslmk...kmlk
         10:kmklmk..kmlk
-        9:lflkflk..kflfl"""),
+        9:lflk.lflk.kflk"""),
 }
 
 
@@ -228,44 +228,44 @@ _SINGER_PALM = {
         10:kmklmkkmlkkmffmlf
         9:lflkflk.lflk...lfk"""),
     2: (11, """
-        11:kk.....kk
-        10:kwwk...kwwk
-        9:kwkfklklkfkwk
-        9:klmllklkllmlk
-        10:kmmlllllmmk
-        10:kmkkkkkkkkk
-        9:klmkfwwfgkmlk
-        9:kllmkfgggkllk
-        10:kslmklgglklfk
-        10:kmklmkkmlfmlk
-        9:lflkflk.klflfk"""),
+        14:kkk
+        13:kwffkkfk
+        12:kmwkflgkwk
+        11:klmlllllllk
+        10:slllsmkkkkkk
+        10:slslslfwwffk
+        9:klslslmffgglmk
+        9:kmllsmkgggklmk
+        10:kssmlmkllklfk
+        10:kmk.kmkkfmlfk
+        9:lflk.lflklflfk"""),
     3: (9, """
-        11:kk.....kk
-        10:kwwk...kwwk
-        9:kwkfklklkfkwk
-        9:klmllklkllmlk
-        10:kmmlllllmmk
-        10:kkkkkkkkkk
-        10:klkfwwffgklk
-        9:kllmkffgggkmlk
-        9:klmskllgglkmlk
-        10:kslmkkkkkllk
-        10:kmklmk.kllk
-        10:klklmklflk
-        9:lflkflklflk"""),
+        14:kkk
+        13:kwffkkfk
+        12:kmwkflgkwk
+        11:klmlllllllk
+        11:slmkkkkkkk
+        10:slslmlfwwfk
+        10:slslslfggglk
+        9:kllslsmggglmk
+        9:kmllsmklllkmk
+        10:kssmlmkkllk
+        11:kmlkmlkmlk
+        10:kmk.kmlflk
+        9:lflk.lflflk"""),
     4: (10, """
-        12:kk.....kk
-        11:kwwk...kwwk
-        10:kwkfklklkfkwk
-        10:klmllklkllmlk
-        11:kmmlllllmmk
-        10:kmkkkkkkkkk
-        9:klmkfwwffgklk
-        9:kllmkfggggkmlk
-        9:klmskllgglkmlk
-        10:kslmkkkkkklk
-        10:kmklmk.kmlk
-        9:lflkflk.kflfl"""),
+        15:kkk
+        14:kwffkkfk
+        13:kmwkflgkwk
+        11:kllmlllllllk
+        10:slllsmkkkkkk
+        10:slslslfwwffk
+        9:klslslmffggglk
+        9:kmllsmkgggglmk
+        10:kssmlmkllkmk
+        11:kmlkmlk.kmk
+        10:kmk.kmk.kmlk
+        9:lflk.lflkklfl"""),
     5: (10, """
         11:kk.....kk
         10:kwwk...kwwk
@@ -364,43 +364,43 @@ _SINGER_SPRING = {
         10:kmklmkmkllggglkmk
         9:lflkflklflkkkkflfk"""),
     2: (11, """
-        13:kk...kk
-        12:kwwk.kwwk
-        11:kwkfklkfkwk
-        10:kllmllklkllmk
-        10:kmmlllllmmmk
-        9:klmkkkkkkkkk
-        9:kllmkfwwffgklk
-        9:klmskffggglklk
-        10:kslmkllllkmk
-        10:kmklmkkkkmlk
-        9:lflkflk..kflfl"""),
+        15:kkk
+        14:kwffkkfk
+        13:kmwkflgkwk
+        11:kllmlllllllk
+        10:slllsmkkkkkk
+        10:slslslfwwffk
+        9:klslslmffggglk
+        9:kmllsmkgggglmk
+        10:kssmlmkllkmk
+        10:kmk.kmkkklmk
+        9:lflk.lflk.kflk"""),
     3: (10, """
-        11:kk....kk
-        10:kwwk..kwwk
-        9:kwkfklkfkwk
-        9:klmllklkllmk
-        10:kmmlllllmmk
-        9:kmkkkkkkkkkk
-        8:klmkfwwffgklmk
-        8:kllmkfggggkmlk
-        8:klmskllgglkmlk
-        9:kslmkkkkkklk
-        10:kmklmk.kmlk
-        9:lflkflk.kflfl"""),
+        14:kkk
+        13:kwffkkfk
+        12:kmwkflgkwk
+        10:kllmlllllllk
+        9:slllsmkkkkkk
+        9:slslslfwwffk
+        8:klslslmffggglk
+        8:kmllsmkgggglmk
+        9:kssmlmkllkmk
+        10:kmlkmlk.kmk
+        10:kmk.kmk.kmk
+        9:lflk.lflk.kfl"""),
     4: (10, """
-        12:kk.....kk
-        11:kwwk...kwwk
-        10:kwkfklklkfkwk
-        10:klmllklkllmlk
-        11:kmmlllllmmk
-        10:kmkkkkkkkkk
-        9:klmkfwwffgklk
-        9:kllmkfggggkmlk
-        9:klmskllgglkmlk
-        10:kslmkkkkkklk
-        10:klklmk..kmlk
-        9:lflklfk..kflfl"""),
+        15:kkk
+        14:kwffkkfk
+        13:kmwkflgkwk
+        11:kllmlllllllk
+        10:slllsmkkkkkk
+        10:slslslfwwffk
+        9:klslslmffggglk
+        9:kmlmsmkgggglmk
+        10:ksslmmkllkmk
+        11:kllkmlk.kmk
+        10:kmk.kmk..kmk
+        9:lflk.lflk.kflk"""),
     5: (10, """
         14:kk...kk
         13:kwwk.kwwk
@@ -815,6 +815,10 @@ _VAULT = {
 
 
 def _glass_clasp(pal, rest):
+    # Upper left of the visible pane. Keep the heart framed as the leg
+    # folds and the near wrist returns, including on a miss.
+    windows = ((16,17),(16,19),(14,21),(14,23),(14,22),
+               (14,19),(14,21),(16,13),(15,22),(16,17))
     # The far palm is darker, with a different reach. It draws behind the head.
     data = (
         ("spring", ((19,17),(22,18),(25,17)), (16,"25:mlk 24:mml 25:sl"),
@@ -847,6 +851,9 @@ def _glass_clasp(pal, rest):
             layers = _VAULT if shape in _VAULT else _GLASS_TORSO
             _rows(im, pal, *layers[shape])
             _arm(im, pal, near, "s", "l", (), ("a", y, span))
+        left, top = windows[i]
+        assert im.getpixel((left+2,top+2)) == pal["h"]
+        _rows(im, pal, top, f"{left}:wrwrw {left}:wrrhw {left}:awhaw")
         out.append(im)
     return out
 

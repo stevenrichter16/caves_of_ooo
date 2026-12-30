@@ -122,6 +122,7 @@ namespace CavesOfOoo.Rendering
                          : row switch { 0 or 1 => -2, 2 => -3, 5 => 2, _ => 1 };
                 float recoil = phase == 0 ? 1 : phase == 1 ? .75f : .5f;
                 offset = new Vector3(Mathf.Round(aim*recoil),Mathf.Round(lift*recoil),0) / 16f;
+                if (lift > 0 && dy > 0) offset.y = lift / 16f;
                 return shortCel;
             }
             if (dy == 0) return phase;
@@ -129,9 +130,11 @@ namespace CavesOfOoo.Rendering
             // Register the authored tip against the leading edge of the
             // neighboring cell. The eagle lifts a talon much higher than the
             // glass frog can lift its web, and their low strikes differ too.
-            int x = dx == 0 ? -side * 7 : dx * 3;
-            int y = dy < 0 ? row switch { 0 or 1 => -9, 2 => -10, 5 => -14, _ => -12 }
-                            : row switch { 0 => 7, 1 => 10, 2 => 11, 5 => 6, _ => 9 };
+            bool straight = dx == 0;
+            int x = straight ? -side * 9 : dx * 3;
+            int y = dy < 0 ? row switch { 0 or 1 => -8, 2 => straight ? -6 : -7, _ => straight ? -10 : -11 }
+                            : row switch { 0 => 7, 1 => 8, 2 => straight ? 11 : 12,
+                                5 => straight ? 5 : 6, _ => straight ? 6 : 7 };
             float amount = phase == 0 ? 1f : phase == 1 ? .72f : .30f;
             offset = new Vector3(Mathf.Round(x * amount), -Mathf.Round(y * amount), 0) / 16f;
             if (phase == 2) return dy < 0 ? 9 : 2;

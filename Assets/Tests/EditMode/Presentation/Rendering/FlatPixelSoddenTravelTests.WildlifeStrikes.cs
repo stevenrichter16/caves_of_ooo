@@ -516,6 +516,67 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        // Compare the imported pixels to the actual standing and Hurt drawings.
+        // The traveler uses a bottom pivot. The attacker is centered. Work in
+        // right-facing attack space and check both reflections of the defender.
+        [Test]
+        public void WildlifeStrikeReachesTheHoodAndLeavesRoomForTheMissCue()
+        {
+            using var figures = new PeatWorksFigures();
+            using var art = new WildlifeStrikeArt();
+            using var tip = new BodySample();
+            using var still = new BodySample();
+            using var hurt = new BodySample();
+            Assert.True(still.Read(figures.Traveler.GetFrame(EntityVisualState.Idle, Face.South, 0)));
+            Assert.True(hurt.Read(figures.Traveler.GetFrame(EntityVisualState.Hurt, Face.South, 0)));
+
+            for (int row = 0; row < WildlifeStrikeArt.Flight; row++)
+            {
+                art.Prepare(row);
+                for (int dx = 0; dx <= 1; dx++)
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0) continue;
+                    for (int phase = -1; phase <= 2; phase++)
+                    {
+                        bool hit = phase < 0;
+                        int cel = EnvironmentSpriteRenderer.StrikeCel(row, Mathf.Max(0, phase), hit, dx, dy,
+                            false, out var offset);
+                        Assert.True(tip.Read(art.Frame(row, cel).sprite));
+                        int x0 = Mathf.RoundToInt(16*offset.x) - 8 - 16*dx;
+                        int y0 = Mathf.RoundToInt(16*offset.y) - 4 + 24*dy;
+                        int forward = 0, reflected = 0, tooClose = 0;
+                        for (int x = tip.Left; x <= tip.Right; ++x)
+                        for (int y = tip.Foot; y <= tip.Crown; ++y)
+                        {
+                            if (tip.Pixel(x, y).a == 0) continue;
+                            if (hit)
+                            {
+                                // The last four columns contain the reaching toe,
+                                // throat, lip or palm. A stray wing cannot pass.
+                                if (x < tip.Right - 3) continue;
+                                if (hurt.Pixel(x+x0, y+y0).a > 0) ++forward;
+                                if (hurt.Pixel(15-x-x0, y+y0).a > 0) ++reflected;
+                                continue;
+                            }
+                            // One cardinal step for the interaction shader and
+                            // one clear pixel before the hood or the miss cue.
+                            for (int i = -2; i <= 2; ++i)
+                            for (int j = Mathf.Abs(i)-2; j <= 2-Mathf.Abs(i); ++j)
+                            {
+                                int u = x+x0+i, v = y+y0+j;
+                                if (still.Pixel(u,v).a > 0 || still.Pixel(15-u,v).a > 0 ||
+                                    (uint)u < 16 && v >= 10 && v < 14) ++tooClose;
+                            }
+                        }
+                        string label = $"row {row}, cel {cel}, target ({dx},{dy})";
+                        if (hit) Assert.Greater(Mathf.Min(forward,reflected), 0, label);
+                        else Assert.Zero(tooClose, label);
+                    }
+                }
+            }
+        }
+
         [Test]
         public void WildlifeStrikeReusesPreparedCellsAndReleasesOnlyItsOwnObjects()
         {

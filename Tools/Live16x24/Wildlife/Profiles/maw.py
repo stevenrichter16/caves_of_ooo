@@ -66,19 +66,19 @@ DRAW = """
 .#rs#.#rs#.#ro#
 """
 RECOIL = """
-....###...###
-...#sff#.#sff#
-..#rogso#rsoso#
-..#ro#orrro#or#
-.#orm#brrrb#rb#
-.#rrbbrsffffsg#
-.#mr#fkkfkkfk#
-.#sr#kkkddkk#
-.#rm#kdttttk#
-.#rb#rosossgo#
-..#rmrrroorrb#
-.#gr##.rb#.br#
-.#rs#.#rs#.#ro#
+......###.###
+.....#sgg#sfg#
+....#ro#oro#ro#
+...#grr#rbr#rb#
+..#gsrbroogffg#
+.#orrrb#fkkkf#
+.#orgsb#kkdk#
+.#srrb#kddtk#
+.#orbmbrooosfg#
+.#rrrbrrogffgo#
+..#rrb#rrroob#
+..#rb#.rr#.b#
+.#rss#.#rs#.rs#
 """
 FALL = """
 ...........####
@@ -212,6 +212,6 @@ def frames(name, rest, variant):
     # Let the weight settle under the same eye before the final still.
     settle = rest.copy()
     for dx, key in enumerate('rssgo'):
-        settle.putpixel((14+dx,23), (*COLORS[marsh][key],255))
+        settle.putpixel((17+dx,24), (*COLORS[marsh][key],255))
     miss = ((SHORT,CLOSE), (CLOSE,SHORT), (UP,SHORT))[variant]
     return cels + [settle] + [draw(pose,marsh) for pose in (*miss,REAR,FALL,UP)]
