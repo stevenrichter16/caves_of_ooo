@@ -107,12 +107,16 @@ namespace CavesOfOoo.Rendering
                             // solid. Broken clay must not read through its foot.
                             float mantle=Clamp(slopeWeight+.37f+edge*.17f,0,1);
                             color=BeatingForms.SandFold.Blend(0xd47e59,color,(int)(32*mantle));
-                            if(count<=10 && near<.5f && j>=11)
+                            if(count<=10)
                             {
-                                float arc=mid*7-(1-r)*16;
-                                float weight=Clamp(arc*.82f,0,1);
-                                color=BeatingForms.SandFold.Blend(color,0x913f43,(int)(weight*24));
-                                contact=Max(contact,weight*.94f);
+                                // A continuous wedge from the slanted tip to
+                                // the sheltered foot. A separate round cast
+                                // suggested a pickup floating over a shadow.
+                                float across=wind>0 ? sub : 1-sub;
+                                float wedge=Clamp((v-north[x]+across*5-6)/(south[x]-north[x]+1),0,1);
+                                int mix=(int)(wedge*Min(1,(1-slopeWeight)*1.8f+.27f)*24);
+                                color=BeatingForms.SandFold.Blend(color,0xa54c45,mix);
+                                contact=Max(contact,.94f);
                             }
                             int coverage=1+(int)(30*edge*edge*(3-2*edge)*contact);
                             Dot(u,v,color,coverage,Fold);

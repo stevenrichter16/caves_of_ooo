@@ -22,7 +22,8 @@ namespace CavesOfOoo.Rendering
             if (zone==null || zone!=foliageZone) return;
             bool tree=elderWood!=null && elderWood.Visible;
             bool bank=groveBank && upperZone==zone;
-            if (!tree && !bank) return;
+            bool fronds=DrawingFlats && _beating.AtOasis;
+            if (!tree && !bank && !fronds) return;
             var at = player == null ? null : zone.GetEntityCell(player);
             Vector2 away=new(-100,-100);
             Vector2 soles=away;
@@ -34,12 +35,19 @@ namespace CavesOfOoo.Rendering
                     : new Vector2(at.X*16+8, (Zone.Height-1-at.Y)*24 + ArchwayArt.FootHeight(at));
             }
             if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
+            if (fronds) vergeWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
             if (bank)
             {
                 var focus=seen && ArchwayArt.BehindBank(at) ? soles : away;
-                if (focus==bankFocus) return;
+                // The open passage and the occupied awning face opposite
+                // ways. Never punch a hole in a bank from its working top.
+                bool desert=upperArt.Desert && zone.HasDunePass;
+                var high=seen && desert && at.Level==WalkLevel.Upper ? soles : away;
+                if (focus==bankFocus && high==awningFocus) return;
                 bankFocus=focus;
-                groveBank.SetVector(BankFeet,new Vector4(focus.x,focus.y,0,0));
+                awningFocus=high;
+                groveBank.SetVector(BankFeet,desert ? new Vector4(focus.x,focus.y,high.x,high.y) :
+                    new Vector4(focus.x,focus.y,0,0));
             }
         }
 

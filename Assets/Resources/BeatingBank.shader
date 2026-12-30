@@ -4,7 +4,7 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
     {
         [PerRendererData] _MainTex ("Desert shelf", 2D) = "white" {}
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
-        _Feet ("Traveler below the lip", Vector) = (-100,-100,0,0)
+        _Feet ("Traveler below and above", Vector) = (-100,-100,-100,-100)
         _Plants ("Disclosed surfaces", 2D) = "black" {}
         _OpenAir ("Visible sky", 2D) = "black" {}
         _Grain ("Passing light", 2D) = "white" {}
@@ -91,13 +91,41 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                 float2 atlas=floor(i.uv*_MainTex_TexelSize.zw/size);
                 float slot=atlas.x+16*atlas.y;
                 float h=floor(i.uv.y*_MainTex_TexelSize.w)-48*atlas.y-18;
-                if(slot>=_Sail.x && slot<_Sail.x+27 && _Sail.y>0)
+                bool pole=slot>=_Sail.x && slot<_Sail.x+27;
+                float2 rest=i.uv;
+                if(pole && _Sail.y>0)
                 {
                     float shifted=slot+_Sail.y;
                     float row=floor(shifted/16);
                     i.uv+=(float2(shifted-16*row,row)-atlas)*size*_MainTex_TexelSize.xy;
                 }
                 half4 bank=CommonUnlitFragment(i,i.color);
+                if(pole && _Feet.z>=0 && h>=0)
+                {
+                    // A peg caught behind a moving character must not
+                    // continue out of the hood or between the boots. Reveal
+                    // the cool part of this exact deck, never open air.
+                    float2 toSoles=p-_Feet.zw;
+                    half reach=1-smoothstep(5,11,abs(toSoles.x));
+                    half height=smoothstep(-17,-6,toSoles.y)*(1-smoothstep(24,32,toSoles.y));
+                    // The curved hem may glance the toes, but the cloth
+                    // behind the shoulders should hold between its poles.
+                    float u=fmod(slot-_Sail.x,3)*16+fmod(p.x,16);
+                    half panel=smoothstep(9,14,u)*(1-smoothstep(31,35,u));
+                    half heel=.83h*smoothstep(-7,-1,toSoles.y)*(1-smoothstep(1,8,toSoles.y));
+                    height=lerp(height,heel,panel);
+                    if(reach*height>.001h)
+                    {
+                        float baseSlot=_Sail.w+fmod(slot-_Sail.x,9);
+                        float row=floor(baseSlot/16);
+                        i.uv=rest+(float2(baseSlot-16*row,row)-atlas)*size*_MainTex_TexelSize.xy;
+                        half4 shade=CommonUnlitFragment(i,i.color);
+                        bank.rgb=lerp(bank.rgb,shade.rgb,.94h*reach*height);
+                        // A small bed of darker sand anchors the visible sole.
+                        float2 q=toSoles*float2(.14,.34);
+                        bank.rgb*=1-.28h*(1-smoothstep(.3,1.25,dot(q,q)));
+                    }
+                }
                 // Recover the owning cell from the source slice. A screen
                 // coordinate can lie one row north of the visible foot.
                 float2 cell=floor((p-float2(0,h+18))/float2(16,24));

@@ -25,7 +25,7 @@ namespace CavesOfOoo.Rendering
                 int phase=Mathf.FloorToInt(front*(16/Mathf.PI))+7;
                 pose=BeatingForms.FoldAt(phase,swell*wind.z);
             }
-            return new Vector4(indigo,pose*27,wet?0:1,0);
+            return new Vector4(indigo,pose*27,wet?0:1,indigo+27*BeatingForms.Folds.Length);
         }
 
         // Sprites belonging to the nine actual upper cells. The visible
@@ -49,8 +49,17 @@ namespace CavesOfOoo.Rendering
                 {
                     var rect=deck.sprite.rect;
                     int slot=(int)rect.x/W+Columns*((int)rect.y/frameHeight);
-                    brush.CopyFace(new Painter(data,slot,frameHeight));
+                    var bank=new Painter(data,slot,frameHeight);
+                    brush.CopyFace(bank);
                     brush.Awning(cloth,col,row);
+                    // Keep the actual shaded deck behind the pole and cloth.
+                    // Unused outside the short clearance around moving feet.
+                    if(pose==0 && k<9)
+                    {
+                        var below=new Painter(data,indigo+27*BeatingForms.Folds.Length+k,frameHeight);
+                        below.CopyFace(bank);
+                        below.Awning(null,col,row);
+                    }
                 }
                 // Only the resting set needs Tile and Sprite instances.
                 if(pose==0) clothTiles[k]=Frame();
@@ -88,7 +97,7 @@ namespace CavesOfOoo.Rendering
                 for(int i=0;i<16;i++)
                 for(int j=0;j<24;j++)
                 {
-                    int u=col*16+i, v=71-(row*24+j), ink=cloth.Pixels[v*48+u];
+                    int u=col*16+i, v=71-(row*24+j), ink=cloth==null ? 0 : cloth.Pixels[v*48+u];
                     if(ink!=0) { Dot(i,Lift+j,ink);continue; }
                     // Cool bounce on all nine cells. The darkest portion
                     // belongs between the pegs. ShadePart owns protection.

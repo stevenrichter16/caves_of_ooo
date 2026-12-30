@@ -133,6 +133,11 @@ namespace CavesOfOoo.Rendering
                 if (nearLeaves && !map.gameObject.activeSelf) map.gameObject.SetActive(true);
             }
 
+            internal void Clearance(Vector2 foot)
+            {
+                if(view && material)material.SetVector(BankFeet,new Vector4(foot.x,foot.y,0,0));
+            }
+
             internal void Frame(float time, Vector4 wind)
             {
                 if (!view || !material) return;

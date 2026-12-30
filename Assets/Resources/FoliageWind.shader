@@ -13,6 +13,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Channel ("Map channel", Vector) = (0,1,0,0)
         _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
         _Seconds ("Presentation clock", Float) = 0
+        _Feet ("Passing the palm", Vector) = (-100,-100,0,0)
         [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
     }
@@ -50,7 +51,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             SAMPLER(sampler_Brush);
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
-                float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind;
+                float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;
@@ -283,13 +284,13 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                             float reach = fan == 3 ? 16 : 48;
                             if (inside-amount < 0 || inside-amount >= reach) return 0;
                             i.uv -= stepUV*amount;
-                            if (occupiedBank)
-                            {
-                                // A tight clearance at the boots exposes
-                                // either the dry beach or the water line.
-                                float edge=abs(local.x-8);
-                                i.color.a *= smoothstep(2,7,edge+.47*local.y);
-                            }
+                            // Foliage can cross an adjacent tile. The
+                            // clearance tracks the shown foot between tiles.
+                            float2 foot=floor(i.pixel)+.5-_Feet.xy;
+                            float behind=smoothstep(4,13,abs(foot.x)+.61*abs(foot.y-2));
+                            if(occupiedBank)
+                                behind=min(behind,smoothstep(2,7,abs(local.x-8)+.47*local.y));
+                            i.color.a *= behind;
                             return CommonLitFragment(i,i.color);
                         }
                     }

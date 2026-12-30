@@ -21,7 +21,7 @@ namespace CavesOfOoo.Rendering
         private Material groveBank;
         internal Material DesertMasonry(Zone zone)
             => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
-        private Vector2 bankFocus;
+        private Vector2 bankFocus, awningFocus;
         private static readonly int BankFeet=Shader.PropertyToID("_Feet");
 
         // Structural owners and actors can share a cell. Sort local building
@@ -95,7 +95,7 @@ namespace CavesOfOoo.Rendering
             {
                 groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
                 groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
-                bankFocus=new Vector2(-100,-100);
+                bankFocus=awningFocus=new Vector2(-100,-100);
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
             }
             // A standing creature at a stair foot belongs above its treads.
