@@ -33,7 +33,7 @@ namespace CavesOfOoo.Rendering
             for(int y=0;y<Zone.Height;y++)
             for(int x=0;x<Zone.Width;x++)
                 road[y*Zone.Width+x]=p.IsRoad(x,y);
-            double prior=p.RoadCentre(0);
+            System.Span<int> starts=stackalloc int[count],ends=stackalloc int[count];
             for(int j=0;j<count;j++)
             {
                 int first=breadth*cross,last=0;
@@ -44,7 +44,13 @@ namespace CavesOfOoo.Rendering
                     first=Min(first,q*cross);
                     last=Max(last,(q+1)*cross);
                 }
-
+                starts[j]=first;
+                ends[j]=last;
+            }
+            double prior=p.RoadCentre(0);
+            for(int j=0;j<count;j++)
+            {
+                int first=starts[j],last=ends[j];
                 double here=p.RoadCentre(j),next=p.RoadCentre(Min(count-1,j+1));
                 for(int k=0;k<stride;k++)
                 {
@@ -60,14 +66,16 @@ namespace CavesOfOoo.Rendering
                     double hub=axis+loose-side*bay*(place==PassingPlace.Apron?6:4);
                     double radius=Min(11*factor,Min(hub-first,last-hub)-3);
                     double gauge=Max(7,radius+.34*Sin(.057*s));
-                    double verge=Min(1.19*cross,23*factor)+2.5*Sin(.052*s+start);
+                    double verge=Min(1.42*cross,29*factor)+2.5*Sin(.052*s+start);
                     double near=verge+Feather(Abs(turn+.07)*.96)
                         *(place==PassingPlace.Apron?1.95:1.77)*cross;
                     double far=verge+Feather(Abs(turn-.18)*1.24)
                         *(place==PassingPlace.Halt?.54:1.08)*cross;
                     double gust=place==PassingPlace.Blown ?
                         Feather(Abs(turn+.17)*2) : 0;
-                    Shoulder(across,s,first,last,hub,side,near,far,loose,gust);
+                    // Feather the exposed ends as well as the sides of a
+                    // shoulder. At a bend the next slice can be narrower.
+                    Shoulder(across,s,hub,side,near,far,loose,gust,starts,ends,stride);
                     if(N(9)==0)
                     {
                         int flank=N(2)==0 ? 1 : -1;
@@ -81,12 +89,16 @@ namespace CavesOfOoo.Rendering
                             Unloading(across,s,(s-middle)*arrival,hub,side,cross,bay,start);
                         else
                         {
-                            double bend=place==PassingPlace.Halt
-                                ? 1.33-.14*turn-.47*turn*turn : 1.51-.37*Cos(turn*3);
-                            int power=(int)((place==PassingPlace.Halt?26:17)*bay);
+                            bool stop=place==PassingPlace.Halt;
+                            double bend=stop ? 1.33-.14*turn-.47*turn*turn
+                                : 1.42+.29*turn-.42*turn*turn;
                             double pull=hub+side*cross*bend;
-                            Wheel(across,s,pull-gauge,power,true);
-                            Wheel(across,s,pull+gauge,power,true);
+                            // Stagger the ends of the parked pair. In an
+                            // open bay the outside wheel all but vanishes.
+                            int inside=(int)((stop?21:16)*Feather(Abs(turn+.12)));
+                            int outside=(int)((stop?22:13)*Feather(Abs(turn-.22)*(stop?1.14:1.43)));
+                            Wheel(across,s,pull-side*gauge,inside,true);
+                            Wheel(across,s,pull+side*gauge,outside,true);
                         }
                     }
                     for(int i=-1;i<=1;i+=2)
@@ -94,7 +106,7 @@ namespace CavesOfOoo.Rendering
                         double turnIn=place==PassingPlace.Blown ?
                             Feather(Abs(turn+.17+.08*i*side)*1.86) : 0;
                         double scrape=Sin(.088*s+start*i)*.24+Sin(.193*s+4*i)*.12;
-                        int pressure=(int)((20+N(6))*(.85+scrape)*(1-.58*turnIn));
+                        int pressure=(int)((21+N(6))*(.87+scrape)*(1-.34*turnIn));
                         Wheel(across,s,hub+i*gauge,pressure,false);
                     }
                 }
@@ -117,29 +129,36 @@ namespace CavesOfOoo.Rendering
 
         // Long, soft scuffs meet a narrow, polished band. Leave windblown
         // edges uneven so the impression never outlines a square of paving.
-        void Shoulder(bool across,int s,int first,int last,double hub,int side,
-                      double near,double far,double loose,double gust)
+        void Shoulder(bool across,int s,double hub,int side,double near,double far,double loose,
+                      double gust,System.ReadOnlySpan<int> starts,System.ReadOnlySpan<int> ends,int stride)
         {
+            int j=s/stride, k=s%stride;
+            int first=starts[j],last=ends[j];
             for(int q=first;q<last;q++)
             {
                 double off=(q-hub)*side;
                 double edge=off>0?near:far;
                 double d=Abs(off);
-                double wear=Min(edge-d,Min(q-first,last-1-q)+2);
+                int margin=Min(q-first,last-1-q);
+                if(j>0 && k<13)
+                    margin=Min(margin,k+Max(0,Min(q-starts[j-1],ends[j-1]-1-q)));
+                if(j+1<starts.Length && stride-k<=13)
+                    margin=Min(margin,stride-1-k+Max(0,Min(q-starts[j+1],ends[j+1]-1-q)));
+                double wear=Min(edge-d,margin-5);
                 if(wear<8)
                 {
-                    int drift=(int)((8-wear)*1.9)+N(6);
+                    int drift=(int)((8-wear)*2.22)+N(5);
                     Mark(across,s,q,0x9a9991,Min(31,drift));
                 }
                 else if(gust>.12)
                     Mark(across,s,q,0x9b998d,(int)(gust*20)+N(3));
                 else if(d<6+loose)
                     Mark(across,s,q,0x8d8a84,6+N(5));
-                else if (N(380)==0)
+                else if (N(d>14?116:390)==0)
                 {
                     int n=1+N(4);
                     for(int i=0;i<n;i++) Mark(across,s+i,q,Red,15+N(5));
-                    Mark(across,s+1,q-1,Glaze,21);
+                    Mark(across,s+1,q-1,Glaze,19);
                 }
             }
         }

@@ -14,7 +14,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
         _Seconds ("Presentation clock", Float) = 0
         _Feet ("Passing the palm", Vector) = (-100,-100,0,0)
-        [HideInInspector] _SaltToSand ("Sand below chipped salt", Vector) = (1,1,1,1)
+        [HideInInspector] _SaltToSand ("Sand below chipped salt and dusk", Vector) = (1,1,1,0)
         [HideInInspector] _WaterToSalt ("Salt around brine", Vector) = (1,1,1,0)
         [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
@@ -380,6 +380,14 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     else if (palette == 3) i.color.rgb *= half3(.94h,1.04h,1.27h);
                     else if (palette == 4)
                         i.color.rgb *= material == 2 ? half3(.91h,.92h,1.18h) : half3(.95h,.91h,1.08h);
+                    // At night a dark wheel line can be only two values
+                    // away from its bed. Keep the short scuffs pale and the
+                    // shoulder continuous where the two ruts diverge.
+                    else if (palette == 5 && surface == 2 && material == 2)
+                    {
+                        half track=saturate((.94h-pigment.g)*7.0h);
+                        pigment*=1-.092h*_SaltToSand.w*track;
+                    }
                     if (surface == 0 || surface == material)
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);

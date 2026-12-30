@@ -190,11 +190,13 @@ public sealed partial class GroveDepthFilm
         var end=new WaitForEndOfFrame();
         int length=2*t.Hold+t.Keys.Length*t.Spacing;
         using var encoder=movie ? new Recording(FileAt(t.Name),Fps) : null;
+        using var contacts=Option("CONTACTS")=="1"?new BeatingContact(FileAt(t.Name+"-contact.tsv")):null;
         for(int i=0;i<length;i++)
         {
             int k=(i-t.Hold)/t.Spacing;
             bool due=i>=t.Hold && k<t.Keys.Length && (i-t.Hold)%t.Spacing==0;
             char key=due ? t.Keys[k] : '-';
+            if(contacts!=null) contacts.Frame=i;
             if(due) Operate(key);
             Press(Command(key));
             yield return null;
@@ -209,6 +211,7 @@ public sealed partial class GroveDepthFilm
                 yield break;
             }
             trace.WriteLine($"{i}\t{key}\t{BeatingRun.CameraMark(input)}\t{ShadePart.Covers(zone,c)}\t{ShadePart.CoversFromAbove(zone,c)}");
+            contacts?.Trace(zone);
             if(movie) encoder.Frame();
             if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)
                 Photograph(t.Name+"-"+i.ToString("D4"));

@@ -140,7 +140,9 @@ namespace CavesOfOoo.Rendering
             internal void BankLight(BeatingRelief art,bool wet)
             {
                 if (!view || !material) return;
-                material.SetVector(SaltToSand,art.SaltToSand);
+                var bed=art.SaltToSand;
+                bed.w=art.Step/(float)PeatWorksRelief.DuskSteps;
+                material.SetVector(SaltToSand,bed);
                 var rim=art.WaterToSalt;
                 rim.w=wet ? 1 : 0;
                 material.SetVector(WaterToSalt,rim);
