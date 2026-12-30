@@ -11,6 +11,59 @@ namespace CavesOfOoo.Tests
 {
     public class PeatWorksFogTests
     {
+        [Test]
+        public void CachedSaltHazeMatchesUncachedMaterialAtTheEdgeAndAcrossVisits()
+        {
+            var parent=new GameObject("Salt memory test");
+            const BindingFlags flags=BindingFlags.NonPublic | BindingFlags.Instance;
+            var pixels=typeof(PeatWorksFog).GetField("pixels",flags);
+            var grades=typeof(PeatWorksFog).GetField("saltMemory",flags);
+            var surfaces=new[]
+            {
+                SeenTerrain.Sand,SeenTerrain.SaltPlate,SeenTerrain.SaltWater,SeenTerrain.RuinStone,
+                SeenTerrain.PackedTrail,SeenTerrain.DryClay,SeenTerrain.Shingle,SeenTerrain.SaltFlat,
+                SeenTerrain.Paving,SeenTerrain.Court,SeenTerrain.Dune,SeenTerrain.Unknown,
+                SeenTerrain.DesertWall,SeenTerrain.GuestWall,SeenTerrain.OasisPool
+            };
+            try
+            {
+                using var atlas=new BeatingRelief(parent.transform);
+                var fog=atlas.Fog;
+                for (int visit=0;visit<2;visit++)
+                {
+                    var zone=new Zone(visit==0 ? "Overworld.19.12.0" : "Overworld.9.16.0");
+                    fog.Begin(zone);
+                    Assert.NotNull(grades.GetValue(fog));
+                    for (int step=0;step<7;step++)
+                    {
+                        foreach (var cell in zone.Cells)
+                        {
+                            int i=cell.X+Zone.Width*cell.Y;
+                            cell.Explored=step%3!=1 || (i+step)%17!=0;
+                            cell.IsVisible=cell.Explored && (i+3*cell.Y+step)%5==0;
+                            fog.Observe(cell.X,cell.Y,step==0 ? SeenTerrain.Sand :
+                                surfaces[(cell.X/3+cell.Y/2+step*3+visit)%surfaces.Length]);
+                        }
+                        fog.Present(zone);
+                        using var reference=new PeatWorksFog(parent.transform,null,atlas);
+                        reference.Begin(zone);
+                        grades.SetValue(reference,null);
+                        reference.Present(zone);
+                        var expected=(Color32[])pixels.GetValue(reference);
+                        var actual=(Color32[])pixels.GetValue(fog);
+                        for (int i=0;i<expected.Length;i++)
+                        {
+                            var a=actual[i];
+                            var e=expected[i];
+                            if (a.r!=e.r || a.g!=e.g || a.b!=e.b || a.a!=e.a)
+                                Assert.Fail($"Visit {visit}, step {step}, pixel {i} expected {e} and got {a}.");
+                        }
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void WalkingFringeMatchesFreshSightIncludingEdgesAndRememberedJoins(bool cave)

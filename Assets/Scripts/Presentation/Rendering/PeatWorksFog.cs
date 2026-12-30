@@ -31,6 +31,7 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
         private readonly BeatingRelief flats;
+        private SaltMemory saltMemory;
         private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
 
@@ -67,12 +68,20 @@ namespace CavesOfOoo.Rendering
             summit = PeatWorksRelief.SummitOf(zone);
             verge = OverwritVerge.For(zone);
             legacy = zone.LastSeenTerrain == null;
+            if (flats?.OpenFlats==true) saltMemory ??= new SaltMemory();
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
             Array.Fill(drawn,-1);
         }
 
         internal void Hide() { if (layer) layer.enabled = false; }
+
+        // Only for a neighbor added by the join radius. A hidden cell has
+        // no live material joins. Its remembered edges are still painted
+        // in Present using the adjacent last-seen surfaces.
+        internal bool StayedHidden(int index, Cell cell) =>
+            !firstPass && !legacy && cell is { IsVisible:false } &&
+            visibility[index]==State(cell);
 
         // Wait until every visible cell has published its surface. A join
         // between observations must not depend on the order they were drawn.
@@ -324,6 +333,11 @@ namespace CavesOfOoo.Rendering
                 if ((delta & inputs) == 0) continue;
                 int lit=Pattern(mask,vertical,horizontal,Sight);
                 int dark=Pattern(mask,vertical,horizontal,Unknown);
+                if (state==Memory && dark==0 && saltMemory!=null && flats.OpenFlats)
+                {
+                    saltMemory.Paint(this,frame,lit,start,firstX,firstY);
+                    continue;
+                }
                 for(int row=firstY; row<firstY+H/2; row++)
                 for(int col=firstX; col<firstX+W/2; col++)
                 {
@@ -355,6 +369,58 @@ namespace CavesOfOoo.Rendering
                     float detail = 1-deep;
                     pixels[at] = new Color32((byte)(red+(2*p.r+grey)*detail/12+haze),
                         (byte)(19+(2*p.g+grey)*detail/10+haze),(byte)(blue+(2*p.b+grey)*detail/10+haze),255);
+                }
+            }
+        }
+
+        // Away from unexplored ground, detail is exactly 1. Only the
+        // remembered frame and a small integer veil contribute to the final
+        // opaque pixel. Cache those fixed grades for the open-country atlas.
+        // Named and underground sheets can use the same frame numbers.
+        private sealed class SaltMemory
+        {
+            const int Slots=512, Area=W*H, Clouds=12;
+            readonly int[] keys=new int[Slots];
+            readonly Color32[] grades=new Color32[Slots*Area];
+            readonly byte[] haze=new byte[16*Area*Clouds];
+
+            internal SaltMemory()
+            {
+                for (int i=0;i<coverage.Length;i++)
+                for (int cloud=0;cloud<Clouds;cloud++)
+                    haze[i*Clouds+cloud]=(byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
+            }
+
+            int Grade(BeatingRelief atlas,int frame)
+            {
+                int slot=frame&(Slots-1);
+                int offset=slot*Area;
+                if (keys[slot]==frame+2) return offset;
+                for (int y=0;y<H;y++)
+                for (int x=0;x<W;x++)
+                {
+                    Color32 p=frame<0 ? new Color32(47,58,67,255) : atlas.MemoryPixel(frame,x,y);
+                    int grey=(p.r+2*p.g+p.b)/4;
+                    grades[offset+y*W+x]=new Color32((byte)(27+(2*p.r+grey)/12),
+                        (byte)(19+(2*p.g+grey)/10),(byte)(39+(2*p.b+grey)/10),255);
+                }
+                keys[slot]=frame+2;
+                return offset;
+            }
+
+            internal void Paint(PeatWorksFog fog,int frame,int lit,int start,int firstX,int firstY)
+            {
+                int offset=Grade(fog.flats,frame);
+                for (int y=firstY;y<firstY+H/2;y++)
+                {
+                    int at=start+y*Width+firstX;
+                    int i=y*W+firstX;
+                    for (int x=0;x<W/2;x++,i++,at++)
+                    {
+                        var p=grades[offset+i];
+                        int lift=haze[(lit+i)*Clouds+fog.billows[at]];
+                        fog.pixels[at]=new Color32((byte)(p.r+lift),(byte)(p.g+lift),(byte)(p.b+lift),255);
+                    }
                 }
             }
         }

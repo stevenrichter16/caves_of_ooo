@@ -1614,10 +1614,16 @@ namespace CavesOfOoo.Rendering
             // same surface need not clear and republish identical tiles. A fresh
             // main or background paint always supersedes the old snapshot.
             _reuseSurfaceLayers = sameSurface && SurfaceReliefActive;
+            bool walkingFlats = _reuseSurfaceLayers && _tintOnly!=null &&
+                _collectWorks==zone && DrawingOpenFlats;
             foreach (int key in _incrScratch)
             {
                 int zx = key % Zone.Width;
                 int zy = key / Zone.Width;
+                // Never skip the changed cell itself, a disclosure, an
+                // upper-level update or the edge of the fog sheet.
+                if (walkingFlats && !dirtyKeys.Contains(key) &&
+                    _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
                 if (_reuseSurfaceLayers)
                 {
