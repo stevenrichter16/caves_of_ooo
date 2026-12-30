@@ -43,6 +43,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-30, Batch C.** A synchronized outline can still change the apparent anatomy. In [the close views](ArtReviews/Wildlife/C/Studies/C4/Adjacent.png) the first frog stroke joins two identical greens at (2,21) and (2,22). The second stroke retains a dark separator. Compare both contact and release before recoloring the animal. In [summit cloud](ArtReviews/Wildlife/C/Studies/C4/Stone/Summit.png) the Sari Snake needed a stronger standing profile before the first animation. The exposure mask follows a living visible owner. These are measured study findings. No user verdict is recorded.
 
+- **Study · 2026-12-30, paired readings.** In [the seven C proposals](ArtReviews/Wildlife/C/Studies/Next/Pairs/README.md), a darker ankle reduced local color overlap yet joined the Magpie’s claw and bill. The Reedfrog’s first oil stroke regained a dark separator but lost reach. Compare working distance and the point of contact at the same time. These observations are source critique only. No proposal was approved.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

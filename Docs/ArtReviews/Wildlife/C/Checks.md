@@ -67,4 +67,41 @@ The study selector stayed off during five longer observations at the staged mark
 | Magpie | 56 | Mud rake | 57 | One-eyed appraisal | 75 |
 | Reedfrog | 68 | Split blink | 108 | Midge flick | 12 |
 
-The [short pairs](InContext.mp4) include neighboring animals, changed light and actual traveler proximity. Ten crowded scenes gave 720 poses. Five at dusk and five at night gave 360 each. All returned to rest. Facing checks held each marked action at its middle pose in South, East, North and West. The player read all twenty requested directions and cleared each action at the same tick. The art keeps its authored orientation. These are not four separate directional sets.
+The [short pairs](InContext.mp4) include neighboring animals, changed light and actual traveler proximity. Ten crowded scenes gave 720 poses. Five at dusk and five at night gave 360 each. All returned to rest. Facing checks held each marked action at its middle pose in South, East, North and West. The player read all twenty requested directions and cleared each action at the same tick. One set of authored views covers the four directions.
+
+[Watch all five ordinary sequences together](Intervals.mp4). Each strip follows one actor at the staged location, with the gesture selected by normal scheduling. The green portions mark occupied animation time. The first frame of the two full reels and the first frame of this timing reel come from separate launches.
+
+The verification tables contain **8,176 direct pose samples** from the main route, regional shots, adjacency, crowded shots, night, dusk, ordinary intervals and 180 extra samples using the normal zoom control on the same native bodies. Direction, damage, wet-state and save checks have their own records. The scope does not imply an exhaustive test of every weather pattern or weapon.
+
+## Movement and saves
+
+The walking route took four paid steps per species. The Viper and Scorpion started pursuing on the first step. The Sari Snake, Magpie and Reedfrog held a pose for a player-only step while their own positions and intent stayed unchanged. Their next movement released the idle. Neither the vacated cell nor an actively pursuing actor kept that pose. This second field visit used a west-facing Magpie at (15,16). The separate first-sighting and save records used the south-facing bird at (17,18).
+
+Five independent save and load checks restored the resident’s identity, zone, position and tick without a study property. A further compatibility test staged the five species together in 11.3.0 on `3604e522c`, saved at tick 3610 with the traveler at (23,14), and loaded the same file in both players. That file stayed in an isolated game root. Its SHA-256 was `6b9f4582337cfd7e3c0d53f21ddc7e90fe7be10874908f6dd012e4b607f761bf`.
+
+On the first read the Sari Snake matched the staged bytes exactly. The original loader and C4 each filled eight previously blank nested identity fields on the other four actors. These were fangs on the Viper, sting on the Scorpion and fist on the Magpie and Reedfrog. Each pair received distinct generated IDs. Every other serialized field agreed. The new player saved during an ordinary gesture, then reloaded all five actors at rest. This time **all five matched exactly**. All five subsequently played a natural action and returned. No study key or changed clock persisted. No user save was opened.
+
+## Nearest lookalikes
+
+[Compare the two occupied cells](Sheets/NeighborsAtRest.png). Put Wardline at (42,11) on the Sari Snake mark and Glass Scorpion at (43,12) on the Scorpion mark. C4 recorded 36 consecutive samples of each at tick 3610. Both kept their own standing art throughout. Neither selected a new gesture sheet. Weather phase can vary between launches. The seed, marks, logical facing, weather flags, counts and full lists of surrounding residents matched both films.
+
+In the native 16×24 mask Wardline and the old Sari Snake differed at two of 384 positions. [The C4 mask](Studies/C4/Technical.md) differs at 83. The open throat and long lower return are visible before movement. Glass Scorpion has a short horizontal spread of blue arms below two dark points. The sand resident carries a copper arc over its back. The high point can still suggest a head to a first-time viewer. These 72 comparison samples are additional to the 8,176 action observations.
+
+## Frame times
+
+[Download the measurements, pose records and test index](Measurements.zip) · [Reproduce the standard route](../../../../Tools/FrameStudy/README.md)
+
+**Only the control has a clean timing run.** The standalone C0 player used the five 1280×800 film marks at normal zoom. After settling, it ran 31 seconds per scene with the tick fixed. The capture and profiler were off. Each scene matched the recorded roster and positions. The original Sari Snake and Scorpion used their original standing art. The statistics include waits. Percentiles use nearest rank.
+
+| Control | Frames | Mean FPS | Median ms | p95 ms | p99 ms | Worst ms | >16.67 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Viper | 3,720 | 119.97 | 8.328 | 8.933 | 9.184 | 16.747 | 1 |
+| Sari Snake | 3,719 | 119.97 | 8.327 | 8.974 | 9.178 | 16.523 | 0 |
+| Scorpion | 3,714 | 119.77 | 8.332 | 8.749 | 9.228 | 16.843 | 1 |
+| Magpie | 3,714 | 119.77 | 8.332 | 8.461 | 8.84 | 16.118 | 0 |
+| Reedfrog | 3,716 | 119.84 | 8.332 | 8.43 | 8.862 | 13.387 | 0 |
+| All five | 18,583 | 119.86 | 8.331 | 8.771 | 9.159 | 16.843 | 2 |
+
+The archive includes the five raw control CSVs and the observation times under `ControlOnly`. An observer checked about every two seconds for another local Frame Study player or batch-mode Unity launch. That check cannot rule out all background work. It did detect concurrent processes on the other launches. Exclude each affected run in full. Their start, end and first and last overlap timestamps are in `Excluded.csv`.
+
+**C4 pacing remains unverified.** Do not infer the candidate's speed from footage, the baseline or the earlier Batch B build. Repeat all five scenes in a quiet window and compare the 1920×1080 thirteen-scenario route with the same pacing. Report the 40 paid steps separately. The [prior route](../B/Checks.md#frame-times) missed 60 Hz during travel. Keep that issue open even when stationary play is smooth.

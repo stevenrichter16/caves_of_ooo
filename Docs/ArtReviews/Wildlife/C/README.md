@@ -1,8 +1,8 @@
 # Wildlife C · From sun-warmed stone to reed beds
 
-[Play the comparison](Comparison.mp4) · [Before](Before.mp4) · [After](After.mp4) · [In context](InContext.mp4) · [Night and regional bodies](Variants.mp4)
+[Play the comparison](Comparison.mp4) · [Before](Before.mp4) · [After](After.mp4) · [In context](InContext.mp4) · [Ordinary timing](Intervals.mp4) · [Night and regional bodies](Variants.mp4)
 
-[First look at 1×](Studies/C4/Field/00.png) · [Unlabeled lineup](Sheets/Unlabelled.png) · [Matched scenes](Sheets/Comparison.png) · [Silhouettes and values](Sheets/Profiles.png) · [Fifty actions](Motion.md) · [Player checks](Checks.md) · [Revisions](Iteration.md)
+[First look at 1×](Studies/C4/Field/00.png) · [Unlabeled lineup](Sheets/Unlabelled.png) · [Matched scenes](Sheets/Comparison.png) · [Silhouettes and values](Sheets/Profiles.png) · [Lookalikes at rest](Sheets/NeighborsAtRest.png) · [Fifty actions](Motion.md) · [Player checks](Checks.md) · [Revisions](Iteration.md)
 
 Try the first look before reading the labels. Where is the head, which part moves, and how far does it reach? In the full recordings each animal gets 30 seconds. The original ten pilot animals ended at W10. The user asked to continue to C. I selected five more residents from recorded encounters. They had standing art but no named gesture sets. This batch adds fifty actions while preserving the original hundred.
 
@@ -94,3 +94,17 @@ At 02:00 watch the left flank below the eyes. The first stroke is longer and its
 | Identity | 9 | The nearly hidden body rises on straightening arms. The broad ivory lip and alternating pads contrast with the taller Gin Frog. |
 | Contrast | 8 | The [tongue clears the hood](Studies/C4/Hood.png) in rain. The outer feet are softer on clouded stone and dark peat. |
 | Lore | 8 | The web tends an oily thigh, a detail tied to the peat cutters’ lamp oil. Without the glint the motion can read as general washing. |
+
+## Technical integration
+
+**All five remain in progress.** The integration column covers the running player. The [technical review](Studies/C4/Technical.md) covers sheet and owner selection. The [gameplay record](Checks.md) separates ordinary encounters, interactions, save checks and timings. Motion and continuity checks passed in the scenes listed below. The remaining 1920×1080 route needs paired timings on these exact builds before awarding integration scores. See [timing status](Checks.md#frame-times).
+
+| Subject | Integration | Observed in C4 |
+| --- | ---: | --- |
+| W11 | Unverified | A wild Viper entered pursuit on the first paid step. Its old cell immediately released the pose. The night variation returned to the original field body. |
+| W12 | Unverified | The animal held its pose through a player-only step and switched to its own Sari body when pursuit began. Wardline in the same location kept its own art. |
+| W13 | Unverified | The first paid step interrupted Comb the foreleg at pose 16. The old cell showed the underlying surface. The original five-frame standing cycle remained available. |
+| W14 | Unverified | Wet plumage displaced pose 17 at three times of day. On drying, the gesture restarted from 0 and finished. The standing bird stayed visible on the first step it took. |
+| W15 | Unverified | The marsh actor relinquished the pose when it moved. A Sima Steward took the cell without inheriting the frog’s pose. Both tested save paths restored the correct animal. |
+
+The [next five trials](Iteration.md#proposals-after-c4) are proposals for a later session. They are separate from the scored C4 films and sheets.

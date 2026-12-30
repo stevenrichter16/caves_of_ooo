@@ -47,8 +47,12 @@ The first eight pairs in the 48-second field film compare C1 `c97b95f45` and C4 
 
 These are isolated drawings. They do not appear in the C4 gameplay, and they carry no approval.
 
+- [W11 · Hook the tail](Studies/Next/Leading/README.md). Settle the head before the tip folds in. Check for a false second head in the held curl.
 - [W12 · Litter test](Studies/Next/Stone/README.md). Draw in the taper and opening of the tongue in sequence. The low sample needs daylight between the fork and the front of the coil.
 - [W13 · The brushing heel and shield](Studies/Next/Sting/README.md). Anchor both sides below the raised claws and bring the heel up before the point moves across it. Compare against the unchanged Dust hollow and Tail uncoils.
+- [W14 · Cheek scratch](Studies/Next/Leading/README.md). Carry the dark ankle across the breast and open more space after each brush. Preserve the planted peck.
 - [W15 · A separate hand and an open web](Studies/Next/Drum/README.md). Keep the front hand clear of the hind toe. Move the oil glint down the thigh and bend the lifted shank outside the brow. Check against the existing Face wash.
 
-Repeat the failed moments in the player, including live weather and the traveler on either side. Use fresh first impressions before adopting any revision. W11’s small tail hook and W14’s short cheek scratch remain candidates for focused trials. Preserve the passing controls.
+Repeat the failed moments in the player, including live weather and the traveler on either side. Use fresh first impressions before adopting any revision. Preserve the passing controls.
+
+[Compare the seven proposed changes without labels](Studies/Next/Pairs/README.md). Each drawing is shown alongside C4 at native size. The row order changes from one pair to the next.
