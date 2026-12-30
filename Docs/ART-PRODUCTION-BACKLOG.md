@@ -6,11 +6,11 @@ This is the handoff between production sessions. Read the [director's workflow](
 
 | Field | Current value |
 | --- | --- |
-| Scope | Original ten-creature pilot (A and B), extended by the user to Batch C (five further wildlife subjects) |
+| Scope | Original ten-creature pilot (A and B), followed by C and D at the user's direction. Use five wildlife subjects per group. |
 | Starting point | Fetched `origin/main` at `c2bdd13ecbe874cb560cbcd47f0401ed2c538fde` on 2026-12-29. Baseline for A and B. C starts at pilot checkpoint `3604e522c`. |
 | Production branch | `art/wildlife-pilot` in a separate full worktree. Resume from its newest checkpoint. |
-| Progress | **A active. All three batches received a first pass.** All 15 rows are still in progress. No candidate has user approval. |
-| Next action | A resumed 2026-12-30 at 01:15:26 UTC. Switch to B by 03:15:26 UTC if unfinished. Repeat gameplay on the shared renderer, publish A’s complete review and address any new weaknesses. Then continue forward through B and C. |
+| Progress | **A active until 02:31 UTC, then D.** The 15 A–C rows received a first pass. No candidate has user approval. |
+| Next action | The user specified one hour for A from 2026-12-30 01:31:05 UTC. Finish its review on the shared renderer and apply the [lessons](ArtReviews/Wildlife/Lessons.md) from B and C. Switch to D by 02:31:05 UTC, leaving any open work marked Still in progress. Select D from unfixed encounters and give it a first pass before revisiting any previous batch. |
 | Last checkpoint | [C4 player and save checks](ArtReviews/Wildlife/C/Checks.md) in `bb545081f`. [C4 films and field studies](ArtReviews/Wildlife/C/Studies/C4/README.md) on `79e8bd43e`. [C2 revisions](ArtReviews/Wildlife/C/Studies/C2/README.md) on `336561af8`. [C1 controlled and natural checks](ArtReviews/Wildlife/C/Studies/README.md) on `c97b95f45`. [B3 films and B4 interaction retest](ArtReviews/Wildlife/B/README.md) on builds `163efb2f9` and `52d2df405`. [A11 films and studies](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) on `b475fdee7`. |
 
 The first ten creatures already have **100 named idle behaviors**. Review the existing art and improve the weakest reads. Keep working poses and check for regressions across each creature's ten behaviors. For C, capture existing rest and any active animation before developing the same ten-gesture format. Each row gives a specific question for the first viewing. It does not assert a defect.
@@ -21,7 +21,7 @@ The first ten creatures already have **100 named idle behaviors**. Review the ex
 
 **Rotation · 2026-12-30.** The first C window ended at 01:15:26 UTC, before the 01:16:55 UTC limit. The [C4 review](ArtReviews/Wildlife/C/README.md) covers all 50 new gestures. The 27 older textures and 100 earlier actions are intact. Four timing attempts overlapped other Unity work, two on each build. Only the separate successful control is reported. Rerun the five C4 scenes, standard route and full-paint comparison on returning to C. Do not use these data as a candidate speed claim.
 
-**A handoff.** The [A11 record](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) remains the last full film. The interrupted retake is excluded. Pending checks on the shared renderer include normal idles, pursuit, feeding, neighbors, reentry, saving, pacing and the complete review package.
+**A handoff.** The [A11 record](ArtReviews/Wildlife/A/Iteration.md#low-gecko-and-field-fly-in-play) preceded the shared renderer changes in B and C. A resumed at 01:15:26 UTC. The earlier interrupted retake is excluded. Preserve the new A13 film, pursuit, feeding, neighbors, reentry, saving and pacing records. The user requested a reusable account of causes, corrections and retests on each pass.
 
 **B handoff.** The [B4 review](ArtReviews/Wildlife/B/README.md), [measured route](ArtReviews/Wildlife/B/Checks.md#frame-times) and [50-action guide](ArtReviews/Wildlife/B/Motion.md) are ready. The second route overlapped an unrelated Unity process and was discarded. Finish the repeated route independently of footage. On returning to B, test the [raised seed release, hooked grip, far wrist and fly approach](ArtReviews/Wildlife/B/Studies/README.md#focused-alternatives-after-the-adjacent-web-check) at native scale with a new viewer. Keep the passing howl and moth gestures as controls. Repeat the ordinary, neighbor, save and performance checks on any new build before closing the rows.
 

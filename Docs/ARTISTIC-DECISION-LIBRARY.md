@@ -45,6 +45,12 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 - **Study · 2026-12-30, paired readings.** In [the seven C proposals](ArtReviews/Wildlife/C/Studies/Next/Pairs/README.md), a darker ankle reduced local color overlap yet joined the Magpie’s claw and bill. The Reedfrog’s first oil stroke regained a dark separator but lost reach. Compare working distance and the point of contact at the same time. These observations are source critique only. No proposal was approved.
 
+## Lessons to carry into the next batch
+
+**Workflow direction · 2026-12-30.** The user asked us to record what we learn and what led to mistakes across sprites and batches. Before drawing, check the [wildlife field notes](ArtReviews/Wildlife/Lessons.md). As cases arise, record what a player could misread, what caused it, the alternative that helped or failed, and how to recreate the check. Keep a possible explanation distinct from a measured cause. These are production observations. Reserve the decision table for explicit user feedback.
+
+**Workflow direction · 2026-12-30, 01:31 UTC.** Give A a further hour and then move directly to D. Record progress and preserve open questions at the switch. Subsequent batches retain the two-hour limit until the user changes it.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.
