@@ -260,9 +260,13 @@ namespace CavesOfOoo.Rendering
                     * (1 - Smooth(1.36f,1.92f,beat));
                 actorX = R(Feet.x + step.x * plant);
                 actorY = R(Feet.y + step.y * plant);
+                if (strikingStone && target.y <= Feet.y) actorY = Mathf.Max(actorY, 43);
                 var pivot = new Vector2(actorX, actorY);
                 shoulder = pivot + Socket(style, meleePhase, false);
                 farShoulder = pivot + Socket(style, meleePhase, true);
+                // Dip the leading shoulder inside the coat on the low
+                // punch. The soles stop short of the projected stone edge.
+                if (strikingStone && fist && target.y <= Feet.y) shoulder.y -= plant;
 
                 // Anticipation and recovery ease into each other. On release
                 // the grip leads the tip and the blade accelerates to contact.
@@ -489,6 +493,7 @@ namespace CavesOfOoo.Rendering
             // electrical discharge and embers have no visible life on a miss.
             void MeleeDebris(MeleeWeaponVisual v, Vector2 target, float aim, float u, bool metal)
             {
+                if (strikingStone) return;
                 float t = (u - v.Contact) / .31f;
                 if (t >= 1) return;
                 bool blunt = v.Motion is MeleeMotion.UnarmedStrike or MeleeMotion.BluntSwing or MeleeMotion.HammerSmash;

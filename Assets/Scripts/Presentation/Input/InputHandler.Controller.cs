@@ -396,7 +396,7 @@ namespace CavesOfOoo.Rendering
                 { ExecuteAttackOnNPC(target); return; }
             foreach (var target in cell.Occupants)
                 if (DestructionSystem.IsBreakable(target))
-                { DestructionSystem.StrikeStructure(target, PlayerEntity, CurrentZone, _combatRng); EndTurnAndProcess(); return; }
+                { StrikeStructureWithFeedback(target); EndTurnAndProcess(); return; }
             MessageLog.Add("Nothing there to strike.");
         }
 

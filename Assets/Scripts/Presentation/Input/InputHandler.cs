@@ -1205,8 +1205,7 @@ namespace CavesOfOoo.Rendering
                     // Melee-bypass fix: through the TakeDamage seam,
                     // so the hearth's war (and every other prop
                     // listener) sees a sword the same as a spell.
-                    DestructionSystem.StrikeStructure(
-                        blockedBy, PlayerEntity, CurrentZone, _combatRng);
+                    StrikeStructureWithFeedback(blockedBy);
                     EndTurnAndProcess();
                     return;
                 }
@@ -3793,8 +3792,7 @@ namespace CavesOfOoo.Rendering
                 // the ONLY guarded action until the playtest found the
                 // others weren't.
                 // Melee-bypass fix: same seam as bump-to-break.
-                DestructionSystem.StrikeStructure(
-                    target, PlayerEntity, CurrentZone, _combatRng);
+                StrikeStructureWithFeedback(target);
                 EndTurnAndProcess();
                 _inputState = _worldActionMenuReturnState;
                 return;

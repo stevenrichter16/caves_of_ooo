@@ -384,8 +384,10 @@ namespace CavesOfOoo.Rendering
             /// the traveler's foot pivot at (76, 44).
             /// </summary>
             internal void MeleeFrame(int x, int y, MeleeWeaponVisual v, float u, bool landed = true, bool metal = false, bool north = false,
-                MeleeImpact impact = default, int facing = 1)
+                MeleeImpact impact = default, int facing = 1, StoneBlow stone = StoneBlow.None)
             {
+                strikingStone = stone != StoneBlow.None;
+                landed |= strikingStone;
                 back.Clear();
                 front.Clear();
                 lean = 0f;
@@ -404,7 +406,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var direction = (target - Feet - Vector2.up * (v.IsOverhead ? 19 : 11)).normalized;
                     impact = new MeleeImpact(u, direction, north,
-                        metal ? ThrustMaterial.Metal : ThrustMaterial.Flesh, MeleeImpact.Blood(null), v);
+                        strikingStone ? ThrustMaterial.Other : metal ? ThrustMaterial.Metal : ThrustMaterial.Flesh, MeleeImpact.Blood(null), v);
                 }
                 if (v.IsOverhead) OverheadFrame(target, v, impact, facing, landed);
                 else if (v.IsMace) MaceFrame(target, v, u, impact, facing, landed);
@@ -412,7 +414,12 @@ namespace CavesOfOoo.Rendering
                 else if (v.IsSpear) SpearFrame(target, v, impact, facing, landed);
                 else if (landed && v.IsThrust) DaggerFrame(target, v, impact, facing);
                 else ArticulatedMelee(target, v, u, landed, impact, facing);
-                if (landed && v.IsThrust && v.Element != MeleeElement.None && u >= v.Contact)
+                if (strikingStone)
+                {
+                    Spall(x, y, (u - v.Contact) / (1 - v.Contact), stone == StoneBlow.Break);
+                    strikingStone = false;
+                }
+                else if (landed && v.IsThrust && v.Element != MeleeElement.None && u >= v.Contact)
                     ThrustElement(v, impact, target, facing);
                 back.Flush();
                 front.Flush();
