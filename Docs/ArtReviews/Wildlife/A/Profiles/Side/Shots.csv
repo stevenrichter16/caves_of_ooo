@@ -1,0 +1,11 @@
+label,id,start,event,facing,result,damage,firstChange,bodyFrame,restFrame,restMs,idleFrame,idleMs
+01W,ReedbackGrazer,0.0,0.166267,West,damage,2,18,18,27,100.62,30,150.638
+01E,ReedbackGrazer,0.775217,0.93315,East,damage,2,52,18,28,100.269,32,142.05
+02W,Furrowstalker,1.4836,1.650383,West,damage,4,18,18,29,100.32,34,142.058
+02E,Furrowstalker,2.200783,2.3591,East,damage,4,,18,28,100.007,33,141.633
+03W,GinFrog,2.9091,3.075783,West,damage,2,,18,28,108.297,32,141.649
+03E,GinFrog,3.625767,3.792433,East,damage,2,,18,29,108.026,33,150.013
+04W,Riverwarden,4.404983,4.571517,West,damage,7,,18,28,100.082,32,141.796
+04E,Riverwarden,5.179967,5.404983,East,damage,7,18,18,27,107.574,31,150.007
+05W,PrickleBrowGecko,6.113233,6.279767,West,damage,3,18,18,29,100.025,34,141.673
+05E,PrickleBrowGecko,6.821433,7.046433,East,damage,3,,18,27,116.637,29,141.656

@@ -36,6 +36,14 @@ Use these observations before drawing the next animal. Follow each link to see t
 | A readable resting pose weakens a moving limb. | The flatter gecko profile added a toe projecting back under the chest. At pose 11 in the crouch, a [four-pixel opening fell to one](A/Studies/Fourteen/Read/Review.md#evidence-limits). | Check the space between the feet in a crouch, on the first landing and during a scratch. Compare the closest pair in the dark as well as the standing mask. Keep the improved heel clearance as a separate constraint. |
 | A bright tip looks like a heel. | At peaks 11 and 20 of the short curl the tip touched the heel along an edge while it touched its own shaft only diagonally. | Draw the forms separately and label which edge belongs to which joint. [Lowering the tip](A/Studies/Thirteen/Body/Tip.png) fixed the connection. Retest both the fly and the neighboring animal. The first correction had left a diagonal contact with the fly. |
 
+## Profiles and attacks
+
+| Mistake | What exposed it | Reusable check |
+| --- | --- | --- |
+| Treat every texture as right-facing. | The [common grazer and Field grazer](A/Profiles/Study/Rest-pairs.png) point opposite ways. A horizontal flip of the Gin Frog still showed both eyes frontally. | Mark the snout, striking edge and feet on each actual source. Store the observed world side per creature. Derive reflection per variant and check the eyes and outline after repaint. |
+| Count a damage number as visible contact. | In [ten recorded attacks](A/Profiles/Before/README.md) the traveler recoiled while every attacking tile stayed still. The first moving trial then started with a load on the damage frame. | Compare event time, first movement, nearest edge, the first target response and release in the same shot. If the notification already means contact, use a contact-led drawing or an earlier existing cue. Never delay a damage roll. |
+| Give a heavy jaw and a springing hunter the same jump. | Their bottom rows moved up together in [the second options](A/Profiles/Study/Attacks.md). The caiman appeared light despite its gape. | Plot the support row and eye through the strike. Keep the heavy hinge low and check foot continuity. Blink after contact. |
+
 ## Handoff
 
 Append a case when a new observation changes the way the next creature should be drawn or tested. Include the original clue, the evidence for the cause, what was kept or rejected, the exact retest and anything still unresolved. Keep test setup failures separate from an art defect. Link the specific build in the batch review and carry unresolved work in the [backlog](../../ART-PRODUCTION-BACKLOG.md).

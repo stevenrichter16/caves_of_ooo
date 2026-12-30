@@ -1,0 +1,11 @@
+run,label,species,zone,seed,dx,dy,facing,outcome,hpLoss,guard,trigger,actorChange,nonFlipChange,actorFinalStable,travelerHurt,travelerIdle,firstM00,finalM00,elapsedMs,captureWallMs,changes,videoStart,videoTrigger
+attack-west,01W,ReedbackGrazer,Overworld.11.3.0,2,-1,0,West,damage,2,,18,18,52,57,18,30,1.0,-1.0,766.595,766.411,18 52 57,0,18
+attack-east,01E,ReedbackGrazer,Overworld.11.3.0,2,1,0,East,damage,2,,18,52,52,57,18,29,1.0,1.0,816.667,816.545,52 57,78,96
+attack-west,02W,Furrowstalker,Overworld.11.3.0,2,-1,0,West,damage,4,,18,18,18,42,18,32,1.0,-1.0,724.986,724.76,18 20 22 25 27 30 32 35 37 40 42,156,174
+attack-east,02E,Furrowstalker,Overworld.11.3.0,2,1,0,East,damage,4,,18,18,18,42,18,32,1.0,1.0,766.684,766.765,18 20 22 25 27 30 32 35 37 40 42,234,252
+attack-west,03W,GinFrog,Overworld.16.8.0,2,-1,0,West,damage,2,,18,18,,,18,33,1.0,-1.0,708.368,708.368,18,312,330
+attack-east,03E,GinFrog,Overworld.16.8.0,2,1,0,East,damage,2,,18,,,,18,30,1.0,1.0,841.664,841.925,,390,408
+attack-west,04W,Riverwarden,Overworld.16.8.0,65,-1,0,West,damage,7,,18,18,18,42,18,33,1.0,1.0,766.138,766.906,18 20 22 25 27 30 32 35 37 40 42,468,486
+attack-east,04E,Riverwarden,Overworld.16.8.0,65,1,0,East,damage,7,,18,18,18,42,18,30,1.0,-1.0,858.356,858.24,18 20 22 25 27 30 32 35 37 40 42,546,564
+attack-west,05W,PrickleBrowGecko,Overworld.2.3.0,2,-1,0,West,damage,3,,18,18,18,42,18,30,1.0,-1.0,859.078,858.353,18 20 22 25 27 30 32 35 37 40 42,624,642
+attack-east,05E,PrickleBrowGecko,Overworld.2.3.0,2,1,0,East,damage,3,,18,18,18,42,18,31,1.0,1.0,866.684,865.895,18 20 22 25 27 30 32 35 37 40 42,702,720

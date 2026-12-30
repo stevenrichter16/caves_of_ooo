@@ -1,5 +1,9 @@
 # Wildlife A · From the furrows to the river
 
+[Current attack review](Profiles/README.md) · [Left and right in gameplay](Profiles/Side/Compare.mp4)
+
+## Earlier idle audit
+
 [Play the comparison](Comparison.mp4) · [Original game](Before.mp4) · [Revised game](After.mp4) · [Last two corrections](Studies/Fourteen/Changes.mp4)
 
 Each main film runs **2 minutes 30 seconds**. The traveler stands three cells to the left of the animal at normal zoom. The player cycles ten three-second gestures per animal, in the same order before and after. Use the [uncaptioned lineup](Sheets/Unlabelled.png) before opening the [five matched scenes](Sheets/Comparison.png) or [silhouettes and values](Sheets/Profiles.png).

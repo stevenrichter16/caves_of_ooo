@@ -53,6 +53,8 @@ Use these decisions alongside the [sprite and animation standards](SPRITE-AND-AN
 
 **Study · 2026-12-30, A14.** An improved still can close a gap in motion. Compare the stance at the deepest brace and first landing as well as at rest. The [new contact notes](ArtReviews/Wildlife/Lessons.md#corrections-from-the-return-to-a) also separate a missing particle from a hidden one, and a crop staging error from a weak drawing. Preserve the failed frame or setup beside the retest. There is no new user verdict.
 
+- **Direction · 2026-12-30, 02:16 UTC.** The user limited current creature animation work to attacks and requires creatures to face left or right only. Keep vertical and diagonal target cells in gameplay. Display the last side on a vertical move and use the horizontal component on a diagonal. The [A profile comparison](ArtReviews/Wildlife/A/Profiles/README.md) records the working interpretation. Existing non-attack work is parked. This instruction grants no aesthetic approval.
+
 ## Record the next decision
 
 After explicit feedback, append a short entry below. State which exact version the user saw and which detail changed. If it supersedes a decision, link the older entry and narrow its scope. Keep reviewer hypotheses, failed experiments and pending work in the [backlog](ART-PRODUCTION-BACKLOG.md). Promote a preference into the standards only when the user intends it to apply more broadly.

@@ -1,0 +1,192 @@
+{
+  "GinFrog": {
+    "size": [
+      16,
+      16
+    ],
+    "right": [
+      "................",
+      "................",
+      "................",
+      "................",
+      ".........tttt...",
+      "........tcssst..",
+      ".......tcmskkst.",
+      ".....ttccbskscct",
+      "..tttcbabcsssctt",
+      ".tcmcbattkkkkkt.",
+      "tmbbccbctmpmmt..",
+      "tbatbcactcmct...",
+      ".tcbaat.tctt....",
+      "..tcat...tct....",
+      ".tmcct....tmcct.",
+      "................"
+    ],
+    "left": [
+      "................",
+      "................",
+      "................",
+      "................",
+      "...tttt.........",
+      "..tsssct........",
+      ".tskksmct.......",
+      "tccsksbcctt.....",
+      "ttcssscbabcttt..",
+      ".tkkkkkttabcmct.",
+      "..tmmpmtcbccbbmt",
+      "...tcmctcacbtabt",
+      "....ttct.taabct.",
+      "....tct...tact..",
+      ".tccmt....tccmt.",
+      "................"
+    ],
+    "palette": {
+      "k": "141814ff",
+      "t": "1e201cff",
+      "a": "3f5345ff",
+      "b": "768a70ff",
+      "c": "a4b496ff",
+      "m": "d6dec8ff",
+      "s": "ffdf83ff",
+      "p": "fff3c0ff",
+      ".": "00000000"
+    },
+    "origin_in_32px_frame": [
+      8,
+      8
+    ],
+    "origin_in_16x24_cell": [
+      0,
+      4
+    ],
+    "new_mask_difference": 70
+  },
+  "GinFrog-Marsh": {
+    "size": [
+      16,
+      16
+    ],
+    "right": [
+      "................",
+      "................",
+      "................",
+      ".........####...",
+      "........#mwho#..",
+      ".......#mlh##h#.",
+      "......#mlgh#ohg#",
+      "....##lgghohhlh#",
+      "..##llgs#######.",
+      ".#mmlgl#hwwwh#..",
+      "#mlglmmg#wmwh#..",
+      "#lgsgggl#mmh#...",
+      ".#mlg##.#lg#....",
+      "..#lg#..#l#.....",
+      ".#hg#....#lo#...",
+      "#ohhh#....#ohh#."
+    ],
+    "left": [
+      "................",
+      "................",
+      "................",
+      "...####.........",
+      "..#ohwm#........",
+      ".#h##hlm#.......",
+      "#gho#hglm#......",
+      "#hlhhohggl##....",
+      ".#######sgll##..",
+      "..#hwwwh#lglmm#.",
+      "..#hwmw#gmmlglm#",
+      "...#hmm#lgggsgl#",
+      "....#gl#.##glm#.",
+      ".....#l#..#gl#..",
+      "...#ol#....#gh#.",
+      ".#hho#....#hhho#"
+    ],
+    "palette": {
+      ".": "00000000",
+      "#": "141826ff",
+      "m": "b9f58bff",
+      "h": "ffdf83ff",
+      "w": "fff8cbff",
+      "l": "5ab982ff",
+      "o": "e08434ff",
+      "f": "99c54cff",
+      "g": "306d58ff",
+      "s": "20343aff",
+      "c": "e4aa62ff"
+    },
+    "origin_in_32px_frame": [
+      8,
+      11
+    ],
+    "origin_in_16x24_cell": [
+      0,
+      7
+    ],
+    "new_mask_difference": 94
+  },
+  "GinFrog-Marsh-Night": {
+    "size": [
+      16,
+      16
+    ],
+    "right": [
+      "................",
+      "................",
+      "................",
+      ".........####...",
+      "........#mwho#..",
+      ".......#mlh##h#.",
+      "......#mlgh#ohg#",
+      "....##lgghohhlh#",
+      "..##llgs#######.",
+      ".#mmlgl#hwwwh#..",
+      "#mlglmmg#wmwh#..",
+      "#lgsgggl#mmh#...",
+      ".#mlg##.#lg#....",
+      "..#lg#..#l#.....",
+      ".#hg#....#lo#...",
+      "#ohhh#....#ohh#."
+    ],
+    "left": [
+      "................",
+      "................",
+      "................",
+      "...####.........",
+      "..#ohwm#........",
+      ".#h##hlm#.......",
+      "#gho#hglm#......",
+      "#hlhhohggl##....",
+      ".#######sgll##..",
+      "..#hwwwh#lglmm#.",
+      "..#hwmw#gmmlglm#",
+      "...#hmm#lgggsgl#",
+      "....#gl#.##glm#.",
+      ".....#l#..#gl#..",
+      "...#ol#....#gh#.",
+      ".#hho#....#hhho#"
+    ],
+    "palette": {
+      ".": "00000000",
+      "#": "141826ff",
+      "m": "99ebcaff",
+      "h": "ffda82ff",
+      "w": "fff8cbff",
+      "l": "52a9a1ff",
+      "o": "e08434ff",
+      "f": "8ab473ff",
+      "g": "29616bff",
+      "s": "1b293fff",
+      "c": "d5925eff"
+    },
+    "origin_in_32px_frame": [
+      8,
+      11
+    ],
+    "origin_in_16x24_cell": [
+      0,
+      7
+    ],
+    "new_mask_difference": 94
+  }
+}
