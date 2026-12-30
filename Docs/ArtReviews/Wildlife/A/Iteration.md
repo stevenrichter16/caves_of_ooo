@@ -322,7 +322,7 @@ The wider clone suite recorded 2,078 passes of 2,082, no failures, one skip and 
 
 ## Low gecko and field fly in play
 
-[Matched gameplay](Comparison.mp4) · [Original world](Before.mp4) · [Revised world](After.mp4) · [Five scenes](Sheets/Comparison.png) · [Unlabelled native forms](Sheets/Unlabelled.png) · [Profiles](Sheets/Profiles.png)
+[Matched gameplay](Studies/Eleven/Comparison.mp4) · [Original world](Before.mp4) · [Revised world](Studies/Eleven/After.mp4) · [Five scenes](Studies/Eleven/Comparison.png) · [Unlabelled native forms](Studies/Eleven/Unlabelled.png) · [Profiles](Studies/Eleven/Profiles.png)
 
 Build `b475fdee7` carries the [low gecko](Studies/README.md#the-low-gecko) throughout the ten gestures and both crowded actions. In the [offline motion test](Studies/LowPoses.mp4) the prior shape is above the new one. In the [layer check](Studies/LowContacts.png) the open tail follows its prior path. Every hold across 432 poses matches the previous timing. Both compact strips have at least one clear pixel between the two animals across all 5,184 pairings of their poses. Some open actions can brush another animal's outline. In the source test against a resting copy, Nest Salute shared up to four body pixels on the left and two on the right. Display and Scratch shared up to two on the left. These are artificial maximum-contact tests.
 
@@ -347,3 +347,21 @@ A new reviewer saw five native gameplay stills. They then read 72 consecutive fr
 Before and after, all five maps matched for seed 65, clock 3610, camera, body cell, lighting, weather and population at the shot. At 1280×800 each animal submitted its 360 consecutive poses. Original film receipts stop at pose 359. Use separate post-reset samples to check release. After three further body steps in this build all five study keys read zero and the resting sprites returned. The full-size films and paired edit each decoded to 1,800 frames in 150 seconds. The expanded clone suite matched 2,082 tests with 2,078 passes, no failures, one skip and three inconclusive allocation-counter checks. A separate overlapping set passed all 108 tests with the positive controls working and no recorded managed allocations in the warmed moving-body and three regional loops.
 
 An extra crowded view jumped from step 69 to 73 while capturing the field grazer. Keep this failed recording out of any claim about uninterrupted playback. Repeat the whole crowd route. The full film and all four 360-pose regional recordings were continuous. Record the remaining checks separately before closing A.
+
+## Back in the field after B and C
+
+[A13 gameplay](Studies/Thirteen/After.mp4) · [Before and A13](Studies/Thirteen/Comparison.mp4) · [A13 field study](Studies/Thirteen/Field/FieldTrials.mp4) · [All fifty readings](Studies/Thirteen/Motion/Critique.md)
+
+The previous camera missed three samples of a crowded grazer. On returning, we repeated all seven crowd takes, including two complete 36-pose loops of that animal. All 504 selections matched. The 17 focused takes and the main film also passed on the shared renderer. A13 covered the same A drawings as A11. The [new checks](Studies/Thirteen/Checks.md) reflect what the moth, spider and Reedfrog taught us about the nearby interaction rim and what happens when the animal or meal moves.
+
+The first wheat test was misleading. The harvest logic worked, but the ripe row stood over tilled soil that already contained a row. A14 restaged the same comparison one cell west. The [matched retest](Studies/Fourteen/Crop/Setup.png) shows the difference before staging, during the idle and after harvesting. Keep this as a camera setup lesson. There is no basis here for recoloring the normal crop.
+
+## Fourteen in play
+
+[Eight short comparisons](Studies/Fourteen/Changes.mp4) · [Paired poses](Studies/Fourteen/Changes.png) · [Review without a key](Studies/Fourteen/Read/Review.md) · [Source and contact tests](Studies/Fourteen/Contract/Technical.md)
+
+In the first A13 still, a viewer could read the gecko as a cluster of legs. In a four-way test a fresh viewer preferred the longer, sloping back. The [choice](Studies/Thirteen/Body/FirstLook.md) transferred to the field. The later reader saw a low violet lizard, with an insect still a possible second guess. On the compact tail, a gap above the tip now separates it from the heel. Both peaks hold in play. A new problem came with the longer foot. In three poses the foot fills the opening that had made the bent arm easy to track. Carry both the first reaction and the comparison into any revision.
+
+In Dig and Wash the far foot now carries the animal through every stroke. The earlier [wrist studies](Studies/Thirteen/Digit/README.md) show why reach alone was inconclusive. In play the new elbow clearly reaches the cheek. A viewer liked the old digging bow, even though it could read as an extended jaw. The new paw hides the first dirt at 08. Separate the little trail of soil from the color of the wrist before trying to lengthen it again.
+
+Use the [current assessment](README.md) and [player record](Checks.md) for remaining limitations. All versions are candidates.

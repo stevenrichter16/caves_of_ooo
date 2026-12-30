@@ -1,0 +1,37 @@
+Native preview. All comparisons are relative to the A14 plate on the same background.
+A14 grass uses the filmed crop. Furrow and Wheat are offline composites. Units are Rec. 709 luma on 0–255 RGB.
+For the clod, delta means the difference from the previous ground color at the same location in the same frame.
+For the new tip, edge means the difference from the pixel immediately to its right. A14 retains a dark boundary between tip and ground.
+
+Grass
+  08 clod    159.0 over 101.0     delta +58.0
+  09 clod    159.0 over 102.2     delta +56.9
+  10 clod    159.0 over 101.7     delta +57.3
+  06 edge    A14  176.0    Reach 84.5
+  07 edge    A14  177.0    Reach 97.0
+  11 edge    A14  175.8    Reach 86.4
+  12 edge    A14  176.8    Reach 98.9
+  16 edge    A14  173.7    Reach 86.9
+  17 edge    A14  173.7    Reach 97.5
+
+Furrow
+  08 clod    159.0 over 63.2     delta +95.8
+  09 clod    159.0 over 45.9     delta +113.1
+  10 clod    159.0 over 45.9     delta +113.1
+  06 edge    A14  176.0    Reach 85.6
+  07 edge    A14  177.0    Reach 86.9
+  11 edge    A14  175.8    Reach 85.6
+  12 edge    A14  176.8    Reach 86.9
+  16 edge    A14  173.7    Reach 83.6
+  17 edge    A14  173.7    Reach 83.6
+
+Wheat
+  08 clod    159.0 over 97.7     delta +61.4
+  09 clod    159.0 over 34.0     delta +125.0
+  10 clod    159.0 over 163.7     delta -4.6
+  06 edge    A14  176.0    Reach 86.7
+  07 edge    A14  177.0    Reach 88.0
+  11 edge    A14  175.8    Reach 86.7
+  12 edge    A14  176.8    Reach 88.0
+  16 edge    A14  173.7    Reach 84.7
+  17 edge    A14  173.7    Reach 84.7

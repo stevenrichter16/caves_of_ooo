@@ -1,0 +1,61 @@
+test,species,zone,player,actor,sample,tick,damage,sheetFrame,top,target,texture,state
+revisit,ReedbackGrazer,11.3.0,"23,14","26,14",before,3610,,15,,,,
+revisit,ReedbackGrazer,11.3.0,"23,14","26,14",first,3610,,0,ReedbackGrazer,,ReedbackGrazer-Field,
+revisit,ReedbackGrazer,11.3.0,"23,14","26,14",four steps,3610,,4,,,,
+revisit,ReedbackGrazer,11.3.0,"23,14","26,14",released,3610,,-1,,,,
+damage,ReedbackGrazer,11.3.0,"23,14","26,14",7,3610,0,8,ReedbackGrazer,,ReedbackGrazer-Field,Idle
+damage,ReedbackGrazer,11.3.0,"23,14","26,14",8,3610,1,-1,ReedbackGrazer,Player,Peat Works relief,Idle
+damage,ReedbackGrazer,11.3.0,"23,14","26,14",14,3610,1,-1,ReedbackGrazer,Player,Peat Works relief,Idle
+damage,ReedbackGrazer,11.3.0,"23,14","26,14",34,3620,1,-1,ReedbackGrazer,Player,Peat Works relief,Idle
+damage,ReedbackGrazer,11.3.0,"23,14","27,14",45,3630,1,-1,ReedbackGrazer,Player,Peat Works relief,Wander
+damage,ReedbackGrazer,11.3.0,"23,14","27,14",66,3630,1,-1,ReedbackGrazer,Player,Peat Works relief,Wander
+damage,ReedbackGrazer,11.3.0,"23,14","27,14",79,3630,1,-1,ReedbackGrazer,Player,Peat Works relief,Wander
+revisit,Furrowstalker,11.3.0,"14,12","17,12",before,3610,,87,,,,
+revisit,Furrowstalker,11.3.0,"14,12","17,12",first,3610,,72,Furrowstalker,,Furrowstalker,
+revisit,Furrowstalker,11.3.0,"14,12","17,12",four steps,3610,,76,,,,
+revisit,Furrowstalker,11.3.0,"14,12","17,12",released,3610,,-1,,,,
+damage,Furrowstalker,11.3.0,"14,12","17,12",7,3610,0,80,Furrowstalker,,Furrowstalker,Idle
+damage,Furrowstalker,11.3.0,"14,12","17,12",8,3610,1,-1,Furrowstalker,Player,wild_furrowstalker,Idle
+damage,Furrowstalker,11.3.0,"14,12","17,12",14,3610,1,-1,Furrowstalker,Player,wild_furrowstalker,Idle
+damage,Furrowstalker,11.3.0,"14,12","16,12",32,3620,1,-1,Furrowstalker,Player,wild_furrowstalker,Chase
+damage,Furrowstalker,11.3.0,"14,12","16,12",34,3620,1,-1,Furrowstalker,Player,wild_furrowstalker,Chase
+damage,Furrowstalker,11.3.0,"14,12","16,12",66,3620,1,-1,Furrowstalker,Player,wild_furrowstalker,Chase
+damage,Furrowstalker,11.3.0,"14,12","16,12",79,3620,1,-1,Furrowstalker,Player,wild_furrowstalker,Chase
+revisit,GinFrog,16.8.0,"33,6","36,6",before,3610,,87,,,,
+revisit,GinFrog,16.8.0,"33,6","36,6",first,3610,,72,GinFrog,,GinFrog-Marsh,
+revisit,GinFrog,16.8.0,"33,6","36,6",four steps,3610,,76,,,,
+revisit,GinFrog,16.8.0,"33,6","36,6",released,3610,,-1,,,,
+damage,GinFrog,16.8.0,"33,6","36,6",7,3610,0,80,GinFrog,,GinFrog-Marsh,Idle
+damage,GinFrog,16.8.0,"33,6","36,6",8,3610,1,-1,GinFrog,Player,Peat Works relief,Idle
+damage,GinFrog,16.8.0,"33,6","36,6",14,3610,1,-1,GinFrog,Player,Peat Works relief,Idle
+damage,GinFrog,16.8.0,"33,6","36,6",34,3620,1,-1,GinFrog,Player,Peat Works relief,Idle
+damage,GinFrog,16.8.0,"33,6","37,6",45,3630,1,-1,GinFrog,Player,Peat Works relief,Idle
+damage,GinFrog,16.8.0,"33,6","37,6",66,3630,1,-1,GinFrog,Player,Peat Works relief,Idle
+damage,GinFrog,16.8.0,"33,6","37,6",79,3630,1,-1,GinFrog,Player,Peat Works relief,Idle
+revisit,Riverwarden,16.8.0,"29,6","32,6",before,3610,,15,,,,
+revisit,Riverwarden,16.8.0,"29,6","32,6",first,3610,,0,Riverwarden,,Riverwarden,
+revisit,Riverwarden,16.8.0,"29,6","32,6",four steps,3610,,4,,,,
+revisit,Riverwarden,16.8.0,"29,6","32,6",released,3610,,-1,,,,
+damage,Riverwarden,16.8.0,"29,6","32,6",7,3610,0,8,Riverwarden,,Riverwarden,Idle
+damage,Riverwarden,16.8.0,"29,6","32,6",8,3610,1,-1,Riverwarden,Player,wild_riverwarden,Idle
+damage,Riverwarden,16.8.0,"29,6","32,6",14,3610,1,-1,Riverwarden,Player,wild_riverwarden,Idle
+damage,Riverwarden,16.8.0,"29,6","32,6",34,3620,1,-1,Riverwarden,Player,wild_riverwarden,Idle
+damage,Riverwarden,16.8.0,"29,6","31,6",58,3640,1,-1,Riverwarden,Player,wild_riverwarden,Chase
+damage,Riverwarden,16.8.0,"29,6","31,6",66,3640,1,-1,Riverwarden,Player,wild_riverwarden,Chase
+damage,Riverwarden,16.8.0,"29,6","31,6",79,3640,1,-1,Riverwarden,Player,wild_riverwarden,Chase
+revisit,PrickleBrowGecko,2.3.0,"39,11","42,11",before,3610,,123,,,,
+revisit,PrickleBrowGecko,2.3.0,"39,11","42,11",first,3610,,108,PrickleBrowGecko,,PrickleBrowGecko,
+revisit,PrickleBrowGecko,2.3.0,"39,11","42,11",four steps,3610,,112,,,,
+revisit,PrickleBrowGecko,2.3.0,"39,11","42,11",released,3610,,-1,,,,
+damage,PrickleBrowGecko,2.3.0,"39,11","42,11",7,3610,0,116,PrickleBrowGecko,,PrickleBrowGecko,Idle
+damage,PrickleBrowGecko,2.3.0,"39,11","42,11",8,3610,1,-1,PrickleBrowGecko,Player,Wildlife pose,Idle
+damage,PrickleBrowGecko,2.3.0,"39,11","42,11",14,3610,1,-1,PrickleBrowGecko,Player,Wildlife pose,Idle
+damage,PrickleBrowGecko,2.3.0,"39,11","42,11",34,3620,1,-1,PrickleBrowGecko,Player,wild_pricklebrow_gecko,Idle
+damage,PrickleBrowGecko,2.3.0,"39,11","41,11",45,3630,1,-1,PrickleBrowGecko,Player,wild_pricklebrow_gecko,Chase
+damage,PrickleBrowGecko,2.3.0,"39,11","41,11",66,3630,1,-1,PrickleBrowGecko,Player,wild_pricklebrow_gecko,Chase
+damage,PrickleBrowGecko,2.3.0,"39,11","41,11",79,3630,1,-1,PrickleBrowGecko,Player,wild_pricklebrow_gecko,Chase
+resident,Furrowstalker,12.6.0,"49,10","55,4",pose 16,3610,,268,Furrowstalker,,,
+resident,Furrowstalker,12.6.0,"50,10","54,5",paid 1,3620,,,Furrowstalker,Player,wild_furrowstalker,
+resident,Furrowstalker,12.6.0,"51,10","53,6",paid 2,3630,,,Furrowstalker,Player,wild_furrowstalker,
+resident,Furrowstalker,12.6.0,"50,10","52,7",paid 3,3640,,,Furrowstalker,Player,wild_furrowstalker,
+resident,Furrowstalker,12.6.0,"49,10","51,8",paid 4,3650,,,Furrowstalker,Player,wild_furrowstalker,

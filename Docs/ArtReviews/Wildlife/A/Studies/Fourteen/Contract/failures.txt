@@ -1,0 +1,16 @@
+Furrowstalker 5 7 (14, 14) detected: test dig path set()
+Furrowstalker 5 10 (11, 15) detected: test lost support
+Furrowstalker 5 8 (11, 7) detected: test muzzle dropped into paw
+Furrowstalker 8 11 (11, 7) detected: test iris {(11, 7)}
+Furrowstalker 8 12 (8, 6) detected: test wash path set()
+PrickleBrowGecko 2 26 (0, 9) detected: test skin should release on pose 26
+PrickleBrowGecko 3 9 (-5, 7) detected: test gnat gap
+PrickleBrowGecko 3 9 (-5, 8) detected: test tail path changed
+Context/CloseQuarters 1 11 (4, 14) detected: test tip touches heel
+Context/CloseQuarters 1 20 (1, 13) detected: test gnat flight
+Context/CloseQuarters 2 16 (12, 13) detected: test beetle outline changed before contact
+PrickleBrowGecko 4 21 (19, 6) detected: test prey or tongue moved
+PrickleBrowGecko 4 15 (11, 11) detected: test missing wrist at (11, 11)
+PrickleBrowGecko 4 19 (12, 15) detected: test unplanted rear foot
+PrickleBrowGecko 4 15 (13, 4) detected: test eye or glint moved
+Caught 15 single-pixel failures in memory.

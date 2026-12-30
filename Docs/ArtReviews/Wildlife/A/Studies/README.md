@@ -1,6 +1,6 @@
 # From the sketchbook · Volume A
 
-[Gameplay reviews](../Iteration.md) · [Starting point](../../Baseline/README.md)
+[Gameplay reviews](../Iteration.md) · [Starting point](../../Baseline/README.md) · [Fifty readings on the previous art](Thirteen/README.md) · [Fourteen in play](Fourteen/README.md) · [The first clod](Fourteen/Dig/README.md)
 
 These pages record trials. Drawings are native pixel art. Enlargements use nearest-neighbor scaling. The marked terrain studies place proposed drawings over recorded scenery with estimated lighting. They cannot demonstrate Unity’s occlusion, motion or final color.
 

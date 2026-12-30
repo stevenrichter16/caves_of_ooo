@@ -1,0 +1,19 @@
+W02 R | offline RGBA comparison against A11 Hunter art on the wildlife branch
+01 Mouse in the row | 27 unique | 0 changed frames | 0 changed pixels
+02 The last gnat | 33 unique | 0 changed frames | 0 changed pixels
+03 Cricket pounce | 28 unique | 0 changed frames | 0 changed pixels
+04 Long stretch | 24 unique | 0 changed frames | 0 changed pixels
+05 Wind the scent | 24 unique | 0 changed frames | 0 changed pixels
+06 Dig for grubs | 31 unique | 19 changed frames | 1530 changed pixels | 05–23
+07 Dust bath | 30 unique | 0 changed frames | 0 changed pixels
+08 Tail for a pillow | 16 unique | 0 changed frames | 0 changed pixels
+09 Wash behind the ears | 31 unique | 32 changed frames | 2168 changed pixels | 02–33
+10 Chase the tip | 18 unique | 0 changed frames | 0 changed pixels
+360 baseline cels regenerated exactly | 309 candidate cels unchanged | all 20 rests exact | per-action palettes unchanged
+No new opaque pixels outside the 16×24 cell. Pre-existing flecks and the low brush can cross its sides.
+Planted source baseline x5,6,11,12 at y15 on 05–21 of Dig and 05–31 of Wash. Both far toes are held.
+Dig dark separator checked on 06,11,16 and toe contacts on 07,12,17. Wash cream tips and amber pads checked on 11–12,19–20,27–28.
+BrittleHound | 360/360 unchanged
+SimaSteward | 360/360 unchanged
+CloseQuarters | all four compact strips regenerated exactly, 144/144 unchanged
+No Unity tests or gameplay review of R. Values, silhouettes and field approximations are source studies.
