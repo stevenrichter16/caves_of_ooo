@@ -1,0 +1,149 @@
+site	file	mode	zone	tick	x	y	level	centerX	centerY	zoom	mask	neighbours
+tools	tools-0-0.png	0	Overworld.5.6.0	3010	59	8	Ground	805	408	1.999996	0	-
+tools	tools-0-8.png	8	Overworld.5.6.0	3010	59	8	Ground	805	408	1.999996	0	-
+tools	tools-0-9.png	9	Overworld.5.6.0	3010	59	8	Ground	805	408	1.999996	0	-
+tools	tools-0-10.png	10	Overworld.5.6.0	3010	59	8	Ground	805	408	1.999996	0	-
+tools	tools-1-0.png	0	Overworld.5.6.0	3020	59	7	Ground	805	360	1.999996	3	NW=SmithAnvil N=Warhammer
+tools	tools-1-8.png	8	Overworld.5.6.0	3020	59	7	Ground	805	360	1.999996	3	NW=SmithAnvil N=Warhammer
+tools	tools-1-9.png	9	Overworld.5.6.0	3020	59	7	Ground	805	360	1.999996	3	NW=SmithAnvil N=Warhammer
+tools	tools-1-10.png	10	Overworld.5.6.0	3020	59	7	Ground	805	360	1.999996	3	NW=SmithAnvil N=Warhammer
+tools	tools-2-0.png	0	Overworld.5.6.0	3030	58	7	Ground	773	360	2	7	NW=Bush N=SmithAnvil NE=Warhammer
+tools	tools-2-8.png	8	Overworld.5.6.0	3030	58	7	Ground	773	360	2	7	NW=Bush N=SmithAnvil NE=Warhammer
+tools	tools-2-9.png	9	Overworld.5.6.0	3030	58	7	Ground	773	360	2	7	NW=Bush N=SmithAnvil NE=Warhammer
+tools	tools-2-10.png	10	Overworld.5.6.0	3030	58	7	Ground	773	360	2	7	NW=Bush N=SmithAnvil NE=Warhammer
+tools	tools-3-0.png	0	Overworld.5.6.0	3040	58	8	Ground	773	408	2	32	SW=Bush
+tools	tools-3-8.png	8	Overworld.5.6.0	3040	58	8	Ground	773	408	2	32	SW=Bush
+tools	tools-3-9.png	9	Overworld.5.6.0	3040	58	8	Ground	773	408	2	32	SW=Bush
+tools	tools-3-10.png	10	Overworld.5.6.0	3040	58	8	Ground	773	408	2	32	SW=Bush
+tree	tree-0-0.png	0	Overworld.5.1.0	3040	36	11	Ground	730	459	2	0	-
+tree	tree-0-8.png	8	Overworld.5.1.0	3040	36	11	Ground	730	459	2	0	-
+tree	tree-0-9.png	9	Overworld.5.1.0	3040	36	11	Ground	730	459	2	0	-
+tree	tree-0-10.png	10	Overworld.5.1.0	3040	36	11	Ground	730	459	2	0	-
+tree	tree-1-0.png	0	Overworld.5.1.0	3050	36	10	Ground	730	459	2	2	N=Tree
+tree	tree-1-8.png	8	Overworld.5.1.0	3050	36	10	Ground	730	459	2	2	N=Tree
+tree	tree-1-9.png	9	Overworld.5.1.0	3050	36	10	Ground	730	459	2	2	N=Tree
+tree	tree-1-10.png	10	Overworld.5.1.0	3050	36	10	Ground	730	459	2	2	N=Tree
+tree	tree-2-0.png	0	Overworld.5.1.0	3060	37	10	Ground	730	459	1.999996	1	NW=Tree
+tree	tree-2-8.png	8	Overworld.5.1.0	3060	37	10	Ground	730	459	1.999996	1	NW=Tree
+tree	tree-2-9.png	9	Overworld.5.1.0	3060	37	10	Ground	730	459	1.999996	1	NW=Tree
+tree	tree-2-10.png	10	Overworld.5.1.0	3060	37	10	Ground	730	459	1.999996	1	NW=Tree
+tree	tree-3-0.png	0	Overworld.5.1.0	3070	37	11	Ground	730	459	1.999996	0	-
+tree	tree-3-8.png	8	Overworld.5.1.0	3070	37	11	Ground	730	459	1.999996	0	-
+tree	tree-3-9.png	9	Overworld.5.1.0	3070	37	11	Ground	730	459	1.999996	0	-
+tree	tree-3-10.png	10	Overworld.5.1.0	3070	37	11	Ground	730	459	1.999996	0	-
+tree	tree-4-0.png	0	Overworld.5.1.0	3080	36	11	Ground	730	459	2	0	-
+tree	tree-4-8.png	8	Overworld.5.1.0	3080	36	11	Ground	730	459	2	0	-
+tree	tree-4-9.png	9	Overworld.5.1.0	3080	36	11	Ground	730	459	2	0	-
+tree	tree-4-10.png	10	Overworld.5.1.0	3080	36	11	Ground	730	459	2	0	-
+bush	bush-0-0.png	0	Overworld.3.0.0	3080	30	15	Ground	730	462	2	192	S=Bush SE=Bush
+bush	bush-0-8.png	8	Overworld.3.0.0	3080	30	15	Ground	730	462	2	192	S=Bush SE=Bush
+bush	bush-0-9.png	9	Overworld.3.0.0	3080	30	15	Ground	730	462	2	192	S=Bush SE=Bush
+bush	bush-0-10.png	10	Overworld.3.0.0	3080	30	15	Ground	730	462	2	192	S=Bush SE=Bush
+bark	bark-0-0.png	0	Overworld.0.0.0	3080	49	17	Ground	730	558	1.999996	32	SW=Tree
+bark	bark-0-8.png	8	Overworld.0.0.0	3080	49	17	Ground	730	558	1.999996	32	SW=Tree
+bark	bark-0-9.png	9	Overworld.0.0.0	3080	49	17	Ground	730	558	1.999996	32	SW=Tree
+bark	bark-0-10.png	10	Overworld.0.0.0	3080	49	17	Ground	730	558	1.999996	32	SW=Tree
+bark2	bark2-0-0.png	0	Overworld.2.0.0	9010	44	19	Ground	730	654	1.999996	128	SE=Tree
+bark2	bark2-0-8.png	8	Overworld.2.0.0	9010	44	19	Ground	730	654	1.999996	128	SE=Tree
+bark2	bark2-0-9.png	9	Overworld.2.0.0	9010	44	19	Ground	730	654	1.999996	128	SE=Tree
+bark2	bark2-0-10.png	10	Overworld.2.0.0	9010	44	19	Ground	730	654	1.999996	128	SE=Tree
+vine	vine-0-0.png	0	Overworld.7.5.0	15010	42	11	Ground	730	459	2	71	NW=Tree N=VineWall NE=VineWall S=Bush
+vine	vine-0-8.png	8	Overworld.7.5.0	15010	42	11	Ground	730	459	2	71	NW=Tree N=VineWall NE=VineWall S=Bush
+vine	vine-0-9.png	9	Overworld.7.5.0	15010	42	11	Ground	730	459	2	71	NW=Tree N=VineWall NE=VineWall S=Bush
+vine	vine-0-10.png	10	Overworld.7.5.0	15010	42	11	Ground	730	459	2	71	NW=Tree N=VineWall NE=VineWall S=Bush
+basket	basket-0-0.png	0	Overworld.6.2.0	15010	46	3	Ground	730	168	2	133	NW=Bush NE=Bush SE=Bank
+basket	basket-0-8.png	8	Overworld.6.2.0	15010	46	3	Ground	730	168	2	133	NW=Bush NE=Bush SE=Bank
+basket	basket-0-9.png	9	Overworld.6.2.0	15010	46	3	Ground	730	168	2	133	NW=Bush NE=Bush SE=Bank
+basket	basket-0-10.png	10	Overworld.6.2.0	15010	46	3	Ground	730	168	2	133	NW=Bush NE=Bush SE=Bank
+pond	pond-0-0.png	0	Overworld.7.3.0	15010	32	16	Ground	730	510	1.999996	224	SW=Water S=Water SE=Water
+pond	pond-0-8.png	8	Overworld.7.3.0	15010	32	16	Ground	730	510	1.999996	224	SW=Water S=Water SE=Water
+pond	pond-0-9.png	9	Overworld.7.3.0	15010	32	16	Ground	730	510	1.999996	224	SW=Water S=Water SE=Water
+pond	pond-0-10.png	10	Overworld.7.3.0	15010	32	16	Ground	730	510	1.999996	224	SW=Water S=Water SE=Water
+thorn	thorn-0-0.png	0	Overworld.5.6.0	21010	41	16	Ground	730	510	2.000004	96	SW=HollowLog S=Tree
+thorn	thorn-0-8.png	8	Overworld.5.6.0	21010	41	16	Ground	730	510	2.000004	96	SW=HollowLog S=Tree
+thorn	thorn-0-9.png	9	Overworld.5.6.0	21010	41	16	Ground	730	510	2.000004	96	SW=HollowLog S=Tree
+thorn	thorn-0-10.png	10	Overworld.5.6.0	21010	41	16	Ground	730	510	2.000004	96	SW=HollowLog S=Tree
+end	end-0-0.png	0	Overworld.2.0.0	21010	49	19	Ground	730	654	1.999996	68	NE=MycelialColumn S=VineWall
+end	end-0-8.png	8	Overworld.2.0.0	21010	49	19	Ground	730	654	1.999996	68	NE=MycelialColumn S=VineWall
+end	end-0-9.png	9	Overworld.2.0.0	21010	49	19	Ground	730	654	1.999996	68	NE=MycelialColumn S=VineWall
+end	end-0-10.png	10	Overworld.2.0.0	21010	49	19	Ground	730	654	1.999996	68	NE=MycelialColumn S=VineWall
+steps	steps-0-0.png	0	Overworld.7.3.0	27010	14	13	Ground	464	459	2.000002	23	NW=FruitingBody N=FruitingBody NE=Bank E=Stairs
+steps	steps-0-8.png	8	Overworld.7.3.0	27010	14	13	Ground	464	459	2.000002	23	NW=FruitingBody N=FruitingBody NE=Bank E=Stairs
+steps	steps-0-9.png	9	Overworld.7.3.0	27010	14	13	Ground	464	459	2.000002	23	NW=FruitingBody N=FruitingBody NE=Bank E=Stairs
+steps	steps-0-10.png	10	Overworld.7.3.0	27010	14	13	Ground	464	459	2.000002	23	NW=FruitingBody N=FruitingBody NE=Bank E=Stairs
+steps	steps-1-0.png	0	Overworld.7.3.0	27020	15	13	Ground	496	419	2	7	NW=FruitingBody N=Stairs NE=Tree
+steps	steps-1-8.png	8	Overworld.7.3.0	27020	15	13	Ground	496	419	2	7	NW=FruitingBody N=Stairs NE=Tree
+steps	steps-1-9.png	9	Overworld.7.3.0	27020	15	13	Ground	496	419	2	7	NW=FruitingBody N=Stairs NE=Tree
+steps	steps-1-10.png	10	Overworld.7.3.0	27020	15	13	Ground	496	419	2	7	NW=FruitingBody N=Stairs NE=Tree
+steps	steps-2-0.png	0	Overworld.7.3.0	27030	15	12	Upper	496	407	2	64	S=Stairs
+steps	steps-2-8.png	8	Overworld.7.3.0	27030	15	12	Upper	496	407	2	64	S=Stairs
+steps	steps-2-9.png	9	Overworld.7.3.0	27030	15	12	Upper	496	407	2	64	S=Stairs
+steps	steps-2-10.png	10	Overworld.7.3.0	27030	15	12	Upper	496	407	2	64	S=Stairs
+steps	steps-3-0.png	0	Overworld.7.3.0	27040	15	11	Upper	496	407	2	64	S=Stairs
+steps	steps-3-8.png	8	Overworld.7.3.0	27040	15	11	Upper	496	407	2	64	S=Stairs
+steps	steps-3-9.png	9	Overworld.7.3.0	27040	15	11	Upper	496	407	2	64	S=Stairs
+steps	steps-3-10.png	10	Overworld.7.3.0	27040	15	11	Upper	496	407	2	64	S=Stairs
+steps	steps-4-0.png	0	Overworld.7.3.0	27050	16	11	Upper	528	407	2	32	SW=Stairs
+steps	steps-4-8.png	8	Overworld.7.3.0	27050	16	11	Upper	528	407	2	32	SW=Stairs
+steps	steps-4-9.png	9	Overworld.7.3.0	27050	16	11	Upper	528	407	2	32	SW=Stairs
+steps	steps-4-10.png	10	Overworld.7.3.0	27050	16	11	Upper	528	407	2	32	SW=Stairs
+steps	steps-5-0.png	0	Overworld.7.3.0	27060	17	11	Upper	560	407	2	4	NE=GroveRedGrowth
+steps	steps-5-8.png	8	Overworld.7.3.0	27060	17	11	Upper	560	407	2	4	NE=GroveRedGrowth
+steps	steps-5-9.png	9	Overworld.7.3.0	27060	17	11	Upper	560	407	2	4	NE=GroveRedGrowth
+steps	steps-5-10.png	10	Overworld.7.3.0	27060	17	11	Upper	560	407	2	4	NE=GroveRedGrowth
+steps	steps-6-0.png	0	Overworld.7.3.0	27070	18	11	Upper	592	407	2	6	N=GroveRedGrowth NE=GroveRedGrowth
+steps	steps-6-8.png	8	Overworld.7.3.0	27070	18	11	Upper	592	407	2	6	N=GroveRedGrowth NE=GroveRedGrowth
+steps	steps-6-9.png	9	Overworld.7.3.0	27070	18	11	Upper	592	407	2	6	N=GroveRedGrowth NE=GroveRedGrowth
+steps	steps-6-10.png	10	Overworld.7.3.0	27070	18	11	Upper	592	407	2	6	N=GroveRedGrowth NE=GroveRedGrowth
+steps	steps-7-0.png	0	Overworld.7.3.0	27080	19	11	Upper	624	407	2	3	NW=GroveRedGrowth N=GroveRedGrowth
+steps	steps-7-8.png	8	Overworld.7.3.0	27080	19	11	Upper	624	407	2	3	NW=GroveRedGrowth N=GroveRedGrowth
+steps	steps-7-9.png	9	Overworld.7.3.0	27080	19	11	Upper	624	407	2	3	NW=GroveRedGrowth N=GroveRedGrowth
+steps	steps-7-10.png	10	Overworld.7.3.0	27080	19	11	Upper	624	407	2	3	NW=GroveRedGrowth N=GroveRedGrowth
+steps	steps-8-0.png	0	Overworld.7.3.0	27090	20	11	Upper	656	407	2.000004	1	NW=GroveRedGrowth
+steps	steps-8-8.png	8	Overworld.7.3.0	27090	20	11	Upper	656	407	2.000004	1	NW=GroveRedGrowth
+steps	steps-8-9.png	9	Overworld.7.3.0	27090	20	11	Upper	656	407	2.000004	1	NW=GroveRedGrowth
+steps	steps-8-10.png	10	Overworld.7.3.0	27090	20	11	Upper	656	407	2.000004	1	NW=GroveRedGrowth
+steps	steps-9-0.png	0	Overworld.7.3.0	27100	21	11	Upper	688	407	1.999996	0	-
+steps	steps-9-8.png	8	Overworld.7.3.0	27100	21	11	Upper	688	407	1.999996	0	-
+steps	steps-9-9.png	9	Overworld.7.3.0	27100	21	11	Upper	688	407	1.999996	0	-
+steps	steps-9-10.png	10	Overworld.7.3.0	27100	21	11	Upper	688	407	1.999996	0	-
+steps	steps-10-0.png	0	Overworld.7.3.0	27110	22	11	Upper	720	407	2.000004	0	-
+steps	steps-10-8.png	8	Overworld.7.3.0	27110	22	11	Upper	720	407	2.000004	0	-
+steps	steps-10-9.png	9	Overworld.7.3.0	27110	22	11	Upper	720	407	2.000004	0	-
+steps	steps-10-10.png	10	Overworld.7.3.0	27110	22	11	Upper	720	407	2.000004	0	-
+steps	steps-11-0.png	0	Overworld.7.3.0	27120	22	10	Upper	720	407	2.000004	1	NW=ChoirTendril
+steps	steps-11-8.png	8	Overworld.7.3.0	27120	22	10	Upper	720	407	2.000004	1	NW=ChoirTendril
+steps	steps-11-9.png	9	Overworld.7.3.0	27120	22	10	Upper	720	407	2.000004	1	NW=ChoirTendril
+steps	steps-11-10.png	10	Overworld.7.3.0	27120	22	10	Upper	720	407	2.000004	1	NW=ChoirTendril
+steps	steps-12-0.png	0	Overworld.7.3.0	27130	22	9	Upper	720	404	2.000004	8	W=ChoirTendril
+steps	steps-12-8.png	8	Overworld.7.3.0	27130	22	9	Upper	720	404	2.000004	8	W=ChoirTendril
+steps	steps-12-9.png	9	Overworld.7.3.0	27130	22	9	Upper	720	404	2.000004	8	W=ChoirTendril
+steps	steps-12-10.png	10	Overworld.7.3.0	27130	22	9	Upper	720	404	2.000004	8	W=ChoirTendril
+steps	steps-13-0.png	0	Overworld.7.3.0	27140	23	9	Upper	730	404	2	0	-
+steps	steps-13-8.png	8	Overworld.7.3.0	27140	23	9	Upper	730	404	2	0	-
+steps	steps-13-9.png	9	Overworld.7.3.0	27140	23	9	Upper	730	404	2	0	-
+steps	steps-13-10.png	10	Overworld.7.3.0	27140	23	9	Upper	730	404	2	0	-
+steps	steps-14-0.png	0	Overworld.7.3.0	27150	24	9	Upper	730	404	2	0	-
+steps	steps-14-8.png	8	Overworld.7.3.0	27150	24	9	Upper	730	404	2	0	-
+steps	steps-14-9.png	9	Overworld.7.3.0	27150	24	9	Upper	730	404	2	0	-
+steps	steps-14-10.png	10	Overworld.7.3.0	27150	24	9	Upper	730	404	2	0	-
+encounter	encounter-0-0.png	0	Overworld.0.5.0	33010	44	18	Ground	730	606	1.999996	74	N=MycelialColumn W=Bush S=Shambler
+encounter	encounter-0-8.png	8	Overworld.0.5.0	33010	44	18	Ground	730	606	1.999996	74	N=MycelialColumn W=Bush S=Shambler
+encounter	encounter-0-9.png	9	Overworld.0.5.0	33010	44	18	Ground	730	606	1.999996	74	N=MycelialColumn W=Bush S=Shambler
+encounter	encounter-0-10.png	10	Overworld.0.5.0	33010	44	18	Ground	730	606	1.999996	74	N=MycelialColumn W=Bush S=Shambler
+chest	chest-0-0.png	0	Overworld.6.2.0	39010	36	15	Ground	730	462	2	1	NW=Sack
+chest	chest-0-8.png	8	Overworld.6.2.0	39010	36	15	Ground	730	462	2	1	NW=Sack
+chest	chest-0-9.png	9	Overworld.6.2.0	39010	36	15	Ground	730	462	2	1	NW=Sack
+chest	chest-0-10.png	10	Overworld.6.2.0	39010	36	15	Ground	730	462	2	1	NW=Sack
+shambler	shambler-0-0.png	0	Overworld.5.6.0	39010	53	10	Ground	730	459	1.999996	80	E=Shambler S=Bush
+shambler	shambler-0-8.png	8	Overworld.5.6.0	39010	53	10	Ground	730	459	1.999996	80	E=Shambler S=Bush
+shambler	shambler-0-9.png	9	Overworld.5.6.0	39010	53	10	Ground	730	459	1.999996	80	E=Shambler S=Bush
+shambler	shambler-0-10.png	10	Overworld.5.6.0	39010	53	10	Ground	730	459	1.999996	80	E=Shambler S=Bush
+quiet	quiet-0-0.png	0	Overworld.1.1.0	39010	34	16	Ground	730	510	1.999996	0	-
+quiet	quiet-0-8.png	8	Overworld.1.1.0	39010	34	16	Ground	730	510	1.999996	0	-
+quiet	quiet-0-9.png	9	Overworld.1.1.0	39010	34	16	Ground	730	510	1.999996	0	-
+quiet	quiet-0-10.png	10	Overworld.1.1.0	39010	34	16	Ground	730	510	1.999996	0	-
+bridge	bridge-0-0.png	0	Overworld.7.3.0	39010	37	15	Ground	730	462	1.999996	128	SE=Water
+bridge	bridge-0-8.png	8	Overworld.7.3.0	39010	37	15	Ground	730	462	1.999996	128	SE=Water
+bridge	bridge-0-9.png	9	Overworld.7.3.0	39010	37	15	Ground	730	462	1.999996	128	SE=Water
+bridge	bridge-0-10.png	10	Overworld.7.3.0	39010	37	15	Ground	730	462	1.999996	128	SE=Water
