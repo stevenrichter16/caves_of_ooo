@@ -17,3 +17,7 @@ These are recorded sightings. The [queue](../../../ART-PRODUCTION-BACKLOG.md) li
 ## C1 · First comparison
 
 [First gameplay film, studies and independent reads](Studies/README.md). The two unresolved silhouettes were the Magpie and Scorpion. Further revisions are in progress.
+
+## C2 · The new standing profiles
+
+[Second test and independent reviews](Studies/C2/README.md) · [Matched film](Studies/C2/Comparison.mp4). The open hook now identifies the scorpion in the first field still. The dark bird and pale chest survive night. The upright train still led one field reader toward an insect until the peck. The cheek on stone, a near-hood tongue and the two knee beats warrant focused corrections. These are study results. The user retains approval.

@@ -1,0 +1,311 @@
+{
+  "test": "Offline source and decoded atlas. No Unity use.",
+  "files_sha256": {
+    "sting.py": "2ee6dc126c297c4336447f8664b5701b12941568c41b6fd5c52538216cb5f510",
+    "wild_scorpion.png": "b1df03f857416aba09cb64b6f81a4308b036189c14006b564e5909c5d274cb44",
+    "Scorpion.png": "8a60d8d565fef897c384085101d6f5f52d876e92c02030d41a666eed590cb688",
+    "old.png": "f05ce84bba395d378b9daa77f09f9ae00f729ad57743ab451f99a0ce98ceca25"
+  },
+  "C1_atlas_sha256": "ad7c3df851ddf7574a3aea068fbba4fc43bbee1baf13ca5c47700a130a3eedaf",
+  "C1_body_environment_path": "Assets/Resources/Sprites/Environment/scorpion_sand.png",
+  "stand": {
+    "size": [
+      80,
+      24
+    ],
+    "cells": 5,
+    "exposures": [
+      0,
+      0,
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Hz": 7,
+    "eye_centers": [
+      [
+        5,
+        15
+      ],
+      [
+        8,
+        15
+      ]
+    ],
+    "lid_color": "#5a2429",
+    "eye_color": "#afffff"
+  },
+  "actions": [
+    {
+      "index": 1,
+      "name": "Stinger polish",
+      "first": 2,
+      "rest": 33,
+      "distinct": 20,
+      "keys": [
+        0,
+        5,
+        9,
+        11,
+        12,
+        14,
+        15,
+        18,
+        20,
+        24,
+        27,
+        35
+      ]
+    },
+    {
+      "index": 2,
+      "name": "Claw file",
+      "first": 2,
+      "rest": 32,
+      "distinct": 11,
+      "keys": [
+        0,
+        4,
+        6,
+        8,
+        9,
+        10,
+        12,
+        14,
+        17,
+        24,
+        27,
+        35
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Sand rake",
+      "first": 2,
+      "rest": 31,
+      "distinct": 17,
+      "keys": [
+        0,
+        2,
+        5,
+        8,
+        11,
+        13,
+        16,
+        19,
+        22,
+        25,
+        29,
+        35
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Backplate stretch",
+      "first": 3,
+      "rest": 31,
+      "distinct": 14,
+      "keys": [
+        0,
+        3,
+        5,
+        6,
+        9,
+        10,
+        14,
+        16,
+        19,
+        24,
+        26,
+        35
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Shade the eyes",
+      "first": 3,
+      "rest": 32,
+      "distinct": 20,
+      "keys": [
+        0,
+        3,
+        6,
+        8,
+        11,
+        12,
+        15,
+        18,
+        22,
+        25,
+        29,
+        35
+      ]
+    },
+    {
+      "index": 6,
+      "name": "Listen through the sand",
+      "first": 2,
+      "rest": 32,
+      "distinct": 15,
+      "keys": [
+        0,
+        4,
+        6,
+        8,
+        10,
+        13,
+        16,
+        18,
+        21,
+        24,
+        27,
+        35
+      ]
+    },
+    {
+      "index": 7,
+      "name": "Knee ripple",
+      "first": 2,
+      "rest": 31,
+      "distinct": 20,
+      "keys": [
+        0,
+        2,
+        5,
+        8,
+        11,
+        14,
+        17,
+        20,
+        23,
+        26,
+        29,
+        35
+      ]
+    },
+    {
+      "index": 8,
+      "name": "Tail uncoils",
+      "first": 2,
+      "rest": 33,
+      "distinct": 11,
+      "keys": [
+        0,
+        4,
+        7,
+        9,
+        11,
+        13,
+        15,
+        19,
+        22,
+        24,
+        27,
+        35
+      ]
+    },
+    {
+      "index": 9,
+      "name": "Comb the foreleg",
+      "first": 3,
+      "rest": 32,
+      "distinct": 14,
+      "keys": [
+        0,
+        3,
+        5,
+        7,
+        9,
+        11,
+        13,
+        15,
+        17,
+        20,
+        23,
+        35
+      ]
+    },
+    {
+      "index": 10,
+      "name": "Dust hollow",
+      "first": 2,
+      "rest": 31,
+      "distinct": 14,
+      "keys": [
+        0,
+        2,
+        5,
+        7,
+        8,
+        10,
+        12,
+        16,
+        21,
+        24,
+        28,
+        35
+      ]
+    }
+  ],
+  "checks": [
+    "All five stand cells and all 360 action cells contain one edge-connected opaque shape.",
+    "One contiguous teal blade with a dark point. Paired eyes unless intentionally blinked or covered.",
+    "No opaque or shadow pixels at local x0 y0 to 14. Shadow alpha remains 52 or 75 where visible.",
+    "Idles start and finish with two exact portrait poses, including no-body and explicit-body variants.",
+    "All ten names and their order equal C1. Deterministic 32x32 frames fit local x8 to 23 and y4 to 27.",
+    "Five unique standing cels, 10 different action sequences, decoded RGBA in both exports exactly matches source.",
+    "Landmarks checked for all ten actions including two touches, release, knee peaks, grounded claws and stable foreleg."
+  ],
+  "timing": {
+    "03.gif": {
+      "Hz": 12,
+      "milliseconds": 6000,
+      "verified_exposures": 72,
+      "verified_sprite_regions": 216
+    },
+    "05.gif": {
+      "Hz": 12,
+      "milliseconds": 30000,
+      "verified_exposures": 360,
+      "verified_sprite_regions": 1080
+    },
+    "Stand.gif": {
+      "Hz": 7,
+      "milliseconds": 3710,
+      "verified_exposures": 26,
+      "verified_sprite_regions": 52
+    },
+    "Motion.gif": {
+      "Hz": 12,
+      "milliseconds": 6000,
+      "verified_exposures": 72,
+      "verified_sprite_regions": 720
+    },
+    "Slow.gif": {
+      "Hz": 3,
+      "milliseconds": 12000,
+      "verified_exposures": 36,
+      "verified_sprite_regions": 360
+    },
+    "Changes.gif": {
+      "Hz": 12,
+      "milliseconds": 6000,
+      "verified_exposures": 72,
+      "verified_sprite_regions": 432
+    }
+  },
+  "atlas_rgba_sha256": "d0ba1d749969e9ae732ca1323b8ea613d7a1f3f263fba82df2507ef909df74e2",
+  "stand_rgba_sha256": "99ba3cde7b838f7b21e53b097c2e25f593e0b1481963371cc4b137f88902912c",
+  "matched_parent_export": [
+    "C2/Scorpion.png",
+    "C2/Bodies/wild_scorpion.png"
+  ]
+}

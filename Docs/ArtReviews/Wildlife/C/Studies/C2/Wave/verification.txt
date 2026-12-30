@@ -1,0 +1,15 @@
+patching file 'Tools/Live16x24/Wildlife/serpents.py'
+Before f00788fdc452916332e44be928da2ab3d536a681fb7b1d4ddaa8296e35df5b97
+After  cd52d97a5e24cdbd556db5cd873a61e140cd645351a14b35ea78893acade5fc6
+Viper body 0 #7 • 14 distinct • untouched
+Viper body 0 #9 • 26 distinct • changes [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] • stable Y22 columns [7, 8, 9, 10, 11, 12]
+Viper body 1 #7 • 14 distinct • untouched
+Viper body 1 #9 • 26 distinct • changes [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] • stable Y22 columns [7, 8, 9, 10, 11, 12]
+Viper body 2 #7 • 12 distinct • untouched
+Viper body 2 #9 • 24 distinct • changes [9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32] • stable Y22 columns [5, 6, 7, 8, 9, 10]
+All 1800 source cells compared, 100 exact endpoints. 1728 unchanged, 72 changed in W11 #9 only.
+No change in W11 #1–8 or #10, any W12 action or body, or action names.
+isolated.Tools.Live16x24.Wildlife.serpents 9 0 26 156
+isolated.Tools.Live16x24.Wildlife.serpents 9 1 26 156
+isolated.Tools.Live16x24.Wildlife.serpents 9 2 24 59
+Determinism, original palette, 8-connected opaque forms, contact at y22 and correct partial shadow alpha passed for #7 and #9 across three bodies.
