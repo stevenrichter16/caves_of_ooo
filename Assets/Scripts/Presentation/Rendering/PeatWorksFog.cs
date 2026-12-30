@@ -15,6 +15,7 @@ namespace CavesOfOoo.Rendering
     {
         private const int W = 16, H = 24, Width = Zone.Width * W, Height = Zone.Height * H;
         private const int Unknown = 0, Memory = 1, Sight = 2;
+        private const int Neighbours = (1 << 18) - 1, FullSight = 0x2aaaa;
         private readonly SpriteRenderer layer;
         private readonly Sprite sprite;
         private readonly Texture2D sheet;
@@ -275,6 +276,11 @@ namespace CavesOfOoo.Rendering
                 | (((mask>>(8+vertical))&3)==target?4:0)
                 | (((mask>>(8+vertical+horizontal))&3)==target?8:0));
 
+        // The three rows pack NW in the high bits and SE in the low bits.
+        // Outside the map the nearest edge cell repeats.
+        private int SightRow(int start, int west, int x, int east)
+            => (visibility[start + west] << 4) | (visibility[start + x] << 2) | visibility[start + east];
+
         // Called for the same one-cell neighborhood as the shore and wall masks.
         // The state key contains only exploration flags and the last disclosed
         // static frame. Time, offscreen actors and real liquid amounts are absent.
@@ -283,20 +289,19 @@ namespace CavesOfOoo.Rendering
             int index = y * Zone.Width + x;
             int state = visibility[index];
             int frame = state == Memory ? Frame(surfaces[index],x,y) : -1;
-            int mask = 0;
-            for (int dy = -1; dy <= 1; dy++)
-            for (int dx = -1; dx <= 1; dx++)
-            {
-                int cx = Mathf.Clamp(x+dx,0,Zone.Width-1), cy = Mathf.Clamp(y+dy,0,Zone.Height-1);
-                mask = (mask << 2) | visibility[cy*Zone.Width+cx];
-            }
+            int west = x > 0 ? x - 1 : x, east = x + 1 < Zone.Width ? x + 1 : x;
+            int line = y * Zone.Width;
+            int mask = (SightRow(y > 0 ? line - Zone.Width : line, west, x, east) << 12)
+                     | (SightRow(line, west, x, east) << 6)
+                     | SightRow(y + 1 < Zone.Height ? line + Zone.Width : line, west, x, east);
             int key = mask | ((frame+1) << 18);
-            if (drawn[index] == key) return;
+            int previous = drawn[index];
+            if (previous == key) return;
             Perf.FogCells++;
             drawn[index] = key;
             changed = true;
             int start = (Zone.Height-1-y)*H*Width + x*W;
-            if (mask == 0x2aaaa) // All nine cells in sight.
+            if (mask == FullSight) // All nine cells in sight.
             {
                 for (int row=0; row<H; row++) Array.Clear(pixels,start+row*Width,W);
                 return;
@@ -305,10 +310,17 @@ namespace CavesOfOoo.Rendering
             // The underground camera warms every layer. Balance the mist
             // independently so the stone keeps the local light and palette.
             int red = Cave ? 2 : flats!=null ? 27 : 10, blue = Cave ? 55 : flats!=null ? 39 : 35;
+            // Each quadrant depends only on the center, its three adjoining
+            // cells and the remembered frame. A cleared cell must restore
+            // even the RGB of transparent pixels when the fringe returns.
+            int delta = previous == -1 || previous == FullSight ? -1 : previous ^ key;
             for (int quadrant=0; quadrant<4; quadrant++)
             {
                 int firstX=(quadrant&1)*(W/2),firstY=(quadrant>>1)*(H/2);
                 int vertical=firstY==0?-6:6,horizontal=firstX==0?2:-2;
+                int inputs = ~Neighbours | (3<<8) | (3<<(8+horizontal)) | (3<<(8+vertical))
+                            | (3<<(8+vertical+horizontal));
+                if ((delta & inputs) == 0) continue;
                 int lit=Pattern(mask,vertical,horizontal,Sight);
                 int dark=Pattern(mask,vertical,horizontal,Unknown);
                 for(int row=firstY; row<firstY+H/2; row++)

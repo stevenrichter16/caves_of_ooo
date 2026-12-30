@@ -1182,6 +1182,24 @@ namespace CavesOfOoo.Rendering
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
             var cell = zone.GetCell(x, y);
+            // A vine gap can put hundreds of forest cells back into memory
+            // on one step. Revalidate the static owner, including the current
+            // graph and atlas, before bypassing live-item and actor lookups.
+            if (paired && !local && fallback.Remembered && catalogs.GrovelandsMaterials != null
+                && owner?.BlueprintName is "Grass" or "VineWall" && zone.ZoneID != MarketLandingSite.ZoneID
+                && catalogs.GrovelandsMaterials.TryResolveRemembered(zone, x, y, owner,
+                    out var memoryBed, out var memoryVine)
+                && !FlatPixelGrovelandsMaterialsCatalog.IsBelowSurface(zone))
+            {
+                var tint = new Color(.35f, .35f, .35f, 1f);
+                bool bedKnown = memoryBed != null, vineKnown = memoryVine != null;
+                result = new FlatPixelGreyboxCell(bedKnown ? memoryBed : fallback.GroundTile, memoryVine,
+                    bedKnown ? tint : fallback.GroundColor, vineKnown ? tint : fallback.ForegroundColor, owner,
+                    vineKnown ? FlatPixelGreyboxKind.Wall : FlatPixelGreyboxKind.Ground,
+                    bedKnown ? FlatPixelGreyboxGround.Ground : fallback.GroundKind, true, fallback.BlocksMovement,
+                    nativeForeground: vineKnown, localGround: bedKnown);
+                return true;
+            }
             // A remembered Sodden grass bed (including a formerly flooded
             // one) deliberately uses the selector's static memory glyph.
             // Never consult live coatings or banks for this case.

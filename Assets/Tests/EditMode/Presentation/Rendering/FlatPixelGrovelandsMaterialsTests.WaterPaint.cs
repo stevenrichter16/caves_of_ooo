@@ -68,6 +68,70 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void ForestMemoryMatchesGeneralPaintAsWallsGoInAndOutOfSight(bool fen)
+        {
+            if (fen) PilotFen();
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
+            Assert.NotNull(art.GrovelandsMaterials);
+            var cell = zone.GetCell(X, Y);
+            cell.IsVisible = false;
+            CheckWaterPaint(art, "bare memory");
+            var grass = Add("Grass");
+            var bed = CheckWaterPaint(art, "grass");
+            Assert.IsTrue(bed.LocalGround);
+            Assert.IsNull(bed.ForegroundTile);
+            var vine = Add("VineWall");
+            var wall = CheckWaterPaint(art, "isolated vine");
+            Assert.AreSame(vine, wall.Owner);
+            Assert.IsTrue(wall.NativeForeground);
+            Assert.IsTrue(wall.LocalGround);
+
+            Add("VineWall", X + 1, Y);
+            var visitor = Add("Player");
+            FenWater();
+            Assert.AreEqual(wall, CheckWaterPaint(art, "neighbour, visitor and water hidden"));
+            cell.IsVisible = true;
+            CheckWaterPaint(art, "disclosed");
+            cell.IsVisible = false;
+            vine.GetPart<RenderPart>().VisualVariant = "nonstandard";
+            Assert.IsFalse(CheckWaterPaint(art, "custom wall").NativeForeground);
+            Assert.IsTrue(zone.RemoveEntity(vine));
+            Assert.AreEqual(bed, CheckWaterPaint(art, "concealed visitor on wet grass"));
+            grass.GetPart<RenderPart>().VisualVariant = "nonstandard";
+            CheckWaterPaint(art, "custom bed");
+            Assert.IsTrue(zone.RemoveEntity(visitor));
+            cell.Explored = false;
+            CheckWaterPaint(art, "unexplored", false);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PlainTerrainIsRecheckedWhenAFeatureAppearsOnTheSameOwner(bool remembered)
+        {
+            var grass = Add("Grass");
+            zone.GetCell(X, Y).IsVisible = !remembered;
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
+            var original = CheckWaterPaint(art, "plain grass");
+            Assert.True(original.LocalGround);
+            Assert.True(FlatPixelFallbackCatalog.BasicTerrainParts(grass));
+
+            var harvest = new HarvestablePart();
+            grass.AddPart(harvest);
+            Assert.False(FlatPixelFallbackCatalog.BasicTerrainParts(grass));
+            var changed = CheckWaterPaint(art, "new harvest");
+            Assert.False(changed.LocalGround);
+            if (remembered) Assert.IsNull(changed.Owner);
+            Assert.True(grass.RemovePart(harvest));
+            Assert.AreEqual(original, CheckWaterPaint(art, "harvest removed"));
+
+            grass.Tags["OvenGroundMarker"] = "";
+            Assert.False(CheckWaterPaint(art, "marked ground").LocalGround);
+            grass.Tags.Remove("OvenGroundMarker");
+            Assert.AreEqual(original, CheckWaterPaint(art, "unmarked"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void FenWaterPaintPreservesEveryBankThroughVisibilityAndCoatingChanges(bool quietSurface)
         {
             if (quietSurface) PilotFen();
