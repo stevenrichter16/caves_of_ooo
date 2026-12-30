@@ -644,6 +644,15 @@ namespace CavesOfOoo.Rendering
         }
 
 
+        // In the open Beating the visible brush already carries its own
+        // live flame. Keep the aura registered for renderer changes but
+        // never scatter hit-like glyphs across adjacent unburnt cells.
+        private bool PlantFlame(AuraEmitterInstance aura, Cell cell) =>
+            CompactReadouts && aura.Theme==AsciiFxTheme.Fire && cell?.Level==WalkLevel.Ground &&
+            BeatingRelief.NativeTinder(aura.Anchor) && aura.Anchor.HasEffect<BurningEffect>() &&
+            aura.Anchor.GetPart<DestructiblePart>() is {Gone:false,HP:>0} &&
+            FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
+
         private void UpdateAuras(float deltaTime)
         {
             using (PerformanceMarkers.Fx.UpdateAuras.Auto())
@@ -673,7 +682,7 @@ namespace CavesOfOoo.Rendering
                     if (config.AuraGlyphs.Length == 0 || config.AuraColors.Length == 0)
                         continue;
 
-                    if (SpellFxSettings.Mode == SpellFxMode.Off) continue;
+                    if (SpellFxSettings.Mode == SpellFxMode.Off || PlantFlame(aura,anchorCell)) continue;
                     aura.SpawnTimer += deltaTime;
                     while (aura.SpawnTimer >= config.AuraInterval)
                     {
@@ -1020,7 +1029,7 @@ namespace CavesOfOoo.Rendering
                         {
                             var at = _currentZone.GetEntityCell(aura.Anchor);
                             var config = GetThemeConfig(aura.Theme);
-                            if (DrawVenom(aura)) continue;
+                            if (PlantFlame(aura,at) || DrawVenom(aura)) continue;
                             if (at != null && config.AuraGlyphs.Length > 0 && config.AuraColors.Length > 0)
                                 RenderGlyphAt(at.X, at.Y, config.AuraGlyphs[0], config.AuraColors[0], isAura: true);
                         }

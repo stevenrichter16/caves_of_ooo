@@ -153,6 +153,11 @@ namespace CavesOfOoo.Rendering
             bool covered = previous == Covered+Rush || previous == Covered+Shrub;
             var back = upper ? upperGrowth : undergrowth;
             var tips = upper ? upperLeaves : lowLeaves;
+            if (!upper && previous==FootFire && back)
+            {
+                PutUpper(back,pos,null,Color.white);
+                PutUpper(tips,pos,null,Color.white);
+            }
             if (current.Tile)
             {
                 stands[key] = current;
@@ -167,6 +172,18 @@ namespace CavesOfOoo.Rendering
             }
             bool visitor = current.Owner != null && kind == 0 && cell is { IsInterior:false }
                 && WorldResourceActions.DisclosedGroundOccupant(current.Owner, foliageZone, cell);
+            // A standing fire can start, burn lower or expire underfoot,
+            // including when a save opened with the walker already there.
+            // Never carry the last dry silhouette through an ignition.
+            if (visitor && !upper && DrawingFlats && _beating.FireUnderfoot(foliageZone,cell) is Tile fuel)
+            {
+                EnsureBrushLayers(false);
+                stands.Remove(key);
+                kind=FootFire;
+                PutUpper(undergrowth,pos,fuel,Color.white);
+                PutUpper(lowLeaves,pos,fuel,Color.white);
+                return;
+            }
             if (!stands.TryGetValue(key, out var old))
             {
                 // A saved game can open with the traveller already in the orchard.

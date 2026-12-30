@@ -15,7 +15,8 @@ namespace CavesOfOoo.Rendering
         bool windDirty;
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
-        const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15, GuestCloth = 30, HotAsh = 31;
+        const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15,
+            FootFire = 28, StandFire = 29, GuestCloth = 30, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
         // Independent blue channel, outside the frond bits.
@@ -236,8 +237,11 @@ namespace CavesOfOoo.Rendering
             bool oasis=DrawingFlats && _beating.AtOasis;
             vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID || oasis ? _flatGroundDecorationTilemap : null,
                 Vector4.zero, windMask,flats:oasis);
+            // Only turf samples exposed soil. The three brush layers
+            // can use that same sampler for an active fire.
+            var fire=DrawingOpenFlats ? _beating.FireSheet : null;
             plantWind.Bind(occupied.g != 0 ? _overlayTilemap : null, new Vector4(0,1,0,0), windMask, brush: brushMap,
-                flats: DrawingFlats && _beating.OpenFlats);
+                floor:fire, flats:DrawingOpenFlats);
             if (DrawingOpenFlats)
             {
                 turfWind.BankLight(_beating,false);
@@ -246,9 +250,9 @@ namespace CavesOfOoo.Rendering
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
-            groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap);
+            groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap,floor:fire);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
-            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,flats:DrawingOpenFlats);
+            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,floor:fire,flats:DrawingOpenFlats);
             deckTips.Bind(upperLeaves, new Vector4(0,0,0,1), windMask, brush: brushMap);
         }
 

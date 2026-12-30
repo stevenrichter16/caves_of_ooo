@@ -392,6 +392,30 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);
                 }
+                // Dry brush only. All four health stages retain their own
+                // tile. A small page holds 3 x 16 drawings x 4 stages.
+                // Back and ankle layers sample the same drawing under a body.
+                if ((kind == 29 && _NearLeaves <= 0 && _Channel.g == 1) ||
+                    (kind == -28 && _Channel.g == -1) || (kind == 28 && _Channel.g == 1 && _NearLeaves > 0))
+                {
+                    float phase,across,eddy;
+                    float gust=Gust(cell*size+float2(8,4),_Seconds,phase,across,eddy);
+                    float wave=dot(cell,float2(5.29,9.83))+.62*gust;
+                    float frame=floor(frac((_Seconds*12+wave)/16)*16);
+                    float pull=_Wind.x*_Wind.z*(.34+max(0, gust));
+                    float lean=pull<-.35 ? 0 : pull>.35 ? 2 : 1;
+                    float2 page=_MainTex_TexelSize.zw/size;
+                    float slot=fmod(floor(i.uv.x*page.x),4)+4*(frame+16*lean);
+                    float2 uv=(float2(fmod(slot,32),floor(slot/32))+frac(i.uv*page))/float2(32,6);
+                    if(kind==28 && (local.y>6 || abs(local.x-8)<3)) return 0;
+                    half4 fire=SAMPLE_TEXTURE2D(_ForestBed,sampler_ForestBed,uv)*i.color;
+                    SurfaceData2D surface;
+                    InputData2D input;
+                    InitializeSurfaceData(fire.rgb,fire.a,half4(1,1,1,1),half3(0,0,1),surface);
+                    InitializeInputData(i.uv,i.lightingUV,input);
+                    return CombinedShapeLightShared(surface,input);
+                }
+                if (kind == 28 && _Channel.g == 1) return CommonLitFragment(i,i.color);
                 if (kind == 30 && _FlatsRipple > 0 && _Channel.g == 1 && _NearLeaves <= 0)
                 {
                     // Guest cloth on a rigid cross staff. A gust gathers

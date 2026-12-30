@@ -30,6 +30,11 @@ patch(film, 'string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS
         string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");''')
 patch(film, "'1' => Key.Numpad1,", "'7' => Key.Numpad7, '1' => Key.Numpad1,")
 patch(src / "GroveDepthFilm.Views.cs", "public static int ViewSeed =>", "public static int ViewSeed => BeatingRun.Table != null ? BeatingRun.Seed :")
+# Keep the native spell on the same 24 Hz clock as CellStride during a
+# fire capture. In a timed or interactive player this condition is false.
+patch(src / "Presentation/Rendering/ZoneRenderer.cs",
+      "_worldFxCoordinator.Update(Time.unscaledDeltaTime,",
+      "_worldFxCoordinator.Update(GroveDepthFilm.CapturingSpell && Time.captureDeltaTime > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime,")
 timing = src / "FrameStudy.cs"
 patch(timing, 'if (Environment.GetEnvironmentVariable("COO_GROVE") == "1")',
       '''if (BeatingRun.Table != null)

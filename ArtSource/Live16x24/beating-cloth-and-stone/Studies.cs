@@ -173,6 +173,7 @@ namespace CavesOfOoo.Rendering
             StudySteps(args[0]);
             StudyImpression(args[0]);
             Splits(args[0]);
+            Kindling(args[0]);
         }
     }
 }

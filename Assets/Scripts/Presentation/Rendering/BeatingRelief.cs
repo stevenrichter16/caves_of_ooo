@@ -31,7 +31,7 @@ namespace CavesOfOoo.Rendering
         // first uploaded page. Keep all existing page IDs and seeds.
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
             Fracture=Cookfire+2, Sentry=Fracture+2, LooseStone=Sentry+4,
-            Fallen=LooseStone+4, ExtraSlots=Fallen+4-BrushFire;
+            Fallen=LooseStone+4, LowTuft=Fallen+4, ExtraSlots=LowTuft+1-BrushFire;
         // Extend only the open-country crossing page, into the space
         // otherwise used for named camps on a different CPU sheet.
         // Keep the numbered originals and alternate atlas unchanged.
@@ -164,6 +164,7 @@ namespace CavesOfOoo.Rendering
             if(driftFrames!=null)foreach(var frame in driftFrames)Release(frame);
             if(drifts!=null)foreach(var tile in drifts)Release(tile);
             Release(driftSheet);
+            Release(FireSheet);
             ReleaseGround(oasisSheet,null,springTiles);
             ReleaseGround(page,crossings,tiles);
             ReleaseGround(other.main,other.road,other.handles);
@@ -473,6 +474,11 @@ namespace CavesOfOoo.Rendering
                 return Get(Cookfire+(LiveCampfire(e)?1:0));
             // A burning plant no longer qualifies for the neutral material
             // catalog. Never use a live body from a remembered or covered cell.
+            if (openFlats && e.BlueprintName=="DryBrush" && e.HasEffect<BurningEffect>())
+            {
+                int fuel=BurningBrush(zone,zone.GetCell(x,y),e);
+                return fuel>0 ? Get(BrushFire+fuel-1) : null;
+            }
             if (e.BlueprintName=="DryBrush" && r.RenderString=="\"" && e.HasTag("Vegetation")
                 && e.GetPart<DestructiblePart>() is { Gone:false,HP:>0 } bush &&
                 e.HasEffect<BurningEffect>() && zone.GetCell(x,y) is { IsVisible:true,Explored:true } cell &&
@@ -509,7 +515,11 @@ namespace CavesOfOoo.Rendering
                     case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:
                         return e.GetPart<RainShootPart>() is { } shoot
                             ? RainTip(shoot.Stage(zone,WorldClock.CurrentTick),v) : Get(Briar+v%6);
-                    case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):return Get(Grass+(openFlats ? imprint.BrushAt(x,y) : v%12));
+                    case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):
+                        if (openFlats && zone.HasFirebreak && y+2<Zone.Height &&
+                            zone.UpperLayout.TryStair(x,y+2,out var foot) && foot.y==y+2)
+                            return Get(LowTuft);
+                        return Get(Grass+(openFlats ? imprint.BrushAt(x,y) : v%12));
                     case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);
                     case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:return Get(Shape(zone,x,y,Wall));
                     case "StoneWall" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:

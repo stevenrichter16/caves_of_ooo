@@ -86,6 +86,12 @@ namespace CavesOfOoo.Rendering
             };
             if(form!=0 && owner.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 }) &&
                 FlatPixelFallbackCatalog.CurrentOwner(current,cell,owner,out _)) mark.g=form;
+            if(owner.BlueprintName=="DryBrush")
+            {
+                int fuel=BeatingRelief.BurningBrush(current,cell,owner);
+                if(fuel>0) mark.b=(byte)(136+27*fuel);
+                return;
+            }
             if(owner.BlueprintName=="Campfire" && !BeatingRelief.LiveCampfire(owner)) return;
             if(owner.HasPart<LightSourcePart>() && PeatWorksRelief.VisibleSource(current,cell.X,cell.Y)==owner &&
                 PeatWorksRelief.WarmLamp(current,owner,out float power,true))

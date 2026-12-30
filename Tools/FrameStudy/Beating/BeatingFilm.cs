@@ -202,6 +202,7 @@ public sealed partial class GroveDepthFilm
     {
         using var trace=new StreamWriter(FileAt(t.Name+".tsv")){AutoFlush=true};
         trace.WriteLine("frame\tcommand\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tshade\toverhead");
+        using var brush=t.Keys.Contains('F') ? new FireWalk(FileAt(t.Name+"-fire.tsv")) : null;
         var end=new WaitForEndOfFrame();
         int length=2*t.Hold+t.Keys.Length*t.Spacing;
         using var encoder=movie ? new Recording(FileAt(t.Name),Fps) : null;
@@ -213,7 +214,7 @@ public sealed partial class GroveDepthFilm
             char key=due ? t.Keys[k] : '-';
             if(contacts!=null) contacts.Frame=i;
             if(due) Operate(key);
-            Press(Command(key));
+            Press(key=='F' ? FireWalk.Cast(input.PlayerEntity) : Command(key));
             yield return null;
             yield return end;
             var zone=input.CurrentZone;
@@ -229,6 +230,7 @@ public sealed partial class GroveDepthFilm
             if(key=='G')
                 Debug.Log("[Pickup] "+string.Join(" ",input.PlayerEntity.GetPart<InventoryPart>().Objects
                     .Select(e=>e.BlueprintName+(e.GetPart<WaterskinPart>() is WaterskinPart s ? "("+s.Charges+")" : ""))));
+            brush?.Sample(i,input);
             contacts?.Trace(zone);
             if(movie) encoder.Frame();
             if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)

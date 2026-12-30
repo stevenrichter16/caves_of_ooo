@@ -32,8 +32,26 @@ namespace CavesOfOoo.Rendering
         { for(int i=x;i<x+w;i++) Dot(i,y,c,a); }
         void Box(int x,int y,int w,int h,int c)
         { for(int i=y;i<y+h;i++) Bar(x,i,w,c); }
+        static Color32 FootInk(int x,int y)
+        {
+            int alpha=y switch
+            {
+                21 when x>=1 && x<15 => 94,
+                22 when x>=4 && x<14 => 55,
+                20 when x>=5 && x<14 => 136,
+                _ => 0
+            };
+            return alpha==0 ? default : new Color32(Ink>>16,(Ink>>8)&255,Ink&255,(byte)alpha);
+        }
         void Foot()
-        { Bar(1,21,14,Ink,94);Bar(4,22,10,Ink,55);Bar(5,20,9,Ink,136); }
+        {
+            for(int y=20;y<=22;y++)
+            for(int x=1;x<=14;x++)
+            {
+                var mark=FootInk(x,y);
+                if(mark.a>0)drawing[(oy-y)*Width+ox+x]=mark;
+            }
+        }
 
         void Draw()
         {
@@ -56,13 +74,27 @@ namespace CavesOfOoo.Rendering
             for(int i=0;i<12;i++) {Start(Grass+i);Shrub(i,false);}
             for(int i=0;i<6;i++) {Start(Briar+i);Shrub(i,true);}
             for(int i=0;i<4;i++) {Start(Seam+i);Crystals(i);}
-            for(int i=0;i<HeatFrames;i++) {Start(Track+i);BurningTwigs(i);}
+            DrawFire();
             if(openFlats)
                 for(int i=0;i<2;i++)
                 {
                     Start(Track+Cookfire-BrushFire+i);CoalBed(i==1);
                     Start(Track+Fracture-BrushFire+i);Foot();Forms.Fracture(i==1);Stamp();
                 }
+            // Keep a clear strip above the climbing traveler's head.
+            // This last frame fills the ordinary sheet exactly.
+            if(openFlats)
+            {
+                Start(Track+LowTuft-BrushFire);
+                Forms.Tuft(3);
+                Bar(1,17,14,Ink,90);
+                for(int y=4;y<H;y++)
+                for(int x=0;x<W;x++)
+                {
+                    int ink=forms.Pixels[W*y+x];
+                    if(ink!=0)Dot(x,y-4,ink);
+                }
+            }
             if (openFlats)
                 for(int i=0;i<4;i++)
                 {
