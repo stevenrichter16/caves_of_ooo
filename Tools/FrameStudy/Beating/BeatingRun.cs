@@ -87,6 +87,24 @@ internal static class BeatingRun
         return FormattableString.Invariant($"{input.CurrentZone.ZoneID}\t{c.X}\t{c.Y}\t{(int)c.Level}\t{WorldClock.CurrentTick}\t{q.SeasonName}\t{q.Raining}\t{camera.orthographicSize:F4}\t{camera.transform.position.x:F4}\t{camera.transform.position.y:F4}\t{Screen.width}x{Screen.height}");
     }
 
+    // For paired observation only. Fix the ordinarily clock-seeded sources,
+    // never the already persistent creature journeys or the world generator.
+    internal static void Synchronize(InputHandler input)
+    {
+        if (Environment.GetEnvironmentVariable("COO_SYNC")!="1") return;
+        var zone=input.CurrentZone;
+        var address=WorldMap.FromZoneID(zone.ZoneID);
+        int key=unchecked(Seed*397+address.x*211+address.y*53);
+        foreach (var actor in zone.GetReadOnlyEntitiesWithPart<BrainPart>())
+        {
+            var pos=zone.GetEntityCell(actor);
+            if (pos==null || actor.GetPart<JourneyPart>()?.Enrolled==true) continue;
+            actor.GetPart<BrainPart>().Rng=new System.Random(unchecked(key*2017+pos.X+80*pos.Y));
+        }
+        typeof(InputHandler).GetField("_combatRng",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+            .SetValue(input,new System.Random(key));
+    }
+
     internal static void Finish(string folder)
     {
         File.WriteAllText(Path.Combine(folder,"done"),"ok");
@@ -110,6 +128,7 @@ public sealed partial class FrameStudy
             n=0;
             phase=t.Name+"-entry";
             Enter(t.Address,t.X,t.Y,t.Tick);
+            BeatingRun.Synchronize(input);
             yield return null;
             yield return null;
             phase=null;

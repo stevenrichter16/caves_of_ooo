@@ -279,12 +279,11 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     // Work in linear light, before the normal tile lighting.
                     if (palette == 1)
                     {
-                        half3 rock = material == 5 ? half3(.55,.383,.38) :
-                            material == 4 ? half3(.88,.758,.666) :
-                            material == 1 ? half3(.83,.627,.50) :
-                            half3(.78,.55,.46);
                         half3 bed = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
-                        i.color.rgb *= lerp(bed,rock,.82h) / max(bed,.006h);
+                        // Use the painted bank value, not a flat color per
+                        // cell. A shoulder eroded into sand must stay eroded.
+                        half3 rock = half3(.60h,.392h,.372h) + half3(.50h,.59h,.383h)*bed.g;
+                        i.color.rgb *= lerp(bed,rock,.86h) / max(bed,.006h);
                     }
                     else if (palette == 2) i.color.rgb *= half3(.91h,.92h,1.17h);
                     else if (palette == 3) i.color.rgb *= half3(.94h,1.04h,1.27h);

@@ -1,0 +1,11 @@
+frame	command	depart	x	y	arrival	x	y	tick	exact
+151	D	Overworld.19.12.0	16	24	Overworld.19.13.0	16	0	3270	True
+457	D	Overworld.19.13.0	64	24	Overworld.19.14.0	64	0	3770	True
+1015	L	Overworld.19.14.0	0	16	Overworld.18.14.0	79	16	4670	True
+1567	L	Overworld.18.14.0	0	5	Overworld.17.14.0	79	5	5580	True
+2221	L	Overworld.17.14.0	0	9	Overworld.16.14.0	79	9	6650	True
+2731	R	Overworld.16.14.0	79	9	Overworld.17.14.0	0	9	7490	True
+3211	R	Overworld.17.14.0	79	5	Overworld.18.14.0	0	5	8290	True
+3775	R	Overworld.18.14.0	79	16	Overworld.19.14.0	0	16	9220	True
+4165	U	Overworld.19.14.0	64	0	Overworld.19.13.0	64	24	9870	True
+4495	U	Overworld.19.13.0	16	0	Overworld.19.12.0	16	24	10420	True

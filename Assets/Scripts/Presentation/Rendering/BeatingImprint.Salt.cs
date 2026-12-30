@@ -27,6 +27,7 @@ namespace CavesOfOoo.Rendering
         void Pan(BeatingCompositionPlan plan,bool impression)
         {
             bool shelf=Abs(plan.WestY-plan.EastY)>8;
+            Terraces(shelf);
             // Lopsided interlocking fields. No repeated unit or outline
             // along the approach. Leave an uninterrupted expanse on one bank.
             for (int n=0;n<9;n++)
@@ -49,6 +50,48 @@ namespace CavesOfOoo.Rendering
             }
             Plates(300);
             if (impression) Leaf(plan.FocalX*16+59,plan.FocalY*24+18);
+        }
+
+        // The highest water left a series of broken polygonal beaches.
+        // They cross the more recent deposits and vanish into one another.
+        void Terraces(bool shelf)
+        {
+            double pitch=shelf?-.27:.13;
+            int phase=N(80);
+            for (int n=0;n<7;n++)
+            {
+                int bank=phase-60+n*108;
+                int start=N(340)-100;
+                int x0=start-270, x1=x0+128+N(126);
+                int v0=0,v1=N(65)-32;
+                int step=N(26)+24;
+                int hue=n%3==0?0x747481:n%3==1?0x857f7c:0x777888;
+                int cracks=0, grain=0;
+                for (int x=0;x<W;x++)
+                {
+                    if (x>=x1)
+                    {
+                        x0=x1;v0=v1;
+                        x1+=32+N(122);v1=N(75)-44;
+                        cracks=N(4)-1;
+                    }
+                    if ((x&3)==0) grain=Clamp(grain+N(5)-2,-3,3);
+                    int y=bank+(int)((x-W/2)*pitch)+v0+(v1-v0)*(x-x0)/(x1-x0)+grain/2;
+                    int depth=step+v1/3+grain/2;
+                    for (int d=0;d<depth;d++)
+                    {
+                        int value=d==0?18:d<4?12:d<depth*2/3?7:4;
+                        Dot(x,y+d,d==0?Shadow:hue,value);
+                    }
+                    if (N(6)>0) Dot(x,y-1,Glaze,17);
+                    if (cracks>0 && N(5)>0)
+                    {
+                        Dot(x,y-grain-5,Bone,12);
+                        Dot(x,y+5+grain/2,hue,17);
+                    }
+                    if (N(35)==0) Stroke(x,y+N(12),2+N(6),Glaze,8);
+                }
+            }
         }
 
         void Plates(int count)
@@ -94,30 +137,33 @@ namespace CavesOfOoo.Rendering
                 for (int j=-top-a;j<=bottom+b;j++)
                 {
                     int spread=Abs(j), ledge=(j<0?top+a:bottom+b)-spread;
-                    int rib=j<0 ? i+j*7/9 : i-j*5/4;
-                    int tooth=(rib+702)/32;
-                    int lane=(rib+702)%32;
-                    int tone=0x74778a;
-                    int strength=12+tooth%3;
+                    int rib=j<0 ? i+j*7/9-j*j/400 : i-j*5/4+j*j/390;
+                    int id=rib+702;
+                    int warp=id+((id%127)*12/127);
+                    int tooth=warp/32;
+                    int lane=warp%32;
+                    int tone=0x696c83;
+                    int strength=15+tooth%4;
                     // Broken-off tip, a buried section and a second shorter
                     // interruption. The gaps lean in a different direction.
-                    int gouge=Abs(i+116-drift-j/3+a*2), split=Abs(i-145+drift+j/2);
-                    if (gouge<21-j/2 || split<j/2-6) continue;
+                    int gouge=Abs(i+116-drift-j/3+a*2+wear), split=Abs(i-145+drift+j/2+b);
+                    if (gouge<15-j/2 || split<j/2-6) continue;
                     if (ledge<=0 || (ledge<7 && N(8)>ledge+1)) continue;
                     if (tooth%7==1 && spread>10 && j<0 && ledge<28) continue;
-                    if (lane<2) { tone=Bone;strength=16; }
-                    else if (lane<4) { tone=0x8a8187;strength=8; }
-                    else if (lane<=6) { tone=Cool;strength=13; }
+                    int spur=tooth*37%59+17;
+                    if (lane<2 && (tooth%3!=0 || spread<spur)) { tone=Bone;strength=14+tooth%8; }
+                    else if (lane<4 && spread<spur+11) { tone=0x8a8187;strength=6; }
+                    else if (lane<=6 && tooth%4!=1) { tone=Shadow;strength=12; }
                     else if (j<0 && ledge>6 && lane%5==1 && N(5)>0)
                     {
                         tone=lane==11?Cool:Bone;
                         strength=lane==11?10:5;
                     }
                     else if (j<0 && ledge>6 && (j-i/6)%13==0 && N(3)>0) strength=6;
-                    if (spread<5)
+                    if (spread<2+(int)(hull*2))
                     {
-                        tone=j==-4 ? Shadow : Glaze;
-                        strength=(int)(hull*15)+2;
+                        tone=j==-2 ? Shadow : Glaze;
+                        strength=(int)(hull*14)+2;
                     }
                     if (ledge<3 && N(3)==0) tone=Bone;
                     if (gouge<30-j/2 || split<j/2+3) strength/=2;

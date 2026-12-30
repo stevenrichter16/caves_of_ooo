@@ -47,6 +47,7 @@ public sealed partial class GroveDepthFilm
             throw new InvalidOperationException("Blocked mark "+t.Name);
         site=(t.Address,t.X,t.Y);
         Enter(t.Tick,false);
+        BeatingRun.Synchronize(input);
         if(t.Keys.Contains('p') || t.Keys.Contains('s'))
         {
             var bag=input.PlayerEntity.GetPart<InventoryPart>();
@@ -104,7 +105,12 @@ public sealed partial class GroveDepthFilm
                 string title=t.Name+(all?"-survey":"");
                 marks.WriteLine($"{title}\t{BeatingRun.CameraMark(input)}\t{seen}");
                 Photograph(title);
-                if(t.Keys.Length>0 || film) yield return Follow(t,film);
+                if(Option("TREK")=="1")
+                {
+                    if(film || all || takes.Count!=1) throw new InvalidOperationException("Use a single movement table for a trek");
+                    yield return Trek(t);
+                }
+                else if(t.Keys.Length>0 || film) yield return Follow(t,film);
             }
         }
         Survey=false;
@@ -166,6 +172,13 @@ public sealed partial class GroveDepthFilm
             yield return end;
             var zone=input.CurrentZone;
             var c=zone.GetEntityCell(input.PlayerEntity);
+            if(c==null)
+            {
+                Photograph(t.Name+"-halt");
+                Debug.LogError("Player left the board at "+i);
+                Application.Quit(4);
+                yield break;
+            }
             trace.WriteLine($"{i}\t{key}\t{BeatingRun.CameraMark(input)}\t{ShadePart.Covers(zone,c)}\t{ShadePart.CoversFromAbove(zone,c)}");
             if(movie) encoder.Frame();
             if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)
