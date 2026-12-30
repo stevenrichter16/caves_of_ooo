@@ -71,6 +71,175 @@ namespace CavesOfOoo.Tests
         public void StingFrameYieldsToTheRealScorpionAndReleasesTheIdle(int dx,int dy)
             => CheckDesertStrike(dx,dy,"Scorpion");
 
+        [TestCase(1,0)]
+        [TestCase(-1,0)]
+        [TestCase(0,-1)]
+        [TestCase(0,1)]
+        [TestCase(-1,-1)]
+        [TestCase(1,-1)]
+        [TestCase(-1,1)]
+        [TestCase(1,1)]
+        public void BiteFrameRestoresTheSharedBodyAndRespectsHiddenCorners(int dx,int dy)
+            => CheckDesertStrike(dx,dy,"BrittleHound");
+
+        [TestCase("BrittleHound",true)]
+        [TestCase("Scorpion",true)]
+        [TestCase("BrittleHound",false)]
+        [TestCase("Scorpion",false)]
+        public void LandingStrokeMeetsThePlayerOnPlantAndYieldsToSightLoss(string owner,bool hit)
+        {
+            for(int x=X-1;x<=X+1;x++) Add("Sand",x,Y);
+            var actor=Add(owner,X-1,Y);
+            var target=Add("Player",X+1,Y);
+            var cell=zone.GetEntityCell(target);
+            var weapon=CavesOfOoo.Core.Anatomy.NaturalWeaponFactory.Create(actor.GetProperty("NaturalWeapon"));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var renderer=typeof(EnvironmentSpriteRenderer);
+            renderer.GetMethod("OnEnable",I).Invoke(env,null);
+            try
+            {
+                Assert.True(zone.MoveEntity(actor,X,Y));
+                env.MoveTileActor(actor,zone,X-1,Y,X,Y,false);
+                paint.Dirty(X-1,Y);
+                paint.Dirty(X,Y);
+                paint.Step();
+                Tile At(float time, float delta)
+                {
+                    Write(env,"_walkClock",time);
+                    renderer.GetMethod("AdvanceDesertStrikes",I).Invoke(env,new object[]{delta});
+                    Write(env,"_lastAfflictionStep",-1);
+                    renderer.GetMethod("AdvanceStaticAfflictions",I).Invoke(env,new object[]{3});
+                    Write(env,"_bodyFrame",Time.frameCount);
+                    return paint.At(X,Y);
+                }
+                void Emit()
+                {
+                    EntityVisualHooks.EmitAttack(actor,target,zone);
+                    if(hit)EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
+                }
+                Emit();
+                bool twice=owner=="BrittleHound";
+                if(twice)Emit();
+                Assert.False(env.DesertStroke(At(.012f,.012f).sprite),"Keep walking until the last half cell.");
+                Assert.AreEqual(hit,env.WaitingForDesertImpact(target,cell));
+                Assert.AreEqual(!hit,env.WaitingForDesertMiss(X+1,Y));
+                Assert.False(env.WaitingForDesertMiss(X,Y));
+                var low=At(.100f,.088f);
+                Assert.True(env.DesertStroke(low.sprite));
+                Assert.AreEqual(hit,env.WaitingForDesertImpact(target,cell));
+                var jaw=At(.141f,.041f);
+                Assert.AreNotSame(low,jaw);
+                Assert.True(env.DesertStroke(jaw.sprite));
+                Assert.False(env.WaitingForDesertImpact(target,cell));
+                Assert.False(env.WaitingForDesertMiss(X+1,Y));
+                if(twice)
+                {
+                    Assert.AreSame(low,At(.221f,.08f));
+                    Assert.AreSame(jaw,At(.261f,.04f));
+                }
+                cell.IsVisible=false;
+                Assert.False(env.DesertStroke(At(.271f,.01f).sprite));
+                cell.IsVisible=true;
+                Assert.False(env.DesertStroke(At(.281f,.01f).sprite));
+                Assert.False(env.WaitingForDesertImpact(target,cell));
+            }
+            finally { renderer.GetMethod("OnDisable",I).Invoke(env,null); }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GlassFangsHoldOnlyTheirOwnImpactsUntilContact(bool hide)
+        {
+            Add("Sand");
+            Add("Sand",X+1,Y);
+            var actor=Add("BrittleHound");
+            var target=Add("Player",X+1,Y);
+            var cell=zone.GetEntityCell(target);
+            var weapon=CavesOfOoo.Core.Anatomy.NaturalWeaponFactory.Create(actor.GetProperty("NaturalWeapon"));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var renderer=typeof(EnvironmentSpriteRenderer);
+            var volume=WorldAudioSettings.SfxVolume;
+            bool paused=AudioListener.pause;
+            var clip=AudioClip.Create("fangs",4800,1,48000,false);
+            var library=new WorldAudioLibrary();
+            library.AddSound(WorldAudioCue.HitNatural,clip,.3f);
+            using var audio=new WorldAudioPlayer(env.transform,library);
+            renderer.GetMethod("OnEnable",I).Invoke(env,null);
+            try
+            {
+                WorldAudioSettings.SfxVolume=1;
+                AudioListener.pause=false;
+                var attempt=new WorldAudioCombatAttempt(actor,target,zone,new CavesOfOoo.Core.Point(X+1,Y),
+                    WorldAudioCombatFamily.Natural,true);
+                var impact=new WorldAudioCombatReceipt(attempt,WorldAudioCue.HitNatural,2);
+                var swing=new WorldAudioCombatReceipt(attempt,WorldAudioCue.SwingNatural,0);
+                for(int i=0;i<2;i++)
+                {
+                    EntityVisualHooks.EmitAttack(actor,target,zone);
+                    Assert.False(env.QueueDesertImpact(impact,audio,0));
+                    EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
+                    Assert.False(env.QueueDesertImpact(swing,audio,0));
+                    Assert.True(env.QueueDesertImpact(impact,audio,0));
+                    Assert.False(env.QueueDesertImpact(impact,audio,0));
+                }
+                void Tick(float dt)
+                {
+                    audio.Update(dt);
+                    renderer.GetMethod("AdvanceDesertStrikes",I).Invoke(env,new object[]{dt});
+                }
+                Tick(.01f);
+                Assert.Zero(audio.AcceptedSoundCount);
+                cell.IsVisible=!hide;
+                Tick(.04f);
+                Assert.AreEqual(hide?0:1,audio.AcceptedSoundCount);
+                cell.IsVisible=true;
+                Tick(.09f);
+                Assert.AreEqual(hide?0:1,audio.AcceptedSoundCount);
+                Tick(.04f);
+                Assert.AreEqual(hide?0:2,audio.AcceptedSoundCount);
+                Tick(.17f);
+                Assert.AreEqual(hide?0:2,audio.AcceptedSoundCount);
+            }
+            finally
+            {
+                renderer.GetMethod("OnDisable",I).Invoke(env,null);
+                WorldAudioSettings.SfxVolume=volume;
+                AudioListener.pause=paused;
+                Object.DestroyImmediate(clip);
+            }
+        }
+
+        [Test]
+        public void ACheckedBiteNeverReachesTheNeighboringBody()
+        {
+            var study=new BeatingForms(32,48);
+            for(int dy=-1;dy<=1;dy++)
+            for(int dx=0;dx<=1;dx++)
+            {
+                if(dx==0 && dy==0)continue;
+                for(int phase=1;phase<=2;phase++)
+                for(int contact=0;contact<2;contact++)
+                {
+                    study.BiteAt(dx,dy,phase,contact==1);
+                    bool overlap=false;
+                    for(int y=0;y<48;y++)
+                    for(int x=0;x<32;x++)
+                    {
+                        if(study.Pixels[y*32+x]==0)continue;
+                        Assert.True(x>=8 && (dx!=0 || x<24),"Cropped side");
+                        Assert.True((dy<0 || y>=12) && (dy>0 || y<36),"Cropped end");
+                        int xx=x-8-dx*16, yy=y-12-dy*24;
+                        overlap|=xx>=2 && xx<=13 && yy>=2 && yy<=21;
+                    }
+                    Assert.AreEqual(contact==1,overlap,$"{dx},{dy} pose {phase}");
+                }
+            }
+        }
+
         void CheckDesertStrike(int dx,int dy,string owner)
         {
             Add("Sand");
@@ -265,6 +434,137 @@ namespace CavesOfOoo.Tests
                 Object.DestroyImmediate(grid);
                 SpellFxSettings.Mode=mode;
                 AsciiFxBus.Clear();
+            }
+        }
+
+        [Test]
+        public void PairedBitesUseTheClearSideAndReleaseOnlyTheirOwnNumbers()
+        {
+            Add("Sand");
+            Add("Sand",X,Y-1);
+            var actor=Add("BrittleHound",X,Y-1);
+            var target=Add("Player");
+            var weapon=CavesOfOoo.Core.Anatomy.NaturalWeaponFactory.Create(actor.GetProperty("NaturalWeapon"));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var renderer=typeof(EnvironmentSpriteRenderer);
+            renderer.GetMethod("OnEnable",I).Invoke(env,null);
+            var grid=new GameObject("Pair",typeof(Grid));
+            var layer=new GameObject("Notices",typeof(Tilemap),typeof(TilemapRenderer));
+            layer.transform.SetParent(grid.transform,false);
+            var map=layer.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var mode=SpellFxSettings.Mode;
+            try
+            {
+                AsciiFxBus.Clear();
+                SpellFxSettings.Mode=SpellFxMode.Full;
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                fx.WaitingForContact=env.WaitingForDesertImpact;
+                fx.WaitingForStrike=env.WaitingForSecondBite;
+                Tile Label(int y)=>map.GetTile<Tile>(new Vector3Int(X,Zone.Height-1-y,0));
+                void Advance(float delta)
+                {
+                    renderer.GetMethod("AdvanceDesertStrikes",I).Invoke(env,new object[]{delta});
+                    Write(env,"_bodyFrame",Time.frameCount);
+                    fx.Update(delta);
+                }
+                string Snap(int amount)
+                {
+                    var strike=MeleeStrikeProvenance.Action(MeleeStrikeOrigin.Ordinary).Child(MeleeStrikeOrigin.Ordinary);
+                    using var scope=new MeleeStrikeScope(strike);
+                    EntityVisualHooks.EmitAttack(actor,target,zone);
+                    EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
+                    AsciiFxBus.EmitFloatingNumber(zone,target,amount,"&R");
+                    return strike.StrikeId;
+                }
+                string first=Snap(5),second=Snap(13);
+                Advance(0);
+                Assert.IsFalse(env.WaitingForSecondBite(first));
+                Assert.IsTrue(env.WaitingForSecondBite(second));
+                Assert.IsNull(Label(Y+1));
+                Advance(.043f);
+                Assert.IsNull(Label(Y-1));
+                Assert.AreEqual("5",Label(Y+1)?.name);
+                Assert.IsNull(Label(Y+2));
+                Advance(.085f);
+                Assert.IsNull(Label(Y+2));
+                Advance(.036f);
+                Assert.IsFalse(env.WaitingForSecondBite(second));
+                Assert.AreEqual("13",Label(Y+2)?.name);
+                Assert.AreEqual("5",Label(Y+1)?.name);
+                zone.GetCell(X,Y).IsVisible=false;
+                Advance(.01f);
+                Assert.IsNull(Label(Y+1));
+                Assert.IsNull(Label(Y+2));
+            }
+            finally
+            {
+                renderer.GetMethod("OnDisable",I).Invoke(env,null);
+                AsciiFxBus.Clear();
+                fx.CompactReadouts=false;
+                SpellFxSettings.Mode=mode;
+                Object.DestroyImmediate(grid);
+            }
+        }
+
+        [Test]
+        public void ARedSightingKeepsThePlayersFaceClearAndEndsWithSight()
+        {
+            var grid=new GameObject("Beating alert",typeof(Grid));
+            var plane=new GameObject("Readouts",typeof(Tilemap),typeof(TilemapRenderer));
+            plane.transform.SetParent(grid.transform,false);
+            var map=plane.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var pos=new Vector3Int(X,Zone.Height-1-Y);
+            try
+            {
+                Add("Sand");
+                Add("BrittleHound",X,Y+1);
+                var below=zone.GetCell(X,Y+1);
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                void Alert()
+                {
+                    fx.AcceptRequest(new AsciiFxRequest {
+                        Zone=zone,Type=AsciiFxRequestType.Particle,X=X,Y=Y,Glyph='!',ColorString="&R",Lifetime=.25f
+                    });
+                    fx.Update(0);
+                }
+                Alert();
+                var clear=map.GetTile<Tile>(pos);
+                Assert.AreEqual("Alert",clear?.name);
+                Add("Player");
+                fx.Update(.01f);
+                var border=map.GetTile<Tile>(pos);
+                Assert.AreNotSame(clear,border);
+                Assert.AreSame(clear.sprite.texture,border.sprite.texture);
+                for(int j=0;j<24;j++)
+                for(int i=0;i<16;i++)
+                    Assert.AreEqual(i<3 && j>=3 && j<13 && j!=6?1:0,
+                        border.sprite.texture.GetPixel(i,(int)border.sprite.rect.y+j).a);
+                below.IsVisible=false;
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(pos));
+                Assert.Zero(fx.ActiveParticleCount);
+                Alert();
+                Assert.Zero(fx.ActiveParticleCount);
+                below.IsVisible=true;
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(pos));
+                Alert();
+                Assert.AreSame(border,map.GetTile(pos));
+                zone.GetCell(X,Y).IsVisible=false;
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(pos));
+                Assert.Zero(fx.ActiveParticleCount);
+            }
+            finally
+            {
+                fx.CompactReadouts=false;
+                Object.DestroyImmediate(grid);
             }
         }
 

@@ -7,15 +7,43 @@ namespace CavesOfOoo.Rendering
 {
     public partial class EnvironmentSpriteRenderer
     {
-        // Visual receipts own neither the hit result nor the turn clock.
+        // One optional receipt per real impact. The combat router has
+        // already checked the source, cue and listener. Release it with
+        // the pose only if the two bodies are still disclosed.
+        struct ImpactSound
+        {
+            internal WorldAudioPlayer Voice;
+            internal WorldAudioCue Cue;
+            internal float Pan;
+            internal void Play()
+            {
+                Voice?.TryPlayCombat(Cue,Pan);
+                Voice=null;
+            }
+        }
+
+        const float SnapTime=.038f;
+        const float NextBite=.116f;
         // Watch both ends. Never complete a stroke into newly hidden ground.
         struct DesertStrike
         {
             internal Entity Actor, Target;
             internal Cell From, To;
             internal float Age;
-            internal bool Through;
-            internal int Phase => Age<.038f?0:Age<.08f?1:Age<.131f?2:Age<.19f?3:-1;
+            internal bool Through, Landing, Pair, FirstHit;
+            internal ImpactSound Sound, FirstSound;
+            internal string SecondBite;
+            internal bool Before(float at,int submittedFrame)
+            {
+                // UI and body passes can submit in either order.
+                float lead=Age>=0 && submittedFrame!=Time.frameCount?CellStride.FrameDelta:0;
+                return Landing || Age+lead<at;
+            }
+            // A pack hunter can close twice in the same world tick. Keep
+            // the two jaw closures distinct, with one clean reset between.
+            internal bool First => Pair && Age<NextBite;
+            internal float Swing => Pair && !First ? Age-NextBite : Age;
+            internal int Phase => Swing<SnapTime?0:Swing<.08f?1:Swing<.131f?2:Swing<.19f?3:-1;
 
             internal bool InView(Zone zone) =>
                 From.ParentZone==zone && PresentAt(Actor,From) && PresentAt(Target,To) &&
@@ -34,11 +62,52 @@ namespace CavesOfOoo.Rendering
             for(int i=desertStrikes.Count-1;i>=0;i--)
             {
                 var stroke=desertStrikes[i];
-                if(!stroke.Through || stroke.Target!=target || stroke.To!=at || !DrawingOpenFlats ||
+                if(!(stroke.Through || stroke.FirstHit) || stroke.Target!=target || stroke.To!=at || !DrawingOpenFlats ||
                     !stroke.InView(foliageZone)) continue;
-                // The queue can be drained before or after the tile body pass.
-                if(stroke.Age>=0 && _bodyFrame!=Time.frameCount) stroke.Age+=CellStride.FrameDelta;
-                if(stroke.Phase==0) return true;
+                if(stroke.Before(SnapTime+(stroke.Pair && !stroke.FirstHit?NextBite:0),_bodyFrame)) return true;
+            }
+            return false;
+        }
+
+        internal bool WaitingForDesertMiss(int x,int y)
+        {
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(stroke.To.X!=x || stroke.To.Y!=y || stroke.Through && (!stroke.Pair || stroke.FirstHit) ||
+                    !DrawingOpenFlats || !stroke.InView(foliageZone)) continue;
+                if(stroke.Before(SnapTime+(stroke.Pair && stroke.FirstHit?NextBite:0),_bodyFrame))return true;
+            }
+            return false;
+        }
+
+        internal bool WaitingForSecondBite(string id)
+        {
+            if(id==null)return false;
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(stroke.SecondBite==id && DrawingOpenFlats && stroke.InView(foliageZone))
+                    return stroke.Before(SnapTime+NextBite,_bodyFrame);
+            }
+            return false;
+        }
+
+        internal bool QueueDesertImpact(WorldAudioCombatReceipt receipt,WorldAudioPlayer voice,float pan)
+        {
+            var a=receipt.Attempt;
+            if(desertStrikes.Count==0 || !receipt.IsImpact || voice==null || !a.IsValid ||
+                !a.TargetWasVisible || a.Zone!=foliageZone ||
+                !DrawingOpenFlats || a.Defender.GetStatValue("Hitpoints",0)<=0) return false;
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(!stroke.Through || stroke.Age>=0 || stroke.Actor!=a.Attacker || stroke.Target!=a.Defender ||
+                    stroke.To.X!=a.Contact.X || stroke.To.Y!=a.Contact.Y || stroke.Sound.Voice!=null ||
+                    !stroke.InView(foliageZone)) continue;
+                stroke.Sound=new ImpactSound {Voice=voice,Cue=receipt.Cue,Pan=pan};
+                desertStrikes[i]=stroke;
+                return true;
             }
             return false;
         }
@@ -46,7 +115,7 @@ namespace CavesOfOoo.Rendering
         void OnDesertStrike(Entity actor,Entity target,Zone zone)
         {
             if(!RenderingEnabled || !FlatPixelGreyboxEnabled || !enabled || !DrawingOpenFlats ||
-                zone==null || zone!=foliageZone || actor?.BlueprintName is not ("SkeletalSentry" or "Scorpion") ||
+                zone==null || zone!=foliageZone || actor?.BlueprintName is not ("SkeletalSentry" or "Scorpion" or "BrittleHound") ||
                 target==null || actor==target) return;
             var from=zone.GetEntityCell(actor);
             var to=zone.GetEntityCell(target);
@@ -54,7 +123,19 @@ namespace CavesOfOoo.Rendering
             var stroke=new DesertStrike { Actor=actor, Target=target, From=from, To=to, Age=-1 };
             if(!stroke.InView(zone)) return;
             for(int i=desertStrikes.Count-1;i>=0;i--)
-                if(desertStrikes[i].Actor==actor) desertStrikes.RemoveAt(i);
+            {
+                var prior=desertStrikes[i];
+                if(prior.Actor!=actor) continue;
+                if(actor.BlueprintName=="BrittleHound" && prior.Age<0 && prior.Target==target
+                    && prior.From==from && prior.To==to)
+                {
+                    stroke.Pair=true;
+                    stroke.FirstHit=prior.Through;
+                    stroke.FirstSound=prior.Sound;
+                }
+                desertStrikes.RemoveAt(i);
+            }
+            stroke.Landing=Approaching(stroke);
             desertStrikes.Add(stroke);
             _lastAfflictionStep=-1;
         }
@@ -68,11 +149,28 @@ namespace CavesOfOoo.Rendering
                 var stroke=desertStrikes[i];
                 if(stroke.Age>=0 || stroke.Actor!=actor || stroke.Target!=target ||
                     stroke.From.ParentZone!=zone ||
-                    weapon?.BlueprintName!=(actor.BlueprintName=="Scorpion"?"NaturalWeapon_sting":"NaturalWeapon_bone blade")) continue;
+                    weapon?.BlueprintName!=(actor.BlueprintName switch
+                    {
+                        "Scorpion"=>"NaturalWeapon_sting",
+                        "BrittleHound"=>"NaturalWeapon_glass fangs",
+                        _=>"NaturalWeapon_bone blade"
+                    })) continue;
                 stroke.Through=true;
+                if(stroke.Pair)stroke.SecondBite=MeleeStrikeScope.Current.StrikeId;
                 desertStrikes[i]=stroke;
                 return;
             }
+        }
+
+        // A single turn can include a step and a blow. Wind up in the
+        // last half tile, with contact on the plant. Sample a copy so that
+        // querying a pose cannot advance the walk or change its duration.
+        bool Approaching(in DesertStrike stroke)
+        {
+            if(!_tileWalks.TryGetValue(stroke.Actor,out var walk) || walk.Cell!=stroke.From) return false;
+            var stride=walk.Stride;
+            var offset=stride.Offset(_walkClock-walk.Started);
+            return offset.sqrMagnitude>.25f;
         }
 
         bool AdvanceDesertStrikes(float delta)
@@ -82,7 +180,13 @@ namespace CavesOfOoo.Rendering
             {
                 var stroke=desertStrikes[i];
                 int old=stroke.Phase;
-                if(stroke.Age<0)stroke.Age=0;
+                if(stroke.Age<0 || stroke.Landing)
+                {
+                    stroke.Age=0;
+                    bool was=stroke.Landing;
+                    stroke.Landing=Approaching(stroke);
+                    changed|=was!=stroke.Landing;
+                }
                 else if(!_flatStateOwner || !_flatStateOwner.Paused)stroke.Age+=delta;
                 if(stroke.Phase<0 || !DrawingOpenFlats || !stroke.InView(foliageZone))
                 {
@@ -90,6 +194,8 @@ namespace CavesOfOoo.Rendering
                     changed=true;
                     continue;
                 }
+                if(stroke.Age>=SnapTime)stroke.FirstSound.Play();
+                if(stroke.Age>=SnapTime+(stroke.Pair?NextBite:0))stroke.Sound.Play();
                 changed|=old!=stroke.Phase;
                 desertStrikes[i]=stroke;
             }
@@ -102,22 +208,47 @@ namespace CavesOfOoo.Rendering
             body.Owner.GetProperty("NaturalWeapon")=="ScorpionSting" &&
             body.Owner.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
 
-        Tile DesertStrikeFrame(StaticAfflictionBody body,bool free,bool west)
+        static bool CanBite(StaticAfflictionBody body) =>
+            body.Source.sprite && body.Source.sprite.name=="Live16x24 shared brittle hound" &&
+            body.Source.sprite.texture.name=="wild_brittle_hound" &&
+            body.Owner.GetProperty("NaturalWeapon")=="BrittleFangs" &&
+            body.Owner.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
+
+        Tile DesertStrikeFrame(StaticAfflictionBody body,bool able,bool west)
         {
             for(int i=desertStrikes.Count-1;i>=0;i--)
             {
                 var stroke=desertStrikes[i];
                 if(stroke.Actor!=body.Owner) continue;
-                bool sting=body.Owner.BlueprintName=="Scorpion";
-                if(!free || !DrawingOpenFlats || body.Cell!=stroke.From ||
-                    !(sting?CanUseSting(body):_beating.IsSentry(body.Source)) || !stroke.InView(foliageZone))
+                var kind=body.Owner.BlueprintName switch
                 {
+                    "Scorpion"=>BeatingFightSheet.Strike.Sting,
+                    "BrittleHound"=>BeatingFightSheet.Strike.Bite,
+                    _=>BeatingFightSheet.Strike.Cut
+                };
+                bool authentic=kind switch
+                {
+                    BeatingFightSheet.Strike.Sting=>CanUseSting(body),
+                    BeatingFightSheet.Strike.Bite=>CanBite(body),
+                    _=>_beating.IsSentry(body.Source)
+                };
+                if(!able || !DrawingOpenFlats || body.Cell!=stroke.From ||
+                    !authentic || !stroke.InView(foliageZone))
+                {
+                    // e.g. a wounded pose won the tile this frame.
+                    if(DrawingOpenFlats && stroke.InView(foliageZone))
+                    {
+                        stroke.FirstSound.Play();
+                        stroke.Sound.Play();
+                    }
                     desertStrikes.RemoveAt(i);
                     return null;
                 }
+                if(stroke.Landing || stroke.Age<0 && Approaching(stroke)) return null;
                 return (fightSheet??=new BeatingFightSheet()).Frame(
                     stroke.To.X-stroke.From.X,stroke.To.Y-stroke.From.Y,west,
-                    stroke.Phase,!sting && _beating.WearingHelm(body.Source),stroke.Through,sting);
+                    stroke.Phase,kind==BeatingFightSheet.Strike.Cut && _beating.WearingHelm(body.Source),
+                    stroke.First?stroke.FirstHit:stroke.Through,kind);
             }
             return null;
         }

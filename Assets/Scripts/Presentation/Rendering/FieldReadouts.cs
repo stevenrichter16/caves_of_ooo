@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
 
         internal FieldReadouts(int capacity)
         {
-            tiles=new Tile[capacity+2];
+            tiles=new Tile[capacity+4];
             keys=new (string,string,bool,int,bool,bool)[capacity];
             sheet=new Texture2D(Width,tiles.Length*Height,TextureFormat.RGBA32,false)
             {
@@ -122,6 +122,30 @@ namespace CavesOfOoo.Rendering
             return tiles[index]=tile;
         }
 
+        // A newly alerted creature announces itself in the cell above.
+        // At close range that cell can be the traveler's whole silhouette.
+        internal Tile Alert(bool occupied)
+        {
+            int index=tiles.Length-(occupied?4:3);
+            if(tiles[index])return tiles[index];
+            Array.Clear(pixels,0,pixels.Length);
+            int l=occupied?0:5, w=occupied?3:6, h=occupied?10:13;
+            var edge=new Color32(73,21,33,255);
+            var fire=new Color32(253,78,64,255);
+            var glint=new Color32(255,181,104,255);
+            for(int row=0;row<h;row++)
+            {
+                if(row==3)continue;
+                int taper=!occupied && row<8?1:0;
+                for(int i=taper;i<w-taper;i++)
+                {
+                    bool border=i==taper || i==w-1-taper || row==0 || row==2 || row==4 || row==h-1;
+                    pixels[Width*(3+row)+l+i]=border?edge:row==h-2?glint:fire;
+                }
+            }
+            return CornerMark(index,"Alert");
+        }
+
         // The ordinary dash spans the whole torso. In the desert keep
         // it in the upper corner of the recipient's cell, rimmed for glare.
         internal Tile Miss()
@@ -134,11 +158,16 @@ namespace CavesOfOoo.Rendering
             for(int y=21;y<=23;y++)
             for(int x=9;x<=15;x++)
                 pixels[Width*y+x]=y==22 && x>9 && x<15 ? silver : shadow;
+            return CornerMark(index,"Miss");
+        }
+
+        private Tile CornerMark(int index,string name)
+        {
             sheet.SetPixels32(0,Height*index,Width,Height,pixels);
             dirty=true;
             var sprite=Sprite.Create(sheet,new Rect(0,Height*index,16,Height),
                 new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
-            sprite.name="Miss"; sprite.hideFlags=HideFlags.HideAndDontSave;
+            sprite.name=name; sprite.hideFlags=HideFlags.HideAndDontSave;
             var tile=ScriptableObject.CreateInstance<Tile>();
             tile.name=sprite.name; tile.sprite=sprite;
             tile.colliderType=Tile.ColliderType.None;

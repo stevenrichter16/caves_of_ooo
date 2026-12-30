@@ -129,6 +129,7 @@ namespace CavesOfOoo.Rendering
         internal bool QueueMeleeAudio(WorldAudioCombatReceipt receipt, WorldAudioPlayer player, float pan)
         {
             var attempt = receipt.Attempt;
+            if (receipt.IsImpact && WorkTerrain && WorkTerrain.QueueDesertImpact(receipt, player, pan)) return true;
             if (_meleeSequence != null) return QueueSkillAudio(receipt, player, pan);
             if (!BeforeMeleeContact || attempt.Attacker != _meleeActor.Entity || attempt.Defender != _meleeTarget
                 || attempt.Zone != _zone || receipt.IsDefense) return false;

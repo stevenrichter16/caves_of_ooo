@@ -318,10 +318,11 @@ namespace CavesOfOoo.Rendering
                 threat = jolt * threat;
                 acting = true;
             }
-            bool free = !moving && !contact && !acting && active == BodyAffliction.None &&
+            bool able = !pushed && !contact && !acting && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
+            bool free = able && !walking;
             Tile gesture = free ? WildlifeFrame(body.Owner, body.Source.sprite) : null;
-            if (desertStrikes.Count != 0 && !gesture) gesture = DesertStrikeFrame(body, free, west);
+            if (desertStrikes.Count != 0 && !gesture) gesture = DesertStrikeFrame(body, able, west);
             if (body.Watch != null)
             {
                 var idle = IdleBehavior(body, step, free && !gesture);

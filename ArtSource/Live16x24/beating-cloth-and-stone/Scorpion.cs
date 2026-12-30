@@ -49,15 +49,15 @@ namespace CavesOfOoo.Rendering
                 painter.Blit(pixels,w,j*32+16,i*40,0);
             }
             Write(Path.Combine(folder,"sting.ppm"),pixels,w,h);
-            const int w2=160,h2=384;
+            const int w2=224,h2=384;
             painter=new BeatingForms(32,48);
             pixels=new int[w2*h2];
             Array.Fill(pixels,0x34375a);
             for(int i=0;i<8;i++)
-            for(int j=0;j<5;j++)
+            for(int j=0;j<7;j++)
             {
                 int d=i<4?i:i+1, dx=d%3-1,dy=d/3-1;
-                painter.StingAt(dx,dy,j,true);
+                painter.StingAt(dx,dy,j<5?j:j-4,j<5);
                 for(int f=0;f<24;f++)Array.Fill(pixels,0x575e7e,(i*48+12+f)*w2+j*32+8,16);
                 painter.Blit(pixels,w2,j*32+16,i*48,0);
             }

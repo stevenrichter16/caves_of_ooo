@@ -64,9 +64,10 @@ namespace CavesOfOoo.Rendering
             Clear();
             int x=(width-16)/2, y=(height-24)/2;
             bool side=dx!=0,high=pose==2;
-            int lean=pose is 1 or 2 ? dx*2 : 0;
-            int press=pose==0?1:pose==3?0:dy;
-            SandHunter(x,y,lean,press,0,pose==0?1:pose==3?0:-dy);
+            bool lateral=dy==0 && pose is 1 or 2;
+            int lean=lateral?0:pose is 1 or 2 ? dx*2 : 0;
+            int press=pose==0?1:pose==3?0:lateral?1:dy;
+            SandHunter(x,y,lean,press,lateral?-1:0,pose==0?1:pose==3?0:-dy);
             if(pose==0)
                 Telson(x+11,y+9,x+18,y-2,x+2,y-3,x+3,y+4);
             else if(pose==3)
@@ -99,14 +100,21 @@ namespace CavesOfOoo.Rendering
                 }
                 else
                 {
-                    Telson(root,baseY,root+dx*3,y-2,tx-dx,y+2,tx,y+(high?13:10));
+                    // Plant the claws. Keep daylight between the arched
+                    // hook and the shell even at full extension. A miss
+                    // curls inward above the nearer claw.
+                    root=x+(dx<0?10:5);
+                    int rim=x+(dx<0?0:15);
+                    int end=rim+dx*(through?(high?5:4):-3);
+                    int endY=y+(through?(high?12:10):(high?8:6));
+                    Telson(root,baseY,root-dx*3,y-2,end-dx*(through?4:1),y-2,end,endY,through);
                 }
             }
         }
 
         // The five joints are placed on a bowed centreline. The tip arrives
         // last, in a short run of pale pixels beyond the dark socket.
-        void Telson(int x,int y,int a,int b,int c,int d,int tipX,int tipY)
+        void Telson(int x,int y,int a,int b,int c,int d,int tipX,int tipY,bool glint=false)
         {
             int oldX=x,oldY=y;
             for(int i=1;i<=6;i++)
@@ -120,7 +128,9 @@ namespace CavesOfOoo.Rendering
                     P(px,py,Barb);
                     P(px-Math.Sign(px-oldX),py-Math.Sign(py-oldY),Barb);
                     P((oldX+px)/2,(oldY+py)/2,Barb);
-                    P(oldX,oldY,SunShell);
+                    // The point passes behind the nearer shoulder. Keep
+                    // the last facet just above it visible for the hold.
+                    P(oldX,oldY,glint?Barb:SunShell);
                 }
                 else
                 {

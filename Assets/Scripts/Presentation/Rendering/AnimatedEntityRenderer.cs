@@ -309,6 +309,7 @@ namespace CavesOfOoo.Rendering
                     (view.Dying || (view.State == EntityVisualState.Hurt || view == _meleeReceiver &&
                     view.State == EntityVisualState.Idle) && _zone.GetEntityCell(view.Entity) == _meleeTargetCell);
                 if (receiver && BeforeMeleeContact || WaitingForSweep(view.Entity, null) ||
+                    WaitingForDesertContact(view) ||
                     view.Dying && FallFor(view.Entity)?.BeforeSpellHit == true ||
                     view.Flat && (view.State == EntityVisualState.Hurt || view.Dying) &&
                     _filaments?.Reacting == true && _filaments.Pending(view.Entity,
@@ -805,6 +806,12 @@ namespace CavesOfOoo.Rendering
             UpdateSortingDepth(view);
         }
 
+        // A turn can resolve after Update. Match the initial sprite write
+        // as well as later samples so Hurt cannot flash before a landing.
+        private bool WaitingForDesertContact(EntityView view) =>
+            view.State == EntityVisualState.Hurt && view.Flat && !view.Dying && WorkTerrain &&
+            WorkTerrain.WaitingForDesertImpact(view.Entity, _zone.GetEntityCell(view.Entity));
+
         private void BeginState(EntityView view, EntityVisualState state, float duration)
         {
             ReleaseLight(view);
@@ -831,7 +838,9 @@ namespace CavesOfOoo.Rendering
             if (view.Flat)
             {
                 view.ForcedIdle = false;
-                view.Body.sprite = view.Asset.GetFrame(state, view.Facing, 0);
+                view.Body.sprite = WaitingForDesertContact(view)
+                    ? InjuredFrame(view.Asset.GetFrame(EntityVisualState.Idle, view.Facing, 0), LimbSilhouette.Missing(view.Entity))
+                    : view.Asset.GetFrame(state, view.Facing, 0);
                 SetFlatFacing(view);
             }
             ApplyBodyColor(view, false);

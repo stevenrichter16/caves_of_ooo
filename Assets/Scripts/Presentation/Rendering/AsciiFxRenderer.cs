@@ -279,11 +279,15 @@ namespace CavesOfOoo.Rendering
                 case AsciiFxRequestType.Particle:
                     // A sampled death already supplies its own spray or shards.
                     if (request.Anchor != null && DrawsDeathParticles?.Invoke(request.Anchor, request.OriginCell) == true) break;
+                    bool alert = CompactReadouts && request.Glyph=='!' && request.ColorString=="&R" &&
+                        FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
+                    if (alert && !AlertVisible(request.X,request.Y)) break;
                     bool holdHit = request.Anchor != null &&
                         (WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId));
                     _particles.Add(new ParticleFxInstance
                     {
                         StrikeId = request.StrikeId,
+                        Alert = alert,
                         HitTarget = holdHit ? request.Anchor : null,
                         HitOrigin = holdHit ? request.OriginCell : null,
                         HeldMiss = request.Glyph == '-' && request.ColorString == "&y" &&
@@ -439,6 +443,14 @@ namespace CavesOfOoo.Rendering
                 // Its original visibility gate still applies to every frame.
                 if (text.Held && cell != text.OriginCell && SkillReadoutBelow?.Invoke(text.Anchor, cell) == true)
                     text.BelowCell = cell;
+                // An attacker directly north blocks every row on that
+                // side. Keep this receipt on the clear side while the
+                // traveler stays put, with the pointer toward their feet.
+                if (cell.Y>0 && cell.Y+1<Zone.Height && cell!=text.BelowCell &&
+                    text.Anchor?.HasTag("Player")==true &&
+                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone) &&
+                    HasDisclosedActorAt(cell.X,cell.Y-1,text.Anchor))
+                    text.BelowCell=cell;
                 text.Below = cell == text.BelowCell && cell.Y + 1 < Zone.Height ||
                     cell.Y > 0 && PeatWorksRelief.CoversLandmark(_currentZone,cell.X,cell.Y-1);
                 return;
@@ -937,6 +949,11 @@ namespace CavesOfOoo.Rendering
                 for (int i = _particles.Count - 1; i >= 0; i--)
                 {
                     ParticleFxInstance particle = _particles[i];
+                    if (particle.Alert && !AlertVisible(particle.X,particle.Y))
+                    {
+                        _particles.RemoveAt(i);
+                        continue;
+                    }
                     if (particle.HitTarget != null)
                     {
                         if (WaitingForContact?.Invoke(particle.HitTarget, particle.HitOrigin) == true || PendingStrike(particle.StrikeId)) continue;
@@ -1230,6 +1247,12 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // BrainPart and BoredGoal put the notice one cell north of
+        // the sighting. Both cells must remain disclosed.
+        private bool AlertVisible(int x,int y) =>
+            _currentZone.GetCell(x,y) is { IsVisible:true, Explored:true } &&
+            _currentZone.GetCell(x,y+1) is { IsVisible:true, Explored:true };
+
         private void RenderParticle(ParticleFxInstance particle)
         {
             if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
@@ -1237,10 +1260,10 @@ namespace CavesOfOoo.Rendering
             if (particle.Venom!=null && DrawVenom(particle.Venom)) return;
             bool miss = CompactReadouts && !particle.IsAura && particle.Glyph=='-' && particle.ColorString=="&y"
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
-            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss);
+            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss, alert:particle.Alert && CompactReadouts);
         }
 
-        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null, bool miss = false)
+        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null, bool miss = false, bool alert = false)
         {
             if (_tilemap == null || _currentZone == null || !_currentZone.InBounds(x, y))
                 return;
@@ -1264,10 +1287,10 @@ namespace CavesOfOoo.Rendering
             if(!Village3DProjection.Finite(offset.x)||!Village3DProjection.Finite(offset.y)||!Village3DProjection.Finite(offset.z))offset=Vector3.zero;
             if (NativeFrame?.TryDraw(x, y, readoutCell ? ' ' : glyph, colorString,offset) == true)
             { _tilemap.SetTile(tilePos, null); return; }
-            if (miss)
+            if (miss || alert)
             {
                 panels ??= new FieldReadouts(MaxEventTexts);
-                tile = panels.Miss();
+                tile = miss ? panels.Miss() : panels.Alert(HasDisclosedActorAt(x,y,null));
             }
             _tilemap.SetTile(tilePos, tile);
             _tilemap.SetTileFlags(tilePos, TileFlags.None);
@@ -1275,7 +1298,7 @@ namespace CavesOfOoo.Rendering
             // this frame, or after the coordinator returns to fallback presentation.
             if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
             _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform : Matrix4x4.Translate(new Vector3(offset.x,offset.z,0)));
-            _tilemap.SetColor(tilePos, miss ? Color.white : QudColorParser.Parse(colorString));
+            _tilemap.SetColor(tilePos, miss || alert ? Color.white : QudColorParser.Parse(colorString));
         }
 
         private bool ComputeHasBlockingFx()
@@ -1532,7 +1555,7 @@ namespace CavesOfOoo.Rendering
             public string ColorString;
             public float Remaining;
             public float DelayRemaining;
-            public bool IsAura, HeldMiss;
+            public bool IsAura, HeldMiss, Alert;
             public AuraEmitterInstance Venom;
             public string StrikeId;
             public Entity HitTarget;

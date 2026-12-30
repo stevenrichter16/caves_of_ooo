@@ -438,8 +438,10 @@ namespace CavesOfOoo.Rendering
                 _asciiFxRenderer.WaitingForWaterStep = (actor,cell) => _envSpriteRenderer &&
                     _envSpriteRenderer.WaitingForWaterStep(actor,cell,_entityVisualRenderer);
                 _asciiFxRenderer.DrawsDeathParticles = _entityVisualRenderer.DrawsDeathParticles;
-                _asciiFxRenderer.WaitingForMiss = _entityVisualRenderer.WaitingForMeleeMiss;
-                _asciiFxRenderer.WaitingForStrike = _entityVisualRenderer.WaitingForSkillStrike;
+                _asciiFxRenderer.WaitingForMiss = (x,y) => _entityVisualRenderer.WaitingForMeleeMiss(x,y) ||
+                    _envSpriteRenderer && _envSpriteRenderer.WaitingForDesertMiss(x,y);
+                _asciiFxRenderer.WaitingForStrike = id => _entityVisualRenderer.WaitingForSkillStrike(id) ||
+                    _envSpriteRenderer && _envSpriteRenderer.WaitingForSecondBite(id);
                 _asciiFxRenderer.SkillReadoutBelow = _entityVisualRenderer.SkillReadoutBelow;
                 _entityVisualRenderer.SetSourceEntityPredicate(IsSourceSceneBody);
                 _envSpriteRenderer.SetEntityVisualPredicate(_entityVisualRenderer.CanRender);

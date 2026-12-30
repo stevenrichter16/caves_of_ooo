@@ -159,6 +159,7 @@ namespace CavesOfOoo.Rendering
             StudyWatch(args[0]);
             StudyBlades(args[0]);
             StudyVenom(args[0]);
+            StudyJaws(args[0]);
             StudyCourts(args[0]);
             StudyColumns(args[0]);
             StudyOrders(args[0]);

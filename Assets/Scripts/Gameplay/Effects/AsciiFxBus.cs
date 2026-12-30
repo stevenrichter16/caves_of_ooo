@@ -513,6 +513,11 @@ namespace CavesOfOoo.Core
                     && ++count >= MaxPendingEventTexts) return;
             var req = Rent();
             req.Type = AsciiFxRequestType.FloatingNumber;
+            // Multiple ordinary blows can land on the player in one turn.
+            // Retain the existing strike identity for their visible feedback.
+            if (MeleeStrikeScope.Current.Origin == MeleeStrikeOrigin.Ordinary &&
+                MeleeStrikeScope.Current.StrikeId != null && anchor?.HasTag("Player")==true)
+                req.StrikeId = MeleeStrikeScope.Current.StrikeId;
             req.Zone = zone; req.Anchor = anchor; req.OriginCell = origin;
             req.X = origin.X; req.Y = origin.Y;
             req.Number = number;
