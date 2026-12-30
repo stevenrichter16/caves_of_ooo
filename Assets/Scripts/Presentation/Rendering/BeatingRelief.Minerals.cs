@@ -114,12 +114,11 @@ namespace CavesOfOoo.Rendering
                 int c=0xb47d5d;
                 if (court)
                 {
-                    int row=y/12, joint=(x+row*8)%16;
-                    c=row==v?0xc28a67:0xbe8567;
-                    if (y%12==0 || joint==0) c=0x996054;
-                    else if (y%12==1 || joint==1) c=0xd59c76;
-                    if (joint>=12 && y%12<3 && v==1) c=0xb4785e;
-                    if (dust==0 && x+y<9) c=Mix(c,Peach,33);
+                    // The surviving joints span the lot, never the grid.
+                    // When undisclosed, coated or away from an old court the
+                    // local slab still has its color, grain and eroded margin.
+                    c=0xba8265;
+                    if (dust==0 && x+y<9) c=Mix(c,Peach,16);
                 }
                 if (edge<4)
                 {

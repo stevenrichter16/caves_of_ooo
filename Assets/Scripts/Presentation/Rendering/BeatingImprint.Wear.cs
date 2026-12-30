@@ -142,15 +142,43 @@ namespace CavesOfOoo.Rendering
                     if (N(4)==0) Line(x+35,y,x+47,y+8,Shadow,9,Paving);
                 }
             }
-            int offset=axial?22:116;
-            for (int y=row-offset-52;y<row-offset+52;y+=8)
-            {
-                int x=origin-140+N(14);
-                Stroke(x,y,280-N(40),Wine,11,Flags);
-                Stroke(x,y+1,260-N(40),Honey,16,Flags);
-            }
+            // Keep the wall and flag geometry independent of lighting.
+            // A broad wash crosses the street before stone emerges.
             Drift(origin-54,row+18,512,88,axial?-.33:.26,42,Red,Glaze,18);
             Drift(origin+110,row-68,374,32,axial?-.33:.26,67,Red,Honey,14);
+            LayCourses(p);
+        }
+
+        BeatingForms court;
+        void LayCourses(BeatingCompositionPlan p)
+        {
+            const int stride=15*16;
+            court??=new BeatingForms(stride,8*24);
+            // One elaborate floor per ruin field. Keep distant rooms
+            // partially buried and let the better-preserved one move.
+            int lead=N(3);
+            int type=N(3)==0?0:1;
+            for(int i=0;i<p.RuinCount;i++)
+            {
+                var room=p.GetRuin(i);
+                int w=16*room.Width, h=24*room.Height;
+                int ox=16*room.X, oy=24*room.Y;
+                int motif=i==lead?type:(i+1)%3==lead?2:3;
+                court.Court(w,h,motif,seed,N(2)==0,wind);
+                for(int y=0;y<h;y++)
+                {
+                    int dest=(H-1-oy-y)*W+ox;
+                    for(int x=0;x<w;x++)
+                    {
+                        int mark=court.Pixels[y*stride+x];
+                        if(mark==0)continue;
+                        var previous=ink[dest+x];
+                        int a=mark>>24;
+                        if(previous.a<32)a=Max(2,a-previous.a);
+                        ink[dest+x]=Pigment(mark,a,Flags);
+                    }
+                }
+            }
         }
     }
 }
