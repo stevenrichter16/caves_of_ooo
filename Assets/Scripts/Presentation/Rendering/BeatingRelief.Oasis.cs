@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
         // One lazy page. The existing wind mask drives the water and the
         // separate, under-foot leaf layer. The eight neighbour joins fit the
         // renderer's existing one-cell invalidation radius.
-        const int SpringMemory=Count+ExtraSlots, FanStart=3*256, RushStart=FanStart+18, SpentStart=RushStart+6, Wake=SpentStart+3;
+        const int SpringMemory=WildEnd, FanStart=3*256, RushStart=FanStart+18, SpentStart=RushStart+6, Wake=SpentStart+3;
         Texture2D oasisSheet;
         Color32[] springPixels;
         Tile[] springTiles;

@@ -378,6 +378,7 @@ namespace CavesOfOoo.Rendering
         // lintels and irregular joints set them apart in the same ruin.
         void StoneCourse(int mask,int v)
         {
+            if(openFlats) { Forms.Ashlar(mask,v,true);Stamp();return; }
             Brick(mask,v);
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
@@ -398,6 +399,7 @@ namespace CavesOfOoo.Rendering
 
         void Brick(int mask,int v)
         {
+            if(openFlats) { Forms.Ashlar(mask,v,false);Stamp();return; }
             bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
             int l=w?0:1,r=e?W:15,top=n?0:2,lip=s?H:9;
             for(int y=0;y<H;y++)

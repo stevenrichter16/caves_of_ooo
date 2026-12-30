@@ -32,6 +32,10 @@ namespace CavesOfOoo.Rendering
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
             Fracture=Cookfire+2, Sentry=Fracture+2, LooseStone=Sentry+4,
             Fallen=LooseStone+4, ExtraSlots=Fallen+4-BrushFire;
+        // Separate logical IDs for open country. The last row on the
+        // crossing page has room for these drawings before its padding.
+        // Preserve every named site and the alternate atlas numbering.
+        const int WildDoor=Count+ExtraSlots, WildEnd=WildDoor+4;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -74,7 +78,7 @@ namespace CavesOfOoo.Rendering
             drawing=null;
             if (page) return;
             pixels=new Color32[Width*Height];
-            tiles=new Tile[Count+ExtraSlots];
+            tiles=new Tile[WildEnd];
             Draw();
             page=Upload(0,Track+ExtraSlots);
         }
@@ -210,11 +214,12 @@ namespace CavesOfOoo.Rendering
                 t=bank;
             }
             else t=ScriptableObject.CreateInstance<Tile>();
-            int index=id>=BrushFire ? Track+id-BrushFire : id;
-            int row=id>=BrushFire ? 0 : PageRow(id);
+            bool wayside=id>=WildDoor;
+            int index=wayside?Indigo+id-WildDoor:id>=BrushFire?Track+id-BrushFire:id;
+            int row=wayside?Track/Columns:id>=BrushFire?0:PageRow(id);
             var frame=new Rect(index%Columns*W,(index/Columns-row)*H,W,H);
             if(outlying)LoadSupplement(id);
-            var source=id>=BrushFire?page:id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
+            var source=wayside?crossings:id>=BrushFire?page:id>=Scoured?retreat:id>=Frontier?frontier:id>=Indigo?encampments:id>=Track?crossings:page;
             t.sprite=Sprite.Create(source,frame,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
             t.flags=TileFlags.None;
             t.colliderType=Tile.ColliderType.None;
@@ -501,6 +506,15 @@ namespace CavesOfOoo.Rendering
                 || e.GetPart<PhysicsPart>() is not { InInventory:null, Equipped:null }
                 || e.GetPart<DestructiblePart>() is { Gone:true }
                 || !string.IsNullOrEmpty(r.GlyphVariants)) return null;
+            if(openFlats && !outlying && !Polished && e.BlueprintName=="VillageDoor" &&
+                r.RenderLayer==5 && r.ColorString=="&w" && string.IsNullOrEmpty(r.BackgroundColor) &&
+                !e.HasPart<SpatialFootprintPart>())
+            {
+                // Reuse the ordinary door validation, including locks and
+                // closed state. Leave narrative barriers to their owners.
+                int frame=FlatPixelSillEnvelopeCatalog.ForegroundFrame(e);
+                if(frame is >=16 and <20) return Get(WildDoor+frame-16);
+            }
             if (e.BlueprintName is "OilSeep" or "OilSlick")
             {
                 int band=Oil(e,zone.TileState.Get(x,y));

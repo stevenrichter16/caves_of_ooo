@@ -85,6 +85,12 @@ namespace CavesOfOoo.Rendering
                 Start(Footing+m);Foundation(m);
                 Start(Screen+m);Cloth(m/4,m%4);
             }
+            if(openFlats)
+                for(int k=0;k<4;k++)
+                {
+                    Start(Indigo+k);
+                    Forms.Shutter(k>=2,(k&1)==0);Stamp();
+                }
         }
 
         static int Tone(int rgb,int offset)=>rgb+offset*0x010101;
