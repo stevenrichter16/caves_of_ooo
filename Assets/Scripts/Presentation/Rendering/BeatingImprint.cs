@@ -35,6 +35,15 @@ namespace CavesOfOoo.Rendering
         // a 3×3 can match. In every rotation a corner of the colonnade
         // is either empty or occupied by the intact pillar.
         internal int MemberAt(int x,int y)=>(firstMember+3*x+y)&7;
+
+        // The four poles stand at offsets 0,2,5,7. All four columns
+        // have a different remainder modulo four. Hold each length of
+        // cloth continuous without reading the next wall through fog.
+        internal int PanelAt(int x)
+        {
+            int k=(x+firstMember)&3;
+            return k/2+2*(k&1);
+        }
         int wind;
         bool splitStrata;
 

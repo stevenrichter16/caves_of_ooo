@@ -142,7 +142,8 @@ namespace CavesOfOoo.Core
                             or SeenTerrain.ArchiveWall or SeenTerrain.VaultRiver)) continue;
                     }
                     else if ((b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune)
-                        && !(b==(byte)SeenTerrain.OasisPool && BeatingOasis.Site(zone.ZoneID)!=0)) continue;
+                        && !(b==(byte)SeenTerrain.OasisPool && BeatingOasis.Site(zone.ZoneID)!=0)
+                        && !(b==(byte)SeenTerrain.GuestWall && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))) continue;
                 }
                 else if (cave)
                 {

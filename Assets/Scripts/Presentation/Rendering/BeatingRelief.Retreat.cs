@@ -78,7 +78,7 @@ namespace CavesOfOoo.Rendering
             if(id>=Track && id<Indigo && !crossings)
             {
                 DrawCrossings();
-                crossings=Upload(Track,Indigo);
+                crossings=Upload(Track,openFlats?WildSlot(WildEnd):Indigo);
             }
         }
 

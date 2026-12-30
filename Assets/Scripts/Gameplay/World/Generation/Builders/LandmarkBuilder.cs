@@ -876,6 +876,11 @@ namespace CavesOfOoo.Core
                 },
             };
 
+        // Only the travelling camp has individual stitched panels.
+        // Named towns clone the stamp and retain their own visual language.
+        internal const string GuestPiece = "Beating.GuestPiece";
+        internal static bool IsGuestCamp(StructureStamp stamp) => ReferenceEquals(stamp,TentRightCampStamp);
+
         private static readonly StructureStamp[] Beating =
         {
             TentRightCampStamp,
@@ -1572,6 +1577,11 @@ namespace CavesOfOoo.Core
                         hinge.QuarterTurns=ch=='+' ? 1 : 0;
                         entity.SetIntProperty("Building.Threshold",1);
                     }
+                    // Local panel indices are cosmetic. Save them on the
+                    // actual owners so that a missing wall, fog or a moved
+                    // host cannot change another object's design.
+                    if (entity != null && StampCatalog.IsGuestCamp(stamp) && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                        entity.SetIntProperty(StampCatalog.GuestPiece, 1 + y * 8 + x);
                     if (entity != null && stamp.Name == "AbandonedCounter")
                         entity.Properties["SecondExploration.Stamp"] = stamp.Name;
                     if (entity != null)

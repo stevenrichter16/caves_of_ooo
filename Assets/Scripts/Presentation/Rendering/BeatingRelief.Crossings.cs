@@ -86,11 +86,33 @@ namespace CavesOfOoo.Rendering
                 Start(Screen+m);Cloth(m/4,m%4);
             }
             if(openFlats)
+            {
                 for(int k=0;k<4;k++)
                 {
-                    Start(Indigo+k);
+                    Start(WildSlot(WildDoor+k));
                     Forms.Shutter(k>=2,(k&1)==0);Stamp();
                 }
+                for(int k=0;k<32;k++)
+                {
+                    Start(WildSlot(GuestScreen+k));
+                    Forms.GuestPanel(k%16,k>=16);Stamp();
+                }
+                for(int k=0;k<24;k++)
+                {
+                    Start(WildSlot(OtherPanels+k));
+                    Forms.GuestPanel((k&1)+2*(k&2),(k&4)!=0,1+k/8);Stamp();
+                }
+                for(int k=0;k<10;k++)
+                {
+                    Start(WildSlot(CoolFloor+k));
+                    Forms.ShelterFloor(k/2,(k&1)!=0);Stamp();
+                }
+                for(int k=0;k<3;k++)
+                {
+                    Start(WildSlot(GuestPole+k));
+                    Forms.GuestSign(k);Stamp();
+                }
+            }
         }
 
         static int Tone(int rgb,int offset)=>rgb+offset*0x010101;

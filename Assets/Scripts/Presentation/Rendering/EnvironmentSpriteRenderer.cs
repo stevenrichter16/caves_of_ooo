@@ -1824,6 +1824,8 @@ namespace CavesOfOoo.Rendering
                                 FlatPixelSharedSteamVentCatalog.IsEligibleAshBody(flat.Owner) &&
                                 zone.TileState.Get(x,zoneY) is { Heat:>0,Cold:0 })
                                 plants.g = HotAsh;
+                            else if (flat.Owner?.BlueprintName == "GuestClothPole" && DrawingFlats && _beating.IsGuestPole(front))
+                                plants.g = GuestCloth;
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }

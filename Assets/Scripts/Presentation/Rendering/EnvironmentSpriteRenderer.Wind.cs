@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
         bool windDirty;
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
-        const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15, HotAsh = 31;
+        const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15, GuestCloth = 30, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
         // Independent blue channel, outside the frond bits.

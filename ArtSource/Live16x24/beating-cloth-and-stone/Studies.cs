@@ -163,6 +163,8 @@ namespace CavesOfOoo.Rendering
             StudyColumns(args[0]);
             StudyOrders(args[0]);
             StudyWalls(args[0]);
+            StudyGuest(args[0]);
+            StudySigns(args[0]);
             StudyPalms(args[0]);
             StudyCrests(args[0]);
             StudySteps(args[0]);

@@ -32,10 +32,13 @@ namespace CavesOfOoo.Rendering
         const int BrushFire=Count, HeatFrames=4, Cookfire=BrushFire+HeatFrames,
             Fracture=Cookfire+2, Sentry=Fracture+2, LooseStone=Sentry+4,
             Fallen=LooseStone+4, ExtraSlots=Fallen+4-BrushFire;
-        // Separate logical IDs for open country. The last row on the
-        // crossing page has room for these drawings before its padding.
-        // Preserve every named site and the alternate atlas numbering.
-        const int WildDoor=Count+ExtraSlots, WildEnd=WildDoor+4;
+        // Extend only the open-country crossing page, into the space
+        // otherwise used for named camps on a different CPU sheet.
+        // Keep the numbered originals and alternate atlas unchanged.
+        const int WildDoor=Count+ExtraSlots, GuestScreen=WildDoor+4, OtherPanels=GuestScreen+32,
+            CoolFloor=OtherPanels+24, GuestPole=CoolFloor+10, GuestKeeper=GuestPole+1,
+            GuestWell=GuestKeeper+1, WildEnd=GuestWell+1;
+        static int WildSlot(int id) => Indigo+id-WildDoor;
         Tile[] tiles;
         Color32[] pixels;
         // One renderer and one fog surface. Cache the other set of native
@@ -176,11 +179,12 @@ namespace CavesOfOoo.Rendering
             Release(road);
         }
 
-        private static readonly string HostArt="Beating "+Host, ShopArt="Beating "+Merchant, HoodArt="Beating "+Hood;
+        private static readonly string HostArt="Beating "+Host, ShopArt="Beating "+Merchant,
+            HoodArt="Beating "+Hood, GuestArt="Beating "+GuestKeeper;
         internal static int FaceOf(Sprite sprite)
         {
             string label=sprite.name;
-            return label==HostArt || label==ShopArt ? 0 : label==HoodArt ? 1 : -1;
+            return label==HostArt || label==ShopArt || label==GuestArt ? 0 : label==HoodArt ? 1 : -1;
         }
 
         Tile Get(int id)
@@ -215,7 +219,7 @@ namespace CavesOfOoo.Rendering
             }
             else t=ScriptableObject.CreateInstance<Tile>();
             bool wayside=id>=WildDoor;
-            int index=wayside?Indigo+id-WildDoor:id>=BrushFire?Track+id-BrushFire:id;
+            int index=wayside?WildSlot(id):id>=BrushFire?Track+id-BrushFire:id;
             int row=wayside?Track/Columns:id>=BrushFire?0:PageRow(id);
             var frame=new Rect(index%Columns*W,(index/Columns-row)*H,W,H);
             if(outlying)LoadSupplement(id);
@@ -248,6 +252,10 @@ namespace CavesOfOoo.Rendering
                 int frame=CourtFrame(x,y);
                 if(frame>=0)return frame;
             }
+            // Fog remembers the cloth wall, never its HP, occupants or
+            // the host's location. Reconstruct joins from seen tiles only.
+            if(kind==SeenTerrain.GuestWall && openFlats)
+                return WildSlot(PanelId(mask,x,false));
             if(kind==SeenTerrain.OasisPool && openFlats)
             {
                 DrawSpring();
@@ -391,6 +399,7 @@ namespace CavesOfOoo.Rendering
         {
             var e=PeatWorksRelief.VisibleSource(z,x,y);
             if (e==null) return false;
+            if (style==GuestScreen) return IsGuestScreen(e);
             if (style is Indigo or Russet)
                 return e.BlueprintName=="TentWall" && FlatPixelSharedCampClothCatalog.CanonicalCloth(e);
             if (style is Wall or PostWall or PaleWall) return FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0;
@@ -435,6 +444,10 @@ namespace CavesOfOoo.Rendering
             return Body(zone,x,y,flat);
         }
 
+        static bool Disclosed(Zone zone,int x,int y,Entity e) =>
+            zone.GetCell(x,y) is { IsVisible:true,Explored:true } c && c.GetTopVisibleObject()==e &&
+            c.ShowsOccupant(e) && zone.GetEntityCell(e)==c;
+
         Tile Body(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
         {
             var e=flat.Owner;
@@ -453,6 +466,8 @@ namespace CavesOfOoo.Rendering
                 && (head.Equipped==null || head.Equipped.BlueprintName=="IronHelmet")
                 && e.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null)
                 return Get(Sentry+(head.Equipped==null?2:0)+(r.VisualFacing==EntityVisualFacing.West?1:0));
+            if (openFlats && !Polished && e.BlueprintName=="TentRightHost" && GuestPerson(e,r) && Disclosed(zone,x,y,e))
+                return Get(GuestKeeper);
             if (openFlats && e.BlueprintName=="Campfire" && FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(e) &&
                 zone.GetCell(x,y) is { IsVisible:true,Explored:true } hearth && zone.GetEntityCell(e)==hearth)
                 return Get(Cookfire+(LiveCampfire(e)?1:0));
@@ -506,6 +521,17 @@ namespace CavesOfOoo.Rendering
                 || e.GetPart<PhysicsPart>() is not { InInventory:null, Equipped:null }
                 || e.GetPart<DestructiblePart>() is { Gone:true }
                 || !string.IsNullOrEmpty(r.GlyphVariants)) return null;
+            if(openFlats && !Polished && e.BlueprintName=="GuestClothPole" && e.GetIntProperty(StampCatalog.GuestPiece)==38
+                && r.ColorString=="&Y" && FlatPixelSharedCampClothCatalog.CanonicalCloth(e) && Disclosed(zone,x,y,e))
+                return Get(GuestPole);
+            if(openFlats && !Polished && e.BlueprintName=="Well" && WellInCamp(e,r)
+                && Disclosed(zone,x,y,e) && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                return Get(GuestWell);
+            if(openFlats && !Polished && IsGuestScreen(e) && Disclosed(zone,x,y,e))
+            {
+                int mask=(Shape(zone,x,y,GuestScreen)-GuestScreen)%16;
+                return Get(PanelId(mask,x,e.GetPart<DestructiblePart>().HP<=4));
+            }
             if(openFlats && !outlying && !Polished && e.BlueprintName=="VillageDoor" &&
                 r.RenderLayer==5 && r.ColorString=="&w" && string.IsNullOrEmpty(r.BackgroundColor) &&
                 !e.HasPart<SpatialFootprintPart>())
@@ -609,6 +635,17 @@ namespace CavesOfOoo.Rendering
                     };
                 }
                 else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
+                // A shadow cannot confer shelter. Use the same interior
+                // bit as the glare rule, and only replace plain dry sand.
+                if(openFlats && !Polished && floorStyle is 1 or Track or Clay or Gravel or ChalkBed
+                    && zone.GetCell(x,y) is { IsInterior:true,Explored:true,IsVisible:true }
+                    && zone.TileState.Get(x,y) is not { IsEmpty:false })
+                {
+                    bool fabric=Meets(zone,x,y-1,GuestScreen) || Meets(zone,x-1,y,GuestScreen) ||
+                        Meets(zone,x+1,y,GuestScreen) || Meets(zone,x,y+1,GuestScreen);
+                    int profile=floorStyle switch {Track=>1,Clay=>2,Gravel=>3,ChalkBed=>4,_=>0};
+                    ground=Get(CoolFloor+2*profile+(fabric?1:0));
+                }
                 var sun=ground is BeatingFloorTile bed ? DryLight(bed) : light;
                 tint=bare || (outlying && flat.AmbientBackdrop) ? sun : tint*sun;
             }
@@ -626,6 +663,7 @@ namespace CavesOfOoo.Rendering
                 else if (flat.Owner.BlueprintName=="SandstoneWall") kind=SeenTerrain.DesertWall;
                 else if (flat.Owner.BlueprintName=="StoneWall") kind=SeenTerrain.RuinStone;
                 else if (flat.Owner.BlueprintName=="DuneCrest") kind=SeenTerrain.Dune;
+                else if (openFlats && flat.Owner.BlueprintName=="TentWall") kind=SeenTerrain.GuestWall;
             }
             Fog.Observe(x,y,kind);
         }
@@ -645,10 +683,14 @@ namespace CavesOfOoo.Rendering
                 return Tint(t,color);
             // Iron and bone keep a readable edge against blue vault walls.
             // Preserve the ordinary sprite tint and any live status cue.
-            if (owner?.BlueprintName=="SkeletalSentry" && IsSentry(t))
+            if (owner?.BlueprintName=="SkeletalSentry" && IsSentry(t) || t && t==tiles[GuestKeeper])
                 return color*Color.Lerp(Color.white,standingLight,.42f);
+            if (t && (t==tiles[GuestPole] || t==tiles[GuestWell]))
+                return color*Color.Lerp(Color.white,standingLight,.68f);
             return TintMaterial(t,color,owner?.BlueprintName=="BrinePool" ? waterLight : standingLight);
         }
+
+        internal bool IsGuestPole(Tile tile) => openFlats && tile && tile==tiles[GuestPole];
 
         internal bool WearingHelm(Tile tile) => tile==tiles[Sentry] || tile==tiles[Sentry+1];
 

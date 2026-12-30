@@ -384,6 +384,30 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);
                     return CommonLitFragment(i, i.color);
                 }
+                if (kind == 30 && _FlatsRipple > 0 && _Channel.g == 1 && _NearLeaves <= 0)
+                {
+                    // Guest cloth on a rigid cross staff. A gust gathers
+                    // weight in the belly, then runs out to the torn hem.
+                    // The pole, both ties, the top edge and its foot stay put.
+                    float2 q = floor(local);
+                    float row = 23-q.y;
+                    if (q.x >= 5 && row > 4 && row < 19)
+                    {
+                        float free = saturate((q.x-4)*.10);
+                        float fringe = smoothstep(4,12,row);
+                        float phase, across, eddy;
+                        float time = _Seconds-.17*free;
+                        float flow = Gust(cell*size+float2(3,17),time,phase,across,eddy);
+                        float push = smoothstep(-.14,.63,flow);
+                        float whip = sin(4.63*time-1.91*phase+.024*across+.76*eddy);
+                        float lift = free*free*(2.45*push-.64+.84*whip+.33*_Wind.y)
+                            - 3.05*free*(1-free)*(push+.30*eddy);
+                        float pull = floor(.5+fringe*lift*min(1.35,_Wind.z));
+                        i.uv -= pull*upUV;
+                        i.color.rgb *= 1+.065*push*fringe*sin(.92*q.x-3*time+phase);
+                    }
+                    return CommonLitFragment(i,i.color);
+                }
                 if (kind == 31)
                 {
                     // Heat already exists on this ash bed. Pick out a
