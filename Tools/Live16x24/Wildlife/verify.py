@@ -102,8 +102,15 @@ def verify(export, rev):
             require(source.mode == "RGBA" and source.tobytes() == current.tobytes(),
                     f"{file}: installed pixels differ from generator")
             if file.parent.name == "Bodies":
-                size = (16, 24) if file.name == "wild_sari_snake.png" else (16, 16)
+                size = {"wild_sari_snake.png": (16, 24), "wild_magpie.png": (16, 24),
+                        "wild_scorpion.png": (80, 24)}.get(file.name, (16, 16))
                 require(source.size == size, f"{file}: unexpected body size")
+                if file.name == "wild_scorpion.png":
+                    frames = [source.crop((x, 0, x+16, 24)) for x in range(0, 80, 16)]
+                    require(len({c.tobytes() for c in frames}) == 5, "Missing scorpion stand cel")
+                    for x in (5, 8):
+                        require(len({c.getpixel((x, 15)) for c in frames}) == 1 and
+                                frames[0].getpixel((x, 15))[3] == 255, "Drifting scorpion eye")
 
     sheets = sorted(p for p in expected if len(p.parts) == 1)
     regional = {"GinFrog-Marsh", "GinFrog-Marsh-Night", "GroveLanternMoth-Grove",
@@ -140,7 +147,7 @@ def verify(export, rev):
         check_atlas(atlas, key, [rest[n] for n in owners], compact=True)
     compact = {Path("Context") / (n + ".png") for n in contexts}
     bodies = {Path("Bodies") / ("wild_" + n + ".png") for n in build.bodies.BODIES}
-    bodies.add(Path("Bodies/wild_sari_snake.png"))
+    bodies.update(Path("Bodies") / ("wild_" + n + ".png") for n in ("sari_snake", "magpie", "scorpion"))
     require(set(sheets) | compact | bodies == expected, "Unexpected context or body textures")
     print(f"Verified {len(expected)} textures, {len(names)*10} gestures, "
           f"{len(sheets)*360:,} regular and 360 compact poses.")

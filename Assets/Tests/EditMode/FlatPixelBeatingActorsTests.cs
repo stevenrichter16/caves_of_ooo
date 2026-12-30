@@ -15,7 +15,7 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelBeatingActorsTests
     {
         const int X=10,Y=10;
-        const string Scorpion="Sprites/Environment/scorpion_sand",Hound="Sprites/Live16x24/Wildlife/Bodies/wild_brittle_hound",Drifter="Sprites/Environment/glassblown_drifter";
+        const string Scorpion="Sprites/Live16x24/Wildlife/Bodies/wild_scorpion",Hound="Sprites/Live16x24/Wildlife/Bodies/wild_brittle_hound",Drifter="Sprites/Environment/glassblown_drifter";
         const BindingFlags I=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
         const BindingFlags S=BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic;
         static readonly string[] Names={"Scorpion","BrittleHound","GlassblownDrifter"};
@@ -97,6 +97,9 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(tile.sprite,data.animatedSprites[0]);
             var frames=data.animatedSprites.Distinct().ToArray();
             Assert.AreEqual(5,frames.Length);
+            Assert.AreEqual(7f, data.animationSpeed);
+            CollectionAssert.AreEqual(new[] { 0,0,0,1,2,3,4,0,0,0,0,0,0 },
+                data.animatedSprites.Select(sprite => Array.IndexOf(frames, sprite)));
             for(int i=0;i<frames.Length;i++)
             {
                 Assert.AreSame(source,frames[i].texture);

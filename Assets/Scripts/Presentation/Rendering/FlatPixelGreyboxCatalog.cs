@@ -218,6 +218,7 @@ namespace CavesOfOoo.Rendering
         {
             _loadOptionalResources = true;
             _openingArt.LoadStoreSteps();
+            _openingArt.LoadWildMagpie();
         }
 
         /// <summary>Injects a borrowed opening atlas. Null deliberately exercises

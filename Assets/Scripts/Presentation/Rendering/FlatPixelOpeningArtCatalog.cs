@@ -64,13 +64,27 @@ namespace CavesOfOoo.Rendering
                 10, "store", out _storeSprites, firstOnly: true);
         }
 
+        // Keep the original atlas intact for explicitly supplied art. Both
+        // resource-backed catalogs use the same body for this living bird.
+        internal void LoadWildMagpie()
+        {
+            if (_worksTiles == null) return;
+            var bird = FlatPixelWildFaunaCatalog.LoadMagpie();
+            if (!bird) return;
+            DestroyOwned(_worksTiles[5]);
+            DestroyOwned(_worksSprites[5]);
+            _worksTiles[5] = bird;
+            _worksSprites[5] = bird.sprite;
+        }
+
         public FlatPixelOpeningArtCatalog() : this(Resources.Load<Texture2D>(ResourcePath),
             Resources.Load<Texture2D>(CastResourcePath), Resources.Load<Texture2D>(AnchorsResourcePath),
             Resources.Load<Texture2D>(StatesResourcePath), Resources.Load<Texture2D>(ItemsResourcePath),
             Resources.Load<Texture2D>(CellarResourcePath), Resources.Load<Texture2D>(VegetationResourcePath),
             Resources.Load<Texture2D>(WorksResourcePath), Resources.Load<Texture2D>(PlotResourcePath),
             Resources.Load<Texture2D>(KeeperResourcePath), Resources.Load<Texture2D>(PlotProductsResourcePath),
-            Resources.Load<Texture2D>(WorksProductsResourcePath), Resources.Load<Texture2D>(LongSwordResourcePath)) { }
+            Resources.Load<Texture2D>(WorksProductsResourcePath), Resources.Load<Texture2D>(LongSwordResourcePath))
+        { LoadWildMagpie(); }
 
         /// <summary>Creates frames once without changing or taking ownership of
         /// the supplied texture. Null or a non-160x24 atlas leaves art unavailable.</summary>

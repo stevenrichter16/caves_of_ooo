@@ -189,9 +189,10 @@ namespace CavesOfOoo.Rendering
                 "GroveLanternMoth" => "grove_lantern_moth",
                 "CaveBat" => "wild_cave_bat",
                 "GiantSpider" => "wild_giant_spider",
-                "Viper" or "Magpie" => "north-works",
+                "Viper" => "north-works",
+                "Magpie" => "wild_magpie",
                 "SariSnake" => "wild_sari_snake",
-                "Scorpion" => "scorpion_sand",
+                "Scorpion" => "wild_scorpion",
                 "Reedfrog" => "reedfrog",
                 _ => null
             };
@@ -208,9 +209,9 @@ namespace CavesOfOoo.Rendering
                     rect == new Rect(x, 0, 16, 24);
                 bool matches = name switch
                 {
-                    "north-works" => Native(144, owner.BlueprintName == "Viper" ? 96 : 80),
-                    "scorpion_sand" => Native(80, 0),
-                    "reedfrog" or "wild_sari_snake" => Native(16, 0),
+                    "north-works" => Native(144, 96),
+                    "wild_scorpion" => Native(80, 0),
+                    "reedfrog" or "wild_sari_snake" or "wild_magpie" => Native(16, 0),
                     _ => rect.width == 16 && rect.height == (name == "reedback-grazer" ? 24 : 16)
                 };
                 return matches ? owner.BlueprintName : null;

@@ -7,8 +7,10 @@ using Object = UnityEngine.Object;
 namespace CavesOfOoo.Rendering
 {
     /// <summary>
-    /// Wild fauna, camp Wardens and ordinary lit hearths outside the opening (2026-10-30): Magpie and Viper use their approved north-works bodies
-    /// (frames 5 and 6 of 9); GlassScorpion, RuneCultist, Rotling and the Cactus use the shared 16x16
+    /// Wild fauna, camp Wardens and ordinary lit hearths outside the opening.
+    /// The default magpie has its own standing cell. North Works still supplies
+    /// the viper and the original magpie on explicit atlas injection.
+    /// GlassScorpion, RuneCultist, Rotling and the Cactus use the shared 16x16
     /// environment sprites (the accepted Merchant/Elder format). Only canonical, visible, living, untinted,
     /// single-cell owners; never inside opening-admitted zones, whose own routes stay unchanged.
     /// Names, behaviour and belongings remain simulation-owned.
@@ -351,8 +353,12 @@ namespace CavesOfOoo.Rendering
             : this(Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.WorksResourcePath),
                 Resources.Load<Texture2D>("Sprites/Environment/glass_scorpion"), Resources.Load<Texture2D>("Sprites/Environment/rune_cultist"),
                 Resources.Load<Texture2D>("Sprites/Environment/rotling"), Resources.Load<Texture2D>("Sprites/Environment/cactus"),
-                Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.StatesResourcePath), Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath))
+                Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.StatesResourcePath), Resources.Load<Texture2D>(FlatPixelOpeningArtCatalog.ResourcePath),
+                LoadMagpie())
         { loadUpper = true; }
+
+        internal static Tile LoadMagpie() => Build(Resources.Load<Texture2D>(
+            FieldBehaviorArt.BodyPrefix + "magpie"), 16, 24, 0, "magpie");
 
         /// <summary>Each group is independent; a missing or malformed texture leaves its role on the glyph.</summary>
         public FlatPixelWildFaunaCatalog(Texture2D works9, Texture2D scorpion16, Texture2D cultist16, Texture2D rotling16, Texture2D cactus16)
@@ -362,8 +368,12 @@ namespace CavesOfOoo.Rendering
         /// (opening-base Warden frame 9 of 10).</summary>
         public FlatPixelWildFaunaCatalog(Texture2D works9, Texture2D scorpion16, Texture2D cultist16, Texture2D rotling16, Texture2D cactus16,
             Texture2D states12, Texture2D base10)
+            : this(works9, scorpion16, cultist16, rotling16, cactus16, states12, base10, null) { }
+
+        FlatPixelWildFaunaCatalog(Texture2D works9, Texture2D scorpion16, Texture2D cultist16, Texture2D rotling16, Texture2D cactus16,
+            Texture2D states12, Texture2D base10, Tile bird)
         {
-            magpie = Build(works9, 144, 24, 80, "magpie");
+            magpie = bird ?? Build(works9, 144, 24, 80, "magpie");
             viper = Build(works9, 144, 24, 96, "viper");
             scorpion = Build(scorpion16, 16, 16, 0, "glass scorpion");
             cultist = Build(cultist16, 16, 16, 0, "rune cultist");

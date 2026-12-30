@@ -168,17 +168,20 @@ namespace CavesOfOoo.Tests
                 Assert.False(art.TryResolve(Owner(0),0,0,out _));
             }
         }
-        [Test] public void DefaultWorldAndCatalogBindAllNineActualImportedFrames()
+        [Test] public void DefaultWorldAndCatalogBindAllNineRolesIncludingTheStandaloneMagpie()
         {
             var resource=Resources.Load<Texture2D>(Resource);Assert.NotNull(resource,"Synthetic routing does not prove native art is imported.");
             Assert.AreEqual(144,resource.width);Assert.AreEqual(24,resource.height);Assert.AreEqual(FilterMode.Point,resource.filterMode);
             Assert.AreEqual(TextureWrapMode.Clamp,resource.wrapMode);Assert.AreEqual(1,resource.mipmapCount);
             art=new FlatPixelOpeningArtCatalog();world=new FlatPixelGreyboxCatalog();
+            var bird=Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix+"magpie");
+            Assert.NotNull(bird);
             for(int i=0;i<9;i++)
             {
                 var owner=Owner(Math.Min(i,7));if(i==7)Supply(owner);
-                Assert.True(art.TryResolve(owner,0,0,out var tile));Assert.AreSame(resource,tile.sprite.texture);Assert.AreEqual(new Rect(i*16,0,16,24),tile.sprite.rect);
-                Assert.True(world.TryGetSubjectSprite(owner,0,0,out var portrait,out var tint));Assert.AreSame(resource,portrait.texture);Assert.AreEqual(tile.sprite.rect,portrait.rect);Assert.AreEqual(Color.white,tint);
+                var expected=i==5 ? bird : resource;
+                Assert.True(art.TryResolve(owner,0,0,out var tile));Assert.AreSame(expected,tile.sprite.texture);Assert.AreEqual(new Rect(i==5 ? 0 : i*16,0,16,24),tile.sprite.rect);
+                Assert.True(world.TryGetSubjectSprite(owner,0,0,out var portrait,out var tint));Assert.AreSame(expected,portrait.texture);Assert.AreEqual(tile.sprite.rect,portrait.rect);Assert.AreEqual(Color.white,tint);
             }
         }
 

@@ -54,6 +54,8 @@ class _Pose:
     chest: float = 0
     under: bool = False
     sample_ground: bool = False
+    rest_fork: bool = False
+    roll: int = 0             # Viper only. Index of the moving belly fold.
 
 
 def _viper(i, f, east):
@@ -149,13 +151,15 @@ def _viper(i, f, east):
             tip=2*_hold(f, 17, 21, 25, 31), taste=0 if 3 <= f <= 33 else -1,
         )
     if i == 8:
-        # Propagation through three connected turns, with the eye held steady.
+        # Pass the lifted outer turn along the belly before the taper unfolds.
+        # Keep the resting fork tucked away until the tail has settled.
         return _Pose(
             far=2.9*_hold(f, 1, 8, 9, 17),
-            wide=2*_hold(f, 6, 13, 15, 21)-1.9*_hold(f, 17, 22, 24, 30),
-            tip=4.3*_hold(f, 14, 22, 25, 34),
+            wide=2*_hold(f, 6, 13, 15, 21)-_hold(f, 18, 22, 24, 29),
+            tip=3.3*_hold(f, 19, 24, 25, 31),
             bow=-1.5*_hold(f, 3, 9, 12, 18), chest=_hold(f, 2, 5, 8, 13),
-            lift=_hold(f, 8, 12, 13, 17), taste=0 if 2 <= f <= 26 else -1,
+            taste=0 if 2 <= f <= 32 else -1,
+            roll=f-8 if 9 <= f <= 24 else 0,
         )
     # High watch. Leave the mouth closed and stretch to full height.
     rise = _hold(f, 4, 16, 22, 35)
@@ -170,7 +174,7 @@ def _viper(i, f, east):
     )
 
 
-def _sari(i, f):
+def _sari(i, f, field):
     if i == 0:
         # Flatten from the belly out. The chin lands after the weight spreads.
         settle = _hold(f, 7, 16, 24, 32)
@@ -181,7 +185,8 @@ def _sari(i, f):
             lift=1.3*_hold(f, 2, 5, 6, 11)-3*settle-breathe,
             pitch=-_hold(f, 7, 11, 13, 17), bow=1.2*belly,
             wide=2*belly, far=-settle, chest=belly+breathe,
-            tip=-1.8*_hold(f, 5, 13, 21, 30), taste=0 if 2 <= f <= 32 else -1,
+            tip=-1.8*_hold(f, 5, 13, 21, 30), rest_fork=f <= 6 or f >= 30,
+            taste=0 if 2 <= f <= 32 else -1,
         )
     if i == 1:
         # Ease the cheeks apart and hinge the lower jaw, keeping the neck back.
@@ -237,8 +242,12 @@ def _sari(i, f):
         # Cheek slides down the high coil, compressing it on each pass.
         turn = _hold(f, 3, 11, 24, 33)
         rub = _hold(f, 10, 14, 15, 19)+_hold(f, 18, 22, 23, 28)
+        # The stone snake needs a longer cheek stroke to survive the dust.
+        # Keep the existing spacing on the striped figure.
+        x = -2.7*turn+1.7*rub if field else -3.1*turn+2.4*rub
+        lift = 1.4*turn-2.4*rub if field else 2.1*turn-3.1*rub
         return _Pose(
-            x=-2.7*turn+1.7*rub, lift=1.4*turn-2.4*rub, turn=turn,
+            x=x, lift=lift, turn=turn,
             far=2.1*turn-rub, pitch=-turn, bow=-1.6*turn+rub,
             wide=-1.4*rub, chest=rub, taste=0 if 4 <= f <= 31 else -1,
         )
@@ -369,6 +378,25 @@ _GRASS_TIP = (
     ((10, 14, "..dc", ".c..c", "....c", "...cc", "..cc", ".ccb", ".cc", "cc"),),
 )
 
+# Belly wave. Expose the pale underside as the raised left turn rolls
+# down the front of the belly and around the tail root, frames 9–24.
+_GRASS_ROLL = (
+    (3, 16, "dc"), (2, 17, "dc"), (2, 18, "dc"), (1, 19, "dc"),
+    (1, 20, "ddc", "cbb"), (2, 20, ".dc", "dcc"), (3, 20, ".dc", "dcb"),
+    (4, 20, ".dc", "dcb"), (5, 20, ".dc", "dcb"), (6, 20, ".dc", "dcb"),
+    (7, 20, ".dc", "dcb"), (8, 20, ".dc", "dcb"), (9, 20, ".dc", "dcb"),
+    (10, 19, "dc", "dc"), (11, 18, "dc"), (12, 17, "d"),
+)
+_EAST_ROLL = (
+    (3, 14, "hl", "lg"), (3, 15, "hl", "lg"), (3, 16, "hl", "lg"),
+    (1, 17, "#hl", "lhg"), (1, 18, "lhl", "ghg"),
+    (2, 18, "glhg", "ghhg", "#ss#"), (3, 18, "glhg", "gohhg", "sgsl", ".##"),
+    (4, 18, "glhg", "gohhg", "sgsl", ".##"), (5, 18, "glhg", "gohhg", "sgsl"),
+    (6, 18, "glhg", "gohhg", "sgsl"), (7, 18, "glhg", "gohhg", "sgsl"),
+    (8, 18, "gglg", "gohh", "ssgl"), (9, 18, "gglg", "sgoh", "ssgh"),
+    (11, 19, "ggl", "goh"), (13, 19, "gh", "lh"), (14, 18, "lh", "gg"),
+)
+
 
 def _north(p):
     cell = _Cell(_GRASS)
@@ -382,6 +410,8 @@ def _north(p):
         cell.paint(5, max(13, min(y, 15)-1), ".dddc", "dcccbc", "cb..bc", "cb..bc", "...cc")
     else:
         cell.cel(_GRASS_NEAR[2 + round(p.wide)])
+    if p.roll:
+        cell.paint(*_GRASS_ROLL[p.roll - 1])
     # The head turns about its hinge. Back views carry the throat under the
     # opposite cheek. The root does not follow the crown across the ground.
     hinge = x - 1 + turn
@@ -475,6 +505,8 @@ def _east(p, body):
                    "#gs##og#", "#s#.#hl#", "....#lg#", "....#gs#")
     else:
         cell.cel(_EAST_NEAR[2 + round(p.wide)])
+    if p.roll:
+        cell.paint(*_EAST_ROLL[p.roll - 1])
     ribs = _EAST_RIBS
     if p.tip >= 3.5:
         # Make room to see daylight on either side of the raised tail.
@@ -499,16 +531,16 @@ def _east(p, body):
 # Sari from the tepui. The chipped cap sits over a red pit, with a line of
 # lighter stone under the jaw. The front roll ends in a low, dull taper.
 _STONE = _pigments(
-    k="171820", t="352633", b="594046", a="836055", c="ad7462",
-    o="db9163", h="f5c58d", w="ffe7af", r="f44738", m="752e35",
+    k="101323", t="322439", b="594046", a="836055", c="ad7462",
+    o="db9163", h="f5c58d", w="fff1bf", r="ff5344", m="752e35",
 )
 _STONE_HEAD = (
-    (".....kkkkk", "...kkwhcc", "..kakrktb", ".kckhrktcck", "kohkbbcoak", ".kwhhckk", "..kkk"),
+    (".....kkkkk", "...kkwhcc", "..kakrktb", ".kckhrktcck", "kohkbbcoak", ".kwwhhckk", "..kkkkk"),
     ("....kkkkkk", "..kkwhcccak", ".kakrkbbcck", "kckhrktbkrk", "kohkbbkohk", ".kwhhhack", "..kkkkk"),
     ("...kkkkk", ".kkwhccaakk", "kacbkakbcak", "khrkccckrhk", ".krbakatrk", "..khkbkhk", "...khhhk", "....kkk"),
 )
 _STONE_LOW = (
-    (".....kkkkk", "...kkwhcc", "..kakrktb", ".kckhrktock", ".khkbbbokk", "kohhhckk", ".kkkk"),
+    (".....kkkkk", "...kkwhcc", "..kakrktb", ".kckhrktock", ".khkbbbokk", "kowhhcckk", ".kkkkk"),
     ("....kkkkkk", "..kkwhcccak", ".kakrkbbcck", ".kkhrktbkrk", ".kohbbkohk", ".kwhhhakk", "..kkkk"),
 )
 _STONE_LIFT = (
@@ -528,9 +560,9 @@ _STONE_FAR = (
 _STONE_NEAR = (
     ((4, 19, "kcbbtbctak", "khooccaak", "abaabbtk"), (4, 22, "kkkkkkkk")),
     ((2, 19, "kacbbtbtcatk", "kkohoccaaabk"), (4, 21, "aabbttabk"), (3, 22, "kkkkkkkkk")),
-    ((1, 19, "kacbbktbtcatk", "kkkohoccaaabk"), (4, 21, "aabbttabk"), (2, 22, "kkkkkkkkkk")),
-    ((1, 19, "kacbbktbtcatbk", "kkkohoccaaabbk"), (4, 21, "aabbttaabk"), (2, 22, "kkkkkkkkkkk")),
-    ((0, 19, "kaccbbktbtcatbbk", "kkkkohooccaaabk"), (4, 21, "aaabbttaabk"), (2, 22, "kkkkkkkkkkkk")),
+    ((1, 19, "kacbbktbtcatk", "kkkococcaaabk"), (4, 21, "aabbttabk"), (2, 22, "kkkkkkkkkk")),
+    ((2, 19, "kabbktbtcatbk", "kkoccocaabbbk"), (4, 21, "aabbttaabk"), (2, 22, "kkkkkkkkkkk")),
+    ((2, 19, "kkcbktbtcatbbk", "kkcoccooccabk"), (4, 21, "ababbttaabk"), (2, 22, "kkkkkkkkkkkk")),
 )
 _STONE_TIP = (
     (),
@@ -582,6 +614,10 @@ def _stone(p):
     elif pitch > 0 and not turn:
         head = _STONE_LIFT[round(p.jaw)]
     cell.paint(x, y, *head)
+    # The fork leaves the dark lip as the head rises, then retracts
+    # before the chin settles on the near turn.
+    if (p.taste < 0 or p.rest_fork) and turn == 0 and pitch == 0 and x >= 1 and y <= 10:
+        cell.paint(x-1, y+4, "r", ".rr", "r")
     if round(p.taste) > 0:
         _fork(cell, x, y+5, round(p.taste), -1, 1)
     return cell.im
@@ -681,8 +717,8 @@ def draw(species, i, t, body):
         pose = _viper(i, frame, east)
         cell = _east(pose, body) if east else _north(pose)
     elif species == "SariSnake":
-        pose = _sari(i, frame)
         field = body.getpixel((6, 10)) == _BANDS["k"]
+        pose = _sari(i, frame, field)
         cell = _bands(pose) if field else _stone(pose)
     else:
         raise ValueError(species)

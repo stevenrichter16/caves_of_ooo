@@ -9,8 +9,7 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [TestCase("Viper", "Live16x24/north-works", 96, 80)]
-        [TestCase("Magpie", "Live16x24/north-works", 80, 96)]
-        [TestCase("Scorpion", "Environment/scorpion_sand", 0, 16)]
+        [TestCase("Scorpion", "Live16x24/Wildlife/Bodies/wild_scorpion", 0, 16)]
         public void WildlifeUsesOnlyTheRegisteredRestingCell(string id, string path, int rest, int other)
         {
             var owner = Add(id);
@@ -26,6 +25,22 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(id, Match(rest, 24));
             Assert.IsNull(Match(other, 24));
             Assert.IsNull(Match(rest, 16));
+        }
+
+        [TestCase("Magpie", "Live16x24/north-works", 80)]
+        [TestCase("Scorpion", "Environment/scorpion_sand", 0)]
+        public void WildlifeLegacyBodiesKeepTheirOwnRestAndBlink(string id, string path, int x)
+        {
+            var owner = Add(id);
+            var texture = Resources.Load<Texture2D>("Sprites/" + path);
+            var source = Sprite.Create(texture, new Rect(x, 0, 16, 24), Vector2.one * .5f, 16);
+            try
+            {
+                Assert.IsNull(FieldBehaviorArt.Sheet(owner, source));
+                using var blink = new FlatBlinkAtlas(false);
+                Assert.GreaterOrEqual(blink.Identify(source), 0);
+            }
+            finally { Object.DestroyImmediate(source); }
         }
 
         [TestCase("ReedbackGrazer", "11.3")]

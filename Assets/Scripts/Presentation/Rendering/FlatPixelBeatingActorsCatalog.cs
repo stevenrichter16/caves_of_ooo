@@ -12,8 +12,15 @@ namespace CavesOfOoo.Rendering
         readonly Tile scorpion, hound, drifter;
         readonly Sprite[] scorpionFrames;
         bool disposed;
+        static Texture2D ScorpionStand()
+        {
+            var sheet = Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix + "scorpion");
+            return sheet && sheet.width == 80 && sheet.height == 24
+                ? sheet : Resources.Load<Texture2D>("Sprites/Environment/scorpion_sand");
+        }
+
         public FlatPixelBeatingActorsCatalog()
-            : this(Resources.Load<Texture2D>("Sprites/Environment/scorpion_sand"),
+            : this(ScorpionStand(),
                 Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix + "brittle_hound"),
                 Resources.Load<Texture2D>("Sprites/Environment/glassblown_drifter")) { }
         public FlatPixelBeatingActorsCatalog(Texture2D scorpion16, Texture2D hound16, Texture2D drifter16)

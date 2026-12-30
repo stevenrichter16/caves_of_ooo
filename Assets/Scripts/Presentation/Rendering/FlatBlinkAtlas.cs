@@ -88,6 +88,7 @@ namespace CavesOfOoo.Rendering
                 Face("The Beating",6,10,7,0x653529);
                 Register("The Beating",1,traveler);
                 Face("north-works",12,-1,11,0x233c32,5);
+                Face("wild_magpie",11,-1,7,0x292d3e);
                 Face("north-works",12,-1,13,0x385134,6);
                 Face("farmer",10,-1,5,0xb97745);
                 Face("east-kitchen-cook",5,-1,5,0xbf8253);
@@ -107,8 +108,9 @@ namespace CavesOfOoo.Rendering
                 Face("yellowfoot_wayfarer_sheet",7,9,21,0x69643b);
                 Face("wardline_sheet",6,10,21,0x3e542d);
                 Face("sari_snake_sheet",6,10,21,0x50332e);
-                Register("wild_sari_snake",0,new Lid(6,-1,11,0x352633,1,2));
+                Register("wild_sari_snake",0,new Lid(6,-1,11,0x322439,1,2));
                 Register("scorpion_sand",0,new Lid(6,9,15,0x773927));
+                Register("wild_scorpion",0,new Lid(5,8,15,0x5a2429));
                 // Square icons are centered with four pixels above and below.
                 void Square(string source,int left,int right,int y,int skin,int width=1)
                     => Register(source,0,new Lid(left,right,y+4,skin,width));

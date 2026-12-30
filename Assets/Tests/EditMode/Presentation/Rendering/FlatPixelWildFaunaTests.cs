@@ -9,11 +9,8 @@ using UnityEngine;
 namespace CavesOfOoo.Tests
 {
     /// <summary>
-    /// Wild fauna (2026-10-30). Outside the opening, wandering magpies, vipers, glass scorpions, rune
-    /// cultists, rotlings and the camp cactus were still glyphs although approved bodies exist: Magpie and
-    /// Viper in the opening's north-works atlas (frames 5, 6) and the others as the shared 16x16 environment
-    /// sprites (the accepted Merchant/Elder format). They now draw outside opening zones only, so the
-    /// opening's own routes are unchanged.
+    /// Check the resident and reader against the native resource in actual
+    /// zones outside the opening. The magpie has a separate standing cell.
     /// </summary>
     public sealed class FlatPixelWildFaunaTests
     {
@@ -37,13 +34,13 @@ namespace CavesOfOoo.Tests
             return zone;
         }
 
-        [TestCase("Overworld.4.9.0", "Magpie", "Sprites/Live16x24/north-works", 80, 24)]
+        [TestCase("Overworld.4.9.0", "Magpie", "Sprites/Live16x24/Wildlife/Bodies/wild_magpie", 0, 24)]
         [TestCase("Overworld.5.10.0", "Viper", "Sprites/Live16x24/north-works", 96, 24)]
         [TestCase("Overworld.0.17.0", "GlassScorpion", "Sprites/Environment/glass_scorpion", 0, 16)]
         [TestCase("Overworld.0.14.0", "RuneCultist", "Sprites/Environment/rune_cultist", 0, 16)]
         [TestCase("Overworld.1.0.0", "Rotling", "Sprites/Environment/rotling", 0, 16)]
         [TestCase("Overworld.15.18.0", "Cactus", "Sprites/Environment/cactus", 0, 16)]
-        public void WildFaunaUseTheirApprovedBodies(string id, string blueprint, string resource, int rectX, int height)
+        public void WildFaunaUseTheirNativeBodies(string id, string blueprint, string resource, int rectX, int height)
         {
             var zone = Visit(id);
             var owners = zone.GetAllEntities().Where(e => e.BlueprintName == blueprint).ToList();

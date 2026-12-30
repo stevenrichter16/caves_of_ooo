@@ -286,7 +286,7 @@ namespace CavesOfOoo.Tests
             finally { HarvestablePart.Factory = previous; }
         }
 
-        [Test] public void ExistingLivingAnimalsAndApprovedMarlbackCorpseKeepTheirCurrentArtwork()
+        [Test] public void LivingAnimalsAndMarlbackCorpseKeepTheirDistinctArtwork()
         {
             world = new FlatPixelGreyboxCatalog();
             foreach (string name in new[] { "Magpie", "Viper", "MarlbackCorpse" })
@@ -296,8 +296,9 @@ namespace CavesOfOoo.Tests
                 { owner.Properties["SourceBlueprint"] = "MarlbackScrabbler"; owner.Properties["SourceID"] = "earlier-death"; }
                 Assert.True(zone.AddEntity(owner, 10, 10)); var result = Resolve();
                 Assert.True(result.NativeForeground); Assert.AreSame(owner, result.Owner);
-                string path = name == "MarlbackCorpse" ? FlatPixelOpeningArtCatalog.ItemsResourcePath : FlatPixelOpeningArtCatalog.WorksResourcePath;
-                int frame = name == "Magpie" ? 5 : name == "Viper" ? 6 : 11;
+                string path = name == "MarlbackCorpse" ? FlatPixelOpeningArtCatalog.ItemsResourcePath :
+                    name == "Magpie" ? FieldBehaviorArt.BodyPrefix + "magpie" : FlatPixelOpeningArtCatalog.WorksResourcePath;
+                int frame = name == "Magpie" ? 0 : name == "Viper" ? 6 : 11;
                 Frame(result.ForegroundTile, Resources.Load<Texture2D>(path), frame);
                 Assert.True(zone.RemoveEntity(owner));
             }

@@ -1,7 +1,7 @@
-"""North Works magpie and two reedfrog bodies. Each pose fits one 16×24 cell.
+"""Piebald magpie and two reedfrog bodies. Each pose fits one 16×24 cell.
 
 The bill, corvid's two toe roots and frog wrists are working landmarks.
-Light is sampled from the actual body. The Sodden cast shadow stays put.
+Both frog palettes are sampled from the actual body. The Sodden cast shadow stays put.
 """
 from PIL import Image, ImageDraw
 
@@ -33,10 +33,10 @@ def key(f, *poses):
 
 
 class Cell:
-    def __init__(self, body, palette):
+    def __init__(self, ink):
         self.im = Image.new("RGBA", (16, 24))
         self.pen = ImageDraw.Draw(self.im)
-        self.ink = {c: body.getpixel(xy) for c, xy in palette.items()}
+        self.ink = ink
 
     def line(self, color, *points):
         assert all(0 <= x < 16 and 0 <= y < 24 for x, y in points), points
@@ -53,256 +53,286 @@ class Cell:
                     self.dot(c, x + facing*u, v)
 
 
-# k black plumage, s folded wing, m iridescent edge, w bib, b feet and bill.
-_MAGPIE = {"k": (10, 11), "s": (6, 17), "m": (6, 16), "w": (12, 11), "b": (13, 12)}
-
-# The train pivots from the rump. Its tip describes a short arc to the left
-# before rising behind the back. The last two poses foreshorten the shaft.
-_TRAIN = {
-    -2: (2, 18, ("...kk", "..kmk", ".kmk", "kms", "ks", "s")),
-    -1: (1, 18, ("....kk", "..kmmk", ".kmkk", "ksk", "ss")),
-    0: (1, 18, ("...kkk", ".kmmmk", ".kkk", "sss")),
-    1: (1, 18, ("..kkkk", "kmmmkk", "sssk")),
-    2: (0, 17, ("...kkkk", "kmmmmkk", "sssskk")),
-    3: (0, 16, ("mmm", "kssmmkk", ".kkkkkk")),
-    4: (0, 15, ("mm", "ksmm", ".kssmkk", "...kkkk")),
-    5: (0, 14, ("m", "smm", ".ksmm", "..kssk", "....kkk")),
-    6: (1, 13, ("m", "sm", "ksm", ".ksm", "..ksmk", "...kkk")),
-    7: (1, 12, ("m", "sm", "ksm", ".ksm", "..ksm", "...ksk", "....kk")),
-    8: (2, 11, ("m", "sm", "ks", "ksm", ".ksm", ".ksm", "..ksk", "...kk")),
-    9: (3, 11, ("m", "sm", "ks", "ksm", ".ks", ".ksm", ".ksk", "..kk")),
+# The ivory shoulder stays on the wing as it opens. The quieter ochre
+# underside turns towards the viewer at the breast and under each claw.
+_CORVID = {
+    "k": "10111d", "b": "292d3e", "g": "308479", "l": "65bba1",
+    "t": "b29071", "h": "efbf74", "w": "faedc9", "@": "fffcd8",
 }
-
-# From folded primaries to a one-sided shelter. The outside feathers
-# separate from one another before the leading edge passes the crown.
-_WING = [
-    (4, 15, ("..kkkk", "..mmms", "..ssss", "kkksss", "..kk")),
-    (3, 14, ("....mm", "..kmmss", ".kmsssk", "ksskskk", "..kkk")),
-    (2, 13, ("...mmmk", ".kmmswsk", "kmsswwsk", "ksskskk", "..kkk")),
-    (1, 11, ("..mmm", "mmsssm", "kswwssmk", "..kswwssk", "kssksmskk", "..kkkkk")),
-    (0, 9, ("mmm", "kssmm", "..kswsm", "mmskwwsk", "kskkswsmm", "..mkksssk",
-            "...kkkskkk", "......kk")),
-    (0, 7, ("mmm", "kssmm", "..kswsm", "mmkswwsk", "ksskswssk", "...kksmsk",
-            ".mksksmsk", "..kkkkskk", ".....kkkkk")),
-    (0, 5, ("mm", "ksmm", "..ksmm", "mmkswsm", "ksskwssm", "..kkkwwsk",
-            ".mmskswsk", "..ksksmsk", "....kkskk", ".....kssk", ".......kkk")),
-]
-
-# Eye socket @ stays on the skull through the pitch change, even when
-# the bill points straight down. Negative pitch points the bill upwards.
-_PROFILE = {
-    -2: ("....b", "...t", ".mkk", "mk@k", "kkkk", ".kk"),
-    -1: ("....b", "mkkb", "kk@", "kkk"),
-    0: ("mkk", "kk@", "kkkbb"),
-    1: ("mkk", "kkk", "kk@b", "....b"),
-    2: (".mk", "mkkk", "kk@k", "..kt", "....b"),
-    3: ("mkk", "kkk", "k@k", ".kt", "..t", "..b"),
+_BREAST = (
+    "....kkkk", "..kkbbkkk", ".kggbbkkk", "kgggbbkkkk", "kgggbkwwtk",
+    "kggbkwwwwk", ".kbkwwwwtk", ".kkwwwttk", "..kbttkk", "...kkk",
+)
+_FOLDED = (
+    "....kkk", "...kwwwk", "..kwwtk", ".klggtk", "klgggk",
+    "klggk", "kggk", "kgk", "k",
+)
+_HEAD = (
+    "..kkk", ".kbbbk", "kbkb@kk", "kbbbbkhht", ".kbkkkkk", ".kkkk", "..kkk",
+)
+# Point of the upper and lower quill on a sweep around the rump. The
+# shorter vane stays clear of the nape even when the throat extends.
+_TIPS = {
+    -7: ((0, 16), (1, 19)), -6: ((0, 14), (0, 18)),
+    -5: ((0, 12), (0, 16)), -4: ((0, 10), (0, 14)),
+    -3: ((0, 8), (0, 12)), -2: ((1, 6), (0, 10)),
+    -1: ((2, 4), (0, 8)), 0: ((3, 3), (0, 7)),
+    1: ((3, 2), (0, 5)), 2: ((4, 1), (1, 4)), 3: ((5, 0), (2, 3)),
 }
 
 
-def _bird(body, *, x=0, y=0, hx=10, hy=10, side=1, pitch=0, tail=0,
-          wing=0, gape=0, shut=False, fan=0, foot=None, tucked=False):
-    c = Cell(body, _MAGPIE)
-    c.ink["t"] = tuple((b+w)//2 for b, w in zip(c.ink["b"], c.ink["w"]))
-    c.ink["@"] = c.ink["m" if shut else "w"]
+def _quill(c, tip, root):
+    tx, ty = tip
+    rx, ry = root
+    upright = ry-ty > rx-tx
+    count = max(1, abs(rx-tx), abs(ry-ty))
+    a, b = tip
+    for j in range(count+1):
+        u = tx+round((rx-tx)*j/count)
+        v = ty+round((ry-ty)*j/count)
+        if j and u != a and v != b:
+            c.dot("k", a if upright else u, v if upright else b)
+        c.dot("k", u, v)
+        if j:
+            ink = "l" if j in (1, 2) else "g"
+            c.dot(ink, u+int(upright), v-int(not upright))
+        a, b = u, v
 
-    # Both ankles flex under the belly. A single foot can reach forward,
-    # over or behind the other while the far toes hold the same pixels.
-    c.line("b", (8+x, 19+y), (8, 21), (8, 22), (7, 22))
-    if foot is None:
-        c.line("b", (11+x, 19+y), (11, 21), (11, 22), (12, 22))
 
-    def train(level):
-        tx, ty, rows = _TRAIN[level]
-        c.stamp(max(0, tx+x), ty+y, rows)
+def _feet(c, x, y, foot):
+    for joint in (6, 11):
+        if joint == 11 and foot:
+            continue
+        hip = joint + int(joint == 6) + x
+        c.line("k", (hip-1, 17+y), (joint-1, 20))
+        c.line("h", (hip, 17+y), (joint, 20))
+        c.stamp(joint-1, 21, (".kht", "kk.k"))
 
-    if fan:
-        # Splay the paired quills from a single pin. Keep air between
-        # the upper and lower vanes, even at the widest spread.
-        train(tail + fan)
-        train(tail - fan)
-    train(tail)
-    c.stamp(6+x, 15+y, ("kkkkww", "ksssww", "ksssww", "ksssww", ".kwww"))
 
-    # Grow the neck from the collar, behind a turning head.
-    turn = side if side else 1
-    throat = hx if side else hx+1
-    for u in (0, 1):
-        c.line("k", (10+x+u, 14+y), (throat+u*turn, hy+2))
-    if pitch == -2:
-        c.line("k", (11+x, 15+y), (hx+2, hy+4))
-        c.line("s", (10+x, 14+y), (hx+1, hy+5))
-    if hy >= 14+y:
-        c.line("k", (10+x, 15+y), (throat, hy+2))
+def _base(x=0, y=0, tail=0, fan=0, foot=None, probe=False):
+    c = Cell({k: tuple(bytes.fromhex(v))+(255,) for k, v in _CORVID.items()})
+    _feet(c, x, y, foot)
+    root = (5+x, 15+y)
+    for tip in (_FAN[fan] if fan else _TIPS[tail]):
+        _quill(c, tip, root)
+    if probe:
+        c.stamp(3, 11, ("....kkkk", "..kkbbkkk", ".kggbbkkkk", "kgggbbkkkkk",
+                         "kggkbkwwwtk", ".kbkwwwwwtk", "..kwwwwttk", "...kttttk", "....kkkk"))
+    else:
+        c.stamp(4+x, 10+y, _BREAST)
+    return c
 
-    def skull():
-        if not side:
-            c.stamp(hx, hy, (".mmk", "k@k@k", "kkbkk", "..b"))
-            return
-        if gape and pitch == -2:
-            # The upper beak keeps its pitch while the jaw falls away.
-            c.stamp(hx, hy, ("", "...ttb", ".mkkb", "mk@k",
-                              "kkkbbt" if gape == 2 else "kkkbt", ".kk"), side)
-        else:
-            c.stamp(hx, hy, _PROFILE[pitch], side)
-            if gape:
-                c.line("t", (hx+2*side, hy+2), (hx+4*side, hy+2+gape))
-        if side < 0 and pitch == 2:
-            # A plane of pale horn parts the dark quills on each stroke.
-            c.stamp(hx-2, hy+3, (".tw", "..t"), -1)
 
-    if tucked:
-        skull()
-    wx, wy, feather = _WING[wing]
-    if side < 0 and pitch == 2:
-        # Turn the white underside away from the bill during preening.
-        feather = tuple(row.replace("w", "s") for row in feather)
-    c.stamp(wx+x, wy+y, feather)
-    if not tucked:
-        skull()
+# Keep the eye in the skull during a turn. Pitch three puts a narrow,
+# two-tone bill in the one clear column beyond the front toes.
+_SKULL = {
+    0: _HEAD,
+    1: ("..kkk", ".kbbbk", "kbbkbk", "kbbb@kk", ".kbkkkht", "..kkk.kkh"),
+    2: ("..kkk", ".kbbbk", "kbbkbk", "kbb@kk", ".kbkkhk", "..kkkth", "......kh"),
+    3: (".kkk", "kbbbk", "kbkbkk", "kbb@kk", ".kbkkt", "..kkkh", "....kh", ".....w", ".....h"),
+    -1: ("......kht", "...kkhkk", "..kbbkk", ".kbk@k", "kbbbk", ".kkkk", "..kk"),
+}
+_FRONT = (".kkkk", "kbbbbk", "k@kk@k", "kbhtbk", "kkhtkk", ".kkkk", "..kk")
+_TILT = ("..kkk", ".kbbbk", "kbbk@k", "kbkkkhh", "kbbbk.kk", ".kkk")
+_CHATTER = (
+    ("......kht", "....khkk", "..kkkk", ".kbk@k", "kbbbbk", ".kbkkk", "..kk"),
+    ("......hht", "....khkk", "..kkkk", ".kbk@ktt", "kbbbbkkk", ".kbkkk", "..kk"),
+    ("......hht", "....khkk", "..kkkk", ".kbk@k", "kbbbbkhht", ".kbkkkkk", "..kk"),
+)
+_WINGS = (
+    (3, 10, _FOLDED),
+    (2, 9, (".....kkk", "...kkwwwk", "..klgwwtk", ".klgggtk", "klgggkk", "kgggk", "kgkk", "kk")),
+    (1, 8, ("....kkk", "..kklggk", ".klgggwwk", "klglgwwwk", "kggggtkk", ".kgkggk", "..kkk")),
+    (0, 6, ("..kkk", "kklggk", "klgglgk", ".kglgggkk", "klkgkgwwkk", ".kgggkwwwk", "..kkkgwtk", "....kkgk")),
+    (0, 4, ("k..k", "klklk", "kglggk", ".kglggk", "klggkgk", "kglggggkk",
+            ".kkgkgwwkk", "klgggwwwtk", ".kkggkttk", "...kkkgk")),
+    (0, 2, ("k", "klk", "kgk.k", ".klklk", "kggkgk", "kllgggk", ".kgllgk",
+            "kgggkgkk", ".klggkwwk", ".kkgkwwwk", "..kkkgtkk", "....kbgk", ".....kk")),
+)
+_FAN = (
+    (),
+    ((3, 2), (0, 6), (0, 9)),
+    ((4, 1), (0, 5), (0, 10)),
+    ((4, 1), (1, 4), (0, 9), (0, 13)),
+    ((5, 0), (1, 3), (0, 8), (0, 13), (0, 17)),
+)
 
+
+def _claw(c, x, y, foot):
+    u, v, comb = foot
+    if comb:
+        # The claw folds against the cheek, with a black outer shin
+        # framing the opening between the lifted leg and the white bib.
+        hip = (11+x, 18+y)
+        ankle = max(15, v+1)
+        c.line("k", hip, (13, 19), (15, 17), (15, ankle), (u+1, v))
+        c.line("t", (hip[0]+1, hip[1]), (13, 18), (14, 17), (14, ankle))
+        c.line("h", (14, ankle), (u, v))
+        c.stamp(u-1, v-1, ("h.k", ".ht"))
+    else:
+        # The far toes stay fixed as the other foot draws a shallow furrow.
+        c.line("k", (10+x, 18+y), (10, v-1), (u, v), (u+1, v))
+        c.line("h", (11+x, 18+y), (11, v-2), (u, v-1), (u+1, v-1))
+        c.dot("w", u+1, v-1)
+        if v <= 20:
+            c.dot("t", u+1, v)
+        if u <= 8:
+            c.stamp(5, 21, (".kht", "kk.k"))
+
+
+def _bird(*, hx=7, hy=5, side=1, pitch=0, tail=0, wing=0, x=0, y=0, fan=0,
+          shut=False, gape=0, foot=None, tuck=False, tilted=False, probe=False):
+    c = _base(x, y, tail, fan, foot, probe)
+    if shut:
+        c.ink["@"] = c.ink["b"]
+    anchor = hx+2 if side >= 0 else hx-2
+    for d in (-1, 0, 1):
+        c.line("k", (9+x+d, 11+y), (anchor+d, hy+4))
+    if side == 0:
+        face = _FRONT
+    elif tilted:
+        face = _TILT
+    else:
+        face = _CHATTER[gape] if pitch == -2 else _SKULL[pitch]
+    if tuck:
+        c.stamp(hx, hy, face, side or 1)
+    if probe:
+        # Slide the shoulder forward over the keel as the bill reaches down.
+        c.stamp(2, 11, (".....kkk", "...kkwwwk", "..klgwwtk", ".klgggtk",
+                         "klgggkk", "kgggk", "kkk"))
+    else:
+        wx, wy, feathers = _WINGS[wing]
+        c.stamp(wx+x, wy+y, feathers)
+    if not tuck:
+        c.stamp(hx, hy, face, side or 1)
     if foot:
-        # A flexed hock leaves the brown toes clear of the cream bib.
-        toe_x, toe_y, comb = foot
-        hock = (11+x, 19+y)
-        if comb:
-            # The lifted heel bends round the bib, leaving a narrow wedge
-            # of daylight between the shin and the breast.
-            heel = (13, min(19, toe_y+3))
-            c.line("b", hock, heel, (toe_x+1, toe_y), (toe_x, toe_y-1))
-            c.dot("t", toe_x, toe_y)
-            c.dot("t", toe_x-1, toe_y-1)
-        else:
-            heel = (11+x, min(21, toe_y-1))
-            c.line("b", hock, heel, (toe_x, toe_y), (toe_x+1, toe_y))
-            # Tuck the raised toe behind the two planted pads on the pull.
-            if toe_y != 22 or toe_x+1 not in (7, 8):
-                c.dot("t", toe_x+1, toe_y)
-            if toe_y <= 20 and toe_x <= 13:
-                c.dot("b", toe_x+1, toe_y+1)
+        _claw(c, x, y, foot)
     return c.im
+
+
+def magpie_body():
+    """One exact, right-facing rest frame for the dry North Works owner."""
+    return _bird()
 
 
 def magpie(body, i, f):
     def k(*p):
         return key(f, *p)
 
-    if i == 0:  # First aim the eye, then commit the weight to the bill.
-        dip = k((3, 0), (7, 2), (10, 1), (13, 7), (16, 7), (19, 5),
-                (21, 7), (23, 7), (26, 3), (30, -1), (34, 0))
+    if i == 0:  # Two deliberate contacts beyond the front toe, then lift.
+        dip = k((3, 0), (7, 2), (10, 1), (13, 9), (16, 9), (19, 6),
+                (21, 9), (23, 9), (26, 3), (30, -1), (34, 0))
         return _bird(
-            body, hx=10+(dip >= 2)+2*(dip >= 5), hy=10+dip,
-            pitch=3 if dip >= 5 else min(2, max(0, dip)),
-            x=int(dip >= 4), y=int(dip >= 5), wing=int(dip >= 6),
-            tail=k((5, 0), (10, 2), (14, 6), (18, 5), (23, 6),
-                   (26, 4), (30, -1), (34, 0)),
+            hx=10 if dip >= 6 else 8 if dip >= 4 else 7, hy=5+dip,
+            pitch=3 if dip >= 6 else 2 if dip >= 4 else int(dip >= 2),
+            probe=dip >= 5, x=int(dip >= 4), y=int(dip >= 5),
+            tail=k((4, 0), (8, -2), (10, -1), (14, 3), (18, 1), (22, 3),
+                   (24, 3), (28, -1), (31, -2), (34, 0)),
             shut=f in (13, 21),
         )
-    if i == 1:  # Pivot through a frontal glance to put one eye over a find.
+    if i == 1:  # A sideways head cock, kept well above probing height.
         face = 6 <= f <= 10 or 22 <= f <= 25
         return _bird(
-            body, x=-int(5 <= f <= 10), hx=k((2, 10), (6, 8), (10, 8), (12, 11),
-                    (21, 11), (23, 9), (26, 10)),
-            hy=k((3, 10), (6, 9), (11, 9), (13, 13), (18, 13), (21, 12),
-                 (24, 9), (28, 9), (31, 10)),
-            side=0 if face else 1, pitch=2 if 13 <= f <= 20 else int(12 <= f <= 21),
-            tail=k((5, 0), (10, -1), (14, 2), (21, 3), (24, 0), (29, 1), (33, 0)),
+            x=-int(6 <= f <= 10), hx=6 if face else 8 if 12 <= f <= 20 else 7,
+            hy=k((3, 5), (6, 4), (10, 4), (13, 6), (18, 6), (21, 5),
+                 (24, 4), (28, 4), (31, 5)),
+            side=0 if face else 1, tilted=12 <= f <= 20,
+            tail=k((3, 0), (8, -2), (12, -1), (16, 1), (21, 0), (24, -2), (30, 0)),
             shut=f in (9, 27),
         )
-    if i == 2:  # Look over the far shoulder, then check high behind.
+    if i == 2:  # Train drops first so the backward bill has air underneath.
         back = 8 <= f <= 24
         return _bird(
-            body, hx=k((3, 10), (6, 9), (9, 8), (14, 8), (17, 9), (26, 9), (30, 10)),
-            hy=k((3, 10), (7, 9), (10, 10), (13, 10), (16, 7), (22, 7),
-                 (25, 10), (28, 11), (31, 10)),
+            hx=k((3, 7), (6, 6), (7, 6), (8, 12), (11, 11), (14, 11),
+                 (17, 12), (24, 12), (25, 4), (27, 4), (30, 7)),
+            hy=k((3, 5), (7, 4), (10, 5), (13, 5), (16, 2), (22, 2),
+                 (25, 5), (28, 6), (31, 5)),
             side=-1 if back else 0 if 5 <= f <= 27 else 1,
             pitch=-int(16 <= f <= 22), y=-int(17 <= f <= 22),
-            tail=k((5, 0), (10, 2), (15, 2), (18, -1), (25, 0), (28, 1), (33, 0)),
+            tail=k((4, 0), (8, -4), (12, -5), (18, -3), (25, -3), (29, 1), (33, 0)),
             shut=f in (6, 25),
         )
-    if i == 3:  # Draw two differently spaced passes along the left primaries.
+    if i == 3:  # Pull the folded tips individually with the pale, angled bill.
         back = 7 <= f <= 27
         return _bird(
-            body, hx=k((3, 10), (5, 9), (8, 10), (11, 10), (15, 8), (17, 8),
-                       (20, 10), (24, 7), (26, 7), (28, 9), (32, 10)),
-            hy=k((3, 10), (6, 9), (10, 10), (15, 11), (17, 11), (19, 9),
-                 (21, 10), (25, 11), (28, 9), (32, 10)),
+            hx=k((6, 7), (7, 12), (11, 12), (15, 10), (17, 10), (20, 12),
+                 (24, 9), (26, 9), (27, 11), (28, 7)),
+            hy=k((3, 5), (6, 4), (10, 6), (15, 8), (17, 8), (19, 5),
+                 (21, 6), (25, 8), (28, 4), (32, 5)),
             side=-1 if back else 0 if 5 <= f <= 29 else 1,
             pitch=2 if 9 <= f <= 17 or 20 <= f <= 26 else int(back),
-            wing=k((6, 0), (10, 2), (15, 1), (20, 2), (24, 1), (30, 0)),
-            tail=k((8, 0), (14, -1), (18, 1), (24, -1), (28, 1), (32, 0)),
+            wing=k((6, 0), (10, 1), (15, 0), (20, 1), (24, 0)),
+            tail=k((3, 0), (8, -4), (14, -5), (18, -4), (24, -6), (28, -3), (32, 0)),
             shut=f in (14, 24),
         )
-    if i == 4:  # Raise the folded train, then open it from the base.
+    if i == 4:  # Five blades open from the rump in an uneven double fan.
         return _bird(
-            body, hy=k((3, 10), (8, 11), (16, 11), (20, 10), (26, 9), (30, 10)),
-            tail=k((3, 0), (5, -1), (9, 3), (13, 4), (21, 4), (27, 3),
-                   (31, -1), (34, 0)),
-            fan=k((9, 0), (14, 5), (17, 5), (19, 3), (22, 5), (26, 0)),
+            hy=k((3, 5), (8, 6), (16, 6), (20, 5), (26, 4), (30, 5)),
+            tail=k((3, 0), (6, -2), (9, 0), (27, 0), (31, -2), (34, 0)),
+            fan=k((9, 0), (14, 4), (17, 4), (19, 2), (22, 4), (26, 0)),
             shut=f in (23, 24),
         )
-    if i == 5:  # Shelter the back beneath a raised wing. Bow under the rain.
+    if i == 5:  # White shoulder turns up with the wing while the train folds down.
         return _bird(
-            body, y=int(11 <= f <= 24), hx=10+int(10 <= f <= 24),
-            hy=k((3, 10), (7, 9), (11, 12), (14, 13), (22, 13),
-                 (25, 11), (27, 9), (31, 10)),
+            y=int(11 <= f <= 24),
+            hy=k((3, 5), (7, 4), (11, 7), (14, 8), (22, 8),
+                 (25, 6), (27, 4), (31, 5)),
             pitch=int(12 <= f <= 24),
-            wing=k((4, 0), (8, 3), (11, 6), (19, 6), (21, 5), (23, 6),
+            wing=k((4, 0), (8, 3), (11, 5), (19, 5), (21, 4), (23, 5),
                    (26, 3), (30, 0)),
-            tail=k((5, 0), (10, 2), (14, 1), (24, 1), (28, -1), (33, 0)),
+            tail=k((3, 0), (8, -4), (12, -6), (23, -6), (28, -3), (33, 0)),
             shut=14 <= f <= 16,
         )
-    if i == 6:  # The throat rises first. Short chatter follows a long croak.
-        high = 9 <= f <= 15 or 19 <= f <= 25
+    if i == 6:  # Open the lower mandible twice after the first long call.
+        high = 9 <= f <= 25
         return _bird(
-            body, y=-int(high),
-            hx=10, hy=k((2, 10), (5, 12), (8, 8), (10, 7),
-                   (14, 7), (17, 9), (19, 7), (21, 7), (22, 8), (24, 7),
-                   (26, 9), (29, 11), (32, 10)),
+            y=-int(high),
+            hy=k((2, 5), (5, 7), (8, 4), (10, 2), (14, 2), (17, 3),
+                 (19, 2), (24, 2), (26, 4), (29, 6), (32, 5)),
             pitch=-2 if high else -int(7 <= f <= 26),
             gape=2 if 10 <= f <= 13 or f in (19, 20, 23, 24) else int(f in (9, 14, 21, 25)),
-            tail=k((3, 0), (7, 1), (11, -2), (16, 1), (19, -1), (23, -2), (30, 1), (34, 0)),
+            tail=k((3, 0), (7, 1), (11, -3), (16, -1), (19, -2), (23, -3), (30, 1), (34, 0)),
             shut=f in (11, 12, 24),
         )
-    if i == 7:  # Lower the cheek to a raised claw, keeping the far foot set.
-        toe = k((4, 22), (8, 19), (11, 15), (13, 17), (15, 15),
-                (17, 17), (19, 15), (21, 17), (23, 15), (28, 22))
+    if i == 7:  # One planted leg. Set the cheek down against the rising claw.
+        toe = k((4, 22), (8, 18), (11, 12), (13, 15), (15, 12),
+                (17, 15), (19, 12), (21, 15), (23, 12), (28, 22))
         return _bird(
-            body, x=-int(6 <= f <= 26), hx=10,
-            hy=k((3, 10), (7, 11), (10, 13), (14, 13), (16, 12), (21, 13),
-                 (24, 13), (27, 9), (31, 10)),
-            foot=(k((4, 11), (8, 13), (11, 11), (23, 11), (26, 13), (28, 11)),
-                  toe, toe <= 18) if toe < 22 else None,
-            tail=k((5, 0), (10, 2), (14, 1), (17, 2), (22, 1), (26, -1), (31, 0)),
+            x=k((4, 0), (8, -2), (24, -2), (28, 0)), hx=7-int(8 <= f <= 24),
+            hy=k((3, 5), (7, 6), (10, 8), (14, 8), (16, 7), (21, 8),
+                 (24, 8), (27, 4), (31, 5)),
+            foot=(k((4, 11), (8, 13), (11, 10), (23, 10), (26, 13), (28, 11)),
+                  toe, toe <= 17) if toe < 22 else None,
+            tail=k((4, 0), (8, -3), (12, -5), (17, -4), (22, -5), (26, -2), (31, 0)),
             shut=11 <= f <= 23,
         )
-    if i == 8:  # Reach with a curled foot, then pull hard against the ground.
-        toe = k((5, 11), (8, 13), (11, 14), (13, 14), (16, 6), (19, 6),
-                (22, 12), (23, 13), (25, 7), (27, 7), (31, 11))
+    if i == 8:  # Reach with a curled toe before both groundward pulls.
+        toe = k((5, 11), (8, 13), (11, 14), (13, 14), (16, 3), (19, 3),
+                (22, 12), (23, 13), (25, 4), (27, 4), (31, 11))
         heel = k((5, 22), (8, 19), (12, 22), (16, 22), (18, 21), (21, 19),
                  (23, 22), (25, 22), (27, 20), (31, 22))
         return _bird(
-            body, x=-int(7 <= f <= 12 or 21 <= f <= 23),
-            hx=10+int(14 <= f <= 18 or 24 <= f <= 27),
-            hy=k((2, 10), (7, 12), (12, 12), (16, 14), (19, 13),
-                 (21, 11), (25, 13), (30, 10)),
+            x=-int(7 <= f <= 12 or 21 <= f <= 23),
+            hy=k((2, 5), (7, 6), (12, 6), (16, 7), (19, 6),
+                 (21, 5), (25, 6), (30, 5)),
             pitch=1 if 5 <= f <= 29 else 0,
             foot=(toe, heel, False) if 5 < f < 31 else None,
-            tail=k((4, 0), (8, -1), (12, -1), (16, 4), (20, 1),
-                   (22, 0), (26, 3), (30, -1), (34, 0)),
+            tail=k((4, 0), (8, -2), (12, -2), (16, 1), (20, 0),
+                   (22, -2), (26, 1), (30, -1), (34, 0)),
             shut=f in (17, 18),
         )
-    # The last primary covers the nose when the head goes to roost.
+    # The final primary covers the nose. A little of the crown remains.
     return _bird(
-        body, y=k((3, 0), (7, 1), (12, 2), (23, 2), (27, 1), (31, 0)),
-        hx=k((3, 10), (6, 9), (12, 8), (24, 8), (27, 9), (30, 10)),
-        hy=k((3, 10), (6, 10), (10, 13), (14, 15), (19, 15), (22, 14), (24, 15),
-             (27, 12), (30, 9), (33, 10)),
+        y=k((3, 0), (7, 1), (12, 2), (23, 2), (27, 1), (31, 0)),
+        hx=k((3, 7), (6, 6), (7, 6), (8, 11), (12, 10), (24, 10),
+             (26, 11), (27, 6), (30, 7)),
+        hy=k((3, 5), (6, 5), (10, 8), (14, 10), (19, 10), (22, 9), (24, 10),
+             (27, 7), (30, 4), (33, 5)),
         side=-1 if 8 <= f <= 26 else 0 if 6 <= f <= 28 else 1,
         pitch=int(9 <= f <= 26),
-        tail=k((4, 0), (9, 1), (13, 2), (24, 2), (30, 0)),
+        tail=k((4, 0), (9, -3), (13, -6), (24, -6), (30, 0)),
         wing=k((7, 0), (11, 2), (16, 1), (23, 1), (26, 2), (30, 0)),
-        shut=10 <= f <= 26, tucked=11 <= f <= 25,
+        shut=10 <= f <= 26, tuck=11 <= f <= 25,
     )
 
 
@@ -321,7 +351,8 @@ _COMMON = {
 class Reed(Cell):
     def __init__(self, body):
         self.east = body.getpixel((3, 11))[3] == 255
-        super().__init__(body, _EAST if self.east else _COMMON)
+        palette = _EAST if self.east else _COMMON
+        super().__init__({c: body.getpixel(xy) for c, xy in palette.items()})
         if self.east:
             # PeatWorksPalette.Shadow. Restore the part underneath the frog
             # as well, so a raised foot only reveals the shadow beneath it.
@@ -395,6 +426,18 @@ class Reed(Cell):
     def haunch(self, j, raise_knee, web, tap):
         outer, sign = (0, 1) if j == 0 else (15, -1)
         knee = 17 - raise_knee
+        if tap:
+            # Keep the knee below the eyes. Let the bright toes unfold
+            # from under the joint and flatten once at ground contact.
+            level, pose = {
+                1: (16, ("#", "mlg#", "glsg", "#sgg", ".#gs", "mmg")),
+                2: (15, ("#", "ml", "lg", "#sgg", "sglg", "mmg")),
+                3: (15, ("#", "ml", "lg", "sggg", "mmfg", "...s")),
+                4: (15, ("#", "ml", "lg", "mmfg", "##sg", "...s")),
+                -1: (17, (".#sg", "#mls", "#lgg", ".#ss", ".gsg", "wmmg")),
+            }[tap]
+            self.stamp(outer, level, pose, sign)
+            return
         if self.east:
             shin = ("#mls", "#gls", "#sgf", ".#gs", "..##")
             foot = ".mm#"
@@ -405,15 +448,12 @@ class Reed(Cell):
         if raise_knee:
             for x, c in ((2, "#"), (3, "s")):
                 u = outer+x*sign
-                self.line(c, (u, knee+3), (u, 21-tap))
+                self.line(c, (u, knee+3), (u, 21))
             self.stamp(outer, knee-1, (".###", "#mlg", "#gls", "#sfs", ".#gs"), sign)
         else:
             self.stamp(outer, knee, shin, sign)
         if not web:
-            if tap:
-                self.stamp(outer, 21-tap, (".lg#", "mmg" if self.east else "ffg"), sign)
-            else:
-                self.stamp(outer, 22, (foot,), sign)
+            self.stamp(outer, 22, (foot,), sign)
             return
         # The ankle unfolds outside the knee. All three web tips remain
         # attached to the long shank through the sweep.
@@ -474,19 +514,26 @@ class Reed(Cell):
             self.haunch(j, knees[j], web if j == 0 else 0, taps[j])
         self.belly(lift, lean, palms)
         self.head(lift, lean, lids, roll, gaze, yaw, gape)
+        for j, step in enumerate(taps):
+            if step >= 2:
+                # Cut the single-pixel crook back into the cheek outline.
+                u, sign = (0, 1) if j == 0 else (15, -1)
+                self.stamp(u, 15, ("#", "ml", "lg"), sign)
+                for y in (15, 16):
+                    self.im.putpixel((u+2*sign, y), (0, 0, 0, 0))
         if swallow:
             self.stamp(5+lean, self.lip+swallow, (".hhhh.", "ghwwhg", ".gccg."))
         for j, point in enumerate(palms):
             if point:
                 self.palm(j, point, lift, lean)
         if oil:
-            # A short wet seam, attached to the hip above the fingers.
-            top = 17 - knees[0]
-            self.stamp(0, top-1, (".mw", ".w"))
+            # The palm leaves a low streak of oil behind as it comes down.
+            # The raised eyes keep the strongest lights above the cheek.
+            self.dot("m", 1, 16)
             if oil >= 2:
-                self.stamp(0, top+1, ("wm",))
+                self.stamp(0, 17, ("lw",))
             if oil == 3:
-                self.dot("m", 0, top+2)
+                self.stamp(0, 18, ("ml",))
         return self.im
 
 
@@ -496,17 +543,18 @@ def reedfrog(body, i, f):
     def k(*p):
         return key(f, *p)
 
-    if i == 0:  # Gloss the near flank, rub down, then reach up for a second pass.
-        hand = k((3, 0), (7, 3), (12, 7), (14, 7), (18, 4), (22, 7),
-                 (23, 7), (27, 4), (31, 0))
-        palm = (k((3, 5), (9, 3), (14, 3), (18, 2), (22, 3),
-                  (26, 2), (31, 5)), 22-hand)
+    if i == 0:  # Brace the knee. Two strokes stay below the eye line.
+        palm = (
+            k((3, 5), (9, 2), (12, 2), (16, 3), (19, 2), (21, 2), (25, 3), (30, 5)),
+            k((3, 22), (7, 19), (10, 17), (11, 17), (16, 20), (17, 20),
+              (19, 17), (21, 17), (25, 20), (30, 22)),
+        )
         return c.rest(
-            lean=int(6 <= f <= 28), lift=k((3, 0), (8, 1), (13, 0), (21, 1), (25, 0)),
-            roll=int(10 <= f <= 25), gaze=-int(5 <= f <= 24),
-            knees=(k((5, 0), (12, 4), (16, 4), (19, 3), (22, 4), (26, 2), (30, 0)), 0),
-            oil=k((9, 0), (13, 1), (17, 3), (19, 3), (22, 1), (25, 3), (28, 0)),
-            palms=(palm if hand else None, None), lids=(2 if f in (23, 24) else 0, 0),
+            lean=int(6 <= f <= 28), lift=int(5 <= f <= 8 or 26 <= f <= 28),
+            gaze=-int(5 <= f <= 24), knees=(int(8 <= f <= 26), 0),
+            oil=k((11, 0), (16, 3), (17, 3), (19, 0), (21, 0), (25, 3), (28, 0)),
+            palms=(palm if palm[1] < 22 else None, None),
+            lids=(1, 1) if f in (26, 27) else (0, 0),
         )
     if i == 1:  # Settle into the peat in two stages. Leave the eyes above it.
         low = k((2, 0), (5, -1), (8, 1), (12, 2), (15, 2), (18, 3),
@@ -580,12 +628,13 @@ def reedfrog(body, i, f):
             knees=(0, k((6, 0), (11, 2), (17, 2), (20, 1), (25, 0))),
             lids=(0, 2) if 13 <= f <= 15 else (0, 0),
         )
-    if i == 8:  # The knees alternately lift and tap beside planted palms.
-        a = k((3, 0), (7, 4), (9, 4), (11, 0), (17, 0), (20, 3), (22, 0))
-        b = k((9, 0), (12, 3), (14, 3), (16, 0), (21, 0), (24, 4), (25, 4), (27, 0))
-        return c.rest(knees=(a, b), taps=(a//2, b//2), roll=int(a >= 3)-int(b >= 3),
-                      lean=int(a >= 3)-int(b >= 3),
-                      lids=(1, 1) if f in (11, 16, 22, 27) else (0, 0))
+    if i == 8:  # A quiet face above alternating lifted knees and toe strikes.
+        def beat(start, steps):
+            return steps[f-start] if start <= f < start+len(steps) else 0
+
+        left = beat(4, (1, 2, 3, 4, 4, 3, 2, -1, 1)) or beat(18, (1, 3, 4, 2, -1, 1))
+        right = beat(13, (2, 3, 2, -1, 1)) or beat(24, (2, 4, 3, -1, 1))
+        return c.rest(taps=(left, right))
     # Draw the lids separately. The second eye is still watching as the first
     # closes. Hold the lids down before each eye comes back up in sequence.
     left = k((4, 0), (6, 1), (9, 2), (18, 2), (21, 1), (23, 0))

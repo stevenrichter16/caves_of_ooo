@@ -47,8 +47,8 @@ def resident_bodies():
 
     yield "Viper", cell("Live16x24/north-works", 96)
     yield "SariSnake", serpents.sari_body()
-    yield "Scorpion", cell("Environment/scorpion_sand")
-    yield "Magpie", cell("Live16x24/north-works", 80)
+    yield "Scorpion", sting.stand().crop((0, 0, 16, 24))
+    yield "Magpie", shore.magpie_body()
     yield "Reedfrog", cell("Live16x24/reedfrog")
     yield "SariSnake-Field", serpents.bands_body()
     for dusk in (False, True):
@@ -152,6 +152,8 @@ def build(folder):
     for name in bodies.BODIES:
         bodies.draw(name).save(rest / ("wild_" + name + ".png"), optimize=True)
     serpents.sari_body().save(rest / "wild_sari_snake.png", optimize=True)
+    shore.magpie_body().save(rest / "wild_magpie.png", optimize=True)
+    sting.stand().save(rest / "wild_scorpion.png", optimize=True)
     close_quarters(folder)
     for name, draw in sheets():
         atlas = Image.new("RGBA", (576, 640))

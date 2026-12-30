@@ -112,31 +112,47 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(0, WildlifeIndex(paint.At(X, Y)));
             bird.SetIntProperty("WildlifeStudy", 0, removeIfZero: true);
             sample(AfflictionPose.ClockStep + 1);
-            Assert.AreEqual("north-works", paint.At(X, Y).sprite.texture.name);
+            Assert.AreEqual("wild_magpie", paint.At(X, Y).sprite.texture.name);
         }
 
-        [Test]
-        public void SariSnakeRestCoversOnlyTheNewVerticalEyeDuringTheStationaryBlink()
+        [TestCase("SariSnake", "sari_snake", 6, -1, 11, 2)]
+        [TestCase("Magpie", "magpie", 11, -1, 7, 1)]
+        [TestCase("Scorpion", "scorpion", 5, 8, 15, 1)]
+        public void WildlifeRestCoversOnlyTheNativeEyeDuringTheStationaryBlink(
+            string id, string name, int left, int right, int row, int height)
         {
-            var owner = Add("SariSnake");
-            using var catalog = new FlatPixelStumpFaunaCatalog();
+            var owner = Add(id);
+            var source = Resources.Load<Texture2D>(FieldBehaviorArt.BodyPrefix + name);
+            Assert.NotNull(source);
             using var lids = new FlatBlinkAtlas(false);
             using var sample = new BodySample();
-            Assert.True(catalog.TryResolve(owner, out var tile));
-            Assert.True(sample.Read(tile.sprite));
-            int index = lids.Identify(tile.sprite);
-            Assert.GreaterOrEqual(index, 0);
-            var mask = ClosedLidPixels(lids.Pose(index, true));
-            for (int y = 0; y < 24; y++)
-            for (int x = 0; x < 16; x++)
+            for (int frame = 0; frame < (id == "Scorpion" ? 5 : 1); frame++)
             {
-                bool eye = x == 6 && (y == 11 || y == 12);
-                Assert.AreEqual(eye ? 255 : 0, (int)mask[y * 16 + x].a);
-                if (!eye) continue;
-                var color = sample.Pixel(x, y);
-                Assert.AreEqual(255, (int)color.a);
-                Assert.Greater(color.r, color.g);
-                Assert.Greater(color.r, mask[y * 16 + x].r);
+                var sprite = Sprite.Create(source, new Rect(16 * frame, 0, 16, 24), Vector2.one * .5f, 16);
+                try
+                {
+                    Assert.AreEqual(frame == 0 ? id : null, FieldBehaviorArt.Sheet(owner, sprite));
+                    Assert.True(sample.Read(sprite));
+                    // The seasonal tile identifies its whole cycle by the first cel.
+                    if (frame != 0) continue;
+                    int index = lids.Identify(sprite);
+                    Assert.GreaterOrEqual(index, 0);
+                    var mask = ClosedLidPixels(lids.Pose(index, true));
+                    for (int y = 0; y < 24; y++)
+                    for (int x = 0; x < 16; x++)
+                    {
+                        bool eye = (x == left || x == right) && 23-y >= row && 23-y < row + height;
+                        var lid = mask[y * 16 + x];
+                        Assert.AreEqual(eye ? 255 : 0, (int)lid.a);
+                        if (!eye) continue;
+                        var color = sample.Pixel(x, y);
+                        Assert.AreEqual(255, (int)color.a);
+                        Assert.Greater(299*color.r + 587*color.g + 114*color.b, 299*lid.r + 587*lid.g + 114*lid.b);
+                        for (int k = 16; k < source.width; k += 16)
+                            Assert.AreEqual(color, (Color32)source.GetPixel(k+x, y));
+                    }
+                }
+                finally { UnityEngine.Object.DestroyImmediate(sprite); }
             }
         }
 
