@@ -61,3 +61,5 @@ After explicit feedback, append a short entry below. State which exact version t
 
 | Date and subject | Version or evidence | User verdict and scope | Preserve or change | Regression check |
 | --- | --- | --- | --- | --- |
+
+- **Study · 2026-12-30.** The [mirrored contact retest](ArtReviews/Wildlife/A/Profiles/README.md#outline-follow-up) found a mint outline on the old side even though the material property and matrix tests passed. Use a unique shader property for orientation. Check actual pixels away from the traveler on both sides.

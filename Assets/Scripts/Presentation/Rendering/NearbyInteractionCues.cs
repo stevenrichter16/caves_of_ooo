@@ -19,7 +19,7 @@ namespace CavesOfOoo.Rendering
         readonly EnvironmentSpriteRenderer scenery;
         readonly AnimatedEntityRenderer motion;
         readonly bool[] flipped=new bool[Width*Width];
-        static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
+        static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_NearbyFacing");
         static readonly int ContourAlpha=Shader.PropertyToID("_ContourAlpha");
         Material outline;
         MaterialPropertyBlock properties;

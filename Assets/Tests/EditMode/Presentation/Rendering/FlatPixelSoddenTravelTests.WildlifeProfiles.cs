@@ -265,7 +265,7 @@ namespace CavesOfOoo.Tests
                     Assert.AreSame(paint.At(X, Y).sprite, cue.sprite);
                     var props = new MaterialPropertyBlock();
                     cue.GetPropertyBlock(props);
-                    float sign = props.GetVector("_Flip").x * cue.transform.localScale.x;
+                    float sign = props.GetVector("_NearbyFacing").x * cue.transform.localScale.x;
                     Assert.Greater(sign * (west ? -1 : 1), 0, "The rim must follow the actual body");
                     CheckProfile(ProfileMatrix(paint), false, west, "Body next to the traveler");
                 }
