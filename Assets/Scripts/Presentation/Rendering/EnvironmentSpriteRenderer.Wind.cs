@@ -213,8 +213,9 @@ namespace CavesOfOoo.Rendering
             turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap,
                 DrawingFlats ? _beating.FloorPrint : _peatWorks?.FloorPrint?.Texture, DrawingFlats && _beating.OpenFlats);
             // At the landing the outermost shore tiles are painted over turf.
-            vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID ? _flatGroundDecorationTilemap : null,
-                Vector4.zero, windMask);
+            bool oasis=DrawingFlats && _beating.AtOasis;
+            vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID || oasis ? _flatGroundDecorationTilemap : null,
+                Vector4.zero, windMask,flats:oasis);
             plantWind.Bind(occupied.g != 0 ? _overlayTilemap : null, new Vector4(0,1,0,0), windMask, brush: brushMap,
                 flats: DrawingFlats && _beating.OpenFlats);
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
@@ -222,7 +223,7 @@ namespace CavesOfOoo.Rendering
             deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
-            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap);
+            groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,flats:oasis);
             deckTips.Bind(upperLeaves, new Vector4(0,0,0,1), windMask, brush: brushMap);
         }
 

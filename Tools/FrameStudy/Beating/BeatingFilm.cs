@@ -48,6 +48,12 @@ public sealed partial class GroveDepthFilm
         site=(t.Address,t.X,t.Y);
         Enter(t.Tick,false);
         BeatingRun.Synchronize(input);
+        if(t.Keys.Contains('v'))
+        {
+            var bag=input.PlayerEntity.GetPart<InventoryPart>();
+            if(!bag.Objects.Exists(e=>e.BlueprintName=="LiquidFlask") && !bag.AddObject(input.EntityFactory.CreateEntity("LiquidFlask")))
+                throw new InvalidOperationException("Clean flask unavailable");
+        }
         if(t.Keys.Contains('p') || t.Keys.Contains('s'))
         {
             var bag=input.PlayerEntity.GetPart<InventoryPart>();
@@ -130,7 +136,7 @@ public sealed partial class GroveDepthFilm
 
     static Key Command(char action) => action switch
     {
-        '_' or '-' or 'p' or 's' or '!' or '%' or '#' => Key.None,
+        '_' or '-' or 'p' or 's' or 'v' or '!' or '%' or '#' => Key.None,
         '.' => Key.Numpad5, 'C'=>Key.C, 'K'=>Key.L, 'E'=>Key.Enter, 'X'=>Key.Escape,
         '[' => Key.F5, ']' => Key.F6,
         _ => Translate(action)
@@ -140,6 +146,19 @@ public sealed partial class GroveDepthFilm
     {
         var actor=input.PlayerEntity;
         var zone=input.CurrentZone;
+        if(action=='v')
+        {
+            var vessel=actor.GetPart<InventoryPart>().Objects.First(e=>e.BlueprintName=="LiquidFlask");
+            var c=zone.GetEntityCell(actor);
+            var source=zone.GetCell(c.X,c.Y-1).Objects.Single(e=>e.BlueprintName=="WaterPuddle");
+            int before=source.GetPart<LiquidPoolPart>().Volume;
+            string fill=InventorySystem.GetActions(actor,vessel).Single(a=>a.Name=="FillLiquid" &&
+                a.Command.Split('|')[1]==Uri.EscapeDataString(source.ID)).Command;
+            if(!InventorySystem.ExecuteCommand(new PerformInventoryActionCommand(vessel,fill),actor,zone).Success)
+                throw new InvalidOperationException("Flask action failed");
+            Debug.Log($"[Fill] {c.X}.{c.Y-1} {before} left={source.GetPart<LiquidPoolPart>().Volume} flask={vessel.GetPart<LiquidVesselPart>().Volume}");
+            return;
+        }
         if(action=='p' || action=='s')
         {
             var cell=zone.GetCell(40,14);

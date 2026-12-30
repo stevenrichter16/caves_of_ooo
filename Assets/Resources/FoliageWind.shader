@@ -263,6 +263,37 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
                 float kind = round(255 * dot(art, _Channel));
+                // Three slices across the fan are consecutive. One bend
+                // runs across all six slices, pinned at the physical roots.
+                if (_FlatsRipple > 0 && (all(_Channel == 0) || _NearLeaves > 0))
+                {
+                    float fan = round(255*art.b);
+                    if (_NearLeaves > 0 && fmod(fan,32) >= 16) return CommonLitFragment(i,i.color);
+                    if (all(_Channel == 0) && fan > 0)
+                    {
+                        fan = fmod(fan,16);
+                        bool occupiedBank = fan >= 8;
+                        fan = fmod(fan,8);
+                        if (fan >= 1 && fan <= 3)
+                        {
+                            float height = local.y + (fan == 1 ? 24 : 0);
+                            float flex = fan == 3 ? smoothstep(5,20,height) : smoothstep(9,43,height);
+                            float amount = floor(.5 + Bend(floor(i.pixel),5,flex)*flex*(fan == 3 ? 1.6 : 2.7));
+                            float inside = fan == 3 ? local.x : fmod(i.uv.x*_MainTex_TexelSize.z,48);
+                            float reach = fan == 3 ? 16 : 48;
+                            if (inside-amount < 0 || inside-amount >= reach) return 0;
+                            i.uv -= stepUV*amount;
+                            if (occupiedBank)
+                            {
+                                // A tight clearance at the boots exposes
+                                // either the dry beach or the water line.
+                                float edge=abs(local.x-8);
+                                i.color.a *= smoothstep(2,7,edge+.47*local.y);
+                            }
+                            return CommonLitFragment(i,i.color);
+                        }
+                    }
+                }
                 // A single point-sampled plate across the chunk. Multiply
                 // the original color so local and seasonal lighting still
                 // act on the mark. No material change on fog or coatings.
@@ -361,6 +392,23 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 if (kind == 10)
                 {
+                    // A disclosed oasis joins its real underlying sand.
+                    // The warm outside of the shore shares the lee pigment
+                    // with dry neighbours. Fronds and actors stay separate.
+                    if (_Channel.r > 0 && round(255*art.b) >= 32)
+                    {
+                        half3 q = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+                        if (q.r > .53h && q.r > 1.7h*q.g && q.g < .38h)
+                        {
+                            half4 bed = SAMPLE_TEXTURE2D(_ForestBed,sampler_ForestBed,i.pixel/size*_Plants_TexelSize.xy);
+                            float code = round(bed.a*255);
+                            half3 cast = bed.rgb*(255.0h/128.0h);
+                            bool gravel = round(255*art.b) >= 96;
+                            i.color.rgb *= gravel ? half3(.684h,.598h,1.018h) : half3(.91h,.92h,1.17h);
+                            if (code < 32) i.color.rgb *= lerp(1.0h,cast*cast,code/31);
+                            return CommonLitFragment(i,i.color);
+                        }
+                    }
                     float foot = Ripple(i,stepUV,margin);
                     half4 water = CommonLitFragment(i, i.color);
                     // Borrow the local light so a wake falls into shade too.

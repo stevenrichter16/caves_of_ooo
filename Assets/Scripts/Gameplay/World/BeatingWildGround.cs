@@ -16,6 +16,9 @@ namespace CavesOfOoo.Core
         internal static bool Retain(OverworldZoneManager world,string id)
         {
             if(!BeatingCompositionPlan.IsWildernessZone(id) || !world.CachedZones.TryGetValue(id,out var zone))return false;
+            // Keep old unmarked floors and depleted pools alike. Reloading
+            // a visited hollow must never refill it or add an oasis.
+            if(BeatingOasis.Site(id)!=0 && Wild(world,zone))return true;
             foreach(var patch in zone.GetReadOnlyEntitiesWithPart<SandPrintPart>())
                 if(patch.GetPart<SandPrintPart>().At(zone,WorldClock.CurrentTick)!=SandPrintPart.Depth.None)return true;
             foreach(var item in zone.GetReadOnlyEntities())

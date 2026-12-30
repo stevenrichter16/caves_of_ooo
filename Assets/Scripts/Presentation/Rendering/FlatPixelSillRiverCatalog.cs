@@ -154,7 +154,7 @@ namespace CavesOfOoo.Rendering
                     && CompetingGround(other) && !FlatPixelSettlementGroundCatalog.OrdinaryGround(other))return false;
             return true;
         }
-        static bool OrdinaryPool(Entity owner)
+        internal static bool OrdinaryPool(Entity owner,bool allowSpent=false)
         {
             if (!PlainTerrain(owner) || ForeignMeaning(owner) || owner.HasTag("Vegetation") || owner.HasTag("Plantable")
                 || owner.HasPart<DestructiblePart>()) return false;
@@ -166,7 +166,7 @@ namespace CavesOfOoo.Rendering
                 && string.IsNullOrEmpty(render.BackgroundColor) && string.IsNullOrEmpty(render.GlyphVariants)
                 && material != null && material.MaterialID == "Water" && material.Combustibility == 0f
                 && material.HasMaterialTag("Liquid") && material.HasMaterialTag("Water") && owner.HasTag("Liquid") && owner.HasTag("Water")
-                && pool != null && pool.LiquidId == "water" && pool.Volume > 0
+                && pool != null && pool.LiquidId == "water" && (pool.Volume > 0 || allowSpent && pool.Volume==0)
                 && thermal != null && float.IsFinite(thermal.Temperature) && float.IsFinite(thermal.FreezeTemperature)
                 && float.IsFinite(thermal.FlameTemperature) && float.IsFinite(thermal.VaporTemperature)
                 && thermal.Temperature > thermal.FreezeTemperature && thermal.Temperature < thermal.VaporTemperature

@@ -31,7 +31,7 @@ internal static class BeatingRun
                     BeatingSurface.Clay => 0xbb7659, BeatingSurface.Chalk => 0xe9ceaa, _ => 0xc2865d
                 },
                 "SaltCrust" => 0xf6e8d4, "RoadStone" => 0xab8662, "SandstoneFloor" => 0xb88974,
-                "BrinePool" => 0x235b71, _ => color
+                "BrinePool" => 0x235b71, "WaterPuddle" => 0x368b83, _ => color
             };
         }
         if (color==0) return ground;

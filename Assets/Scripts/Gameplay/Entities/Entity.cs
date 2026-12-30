@@ -519,6 +519,9 @@ namespace CavesOfOoo.Core
                     name = "open archive door";
                 if (BlueprintName == "WaterPuddle" && name == "puddle of water" && FishPond.IsVillageLakeWater(this))
                     name = "lake water";
+                if (BlueprintName == "WaterPuddle" && name == "puddle of water" &&
+                    BeatingOasis.Holds(this,SpatialZone?.GetEntityCell(this)))
+                    name = GetPart<LiquidPoolPart>().Volume>0 ? "oasis water" : "spent oasis shallows";
                 if (rp.ParentEntity == this && GetPart<KitchenBatchPart>() is KitchenBatchPart batch && batch.ParentEntity == this)
                     name = batch.ResolveDisplayName(name);
             }

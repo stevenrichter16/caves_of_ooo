@@ -430,6 +430,8 @@ namespace CavesOfOoo.Rendering
                 flat=_peatWorks.WithFieldPool(flat,fieldPool);
                 pool=flat.RepresentedBrine ? "brine" : "water";
             }
+            else if (BeatingRelief.ShowsOasis(zone,x,y,flat))
+                pool="water";
             else if (!flat.RepresentedBrine && BeatingRelief.ShowsBrine(zone,x,y,flat))
                 pool="brine";
             return true;
@@ -1750,8 +1752,13 @@ namespace CavesOfOoo.Rendering
                         && _flatActorObserver?.Invoke(zone, flat.Owner, x, zoneY) == true;
                     bool outdoors = cell.IsVisible && !flat.Remembered && !cell.IsInterior;
                     if (outdoors && Walker(flat.Owner)) paintedStand = new Stand(flat.Owner, null, Color.white);
-                    if (outdoors && WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
-                        && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY))))
+                    if (outdoors && detail is BankFanTile fan)
+                    {
+                        plants.b=(byte)(fan.Layer+(Walker(flat.Owner)?8:0));
+                        _flatPaintReceipts[zoneY*Zone.Width+x].NeutralDry=false;
+                    }
+                    if (outdoors && (ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
+                        && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY)))))
                         plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;
                     else if (outdoors && !detail && (summitGrass && flat.Owner?.BlueprintName == "TepuiStone"
                         || flat.Owner?.BlueprintName == "Grass" && flat.GroundKind == FlatPixelGreyboxGround.Ground
@@ -1761,6 +1768,12 @@ namespace CavesOfOoo.Rendering
                     else if (outdoors && flat.GroundKind == FlatPixelGreyboxGround.Ground
                         && (flat.LocalGround || ground != flat.GroundTile) && CoveredGrass(cell, flat.Owner))
                         plants.r = Grass;
+                    if (outdoors && plants.r==WaterSurface && ground is OasisWaterTile)
+                    {
+                        plants.b|=32;
+                        if(_beating.ShingleBank(zone,x,zoneY))plants.b|=64;
+                        if(Walker(flat.Owner) && !flat.Owner.HasTag("Flying"))plants.b|=16;
+                    }
                     if (outdoors && ground is ForestFloorTile soil && plants.r<=Grass &&
                         _peatWorks?.FloorPrint?.Accepts(soil)==true)
                         plants.r |= ForestBed;
@@ -1824,10 +1837,10 @@ namespace CavesOfOoo.Rendering
                     bool recalled = rockBed && flat.Remembered;
                     var groundColor = !recalled && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(baseTint, x, zoneY,
-                            rockBed || bare || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
+                            rockBed || bare || ground is OasisWaterTile || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : baseTint;
                     PaintBackgroundClaim(pos, ground, groundColor);
-                    if (outdoors && ground && poured == null && plants.r != WaterSurface && plants.r != InletVerge
+                    if (outdoors && ground && ground is not OasisWaterTile && poured == null && plants.r != WaterSurface && plants.r != InletVerge
                         && plants.g != WaterSurface && !cell.IsFoundation)
                         Dust.Ground[slot] = DustBed(zone, cell, flat.GroundKind, ground);
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);

@@ -43,6 +43,8 @@ namespace CavesOfOoo.Core
             if(plan.Formation==Formation.DuneBelt) zone.PendingDunes=plan;
             if(plan.Formation==Formation.CaravanRoad) zone.PendingWaystation=plan;
             if(plan.Spurs is { Count:>0 }) zone.PendingBarrens=plan;
+            if(plan.Formation==Formation.WindBarrens && BeatingOasis.Site(address)!=0)
+                zone.PendingOasis=plan;
             if(plan.Formation==Formation.RuinField) zone.PendingPortico=plan;
             return true;
         }

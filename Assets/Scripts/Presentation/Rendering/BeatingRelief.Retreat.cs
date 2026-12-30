@@ -49,6 +49,7 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
             }
+            if(BankFan(x,y,flat,ground,ref detail,ref tint))return;
             if(!outlying || Step==0 || detail || flat.Remembered || !ground || !ground.sprite
                 || !IsBaseGround(ground.sprite) || flat.Owner?.HasTag("Wall")==true)return;
             var patch=poolsOfLight[y*Zone.Width+x];

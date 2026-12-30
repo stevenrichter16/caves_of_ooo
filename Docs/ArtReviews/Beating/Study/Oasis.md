@@ -1,0 +1,13 @@
+# A bend full of green
+
+Recognition at gameplay zoom first. A connected patch of finite fresh water with at least one clear opening and an unmistakable gold hood. No red sail, shelter cloth, door, crystals or pointed hazard marks. A dark palm thicket on the bank should be the momentary surprise.
+
+[Playable block-ins](Oasis-Block.png) in seed 65 at Height. The same C-shaped hollow was also supplied at full HUD size. [ImageGen concept](Oasis.png). These drawings are studies only. No concept pixels go into the atlas.
+
+## Prompt
+
+Create an art direction study for three rare small oases. Take the first reference, a contact sheet of three landscape in-game maps stacked as a tall vertical triptych, as your composition template. The other reference shows how small the upright gold hood traveler is at native game scale. Keep the straight overhead tiled orthographic RPG view, square pixels, the three different open spaces around the lakes and the different WATER SHAPES and PLACEMENTS. Replace the cyan placeholder water and adjacent bare bank with a startling moment of respite in an immense apricot desert of sand and wind-cut reddish sunbaked clay. Concentrate detail, color and weight around a few WILD palm fans and curved date thickets leaning over the shallows, dark open slits between the fronds, emerald to straw tips and tiny amber date stalks. Irregular asymmetric lines of reeds and glossy floating leaves. The sheltered deep pool is saturated turquoise jade shading into a smoky blue ink at the deepest bend. Fine, broken glints of opal light crossing the water at low angles, coppery warm sand visible below clear water along the scalloped edges and rippled washed sand at the foot. Strongest dark clustering on only one bank, an opposite EMPTY OPEN beach, several clear entrances, shadows very short. Sparse, deliberate, glorious handmade 16x24 pixel tile art. Top panel lake reaches round a tongue of SAND in a C shape far left, center panel two linked lobes on the upper right, bottom panel thin horizontal lake below center. Never replace buildings or add people, towers, text, icons, border, UI, or label. Stay at this zoom. The tiny gold-hooded player needs to remain easily visible. Preserve the contrast of a huge stretch of quiet sunbaked land surrounding each oasis. Lyrical stillness and scale.
+
+## Direction
+
+The unbroken crescent opposite a bright beach stays. The thickets lean into the water. Keep pockets of sky in the fan and make the golden dry tips read as light, without dressing the tuft as a harvestable fruit. Leave any neighboring work site where the game put it. No invented high canopy, wells or implied cover. Test wet, spent, hidden, mixed and occupied cells separately.

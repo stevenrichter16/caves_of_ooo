@@ -12,7 +12,7 @@ namespace CavesOfOoo.Core
         Sand = 13, SaltPlate = 14, SaltWater = 15, DesertWall = 16, RuinStone = 17,
         PackedTrail = 18, DryClay = 19, Shingle = 20, SaltFlat = 21,
         Paving = 22, Court = 23, Dune = 24, GuestLane = 25, GuestRoom = 26, GuestWall = 27, OathWall = 28,
-        FrontierDust = 29, FreightLane = 30, StoreFloor = 31, CounterWall = 32, ArchiveFloor = 33, ArchiveWall = 34, VaultRiver = 35, PeatShelf = 36
+        FrontierDust = 29, FreightLane = 30, StoreFloor = 31, CounterWall = 32, ArchiveFloor = 33, ArchiveWall = 34, VaultRiver = 35, PeatShelf = 36, OasisPool = 37
     }
 
     // One optional entry per visited district site in the existing world dictionary.
@@ -141,7 +141,8 @@ namespace CavesOfOoo.Core
                         if ((SeenTerrain)b is not (SeenTerrain.Sand or SeenTerrain.ArchiveFloor
                             or SeenTerrain.ArchiveWall or SeenTerrain.VaultRiver)) continue;
                     }
-                    else if (b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune) continue;
+                    else if ((b < (byte)SeenTerrain.Sand || b > (byte)SeenTerrain.Dune)
+                        && !(b==(byte)SeenTerrain.OasisPool && BeatingOasis.Site(zone.ZoneID)!=0)) continue;
                 }
                 else if (cave)
                 {

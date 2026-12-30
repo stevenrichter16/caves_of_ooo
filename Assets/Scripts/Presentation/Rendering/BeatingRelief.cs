@@ -101,6 +101,7 @@ namespace CavesOfOoo.Rendering
             }
             Fog.Begin(zone);
             if (full) SetLight(PeatWorksRelief.LightStep(WorldClock.CurrentTick));
+            CollectPools(zone);
             GatherLight(zone);
             ReadTracks(zone);
         }
@@ -141,6 +142,7 @@ namespace CavesOfOoo.Rendering
             if(driftFrames!=null)foreach(var frame in driftFrames)Release(frame);
             if(drifts!=null)foreach(var tile in drifts)Release(tile);
             Release(driftSheet);
+            ReleaseGround(oasisSheet,null,springTiles);
             ReleaseGround(page,crossings,tiles);
             ReleaseGround(other.main,other.road,other.handles);
             Release(encampments);Release(frontier);Release(retreat);
@@ -217,6 +219,11 @@ namespace CavesOfOoo.Rendering
                 int frame=CourtFrame(x,y);
                 if(frame>=0)return frame;
             }
+            if(kind==SeenTerrain.OasisPool && openFlats)
+            {
+                DrawSpring();
+                return SpringMemory+mask;
+            }
             int id=RememberedMaterial(kind,x,y,mask);
             if(outlying && id>=Track)LoadSupplement(id);
             return id;
@@ -252,6 +259,7 @@ namespace CavesOfOoo.Rendering
 
         internal Color32 MemoryPixel(int frame,int x,int y)
         {
+            if(frame>=SpringMemory)return springPixels[y*Width+(frame-SpringMemory)*W+x];
             int index=(frame/Columns*H+y)*Width+frame%Columns*W+x;
             var p=frame<Frontier?pixels[index]:frontierPixels[index-Frontier/Columns*H*Width];
             return p.a==255 ? p : pixels[y*Width+x];
@@ -498,6 +506,11 @@ namespace CavesOfOoo.Rendering
             // For old saves accept only the static substrate already returned
             // by the memory catalog. Never look through fog for current water.
             if (flat.Remembered && !Fog.ImportingLegacy) return;
+            if(AtOasis && wet[y*Zone.Width+x]!=0 && ShowsOasis(zone,x,y,flat))
+            {
+                PaintOasis(x,y,flat,ref ground,ref front,ref tint);
+                return;
+            }
             int floor=flat.LocalGround ? Base(ground) : -1;
             var kind=floor is >=0 and <4 ? SeenTerrain.Sand :
                 floor is >=4 and <8 ? SeenTerrain.SaltPlate :

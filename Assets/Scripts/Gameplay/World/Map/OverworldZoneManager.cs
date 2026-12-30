@@ -1394,6 +1394,7 @@ namespace CavesOfOoo.Core
                 zone.FinishBridleway(this);
                 if (grove != null && !LairStacks.HasSavedColumn(this, zoneID))
                     GrovelandsLandmarks.Finish(zone, grove);
+                if (zone.PendingOasis!=null) zone.FinishOasis(this);
             }
             return accepted;
         }

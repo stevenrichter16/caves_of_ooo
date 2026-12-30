@@ -60,7 +60,10 @@ patch(src / "Presentation/Rendering/EnvironmentSpriteRenderer.cs",
       '_beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);',
       '''_beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
                             if (global::BeatingRun.Block && !flat.Remembered)
-                                ground=global::BeatingRun.Greybox(zone,cell,ground);''')
+                            {
+                                ground=global::BeatingRun.Greybox(zone,cell,ground);
+                                if (flat.Owner?.BlueprintName=="WaterPuddle") front=null;
+                            }''')
 build = project / "Assets/Editor/PlayHarnessBuild.cs"
 patch(build,"com.cavesofooo.framestudy","com.cavesofooo.beatingstudy")
 
