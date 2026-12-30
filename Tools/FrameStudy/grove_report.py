@@ -6,10 +6,15 @@ import sys
 from pathlib import Path
 
 # Tile transitions are the same ones validated by check_grove.py in the film.
-route = "13RRR9RU99R9ULLLLLLLLLLLD33D"
+def route(location):
+    if location == "4.7.0":
+        return "R"*11 + "U"*3 + "L"*11 + "D"*3
+    return "13RRR9RU99R9ULLLLLLLLLLLD33D"
+
+
 delta = {"1":(-1,1), "3":(1,1), "9":(1,-1), "R":(1,0), "L":(-1,0), "U":(0,-1), "D":(0,1)}
 origins = {"6.5.0": (35,13), "2.8.0": (39,12), "0.0.0": (17,10),
-           "7.5.0": (42,15), "1.1.0": (34,16)}
+           "7.5.0": (42,15), "1.1.0": (34,16), "4.0.0": (10,13), "4.7.0": (6,13)}
 
 
 def site(folder):
@@ -23,9 +28,10 @@ def site(folder):
 
 def trial(folder, period, phase):
     start = 3010 if period == "day" else 9010
-    positions = [(start, *origins[site(folder)])]
+    location = site(folder)
+    positions = [(start, *origins[location])]
     if phase == "walk":
-        for key in route:
+        for key in route(location):
             t, x, y = positions[-1]
             dx, dy = delta[key]
             positions.append((t+10, x+dx, y+dy))

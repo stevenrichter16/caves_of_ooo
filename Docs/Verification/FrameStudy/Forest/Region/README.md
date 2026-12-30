@@ -6,6 +6,10 @@ the ground has worn thin, and still find the way when the trail disappears?
 [Interactive comparison](Trails.zip) · [Walk the wood](Trails.mp4) ·
 [Cross the boundary](Boundary.mp4) · [All measurements](Samples.zip)
 
+The [five landmark trees](Anchors/README.md) use these trails as their
+baseline. The new comparisons keep fog on and include the Bell Tree
+warning from either side of the sight boundary.
+
 Extract the comparison and open **Trails.html** offline. Select **Trails**
 on the map and choose **Compare**. Look at the player view first, then
 switch to **Full chunk** to see how the openings fit together. **Night**

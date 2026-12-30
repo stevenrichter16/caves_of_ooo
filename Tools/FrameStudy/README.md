@@ -110,7 +110,7 @@ Pass both film directories to `check_grove.py` to compare the traces. Pool valid
 
 ### Regional walks
 
-Set `COO_GROVE_SITE` to use the same 28 inputs in a different clearing,
+Set `COO_GROVE_SITE` to run a 28-input walk in a different clearing,
 for both timing and film. Use the same location on both builds. Each
 player writes `site.txt` beside its traces. The reporters check this
 against the known origin and reject mixed locations. Archives without
@@ -123,6 +123,8 @@ a marker use the original spring at 6.5.0.
 | 0.0.0 | 17,10 | Tendril fen |
 | 7.5.0 | 42,15 | Fruiting wall |
 | 1.1.0 | 34,16 | Composting field |
+| 4.0.0 | 10,13 | Composting field beside the yoke tree |
+| 4.7.0 | 6,13 | Rectangular walk under the hollow tree. Nearby wildlife can interrupt it. |
 
 ```sh
 COO_GROVE=1 COO_GROVE_SITE=2.8.0 Tools/FrameStudy/run.sh HEAD
@@ -153,3 +155,10 @@ finishes before the survey reveals all cells on both levels. The study
 records coordinates, visibility counts, world ticks and filenames. The
 35-site table produces 140 images and a header row. Keep this session
 separate from frame timings and normal saves.
+
+For a different seed, supply `COO_GROVE_VIEW_SEED` with the view table.
+The seed override applies only to stills from a table. Walks and timings
+continue to use 65. With a single row, set `COO_GROVE_LOOK=x,y` to take
+two extra pictures with the Look cursor on a visible object. The neutral
+image always comes first. See the [landmark study](../../Docs/Verification/FrameStudy/Forest/Region/Anchors/README.md)
+for the exact player positions and Look coordinates.

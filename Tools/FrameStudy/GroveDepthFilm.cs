@@ -14,7 +14,10 @@ using UnityEngine.InputSystem.LowLevel;
 public sealed partial class GroveDepthFilm : MonoBehaviour
 {
     const int Fps = 24, Frames = 16 * Fps;
-    internal const string Route = "13RRR9RU" + "99R9U" + "LLLLLLLLLL" + "LD33D";
+    const string StandardRoute = "13RRR9RU" + "99R9U" + "LLLLLLLLLL" + "LD33D";
+    // Both walks take 28 inputs and return to the start. In the open
+    // grove the north leg passes directly under the landmark's crown.
+    internal static string Route { get; private set; } = StandardRoute;
     (string id, int x, int y) site;
 
     // Same inputs for filmed and timed walks. Residents still act, so a
@@ -23,8 +26,11 @@ public sealed partial class GroveDepthFilm : MonoBehaviour
     {
         string id = Environment.GetEnvironmentVariable("COO_GROVE_SITE");
         if (string.IsNullOrEmpty(id)) id = "6.5.0";
+        Route = id == "4.7.0" ? "RRRRRRRRRRRUUULLLLLLLLLLLDDD" : StandardRoute;
         origin = id switch
         {
+            "4.7.0" => (id, 6, 13),
+            "4.0.0" => (id, 10, 13),
             "6.5.0" => (id, 35, 13),
             "2.8.0" => (id, 39, 12),
             "0.0.0" => (id, 17, 10),

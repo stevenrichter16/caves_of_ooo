@@ -58,6 +58,27 @@ it. The material only shows this layer on visible, uncovered moss.
 See the [regional field study](Verification/FrameStudy/Forest/Region/README.md)
 for matched daylight, night, normal sight and survey captures.
 
+### One more landmark, if the approach needs it
+
+After the last bank, reward and stair are in place, `GrovelandsLandmarks`
+walks from the entrances to the nearest dry point at the heart. It checks
+the forward view on a route favoring the trail and again on a shortest
+dry route. A clearing with a strong bank, wall of fungus or body of
+water already in view can keep its open floor. Quiet sites always do.
+
+Five combinations of formation and layout can lend a different silhouette
+to **one existing timber tree**. The tree must substantially shorten a
+long stretch without a visible landmark on both walks. A wider view must
+agree. The tree gets no extra footprint. Stairs, food, small finds, elder
+trees and the trail all have priority. The mark stays with the tree on
+save and disappears when it is cut down. Older floors keep their trees.
+
+The Bell Tree raises its flowers for a live, hostile mosshulk near its
+roots. Look and Examine explain it from the visible trunk. Neither needs
+to disclose the beast's cell. See [the five stories and proposed uses](GROVELANDS-LANDMARKS.md)
+and [the matched field study](Verification/FrameStudy/Forest/Region/Anchors/README.md)
+for examples, the selection rules and their limits.
+
 ### Gameplay and saves
 
 - The manager builds the atlas once for its current map. The atlas uses

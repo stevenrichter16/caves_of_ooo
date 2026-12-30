@@ -2,13 +2,24 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using UnityEngine;
 
 // This partial and the sight hook live entirely in the disposable player.
 // Finish all gameplay views before revealing anything, even on a revisit.
 public sealed partial class GroveDepthFilm
 {
+    // Only the location table can opt into another seed. Preserve the
+    // reference world for ordinary trials, films and performance checks.
+    public static int ViewSeed =>
+        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COO_GROVE_FILM")) &&
+        !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COO_GROVE_VIEWS")) &&
+        string.IsNullOrEmpty(Environment.GetEnvironmentVariable("COO_STUDY")) &&
+        int.TryParse(Environment.GetEnvironmentVariable("COO_GROVE_VIEW_SEED"), out int seed)
+            ? seed : 65;
+
     public static bool Survey { get; private set; }
     bool viewsComplete;
 
@@ -28,11 +39,12 @@ public sealed partial class GroveDepthFilm
     IEnumerator Views(string visits)
     {
         var world = (OverworldZoneManager)input.ZoneManager;
-        if (world.WorldSeed != 65 || !File.Exists(visits))
+        if (world.WorldSeed != ViewSeed || !File.Exists(visits))
         {
-            Reject("Expected a seed-65 visit table");
+            Reject("Expected a visit table for seed " + ViewSeed);
             yield break;
         }
+        File.WriteAllText(Path.Combine(output, "seed.txt"), world.WorldSeed.ToString());
         var marks = new List<(string id, int x, int y)>();
         var ids = new HashSet<string>();
         foreach (var row in File.ReadLines(visits))
@@ -54,6 +66,18 @@ public sealed partial class GroveDepthFilm
             marks.Add((cell[0],x,y));
         }
         if (marks.Count == 0) { Reject("Empty visit table"); yield break; }
+        string focus = Environment.GetEnvironmentVariable("COO_GROVE_LOOK");
+        int lookX = -1, lookY = -1;
+        if (!string.IsNullOrEmpty(focus))
+        {
+            var xy = focus.Split(',');
+            if (marks.Count != 1 || xy.Length != 2 || !int.TryParse(xy[0], out lookX) ||
+                !int.TryParse(xy[1], out lookY) || (uint)lookX >= Zone.Width || (uint)lookY >= Zone.Height)
+            {
+                Reject("Look needs one camera mark and one x,y coordinate");
+                yield break;
+            }
+        }
         var end = new WaitForEndOfFrame();
         using var record = new StreamWriter(Path.Combine(output, "visits.tsv"));
         record.WriteLine("zone\tx\ty\tview\ttick\tvisible\tfile");
@@ -66,7 +90,8 @@ public sealed partial class GroveDepthFilm
                 site = point;
                 var zone = world.GetZone("Overworld." + point.id);
                 var ground = zone.GetCell(point.x,point.y);
-                if (ground.BlocksMovement() || ground.IsFoundation || ground.IsInterior ||
+                // A one-stop table revisits the cell under the traveler in survey mode.
+                if (ground.BlocksMovement(input.PlayerEntity) || ground.IsFoundation || ground.IsInterior ||
                     zone.GetCell(point.x,point.y,WalkLevel.Upper) != null)
                 {
                     Reject("The mark is no longer clear in " + point.id);
@@ -91,6 +116,29 @@ public sealed partial class GroveDepthFilm
                     File.WriteAllBytes(Path.Combine(output,file),shot.EncodeToPNG());
                     Destroy(shot);
                     record.WriteLine($"{point.id}\t{point.x}\t{point.y}\t{view}\t{tick}\t{visible}\t{file}");
+                    if (Survey || lookX < 0) continue;
+                    // Exercise the real Look cursor after the neutral shot.
+                    const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                    var owner = typeof(InputHandler);
+                    if (zone.GetCell(lookX, lookY) is not { IsVisible: true, Explored: true } ||
+                        !(bool)owner.GetMethod("EnterLookMode", flags).Invoke(input, null))
+                    {
+                        Reject("The selected object was not in sight");
+                        yield break;
+                    }
+                    owner.GetMethod("MoveLookCursor", flags).Invoke(input, new object[] { lookX - point.x, lookY - point.y });
+                    for (int k = 0; k < 6; k++) yield return null;
+                    yield return end;
+                    var cursor = (WorldCursorState)owner.GetField("_worldCursorState", flags).GetValue(input);
+                    if (!cursor.Active || cursor.X != lookX || cursor.Y != lookY || WorldClock.CurrentTick != tick)
+                    {
+                        Reject("Look moved off the requested cell");
+                        yield break;
+                    }
+                    shot = ScreenCapture.CaptureScreenshotAsTexture();
+                    File.WriteAllBytes(Path.Combine(output, $"{point.id}-look-{tick}.png"), shot.EncodeToPNG());
+                    Destroy(shot);
+                    owner.GetMethod("ExitLookMode", flags).Invoke(input, null);
                 }
             }
         }

@@ -17,7 +17,7 @@ def timer(section):
     return f'new global::FrameStudy.Sample(global::FrameStudy.Section.{section})'
 
 # The seed is normally configurable only in editor audits.
-patch(src/'Presentation/Bootstrap/GameBootstrap.cs', 'new OverworldZoneManager(_factory, NativeAuditBootstrapSettings.ResolveSeed())', 'new OverworldZoneManager(_factory, 65)')
+patch(src/'Presentation/Bootstrap/GameBootstrap.cs', 'new OverworldZoneManager(_factory, NativeAuditBootstrapSettings.ResolveSeed())', 'new OverworldZoneManager(_factory, global::GroveDepthFilm.ViewSeed)')
 zone = render/'ZoneRenderer.cs'
 for file, category, marker, label in [
     (src/'Gameplay/Turns/TurnManager.cs', 'Turns','ProcessUntilPlayerTurn','Turns'),

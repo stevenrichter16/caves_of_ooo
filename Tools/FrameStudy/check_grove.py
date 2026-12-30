@@ -6,6 +6,7 @@ from grove_report import delta, origins, route, site
 steps = {'Numpad1':'1', 'Numpad3':'3', 'Numpad9':'9', 'RightArrow':'R', 'LeftArrow':'L', 'DownArrow':'D', 'UpArrow':'U'}
 def check_capture(path):
     assert (path/'done').is_file(), f"Missing {path}/done"
+    expected = route(site(path))
     for phase,initial in [('day',3010),('night',9010)]:
         rows=list(csv.DictReader((path/(phase+'.csv')).open()))
         assert len(rows)==384, f'Expected 384 {phase} trace rows, got {len(rows)}'
@@ -15,12 +16,13 @@ def check_capture(path):
             assert int(r['frame'])==n
             if r['key']!='None':
                 key=steps[r['key']]
-                assert commands<len(route) and route[commands]==key, f'Unexpected {phase} input at {r}'
+                assert commands<len(expected) and expected[commands]==key, f'Unexpected {phase} input at {r}'
                 dx,dy=delta[key]
                 x+=dx;y+=dy;commands+=1
+            assert r['x'] and r['y'], f"Player left the {phase} walk at frame {n}. Check for combat."
             assert (int(r['x']),int(r['y']))==(x,y), f"Unexpected {phase} player position at {r}. Wanted {x},{y}."
             assert int(r['tick'])==initial+commands*10, f"Unexpected tick at {phase} {r}"
-        assert (commands,x,y)==(len(route),*origins[site(path)])
+        assert (commands,x,y)==(len(expected),*origins[site(path)])
         files=sorted((path/phase).glob('*.png'))
         frames=[12,119,188,367] if len(files)==4 else range(384)
         assert [f.name for f in files]==[f'{n:04d}.png' for n in frames], f'Missing {phase} images'
