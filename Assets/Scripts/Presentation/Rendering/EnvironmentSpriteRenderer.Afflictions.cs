@@ -17,7 +17,7 @@ namespace CavesOfOoo.Rendering
             public int StrikeRow;
             public Vector3 StrikeOffset;
             public FieldBehaviorArt.Watch Watch;
-            public bool Mirrored, StrikeMirror, DazedBird;
+            public bool Mirrored, StrikeMirror, Dazed;
             public int Lids;
             public Matrix4x4 Base;
             public Matrix4x4 Last;
@@ -205,7 +205,7 @@ namespace CavesOfOoo.Rendering
             body.Sheet = FieldBehaviorArt.Sheet(owner, tile.sprite);
             body.Profile = body.Sheet ?? WildlifeStrikeArt.Profile(owner, tile.sprite);
             body.StrikeRow = WildlifeStrikeArt.AttackRow(body.Profile, tile.sprite);
-            body.DazedBird = body.StrikeRow == WildlifeStrikeArt.Magpie && owner.HasEffect<StunnedEffect>();
+            body.Dazed = DazedAtRest(body);
             if (body.StrikeRow < 0 && strikes.Count != 0) CancelStrike(owner);
             if (body.StrikeRow >= 0)
                 (strikeArt ??= new WildlifeStrikeArt()).Prepare(body.StrikeRow);
@@ -321,6 +321,11 @@ namespace CavesOfOoo.Rendering
             finally { fieldArt?.FinishStep(); }
         }
 
+        static bool DazedAtRest(StaticAfflictionBody body) =>
+            (body.StrikeRow is WildlifeStrikeArt.Magpie or WildlifeStrikeArt.Reedfrog
+                or WildlifeStrikeArt.MarshReed or WildlifeStrikeArt.NightReed) &&
+            body.Owner.HasEffect<StunnedEffect>();
+
         private void AdvanceStaticAfflictionBody(Vector3Int pos, StaticAfflictionBody body, int step)
         {
             BodyAffliction active = AfflictionPose.ForLivingActor(body.Owner);
@@ -358,13 +363,13 @@ namespace CavesOfOoo.Rendering
             }
             // Stun can expire between two player inputs without a move.
             // Request the ordinary Render cue once when it changes.
-            if (body.StrikeRow == WildlifeStrikeArt.Magpie &&
-                body.DazedBird != body.Owner.HasEffect<StunnedEffect>() && PresentAt(body.Owner, body.Cell))
+            bool dazed = DazedAtRest(body);
+            if (body.Dazed != dazed && PresentAt(body.Owner, body.Cell))
             {
-                body.DazedBird = !body.DazedBird;
-                ZoneRenderHooks.MarkCellDirty(body.Cell, "Magpie stun");
+                body.Dazed = dazed;
+                ZoneRenderHooks.MarkCellDirty(body.Cell, "Wildlife stun");
             }
-            bool free = !moving && !contact && !acting && !body.DazedBird && active == BodyAffliction.None &&
+            bool free = !moving && !contact && !acting && !body.Dazed && active == BodyAffliction.None &&
                 wound == WoundedPose.Posture.None;
             body.StrikeOffset = Vector3.zero;
             body.StrikeMirror = false;

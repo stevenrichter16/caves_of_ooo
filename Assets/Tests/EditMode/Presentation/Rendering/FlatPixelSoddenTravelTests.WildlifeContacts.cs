@@ -328,21 +328,35 @@ namespace CavesOfOoo.Tests
             public override string GetRenderColorOverride() => "&C";
         }
 
-        [Test]
-        public void WildlifeContactStunKeepsTheMagpieAndReleasesItsTintBeforeTheCounter()
+        [TestCase("Magpie", "11.3", WildlifeStrikeArt.Magpie)]
+        [TestCase("Reedfrog", "2.3", WildlifeStrikeArt.Reedfrog)]
+        [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.MarshReed)]
+        [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.NightReed)]
+        public void WildlifeContactStunKeepsTheBodyAndReleasesItsTintBeforeTheCounter(
+            string id, string region, int row)
         {
-            zone = Attach("Overworld.11.3.0");
+            var prior = TurnManager.Active;
+            try { CheckStunRelease(id, region, row); }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        void CheckStunRelease(string id, string region, int row)
+        {
+            zone = Attach("Overworld." + region + ".0");
             Add("Grass");
-            var actor = Add("Magpie");
+            var actor = Add(id);
             var target = Add("Player", X - 1, Y);
             using var paint = new Paint(world, zone);
+            var clock = new TurnManager();
+            int tick = row == WildlifeStrikeArt.NightReed ? 9010 : 3610;
+            typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, tick);
             BindStrikes(paint);
             var sample = WildlifeSampler(paint);
             var overlay = (Tilemap)Read(paint, "overlay");
             var at = new Vector3Int(X, Zone.Height - 1 - Y, 0);
             var body = paint.At(X, Y).sprite;
             var usual = overlay.GetColor(at);
-            Assert.AreEqual("wild_magpie", body.texture.name);
+            Assert.AreEqual(row, WildlifeStrikeArt.AttackRow(FieldBehaviorArt.Sheet(actor, body), body));
             int step = AfflictionPose.ClockStep + 1;
             var stun = new StunnedEffect();
             Assert.True(actor.ApplyEffect(stun, null, zone));
@@ -363,7 +377,9 @@ namespace CavesOfOoo.Tests
                 EntityVisualHooks.EmitDamage(target, actor, zone, 2, false);
             }
             sample(step);
-            CheckContactTile(paint.At(X, Y), WildlifeStrikeArt.Magpie, 0);
+            CheckContactTile(paint.At(X, Y), row, 0);
+            Assert.AreEqual(tick, WorldClock.CurrentTick);
+            if (row != WildlifeStrikeArt.Magpie) return;
             Assert.True(actor.ApplyEffect(new CyanDecoy { Duration = 2 }, null, zone));
             Assert.AreEqual("&C", effects.GetRenderColorOverride());
             Assert.False(View().NativeForeground);
