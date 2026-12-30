@@ -102,6 +102,6 @@ In the native 16×24 mask Wardline and the old Sari Snake differed at two of 384
 | Reedfrog | 3,716 | 119.84 | 8.332 | 8.43 | 8.862 | 13.387 | 0 |
 | All five | 18,583 | 119.86 | 8.331 | 8.771 | 9.159 | 16.843 | 2 |
 
-The archive includes the five raw control CSVs and the observation times under `ControlOnly`. An observer checked about every two seconds for another local Frame Study player or batch-mode Unity launch. That check cannot rule out all background work. It did detect concurrent processes on the other launches. Exclude each affected run in full. Their start, end and first and last overlap timestamps are in `Excluded.csv`.
+The archive includes the five raw control CSVs and the observation times under `ControlOnly`. An observer checked about every two seconds for another local Frame Study player or batch-mode Unity launch. That check cannot rule out all background work. It detected concurrent processes on two earlier control launches and both C4 attempts. All four runs are excluded in full. Their start, end and first and last overlap timestamps are in `Excluded.csv`.
 
 **C4 pacing remains unverified.** Do not infer the candidate's speed from footage, the baseline or the earlier Batch B build. Repeat all five scenes in a quiet window and compare the 1920×1080 thirteen-scenario route with the same pacing. Report the 40 paid steps separately. The [prior route](../B/Checks.md#frame-times) missed 60 Hz during travel. Keep that issue open even when stationary play is smooth.
