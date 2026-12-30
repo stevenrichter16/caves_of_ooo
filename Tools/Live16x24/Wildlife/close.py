@@ -84,7 +84,8 @@ CURL = (
      (1, "kck.kccatk"), (2, "kccaatk"), (3, "kttkk")),
     (11, *ROOT[:4], (3, "f..kcatk"), (2, "kc..kcatk"), (1, "kck.kccatk"),
      (2, "kccaatk"), (3, "kttkk")),
-    (11, *ROOT[:3], (4, "f.kcatk"), (2, "kc..kcatk"), (1, "ca...kcatk"),
+    # The tip meets its own shaft one row below the heel on beats 11 and 20.
+    (11, *ROOT[:3], (6, "kcatk"), (3, "cf.kcatk"), (1, "cac..kcatk"),
      (1, "kck.kccatk"), (2, "kccaatk"), (3, "kttkk")),
 )
 
@@ -110,8 +111,11 @@ def lure(p, _body, t):
             ink, amber, wing = g.INK, "#da8d3f", "#c6f5d9"
             turn = ((ink, amber, wing), (amber, wing, ink), (amber, ink, wing), (ink, wing, amber))
             colors = turn[2 * int(previous >= 10) + j % 2]
+            # The folded wing can drift toward the tip at full curl.
+            # Keep the spread wing clear of the heel on the other beat.
+            drift = int(g.LURE_BENDS[j] == 11 and j % 2 == 0)
             for (x, y), c in zip(((0, 13), (1, 13), (0, 14)), colors):
-                p.dot(x, y, c)
+                p.dot(x + drift, y, c)
             if j % 2:
                 p.dot(2, 13, "#7ffaff")
 

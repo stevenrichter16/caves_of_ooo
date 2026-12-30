@@ -638,12 +638,10 @@ def stalker(s, body, i, t):
         sneeze = hit(t, 0.77)
         pose.update(
             hind=-active,
-            fore=dig,
-            nod=0.46 * dig - 0.37 * sneeze,
-            lift=2 * dig - 2 * sneeze,
+            nod=0.23 * dig - 0.37 * sneeze,
+            lift=-dig - 2 * sneeze,
             tip=active * (4 + waves(t, 5)),
             blink=sneeze > 0.6,
-            front=(dig * (2 + 3 * waves(t, 7)), -dig * (1 + waves(t, 7, pi / 2))),
         )
     elif i == 6:
         # Roll about the long axis. Tuck both feet beside the belly, then
@@ -695,9 +693,8 @@ def stalker(s, body, i, t):
         pose.update(
             hind=2 * active,
             tip=-4 * active,
-            lift=active,
-            nod=0.6 * active - 0.7 * swipe,
-            front=(active, -active * 2),
+            nod=0.23 * active - 0.15 * swipe,
+            lift=-swipe,
             blink=swipe > 0.53,
         )
     elif i == 9:
@@ -749,17 +746,37 @@ def stalker(s, body, i, t):
         s.path([(12, 13), (14, 14), (x, 14)], "#d49042")
     elif i == 5:
         flecks(s, t, [0.22, 0.36, 0.5], (11, 14), dirt, -1.5)
+        f = round(t * 35)
+        if 5 <= f <= 21:
+            # Brace on the far paw. The near paw lands on 07, 12 and 17,
+            # then rakes back with the existing bursts of soil.
+            x, y = ((10, 12), (13, 12), (13, 14), (11, 14), (9, 14))[f % 5]
+            if f >= 20:
+                x, y = f - 10, 14
+            wrist = (max(8, x - 2), y - 1)
+            s.joint([(9, 10), (8, 11), wrist, (x, y)], "#161b18", "#d49042")
+            s.path([(x + 1, y - 1), (x + 2, y), (x + 1, y + 1)], "#161b18")
+            s.path([(x - 1, y), (x, y)], "#ffc976")
+            s.dot((x + 1, y), "#fff0c2")
         flecks(s, t, [0.71], face(15, 10), dirt, 0.9, 4, 0.19)
     elif i == 8:
-        if active > 0.28:
-            # Fold the wrist against the dark cheek. Keep the two ochre toes
-            # over the ear and the cream jaw visible through all three swipes.
-            x, y = map(round, blend((13, 13), face(8, 5), swipe))
-            elbow = blend((12, 12), (9, 11), swipe)
-            wrist = blend((13, 13), (10, 8), swipe)
-            s.joint([elbow, wrist, (x, y)], "#161b18", "#b15b27")
-            s.path([(x, y), (x + 1, y)], "#ffc151")
-        flecks(s, t, [0.55], face(11, 6), dirt, 1, 3)
+        f = round(t * 35)
+        if 5 <= f <= 31:
+            # Fold the near paw behind the ear while the far foot bears the weight.
+            # Each wipe closes the eye and follows the bend of the cheek back to the lip.
+            phase = (f - 7) % 8 if 7 <= f < 31 else 0
+            x, y = ((12, 12), (10, 10), (7, 9), (6, 7),
+                    (7, 5), (8, 5), (9, 7), (11, 10))[phase]
+            if f in (5, 31):
+                y = 13
+            elbow = (8 - int(2 <= phase <= 6), 12)
+            wrist = (max(5, x - 2), (y + 11) // 2)
+            s.joint([(9, 10), elbow, wrist, (x, y)], "#161b18", "#b15b27")
+            s.path([wrist, (x, y)], "#d49042")
+            s.path([(x, y - 1), (x + 1, y - 1), (x + 2, y), (x + 1, y + 1)], "#161b18")
+            s.path([(x, y), (x + 1, y)], "#fff0c2")
+            s.dot((x, y + 1), "#ffc151")
+        flecks(s, t, [0.55], (10, 5), dirt, 0.85, 3)
 
 
 def draw(species, index, t, body):

@@ -18,19 +18,16 @@ LIP, PINK, GLEAM = "#972e47", "#f28976", "#fff3c0"
 
 # Draw from the ground up. Rest and all posed parts share this drawing.
 PARTS = {
-    "tail": (10, (4, "katk"), (4, "kcatk"), (4, "kcatk"), (3, "kcatk"), (2, "kcat"),
-             (0, "fcakk")),
+    "tail": (10, (5, "kat"), (5, "kcat"), (5, "kcat"), (4, "kcat"), (4, "cat"), (0, "fccakk")),
     "hind_far": (9, (2, "ckk"), (1, "kaakk"), (1, "ak.ak")),
-    "fore_far": (5, (3, "kk"), (2, "kcakk"), (2, "ak.kaak"), (6, "katk")),
-    "hind_near": (10, (5, "kak"), (6, "kak"), (6, "kak"), (6, "kak"), (7, "ak"), (7, "ack")),
-    "fore_near": (9, (8, "kak"), (9, "kak"), (9, "kak"), (9, "katkk"), (10, "kcaak"),
-                  (13, "ak")),
-    "waist": (8, (4, "kcaak"), (4, "caaattk"), (4, "aattk"), (4, "tk")),
-    "shoulder": (7, (6, "kccaatk"), (5, "cccaaatk"), (6, "aattk"), (7, "tk")),
-    "bib": (8, (10, "ttkkk"), (10, "kssmb"), (10, "kmbk")),
-    "head": (4, (10, "kkkk"), (9, "kacaakk"), (8, "kaakekak"), (8, "caatkack"),
-             (8, "aat.kkk")),
-    "spine_far": (3, (8, "f"), (9, "cc")),
+    "fore_far": (9, (9, "ktak"), (10, "ktak"), (12, "ka"), (13, "ak")),
+    "hind_near": (10, (5, "kak"), (6, "kak"), (7, "kak"), (7, "kak"), (7, "ak"), (7, "ack")),
+    "fore_near": (9, (9, "kak"), (9, "kak"), (10, "ak"), (10, "ak"), (10, "kak"), (11, "caak")),
+    "waist": (8, (4, "kkkak"), (3, "kccaaak"), (4, "aaattk"), (4, "attk")),
+    "shoulder": (7, (7, "kkcaak"), (6, "cccaaak"), (6, "aaatkk"), (7, "ttk")),
+    "bib": (8, (10, "ttkkk"), (10, "kssmb"), (10, "kbk")),
+    "head": (4, (9, "kkk"), (9, "kccaaak"), (8, "kaakekak"), (9, "caataak"), (9, "attkkk")),
+    "spine_far": (3, (9, "f"), (10, "cc")),
     "spine_near": (5, (6, "f"), (7, "cc"), (9, "c")),
 }
 
@@ -103,9 +100,9 @@ def tail(p, x, y, bend):
 
 
 # Elbows turn beneath the shoulder, keeping the last two digits anchored.
-BRACE = (9, (8, "kak"), (9, "kak"), (9, "katk"), (9, "katk"), (10, "kcaak"), (13, "ak"))
-REACH = (9, (9, "kaak"), (10, "ktak"), (10, "kak"), (10, "kakk"), (11, "kack"), (13, "ak"))
-FOLDED = (5, (2, "kk"), (1, "kcakk"), (2, "ak.kk"), (5, "kaak"))
+BRACE = (9, (8, "kak"), (9, "kak"), (9, "ktak"), (9, "ktak"), (10, "ka"), (10, "kcaak"))
+REACH = (9, (9, "kaak"), (10, "ktak"), (10, "kak"), (10, "kak"), (11, "ak"), (11, "kcak"))
+FOLDED = (9, (8, "ktk"), (8, "kak"), (9, "ak"))
 FANS = (
     PARTS["bib"],
     (8, (10, "ttkkk"), (10, "ksssmk"), (10, "ksmmbk"), (11, "kmbk")),
@@ -236,11 +233,29 @@ def salute(p, t):
          fan=round(spread))
 
 
+# Roll the back under the strip as the shoulders pull away. The crease
+# travels to the far hip, freeing the last corner on pose 26.
+PEEL = (
+    (7, (6, "kk")),
+    (6, (6, "kk"), (5, "kca")),
+    (6, (5, "kk"), (5, "caa")),
+    (5, (4, "kk"), (5, "ca"), (5, "aa")),
+    (5, (3, "kk"), (3, "kca"), (4, "aat")),
+    (5, (3, "kk"), (3, "kca"), (4, "aat")),
+    (6, (2, "kk"), (3, "cat"), (3, "ka")),
+    (7, (2, "kk"), (3, "ca")),
+    (8, (3, "k")),
+)
+
+
 def shed(p, t):
     curl = hold(t, 0.03, 0.22, 0.48, 0.74)
     stretch = hold(t, 0.37, 0.54, 0.67, 0.92)
     x, y = pose(p, reach=3 * stretch - 1.5 * curl, lift=2 * stretch - curl,
                 bend=round(4 * curl), blink=0.3 < t < 0.57)
+    j = round(35 * t)
+    if 18 <= j <= 26:
+        paint(p, PEEL[j - 18], 0, 0)
     if 0.04 < t < 0.88:
         # A pale strip catches on the nape, then peels away on the jerk.
         for n in range(6):
@@ -323,9 +338,9 @@ TUCK = (
 # their marks and fold the nearer ankle away from the pale tail tip.
 SLEEP_FAR = (
     PARTS["fore_far"],
-    (5, (3, "kk"), (2, "kcakk"), (2, "ak.kak"), (5, "kack")),
-    (5, (4, "kk"), (3, "kcak"), (2, "ak.kak"), (5, "kack")),
-    (6, (4, "kk"), (2, "akacak"), (5, "kack")),
+    (9, (9, "ktk"), (10, "kak"), (11, "ktaa")),
+    (9, (9, "ktk"), (10, "kak"), (11, "kak")),
+    (9, (8, "ktk"), (9, "kak"), (10, "ak")),
 )
 SLEEP_NEAR = (
     PARTS["fore_near"],
@@ -385,7 +400,8 @@ STEP = (
     ((1, 0), (0, 0)), ((1, 0), (0, 0)), ((0, -1), (1, 0)),
     ((-1, -1), (1, 0)), ((-1, 0), (1, -1)), ((-1, 0), (-1, -1)),
 )
-LAND = (5, (4, "kk"), (3, "kcakk"), (3, "ak.kaak"), (7, "katk"))
+FLIGHT = (9, (9, "ktk"), (10, "kak"), (11, "kak"))
+LAND = (9, (9, "ktk"), (10, "kak"), (11, "kak"), (13, "ac"))
 
 
 def stalk(p, t):
@@ -398,7 +414,8 @@ def stalk(p, t):
     front, rear = STEP[j - 14] if 14 <= j <= 25 else ((0, 0), (0, 0))
     x, y = pose(p, x=4 * snap, y=-3 * leap, reach=snap - coil,
                 lift=-coil + snap + 2 * swallow, front=front, rear=rear,
-                arm=BRACE if 6 <= j <= 14 else None, far=LAND if 17 <= j <= 22 else None,
+                arm=BRACE if 6 <= j <= 14 else None,
+                far=FLIGHT if 15 <= j <= 16 else LAND if 17 <= j <= 22 else None,
                 bend=round(5 * coil + 3 * snap))
     if 3 <= j <= 21:
         # A short run, a jump to escape, then a direct line to the lip.
