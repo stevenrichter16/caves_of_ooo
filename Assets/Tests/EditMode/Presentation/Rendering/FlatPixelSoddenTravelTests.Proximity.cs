@@ -7,6 +7,16 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test] public void NearbyCueImportsItsActualContourPass()
+        {
+            var shader=Resources.Load<Shader>("NearbyOutline");
+            Assert.NotNull(shader);
+            Assert.False(UnityEditor.ShaderUtil.ShaderHasError(shader));
+            Assert.GreaterOrEqual(shader.FindPropertyIndex("_Profile"),0);
+            Assert.GreaterOrEqual(shader.FindPropertyIndex("_Edges"),0);
+            Assert.GreaterOrEqual(shader.FindPropertyIndex("_ContourAlpha"),0);
+        }
+
         [TestCase("CopperPipe")]
         [TestCase("PeatBog")]
         [TestCase("MirePool")]
@@ -20,14 +30,23 @@ namespace CavesOfOoo.Tests
         [TestCase("Campfire")]
         [TestCase("FireMoss")]
         [TestCase("Duckboard")]
-        public void NearbyCueLeavesSceneryHazardsAndOrdinaryItemsUnmarked(string bp)
+        [TestCase("Tree")]
+        [TestCase("Bush")]
+        [TestCase("VineWall")]
+        [TestCase("MycelialColumn")]
+        [TestCase("SmithAnvil")]
+        [TestCase("StairsDown")]
+        public void NearbyCueIncludesSceneryHazardsAndLooseItemsOnlyBesideThePlayer(string bp)
         {
             var player=Add("Player");
             var item=Add(bp,X+1,Y);
             using var cues=new NearbyInteractionCues(null,null,0);
             cues.Refresh(player,zone);
-            Assert.Zero(cues.Count,bp);
+            Assert.AreEqual(1,cues.Count,bp);
             Assert.AreSame(item,WorldInteractionSystem.ResolveTarget(zone.GetEntityCell(item),player));
+            Assert.True(zone.MoveEntity(player,X-1,Y));
+            cues.Refresh(player,zone);
+            Assert.Zero(cues.Count,bp);
         }
 
         [TestCase("Crate")]
@@ -44,21 +63,22 @@ namespace CavesOfOoo.Tests
         [TestCase("LeatherArmor")]
         [TestCase("Torch")]
         [TestCase("RainwardBeadTrinket")]
-        public void NearbyCueTracksEveryDirectionAtTwoStepsAndClearsOnExit(string bp)
+        public void NearbyCueTracksEightDirectionsAndClearsAtTwoSteps(string bp)
         {
             var player=Add("Player");
             using var cues=new NearbyInteractionCues(null,null,0);
             for(int dy=-2;dy<=2;dy++) for(int dx=-2;dx<=2;dx++)
             {
-                if (Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dy))!=2) continue;
+                if (dx==0 && dy==0) continue;
                 var item=Add(bp,X+dx,Y+dy);
                 cues.Refresh(player,zone);
-                Assert.AreEqual(1,cues.Count,bp);
+                int distance=Mathf.Max(Mathf.Abs(dx),Mathf.Abs(dy));
+                Assert.AreEqual(distance==1 ? 1 : 0,cues.Count,bp);
                 Assert.True(zone.RemoveEntity(item));
                 cues.Refresh(player,zone);
                 Assert.AreEqual(0,cues.Count);
             }
-            Add(bp,X+3,Y);
+            Add(bp,X+2,Y);
             cues.Refresh(player,zone);
             Assert.Zero(cues.Count);
             Assert.True(zone.MoveEntity(player,X+1,Y));
@@ -77,7 +97,7 @@ namespace CavesOfOoo.Tests
             cues.Refresh(player,zone);
             Assert.Zero(cues.Count);
             Add("ShortSword");Add("Buckler");
-            var box=Add("Crate",X+1,Y+1);var frog=Add("Bandfrog",X-2,Y+1);
+            var box=Add("Crate",X+1,Y+1);var frog=Add("Bandfrog",X-1,Y+1);
             var cell=zone.GetEntityCell(box);
             var tick=WorldClock.CurrentTick;
             cues.Refresh(player,zone);
@@ -93,6 +113,105 @@ namespace CavesOfOoo.Tests
             cues.Clear();Assert.Zero(cues.Count);
             cues.Refresh(player,null);Assert.Zero(cues.Count);
             Assert.AreEqual(tick,WorldClock.CurrentTick);
+        }
+
+        [Test] public void NearbyCueStopsAtTheWaterlineAndLeavesDryBedAndFogQuiet()
+        {
+            var player=Add("Player");
+            Add("Grass"); Add("Grass",X+1,Y); Add("RoadStone",X-1,Y);
+            Add("LimestoneFloor",X,Y+1); Add("Sand",X,Y-1);
+            var east=zone.GetCell(X+1,Y);
+            var root=new GameObject("Shore");
+            try
+            {
+                using var cues=new NearbyInteractionCues(root.transform,null,0);
+                cues.Refresh(player,zone);
+                Assert.Zero(cues.Count);
+                zone.TileState.WriteCoating(X+1,Y,"water",ZoneTileState.Permanent);
+                cues.Refresh(player,zone);
+                Assert.AreEqual(1,cues.Count);
+                var rim=root.GetComponentInChildren<SpriteRenderer>();
+                var props=new MaterialPropertyBlock();
+                rim.GetPropertyBlock(props);
+                Assert.AreEqual(new Vector4((int)NearbyInteractionCues.Shape.Shore,-1,0,0),props.GetVector("_Profile"));
+                Assert.True(rim.sharedMaterial.HasProperty("_Edges"));
+                zone.TileState.WriteCoating(X+1,Y+1,"water",ZoneTileState.Permanent);
+                cues.Refresh(player,zone);
+                Assert.AreEqual(2,cues.Count);
+                rim.GetPropertyBlock(props);
+                Assert.AreEqual(1,props.GetVector("_Edges").w,"No interior seam");
+                zone.GetCell(X+1,Y+1).IsVisible=false;
+                cues.Refresh(player,zone);
+                Assert.AreEqual(1,cues.Count);
+                rim.GetPropertyBlock(props);
+                Assert.AreEqual(Vector4.zero,props.GetVector("_Edges"),"Never join through fog");
+                east.Explored=false;
+                cues.Refresh(player,zone); Assert.Zero(cues.Count);
+                east.Explored=true;
+                zone.TileState.WriteCoating(X,Y,"water",ZoneTileState.Permanent);
+                cues.Refresh(player,zone); Assert.Zero(cues.Count);
+                Add("Bush",X+1,Y);
+                cues.Refresh(player,zone); Assert.AreEqual(1,cues.Count,"A real subject takes priority");
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test] public void NearbyCueFollowsTheStairButCannotSeeABasketOnAnUnconnectedFloor()
+        {
+            var layout=new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(X+1,Y,UpperSupport.Solid));
+            Assert.True(layout.TryAddSurface(X+1,Y+1,UpperSupport.Solid));
+            Assert.True(layout.TryAddSurface(X,Y+1,UpperSupport.Span));
+            Assert.True(layout.TryAddStair(X,Y,X+1,Y));
+            Assert.True(zone.TryInstallUpperLevel(layout));
+            var foot=zone.GetCell(X,Y);
+            var top=zone.GetCell(X+1,Y,WalkLevel.Upper);
+            var shelf=zone.GetCell(X+1,Y+1,WalkLevel.Upper);
+            var bridge=zone.GetCell(X,Y+1,WalkLevel.Upper);
+            foreach (var cell in new[]{top,shelf,bridge}) cell.IsVisible=cell.Explored=true;
+            var player=Add("Player");
+            var basket=content.Factory.CreateEntity("WovenBasket");
+            Assert.True(zone.AddEntity(basket,shelf.X,shelf.Y,WalkLevel.Upper));
+            Assert.True(NearbyInteractionCues.TryContact(zone,foot,player,top.X,top.Y,out var up));
+            Assert.AreSame(top,up.Cell);
+            Assert.AreEqual(NearbyInteractionCues.Shape.Tread,up.Kind);
+            Assert.True(NearbyInteractionCues.TryContact(zone,foot,player,shelf.X,shelf.Y,out var face));
+            Assert.AreEqual(NearbyInteractionCues.Shape.Bank,face.Kind);
+            Assert.IsNull(face.Owner);
+            Assert.False(NearbyInteractionCues.TryContact(zone,foot,player,bridge.X,bridge.Y,out _));
+            var tree=Add("Tree",bridge.X,bridge.Y);
+            Assert.True(NearbyInteractionCues.TryContact(zone,foot,player,bridge.X,bridge.Y,out var beneath));
+            Assert.AreSame(tree,beneath.Owner);
+            Assert.True(zone.RemoveEntity(player));
+            Assert.True(zone.AddEntity(player,top.X,top.Y,WalkLevel.Upper));
+            Assert.True(NearbyInteractionCues.TryContact(zone,top,player,foot.X,foot.Y,out var down));
+            Assert.AreSame(foot,down.Cell);
+            Assert.AreEqual(NearbyInteractionCues.Shape.Tread,down.Kind);
+            Assert.True(NearbyInteractionCues.TryContact(zone,top,player,shelf.X,shelf.Y,out var beside));
+            Assert.AreSame(basket,beside.Owner);
+            Assert.False(NearbyInteractionCues.TryContact(zone,top,player,bridge.X,bridge.Y,out _));
+            shelf.IsVisible=false;
+            Assert.False(NearbyInteractionCues.TryContact(zone,top,player,shelf.X,shelf.Y,out _));
+        }
+
+        [Test] public void NearbyCueAtMapEdgeDropsAConcealedOrReplacedOwnerWithoutLightingPlainGround()
+        {
+            var player=Add("Player",0,0);
+            var subject=Add("Bush",1,0);
+            using var cues=new NearbyInteractionCues(null,null,0);
+            cues.Refresh(player,zone); Assert.AreEqual(1,cues.Count);
+            subject.GetPart<RenderPart>().Visible=false;
+            cues.Refresh(player,zone); Assert.Zero(cues.Count);
+            subject.GetPart<RenderPart>().Visible=true;
+            subject.SetTag(WorldInteractionSystem.WorldMetadataTag);
+            cues.Refresh(player,zone); Assert.Zero(cues.Count);
+            var replacement=Add("VineWall",0,1);
+            cues.Refresh(player,zone); Assert.AreEqual(1,cues.Count);
+            var old=zone;
+            zone=Attach(old.ZoneID);
+            cues.Refresh(player,old); Assert.Zero(cues.Count);
+            cues.Refresh(player,zone); Assert.Zero(cues.Count);
+            Assert.AreSame(old.GetCell(0,1),old.GetEntityCell(replacement));
         }
 
         [TestCase("GroveLanternMoth","6.5",8)]
@@ -177,12 +296,16 @@ namespace CavesOfOoo.Tests
                 var cue=root.GetComponentInChildren<SpriteRenderer>();
                 Assert.AreSame(paint.At(X+1,Y).sprite,cue.sprite);
                 Assert.AreEqual("Hidden/CavesOfOoo/NearbyOutline",cue.sharedMaterial.shader.name);
+                var props=new MaterialPropertyBlock();
+                cue.GetPropertyBlock(props);
+                Assert.AreEqual(new Vector4((int)NearbyInteractionCues.Shape.Body,-1,0,0),props.GetVector("_Profile"));
                 Assert.True(zone.RemoveEntity(crate));
                 var blade=Add("ShortSword");
                 paint.Dirty(X+1,Y);paint.Dirty(X,Y);paint.Step();
                 cues.Refresh(player,zone);
                 Assert.AreEqual(1,cues.Count);
                 Assert.AreEqual("Nearby interaction",cue.sprite.name,"No false outline on the player");
+                Assert.False(cue.HasPropertyBlock(),"The underfoot marker should not inherit a nearby outline");
                 Assert.True(zone.RemoveEntity(blade));
                 cues.Refresh(player,zone);Assert.False(cue.enabled);
             }
@@ -200,9 +323,9 @@ namespace CavesOfOoo.Tests
                 using(var cues=new NearbyInteractionCues(root.transform,null,0))
                 {
                     cues.Refresh(player,zone);
-                    Assert.AreEqual(25,cues.Count);
+                    Assert.AreEqual(9,cues.Count);
                     var marks=root.GetComponentsInChildren<SpriteRenderer>();
-                    Assert.AreEqual(25,marks.Length);
+                    Assert.AreEqual(9,marks.Length);
                     Assert.IsNull(root.GetComponentInChildren<Collider2D>());
                     Assert.IsNull(root.GetComponentInChildren<Collider>());
                     foreach(var item in things) Assert.True(zone.RemoveEntity(item));
@@ -212,7 +335,7 @@ namespace CavesOfOoo.Tests
                     var replacement=Add("Dagger",X-1,Y);
                     cues.Refresh(player,zone);
                     Assert.AreEqual(1,cues.Count);
-                    Assert.AreEqual(25,root.transform.childCount,"Reuse the existing pool");
+                    Assert.AreEqual(9,root.transform.childCount,"Reuse the existing pool");
                     replacement.GetPart<PhysicsPart>().InInventory=player;
                     cues.Refresh(player,zone);Assert.Zero(cues.Count);
                     replacement.GetPart<PhysicsPart>().InInventory=null;

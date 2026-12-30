@@ -10,6 +10,12 @@ namespace CavesOfOoo.Rendering
         private Zone upperZone;
         private ArchwayArt upperArt;
         private Tilemap masonry, streetSteps, upperObjects, upperLids, upperShadows, upperCrowns;
+
+        internal Sprite NearbyBank(Zone zone, Cell cell)
+        {
+            if (zone!=upperZone || !masonry || !cell.IsFoundation) return null;
+            return masonry.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
+        }
         private Tile upperShade;
         private bool cutaway;
         private Material groveBank;
