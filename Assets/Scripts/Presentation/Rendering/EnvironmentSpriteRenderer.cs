@@ -1776,7 +1776,14 @@ namespace CavesOfOoo.Rendering
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;
                         if (outdoors && (flat.NativeForeground || replacedGlyph))
                         {
-                            plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
+                            // Keep the independent two-frame seep atlas and
+                            // the board's oil mark. Only the submitted native
+                            // stocked surface catches a low band of color.
+                            if (DrawingFlats && _beating.OpenFlats && flat.NativeForeground &&
+                                front == flat.ForegroundTile && flat.Owner?.BlueprintName == "TarSeep" &&
+                                FlatPixelBeatingMaterialsCatalog.TarFrame(flat.Owner,zone.TileState.Get(x,zoneY)) == 0)
+                                plants.g = LiveTar;
+                            else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);

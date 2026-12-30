@@ -55,9 +55,18 @@ namespace CavesOfOoo.Rendering
         internal void Ventifact(int v)
         {
             Clear();
-            int type=v%4;
-            int cut=type==2?3:type==1?7:5;
-            int tip=type==0?14:type==1?13:15;
+            switch(v)
+            {
+                case 1: Knuckle(); return;
+                case 3: WindTable(); return;
+                case 4: Lamina(); return;
+                case 5: SplitFin(); return;
+                case 6: Notch(); return;
+                case 7: Plough(); return;
+            }
+            bool split=v==2;
+            int cut=split?3:5;
+            int tip=split?15:14;
             // Undercut facets in a shared prevailing direction. The heavier
             // foot and the second, lower break hold the stone to its square.
             Plane(Basalt,0,19,1,14,5,10,tip-2,cut+1,tip,cut,tip-1,cut+6,11,14,12,17,15,19,14,21,3,22);
@@ -68,7 +77,7 @@ namespace CavesOfOoo.Rendering
             Line(tip-4,cut+2,tip-1,cut+1,Rim);
             Line(4,16,tip-3,cut+5,Basalt);
             Line(6,16,tip-3,cut+6,Iron);
-            if (type==2 || type==3)
+            if (split)
             {
                 Plane(Basalt,0,18,3,13,8,7,9,11,6,16,2,20);
                 Plane(Rust,1,17,7,9,6,13,2,18);
@@ -79,13 +88,6 @@ namespace CavesOfOoo.Rendering
             Line(8,19,13,16,Sun);
             P(10,17,Flame); P(14,20,Iron);
             Row(2,20,3,Rust); P(2,19,Flame);
-            if (v>=4)
-            {
-                Line(6,11,6,14,Iron);
-                Line(7,11,7,13,Sun);
-                P(8,16,Sun);P(4,14,Rim);
-                Row(12,22,3,Rust);P(12,21,Sun);
-            }
         }
 
         internal void Flute(int v)
@@ -115,6 +117,7 @@ namespace CavesOfOoo.Rendering
         internal void Tuft(int v)
         {
             Clear();
+            if(v is 1 or 3 or 4 or 6 or 7 or 9 or 10 or 11) { Fan(v); return; }
             int h=6+v%4, tilt=v/4;
             // Dark interstices, bent straw and a pale awn at the away end.
             // Low stalks radiate from the same rooted clump in every pose.

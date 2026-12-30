@@ -435,11 +435,11 @@ namespace CavesOfOoo.Rendering
                         int f=Base(flat.ForegroundTile);
                         if (f is >=20 and <28) return Get(Shape(zone,x,y,f<24?Pool:Film));
                         break;
-                    case "Rock" when Base(flat.ForegroundTile) is 18 or 19:return Get(Boulder+v%8);
+                    case "Rock" when Base(flat.ForegroundTile) is 18 or 19:return Get(Boulder+(openFlats ? imprint.RockAt(x,y) : v%8));
                     case "Saltbriar" when Base(flat.ForegroundTile) is 30 or 31:
                         return e.GetPart<RainShootPart>() is { } shoot
                             ? RainTip(shoot.Stage(zone,WorldClock.CurrentTick),v) : Get(Briar+v%6);
-                    case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):return Get(Grass+v%12);
+                    case "DryBrush" when FlatPixelBeatingMaterialsCatalog.IsEligibleDryBrush(e):return Get(Grass+(openFlats ? imprint.BrushAt(x,y) : v%12));
                     case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);
                     case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:return Get(Shape(zone,x,y,Wall));
                     case "StoneWall" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:
@@ -459,7 +459,7 @@ namespace CavesOfOoo.Rendering
             if(e.BlueprintName=="Rubble" && r.RenderString=="," && e.HasTag("Terrain"))
                 return (BeatingTrace)e.GetIntProperty(BeatingPassageBuilder.Trace) switch
                 {
-                    BeatingTrace.Cairn=>Get(Cairn+v%4),BeatingTrace.Hearth=>Get(FireRing+v%4),
+                    BeatingTrace.Cairn=>Get(Cairn+(openFlats ? imprint.RockAt(x,y)%4 : v%4)),BeatingTrace.Hearth=>Get(FireRing+v%4),
                     BeatingTrace.Peg=>Get(Peg+v%4),BeatingTrace.SortingBed=>Get(Sorting+v%4),
                     BeatingTrace.WindScreen=>Get(Screen+v%4*4+(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
                     BeatingTrace.Jar=>Sherds(zone,e,v),BeatingTrace.Footing=>Get(Footing+(Shape(zone,x,y,Footing)-Footing)%16),

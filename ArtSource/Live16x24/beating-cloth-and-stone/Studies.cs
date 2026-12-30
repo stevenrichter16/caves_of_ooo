@@ -155,6 +155,7 @@ namespace CavesOfOoo.Rendering
             Write(Path.Combine(args[0],"shapes.ppm"),rgb,w,h);
             More(args[0]);
             Motion(args[0]);
+            StudyCairns(args[0]);
         }
     }
 }

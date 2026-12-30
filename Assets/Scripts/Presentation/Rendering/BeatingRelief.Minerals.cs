@@ -46,6 +46,22 @@ namespace CavesOfOoo.Rendering
             return edge;
         }
 
+        // Sand streams across the gravel. A joint keeps its center solid
+        // and one loose side runs out in low shelves. Avoid a dark, square
+        // cut at the line between the two materials.
+        static int LooseBank(int mask,int x,int y,int v)
+        {
+            int w=(mask&8)==0 ? x : 60,e=(mask&2)==0 ? 15-x : 60;
+            int n=(mask&1)==0 ? y : 60,s=(mask&4)==0 ? 23-y : 60;
+            int corner=Math.Min(Math.Min(w+n-9,e+s-11),Math.Min(e+n-6,w+s-8));
+            int bevel=Math.Min(Math.Min(w*2+n-11,e*2+s-14),Math.Min(e*2+n-10,w*2+s-11));
+            int drift=(v*3+2*y+x/2)/9%3-1;
+            int cutX=1+Math.Min(y,23-y)*(1+v%4)/10+drift;
+            int cutY=1+Math.Min(x,15-x)*(3-v%3)/6-drift;
+            int d=Math.Min(Math.Min(w,e)-cutX,Math.Min(n,s)-cutY);
+            return Math.Min(d,Math.Min(corner,bevel));
+        }
+
         void Deposit(int kind,int mask,int v,sbyte[] fractures)
         {
             if (kind==ChalkBed) { SaltShelf(mask,v,fractures); return; }
@@ -53,11 +69,11 @@ namespace CavesOfOoo.Rendering
             for (int y=0;y<H;y++)
             for (int x=0;x<W;x++)
             {
-                int d=CutBank(mask,x,y,v);
-                int line=(x*2+y+v*11)/6%3-1;
-                int depth=d+line+(N(5)==0?1:0);
+                int d=kind==Track?CutBank(mask,x,y,v):LooseBank(mask,x,y,v);
+                int grit=N(5);
+                int depth=d+(grit==0?1:0);
                 int density=kind==Track?Math.Clamp(43+d*12,18,100):
-                    Math.Clamp(45+depth*10,0,100);
+                    Math.Clamp(22+depth*13,0,100);
                 int grain=0;
                 if (fractures!=null)
                 {
@@ -89,11 +105,11 @@ namespace CavesOfOoo.Rendering
             for (int n=0;n<3+N(4);n++)
             {
                 int x=cx+N(8)-4,y=cy+N(7)-3;
-                if (Margin(mask,x,y)<1) continue;
+                if (LooseBank(mask,x,y,v)<-1 || n>1 && v==2) continue;
                 int w=1+N(3);
-                Bar(x,y,w,0x965958);
-                Bar(x,y-1,w-1,0xdd9668);
-                if (n==1) Dot(x,y-2,0xf3b47b);
+                Bar(x,y,w,0x94575b);
+                Bar(x,y-1,w-1,0xd88c69);
+                if (n==1 && v!=1) Dot(x,y-2,0xf3b47b);
             }
         }
 

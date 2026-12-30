@@ -315,6 +315,14 @@ namespace CavesOfOoo.Rendering
         void Signs(int v)
         {
             Start(Cairn+v);Foot();
+            if (openFlats) { Forms.WayCairn(v); Stamp(); }
+            else OldMarker(v);
+
+            OtherSigns(v);
+        }
+
+        void OldMarker(int v)
+        {
             for(int i=0;i<3;i++)
             {
                 int l=1+i*2,h=17-i*4+(i==1?v%2:0);
@@ -324,7 +332,10 @@ namespace CavesOfOoo.Rendering
             Box(7,2,2,8,Ink);Bar(6,2,5,Umber);
             Box(9,3,5,4,0x324251);Bar(9,3,5,v==2?Straw:Aqua);Bar(10,4,4,v==2?Terra:0x318081);
             Dot(13,6,Chalk);Bar(12,7,3,Deep);
+        }
 
+        void OtherSigns(int v)
+        {
             Start(FireRing+v);Foot();
             for(int i=-4;i<=4;i++)Bar(2+Math.Abs(i)/2,14+i,12-Math.Abs(i),0x583d3b);
             for(int i=0;i<10;i++)

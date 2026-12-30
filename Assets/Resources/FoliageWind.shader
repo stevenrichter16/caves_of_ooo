@@ -317,6 +317,24 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 // The landing's outer ring lives on the decoration map
                 // (zero channel). Leave the turf beneath it untouched.
                 if (all(_Channel == 0)) kind = round(255*art.r) == 11 ? 10 : 0;
+                if (kind == 15)
+                {
+                    // Only the visible texels of a stocked tar seep. A
+                    // rose-gold meniscus and a second, dull violet curve
+                    // distinguish the oil from a dark hole. No water wake.
+                    half4 tar = CommonLitFragment(i,i.color);
+                    float2 q=floor(local);
+                    float swing=sin(.83*_Seconds+cell.x+3.7*cell.y);
+                    float bead=floor(6.6+.051*(q.x-7)*(q.x-7)+.59*swing);
+                    half heat=clamp(2.1*tar.r,0,.25);
+                    if(q.y==bead && q.x>=2 && q.x<12)
+                        tar.rgb += heat*half3(1.57,.62,.36);
+                    if(q.y==bead+1 && q.x>=4 && q.x<9)
+                        tar.rgb += heat*half3(1.05,.78,1.29);
+                    if(q.y==bead-3 && q.x>=7 && q.x<14)
+                        tar.rgb += heat*half3(.56,.32,1.1);
+                    return tar;
+                }
                 if (kind == 10)
                 {
                     float foot = Ripple(i,stepUV,margin);

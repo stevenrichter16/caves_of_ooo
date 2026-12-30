@@ -31,6 +31,41 @@ namespace CavesOfOoo.Rendering
         uint seed;
         int wind;
 
+        // One byte per possible position, regardless of what lives there.
+        // Choose stable variants for adjacent cells before anyone visits
+        // a patch. Occupants, light and exploration cannot reroll neighbors.
+        readonly byte[] variants=new byte[Zone.Width*Zone.Height];
+        internal int RockAt(int x,int y) => variants[y*Zone.Width+x]&15;
+        internal int BrushAt(int x,int y) => variants[y*Zone.Width+x]>>4;
+
+        void Distribute(uint address)
+        {
+            const int stride=Zone.Width;
+            int Pick(int i,int offset,int count)
+            {
+                int Used(int k)=>1<<((variants[k]>>offset)&15);
+                int x=i%stride;
+                int forbidden=0;
+                if(x>0) forbidden=Used(i-1);
+                if(x>1) forbidden|=Used(i-2);
+                if(i>=stride)
+                {
+                    forbidden|=Used(i-stride);
+                    if(x>0) forbidden|=Used(i-stride-1);
+                    if(x+1<stride) forbidden|=Used(i-stride+1);
+                    if(i>=2*stride) forbidden|=Used(i-2*stride);
+                }
+                address=unchecked(address*1664525u+1013904223u);
+                int pick=(int)(address>>16)%count;
+                // At most six occupied positions, for eight or twelve
+                // choices. An odd stride of five visits every drawing.
+                while((forbidden&(1<<pick))!=0) pick=(pick+5)%count;
+                return pick;
+            }
+            for (int i=0;i<variants.Length;i++)
+                variants[i]=(byte)(Pick(i,0,8) | (Pick(i,4,12)<<4));
+        }
+
         internal void Prepare(Zone zone)
         {
             Texture=null;
@@ -53,6 +88,7 @@ namespace CavesOfOoo.Rendering
             };
             var p=WorldMap.FromZoneID(plan.ZoneID);
             seed=unchecked((uint)(plan.Seed*421 + p.x*7919 + p.y*9403) ^ 0x97a57307u);
+            Distribute(seed);
             wind=plan.WindSide;
             Scour(plan);
             Traces(plan);
