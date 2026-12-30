@@ -74,6 +74,14 @@ Use these observations before drawing the next animal. Follow each link to see t
 | A label says miss, or an animation looks too short. | A [combined sequence](B/Contacts/Checks/Excluded.csv) carried a wounded traveler into its second half. Separately, frame capture skipped a whole timing window. | Inspect actual rolls, starting HP, tick and submitted states. Run each group with a fresh player. Preserve the first take, then [repeat the same attack](B/Contacts/Checks/Southwest/Third/RealTime.mp4) without competing encoding. Measure speed without readback. |
 | A matrix mismatch means the sprite moved. | A [stationary moth](B/Contacts/Field/Mark/README.md) acquired a tiny residual consistent with another actor’s final stride. The edge and all pixels in the onset sample stayed put. | Keep exact failures. Check both the body and interaction rim before changing the drawing. Trace actual cell writes to establish the cause. |
 
+## C · Entry and initiative
+
+| What went wrong | What to do next time |
+| --- | --- |
+| The [Sari Snake control](C/Contacts/Before/README.md) initially failed a search for a generated occupant. The slope adds one after the traveler enters. | Record the roster on both sides of entry. Follow the new identity through its first paid approach. Keep a placed close-up separate. |
+| A save check discarded the Scorpion’s genuine swing on tick 3620 because it expected the attack strictly before that tick. | Check the acting entity and matching sound action, then require the attack event to precede the settled input event. Two callbacks can share a tick. |
+| A level reach looked plausible against a hood, but the traveler’s pack hid the leading edge on the other side. The lower diagonal could pass through a second occupant. | Register the working tip against both silhouettes, then test every surrounding square. Leave space for the miss marker and interaction rim. |
+
 ## Handoff
 
 Append a case when a new observation changes the way the next creature should be drawn or tested. Include the original clue, the evidence for the cause, what was kept or rejected, the exact retest and anything still unresolved. Keep test setup failures separate from an art defect. Link the specific build in the batch review and carry unresolved work in the [backlog](../../ART-PRODUCTION-BACKLOG.md).
