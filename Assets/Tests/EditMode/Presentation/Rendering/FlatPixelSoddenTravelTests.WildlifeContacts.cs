@@ -12,8 +12,10 @@ namespace CavesOfOoo.Tests
         static void CheckContactTile(Tile tile, int row, int cel)
         {
             Assert.True(tile && tile.sprite);
-            Assert.AreEqual("wildlife_contacts", tile.sprite.texture.name);
-            Assert.AreEqual(new Rect(32 * cel, 32 * (WildlifeStrikeArt.Grove - row), 32, 32), tile.sprite.rect);
+            bool tall = row >= WildlifeStrikeArt.Viper;
+            int last = tall ? WildlifeStrikeArt.NightReed : WildlifeStrikeArt.Grove;
+            Assert.AreEqual(tall ? "wildlife_riposte" : "wildlife_contacts", tile.sprite.texture.name);
+            Assert.AreEqual(new Rect(32 * cel, 32 * (last - row), 32, 32), tile.sprite.rect);
             Assert.AreEqual(new Vector2(16, 16), tile.sprite.pivot);
             Assert.AreEqual(16, tile.sprite.pixelsPerUnit);
             Assert.AreEqual(TileFlags.None, tile.flags);
@@ -28,6 +30,32 @@ namespace CavesOfOoo.Tests
         [TestCase("CaveBat", "2.3", WildlifeStrikeArt.Bat)]
         [TestCase("GiantSpider", "6.5", WildlifeStrikeArt.Spider)]
         public void WildlifeContactTurnsOnlyTheAttackingBody(string id, string region, int row)
+            => CheckStrikeOwner(id, region, row);
+
+        [TestCase("Viper", "16.13", WildlifeStrikeArt.Viper)]
+        [TestCase("Viper", "11.3", WildlifeStrikeArt.FieldViper)]
+        [TestCase("Viper", "11.3", WildlifeStrikeArt.NightViper)]
+        [TestCase("SariSnake", "2.3", WildlifeStrikeArt.SariSnake)]
+        [TestCase("SariSnake", "11.3", WildlifeStrikeArt.FieldSnake)]
+        [TestCase("Scorpion", "16.13", WildlifeStrikeArt.Scorpion)]
+        [TestCase("Magpie", "11.3", WildlifeStrikeArt.Magpie)]
+        [TestCase("Reedfrog", "2.3", WildlifeStrikeArt.Reedfrog)]
+        [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.MarshReed)]
+        [TestCase("Reedfrog", "16.8", WildlifeStrikeArt.NightReed)]
+        public void WildlifeContactKeepsTheOriginalFieldStance(string id, string region, int row)
+        {
+            var prior = TurnManager.Active;
+            try
+            {
+                var clock = new TurnManager();
+                bool night = row is WildlifeStrikeArt.NightViper or WildlifeStrikeArt.NightReed;
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock, night ? 9010 : 3610);
+                CheckStrikeOwner(id, region, row);
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        void CheckStrikeOwner(string id, string region, int row)
         {
             zone = Attach("Overworld." + region + ".0");
             Add("Grass");
@@ -46,6 +74,11 @@ namespace CavesOfOoo.Tests
             var advance = StrikeClock(env);
             var sample = WildlifeSampler(paint);
             var pos = new Vector3Int(X, Zone.Height - 1 - Y, 0);
+            bool tall = row >= WildlifeStrikeArt.Viper;
+            bool east = row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Viper or
+                WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie;
+            bool turn = row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward or WildlifeStrikeArt.Magpie
+                or (>= WildlifeStrikeArt.Viper and <= WildlifeStrikeArt.FieldSnake);
             int step = 100000, tick = WorldClock.CurrentTick;
             for (int dy = -1; dy <= 1; ++dy)
             for (int dx = -1; dx <= 1; ++dx)
@@ -88,7 +121,7 @@ namespace CavesOfOoo.Tests
                             int hold = row == WildlifeStrikeArt.Hound ? 1 : 2;
                             CheckContactTile(paint.At(X, Y), row,
                                 EnvironmentSpriteRenderer.StrikeCel(row, hold, true, dx, dy,
-                                    dx < 0 || dx == 0 && row != WildlifeStrikeArt.Hound, out _));
+                                    dx < 0 || dx == 0 && !east, out _));
                         }
                         if (i != 0) advance(start + times[i]);
                         sample(++step);
@@ -99,14 +132,16 @@ namespace CavesOfOoo.Tests
                             Assert.False(env.NearbyMirrored(at, actor, pos));
                             continue;
                         }
-                        bool mirror = dx > 0 || dx == 0 && row == WildlifeStrikeArt.Hound;
+                        bool mirror = dx > 0 || dx == 0 && east;
                         int cel = EnvironmentSpriteRenderer.StrikeCel(row, i, hit, dx, dy, !mirror, out var offset);
-                        bool arc = dx != 0 && row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward;
-                        if (i == 0) Assert.AreEqual(!hit ? 5 : dy == 0 ? 0 :
+                        bool arc = dx != 0 && (tall || row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward);
+                        int shortReach = tall && dy != 0 ? dy < 0 ? 14 : 16 : 5;
+                        if (i == 0) Assert.AreEqual(!hit ? shortReach : dy == 0 ? 0 :
                             (dy < 0 ? 7 : 8) + (arc ? 3 : 0), cel);
-                        if (i == 2 && !hit) Assert.AreEqual(row <= WildlifeStrikeArt.Steward ? 13 : 2, cel);
-                        if (i == 4) Assert.AreEqual(row == WildlifeStrikeArt.Hound && dx < 0 ||
-                            row == WildlifeStrikeArt.Steward && dx > 0 ? 12 : 4, cel);
+                        if (tall && i == 1)
+                            Assert.AreEqual(!hit ? shortReach + 1 : dy == 0 ? 1 : dy < 0 ? 9 : dx == 0 ? 18 : 19, cel);
+                        if (i == 2 && !hit) Assert.AreEqual(tall || row <= WildlifeStrikeArt.Steward ? 13 : 2, cel);
+                        if (i == 4) Assert.AreEqual(turn && mirror != east ? 12 : 4, cel);
                         CheckContactTile(paint.At(X, Y), row, cel);
                         var expected = initial;
                         if (mirror) expected.SetColumn(0, -expected.GetColumn(0));
@@ -330,6 +365,39 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void WildlifeContactBakesEachFieldRowOnceWithoutActivatingOlderSheets()
+        {
+            var texture = Resources.Load<Texture2D>("Sprites/Live16x24/WildlifeProfiles/wildlife_riposte");
+            Assert.NotNull(texture);
+            Assert.AreEqual(640, texture.width);
+            Assert.AreEqual(320, texture.height);
+            Assert.AreEqual(FilterMode.Point, texture.filterMode);
+            Assert.AreEqual(1, texture.mipmapCount);
+            using (var art = new WildlifeStrikeArt())
+            using (var sample = new BodySample())
+            {
+                for (int row = WildlifeStrikeArt.Viper; row <= WildlifeStrikeArt.NightReed; ++row)
+                {
+                    Assert.IsNull(art.Frame(row, 0));
+                    art.Prepare(row);
+                    for (int i = 0; i < 20; ++i)
+                    {
+                        var tile = art.Frame(row, i);
+                        CheckContactTile(tile, row, i);
+                        Assert.True(art.IsContact(tile));
+                        Assert.True(sample.Read(tile.sprite));
+                        art.Prepare(row);
+                        Assert.AreSame(tile, art.Frame(row, i));
+                    }
+                    Assert.IsNull(art.Frame(row, 20));
+                }
+                Assert.IsNull(art.Frame(WildlifeStrikeArt.Grove, 0));
+                Assert.IsNull(art.Frame(WildlifeStrikeArt.Flight, 0));
+            }
+            Assert.True(texture);
+        }
+
+        [Test]
         public void WildlifeContactSkipsOtherCellsOfTheGroveSheet()
         {
             zone = Attach("Overworld.6.5.0");
@@ -382,14 +450,15 @@ namespace CavesOfOoo.Tests
 
             void CheckBounds()
             {
-                for (int row = WildlifeStrikeArt.Hound; row <= WildlifeStrikeArt.Grove; ++row)
+                for (int row = WildlifeStrikeArt.Hound; row <= WildlifeStrikeArt.NightReed; ++row)
                 {
                     art.Prepare(row);
                     for (int dx = -1; dx <= 1; ++dx)
                     for (int dy = -1; dy <= 1; ++dy)
                     {
                         if (dx == 0 && dy == 0) continue;
-                        bool west = dx < 0 || dx == 0 && row != WildlifeStrikeArt.Hound;
+                        bool west = dx < 0 || dx == 0 && row is not (WildlifeStrikeArt.Hound or
+                            WildlifeStrikeArt.Viper or WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie);
                         // Opening contact and the three short miss poses.
                         for (int i = -1; i <= 2; ++i)
                         {

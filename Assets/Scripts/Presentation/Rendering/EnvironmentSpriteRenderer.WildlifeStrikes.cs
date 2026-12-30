@@ -139,6 +139,8 @@ namespace CavesOfOoo.Rendering
         {
             offset = Vector3.zero;
             if (phase < 0 || phase > 4) return -1;
+            if (row >= WildlifeStrikeArt.Viper)
+                return RiposteCel(row, phase, hit, dx, dy, west, out offset);
             // The hound rests facing right, the steward facing left. Turn
             // the head through a three-quarter view before restoring either.
             if (phase == 4 && (row == WildlifeStrikeArt.Hound && dx < 0 ||
@@ -258,6 +260,45 @@ namespace CavesOfOoo.Rendering
             return phase < 2 ? 8 : 2;
         }
 
+        static bool RestsEast(int row) => row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Viper or
+            WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie;
+
+        // The resting snake and its regional variant can face opposite ways.
+        // Keep the standing pose and the existing idle sheet in that view.
+        static int RiposteCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
+        {
+            offset = Vector3.zero;
+            bool snake = row <= WildlifeStrikeArt.FieldSnake;
+            if (phase == 4 && (snake || row == WildlifeStrikeArt.Magpie) && west == RestsEast(row))
+                return 12;
+            if (phase >= 3) return phase;
+            // The short reach points high or low and leaves room for the
+            // traveler's rim. The last recovery is common to all three.
+            if (!hit) return phase == 2 ? 13 : (dy < 0 ? 14 : dy > 0 ? 16 : 5) + phase;
+            if (dy == 0) return phase;
+            if (phase == 2) return 2;
+            bool straight = dx == 0, high = dy < 0;
+            int back = west ? 1 : -1;
+            if (phase == 1)
+            {
+                if (high && !snake) offset.y = (row == WildlifeStrikeArt.Scorpion ? 1 : 3) / 16f;
+                return high ? 9 : straight ? 18 : 19;
+            }
+            // Put the tip exactly on the neighbor. In particular, the
+            // scorpion plants its pincers and sends only its hook overhead.
+            Vector2Int step = row switch
+            {
+                <= WildlifeStrikeArt.FieldSnake => new(0, -dy * (straight ? 3 : 4)),
+                WildlifeStrikeArt.Scorpion when straight => high ? new(2 * back, 2) : new(4 * back, -3),
+                WildlifeStrikeArt.Scorpion => new(2 * dx, -3 * dy),
+                WildlifeStrikeArt.Magpie when straight => high ? new(1, 4) : new(2, -4),
+                _ when straight => new(1, -dy),
+                _ => new(3 * dx, high ? 3 : -4)
+            };
+            offset = new Vector3(step.x, step.y, 0) / 16f;
+            return (straight ? 7 : 10) + (high ? 0 : 1);
+        }
+
         Tile StrikeFrame(StaticAfflictionBody body, bool free, out Vector3 offset)
         {
             offset = Vector3.zero;
@@ -277,7 +318,7 @@ namespace CavesOfOoo.Rendering
                 bool west = body.Watch.West;
                 if (body.StrikeRow >= WildlifeStrikeArt.Hound)
                 {
-                    west = dx < 0 || (dx == 0 && body.StrikeRow != WildlifeStrikeArt.Hound);
+                    west = dx < 0 || (dx == 0 && !RestsEast(body.StrikeRow));
                     body.StrikeMirror = !west;
                 }
                 // A stopped blow reaches the unhurt body but springs away

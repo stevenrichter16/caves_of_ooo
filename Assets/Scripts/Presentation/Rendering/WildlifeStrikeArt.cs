@@ -8,13 +8,15 @@ namespace CavesOfOoo.Rendering
     // eagle, portraits, body replacements and shared icon sheets stay independent.
     internal sealed class WildlifeStrikeArt : System.IDisposable
     {
-        const int Size = 32, Columns = 14, ProfileColumns = 10;
+        const int Size = 32, Columns = 20, ContactColumns = 14, ProfileColumns = 10;
         const string Folder = "Sprites/Live16x24/WildlifeProfiles/";
         internal const int Flight = 6;
         internal const int Hound = 7, Steward = 8, Lantern = 9, Bat = 10, Spider = 11, Grove = 12;
-        const int Rows = Grove + 1;
+        internal const int Viper = 13, FieldViper = 14, NightViper = 15, SariSnake = 16, FieldSnake = 17,
+            Scorpion = 18, Magpie = 19, Reedfrog = 20, MarshReed = 21, NightReed = 22;
+        const int Rows = NightReed + 1;
         readonly Tile[] cels = new Tile[Columns * Rows];
-        Texture2D profiles, bites;
+        Texture2D profiles, bites, ripostes;
 
         internal static int Row(string profile) => profile switch
         {
@@ -41,6 +43,16 @@ namespace CavesOfOoo.Rendering
                 "CaveBat" => Bat,
                 "GiantSpider" => Spider,
                 "GroveLanternMoth-Grove" => Grove,
+                "Viper" => Viper,
+                "Viper-Field" => FieldViper,
+                "Viper-Field-Night" => NightViper,
+                "SariSnake" => SariSnake,
+                "SariSnake-Field" => FieldSnake,
+                "Scorpion" => Scorpion,
+                "Magpie" => Magpie,
+                "Reedfrog" => Reedfrog,
+                "Reedfrog-Marsh" => MarshReed,
+                "Reedfrog-Marsh-Night" => NightReed,
                 _ => -1
             };
             if (row < 0) return -1;
@@ -49,10 +61,21 @@ namespace CavesOfOoo.Rendering
             if (source.pixelsPerUnit != 16 || source.pivot != rect.size * .5f) return -1;
             // Only the hovering row belongs to this owner's normal catalog
             // tile. Genuine fruit visits borrow other rows until the sip ends.
-            bool exact = row == Grove
-                ? tex.width == 192 && tex.height == 216 && rect == new Rect(176, 96, 16, 24)
-                : tex.width == 16 && tex.height == 16 && rect == new Rect(0, 0, 16, 16);
+            bool exact = row switch
+            {
+                Grove => tex.width == 192 && tex.height == 216 && rect == new Rect(176, 96, 16, 24),
+                Viper => Native(144, 96),
+                FieldViper or NightViper => PeatWorksPalette.MatchesCell(tex, rect, PeatWorksPalette.Adder),
+                FieldSnake => PeatWorksPalette.MatchesCell(tex, rect, PeatWorksPalette.Snake),
+                MarshReed or NightReed => PeatWorksPalette.MatchesCell(tex, rect, PeatWorksPalette.ReedFrog),
+                Scorpion => Native(80, 0),
+                SariSnake or Magpie or Reedfrog => Native(16, 0),
+                _ => tex.width == 16 && tex.height == 16 && rect == new Rect(0, 0, 16, 16)
+            };
             return exact ? row : -1;
+
+            bool Native(int width, int x) => tex.width == width && tex.height == 24 &&
+                rect == new Rect(x, 0, 16, 24);
         }
 
         // Bake a row once, outside the combat callback. No texture reads or
@@ -60,15 +83,17 @@ namespace CavesOfOoo.Rendering
         internal void Prepare(int row)
         {
             if ((uint)row >= Rows || cels[row * Columns]) return;
-            bool profile = row <= Flight;
-            var sheet = profile
-                ? (profiles ??= Resources.Load<Texture2D>(Folder + "wildlife_strikes"))
-                : (bites ??= Resources.Load<Texture2D>(Folder + "wildlife_contacts"));
-            int count = profile ? Flight + 1 : Rows - Hound;
-            int width = profile ? ProfileColumns : Columns;
-            int line = profile ? row : row - Hound;
+            var sheet = row switch
+            {
+                <= Flight => profiles ??= Resources.Load<Texture2D>(Folder + "wildlife_strikes"),
+                <= Grove => bites ??= Resources.Load<Texture2D>(Folder + "wildlife_contacts"),
+                _ => ripostes ??= Resources.Load<Texture2D>(Folder + "wildlife_riposte")
+            };
+            int count = row <= Flight ? Flight + 1 : row <= Grove ? Viper - Hound : Rows - Viper;
+            int width = row <= Flight ? ProfileColumns : row <= Grove ? ContactColumns : Columns;
+            int line = row <= Flight ? row : row <= Grove ? row - Hound : row - Viper;
             if (!sheet || sheet.width != width * Size || sheet.height != count * Size) return;
-            int frames = row switch { Flight => 6, Hound or Steward => Columns, _ => ProfileColumns };
+            int frames = row switch { Flight => 6, Hound or Steward or >= Viper => width, _ => ProfileColumns };
             for (int i = 0; i < frames; ++i)
             {
                 var rect = new Rect(i * Size, sheet.height - (line + 1) * Size, Size, Size);
@@ -87,7 +112,12 @@ namespace CavesOfOoo.Rendering
         internal Tile Frame(int row, int cel) => (uint)row < Rows && (uint)cel < Columns
             ? cels[row * Columns + cel] : null;
 
-        internal bool IsContact(Tile tile) => bites && tile && tile.sprite && tile.sprite.texture == bites;
+        internal bool IsContact(Tile tile)
+        {
+            if (!tile || !tile.sprite) return false;
+            var texture = tile.sprite.texture;
+            return texture && (texture == bites || texture == ripostes);
+        }
 
         public void Dispose()
         {

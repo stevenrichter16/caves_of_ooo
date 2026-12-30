@@ -10,12 +10,15 @@ from pathlib import Path
 from PIL import Image
 import aviary
 import amphibians
+import coils
 import fangs
 import maw
 import nocturne
+import pincers
 import talons
 import teeth
 import throat
+import waders
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / 'Assets/Resources/Sprites/Live16x24/WildlifeProfiles'
@@ -64,6 +67,43 @@ def encounters(take=None):
         for i, cel in enumerate(sequence):
             assert cel.mode == 'RGBA' and cel.size == (32, 32)
             assert set(cel.getchannel('A').tobytes()) == {0, 255}
+            output.paste(cel, (i * 32, row * 32))
+    return output
+
+
+def ripostes(take=None):
+    """Use the same ten resting cells as the field generator, including dusk."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    try:
+        from build import resident_bodies
+        sources = dict(resident_bodies())
+    finally:
+        sys.path.pop(0)
+    # Order matches WildlifeStrikeArt.Viper through NightReed. The short
+    # reaches have their own angles, including when no damage was dealt.
+    lineup = (
+        ('Viper', coils, 0),
+        ('Viper-Field', coils, 0),
+        ('Viper-Field-Night', coils, 0),
+        ('SariSnake', coils, 0),
+        ('SariSnake-Field', coils, 0),
+        ('Scorpion', pincers, 0),
+        ('Magpie', waders, 0),
+        ('Reedfrog', waders, 0),
+        ('Reedfrog-Marsh', waders, 0),
+        ('Reedfrog-Marsh-Night', waders, 0),
+    )
+    output = Image.new('RGBA', (20 * 32, len(lineup) * 32))
+    for row, (name, artist, choice) in enumerate(lineup):
+        native = sources[name]
+        assert native.size == (16, 24)
+        sequence = artist.frames(name, centered(native), choice if take is None else take)
+        assert len(sequence) == 20
+        for i, cel in enumerate(sequence):
+            assert cel.size == (32, 32) and cel.mode == 'RGBA'
+            assert set(cel.getchannel('A').tobytes()) == {0, 255}
+            x, y, right, bottom = cel.getbbox()
+            assert x > 0 and y > 0 and right < 32 and bottom < 32, (name, i)
             output.paste(cel, (i * 32, row * 32))
     return output
 
@@ -129,6 +169,7 @@ def main():
     if not args.bodies_only:
         write(OUT / 'wildlife_strikes.png', strikes(), args.check)
         write(OUT / 'wildlife_contacts.png', encounters(), args.check)
+        write(OUT / 'wildlife_riposte.png', ripostes(), args.check)
 
 
 if __name__ == '__main__':

@@ -89,6 +89,13 @@ namespace CavesOfOoo.Rendering
         internal static int LocalFrame(Rect rect)
             => ((int)rect.y/H*Columns+(int)rect.x/W)%Count;
 
+        // At dawn and dusk the two endpoint pages are mixed into one page.
+        // A same-sized crop from a smaller sheet must not alias a local frame.
+        internal static bool MatchesCell(Texture2D texture, Rect rect, int cell) =>
+            texture.width == Width && (texture.height == Height || texture.height == Height / 2) &&
+            rect.width == W && rect.height == H && rect.x % W == 0 && rect.y % H == 0 &&
+            LocalFrame(rect) == cell;
+
         private Sprite Frame(int slot)
         {
             if (sprites[slot]) return sprites[slot];
