@@ -169,6 +169,7 @@ namespace CavesOfOoo.Rendering
                 if (age >= end || !a.at.IsVisible || !a.at.Explored ||
                     a.launch != null && age < Approach && !ClearFlight(a.launch,a.at) ||
                     zone.GetEntityCell(a.actor) != a.from || !Body(a.actor,a.from)
+                    || eagle && a.kind == WildAttack.Miss && !RoomForWing(a.at)
                     || a.quarry != null && !AtMark(a.quarry,a.at,a.lethal)
                     || a.victim != null && (zone.GetEntityCell(a.victim) != a.at || !Body(a.victim,a.at)))
                     actions.RemoveAt(i);

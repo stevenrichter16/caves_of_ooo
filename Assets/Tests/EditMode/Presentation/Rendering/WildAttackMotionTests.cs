@@ -186,15 +186,15 @@ namespace CavesOfOoo.Tests
             layer.Present(now,true);
             Assert.Zero(layer.ShownCount);
             Assert.AreEqual(-1,FlatThreatCueLayer.Wing(bird,origin,out _));
-            var contact = WingOffset(bird,landing,side,hit ? 3 : 4);
+            var contact = WingOffset(bird,landing,side,dodge ? 6 : hit ? 3 : 4);
             contact += new Vector2(16*(landing.X-mark.X),24*(landing.Y-mark.Y));
-            Assert.AreEqual(-4*side,contact.x,"Keep the launch side even after crossing the mark");
-            Assert.AreEqual(hit ? -14 : dodge ? -6 : -21,contact.y,
+            Assert.AreEqual(dodge ? 0 : -4*side,contact.x,"Keep the launch side even after crossing the mark");
+            Assert.AreEqual(hit ? -14 : dodge ? 0 : -21,contact.y,
                 "Distinguish the hood, bare ground and an occupied miss");
             layer.Present(now+.12,true);
-            WingOffset(bird,landing,side,1);
+            WingOffset(bird,landing,side,dodge ? 7 : 1);
             layer.Present(now+.32,true);
-            WingOffset(bird,landing,side,5);
+            WingOffset(bird,landing,side,dodge ? 9 : 5);
             layer.Present(now+.41,true);
             Assert.False(FlatThreatCueLayer.HasPoses);
             Assert.AreEqual(-1,FlatThreatCueLayer.Wing(bird,landing,out _));
@@ -204,6 +204,78 @@ namespace CavesOfOoo.Tests
                 "A visible return to rest must release the flight record in that same sample");
             Assert.AreSame(landing,zone.GetEntityCell(bird));
             Assert.AreEqual(after,player.GetStatValue("Hitpoints"));
+        }
+
+        [TestCase(-1,-1)] [TestCase(0,-1)] [TestCase(1,-1)]
+        [TestCase(-1, 0)]                  [TestCase(1, 0)]
+        [TestCase(-1, 1)] [TestCase(0, 1)] [TestCase(1, 1)]
+        public void EmptyStoopClearsTheQuarryAndTwoNeighbors(int dx, int dy)
+        {
+            var bird = Predator("SkySari",10);
+            var player = fixture.Target(14,10);
+            var mark = zone.GetEntityCell(player);
+            var stoop = bird.GetPart<StoopPart>();
+            var rng = new DiveRolls();
+            Assert.True(stoop.TryAct(player,zone,rng,true));
+            Assert.True(stoop.AdvancePending(zone,rng));
+            layer.Present(.1,true);
+            layer.Present(.35,true);
+            int hp = player.GetStatValue("Hitpoints");
+            Assert.True(zone.MoveEntity(player,14+dx,10+dy));
+            var first = fixture.Factory.CreateEntity("SariSnake");
+            var other = fixture.Factory.CreateEntity("SariSnake");
+            first.ID = "near-snake";
+            other.ID = "second-snake";
+            // Close both flanks on the west step. On north the bird must
+            // cross the clear west tile before rising to the northwest.
+            bool west = dx == -1 && dy == 0;
+            Assert.True(zone.AddEntity(first,west ? 14 : 15,dx == 1 && dy == -1 ? 10 : 9));
+            Assert.True(zone.AddEntity(other,dx == 1 && dy == 1 ? 14 : 15,11));
+            Assert.True(stoop.AdvancePending(zone,rng));
+            var now = Time.unscaledTimeAsDouble;
+            var landing = zone.GetEntityCell(bird);
+            Assert.AreEqual(hp,player.GetStatValue("Hitpoints"));
+            Assert.AreNotSame(mark,landing);
+            var neighbors = new[] { player, first, other };
+            foreach (var neighbor in neighbors)
+                Assert.AreSame(neighbor,zone.GetEntityCell(neighbor).GetTopVisibleObject());
+            for (int ms = 0; ms < 380; ms += 5)
+            {
+                layer.Present(now + ms/1000.0,true);
+                int cel = ms < 94 ? 6 : ms < 176 ? 7 : ms < 297 ? 8 : 9;
+                var p = WingOffset(bird,landing,1,cel);
+                foreach (var neighbor in neighbors)
+                {
+                    var cell = zone.GetEntityCell(neighbor);
+                    float x = p.x + (landing.X-cell.X)*16;
+                    float y = p.y + (landing.Y-cell.Y)*24;
+                    // The 12 by 18 ink envelope must leave a background
+                    // pixel even against a completely opaque neighboring tile.
+                    Assert.True(Mathf.Abs(x) >= 15 || Mathf.Abs(y) >= 23,
+                        $"Crowded pose {cel} at {ms} ms versus {neighbor.ID}");
+                }
+            }
+            layer.Present(now+.40,true);
+            Assert.False(FlatThreatCueLayer.HasPoses);
+            Assert.AreSame(landing,zone.GetEntityCell(bird));
+            Assert.AreEqual(hp,player.GetStatValue("Hitpoints"));
+        }
+
+        [Test]
+        public void EmptyStoopEndsIfAnotherAnimalTakesTheMark()
+        {
+            var bird = Predator("SkySari",13);
+            var mark = zone.GetCell(14,10);
+            WildAttackHooks.Emit(bird,mark,WildAttack.Miss);
+            var now = Time.unscaledTimeAsDouble;
+            layer.Present(now,true);
+            WingOffset(bird,zone.GetEntityCell(bird),1,6);
+            var replacement = Predator("SariSnake",14);
+            layer.Present(now+.035,true);
+            Assert.False(FlatThreatCueLayer.HasPoses);
+            Assert.True(zone.RemoveEntity(replacement));
+            layer.Present(now+.10,true);
+            Assert.False(FlatThreatCueLayer.HasPoses);
         }
 
         [TestCase(false)]

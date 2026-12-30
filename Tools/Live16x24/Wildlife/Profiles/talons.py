@@ -234,6 +234,49 @@ EAGLE_POSES = (
 )
 
 
+# Empty ground lets the claws fold up. Keep the bright edge of the
+# short outer wing separate from the far wrist and the gripping toes.
+# The full spread above the warning and over an occupied mark is unchanged.
+EMPTY_RETURN = (
+    # Close over the mark, with both fists clear of the breast.
+    (10, 7,
+        "kk.....kk/kmpk..kck/kkppkkcck/.kcmppkkkk/"
+        "kkctkmpsspk/kcttkmppkkk/ktttkpkrkgyk/"
+        ".kttkmpmpkyk/kctttkmppk.b/.ktctkpppk.k/"
+        ".kktkkpmmk/.kmtkmcyyyk/.kckkkykyyk/"
+        ".kyyk.kybk/.kbk..kkk/..k"),
+    # Drive the near wrist down. The far foot folds up behind it.
+    (10, 7,
+        ".....kkkkk/....kmpsspk/..kkkmppkkk/.kctkpkrkgyk/"
+        ".kttkmpmpkyk/..kkkmpppk.b/.kmppkpspk.k/"
+        ".kppckpppk/kmmpctkpmk/kmpctkkpyk/kctctkcyyk/"
+        "ktctkykkyk/kttkkbk.kk/ktkk.k/kk"),
+    # Recover the primaries above the shoulder, feet under the chest.
+    (10, 6,
+        "kk/kmpk...kk/.kmppkkck/.kkmppkck/"
+        "kctkmppkkk/.kttkmpsspk/.kctkmppkkk/"
+        ".kttkpkrkgyk/kkctkppmpkyk/kmkctkmppk.b/"
+        ".kcttkpppk.k/..ktkkmmpk/...kkpmyk/"
+        "....ykcyyk/....kk.kbk/........k"),
+    # Drop the near foot and open a dark wedge below the pale shoulder.
+    (10, 8,
+        ".....kkkkk/....kmpsspk/.kkkkmppkkk/kcttkpkrkgyk/"
+        "ktttkmpmpkyk/.kkttkmppk.b/..kmpkpspk.k/"
+        ".kmpmkpppk/.kmpctkpmk/kmppctktck/kmcttkmpmk/"
+        "kcttkkcyyk/ktkkbykkygk/kk..kk.kkbk/.........k"),
+)
+
+def empty_return():
+    poses = []
+    for x, y, pixels in EMPTY_RETURN:
+        cel = Cel(SKY)
+        cel.paint(x, y, pixels)
+        left, top, right, bottom = cel.image.getbbox()
+        assert left >= 10 and right <= 22 and top >= 6 and bottom <= 24
+        poses.append(cel.image)
+    return poses
+
+
 def flight():
     # Airborne only during the existing marked stoop. The leading toe on the
     # fourth drawing is (20,25). On the fifth, the empty fist stays above it.
@@ -244,7 +287,7 @@ def flight():
         ("glide","flare","stare",14,9,"drop","drop_far","air","rise"),
         ("glide","fan","stare",14,10,"fist","fist_far","lift","rear"),
         ("bank","bank","watch",13,7,"pass","fist_far","bank","bank"),
-    )]
+    )] + empty_return()
 
 
 # The tail is a counterweight. In the flat snap it uncoils backwards.

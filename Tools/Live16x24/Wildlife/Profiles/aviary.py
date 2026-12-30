@@ -39,8 +39,8 @@ SKY_SARI = (
     ),
 )
 
-# K2. BrocchiniaSentinel. D0 Sentinel, original brocchinia_sentinel.png,
-# Proportions row 2 center. The near forefoot stays free of the farther toes.
+# K34. The taper stays low and the lifted brow leads into one clear elbow.
+# The far foreleg is hidden. The visible heel and toe hold row 14.
 BROCCHINIA_SENTINEL = (
     {
         "k": "161914", "d": "36472b", "t": "663d2d", "m": "839746",
@@ -53,15 +53,15 @@ BROCCHINIA_SENTINEL = (
         "................",
         "...........kkk..",
         ".........kkppmk.",
-        "........kpmkyakk",
-        "k......kmtmkkmmk",
-        "kp...kkptmdffmk.",
-        ".kpkkppmtmkkkk..",
-        ".kpmtpmmdk......",
-        "..kmpptmmdkmk...",
-        "...ktmkdkmk.mk..",
-        "..kpmk..kpmk.km.",
-        "..k.mmk..k.mk.k.",
+        "........kpmkyykk",
+        ".......kppmkammk",
+        ".....kkppmtfffk.",
+        "...kkppptmdkkk..",
+        ".kkpppmmdpmk....",
+        "kpppmpmkppk.....",
+        ".kkktpkkpk......",
+        "...kpk..kppk....",
+        "..kmpmk..kmpmk..",
         "................",
     ),
 )
@@ -79,10 +79,17 @@ LANDMARKS = {
         "near_claw": (14, 15), "middle_claw": (10, 15), "far_claw": (7, 15),
     },
     "brocchinia_sentinel": {
-        "eye": (12, 6), "snout": (15, 7), "chin": (14, 8),
-        "jaw_hinge": (10, 8), "shoulder": (8, 10), "hip": (5, 10),
-        "tail_root": (4, 10), "tail_tip": (0, 7),
-        "hind_pad": (4, 14), "fore_pad": (11, 14), "far_fore_pad": (14, 14),
+        "eye": (12, 6),
+        "snout": (15, 7),
+        "chin": (13, 8),
+        "jaw_hinge": (10, 8),
+        "shoulder": (9, 10),
+        "hip": (5, 11),
+        "tail_root": (4, 10),
+        "tail_tip": (0, 11),
+        "elbow": (8, 12),
+        "hind_pad": (4, 14),
+        "fore_pad": (11, 14),
     },
 }
 

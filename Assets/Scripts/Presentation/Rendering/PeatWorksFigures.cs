@@ -61,21 +61,21 @@ namespace CavesOfOoo.Rendering
 
         private static readonly string[] Maw =
         {
-            ".......###.###..",
-            "......#gfy#gyg#.",
-            ".....#oy#yooy#o#",
-            "....#gro#grbr#r#",
-            "...#boryrroorrg#",
-            "..#ygrroobroyyy#",
-            ".#yogrroggffffg#",
-            ".#rfgob#fkkkfk..",
-            "#ogorbb#kkdk#...",
-            "#rrbrr#kkddk#...",
-            "#ogborr#kdddrgo#",
-            ".#rrgrboryffffg#",
-            ".#broo#rrrooor#.",
-            ".#rr#.#or#.rb#..",
-            "#gyo#.#gy##go#.."
+            "......####.###..",
+            ".....#gyfy#gyy#.",
+            "....#ooy#ogoy#o#",
+            "..##grry#oroy#r#",
+            ".#ygooorrroyyog#",
+            ".#gorrogyyffyyg#",
+            "#oggooyf######f#",
+            "#orbyo#f##kk##..",
+            "#or#go#kk#####..",
+            ".#r#go#kddk###.#",
+            ".#g#ro#rroygyyf#",
+            ".#o#rrogyyfffy#.",
+            "..#ro##orr####..",
+            ".#go#.#gr#.#r#..",
+            "#gyo#.#gy#.#gy#."
         };
 
         private static readonly string[] Bands =

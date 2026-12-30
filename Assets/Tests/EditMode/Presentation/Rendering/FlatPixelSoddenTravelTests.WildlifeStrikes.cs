@@ -94,39 +94,51 @@ namespace CavesOfOoo.Tests
                 var before = SavedAnimal(animal);
                 var defender = SavedAnimal(target);
                 int version = zone.EntityVersion;
-                float reach = 0;
+                bool high = dy < 0;
+                bool straight = dx == 0;
+                if (dx != 0 && dy != 0)
+                {
+                    foreach (var c in new[] { zone.GetCell(X + dx,Y), zone.GetCell(X,Y + dy) })
+                        c.Explored = c.IsVisible = true;
+                }
                 foreach (bool hit in new[] { true, false })
                 {
                     EntityVisualHooks.EmitAttack(animal, target, zone);
                     if (hit) EntityVisualHooks.EmitDamage(target, animal, zone, 3, false);
                     double start = Time.unscaledTimeAsDouble;
                     sample(++step);
-                    CheckStrikeTile(paint.At(X, Y), row, !hit ? 5 : dy < 0 ? 7 : dy > 0 ? 8 : 0);
+                    int[] cells = (hit, dy, straight) switch
+                    {
+                        (false, 0, _) => new[] { 5, 6, 13 },
+                        (false, -1, _) => new[] { 14, 15, 13 },
+                        (false, _, _) => new[] { 16, 17, 13 },
+                        (true, 0, _) => new[] { 0, 1, 2 },
+                        (true, -1, true) => new[] { 7, 9, 25 },
+                        (true, 1, true) => new[] { 8, 18, 26 },
+                        (true, -1, false) => new[] { 21, 23, 27 },
+                        _ => new[] { 22, 24, 28 }
+                    };
+                    CheckStrikeTile(paint.At(X, Y), row, cells[0]);
                     var matrix = StrikeMatrix(paint);
                     CheckStrikeSide(matrix, west, $"Contact {id} ({dx},{dy}) hit={hit}");
                     Assert.AreSame(rest.sprite, env.DisclosedBody(animal, from), "Blade entry needs the unpadded body");
                     Assert.AreSame(ground, paint.GroundAt(X, Y));
                     Assert.AreSame(footing, paint.DecorationAt(X, Y));
-                    if (dy != 0)
-                    {
-                        bool tuck = !hit && dy > 0 && dx == 0 && row >= 3;
-                        Assert.Greater(matrix.m13 * (tuck ? 1 : -dy), 0);
-                        Assert.Greater(matrix.m03 * (dx == 0 ? -side : side), 0);
-                        Assert.AreEqual(Mathf.Round(matrix.m03 * 16), matrix.m03 * 16);
-                        Assert.AreEqual(Mathf.Round(matrix.m13 * 16), matrix.m13 * 16);
-                        if (hit) reach = Mathf.Abs(matrix.m13);
-                        else Assert.Less(Mathf.Abs(matrix.m13), reach, "A miss stops short of the defender");
-                    }
-                    else if (!hit)
-                        Assert.AreEqual(-side, matrix.m03 * 16, "Reserve a pixel beside the miss cue");
+                    int x = hit && dy > 0 && row == WildlifeStrikeArt.Sentinel ? 2 * dx : 0;
+                    int y = !hit || dy == 0 || row == WildlifeStrikeArt.Sentinel ? 0 :
+                        !high ? -2 : row is WildlifeStrikeArt.Singer or WildlifeStrikeArt.Glass ? 2 : 0;
+                    Assert.AreEqual(x, matrix.m03 * 16);
+                    Assert.AreEqual(y, matrix.m13 * 16);
                     for (int i = 0; i < times.Length; ++i)
                     {
                         Assert.True(advance(start + times[i]), $"Missing transition at {times[i]} s");
                         sample(++step);
                         CheckStrikeSide(StrikeMatrix(paint), west, "Withdrawal");
                         if (i == 4) Assert.AreSame(rest, paint.At(X, Y));
-                        else CheckStrikeTile(paint.At(X, Y), row,
-                            hit && dy < 0 && i < 2 ? 9 : i == 0 && !hit ? 6 : i + 1);
+                        else CheckStrikeTile(paint.At(X, Y), row, i < 2 ? cells[i + 1] : i + 1);
+                        var pose = StrikeMatrix(paint);
+                        Assert.AreEqual(i == 0 ? x : 0, pose.m03 * 16, "Hold the working end for one beat");
+                        Assert.AreEqual(i == 0 ? y : 0, pose.m13 * 16, "No extra travel in recovery");
                     }
                     Assert.AreEqual(Vector3.zero, env.TileActorOffset(animal, from, out _, out _));
                     Assert.AreEqual(0f, StrikeMatrix(paint).m03);
@@ -147,6 +159,8 @@ namespace CavesOfOoo.Tests
             Add("Grass");
             var animal = Add("SummitSinger");
             var player = Add("Player", X + dx, Y + dy);
+            foreach (var c in new[] { zone.GetCell(X + dx,Y), zone.GetCell(X,Y + dy) })
+                c.IsVisible = c.Explored = true;
             var render = animal.GetPart<RenderPart>();
             render.VisualFacing = dx < 0 ? Face.East : Face.West;
             using var paint = new Paint(world, zone);
@@ -183,7 +197,7 @@ namespace CavesOfOoo.Tests
                 EntityVisualHooks.EmitDamage(player, animal, zone, 1, false);
                 CheckRim(); // Refresh runs before the environment's LateUpdate.
                 var contact = paint.At(X, Y);
-                CheckStrikeTile(contact, 2, dy < 0 ? 7 : 8);
+                CheckStrikeTile(contact, 2, dy < 0 ? 21 : 22);
                 Assert.AreNotEqual(origin, rim.transform.position);
                 Assert.False(lids.HasTile(pos));
                 paint.Renderer.MarkDirty();
@@ -537,11 +551,13 @@ namespace CavesOfOoo.Tests
                 for (int dy = -1; dy <= 1; dy++)
                 {
                     if (dx == 0 && dy == 0) continue;
-                    for (int phase = -1; phase <= 2; phase++)
+                    foreach (bool open in new[] { false, true })
+                    foreach (bool hit in new[] { true, false })
+                    for (int phase = 0; phase < (hit ? 2 : 3); phase++)
                     {
-                        bool hit = phase < 0;
-                        int cel = EnvironmentSpriteRenderer.StrikeCel(row, Mathf.Max(0, phase), hit, dx, dy,
-                            false, out var offset);
+                        if (open && (!hit || dx == 0 || dy == 0)) continue;
+                        int cel = EnvironmentSpriteRenderer.StrikeCel(row, phase, hit, dx, dy,
+                            false, out var offset, open);
                         Assert.True(tip.Read(art.Frame(row, cel).sprite));
                         int x0 = Mathf.RoundToInt(16*offset.x) - 8 - 16*dx;
                         int y0 = Mathf.RoundToInt(16*offset.y) - 4 + 24*dy;
@@ -552,9 +568,10 @@ namespace CavesOfOoo.Tests
                             if (tip.Pixel(x, y).a == 0) continue;
                             if (hit)
                             {
-                                // The last four columns contain the reaching toe,
-                                // throat, lip or palm. A stray wing cannot pass.
-                                if (x < tip.Right - 3) continue;
+                                // Test the reaching end on the relevant axis. A wing
+                                // or the trailing foot cannot substitute for the tip.
+                                if (dx != 0 && x < tip.Right - 3) continue;
+                                if (dy < 0 && y < tip.Crown - 3 || dy > 0 && y > tip.Foot + 3) continue;
                                 if (hurt.Pixel(x+x0, y+y0).a > 0) ++forward;
                                 if (hurt.Pixel(15-x-x0, y+y0).a > 0) ++reflected;
                                 continue;
@@ -577,12 +594,55 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(-1, -1, 10, 20, 27)]
+        [TestCase(1, 1, 11, 19, 28)]
+        public void WildlifeStrikeFoldsBesideHiddenFlankAndReleasesOnArmor(
+            int dx, int dy, int reach, int press, int release)
+        {
+            zone = Attach("Overworld.2.3.0");
+            Add("Grass");
+            var animal = Add("SummitSinger");
+            var player = Add("Player", X + dx, Y + dy);
+            var side = zone.GetCell(X + dx, Y);
+            var corner = zone.GetCell(X, Y + dy);
+            side.Explored = side.IsVisible = corner.Explored = corner.IsVisible = true;
+            using var paint = new Paint(world, zone);
+            var env = BindStrikes(paint);
+            var sample = WildlifeSampler(paint);
+            var advance = StrikeClock(env);
+            int step = 300000;
+            foreach (bool hurt in new[] { false, true })
+            {
+                side.IsVisible = false;
+                EntityVisualHooks.EmitAttack(animal, player, zone);
+                EntityVisualHooks.EmitMeleeContact(animal, player, zone);
+                if (hurt) EntityVisualHooks.EmitDamage(player, animal, zone, 2, false);
+                double now = Time.unscaledTimeAsDouble;
+                sample(++step);
+                CheckStrikeTile(paint.At(X,Y), WildlifeStrikeArt.Singer, reach);
+                Assert.True(advance(now + .073));
+                sample(++step);
+                CheckStrikeTile(paint.At(X,Y), WildlifeStrikeArt.Singer, hurt ? press : release);
+                Assert.True(advance(now + .312));
+                sample(++step);
+            }
+            side.IsVisible = true;
+            EntityVisualHooks.EmitAttack(animal, player, zone);
+            EntityVisualHooks.EmitDamage(player, animal, zone, 2, false);
+            sample(++step);
+            CheckStrikeTile(paint.At(X,Y), WildlifeStrikeArt.Singer, dy < 0 ? 21 : 22);
+            corner.Explored = false;
+            Assert.True(advance(Time.unscaledTimeAsDouble + .073));
+            sample(++step);
+            CheckStrikeTile(paint.At(X,Y), WildlifeStrikeArt.Singer, press);
+        }
+
         [Test]
         public void WildlifeStrikeReusesPreparedCellsAndReleasesOnlyItsOwnObjects()
         {
             var texture = Resources.Load<Texture2D>("Sprites/Live16x24/WildlifeProfiles/wildlife_strikes");
             Assert.NotNull(texture);
-            Assert.AreEqual(320, texture.width);
+            Assert.AreEqual(928, texture.width);
             Assert.AreEqual(224, texture.height);
             Assert.AreEqual(FilterMode.Point, texture.filterMode);
             Assert.AreEqual(1, texture.mipmapCount);
@@ -596,7 +656,7 @@ namespace CavesOfOoo.Tests
                 for (int row = 0; row <= WildlifeStrikeArt.Flight; ++row)
                 {
                     if (row < WildlifeStrikeArt.Flight) art.Prepare(row);
-                    int count = row == WildlifeStrikeArt.Flight ? 6 : 10;
+                    int count = row == WildlifeStrikeArt.Flight ? 10 : 29;
                     for (int cel = 0; cel < count; ++cel)
                     {
                         var tile = art.Frame(row, cel);

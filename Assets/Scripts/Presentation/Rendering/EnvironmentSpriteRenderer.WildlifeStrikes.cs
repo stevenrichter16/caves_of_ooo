@@ -85,12 +85,12 @@ namespace CavesOfOoo.Rendering
             for (int i = strikes.Count - 1; i >= 0; --i)
             {
                 var s = strikes[i];
-                if (s.Row < WildlifeStrikeArt.Hound) continue;
                 if (s.From.X == x && s.From.Y == y && StillVisible(s))
                     return s.To.Y > y ? 11 : -11;
-                // The bird and frog also roll a second natural hand. A
-                // landed first or second hand can coexist with a gray dash.
-                bool paired = s.Row is >= WildlifeStrikeArt.Viper and <= WildlifeStrikeArt.NightViper
+                // A landed hand can coexist with a gray dash for the
+                // other roll, including the second bite of a Maw-Toad.
+                bool paired = s.Row is WildlifeStrikeArt.Maw or WildlifeStrikeArt.MarshMaw or WildlifeStrikeArt.Glass
+                    or >= WildlifeStrikeArt.Viper and <= WildlifeStrikeArt.NightViper
                     or >= WildlifeStrikeArt.Scorpion and <= WildlifeStrikeArt.NightReed
                     or >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin;
                 if ((!s.Landed || paired) && s.To.X == x && s.To.Y == y &&
@@ -145,8 +145,8 @@ namespace CavesOfOoo.Rendering
             bool openCorner = false)
         {
             offset = Vector3.zero;
-            if (phase < 0 || phase > 4) return -1;
-            if (row >= WildlifeStrikeArt.Grazer)
+            if (phase < 0 || phase > 4 || row is < 0 or WildlifeStrikeArt.Flight) return -1;
+            if (row is < WildlifeStrikeArt.Flight or >= WildlifeStrikeArt.Grazer)
                 return FollowThroughCel(row, phase, hit, dx, dy, west, openCorner, out offset);
             if (row >= WildlifeStrikeArt.Viper)
                 return RiposteCel(row, phase, hit, dx, dy, west, out offset);
@@ -155,45 +155,7 @@ namespace CavesOfOoo.Rendering
             if (phase == 4 && (row == WildlifeStrikeArt.Hound && dx < 0 ||
                                row == WildlifeStrikeArt.Steward && dx > 0)) return 12;
             if (phase >= 3) return phase;
-            if (row >= WildlifeStrikeArt.Hound)
-                return ContactCel(row, phase, hit, dx, dy, west, out offset);
-            int side = west ? -1 : 1;
-            if (!hit)
-            {
-                // A miss has a short drawing of its own. The outline and the
-                // traveler's miss indicator each need space at the cell edge.
-                int shortCel = phase < 2 ? 5 + phase : 2;
-                if (dy == 0)
-                {
-                    offset.x = -side / 16f;
-                    return shortCel;
-                }
-                int aim = dx == 0 ? -4*side : dx;
-                // A southward miss by a low amphibian tucks its feet. Its
-                // resting toes already reach the next tile's hood line.
-                int lift = dy < 0 ? row switch { 0 => 3, 1 => 5, 2 => 4, 5 => 7, _ => 5 }
-                         : dx != 0 ? -2
-                         : row switch { 0 or 1 => -2, 2 => -3, 5 => 2, _ => 1 };
-                float recoil = phase == 0 ? 1 : phase == 1 ? .75f : .5f;
-                offset = new Vector3(Mathf.Round(aim*recoil),Mathf.Round(lift*recoil),0) / 16f;
-                if (lift > 0 && dy > 0) offset.y = lift / 16f;
-                return shortCel;
-            }
-            if (dy == 0) return phase;
-
-            // Register the authored tip against the leading edge of the
-            // neighboring cell. The eagle lifts a talon much higher than the
-            // glass frog can lift its web, and their low strikes differ too.
-            bool straight = dx == 0;
-            int x = straight ? -side * 9 : dx * 3;
-            int y = dy < 0 ? row switch { 0 or 1 => -8, 2 => straight ? -6 : -7, _ => straight ? -10 : -11 }
-                            : row switch { 0 => 7, 1 => 8, 2 => straight ? 11 : 12,
-                                5 => straight ? 5 : 6, _ => straight ? 6 : 7 };
-            float amount = phase == 0 ? 1f : phase == 1 ? .72f : .30f;
-            offset = new Vector3(Mathf.Round(x * amount), -Mathf.Round(y * amount), 0) / 16f;
-            if (phase == 2) return dy < 0 ? 9 : 2;
-            if (phase == 1) return dy < 0 ? 9 : 1;
-            return dy < 0 ? 7 : 8;
+            return ContactCel(row, phase, hit, dx, dy, west, out offset);
         }
 
         // The attack drawings face left. Only the attacking tile and its
@@ -273,15 +235,15 @@ namespace CavesOfOoo.Rendering
             WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie or WildlifeStrikeArt.FieldGrazer or
             WildlifeStrikeArt.NightGrazer or WildlifeStrikeArt.Stalker or WildlifeStrikeArt.Gecko;
 
-        // These drawings face left for a lateral contact, with separate
-        // foreshortened views for the high, low and diagonal reaches. The
-        // second beat closes the jaw or flattens the palm against the target.
+        // Each approach has a dedicated contact, compression and release.
+        // The summit and bank profiles turn with their own standing view.
+        // The older idle sheets keep their stance while the attack turns.
         static int FollowThroughCel(int row, int phase, bool hit, int dx, int dy, bool west, bool openCorner,
             out Vector3 offset)
         {
             offset = Vector3.zero;
             bool frontal = row is >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin;
-            if (phase == 4 && !frontal && west == RestsEast(row)) return 12;
+            if (phase == 4 && row >= WildlifeStrikeArt.Grazer && !frontal && west == RestsEast(row)) return 12;
             if (phase >= 3) return phase;
             if (!hit) return phase == 2 ? 13 : (dy < 0 ? 14 : dy > 0 ? 16 : 5) + phase;
             if (dy == 0) return phase;
@@ -291,6 +253,11 @@ namespace CavesOfOoo.Rendering
             if (phase == 2) return (straight ? 25 : 27) + (high ? 0 : 1);
             Vector2Int step = row switch
             {
+                // Compensate for the two-pixel margin drawn into the toe
+                // or wrist. The rear foot stays on its original bank.
+                WildlifeStrikeArt.Sentinel => new(high ? 0 : 2 * dx, 0),
+                WildlifeStrikeArt.Singer or WildlifeStrikeArt.Glass => new(0, high ? 2 : -2),
+                < WildlifeStrikeArt.Flight => new(0, high ? 0 : -2),
                 <= WildlifeStrikeArt.NightGrazer when straight => new(0, high ? 7 : -3),
                 <= WildlifeStrikeArt.NightGrazer => new(4 * dx, -4 * dy),
                 WildlifeStrikeArt.Stalker or WildlifeStrikeArt.Gecko => new(2 * dx, -dy * (straight ? 3 : 5)),
@@ -402,15 +369,17 @@ namespace CavesOfOoo.Rendering
                 }
                 // A stopped blow reaches the unhurt body but springs away
                 // without the clamp. A damaging second hand keeps the clamp.
-                bool stopped = body.StrikeRow >= WildlifeStrikeArt.Hound && s.Landed && !s.Hit;
+                bool stopped = s.Landed && !s.Hit;
                 int phase = stopped && s.Phase == 1 ? 2 : s.Phase;
                 // Only spread the jaw or palm when both flanking cells are
                 // in view and free of other bodies. Recheck on the press.
-                bool open = body.StrikeRow >= WildlifeStrikeArt.Grazer && phase < 2 &&
+                bool open = body.StrikeRow is < WildlifeStrikeArt.Flight or >= WildlifeStrikeArt.Grazer &&
+                    phase < 2 &&
                     (s.Hit || stopped) && dx != 0 && dy != 0 &&
                     !Crowded(s.From, s.From.X, s.To.Y) && !Crowded(s.From, s.To.X, s.From.Y);
                 int cel = StrikeCel(body.StrikeRow, phase, s.Hit || stopped, dx, dy, west, out offset, open);
-                if (body.StrikeRow >= WildlifeStrikeArt.Viper && phase == 0 && dy != 0 &&
+                if (body.StrikeRow is < WildlifeStrikeArt.Flight or >= WildlifeStrikeArt.Viper &&
+                    phase == 0 && dy != 0 &&
                     s.Hit && !s.Lethal && s.Target.HasTag("Player"))
                 {
                     int step = (int)(s.Started * AfflictionPose.StepsPerSecond);

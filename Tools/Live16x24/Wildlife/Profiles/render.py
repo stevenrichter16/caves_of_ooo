@@ -11,13 +11,17 @@ from PIL import Image
 import aviary
 import amphibians
 import coils
+import croak
 import fangs
 import graze
+import hands
 import maw
 import nocturne
 import pincers
 import pool
 import pounce
+import rake
+import sentry
 import talons
 import teeth
 import throat
@@ -152,22 +156,32 @@ def follow_through(take=None):
 
 
 def strikes(choice=None):
-    # The three takes are preserved as editable drawings. Ship one row per
-    # owner and one for the separate airborne Stoop action.
-    output = Image.new('RGBA', (320, 224))
+    # Keep the three original ten-pose side studies accessible. The
+    # selected take also has distinct advances and returns for each line.
+    width = 29 if choice is None else 10
+    output = Image.new('RGBA', (32 * width, 224))
     for row, (name, body) in enumerate(BODIES.items()):
-        draw = (talons if row < 2 else maw if row in (3, 4) else throat).frames
-        # The glass frog reaches with both hands, keeping the heart in view.
-        take = choice if choice is not None else int(name == 'glasspane_frog')
-        sequence = draw(name, centered(body), take)
-        assert len(sequence) == 10
-        for i, cel in enumerate(sequence):
-            assert cel.size == (32,32) and cel.mode == 'RGBA'
-            output.paste(cel, (32*i,32*row))
+        rest = centered(body)
+        if row in (3, 4):
+            cels = maw.frames(name, rest, choice or 0)[:width]
+        elif choice is not None:
+            cels = (talons if row < 2 else throat).frames(name, rest, choice)
+        elif row < 2:
+            cels = (rake if row == 0 else sentry).attacks()
+        else:
+            base = throat.frames(name, rest, int(row == 5))
+            cels = (croak if row == 2 else hands).attacks(rest, base)
+        assert len(cels) == width
+        for i in range(width):
+            cel = cels[i]
+            assert cel.size == (32, 32) and cel.mode == 'RGBA'
+            x, y, right, bottom = cel.getbbox()
+            assert x > 0 and y > 0 and right < 32 and bottom < 32, (name, i)
+            output.paste(cel, (32*i, 32*row))
     flight = talons.flight()
-    assert len(flight) == 6
+    assert len(flight) == 10
     for i, cel in enumerate(flight):
-        output.paste(cel, (32*i,192))
+        output.paste(cel, (32*i, 192))
     return output
 
 

@@ -112,6 +112,38 @@ namespace CavesOfOoo.Rendering
         static double EagleDuration(WildAttack kind, Cell from, Cell mark, Cell launch, bool poised) =>
             BreakAway(kind,from,mark) ? .4 : .38 + (LateApproach(kind,launch,poised) ? Approach : 0);
 
+        static bool RoomForWing(Cell cell)
+        {
+            if (cell is not { IsVisible:true, Explored:true }) return false;
+            var other = cell.GetTopVisibleObject();
+            return other == null || !cell.ShowsOccupant(other) ||
+                !other.HasTag("Creature") && !other.HasTag("Player");
+        }
+
+        // Start over the vacated mark. Bank back through a visible, open
+        // corner before crossing the hood. Recheck as other actors move.
+        static Vector2 EmptyReturn(Cell from, Cell mark, Vector2 delta, float age)
+        {
+            if (from.X != mark.X && from.Y != mark.Y)
+            {
+                var vertical = from.ParentZone.GetCell(mark.X,from.Y,from.Level);
+                var horizontal = from.ParentZone.GetCell(from.X,mark.Y,from.Level);
+                bool rise = RoomForWing(vertical), cross = RoomForWing(horizontal);
+                // No clear intermediate silhouette fits between two bodies.
+                // Cut on the upstroke, keeping both poses over known ground.
+                if (!rise && !cross) return age < .176f ? delta : Vector2.zero;
+                if (rise != cross)
+                {
+                    var bend = Anchor(rise ? vertical : horizontal) - Anchor(from);
+                    float first = SmoothStep(0,1,InverseLerp(.085f,.204f,age));
+                    float last = SmoothStep(0,1,InverseLerp(.171f,.298f,age));
+                    return (delta-bend)*(1-first) + bend*(1-last);
+                }
+            }
+            return new Vector2(delta.x * (1-SmoothStep(0,1,InverseLerp(.094f,.296f,age))),
+                               delta.y * (1-SmoothStep(0,1,InverseLerp(.085f,.268f,age))));
+        }
+
         void EagleStrike(Entity bird, Cell from, Cell mark, WildAttack kind, float age, Cell launch,
             bool hit, bool poised, int side)
         {
@@ -136,14 +168,23 @@ namespace CavesOfOoo.Rendering
                 }
                 age -= Approach;
             }
-            // The extended foot is four pixels forward and nine below the
-            // center. Meet the hood, or close short over the unoccupied mark.
-            float bank = SmoothStep(0,1,InverseLerp(.078f,.346f,age));
-            float open = Pulse(age-.066f,.274f);
-            var contact = delta + new Vector2(-side*4, hit ? -14 : kind == WildAttack.Miss ? -6 : -21);
-            var pos = contact * (1-bank) + new Vector2(-side*3*open,-9*open);
-            int pose = age < .094f ? (hit ? 3 : 4) : age < .176f ? 1 : age < .297f ? 0 : 5;
-            WingPose(bird,from,side,pose,pos);
+            if (kind == WildAttack.Miss)
+            {
+                // Only the vacated mark uses a folded wing. Preserve the
+                // approach facing and the four original time windows.
+                int tucked = age < .094f ? 6 : age < .176f ? 7 : age < .297f ? 8 : 9;
+                WingPose(bird,from,side,tucked,EmptyReturn(from,mark,delta,age));
+            }
+            else
+            {
+                // Meet the hood, or close short over an occupied mark.
+                float bank = SmoothStep(0,1,InverseLerp(.078f,.346f,age));
+                float open = Pulse(age-.066f,.274f);
+                var contact = delta + new Vector2(-side*4, hit ? -14 : -21);
+                var pos = contact * (1-bank) + new Vector2(-side*3*open,-9*open);
+                int pose = age < .094f ? (hit ? 3 : 4) : age < .176f ? 1 : age < .297f ? 0 : 5;
+                WingPose(bird,from,side,pose,pos);
+            }
             // Two grains at the real point of contact. A dodge throws up
             // soil only. Do not draw a second pair of procedural talons.
             if (!hit && kind != WildAttack.Miss) return;

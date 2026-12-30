@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
     {
         const int Size = 32, Columns = 29, RiposteColumns = 20, ContactColumns = 14, ProfileColumns = 10;
         const string Folder = "Sprites/Live16x24/WildlifeProfiles/";
-        internal const int Flight = 6;
+        internal const int Sari = 0, Sentinel = 1, Singer = 2, Maw = 3, MarshMaw = 4, Glass = 5, Flight = 6;
         internal const int Hound = 7, Steward = 8, Lantern = 9, Bat = 10, Spider = 11, Grove = 12;
         internal const int Viper = 13, FieldViper = 14, NightViper = 15, SariSnake = 16, FieldSnake = 17,
             Scorpion = 18, Magpie = 19, Reedfrog = 20, MarshReed = 21, NightReed = 22;
@@ -23,12 +23,12 @@ namespace CavesOfOoo.Rendering
 
         internal static int Row(string profile) => profile switch
         {
-            "SkySari" => 0,
-            "BrocchiniaSentinel" => 1,
-            "SummitSinger" => 2,
-            "MawToad" => 3,
-            "MawToad-Marsh" => 4,
-            "GlasspaneFrog" => 5,
+            "SkySari" => Sari,
+            "BrocchiniaSentinel" => Sentinel,
+            "SummitSinger" => Singer,
+            "MawToad" => Maw,
+            "MawToad-Marsh" => MarshMaw,
+            "GlasspaneFrog" => Glass,
             _ => -1
         };
 
@@ -111,7 +111,7 @@ namespace CavesOfOoo.Rendering
             var (sheet, first, count, width) = row switch
             {
                 <= Flight => (profiles ??= Resources.Load<Texture2D>(Folder + "wildlife_strikes"),
-                    0, Hound, ProfileColumns),
+                    0, Hound, Columns),
                 <= Grove => (bites ??= Resources.Load<Texture2D>(Folder + "wildlife_contacts"),
                     Hound, Viper - Hound, ContactColumns),
                 <= NightReed => (ripostes ??= Resources.Load<Texture2D>(Folder + "wildlife_riposte"),
@@ -121,7 +121,7 @@ namespace CavesOfOoo.Rendering
             };
             int line = row - first;
             if (!sheet || sheet.width != width * Size || sheet.height != count * Size) return;
-            int frames = row switch { Flight => 6, Hound or Steward or >= Viper => width, _ => ProfileColumns };
+            int frames = row is Flight or >= Lantern and <= Grove ? ProfileColumns : width;
             Slice(cels, row * Columns, sheet, row, line, frames);
             if (row == 0) Prepare(Flight);
         }
