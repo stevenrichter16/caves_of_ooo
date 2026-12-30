@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
     // eagle, portraits, body replacements and shared icon sheets stay independent.
     internal sealed class WildlifeStrikeArt : System.IDisposable
     {
-        const int Size = 32, Columns = 10;
+        const int Size = 32, Columns = 12, ProfileColumns = 10;
         const string Folder = "Sprites/Live16x24/WildlifeProfiles/";
         internal const int Flight = 6;
         internal const int Hound = 7, Steward = 8, Lantern = 9, Bat = 10, Spider = 11, Grove = 12;
@@ -64,10 +64,12 @@ namespace CavesOfOoo.Rendering
             var sheet = profile
                 ? (profiles ??= Resources.Load<Texture2D>(Folder + "wildlife_strikes"))
                 : (bites ??= Resources.Load<Texture2D>(Folder + "wildlife_contacts"));
-            int count = profile ? Hound : Rows - Hound;
+            int count = profile ? Flight + 1 : Rows - Hound;
+            int width = profile ? ProfileColumns : Columns;
             int line = profile ? row : row - Hound;
-            if (!sheet || sheet.width != Columns * Size || sheet.height != count * Size) return;
-            for (int i = 0; i < (row == Flight ? 6 : Columns); ++i)
+            if (!sheet || sheet.width != width * Size || sheet.height != count * Size) return;
+            int frames = row switch { Flight => 6, Hound or Steward => Columns, _ => ProfileColumns };
+            for (int i = 0; i < frames; ++i)
             {
                 var rect = new Rect(i * Size, sheet.height - (line + 1) * Size, Size, Size);
                 var sprite = Sprite.Create(sheet, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);

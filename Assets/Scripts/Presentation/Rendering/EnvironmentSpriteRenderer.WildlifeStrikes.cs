@@ -149,39 +149,75 @@ namespace CavesOfOoo.Rendering
             return dy < 0 ? 7 : 8;
         }
 
-        // These poses already extend to the left side of the next cell.
-        // The opposite side of the traveler carries a pack. Leave a couple
-        // of pixels for it so the nose and bill stay visible on that side.
+        // The attack drawings face left. Only the attacking tile and its
+        // interaction rim turn. All positions below are native screen pixels.
         static int ContactCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
         {
-            const int dog = WildlifeStrikeArt.Hound, bird = WildlifeStrikeArt.Steward;
-            const int bat = WildlifeStrikeArt.Bat, spider = WildlifeStrikeArt.Spider;
+            int back = west ? 1 : -1;
+            bool wing = row is WildlifeStrikeArt.Lantern or WildlifeStrikeArt.Bat or WildlifeStrikeArt.Grove;
             offset = Vector3.zero;
-            if (!hit) return phase < 2 ? 5 + phase : 2;
-            if (dy == 0)
+            if (!hit)
             {
-                int reach = west ? (row is dog or bird or bat ? 0 : -1) : -2;
-                offset.x = (phase == 0 ? reach : phase == 1 && !west ? -1 : 0) / 16f;
-                return phase;
+                // The flying pair banks just clear of the missed target.
+                // The grounded poses plant their feet in the source cell.
+                if (wing)
+                {
+                    float amount = phase == 0 ? 1 : phase == 1 ? .75f : .5f;
+                    offset = dy == 0 ? new Vector3(back, 0, 0) / 16f :
+                        new Vector3(Mathf.Round((dx == 0 ? back : dx) * amount),
+                            Mathf.Round((dy < 0 ? 2 : -3) * amount), 0) / 16f;
+                }
+                return phase < 2 ? 5 + phase : 2;
             }
+            if (dy == 0) return phase;
 
-            // Hook, fangs, and the leading edge of a wing sit at different
-            // heights. Use the upper and lower drawings as the contact
-            // anchors, then gather the feet back underneath the body.
-            bool straight = dx == 0;
-            int side = west ? -1 : 1;
-            int x = straight ? (row == spider ? 5 : 6)
-                : dy < 0 ? (row is dog or bird or bat ? -3 : -4)
-                : row switch { dog => -6, bat or spider => -4, _ => -5 };
-            int y = dy < 0
-                ? row switch { dog or spider => -5, bird => straight ? -4 : -5,
-                    bat => straight ? -3 : -5, _ => straight ? -2 : -4 }
-                : straight ? row switch { dog or bird or spider => 8, bat => 6, _ => 7 }
-                : row == spider ? 10 : 9;
-            float amount = phase == 0 ? 1 : phase == 1 ? .55f : .22f;
-            offset = new Vector3(-side * Mathf.Round(x * amount), -Mathf.Round(y * amount), 0) / 16f;
-            if (dy < 0) return phase == 0 ? 7 : 9;
-            return phase == 0 ? 8 : phase;
+            // Each high and low cel has a distinct point of contact. Bring
+            // that point to the hood and withdraw the far leg or wing first.
+            bool straight = dx == 0, north = dy < 0;
+            int side = straight ? back : dx;
+            Vector2Int tip;
+            if (wing)
+            {
+                tip = phase switch
+                {
+                    0 when north => straight ? new(8 * back, 5) : new(3 * dx, 9),
+                    0 => straight ? new(6 * back, -7) : new(5 * dx, -9),
+                    1 => new(straight ? 3 * back : dx, north ? 3 : -4),
+                    _ => new(0, north ? 1 : -1)
+                };
+            }
+            else if (row == WildlifeStrikeArt.Spider)
+            {
+                tip = phase switch
+                {
+                    0 when north => straight ? new(2 * back, 5) : new(4 * dx, 9),
+                    0 => straight ? new(5 * back, -9) : new(4 * dx, -10),
+                    1 when north => new(2 * side, 3),
+                    1 => straight ? new(3 * back, -4) : new(dx, -7),
+                    _ => north ? new(side, 1) : new(0, -2)
+                };
+            }
+            else
+            {
+                bool dog = row == WildlifeStrikeArt.Hound;
+                // The dog steps around its foreleg and the steward raises
+                // its crop on a slant. Keep the flank in the source column.
+                if (phase == 0 && !straight)
+                {
+                    offset = new Vector3(3 * dx, north ? 4 : -5, 0) / 16f;
+                    return north ? 10 : 11;
+                }
+                tip = phase switch
+                {
+                    0 => new(6 * back, north ? (dog ? 5 : 4) : -8),
+                    1 when north => new(straight ? 3 * back : 2 * dx, straight && !dog ? 2 : 3),
+                    1 => new(straight ? 3 * back : 2 * back, -4),
+                    _ => north ? new(side, 1) : new(0, -2)
+                };
+            }
+            offset = new Vector3(tip.x, tip.y, 0) / 16f;
+            if (north) return phase == 0 ? 7 : 9;
+            return phase < 2 ? 8 : 2;
         }
 
         Tile StrikeFrame(StaticAfflictionBody body, bool free, out Vector3 offset)

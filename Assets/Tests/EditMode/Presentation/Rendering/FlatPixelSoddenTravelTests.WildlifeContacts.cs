@@ -92,7 +92,9 @@ namespace CavesOfOoo.Tests
                         }
                         bool mirror = dx > 0 || dx == 0 && row == WildlifeStrikeArt.Hound;
                         int cel = EnvironmentSpriteRenderer.StrikeCel(row, i, hit, dx, dy, !mirror, out var offset);
-                        if (i == 0) Assert.AreEqual(!hit ? 5 : dy < 0 ? 7 : dy > 0 ? 8 : 0, cel);
+                        bool arc = dx != 0 && row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Steward;
+                        if (i == 0) Assert.AreEqual(!hit ? 5 : dy == 0 ? 0 :
+                            (dy < 0 ? 7 : 8) + (arc ? 3 : 0), cel);
                         CheckContactTile(paint.At(X, Y), row, cel);
                         var expected = initial;
                         if (mirror) expected.SetColumn(0, -expected.GetColumn(0));
@@ -134,6 +136,68 @@ namespace CavesOfOoo.Tests
             sample(10001);
             Assert.AreSame(rest, paint.At(X, Y));
             Assert.AreEqual(initial, StrikeMatrix(paint));
+        }
+
+        [Test]
+        public void WildlifeContactKeepsTheFourExtraTurnsOutOfOtherRows()
+        {
+            var texture = Resources.Load<Texture2D>("Sprites/Live16x24/WildlifeProfiles/wildlife_contacts");
+            Assert.NotNull(texture);
+            Assert.AreEqual(384, texture.width);
+            Assert.AreEqual(192, texture.height);
+            Assert.AreEqual(FilterMode.Point, texture.filterMode);
+            Assert.AreEqual(1, texture.mipmapCount);
+            int count = 0;
+            using (var art = new WildlifeStrikeArt())
+            using (var mask = new BodySample())
+            {
+                for (int row = WildlifeStrikeArt.Hound; row <= WildlifeStrikeArt.Grove; ++row)
+                {
+                    Assert.IsNull(art.Frame(row, 0));
+                    art.Prepare(row);
+                    int length = row <= WildlifeStrikeArt.Steward ? 12 : 10;
+                    for (int i = 0; i < length; ++i)
+                    {
+                        var tile = art.Frame(row, i);
+                        CheckContactTile(tile, row, i);
+                        Assert.True(art.IsContact(tile));
+                        Assert.True(mask.Read(tile.sprite));
+                        art.Prepare(row);
+                        Assert.AreSame(tile, art.Frame(row, i));
+                        ++count;
+                    }
+                    Assert.IsNull(art.Frame(row, length));
+                    Assert.IsNull(art.Frame(row, -1));
+                }
+                Assert.IsNull(art.Frame(0, 0));
+                Assert.IsNull(art.Frame(WildlifeStrikeArt.Flight, 0));
+                Assert.AreEqual(64, count);
+            }
+            Assert.True(texture);
+        }
+
+        [Test]
+        public void WildlifeContactSkipsOtherCellsOfTheGroveSheet()
+        {
+            zone = Attach("Overworld.6.5.0");
+            var actor = Add("GroveLanternMoth");
+            using var paint = new Paint(world, zone);
+            BindStrikes(paint);
+            var hover = paint.At(X, Y).sprite;
+            var id = FieldBehaviorArt.Sheet(actor, hover);
+            Assert.AreEqual("GroveLanternMoth-Grove", id);
+            Assert.AreEqual(WildlifeStrikeArt.Grove, WildlifeStrikeArt.AttackRow(id, hover));
+            foreach (var y in new[] { 0, 24, 48, 72, 120, 144, 168, 192 })
+            {
+                var visit = Sprite.Create(hover.texture, new Rect(176, y, 16, 24), Vector2.one * .5f, 16);
+                try
+                {
+                    Assert.AreEqual(-1, WildlifeStrikeArt.AttackRow(id, visit));
+                    Assert.IsNull(FieldBehaviorArt.Sheet(actor, visit));
+                }
+                finally { Object.DestroyImmediate(visit); }
+            }
+            Assert.AreEqual(-1, WildlifeStrikeArt.AttackRow(id, null));
         }
     }
 }

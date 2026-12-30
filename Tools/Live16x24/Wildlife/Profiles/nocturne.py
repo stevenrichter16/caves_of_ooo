@@ -18,8 +18,8 @@ def _paint(colors, pose):
     return image
 
 
-# The two orange eye pixels and warm ears belong to the original bat.
-# A single lighter ink inside the mouth identifies the near tooth.
+# The amber eyes over red slits and warm ears belong to the original bat.
+# Keep the inner fang visible when the pack hides the outer one.
 _BAT = {
     "#": (13, 8), "x": (9, 14), "v": (9, 13), "m": (10, 13),
     "u": (9, 12), "s": (10, 12), "p": (14, 9), "d": (14, 10),
@@ -130,51 +130,54 @@ _EMPTY = (9, 7, """
     .....######
     .........#
     """)
-_UP = (6, 4, """
-    .......#
-    ....#..p#
-    ....#p#g#
-    #dg######....#
-    ##f#a#xx#...###
-    ...#r#vx#.#umv#
-    .#pg##xx#mv#xv#
-    ..###xvx#x#..x#
-    .....#xvx###..#
-    ......#vv#usu##
-    .......#x#mxvm#
-    .......##x#x#x#
-    .........##..##
-    .........#....#
+# A leading mouth can meet a boot while the compact trailing arm clears
+# the other occupant of the row. Reopen the fingers after breaking away.
+_UP = (6, 7, """
+    ##
+    #dg##p#.#
+    .#f##d#.#p#
+    ..#a####dg#
+    .pg#r##x###
+    .#g##xxv##su#
+    ..##xvx#uum#
+    ....#xv#vm#
+    ....#xv#x#
+    ....#vxx##
+    ....#us###
+    .....#vmx#
+    .....#v#x#
+    .....##.#
+    .....#
     """)
 _DOWN = (6, 12, """
     ..........#
     .........###
     ........#sum#
-    ....#..#umvmv##
-    ...#p##mvx#xvx#
-    ...#dg#vx#.#x##
+    ....#..#umvm#
+    ...#p##mvx#xv#
+    ...#dg#vx#.#x#
     ..#####x#....#
     .##a#xx#xx###
     .##r#xv#usmm#
     #dg###x#mv#x#
-    ##f..p##x#..#
+    ###f.p##x#..#
     ....#p###
     ..#pd#
     ...##
     """)
-_UP_OUT = (9, 5, """
-    .....#..#
-    .....#pp#
-    ....##dg#
-    ..#######
-    #dg##a#xx#..#
-    ##f##r#vx#.###
-    ..###xvx###umv#
-    ....#xx#usmvxx#
-    .....#v#mvv#..#
-    .....#vx#x#
-    ......#x###
-    .......##
+_UP_OUT = (9, 7, """
+    ......#
+    ....#.p#
+    ...#p#g#
+    #dg#####
+    ##f#a#xx#..#
+    ..##r#vx##um#
+    ...##xv#xum#
+    ....#vx#mvx#
+    ....#vv#x#x#
+    ...#um###..#
+    ...#x#xx#
+    ...#..##
     """)
 
 # A bank. The far wrist stays up and the near thumb dives below the ribs.
@@ -183,37 +186,37 @@ _BANK = (3, 5, """
     .............#
     ............##
     ...........#mu##
-    ....#....##mvxv#
-    ....#p..p#vx#.#
-    ....#d##g#x#..#
-    ...#######x#
-    ..##a#xx###
-    ..##r#vx#xvx###
-    .#gd###x#xvvxx##
-    ###f.p#x#usm##.#
-    ....#p##x#usm#
-    .#pdd#..#xvmu##
-    ..###...#xvv#vx#
-    .........#x#.#x#
-    .........##..#.#
-    .........#.....#
+    .....#....##mvxv#
+    .....#p..p#vx#.#
+    .....#d##g#x#..#
+    ....#######x#
+    ...##a#xx###
+    ..###r#vx#xvx###
+    .#gd###xx#xvvxx##
+    ###f.f.p##usm##.#
+    .....#gp##x#usm#
+    .#pddd##.#xvmu##
+    ..####...#xvv#vx#
+    ..........#x#.#x#
+    ..........##..#.#
+    ..........#.....#
     """)
 _BANK_CLAMP = (3, 6, """
-    ............#
-    ...........###
-    .....#...##umv#
-    .....#p.p#mv#x#
-    ....##d#g#x#..#
-    ...#######x#
-    ..##a#xx####
-    ..##r#vx#xvx###
-    .#gd###x#xvvxx#
-    ###fp#xx#usm##.#
-    ..#######umsvv#
-    ........#xvum#vx#
-    .........#xx#.#x#
-    .........#x#....#
-    ..........#
+    .............#
+    ............###
+    ......#...##umv#
+    ......#p.p#mv#x#
+    .....##d#g#x#..#
+    ....#######x#
+    ...##a#xx####
+    ..###r#vx#xvx###
+    .#gd###xx#xvvxx#
+    ###fpfp###usm##.#
+    ..########umsvv#
+    .........#xvum#vx#
+    ..........#xx#.#x#
+    ..........#x#....#
+    ...........#
     """)
 _BANK_OUT = (9, 7, """
     ..........#
@@ -225,10 +228,10 @@ _BANK_OUT = (9, 7, """
     ..##r#vx###
     .#dg####xx##
     .#f#xvv##usm#
-    .###xvx#xvumv#
-    #um##xx#xv#xx#
-    #xv#.####x#.##
-    #.##....##...#
+    .###xvx#xvum#
+    #um##xx#xv#x#
+    #xv#.####x#.#
+    #.##....##..#
     ........#
     """)
 _BANK_RISE = (9, 5, """
@@ -246,7 +249,7 @@ _BANK_RISE = (9, 5, """
     .....#xx#.#..#
     ......##
     """)
-_BANK_SHORT = (9, 5, """
+_BANK_SHORT = (9, 6, """
     .........#
     ........###
     ...#..##umv#
@@ -257,7 +260,7 @@ _BANK_SHORT = (9, 5, """
     ..#r#vx#xv###
     .#dg##x#xvvx#
     ##f.p#x#usm###
-    ...#p##x#um#..
+    ...#p##x#um#
     .#pg#..#xvum#
     ..##....#vxvx#
     ........#x#.x#
@@ -533,41 +536,41 @@ _FAN_UP_OUT = (9, 6, """
 
 # Side-on body check. Both forefeet brace below the eye. The paired
 # wings swing back along the flanks, then brake the upward recoil.
-_BUMP = (4, 6, """
-    .......####
-    ......#hhhl#
-    .....#hllsc#
-    ....#hloscc#
-    ..e.#lsscvvh#
-    ..#.#sscvhh#
-    .e.##ccvlh#
-    ..###vvhlh#
-    .##eh#vvvl##
-    #hh##hbvvbb##
-    #vlh#v#hhhv##
-    #hv##.#llsvc#
-    .##..#lsoscvh#
-    .....#ssccvh#
-    .....#ccvlh#
-    ......#lhh#
-    .......###
+_BUMP = (3, 6, """
+    .........####
+    ........#hhhl#
+    .......#hllsc#
+    ......#hloscc#
+    ....e.#lsscvvh#
+    ....#.#sscvhh#
+    ...e.##ccvlh#
+    ....###vvhlh#
+    ...##eh#vvvl##
+    .#hh##hbvvbb##
+    #vlhlh#v#hhhv##
+    #hvv##.#hllsvc#
+    .##....#lsoscvh#
+    .......#ssccvh#
+    .......#ccvlh#
+    ........#lhh#
+    .........###
     """)
-_BUMP_FOLD = (4, 7, """
-    ......####
-    .....#hhh#
-    ....#hllsc#
-    ...e#loscc#
-    ...##sscvh#
-    .e.##ccvll#
-    ..###vvhh##
-    .##eh#vvvl#
-    #hh##hbvvbb#
-    #vlh#v#hlhv##
-    #hv##.#llsvc#
-    .##.#hlosccv#
-    ....#ssccvh#
-    .....#lvhh#
-    ......###
+_BUMP_FOLD = (3, 7, """
+    ........####
+    .......#hhh#
+    ......#hllsc#
+    .....e#loscc#
+    .....##sscvh#
+    ...e.##ccvll#
+    ....###vvhh##
+    ...##eh#vvvl#
+    .#hh##hbvvbb#
+    #vlhlh#v#hlhv##
+    #hvv##.#hllsvc#
+    .##...#hlosccv#
+    ......#ssccvh#
+    .......#lvhh#
+    ........###
     """)
 _BUMP_OUT = (9, 6, """
     ...e....###
@@ -629,20 +632,21 @@ _BUMP_EMPTY = (9, 8, """
     ......#vhlh#
     .......####
     """)
-_BUMP_UP = (6, 4, """
-    ....e..###
-    ..e.##hhh#
-    ...##hllsc#
-    .###hloscc#
-    #hlh#lsscvh#
-    #vh#hccvlh#
-    .##bv#vlh#
-    ..##v#hh##
-    ....#v#lls#
-    ...#hlh#scv#
-    ...#lscv#vv#
-    ....#cvhl##
-    .....####
+_BUMP_UP = (6, 7, """
+    ##..e
+    #hh#.#..#
+    #vl###.#hhl#
+    .##el##hlls#
+    ..##hh#losc#
+    ...#v#sscc#
+    ...#b#cvvh#
+    ...##hvlh#
+    ....#lhvv#
+    ....#llhv#
+    ....#losc#
+    .....#cvh#
+    .....#lhh#
+    .....###
     """)
 _BUMP_DOWN = (6, 12, """
     .......####
@@ -650,7 +654,7 @@ _BUMP_DOWN = (6, 12, """
     .....#hllsc#
     ...e.#losccv#
     ...#.#ssccvh#
-    .e.##hccvlh#
+    ..e##hccvlh#
     ..###v#hh##
     ..#vh#lsvvll#
     .#el##ssoccv#
@@ -658,16 +662,16 @@ _BUMP_DOWN = (6, 12, """
     #v##vvvhlh#
     .#.######
     """)
-_BUMP_UP_OUT = (9, 6, """
-    ...e....###
-    .e.#...#hhl#
-    ..#####hlls#
-    .#ev##hlosc#
-    .#hh#hlsscv#
-    #v##bssccvh#
-    .#.#v#vvhl#
-    ..#hs#vll#
-    ..#lsv###
+_BUMP_UP_OUT = (9, 7, """
+    ....e..###
+    .e..#.#hhl#
+    ..###hllsc#
+    .#ev#hlosc#
+    #hh#hlsscv#
+    .#v#bsscvh#
+    ..##v#vhl#
+    ..#hs#vl#
+    ..#lv###
     ..#cvhl#
     ...#hh#
     ....##

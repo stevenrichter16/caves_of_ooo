@@ -51,16 +51,16 @@ def encounters(take=None):
     common = OUT.parent.parent / 'Environment/grove_lantern_moth.png'
     lineup = (
         ('BrittleHound', teeth, wild('brittle_hound'), 0),
-        ('SimaSteward', teeth, wild('sima_steward'), 1),
+        ('SimaSteward', teeth, wild('sima_steward'), 2),
         ('GroveLanternMoth', nocturne, Image.open(common).convert('RGBA'), 0),
         ('CaveBat', nocturne, wild('cave_bat'), 0),
         ('GiantSpider', fangs, wild('giant_spider'), 2),
         ('GroveLanternMoth-Grove', nocturne, lantern_body(), 0),
     )
-    output = Image.new('RGBA', (320, len(lineup) * 32))
+    output = Image.new('RGBA', (384, len(lineup) * 32))
     for row, (name, artist, body, choice) in enumerate(lineup):
         sequence = artist.frames(name, centered(body), choice if take is None else take)
-        assert len(sequence) == 10
+        assert len(sequence) == (12 if artist is teeth else 10)
         for i, cel in enumerate(sequence):
             assert cel.mode == 'RGBA' and cel.size == (32, 32)
             assert set(cel.getchannel('A').tobytes()) == {0, 255}
