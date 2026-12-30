@@ -53,7 +53,11 @@ namespace CavesOfOoo.Rendering
             {
                 if (plan.Site.Current) Subsoil(plan);
                 WeatheredGround(plan);
-                if (plan.Site.Current) TraceWood(plan);
+                if (plan.Site.Current)
+                {
+                    DrawTrails(plan);
+                    TraceWood(plan);
+                }
                 if(plan.Formation==Formation.Grove)
                 {
                     if (!plan.Site.Current) SpringLight(plan);

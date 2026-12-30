@@ -14,13 +14,51 @@ namespace CavesOfOoo.Core
             ? RadiusX+14 : 22+copseShift);
         internal int Emphasis => (int)Site.Prominence;
 
+        // Access is guaranteed at all four landings. Repeated use is a
+        // separate property of the shared boundary. Neither the neighbor
+        // nor its saved layout has to be loaded to agree on the tread.
+        internal enum Traffic { None, Trace, Foot, Lane, Cart }
+
+        internal readonly struct Landing
+        {
+            internal readonly int X, Y, BendX, BendY, Join;
+            internal readonly Traffic Use;
+
+            internal Landing(int x,int y,int bendX,int bendY,int join,Traffic use)
+            {
+                X=x; Y=y; BendX=bendX; BendY=bendY; Join=join; Use=use;
+            }
+        }
+
+        Traffic Wear(int x, int y, bool across)
+        {
+            if (across ? x<=0 || x>=WorldMap.Width : y<=0 || y>=WorldMap.Height)
+                return Traffic.None;
+            int use = Hash(x,y,across ? 487 : 488) % 100;
+            return use < 10 ? Traffic.Trace : use < 21 ? Traffic.Foot :
+                use < 27 ? Traffic.Lane : use < 32 ? Traffic.Cart : Traffic.None;
+        }
+
+        internal Landing West { get; private set; }
+        internal Landing East { get; private set; }
+        internal Landing North { get; private set; }
+        internal Landing South { get; private set; }
+        byte[] spine;
+        internal int SpineY(int x) => spine[x];
+        internal bool HasReturn => Split && Formation != Formation.CompostingField;
+        internal int ReturnWidth => Formation == Formation.Grove ? 7 : 10;
+        internal int ReturnY => Clamp(SpineY(FlankX)+(SpineY(FlankX)<12 ? 9 : -9),4,20);
+
         void LayOutWood()
         {
-            var main = new byte[Zone.Width];
+            var main = spine = new byte[Zone.Width];
             Arm(-1, WestY);
             Arm(1, EastY);
-            Branch(NorthX, 0, 1);
-            Branch(SouthX, Zone.Height-1, -1);
+            West = new Landing(0, WestY, 2, WestY, 2, Wear(WorldX, WorldY, true));
+            East = new Landing(Zone.Width-1, EastY, Zone.Width-3, EastY, Zone.Width-3,
+                Wear(WorldX+1, WorldY, true));
+            North = Branch(NorthX, 0, 1, Wear(WorldX, WorldY, false));
+            South = Branch(SouthX, Zone.Height-1, -1, Wear(WorldX, WorldY+1, false));
             // Keep the center arrival connected to the passing lane even
             // when the long arm curls back on itself behind a shelf.
             if (Formation == Formation.FruitingWall || Formation == Formation.CompostingField)
@@ -30,10 +68,9 @@ namespace CavesOfOoo.Core
             // Multiple paths around a solid mass. Keep the returns outside
             // the sanctuary and the worked plots, never double the whole road.
             int flank = FlankX, middle = main[flank];
-            if (Split && Formation != Formation.CompostingField)
+            if (HasReturn)
             {
-                int back = Clamp(middle + (middle < 12 ? 9 : -9), 4, 20);
-                int width = Formation == Formation.Grove ? 7 : 10;
+                int back = ReturnY, width = ReturnWidth;
                 Route(flank-width,main[flank-width],flank-4,back);
                 Route(flank-4,back,flank+4,back);
                 Route(flank+4,back,flank+width,main[flank+width]);
@@ -125,7 +162,7 @@ namespace CavesOfOoo.Core
             // Each end of the vertical crossing joins the nearest length
             // of track independently. Leave the last cells square to the
             // shared boundary so both neighboring zones meet at full width.
-            void Branch(int x, int edge, int direction)
+            Landing Branch(int x, int edge, int direction, Traffic use)
             {
                 int bias = direction * Facing;
                 int reach = Site.Layout switch
@@ -144,6 +181,7 @@ namespace CavesOfOoo.Core
                 Route(x,edge,x,edge+direction*2);
                 Route(x,edge+direction*2,elbow,row);
                 Route(elbow,row,join,main[join]);
+                return new Landing(x,edge,elbow,row,join,use);
             }
         }
     }

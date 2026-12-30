@@ -9,6 +9,96 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(65),TestCase(-123)]
+        public void TreadMeetsOnlyTheUsedLandingsAndCanBeNarrowerThanOneCell(int seed)
+        {
+            const int w=Zone.Width*16, h=Zone.Height*24;
+            var map=WorldGenerator.Generate(seed);
+            var atlas=new GrovelandsAtlas(map);
+            var wear=new byte[w*h];
+            int wild=0, thin=0, broad=0;
+            for(int y=0;y<WorldMap.Height;y++)
+            for(int x=0;x<WorldMap.Width;x++)
+            {
+                if (!atlas.At(x,y).Current) continue;
+                var p=GrovelandsCompositionPlan.Create(WorldMap.ToZoneID(x,y),seed,Formation.None,atlas);
+                System.Array.Clear(wear,0,wear.Length);
+                GroveImprint.WalkTrails(p,wear);
+                int used=0;
+                foreach (var e in new[]{p.West,p.North,p.South,p.East})
+                {
+                    bool across=e.X==0 || e.X==Zone.Width-1;
+                    int u=e.X==0 ? 0 : e.X==Zone.Width-1 ? w-1 : e.X*16+8;
+                    int v=e.Y==0 ? 0 : e.Y==Zone.Height-1 ? h-1 : e.Y*24+12;
+                    int center=u+v*w;
+                    int span=0;
+                    for(int j=-48;j<=48;j++)
+                        if (wear[center+j*(across ? w : 1)]>=178) span++;
+                    if (e.Use==GrovelandsCompositionPlan.Traffic.None)
+                    {
+                        Assert.Zero(span,p.ZoneID);
+                        continue;
+                    }
+                    used++;
+                    Assert.GreaterOrEqual((int)wear[center],245,p.ZoneID);
+                    if (e.Use==GrovelandsCompositionPlan.Traffic.Trace)
+                    {
+                        Assert.That(span,Is.InRange(8,15),p.ZoneID);
+                        thin++;
+                    }
+                    if (e.Use==GrovelandsCompositionPlan.Traffic.Cart)
+                    {
+                        Assert.Greater(span,32,p.ZoneID);
+                        broad++;
+                    }
+                }
+                if (used==0 && GroveImprint.LocalUse(p)==GrovelandsCompositionPlan.Traffic.None)
+                {
+                    Assert.False(wear.Any(value=>value!=0),p.ZoneID);
+                    wild++;
+                }
+            }
+            Assert.Positive(wild);
+            Assert.Positive(thin);
+            Assert.Positive(broad);
+        }
+
+        [TestCase("Overworld.0.5.0",false)] // No trail
+        [TestCase("Overworld.1.1.0",true)]  // Worn only inside the clearing
+        [TestCase("Overworld.7.4.0",true)]  // Outside the shelves
+        public void LocalWearStaysOffTheBordersAndReusesTheFloorTexture(string id,bool worn)
+        {
+            zone=manager.GetZone(id);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            var p=GrovelandsCompositionPlan.ForFloor(zone,manager.WorldSeed);
+            Assert.True(p.Site.Current);
+            const int width=Zone.Width*16,height=Zone.Height*24;
+            var wear=new byte[width*height];
+            GroveImprint.WalkTrails(p,wear);
+            Assert.AreEqual(worn,wear.Any(value=>value>=178));
+            for(int i=0;i<width;i++)
+            {
+                Assert.Zero((int)wear[i]);
+                Assert.Zero((int)wear[wear.Length-1-i]);
+            }
+            for(int i=0;i<height;i++)
+            {
+                Assert.Zero((int)wear[i*width]);
+                Assert.Zero((int)wear[i*width+width-1]);
+            }
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var relief=(PeatWorksRelief)Read(env,"_peatWorks");
+            var plate=relief.FloorPrint.Texture;
+            var version=plate.updateCount;
+            paint.Dirty(p.FocalX,p.FocalY);
+            paint.Step();
+            Assert.AreSame(plate,relief.FloorPrint.Texture);
+            Assert.AreEqual(version,plate.updateCount);
+        }
+
         [Test]
         public void GroveSoilHoldsStillAcrossStepsAndYieldsToWaterAndFog()
         {

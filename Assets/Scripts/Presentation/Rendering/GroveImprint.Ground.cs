@@ -8,13 +8,13 @@ namespace CavesOfOoo.Rendering
         void WeatheredGround(GrovelandsCompositionPlan p)
         {
             bool old=p.Character=="reclaiming thicket";
-            // A compacted line inside the existing wide approaches. Do not
-            // engrave an exact route through a fogged cell or promise passage.
+            // Preserve old saves' broad scuffs. In the new wood the grass
+            // grows over unused approaches just as it does elsewhere.
             for(int row=1;row<Zone.Height-1;row++)
             for(int col=1;col<Zone.Width-1;col++)
             {
                 int x=col*W+N(W), y=row*H+N(H);
-                if(p.IsApproach(col,row))
+                if(!p.Site.Current && p.IsApproach(col,row))
                 {
                     if(N(6)!=0) continue;
                     bool across=p.IsApproach(col+1,row) && p.IsApproach(col-1,row);

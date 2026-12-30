@@ -22,9 +22,9 @@ namespace CavesOfOoo.Rendering
         private bool raining;
         private int showerWindow = -1;
 
-        // A corner belongs to all four adjoining cells. Soil wear only follows
-        // the generator's broad approaches. It cannot describe the current
-        // contents of a cell, clear a path or predict whether a route is safe.
+        // A corner belongs to all four adjoining cells. The old floor and
+        // authored mouths use whole tiles for roads. New woodland carries
+        // individual tracks on GroveImprint over a continuous bed of moss.
         private void PrepareGrove(Zone zone)
         {
             var manager = WorldLocationContext.For(zone);
@@ -45,6 +45,7 @@ namespace CavesOfOoo.Rendering
             bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
             var plan = mouth ? null : GrovelandsCompositionPlan.ForFloor(zone, seed);
             var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
+            bool tiledWay = mouth || !plan.Site.Current;
             bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
             System.Span<byte> corners = stackalloc byte[stride * (Zone.Height + 1)];
@@ -53,8 +54,8 @@ namespace CavesOfOoo.Rendering
             {
                 int a = Mathf.Max(0,x-1), b = Mathf.Min(Zone.Width-1,x);
                 int c = Mathf.Max(0,y-1), d = Mathf.Min(Zone.Height-1,y);
-                int count = (Track(a,c)?1:0) + (Track(b,c)?1:0)
-                    + (Track(a,d)?1:0) + (Track(b,d)?1:0);
+                int count = tiledWay ? (Track(a,c)?1:0) + (Track(b,c)?1:0)
+                    + (Track(a,d)?1:0) + (Track(b,d)?1:0) : 0;
                 // Light grass fringes the track. Larger shaded patches interrupt the glades.
                 int wx=mx*Zone.Width+x, wy=my*Zone.Height+y;
                 int patch=Pattern((wx+wy/4)/5,(wy+wx/6)/3);

@@ -96,6 +96,7 @@ namespace CavesOfOoo.Tests
             {
                 if (sites.TryGetValue((p.WorldX+1,p.WorldY),out var east))
                 {
+                    Assert.AreEqual(p.East.Use,east.West.Use,p.ZoneID);
                     for (int y=0;y<=Zone.Height;y++)
                         Assert.AreEqual(p.Canopy(Zone.Width,y),east.Canopy(0,y),p.ZoneID);
                     for (int y=0;y<Zone.Height;y++)
@@ -106,6 +107,7 @@ namespace CavesOfOoo.Tests
                 }
                 if (sites.TryGetValue((p.WorldX,p.WorldY+1),out var south))
                 {
+                    Assert.AreEqual(p.South.Use,south.North.Use,p.ZoneID);
                     for (int x=0;x<=Zone.Width;x++)
                         Assert.AreEqual(p.Canopy(x,Zone.Height),south.Canopy(x,0),p.ZoneID);
                     for (int x=0;x<Zone.Width;x++)
@@ -115,6 +117,33 @@ namespace CavesOfOoo.Tests
                     }
                 }
             }
+        }
+
+        [Test]
+        public void WildernessIncludesUnmarkedGroundAndMoreFootpathsThanCartWays()
+        {
+            int count=0, clear=0, through=0, faint=0, cart=0;
+            for(int seed=1;seed<=24;seed++)
+            foreach(var p in Plans(seed))
+            {
+                int used=0;
+                foreach(var entry in new[] { p.West,p.North,p.East,p.South })
+                {
+                    Assert.True(p.IsApproach(entry.X,entry.Y),p.ZoneID);
+                    Assert.True(p.IsApproach(entry.BendX,entry.BendY),p.ZoneID);
+                    if(entry.Use==GrovelandsCompositionPlan.Traffic.None) continue;
+                    if(entry.Use<=GrovelandsCompositionPlan.Traffic.Foot) faint++;
+                    if(entry.Use==GrovelandsCompositionPlan.Traffic.Cart) cart++;
+                    used++;
+                }
+                if (used==0) clear++;
+                if (used==2) through++;
+                count++;
+            }
+            Assert.Greater(clear,count/6);
+            Assert.Greater(through,count/7);
+            Assert.Greater(cart,0);
+            Assert.Greater(faint,cart*2);
         }
 
         [Test]
@@ -278,6 +307,10 @@ namespace CavesOfOoo.Tests
             var restored = GrovelandsCompositionPlan.ForFloor(loaded,65);
             Assert.AreEqual(p.Site.Layout,restored.Site.Layout);
             Assert.AreEqual(p.Site.Prominence,restored.Site.Prominence);
+            Assert.AreEqual(p.West,restored.West);
+            Assert.AreEqual(p.East,restored.East);
+            Assert.AreEqual(p.North,restored.North);
+            Assert.AreEqual(p.South,restored.South);
             Assert.AreEqual(p.Signature(),restored.Signature());
             var previous = GrovelandsCompositionPlan.ForFloor(new Zone(id),65);
             Assert.False(previous.Site.Current);
