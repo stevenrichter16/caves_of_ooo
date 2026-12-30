@@ -75,3 +75,10 @@ patch(render / "RegionalAtmosphere.cs", "if (outside) Air();",
 desert = render / "RegionalAtmosphere.Beating.cs"
 if desert.exists():
     patch(desert, "raining?1:0,salt%997", "raining || global::BeatingRun.Reading ? 1:0,salt%997")
+
+# The world-space mist is a sprite, absent from the tilemap comparison.
+comparison = src / "ComparePaint.cs"
+patch(comparison, "var actual = Capture(renderer);",
+      "var mist = BeatingRun.CaptureHaze(renderer);\n            var actual = Capture(renderer);")
+patch(comparison, "var reference = Capture(renderer);",
+      "var reference = Capture(renderer);\n            BeatingRun.CompareHaze(renderer,phase,step,mist);")

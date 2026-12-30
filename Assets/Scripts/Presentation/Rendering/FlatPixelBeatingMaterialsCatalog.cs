@@ -403,8 +403,7 @@ namespace CavesOfOoo.Rendering
 
         internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
-            if (!PlainOwner(owner) || HasForeignMeaning(owner)) return -1;
-            var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
+            if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner)) return -1;
             if (!string.IsNullOrEmpty(render.GlyphVariants)) return -1;
             switch (owner.BlueprintName)
             {
@@ -529,10 +528,9 @@ namespace CavesOfOoo.Rendering
             => name == "Sand" || name == "SaltCrust" || name == "SandstoneFloor" || name == "RoadStone";
         internal static bool OrdinaryGround(Entity owner)
         {
-            if (!PlainOwner(owner) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
+            if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasTag("Vegetation")
-                || Owned<PhysicsPart>(owner).Solid || !NoMaterialState(owner)) return false;
-            var render = Owned<RenderPart>(owner);
+                || physics.Solid || !NoMaterialState(owner)) return false;
             if (render.RenderLayer != 0) return false;
             switch (owner.BlueprintName)
             {
@@ -543,10 +541,25 @@ namespace CavesOfOoo.Rendering
                 default: return false;
             }
         }
-        static bool PlainOwner(Entity owner)
+        static bool PlainOwner(Entity owner) => PlainOwner(owner,out _,out _);
+        static bool PlainOwner(Entity owner,out RenderPart render,out PhysicsPart physics)
         {
+            render=null;
+            physics=null;
             if (owner == null || owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")) return false;
-            var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
+            foreach (var part in owner.Parts)
+            {
+                if (part is RenderPart r)
+                {
+                    if (render!=null || r.ParentEntity!=owner) return false;
+                    render=r;
+                }
+                else if (part is PhysicsPart p)
+                {
+                    if (physics!=null || p.ParentEntity!=owner) return false;
+                    physics=p;
+                }
+            }
             if (render == null || !render.Visible || physics == null || physics.Takeable
                 || physics.InInventory != null || physics.Equipped != null
                 || !string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant)) return false;
@@ -568,19 +581,33 @@ namespace CavesOfOoo.Rendering
         }
         static bool HasForeignMeaning(Entity owner,bool oilSlick=false)
         {
-            bool harvest = owner.BlueprintName == "PaleSaltVein" || owner.BlueprintName == "Bones" || owner.BlueprintName == "Saltbriar"
-                || owner.BlueprintName == "DryBrush" && Owned<HarvestablePart>(owner) is
-                    { Harvested: false, YieldBlueprint: "BrushKindling", YieldMin: 1, YieldMax: 1, YieldChance: 100 };
-            bool brine = owner.BlueprintName == "BrinePool", seep = owner.BlueprintName == "TarSeep";
-            return owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()
-                || !harvest && owner.HasPart<HarvestablePart>() || owner.HasPart<RepairablePart>() || owner.HasPart<DoorPart>()
-                || owner.HasPart<CampfirePart>() || owner.HasPart<TorchLightPart>() || owner.HasPart<AlchemyStillPart>()
-                || owner.HasPart<SoddenPreparationPart>() || owner.HasPart<ContainerPart>() || owner.HasPart<TriggerOnStepPart>()
-                || owner.HasPart<GasPoolPart>() || owner.HasPart<FiniteLiquidFilmPart>() || owner.HasPart<BurnOffGasPart>()
-                || !brine && !seep && !oilSlick && (owner.HasPart<LiquidPoolPart>() || owner.HasPart<TileStateSourcePart>())
-                || owner.HasPart<WellPart>()
-                || owner.BlueprintName != "Signpost" && owner.HasPart<RegionalSignpostPart>()
-                || owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker");
+            if (owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") ||
+                owner.HasTag("LanternGroundMarker")) return true;
+            // Inspect the live list once. Each HasPart<T> would walk it again
+            // for every dry neighbor and each reasserted pool coating. Keep
+            // the type tests inclusive of subclasses and edited owners.
+            foreach (var part in owner.Parts)
+            {
+                if (part is RenderPart or PhysicsPart or ExaminablePart or MaterialPart or ThermalPart or DestructiblePart)
+                    continue;
+                if (part is LiquidPoolPart or TileStateSourcePart)
+                {
+                    if (!oilSlick && owner.BlueprintName is not ("BrinePool" or "TarSeep")) return true;
+                }
+                else if (part is HarvestablePart)
+                {
+                    if (owner.BlueprintName is "PaleSaltVein" or "Bones" or "Saltbriar") continue;
+                    if (owner.BlueprintName!="DryBrush" || Owned<HarvestablePart>(owner) is not
+                        { Harvested:false, YieldBlueprint:"BrushKindling", YieldMin:1, YieldMax:1, YieldChance:100 })
+                        return true;
+                }
+                else if (part is CropPart or FieldHarvestPart or CultivatedSoilPart or RepairablePart or DoorPart
+                    or CampfirePart or TorchLightPart or AlchemyStillPart or SoddenPreparationPart
+                    or ContainerPart or TriggerOnStepPart or GasPoolPart or FiniteLiquidFilmPart or BurnOffGasPart
+                    or WellPart || part is RegionalSignpostPart && owner.BlueprintName!="Signpost")
+                    return true;
+            }
+            return false;
         }
         static bool Harvest(Entity owner, string yield)
         {
@@ -589,7 +616,11 @@ namespace CavesOfOoo.Rendering
                 && part.YieldMin == 1 && part.YieldMax == 2 && part.YieldChance == 100;
         }
         static bool NoMaterialState(Entity owner)
-            => !owner.HasPart<MaterialPart>() && !owner.HasPart<ThermalPart>() && !owner.HasPart<DestructiblePart>();
+        {
+            foreach (var part in owner.Parts)
+                if (part is MaterialPart or ThermalPart or DestructiblePart) return false;
+            return true;
+        }
         static bool Material(Entity owner, string id) => Owned<MaterialPart>(owner)?.MaterialID == id;
         static bool Intact(Entity owner)
         { var part = Owned<DestructiblePart>(owner); return part != null && !part.Gone && part.HP > 0; }

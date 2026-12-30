@@ -334,6 +334,12 @@ namespace CavesOfOoo.Rendering
         private HashSet<int> _tintOnly;
         internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
 
+        // During a tracked walk most sand has no glyph. Do not reset the
+        // flags, transform and tint on a tilemap slot already known empty.
+        internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
+            _tintOnly!=null && _collectWorks==zone && target==_mainTilemap &&
+            DrawingOpenFlats && !target.HasTile(pos);
+
         internal readonly struct WorksPaintScope : IDisposable
         {
             private readonly EnvironmentSpriteRenderer renderer;
@@ -365,8 +371,20 @@ namespace CavesOfOoo.Rendering
         {
             if (!CanRetainGround(zone) || target!=_bgTilemap || !_bgClaims.TryGetValue(pos,out var prior))
                 return false;
-            if (prior.MainTile==tile && prior.MainColor==color && target.GetTile(pos)==prior.Written)
-                return true;
+            if (target.GetTile(pos)==prior.Written)
+            {
+                if (prior.MainTile==tile && prior.MainColor==color) return true;
+                if (_tintOnly!=null && DrawingOpenFlats && tile!=null)
+                {
+                    // A narrow opening can disclose hundreds of cells at once.
+                    // Advance the displaced snapshot in place. The synchronous
+                    // surface pass writes the final tile or restores this base.
+                    prior.MainTile=tile;
+                    prior.MainColor=color;
+                    _bgClaims[pos]=prior;
+                    return true;
+                }
+            }
             // Even a color-only change must update the base on release.
             _bgClaims.Remove(pos);
             return false;

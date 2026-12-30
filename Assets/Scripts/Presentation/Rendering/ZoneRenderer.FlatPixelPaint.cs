@@ -66,7 +66,8 @@ namespace CavesOfOoo.Rendering
             var foreground = flat.NativeForeground ? (flat.PreserveRenderColorCue ? nativeColorCue : flat.ForegroundColor) : tint;
             var mainColor = FixedLampTint(CurrentZone, flat, foreground);
             _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, mainColor, pool);
-            if (!_envSpriteRenderer.DefersMain(CurrentZone))
+            if (!_envSpriteRenderer.DefersMain(CurrentZone) &&
+                (flat.ForegroundTile || !_envSpriteRenderer.BlankOnWalk(CurrentZone,_tilemap,position)))
             {
                 _tilemap.SetTile(position, flat.ForegroundTile);
                 _tilemap.SetTileFlags(position, TileFlags.None);

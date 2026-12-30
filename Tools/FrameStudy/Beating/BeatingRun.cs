@@ -17,6 +17,32 @@ internal static class BeatingRun
     internal static readonly int Seed = int.TryParse(Environment.GetEnvironmentVariable("COO_BEATING_SEED"), out var n) ? n : 65;
     static readonly Dictionary<int,Tile> blocks = new();
 
+    // ComparePaint counts tilemaps. The open desert's sight layer is
+    // instead one RGBA sprite. Sample every byte in comparison runs only.
+    internal static byte[] CaptureHaze(ZoneRenderer renderer)
+    {
+        if (Table==null) return null;
+        var grid=renderer.GetComponentInParent<Grid>();
+        foreach(var layer in grid.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if(!layer.enabled || layer.name!="Beating fog" || !layer.sprite)continue;
+            var texture=layer.sprite.texture;
+            if(!texture || texture.name!="Salt haze" || texture.width!=Zone.Width*16 ||
+                texture.height!=Zone.Height*24 || texture.format!=TextureFormat.RGBA32)continue;
+            return texture.GetRawTextureData();
+        }
+        throw new InvalidOperationException("No active desert fog layer for this comparison");
+    }
+
+    internal static void CompareHaze(ZoneRenderer renderer,string phase,int step,byte[] pixels)
+    {
+        if(pixels==null)return;
+        var full=CaptureHaze(renderer);
+        if (!pixels.AsSpan().SequenceEqual(full))
+            throw new InvalidOperationException("Sight mask differs from fresh paint");
+        Debug.Log($"[CompareHaze] {phase} {step} bytes={full.Length} image={Hash128.Compute(full)}");
+    }
+
     internal static Tile Greybox(Zone zone, Cell cell, Tile ground)
     {
         if (!ground || !cell.IsVisible || !cell.Explored || zone.GetCell(cell.X,cell.Y,WalkLevel.Upper)!=null) return ground;

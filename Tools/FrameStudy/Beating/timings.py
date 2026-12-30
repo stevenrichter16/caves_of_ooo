@@ -90,6 +90,11 @@ def study(folder, table, compare):
         verify(filename,[(s,int(t)) for s,t,*_ in states],
                [(s,t) for s,v in table.items() for t in range(1,len(v[-1])+1)])
         print(f"{folder.name}, {len(states)} forced comparisons, {sum(int(s[3]) for s in states):,} tilemap cells, zero mismatches.")
+        masks=re.findall(r'\[CompareHaze\] ([\w-]+)-walk (\d+) bytes=(\d+) image=([a-f0-9]{32})',log)
+        if masks:
+            verify(filename,[(s,t,int(n)) for s,t,n,_ in masks],
+                   [(s,t,1280*600*4) for s,t,*_ in states])
+            print(f"{len(masks)} fog textures, {sum(int(n) for _,_,n,_ in masks):,} matching bytes.")
     return (system,marks,traces), series, sections
 
 def main():
