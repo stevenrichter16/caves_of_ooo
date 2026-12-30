@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
     {
         // Keep in sync with the shapes in NearbyOutline.shader. Each represents
         // a visible cell, never the area covered by a canopy or a drop shadow.
-        internal enum Shape { Body, Roots, Tree, Wall, Bank, Shore, Tread, Underfoot, Brine }
+        internal enum Shape { Body, Roots, Tree, Wall, Bank, Shore, Tread, Underfoot, Brine, Striking }
 
         internal readonly struct Contact
         {

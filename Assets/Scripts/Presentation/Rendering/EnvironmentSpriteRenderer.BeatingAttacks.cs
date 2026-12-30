@@ -27,10 +27,12 @@ namespace CavesOfOoo.Rendering
         readonly List<DesertStrike> desertStrikes=new(4);
         BeatingFightSheet fightSheet;
 
+        internal bool DesertStroke(Sprite sprite) => fightSheet!=null && fightSheet.Contains(sprite);
+
         void OnDesertStrike(Entity actor,Entity target,Zone zone)
         {
             if(!RenderingEnabled || !FlatPixelGreyboxEnabled || !enabled || !DrawingOpenFlats ||
-                zone==null || zone!=foliageZone || actor?.BlueprintName!="SkeletalSentry" ||
+                zone==null || zone!=foliageZone || actor?.BlueprintName is not ("SkeletalSentry" or "Scorpion") ||
                 target==null || actor==target) return;
             var from=zone.GetEntityCell(actor);
             var to=zone.GetEntityCell(target);
@@ -51,7 +53,8 @@ namespace CavesOfOoo.Rendering
             {
                 var stroke=desertStrikes[i];
                 if(stroke.Age>=0 || stroke.Actor!=actor || stroke.Target!=target ||
-                    stroke.From.ParentZone!=zone) continue;
+                    stroke.From.ParentZone!=zone ||
+                    weapon?.BlueprintName!=(actor.BlueprintName=="Scorpion"?"NaturalWeapon_sting":"NaturalWeapon_bone blade")) continue;
                 stroke.Through=true;
                 desertStrikes[i]=stroke;
                 return;
@@ -79,21 +82,28 @@ namespace CavesOfOoo.Rendering
             return changed;
         }
 
+        static bool CanUseSting(StaticAfflictionBody body) =>
+            body.Source is SeasonalStandTile && body.Source.sprite &&
+            body.Source.sprite.name=="Scorpion 0" && body.Source.sprite.texture.name=="scorpion_sand" &&
+            body.Owner.GetProperty("NaturalWeapon")=="ScorpionSting" &&
+            body.Owner.GetPart<InventoryPart>()?.GetEquippedWithPart<MeleeWeaponPart>()==null;
+
         Tile DesertStrikeFrame(StaticAfflictionBody body,bool free,bool west)
         {
             for(int i=desertStrikes.Count-1;i>=0;i--)
             {
                 var stroke=desertStrikes[i];
                 if(stroke.Actor!=body.Owner) continue;
+                bool sting=body.Owner.BlueprintName=="Scorpion";
                 if(!free || !DrawingOpenFlats || body.Cell!=stroke.From ||
-                    !_beating.IsSentry(body.Source) || !stroke.InView(foliageZone))
+                    !(sting?CanUseSting(body):_beating.IsSentry(body.Source)) || !stroke.InView(foliageZone))
                 {
                     desertStrikes.RemoveAt(i);
                     return null;
                 }
                 return (fightSheet??=new BeatingFightSheet()).Frame(
                     stroke.To.X-stroke.From.X,stroke.To.Y-stroke.From.Y,west,
-                    stroke.Phase,_beating.WearingHelm(body.Source),stroke.Through);
+                    stroke.Phase,!sting && _beating.WearingHelm(body.Source),stroke.Through,sting);
             }
             return null;
         }

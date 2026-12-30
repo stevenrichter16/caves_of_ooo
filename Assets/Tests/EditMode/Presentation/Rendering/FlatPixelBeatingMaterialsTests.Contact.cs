@@ -58,10 +58,25 @@ namespace CavesOfOoo.Tests
         [TestCase(-1,1)]
         [TestCase(1,1)]
         public void BoneCutBorrowsOnlyTheRevealedBladeAndReleasesTheRealBody(int dx,int dy)
+            => CheckDesertStrike(dx,dy,"SkeletalSentry");
+
+        [TestCase(1,0)]
+        [TestCase(-1,0)]
+        [TestCase(0,-1)]
+        [TestCase(0,1)]
+        [TestCase(-1,-1)]
+        [TestCase(1,-1)]
+        [TestCase(-1,1)]
+        [TestCase(1,1)]
+        public void StingFrameYieldsToTheRealScorpionAndReleasesTheIdle(int dx,int dy)
+            => CheckDesertStrike(dx,dy,"Scorpion");
+
+        void CheckDesertStrike(int dx,int dy,string owner)
         {
             Add("Sand");
             Add("Sand",X+dx,Y+dy);
-            var actor=Add("SkeletalSentry");
+            var actor=Add(owner);
+            var weapon=CavesOfOoo.Core.Anatomy.NaturalWeaponFactory.Create(actor.GetProperty("NaturalWeapon"));
             var traveler=Add("Player",X+dx,Y+dy);
             var from=zone.GetCell(X,Y);
             var to=zone.GetCell(X+dx,Y+dy);
@@ -92,7 +107,9 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(idle,low);
             Assert.AreEqual(FilterMode.Point,low.sprite.texture.filterMode);
             Assert.AreEqual(16,low.sprite.pixelsPerUnit);
-            Assert.AreEqual(new Vector2(16,20),low.sprite.pivot);
+            Assert.AreEqual(new Vector2(16,24),low.sprite.pivot);
+            Assert.IsTrue(env.DesertStroke(low.sprite));
+            Assert.IsFalse(env.DesertStroke(idle.sprite));
             var reach=Tick(.043f);
             Assert.AreNotSame(low,reach);
             Assert.AreSame(low.sprite.texture,reach.sprite.texture);
@@ -100,6 +117,9 @@ namespace CavesOfOoo.Tests
             paint.Dirty(X,Y);
             paint.Step();
             Assert.AreSame(reach,paint.At(X,Y));
+            paint.Renderer.Paused=true;
+            Assert.AreSame(reach,Tick(.1f));
+            paint.Renderer.Paused=false;
             var high=Tick(.044f);
             Assert.AreNotSame(reach,high);
             var recover=Tick(.05f);
@@ -107,12 +127,12 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(idle,recover);
             Assert.AreSame(idle,Tick(.06f));
             EntityVisualHooks.EmitAttack(actor,traveler,zone);
-            EntityVisualHooks.EmitWeaponHit(traveler,actor,zone,actor,false);
+            EntityVisualHooks.EmitWeaponHit(traveler,actor,zone,weapon,false);
             Assert.AreSame(low,Tick(.01f));
-            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,actor,false);
+            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,weapon,false);
             Assert.AreSame(reach,Tick(.043f),"A delayed or reversed hit cannot replace a checked cut.");
             EntityVisualHooks.EmitAttack(actor,traveler,zone);
-            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,actor,false);
+            EntityVisualHooks.EmitWeaponHit(actor,traveler,zone,weapon,false);
             Assert.AreSame(low,Tick(.01f));
             var drawn=Tick(.043f);
             Assert.AreNotSame(reach,drawn);

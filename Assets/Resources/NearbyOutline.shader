@@ -130,6 +130,13 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
                     return half4(mint,.55*smoothstep(-.12,.30,dot(s,normalize(face))));
                 }
 
+                // A blade or barb may leave the footprint. Keep the edge
+                // on the actual body, sampling the full drawing for coverage.
+                if (shape==9)
+                {
+                    foot-=(_Box.zw-float2(16,24))*.5;
+                    if(any(foot<0) || any(foot>=float2(16,24))) discard;
+                }
                 // One native pixel of light. Fade toward the canopy so a
                 // large drawing reads as a single contact at its roots.
                 float alpha=.045+.50*(1.-smoothstep(3.,14.,foot.y));

@@ -188,6 +188,7 @@ namespace CavesOfOoo.Rendering
                 int mask=water.Joins;
                 edges=new Vector4((mask>>3)&1,(mask>>1)&1,mask&1,(mask>>2)&1);
             }
+            if (shape==Shape.Body && !actor && scenery && scenery.DesertStroke(sprite)) shape=Shape.Striking;
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
             bool flip=actor && actor.flipX;
             var display=rim ? sprite : shape==Shape.Underfoot ? mark : foot;
