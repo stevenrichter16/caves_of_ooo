@@ -91,7 +91,8 @@ namespace CavesOfOoo.Rendering
                 // The bird and frog also roll a second natural hand. A
                 // landed first or second hand can coexist with a gray dash.
                 bool paired = s.Row is >= WildlifeStrikeArt.Viper and <= WildlifeStrikeArt.NightViper
-                    or >= WildlifeStrikeArt.Scorpion and <= WildlifeStrikeArt.NightReed;
+                    or >= WildlifeStrikeArt.Scorpion and <= WildlifeStrikeArt.NightReed
+                    or >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin;
                 if ((!s.Landed || paired) && s.To.X == x && s.To.Y == y &&
                     s.Target.HasTag("Player") && StillVisible(s))
                     return s.From.Y > y ? 11 : -11;
@@ -144,6 +145,8 @@ namespace CavesOfOoo.Rendering
         {
             offset = Vector3.zero;
             if (phase < 0 || phase > 4) return -1;
+            if (row >= WildlifeStrikeArt.Grazer)
+                return FollowThroughCel(row, phase, hit, dx, dy, west, out offset);
             if (row >= WildlifeStrikeArt.Viper)
                 return RiposteCel(row, phase, hit, dx, dy, west, out offset);
             // The hound rests facing right, the steward facing left. Turn
@@ -266,7 +269,41 @@ namespace CavesOfOoo.Rendering
         }
 
         static bool RestsEast(int row) => row is WildlifeStrikeArt.Hound or WildlifeStrikeArt.Viper or
-            WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie;
+            WildlifeStrikeArt.FieldSnake or WildlifeStrikeArt.Magpie or WildlifeStrikeArt.FieldGrazer or
+            WildlifeStrikeArt.NightGrazer or WildlifeStrikeArt.Stalker or WildlifeStrikeArt.Gecko;
+
+        // These drawings face left for a lateral contact, with separate
+        // foreshortened views for the high, low and diagonal reaches. The
+        // second beat closes the jaw or flattens the palm against the target.
+        static int FollowThroughCel(int row, int phase, bool hit, int dx, int dy, bool west, out Vector3 offset)
+        {
+            offset = Vector3.zero;
+            bool frontal = row is >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin;
+            if (phase == 4 && !frontal && west == RestsEast(row)) return 12;
+            if (phase >= 3) return phase;
+            if (!hit) return phase == 2 ? 13 : (dy < 0 ? 14 : dy > 0 ? 16 : 5) + phase;
+            if (dy == 0) return phase;
+            // Fold the raised foreleg or jaw before returning to the
+            // ordinary view. A direct switch to the side would skip the turn.
+            if (phase == 2)
+            {
+                if (frontal || row == WildlifeStrikeArt.Warden) return dy < 0 ? 15 : 17;
+                if (row <= WildlifeStrikeArt.NightGrazer) return dy < 0 ? 14 : 16;
+                return 2;
+            }
+
+            bool straight = dx == 0, high = dy < 0;
+            Vector2Int step = row switch
+            {
+                <= WildlifeStrikeArt.NightGrazer when straight => new(0, high ? 7 : -3),
+                <= WildlifeStrikeArt.NightGrazer => new(4 * dx, -4 * dy),
+                WildlifeStrikeArt.Stalker or WildlifeStrikeArt.Gecko => new(2 * dx, -dy * (straight ? 3 : 5)),
+                _ => new(0, -4 * dy)
+            };
+            offset = new Vector3(step.x, step.y, 0) / 16f;
+            if (phase == 0) return (straight ? 7 : 10) + (high ? 0 : 1);
+            return straight ? high ? 9 : 18 : high ? 20 : 19;
+        }
 
         // The resting snake and its regional variant can face opposite ways.
         // Keep the standing pose and the existing idle sheet in that view.
@@ -347,7 +384,9 @@ namespace CavesOfOoo.Rendering
                 if (s.Actor != body.Owner || s.From != body.Cell) continue;
                 // Contact by another attacker, knockback, gripping, a severed
                 // limb or a lost sightline interrupts this take permanently.
-                if (!free || !StillVisible(s) || LimbSilhouette.Missing(body.Owner) != 0)
+                if (!free || !StillVisible(s) || LimbSilhouette.Missing(body.Owner) != 0 ||
+                    s.Row == WildlifeStrikeArt.Warden &&
+                    s.Target.GetEffect<GrappledEffect>() is { Broken: false } grip && grip.GrapplerId == s.Actor.ID)
                 {
                     strikes.RemoveAt(i);
                     return null;
@@ -357,7 +396,11 @@ namespace CavesOfOoo.Rendering
                 bool west = body.Watch.West;
                 if (body.StrikeRow >= WildlifeStrikeArt.Hound)
                 {
-                    west = dx < 0 || (dx == 0 && !RestsEast(body.StrikeRow));
+                    west = dx < 0 || dx == 0 && (body.StrikeRow >= WildlifeStrikeArt.Grazer || !RestsEast(body.StrikeRow));
+                    // Both of the frog's eyes face the camera again in the
+                    // last drawing. Restore the original asymmetric markings.
+                    if (s.Phase == 4 && body.StrikeRow is >= WildlifeStrikeArt.Gin and <= WildlifeStrikeArt.NightGin)
+                        west = true;
                     body.StrikeMirror = !west;
                 }
                 // A stopped blow reaches the unhurt body but springs away
@@ -372,7 +415,7 @@ namespace CavesOfOoo.Rendering
                     var pose = AfflictionPose.Sample(AfflictionPose.ForLivingActor(s.Target), step);
                     offset += BentReach(pose, s.From, s.To);
                 }
-                return strikeArt.Frame(body.StrikeRow, cel);
+                return strikeArt.PaintedFrame(body.StrikeRow, cel);
             }
             return null;
         }

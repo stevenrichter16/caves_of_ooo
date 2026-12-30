@@ -12,9 +12,12 @@ import aviary
 import amphibians
 import coils
 import fangs
+import graze
 import maw
 import nocturne
 import pincers
+import pool
+import pounce
 import talons
 import teeth
 import throat
@@ -108,6 +111,46 @@ def ripostes(take=None):
     return output
 
 
+def follow_through(take=None):
+    """Borrow each untouched A14 rest drawing from the head of its first idle."""
+    lineup = (
+        ('ReedbackGrazer', graze, 0),
+        ('ReedbackGrazer-Field', graze, 0),
+        ('ReedbackGrazer-Field-Night', graze, 0),
+        ('Furrowstalker', pounce, 0),
+        ('GinFrog', pool, 0),
+        ('GinFrog-Marsh', pool, 0),
+        ('GinFrog-Marsh-Night', pool, 0),
+        ('Riverwarden', pool, 0),
+        ('PrickleBrowGecko', pounce, 0),
+    )
+    output = Image.new('RGBA', (21 * 32, len(lineup) * 32))
+    for row, (name, artist, choice) in enumerate(lineup):
+        with Image.open(OUT.parent / 'Wildlife' / (name + '.png')) as source:
+            assert source.size == (576, 640)
+            rest = source.crop((0, 0, 32, 32)).convert('RGBA')
+        # Leave the translucent ground shadow on its own tile.
+        rest.paste((0, 0, 0, 0), mask=rest.getchannel('A').point(lambda a: 255 if a < 255 else 0))
+        sequence = artist.frames(name, rest, choice if take is None else take)
+        assert len(sequence) == 21
+        settled = sequence[4]
+        if row in (1, 2, 3, 8):
+            settled = settled.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        assert settled.tobytes() == rest.tobytes(), (name, 'changed stance')
+        for i, cel in enumerate(sequence):
+            assert cel.size == (32, 32) and cel.mode == 'RGBA'
+            assert set(cel.getchannel('A').tobytes()) == {0, 255}
+            x, y, right, bottom = cel.getbbox()
+            assert x > 0 and y > 0 and right < 32 and bottom < 32, (name, i)
+            output.paste(cel, (i * 32, row * 32))
+    # LightRow interpolates color only, with no fade in the contour.
+    for row in (1, 5):
+        day = output.crop((0, 32 * row, output.width, 32 * (row + 1)))
+        night = output.crop((0, 32 * (row + 1), output.width, 32 * (row + 2)))
+        assert day.getchannel('A').tobytes() == night.getchannel('A').tobytes()
+    return output
+
+
 def strikes(choice=None):
     # The three takes are preserved as editable drawings. Ship one row per
     # owner and one for the separate airborne Stoop action.
@@ -170,6 +213,7 @@ def main():
         write(OUT / 'wildlife_strikes.png', strikes(), args.check)
         write(OUT / 'wildlife_contacts.png', encounters(), args.check)
         write(OUT / 'wildlife_riposte.png', ripostes(), args.check)
+        write(OUT / 'wildlife_followthrough.png', follow_through(), args.check)
 
 
 if __name__ == '__main__':
