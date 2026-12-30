@@ -19,9 +19,8 @@ bool insideBrine(float x,float y)
     return x+y>=10 && x*2+y>=15;
 }
 
-half4 brineLight(float2 center,float2 p,float2 local,half water)
+half4 brineLight(float2 center,float2 p,float2 local)
 {
-    if(water<.94) return 0;
     float night=_GroveLight.x;
     float wet=_Wind.z;
     // Only a disclosed dry neighbor makes an edge. Isolated seeps keep
@@ -113,11 +112,8 @@ half emberPool(half4 cell,float2 p)
     return cell.b*(1-smoothstep(1,15,length(d)));
 }
 
-half4 desert(float2 center,float2 uv,float2 size,half4 here)
+half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
 {
-    float2 p=float2(uv.x,1-uv.y)*size;
-    float2 local=p-floor(p/float2(16,24))*float2(16,24);
-    if(here.r>.77) return brineLight(center,p,local,here.r);
     float night=_GroveLight.x;
     float wet=_Wind.z;
     float rake=_DesertSun.x;
@@ -189,4 +185,16 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     half3 rgb=(ice*shade+air*(dust+skyGlow)+silver*edge
         +half3(1,.86,.63)*heat+half3(1,.27,.052)*fire)/max(.001,opacity);
     return half4(rgb,min(.76,opacity));
+}
+
+half4 desert(float2 center,float2 uv,float2 size,half4 here)
+{
+    float2 p=float2(uv.x,1-uv.y)*size;
+    float2 local=p-floor(p/float2(16,24))*float2(16,24);
+    // The band between solid and brine is other open water. Only brine
+    // carries the windward silver line.
+    half4 light=half4(0,0,0,0);
+    if(here.r>=.94) light=brineLight(center,p,local);
+    else if(here.r<=.77) light=desertGround(center,p,size,here,local);
+    return light;
 }

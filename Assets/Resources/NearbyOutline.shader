@@ -40,6 +40,18 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
                 if(any(offset<0) || any(offset>=_Box.zw)) return 0;
                 return tex2D(_MainTex,p*_MainTex_TexelSize.xy).a;
             }
+            // Only the submitted liquid silhouette. Never sample an atlas
+            // neighbor or a live cell outside the disclosed edge mask.
+            float brine(float2 p)
+            {
+                float2 q=p-_Box.xy;
+                if(q.x<0) return _Edges.x;
+                if(q.x>=_Box.z) return _Edges.y;
+                if(q.y>=_Box.w) return _Edges.z;
+                if(q.y<0) return _Edges.w;
+                half3 c=tex2D(_MainTex,p*_MainTex_TexelSize.xy).rgb;
+                return step(c.r*1.13h,min(c.g,c.b));
+            }
             half4 frag(Output i):SV_Target
             {
                 float2 p=floor(i.uv*_MainTex_TexelSize.zw)+0.5;
@@ -48,6 +60,34 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
                 float2 face=float2(_Profile.y,-_Profile.z);
                 int shape=(int)_Profile.x; // NearbyInteractionCues.Shape
                 const half3 mint=half3(.48,.91,.73);
+
+                if (shape==8)
+                {
+                    if (any(foot<0) || any(foot>=_Box.zw)) discard;
+                    // There is no dry edge inside a pool. Touch the foot of
+                    // the adjacent body with a broken sliver of light.
+                    // The same submitted tile supplies its fixed drift.
+                    if (all(_Edges>.5))
+                    {
+                        float variant=floor(_Box.x/16)+3*floor(_Box.y/24);
+                        float x=foot.x-(7+face.x+floor(frac(variant*.39)*6)-2);
+                        float y=foot.y-3.5-floor(frac(variant*.62)*8);
+                        float width=1.5+floor(frac(variant*.21)*3);
+                        float sliver=step(abs(y),.1)*(1-smoothstep(width-1,width+1,abs(x)));
+                        if (width>2.5 && x>1 && x<4 && y==2) sliver=.38;
+                        float strength=abs(face.x*face.y)>.5 ? .09 : .18;
+                        return half4(mint,sliver*strength);
+                    }
+                    if (brine(p)>.5) discard;
+                    float2 towards=float2(face.x,0);
+                    float2 vertical=float2(0,face.y);
+                    float side=brine(p-towards);
+                    float lip=brine(p-vertical);
+                    float arc=max(side*(1-smoothstep(.19,.53,abs(s.y))),
+                                  lip*(1-smoothstep(.18,.51,abs(s.x))));
+                    float fade=abs(face.x*face.y)>.5 ? .63 : 1;
+                    return half4(mint,arc*.51*fade);
+                }
 
                 // A stair has two ends at different elevations. Pick out
                 // just a single tread at the visible landing.

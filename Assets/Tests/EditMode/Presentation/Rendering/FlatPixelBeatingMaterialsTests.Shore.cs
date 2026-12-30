@@ -1,3 +1,4 @@
+using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -6,6 +7,99 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [Test]
+        public void BrineMarginTracksStockJoinsAndTheDisclosedVisitor()
+        {
+            Add("Sand");
+            Add("Sand",X+1,Y);
+            var pool=Add("BrinePool");
+            var other=Add("BrinePool",X+1,Y);
+            var traveler=Add("Player",X-1,Y);
+            using var paint=new Paint(world,zone);
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            using var cues=new NearbyInteractionCues(null,null,0,env);
+            int slot=(Zone.Height-1-Y)*Zone.Width+X;
+            Color32 Mark()
+            {
+                paint.Dirty(X,Y);
+                paint.Dirty(X+1,Y);
+                paint.Step();
+                cues.Refresh(traveler,zone);
+                return ((Color32[])Read(env,"windArt"))[slot];
+            }
+            var first=Mark();
+            Assert.True(env.ShowsWater(zone,slot));
+            Assert.AreEqual(128,first.b);
+            Assert.AreEqual(2,((BrineEdgeTile)paint.At(X,Y)).Joins);
+            Assert.AreEqual(1,cues.Count);
+            Assert.AreEqual((float)NearbyInteractionCues.Shape.Brine,((Vector4[])Read(cues,"profiles"))[0].x);
+            zone.GetCell(X+1,Y).IsVisible=false;
+            Mark();
+            Assert.AreEqual(0,((BrineEdgeTile)paint.At(X,Y)).Joins);
+            zone.GetCell(X+1,Y).IsVisible=true;
+            Mark();
+            var edge=paint.At(X,Y);
+            Assert.AreEqual(2,((BrineEdgeTile)edge).Joins);
+            Assert.True(zone.MoveEntity(traveler,X,Y));
+            var covered=Mark();
+            Assert.AreSame(edge,paint.GroundAt(X,Y));
+            Assert.AreEqual(128,covered.b);
+            Assert.AreEqual(first.g,covered.r);
+            Assert.AreEqual(0,covered.g);
+            Assert.True(zone.MoveEntity(traveler,X-1,Y));
+            Mark();
+            Assert.AreSame(edge,paint.At(X,Y));
+            Assert.True(zone.RemoveEntity(other));
+            Mark();
+            Assert.AreEqual(0,((BrineEdgeTile)paint.At(X,Y)).Joins);
+            pool.GetPart<LiquidPoolPart>().Volume=0;
+            Assert.AreEqual(0,Mark().b);
+            Assert.False(env.ShowsWater(zone,slot));
+            Assert.False(paint.At(X,Y) is BrineEdgeTile);
+            pool.GetPart<LiquidPoolPart>().Volume=1;
+            Assert.AreEqual(128,Mark().b);
+            zone.GetCell(X,Y).IsVisible=false;
+            Assert.AreEqual(0,Mark().b);
+            Assert.Zero(cues.Count);
+            zone.GetCell(X,Y).IsVisible=true;
+            pool.GetPart<RenderPart>().VisualVariant="alternate shore";
+            Assert.AreEqual(0,Mark().b);
+        }
+
+        [Test]
+        public void WadingLeavesNoRectangularObjectOutlineAcrossTheInterior()
+        {
+            for (int y=Y-2;y<=Y+2;y++)
+            for (int x=X-2;x<=X+2;x++)
+            {
+                Add("Sand",x,y);
+                Add("BrinePool",x,y);
+            }
+            var traveler=Add("Player");
+            using var paint=new Paint(world,zone);
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            using var cues=new NearbyInteractionCues(null,null,0,env);
+            paint.Step();
+            cues.Refresh(traveler,zone);
+            var profiles=(Vector4[])Read(cues,"profiles");
+            var joins=(Vector4[])Read(cues,"joins");
+            int neighbors=0;
+            for(int i=0;i<cues.Count;i++)
+            {
+                if(profiles[i].x==(float)NearbyInteractionCues.Shape.Underfoot) continue;
+                Assert.AreEqual((float)NearbyInteractionCues.Shape.Brine,profiles[i].x);
+                Assert.AreEqual(Vector4.one,joins[i]);
+                neighbors++;
+            }
+            Assert.AreEqual(8,neighbors);
+            Assert.AreEqual(15,((BrineEdgeTile)paint.At(X+1,Y)).Joins);
+            zone.GetCell(X+2,Y).IsVisible=false;
+            paint.Dirty(X+2,Y);
+            paint.Step();
+            cues.Refresh(traveler,zone);
+            Assert.AreEqual(13,((BrineEdgeTile)paint.At(X+1,Y)).Joins);
+        }
+
         [Test]
         public void DrySaltNeverWrapsToTheCyanOfBrine()
         {

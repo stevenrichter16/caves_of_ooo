@@ -181,6 +181,13 @@ namespace CavesOfOoo.Rendering
                 else sprite=scenery.NearbySprite(zone,cell,owner);
             }
 
+            if (shape==Shape.Body && owner?.BlueprintName=="BrinePool" && scenery &&
+                scenery.NearbyBrine(tile,sprite) is { } water)
+            {
+                shape=Shape.Brine;
+                int mask=water.Joins;
+                edges=new Vector4((mask>>3)&1,(mask>>1)&1,mask&1,(mask>>2)&1);
+            }
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
             bool flip=actor && actor.flipX;
             var display=rim ? sprite : shape==Shape.Underfoot ? mark : foot;

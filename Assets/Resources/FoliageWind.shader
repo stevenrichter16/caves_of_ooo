@@ -14,6 +14,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Wind ("Direction, strength, phase", Vector) = (-1,0,1,0)
         _Seconds ("Presentation clock", Float) = 0
         _Feet ("Passing the palm", Vector) = (-100,-100,0,0)
+        [HideInInspector] _SaltToSand ("Sand below chipped salt", Vector) = (1,1,1,1)
+        [HideInInspector] _WaterToSalt ("Salt around brine", Vector) = (1,1,1,0)
         [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
     }
@@ -52,6 +54,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
+                float4 _SaltToSand, _WaterToSalt;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;
@@ -317,9 +320,18 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     // Bleached strata cover even the sand in the pans. Retain
                     // its actual grain and the value step into the solid crust.
                     // Work in linear light, before the normal tile lighting.
+                    half3 bed = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+                    if (material == 4)
+                    {
+                        // The actual flake carries reflected light right up to
+                        // its broken edge. Its surrounding sand stays as dark
+                        // as the loose bed in the next tile.
+                        half flake=smoothstep(.31h,.52h,bed.g);
+                        i.color.rgb *= lerp(_SaltToSand.rgb,1.0h,flake);
+                        if (surface==4) weight*=flake;
+                    }
                     if (palette == 1)
                     {
-                        half3 bed = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
                         // Use the painted bank value, not a flat color per
                         // cell. A shoulder eroded into sand must stay eroded.
                         half3 rock = half3(.60h,.392h,.372h) + half3(.50h,.59h,.383h)*bed.g;
@@ -396,7 +408,25 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     // A disclosed oasis joins its real underlying sand.
                     // The warm outside of the shore shares the lee pigment
                     // with dry neighbours. Fronds and actors stay separate.
-                    if (_Channel.r > 0 && round(255*art.b) >= 32)
+                    if (_FlatsRipple>0 && art.b>.50)
+                    {
+                        // A single mask bit identifies a real native brine
+                        // edge, including a submerged bank under an actor.
+                        half3 bank=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+                        if (bank.r>.42h && bank.r>bank.b)
+                        {
+                            // The front body is sorted above the wet floor.
+                            // When a visitor displaces it onto the background,
+                            // the same wash already reaches the bank there.
+                            i.color.rgb *= _WaterToSalt.rgb;
+                            half4 salt=CommonLitFragment(i,i.color);
+                            // Same water wash as WetGround at half saturation,
+                            // leaving the little dry fingers free of sky glints.
+                            salt.rgb=lerp(salt.rgb,half3(.015h,.059h,.096h),.48h*_WaterToSalt.w);
+                            return salt;
+                        }
+                    }
+                    else if (_Channel.r > 0 && round(255*art.b) >= 32)
                     {
                         half3 q = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
                         if (q.r > .53h && q.r > 1.7h*q.g && q.g < .38h)

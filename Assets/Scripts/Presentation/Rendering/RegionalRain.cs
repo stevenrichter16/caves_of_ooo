@@ -64,7 +64,10 @@ namespace CavesOfOoo.Rendering
             if (entering)
             {
                 var p = WorldMap.FromZoneID(current.ZoneID);
-                var offset = new Vector4(p.x * Zone.Width * W, -p.y * Zone.Height * H, 0, 0);
+                // The salt and oasis margins already paint their own wet contact
+                // within each cell. A second square band would outline the grid.
+                bool banks = FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
+                var offset = new Vector4(p.x * Zone.Width * W, -p.y * Zone.Height * H, banks ? 1 : 0, 0);
                 wetMaterial.SetVector("_Origin",offset);
             }
             if (!entering && !changed && frame == lastFrame) return;

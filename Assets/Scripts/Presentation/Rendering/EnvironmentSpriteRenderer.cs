@@ -449,6 +449,12 @@ namespace CavesOfOoo.Rendering
             return _overlayTilemap.GetSprite(new Vector3Int(cell.X,Zone.Height-1-cell.Y,0));
         }
 
+        internal BrineEdgeTile NearbyBrine(Vector3Int pos,Sprite shown)
+        {
+            if (!DrawingOpenFlats || !_overlayTilemap || !shown) return null;
+            return _overlayTilemap.GetTile(pos) is BrineEdgeTile tile && tile.sprite==shown ? tile : null;
+        }
+
         private Tilemap _flatGroundDecorationTilemap;
         private bool _reuseSurfaceLayers;
         private ZoneRenderer _flatStateOwner;
@@ -1829,6 +1835,10 @@ namespace CavesOfOoo.Rendering
                         if (_struck.Cell == cell && flat.Owner == _struck.Owner && !flat.Remembered) ApplyMeleeTile();
                     }
                     else ClaimMainCellWithoutOverlay(pos);
+                    // Keep the shore lit independently of who owns the water.
+                    if (outdoors && (plants.g==WaterSurface && front is BrineEdgeTile { Joins:<15 } ||
+                        plants.r==WaterSurface && ground is BrineEdgeTile { Joins:<15 }))
+                        plants.b|=BrineMargin;
                     // The sandstone memory page is already dimmed. A moving
                     // lamp must never illuminate stone outside the field of view.
                     // A vent or a cold mark can displace a fallback glyph.

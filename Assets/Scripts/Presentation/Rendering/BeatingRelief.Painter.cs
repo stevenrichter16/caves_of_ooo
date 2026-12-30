@@ -288,8 +288,8 @@ namespace CavesOfOoo.Rendering
 
         void Water(int mask,int v,bool film)
         {
-            if(mask==0){SeepWater(v,film);return;}
             if(openFlats){BrineEdge(mask,v,film);return;}
+            if(mask==0){SeepWater(v,film);return;}
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {

@@ -18,6 +18,9 @@ namespace CavesOfOoo.Rendering
         const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
+        const byte BrineMargin = 128; // Independent blue channel, outside the frond bits.
+        static readonly int SaltToSand = Shader.PropertyToID("_SaltToSand");
+        static readonly int WaterToSalt = Shader.PropertyToID("_WaterToSalt");
         static readonly int Sail = Shader.PropertyToID("_Sail");
         bool wetLip;
         // Upper bit of the two native ground profiles only. A remembered
@@ -133,6 +136,15 @@ namespace CavesOfOoo.Rendering
                 if (nearLeaves && !map.gameObject.activeSelf) map.gameObject.SetActive(true);
             }
 
+            internal void BankLight(BeatingRelief art,bool wet)
+            {
+                if (!view || !material) return;
+                material.SetVector(SaltToSand,art.SaltToSand);
+                var rim=art.WaterToSalt;
+                rim.w=wet ? 1 : 0;
+                material.SetVector(WaterToSalt,rim);
+            }
+
             internal void Clearance(Vector2 foot)
             {
                 if(view && material)material.SetVector(BankFeet,new Vector4(foot.x,foot.y,0,0));
@@ -178,7 +190,7 @@ namespace CavesOfOoo.Rendering
                 {
                     occupied.r |= art.r;
                     occupied.g |= art.g;
-                    occupied.b |= art.b;
+                    occupied.b |= (byte)(art.b & ~BrineMargin);
                     if(art.a!=SandLip) occupied.a |= art.a;
                 }
             }
@@ -223,6 +235,11 @@ namespace CavesOfOoo.Rendering
                 Vector4.zero, windMask,flats:oasis);
             plantWind.Bind(occupied.g != 0 ? _overlayTilemap : null, new Vector4(0,1,0,0), windMask, brush: brushMap,
                 flats: DrawingFlats && _beating.OpenFlats);
+            if (DrawingOpenFlats)
+            {
+                turfWind.BankLight(_beating,false);
+                plantWind.BankLight(_beating,rain);
+            }
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);

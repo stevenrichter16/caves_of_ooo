@@ -4,7 +4,7 @@ Shader "Hidden/CavesOfOoo/WetGround"
     {
         [PerRendererData] _MainTex ("Exposed surfaces", 2D) = "black" {}
         _Grain ("Rain wash", 2D) = "white" {}
-        _Origin ("World offset", Vector) = (0,0,0,0)
+        _Origin ("World offset, painted banks", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -42,7 +42,7 @@ Shader "Hidden/CavesOfOoo/WetGround"
                 // opposite sample always equals cell.r and cancels below.
                 float2 edge=sign(frac(i.uv*_MainTex_TexelSize.zw)-.5)*(4.0/dim);
                 half shore=max(tex2D(_MainTex,i.uv+float2(edge.x,0)).r,
-                               tex2D(_MainTex,i.uv+float2(0,edge.y)).r) * (1-cell.r);
+                               tex2D(_MainTex,i.uv+float2(0,edge.y)).r) * (1-cell.r)*(1-_Origin.z);
                 // Long shallow dips catch more sky. Broken horizontal marks
                 // suggest light on a film, without drawing new pool outlines.
                 half hollow=tex2D(_Grain,p*float2(.020,.042)/64).r;

@@ -6,6 +6,13 @@ using Object = UnityEngine.Object;
 
 namespace CavesOfOoo.Rendering
 {
+    // The mint cue can follow liquid within the actual submitted shore.
+    // Remembered terrain and the alternate sheets keep their own treatment.
+    internal sealed class BrineEdgeTile : Tile
+    {
+        internal int Joins;
+    }
+
     // A small independent page for the open flats. The existing catalog still
     // owns eligibility, live liquid receipts and the physical occupant.
     internal sealed partial class BeatingRelief : IDisposable
@@ -40,6 +47,8 @@ namespace CavesOfOoo.Rendering
         internal int Step { get; private set; }
         internal static readonly Color Night=new Color(.302f,.425f,.776f);
         Color light, mineralLight, waterLight, standingLight;
+        internal Vector4 SaltToSand { get; private set; }
+        internal Vector4 WaterToSalt { get; private set; }
 
         internal static bool Supports(Zone zone)
             => SettlementSite(zone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)
@@ -116,6 +125,11 @@ namespace CavesOfOoo.Rendering
             mineralLight=openFlats ? Color.Lerp(Color.white,new Color(.465f,.563f,.745f),t) : light;
             waterLight=openFlats ? Color.Lerp(Color.white,new Color(.24f,.454f,.784f),t) : light;
             standingLight=openFlats ? Color.Lerp(Color.white,new Color(.536f,.585f,.803f),t) : light;
+            // The tile renderer receives one tint. A chipped edge can
+            // contain both materials, each with its own moon response.
+            static Vector4 Ratio(Color a,Color b) => new(a.r/b.r,a.g/b.g,a.b/b.b,1);
+            SaltToSand=Ratio(light.linear,mineralLight.linear);
+            WaterToSalt=Ratio(mineralLight.linear,waterLight.linear);
         }
 
         internal Color DryLight(BeatingFloorTile ground) =>
@@ -184,6 +198,15 @@ namespace CavesOfOoo.Rendering
                     _ => BeatingFloorTile.Sand
                 };
                 t=dry;
+            }
+            // The reserved number 15 in each group is a collectible flake.
+            // The unbroken sheet of liquid lives on the ripple page.
+            else if(openFlats && (id is >=Pool and <Film && (id-Pool)%16!=15
+                || id is >=Ripples and <Stone))
+            {
+                var bank=ScriptableObject.CreateInstance<BrineEdgeTile>();
+                bank.Joins=id>=Ripples ? 15 : (id-Pool)%16;
+                t=bank;
             }
             else t=ScriptableObject.CreateInstance<Tile>();
             int index=id>=BrushFire ? Track+id-BrushFire : id;
