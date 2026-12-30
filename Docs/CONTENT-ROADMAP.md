@@ -236,6 +236,7 @@ correctly for every weapon in the game.
 ### Weather
 
 - 💡 **Rainwater collector for The Beating.** Give travelers a tool that channels rain into a compatible storage container during a shower. Build on `RegionalWeather` and `LiquidVesselPart`. Review the fixed public collectors in [RainCollectionParts](../Assets/Scripts/Gameplay/Items/RainCollectionParts.cs) when deciding how much the tool gathers. Respect the vessel’s remaining capacity and Tent-Right’s water economy. Requested 2026-12-30.
+- 💡 **Plant ignition and fire spread by biome.** Give each biome its own heat threshold for a plant to catch fire and a separate threshold for fire to spread to neighboring plants. In **The Beating**, both should take the least heat and the fewest turns. Compare the same plants, spacing, moisture and heat source across biomes to verify both thresholds and timings. Requested 2026-12-30.
 - 💡 **WeatherSystem rolls per-zone.** Rain damps fire (extinguishes BurningEffect). Snow chills (applies WetEffect → Cold synergy). Storm spawns Lightning damage.
 
 ---
