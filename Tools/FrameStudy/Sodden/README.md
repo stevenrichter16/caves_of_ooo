@@ -1,0 +1,10 @@
+# The Sodden player probe
+
+Run from a dedicated worktree. Use the adjacent Beating FrameStudy procedure and a closed disposable clone containing its .frame-study marker. Replace the staging step with `python3 -B Tools/FrameStudy/Sodden/stage.py COMMIT CLONE`. The probe reuses the verified Beating recording, key, trace and timing infrastructure in the staged archive. Never install these overrides into a playing project. Use a fresh output folder per take, an absolute path to the table as COO_SODDEN, COO_DESIGN=1, COO_SYNC=1 and a unique build product. Set COO_GROVE_FILM to the output directory for images or movies, COO_STUDY instead for timing. Seed 65 is default. Use COO_SODDEN_SEED=314 for the second survey.
+
+* COO_INVENTORY=1 records actual populated surface cells. Run survey.py on that directory with --out NEW_DIRECTORY to derive census and marks. Run the latter table with COO_ATLAS=1 to include a separate wide survey. Inventory excludes non-composed sites from the plan column.
+* first.tsv contains default camera marks, block.tsv and block2.tsv use COO_BLOCK=1 at 1280×800, walk.tsv tests two structural approaches per formation. COO_STEPS=1 records a PNG on each input.
+* Use trek0.tsv, trek-1.tsv and trek1.tsv in separate lives with COO_TREK=1 and COO_KIT=1. Set COO_TREK_LEVEL=6 for the two offset trials. Run seams.py CENTER NORTH SOUTH on the three output directories. The walk paths originated with survey.py --trail and include a detour around an actual wandering frog.
+* Movie and timing use separate runs. Use COO_MOVIE=1 for offline, real-time output and the adjacent Beating/export.sh. Check camera, weather, facing, gear and action traces before pairing. For timing use timing.tsv, no movie flags and Beating/timings.py --table Tools/FrameStudy/Sodden/timing.tsv. COO_COMPARE=1 is a separate correctness run. Use COO_DESIGN=0 only for a separate ordinary sight regression.
+
+All coordinates are x then y. Zone suffix .0 denotes the surface, separate from a walk level. A table contains tab-delimited name, address, x, y, initial tick and optionally key sequence, spacing and hold (units of 1/24 second). Never overwrite an earlier run.

@@ -1,0 +1,52 @@
+// Disposable recorder only. Classify the native visible ground under actors.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+internal static class SoddenCell
+{
+    static readonly Dictionary<int,Tile> colors = new();
+    internal static string Traveler(Entity actor)
+    {
+        var gear=actor.GetPart<Body>().GetEquippedParts(null).Select(p=>p.Equipped.BlueprintName);
+        return actor.GetPart<RenderPart>().VisualFacing+"\t"+string.Join("|",gear);
+    }
+
+    internal static string Coating(Zone zone, Cell c)
+    {
+        var coatings=c.Level==WalkLevel.Ground?zone.TileState.Get(c.X,c.Y)?.Coatings:null;
+        return coatings==null?"":string.Join(",",coatings.Select(q=>q.Id+":"+q.Turns));
+    }
+
+    internal static void Block(Zone zone,Cell c,ref Tile tile,ref Tile detail,ref Tile front,ref Color tint)
+    {
+        if (!tile || !c.IsVisible || !c.Explored || c.IsFoundation || zone.GetCell(c.X,c.Y,WalkLevel.Upper)!=null) return;
+        var wet=Coating(zone,c);
+        int rgb=wet.StartsWith("water:") ? 0x567f90 : 0x576649;
+        foreach (var e in c.Objects)
+            rgb = e.BlueprintName switch
+            {
+                "MirePool" => e.GetPart<LiquidPoolPart>()?.Volume>0?0x2a5356:0x443532,
+                "PeatBog" => 0x75503c,
+                "Duckboard" => 0xce955d,
+                "PeatBank" => 0x945037,
+                _ => rgb
+            };
+        if(!colors.TryGetValue(rgb,out var t))
+        {
+            var texture=new Texture2D(16,24,TextureFormat.RGBA32,false){filterMode=FilterMode.Point};
+            var pixels=new Color32[384];
+            Array.Fill(pixels,new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255));
+            texture.SetPixels32(pixels); texture.Apply(false,true);
+            t=ScriptableObject.CreateInstance<Tile>();
+            t.sprite=Sprite.Create(texture,new Rect(0,0,16,24),new Vector2(.5f,.5f),16,0,SpriteMeshType.FullRect);
+            t.flags=TileFlags.None;
+            colors.Add(rgb,t);
+        }
+        tile=t; tint=Color.white; detail=null;
+        if(front && c.Objects.All(e=>e.BlueprintName is "Grass" or "MirePool" or "Duckboard")) front=null;
+    }
+}
