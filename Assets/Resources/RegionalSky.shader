@@ -202,7 +202,6 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half under = tex2D(_MainTex,uv+.63*row).g;
                 half trunk = smoothstep(.07,.48,max(surface.g,max(upper*.86,under*.69)));
                 half fog = veil * (.057+.040*basin+.039*rain) * (1-.37*night) * (1-.77*trunk);
-                if (_GroveRoom.z == 2) fog *= .34 + .41*wet;
                 half3 vapour = lerp(half3(.21,.42,.38),half3(.085,.24,.32),night);
                 vapour = lerp(vapour,light,clear*gap*.57);
 
