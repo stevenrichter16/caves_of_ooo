@@ -9,6 +9,48 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test]
+        public void SoddenReflectionPeatFaceKeepsAllJoinsInLightAndMemory()
+        {
+            using var palette=new PeatWorksPalette();
+            var native=(Color32[])Read(palette,"endpoints");
+            const string face="Overworld.19.1.0";
+            int Index(int x) => PeatWorksPalette.BankFrame(face,x,4);
+            var cuts=new System.Collections.Generic.HashSet<int>();
+            for (int x=0;x<SoddenPeat.Runs;x++) cuts.Add(Index(x));
+            Assert.AreEqual(SoddenPeat.Runs,cuts.Count);
+            Assert.AreEqual(Index(0),Index(SoddenPeat.Runs));
+            Assert.False(cuts.Contains(PeatWorksPalette.BankFrame(SoddenDistrictPlan.CrossingZoneID,1,4)));
+            foreach(int step in new[]{0,PeatWorksRelief.DuskSteps})
+            {
+                palette.SetLight(step);
+                Color32[] Row(int x)
+                {
+                    var sprite=palette.Get(Index(x)).sprite;
+                    var rect=sprite.rect;
+                    var tile=new Color32[16*24];
+                    for(int y=0;y<24;y++)
+                    for(int i=0;i<16;i++)
+                    {
+                        var c=native[((int)rect.y+y)*sprite.texture.width+(int)rect.x+i];
+                        if (c.a!=255 || step==0 && !palette.MemoryPixel(Index(x),i,y).Equals(c))
+                            Assert.Fail($"Peat bank ({x},4) at ({i},{y}), light {step}");
+                        tile[y*16+i]=c;
+                    }
+                    return tile;
+                }
+                var prior=Row(0);
+                for(int x=1;x<=SoddenPeat.Runs;x++)
+                {
+                    var next=Row(x);
+                    for (int y=0;y<24;y++)
+                        if (!prior[y*16+15].Equals(next[y*16]))
+                            Assert.Fail($"Seam at ({x},4), row {y}, light {step}");
+                    prior=next;
+                }
+            }
+        }
+
         [TestCase("Overworld.14.2.0",2)]
         [TestCase("Overworld.15.2.0",1)]
         [TestCase("Overworld.19.2.0",2)]

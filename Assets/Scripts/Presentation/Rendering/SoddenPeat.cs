@@ -81,16 +81,28 @@ namespace CavesOfOoo.Rendering
         {
             int u=column%Period;
             int n=Scatter(u,depth+11);
-            int lip=5+(Scatter(u/9,8)%3-1)+(Scatter(u/3,7)%3-1);
+            // A run of the spade lifts two or three bricks of peat.
+            // Break the tool rhythm before the next cut. Where the blade
+            // has gone through the sod, the pale layer rises to the lip.
+            int bay=u/47, hand=Scatter(bay,2);
+            int width=6+hand%6, toe=(hand/19)%11;
+            int index=u%47-toe, span=(2+hand/7%2)*width;
+            bool cut=index>=0 && index<span && hand%8!=2;
+            int turn=index/width, offset=index%width;
+            int pitch=Scatter(bay,turn+14);
+            int moss=Scatter(u/4,10);
+            int lip=4+Scatter(u/12,8)%4+moss%4-1;
+            if (cut) lip=Math.Min(lip,3+pitch%4+moss%2);
             int bog=night ? 0x0c1720 : 0x1e161b;
             int green=night ? 0x20524b : 0x6d7c34;
             int folded=night ? 0x133632 : 0x414b22;
             int rim=night ? 0x519078 : 0xc0b853;
-            int russet=night ? 0x634244 : 0xaa5931;
+            int russet=night ? 0x724547 : 0xb65c31;
+            int ochre=night ? 0x603d40 : 0x98452b;
             int warm=night ? 0x935e4c : 0xd48542;
             int skin=night ? 0x482e33 : 0x753b2c;
             int loam=night ? 0x291d28 : 0x402225;
-            int seam=night ? 0x2a4850 : 0x454137;
+            int seam=night ? 0x36535a : 0x525043;
             if (depth<=lip)
             {
                 if (depth==lip) return bog;
@@ -98,24 +110,44 @@ namespace CavesOfOoo.Rendering
                 if (depth==lip-3) return n%4==0 ? green : rim;
                 return n%3==0 ? folded : green;
             }
-            int split=Scatter(u/20,3)%5;
-            int bed=depth-Scatter(u/31,10)%2;
-            int c=bed<10 ? loam : bed<=12 ? skin : bed<15 ? russet :
-                bed<=17 ? skin : bed==20 && n%5==0 ? seam : bed<21 ? loam : bog;
-            if (bed==13 && split<3 && n%5!=0) c=warm;
-            if (bed>=11 && bed<17 && split==1) c=loam;
-            if (bed==16 && u%77<36) c=loam;
-            if (depth==21 && (u+13)%54<17) c=seam;
-            // Square spade bites. Leave whole shelves intact between them.
-            int tool=(u+6)%47;
-            if (tool<17 && depth>=lip+2 && depth<18)
+            int face=Scatter(u/18,2);
+            int fiber=Scatter(u/3,depth/2);
+            int vein=depth-(11+face%4+Scatter(u/7,5)%2);
+            int c=vein<0 ? loam : vein==0 ? russet : vein<3 ? skin : loam;
+            if (vein<0 && fiber%4==0 && depth>lip+2) c=skin;
+            if (vein==1 && n%4!=1 && face%3!=0) c=fiber%3==0 ? russet : warm;
+            if (depth==19 && fiber%4<=1) c=bog;
+            if (depth>=20)
             {
-                if (tool==0 || tool==9) c=loam;
-                else if (tool==1 || tool==10) c=depth<13 ? russet : skin;
-                else if (n%7==2) c=skin;
+                // Leave the last two pixels in shadow. The broken cool
+                // edges sit above the real water, including at a breach.
+                if (depth==20 && (u+13)%54<17 || depth==21 && moss%6==0)
+                    return n%6==1 && moss%2==0 ? (night ? 0x467677 : 0x807045) : seam;
+                return depth==20 && fiber%6<4 ? loam : bog;
             }
-            if (depth-lip<6 && (u%23==6 || u%23==5 || u%51==0))
-                c=depth-lip==1 || u%23==6 ? green : folded;
+            if (cut)
+            {
+                int d=depth-lip, foot=15+(pitch/3)%5-depth;
+                // Only the upper edge is still square. Two spade-widths
+                // down, water has freed the fibers and stained the heel.
+                if (d==1) c=bog;
+                else if (foot>0)
+                {
+                    if (d<6 || fiber%4==2 && d<9) c=skin;
+                    if (depth<14 && d>2 && d<9 && (pitch&2)!=0 && offset>0)
+                        c=vein==0 || fiber%4==1 ? russet : ochre;
+                    if (offset==0 && d<=6) c=loam;
+                    if (d==4 && pitch%3!=0 && offset>0 && offset<width-2) c=russet;
+                    if (offset==1 && d<7 && pitch%5!=2) c=d<5 ? warm : russet;
+                    if (d>4 && vein>=1 && offset+2<width && offset>1 && fiber%2==0) c=skin;
+                }
+                else if (foot==-1 && offset>1 && n%5<3) c=bog;
+            }
+            else if (depth-lip<3+moss%5 && (moss%5==2 || moss%4==3))
+            {
+                if ((u&3)==1 || (u&3)==0 && depth-lip<3) c=folded;
+                if ((u&3)==2 && depth-lip<5) c=green;
+            }
             return c;
         }
 
