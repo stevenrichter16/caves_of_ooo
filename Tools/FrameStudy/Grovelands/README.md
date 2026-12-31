@@ -1,0 +1,8 @@
+# Walking the forest
+
+The [study](../../../Docs/ArtReviews/Grovelands/README.md) uses the existing FrameStudy recorder, real keyboard events and live game turns. The camera starts at its ordinary scale. Only the optional second half of the atlas steps out. Capture uses a fixed presentation time origin per shot for lighting, no artificial weather. The timing player uses ordinary real time. Use separate output directories and a separate standalone process for every run.
+
+1. Make a private copy of an idle warm Unity project outside Git. Put an empty `.grove-study` marker in it. Staging replaces Assets, Packages and ProjectSettings from a committed revision. A sparse source tree is sufficient. Check that the editor and any other standalone timing runs are closed.
+2. From the worktree, run `python3 -B Tools/FrameStudy/Grovelands/stage.py REVISION PRIVATE_PROJECT build`. For EditMode use `tests` instead. This uses the same probe on both commits and produces a digest in the project. Build as in [FrameStudy](../run.sh) using a unique product name and output.
+3. Set `COO_FOREST` to the absolute path of a table here, `COO_SYNC=1`, and either `COO_GROVE_FILM` for review or `COO_STUDY` for timing. Use 1920 × 1080, Flat16x24. No design override for play. Set `COO_FOREST_SEED` for a seed other than 65.
+4. Check the done marker, player log, camera marks and step traces. The table columns give name, address, player X and Y, tick, keys, interval and hold in 24 Hz frames. A dash is a still. The two historical input sheets come from [the regional walk](../../../Docs/Verification/FrameStudy/Forest/Region/README.md).

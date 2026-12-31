@@ -1,0 +1,57 @@
+using System;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+
+// Compiled in an isolated player. No production command or preference is added.
+internal static partial class ForestWalk
+{
+    static double origin = -1;
+    static readonly string[] marks = (Environment.GetEnvironmentVariable("COO_KEEP") ?? "").Split(',');
+    static readonly double offset = double.TryParse(Environment.GetEnvironmentVariable("COO_OFFSET"), out var n) ? n : 8;
+    internal static bool Frame(int i) => Array.IndexOf(marks,i.ToString()) >= 0;
+    internal static void StartClock() => origin = Time.timeAsDouble;
+    internal static double Seconds(double live) => origin < 0 ? live : offset + Time.timeAsDouble - origin;
+    internal static bool Operate(InputHandler input, char action) => false;
+    internal static void Report(InputHandler input, int frame, char key)
+    {
+        var zone = input.CurrentZone;
+        var player = input.PlayerEntity;
+        var c = zone.GetEntityCell(player);
+        var bag = player.GetPart<InventoryPart>();
+        Debug.Log($"[Walk] {frame} {key} {zone.ZoneID} {c.X},{c.Y},{(int)c.Level} T{WorldClock.CurrentTick} HP{player.GetStatValue("Hitpoints")} bag={string.Join(",",bag.Objects.Select(e=>e.BlueprintName))}");
+    }
+    // The atlas itself is GPU-only after upload. Read the native painter buffers.
+    internal static void Art(string output)
+    {
+        using var palette = new PeatWorksPalette();
+        var pixels = (Color32[])typeof(PeatWorksPalette).GetField("endpoints",
+            System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(palette);
+        int width = 32*16, count = pixels.Length/(16*24*2);
+        void Sheet(string name, int first, int n, int columns)
+        {
+            int rows = n/columns;
+            var sheet = new Texture2D(columns*16,rows*24*2,TextureFormat.RGBA32,false);
+            var data = new Color32[sheet.width*sheet.height];
+            for(int p=0;p<2;p++)
+            for(int i=0;i<n;i++)
+            {
+                int f = first+i+count*p;
+                for(int y=0;y<24;y++)
+                    Array.Copy(pixels,(f/32*24+y)*width+f%32*16,data,
+                        (((2-p)*rows-1-i/columns)*24+y)*sheet.width+i%columns*16,16);
+            }
+            sheet.SetPixels32(data);
+            sheet.Apply();
+            File.WriteAllBytes(Path.Combine(output,name+".png"),sheet.EncodeToPNG());
+            UnityEngine.Object.Destroy(sheet);
+        }
+        Sheet("column",PeatWorksPalette.Pillar,40,8);
+        Sheet("wall",PeatWorksPalette.Braid,80,16);
+        Sheet("bed",PeatWorksPalette.RaisedBed,32,8);
+        Sheet("water",PeatWorksPalette.FenWater(0,0,0) - 16*(PeatWorksRelief.Pattern(0,0)&3),64,16);
+        Sheet("fan",PeatWorksPalette.Fan,8,8);
+    }
+}
