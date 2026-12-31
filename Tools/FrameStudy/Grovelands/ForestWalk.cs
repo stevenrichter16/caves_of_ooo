@@ -62,6 +62,7 @@ internal static partial class ForestWalk
         NewSheet("Pipe","pipes",48,8);
         NewSheet("Gill","gills",144,16);
         NewSheet("TendedBed","return",64,16);
+        NewSheet("SourceBed","fresh",8,8);
         NewSheet("Corbel","small",24,4);
         NewSheet("Corbel","great",36,6,24);
     }

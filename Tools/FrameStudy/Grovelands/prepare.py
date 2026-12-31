@@ -72,3 +72,45 @@ patch(src/"FrameStudy.cs", 'compare = Environment.GetEnvironmentVariable("COO_CO
       '''double ready=Time.realtimeSinceStartupAsDouble;
         File.WriteAllText(Path.Combine(destination,"startup.tsv"),FormattableString.Invariant($"toNewGame\\tnewGameToReady\\ttoReady\\n{boot*1000:F4}\\t{(ready-boot)*1000:F4}\\t{ready*1000:F4}\\n"));
         compare = Environment.GetEnvironmentVariable("COO_COMPARE") == "1";''')
+
+# Fail the private player immediately when a shot cannot be staged. A lost mark
+# must never silently continue with a different position or save.
+patch(src/"GroveDepthFilm.cs", "Directory.CreateDirectory(output);",
+      """Directory.CreateDirectory(output);
+        Application.logMessageReceived += (message, trace, kind) =>
+        {
+            if(kind == LogType.Exception)
+            {
+                File.WriteAllText(FileAt("halt.txt"),message+"\\n"+trace);
+                Application.Quit(6);
+            }
+        };""")
+# Design studies, opt-in only. Keep the selected performance in the real painter.
+spring = render/"PeatWorksPalette.Upwelling.cs"
+if spring.exists() and 'void Upwelling(int phase)' in spring.read_text():
+    patch(spring, 'if (phase==0)', '''switch(System.Environment.GetEnvironmentVariable("COO_SPRING"))
+                {
+                    // A thread pulling diagonally through one side of the mouth.
+                    case "rill":
+                        int x=4+phase, y=11+(phase*phase/8);
+                        Span(x,y,2,sky);
+                        Dot(x+1,y+1,foam);
+                        if (phase<4) Dot(5+phase,11+phase/2,salt);
+                        if (phase>2) Span(x-3,y+1,3,sky);
+                        if (phase==5) Span(9,16,2,foam);
+                        return;
+                    // A pair drawn apart, suction, then a flat crown of air.
+                    case "twin":
+                        int p=phase==0 ? 3 : phase==1 ? 2 : phase==2 ? 1 : 0;
+                        if (phase<4)
+                        {
+                            Dot(7-p,12,foam);
+                            Dot(8+p,14,sky);
+                            Dot(8+p,13,phase==2 ? salt : foam);
+                        }
+                        if (phase==3) Span(7,13,2,salt);
+                        if (phase==4) { Span(5,12,6,sky); Span(5,14,6,foam); }
+                        if (phase==5) { Dot(4,13,sky); Dot(11,13,sky); }
+                        return;
+                }
+                if (phase==0)''')
