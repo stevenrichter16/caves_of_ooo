@@ -335,6 +335,8 @@ namespace CavesOfOoo.Rendering
                 if(standing && upperShade && !upperShadows)
                 {
                     upperShadows=LeafLayer("Raised footing",OverlaySortingOrder+2);
+                    if (groveBank && !upperArt.Desert)
+                        upperShadows.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
                     upperShadows.transform.localPosition=Vector3.up*((ArchwayArt.Lift+ArchwayArt.FootInset-11)/16f);
                 }
                 if(upperShadows) PutUpper(upperShadows,pos,standing ? upperShade : null,new Color(.16f,.07f,.04f,.41f));
@@ -360,6 +362,8 @@ namespace CavesOfOoo.Rendering
                 if (lids && !upperLids)
                 {
                     upperLids=LeafLayer("Upper eyelids",AnimatedEntityRenderer.BodySortingOrder+1);
+                    if (groveBank && !upperArt.Desert)
+                        upperLids.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
                     upperLids.transform.localPosition=upperObjects.transform.localPosition+Vector3.up*(ArchwayArt.FootInset/16f);
                 }
                 if (upperLids) PutUpper(upperLids,pos,lids,tint);

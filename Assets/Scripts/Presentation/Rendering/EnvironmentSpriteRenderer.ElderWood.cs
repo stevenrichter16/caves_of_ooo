@@ -45,6 +45,7 @@ namespace CavesOfOoo.Rendering
                 var high=seen && desert && at.Level==WalkLevel.Upper ? soles : away;
                 if (focus==bankFocus && high==awningFocus) return;
                 bankFocus=focus;
+                if (!upperArt.Desert) deckWind.DeckClearance(focus);
                 awningFocus=high;
                 groveBank.SetVector(BankFeet,desert ? new Vector4(focus.x,focus.y,high.x,high.y) :
                     new Vector4(focus.x,focus.y,0,0));

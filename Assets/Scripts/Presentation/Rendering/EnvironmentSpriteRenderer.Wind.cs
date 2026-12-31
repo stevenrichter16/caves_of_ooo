@@ -169,6 +169,14 @@ namespace CavesOfOoo.Rendering
                 if(view && material)material.SetVector(BankFeet,new Vector4(foot.x,foot.y,0,0));
             }
 
+            internal void DeckClearance(Vector2 foot)
+            {
+                if (!view || !material) return;
+                // Deck maps already include the one-block lift in their transform.
+                material.SetVector(BankFeet, foot.x < 0 ? Vector4.zero :
+                    new Vector4(foot.x,foot.y-ArchwayArt.Lift,1,0));
+            }
+
             internal void Frame(float time, Vector4 wind)
             {
                 if (!view || !material) return;
@@ -224,7 +232,8 @@ namespace CavesOfOoo.Rendering
             }
             wetLip=rain;
             bool bank=groveBank && upperArt?.Desert==true && upperZone==zone && zone.HasDunePass;
-            if (!bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
+            bool forestBank=groveBank && upperZone==zone && upperArt?.Desert==false;
+            if (!forestBank && !bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
             if (!windMask)
             {
                 windMask = new Texture2D(Zone.Width, Zone.Height, TextureFormat.RGBA32, false, true)
@@ -265,7 +274,8 @@ namespace CavesOfOoo.Rendering
             }
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
-            deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
+            deckWind.Bind(occupied.a != 0 || forestBank ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
+            deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100));
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap,floor:fire);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
             groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,floor:fire,flats:DrawingOpenFlats);

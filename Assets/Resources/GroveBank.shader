@@ -33,6 +33,7 @@ Shader "Hidden/CavesOfOoo/GroveBank"
                 float4 _Feet;
                 float4x4 _WorldToMap;
             CBUFFER_END
+            #include "GroveLowRoad.hlsl"
 
             Varyings Vert(Attributes v)
             {
@@ -50,10 +51,7 @@ Shader "Hidden/CavesOfOoo/GroveBank"
                 half4 turf = CommonUnlitFragment(i,i.color);
                 // Follow the native step across tile seams. The bottom two
                 // pixels overlap the boots, keeping them on the low road.
-                float2 d = floor(i.pixel) + .5 - _Feet.xy;
-                half side = 1 - smoothstep(6,15,abs(d.x));
-                half body = smoothstep(1.5,4,d.y) * (1 - smoothstep(20,25,d.y));
-                turf.a *= 1 - .93h * side * body;
+                turf.a *= GroveLowRoad(i.pixel,_Feet.xy,false);
                 return turf;
             }
             ENDHLSL
