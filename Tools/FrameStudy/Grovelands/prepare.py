@@ -40,6 +40,7 @@ patch(render/"EnvironmentSpriteRenderer.cs", "woodHere=_peatWorks.RearWood;",
 patch(render/"ZoneRenderer.cs", "double seconds = Time.unscaledTimeAsDouble;",
       "double seconds = global::ForestWalk.Seconds(Time.unscaledTimeAsDouble);")
 film = src/"BeatingFilm.cs"
+patch(film, "BeatingRun.Synchronize(input);", "BeatingRun.Synchronize(input); ForestWalk.BringTools(input);")
 patch(film, "BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ? BeatingCompositionPlan.Create(zone.ZoneID,ViewSeed)",
       "GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID) ? GrovelandsCompositionPlan.ForFloor(zone,ViewSeed)")
 patch(film, "{zone.UpperLayout?.Count}", "{zone.UpperLayout?.Count} {p?.Site.Layout} {p?.Site.Prominence} {p?.Character}")
@@ -53,7 +54,7 @@ patch(film, 'Stage(t);', 'ForestWalk.StartClock();\n                Stage(t);')
 patch(film, 'if(action==\'w\')', '''if (ForestWalk.Operate(input,action)) return;
         if(action=='w')''')
 patch(film, "'_' or '-'", "'j' or 'h' or 'b' or '_' or '-'")
-patch(film, "'G'=>Key.G", "'A'=>Key.A, 'T'=>Key.Tab, 'H'=>Key.H, 'Z'=>Key.Space, 'G'=>Key.G")
+patch(film, "'G'=>Key.G", "'A'=>Key.A, 'T'=>Key.Tab, 'H'=>Key.H, 'Z'=>Key.Space, 'W'=>Key.W, 'N'=>Key.N, 'J'=>Key.J, 'F'=>Key.F, 'B'=>Key.B, '7'=>Key.Numpad7, 'G'=>Key.G")
 patch(film, 'bool keep=i==length-1', 'bool keep=ForestWalk.Frame(i) || i==length-1')
 patch(film, 'if(key==\'G\')', 'if(due) ForestWalk.Report(input,i,key);\n            if(key==\'G\')')
 patch(film, '-preset ultrafast -crf 0', '-preset veryfast -crf 12')

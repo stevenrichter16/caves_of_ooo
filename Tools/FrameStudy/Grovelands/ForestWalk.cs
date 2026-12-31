@@ -14,12 +14,50 @@ internal static partial class ForestWalk
     internal static bool Frame(int i) => Array.IndexOf(marks,i.ToString()) >= 0;
     internal static void StartClock() => origin = Time.timeAsDouble;
     internal static double Seconds(double live) => origin < 0 ? live : offset + Time.timeAsDouble - origin;
+    static readonly bool watch = Environment.GetEnvironmentVariable("COO_OBSERVE") == "1";
+
+    internal static void BringTools(InputHandler input)
+    {
+        if (Environment.GetEnvironmentVariable("COO_HATCHET") != "1") return;
+        var bag = input.PlayerEntity.GetPart<InventoryPart>();
+        if (!bag.Objects.Exists(e => e.BlueprintName == "Hatchet") &&
+            !bag.AddObject(input.EntityFactory.CreateEntity("Hatchet")))
+            throw new InvalidOperationException("Hatchet unavailable");
+    }
+
     internal static bool Operate(InputHandler input, char action) => false;
+
+    static void Observe(InputHandler input, int frame, char key, Cell c)
+    {
+        var menu=input.WorldActionMenuUI;
+        if (menu != null && menu.IsOpen)
+        {
+            var rows=(System.Collections.Generic.List<InventoryAction>)menu.GetType()
+                .GetField("_actions",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)
+                .GetValue(menu);
+            Debug.Log($"[Rows] {frame} {key} {menu.SelectedTarget?.BlueprintName} {menu.HighlightedAction?.Command} / " +
+                string.Join(" / ",rows.Select(r=>r.Command+":"+r.Display+(r.IsDisabled?"(disabled)":""))));
+        }
+        var zone = input.CurrentZone;
+        foreach (var e in zone.GetReadOnlyEntities())
+        {
+            if (e.BlueprintName is not ("GroveSeep" or "MycelialColumn" or "FruitingBody"
+                or "GroveSign" or "GroveRedGrowth" or "CompostCache" or "Tree" or "CompostRow"
+                or "ChoirTendril" or "Shambler" or "Mosshulk")) continue;
+            var p=zone.GetEntityCell(e);
+            if (p==null || Math.Abs(c.X-p.X)>1 || Math.Abs(c.Y-p.Y)>1) continue;
+            string state=e.GetPart<LiquidPoolPart>() is {} pool ? "stock="+pool.Volume :
+                e.GetPart<HarvestablePart>() is {} h ? "harvested="+h.Harvested :
+                e.GetPart<DestructiblePart>() is {} d ? "body="+d.HP : "";
+            Debug.Log($"[Near] {frame} {key} {p.X},{p.Y},{(int)p.Level} {e.BlueprintName} {state} seen={p.IsVisible} owner={p.GetTopVisibleObject()?.BlueprintName}");
+        }
+    }
     internal static void Report(InputHandler input, int frame, char key)
     {
         var zone = input.CurrentZone;
         var player = input.PlayerEntity;
         var c = zone.GetEntityCell(player);
+        if(watch) Observe(input,frame,key,c);
         var bag = player.GetPart<InventoryPart>();
         Debug.Log($"[Walk] {frame} {key} {zone.ZoneID} {c.X},{c.Y},{(int)c.Level} T{WorldClock.CurrentTick} HP{player.GetStatValue("Hitpoints")} bag={string.Join(",",bag.Objects.Select(e=>e.BlueprintName))}");
     }
@@ -62,6 +100,7 @@ internal static partial class ForestWalk
         NewSheet("Pipe","pipes",48,8);
         NewSheet("Gill","gills",144,16);
         NewSheet("TendedBed","return",64,16);
+        NewSheet("TendedPocket","cache",4,4);
         NewSheet("SourceBed","fresh",8,8);
         NewSheet("Corbel","small",24,4);
         NewSheet("Corbel","great",36,6,24);
