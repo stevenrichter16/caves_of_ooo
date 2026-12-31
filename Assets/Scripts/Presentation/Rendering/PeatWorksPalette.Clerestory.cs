@@ -136,7 +136,10 @@ namespace CavesOfOoo.Rendering
                     for (int y = 0; y < rows.Length; ++y)
                     {
                         var row = rows[y];
-                        int distance = System.Math.Abs(head - (y + tile * H));
+                        // Light runs upward. The leading edge arrives first and
+                        // the last bead drains more slowly through the old stem.
+                        int trail = y + tile * H - head;
+                        int distance = trail >= 0 ? (trail+1)/2 : -trail*2;
                         for (int x = 0; x < row.Length; ++x)
                         {
                             int tone = row[x] switch

@@ -68,6 +68,8 @@ if __name__ == "__main__":
         for program in [here.parent/"instrument.py", here.parent/"Beating"/"prepare.py", here/"prepare.py"]:
             subprocess.run([sys.executable, "-B", program, project], check=True)
         h = hashlib.sha256()
+        if os.getenv("COO_STUDIES") == "1":
+            h.update(b"motion studies enabled")
         for path in sorted([*here.parent.glob("*.cs"), here.parent/"instrument.py",
                             *here.glob("*.cs"), *here.glob("*.py"), *here.parent.glob("Beating/*.cs"),
                             here.parent/"Beating"/"prepare.py", here.parents[1]/"PlayHarness/BuildOnly/PlayHarnessBuild.cs"]):

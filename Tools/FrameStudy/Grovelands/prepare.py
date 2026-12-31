@@ -1,5 +1,6 @@
 """Adapt the table-driven FrameStudy recorder for woodland. Never run in a worktree."""
 from pathlib import Path
+import os
 import shutil
 import sys
 
@@ -138,3 +139,7 @@ if spring.exists() and 'void Upwelling(int phase)' in spring.read_text():
 
 patch(render/"ArchwayArt.cs", "sheet.SetPixels32(pixels);",
       "global::ForestWalk.BankPixels(pixels); sheet.SetPixels32(pixels);")
+
+if os.getenv("COO_STUDIES") == "1":
+    import motion
+    motion.install(project, patch)
