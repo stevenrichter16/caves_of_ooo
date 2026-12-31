@@ -18,3 +18,7 @@ Repeat the candidate design capture in a new directory with COO_FULL=1 and use `
 ## Mineral pools
 
 [Pool walks](pools.tsv) and [the drawdown](stocks.tsv) use the [flask recorder](../flasks.py). Run each row in its own process. Reusing one life for all four passes lets enemies pursue the traveler between marks. Stand at (53,6) in Overworld.14.2.0, fill seven flasks from (53,5), step into the remaining six units, step back, take the last flask and return. The empty bed can still carry a brine coating. The water immediately north and south has separate owners.
+
+Use COO_STEPS=1, COO_CONTACTS=1 and COO_ACTIONS=1. Start with COO_DESIGN=1 and keep each row in a subdirectory named for its first column. Keep the sibling NAME-player.log for each take and put probe.sha1 at the root of each set. Run `python3 -B brine.py stocks.tsv BEFORE AFTER` on the two sets and repeat with pools.tsv. Check the start, clock, route, weather, carried volume and surface stock independently. The player must enter the same pool twice, with six units left and after it is empty. The remaining coating is intentional.
+
+For 60 Hz, also use COO_MOVIE=1 and COO_RATE=60. Export each take, then run `python3 -B ../film.py stocks.tsv BEFORE/sun AFTER/sun --only sun` and repeat for the other names. Review the seventh and eighth transfers at frames 330–355 and 488–520. The inventory records a transfer at command time. The waterline should hold through the reach and change as the flask dips. For the label on a subsequent step, see dusk frames 135–157. Do not time any of these takes.

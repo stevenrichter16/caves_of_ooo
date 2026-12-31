@@ -441,7 +441,7 @@ namespace CavesOfOoo.Rendering
         internal int WatchRow { get; private set; }
 
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
-            ref Tile front, ref Tile detail, out Color detailColor)
+            ref Tile front, ref Tile detail, out Color detailColor, Entity drawingBrine=null)
         {
             ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
@@ -605,7 +605,11 @@ namespace CavesOfOoo.Rendering
                 FlatPixelSoddenTravelCatalog.BoardCover(flat.Owner) && ground && ground.sprite)
             {
                 surface=SeenTerrain.Grass;
-                LowBrine=(uint)(PeatWorksPalette.LocalFrame(ground.sprite.rect)-PeatWorksPalette.MineralBed-16)<16;
+                int bed=PeatWorksPalette.LocalFrame(ground.sprite.rect)-PeatWorksPalette.MineralBed;
+                LowBrine=(uint)(bed-16)<16;
+                // The same grass surrounds the last flask and the spent
+                // bed when a traveler takes the front layer.
+                if ((uint)bed<64 && bed/16!=2) FenTurf=1;
             }
             bool quiet=zone.ZoneID==QuietDoor;
             bool flood = (copse || quiet) && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
@@ -677,7 +681,7 @@ namespace CavesOfOoo.Rendering
             }
             else if (front && zone.ZoneID==Spivenor && SpireBody(zone,x,y,flat.Owner) is int spire)
                 front=At(spire);
-            else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
+            else if (JoinedBank(zone,x,y,flat.Owner,drawingBrine) is int bank)
             {
                 front=At(bank);
                 LowBrine=(uint)(bank-PeatWorksPalette.LastBrine)<16;

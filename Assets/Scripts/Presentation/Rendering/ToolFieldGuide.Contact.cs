@@ -174,14 +174,16 @@ namespace CavesOfOoo.Rendering
                 front.Dot(R(flake.x),R(flake.y)+size,White);
             }
 
+            internal const float DipContact = 1.88f;
+
             private void DipAt(Vector2 spot)
             {
                 // Locate the mouth at the near edge of the selected pool. The
                 // neck rotates down first. The bag swells and comes up dripping.
                 Vector2 axis=(spot-(Feet+Vector2.up*10)).normalized;
                 spot+=axis;
-                float dip=S(.89f,1.88f)*S(3.96f,2.76f);
-                float fill=S(1.88f,2.87f);
+                float dip=S(.89f,DipContact)*S(3.96f,2.76f);
+                float fill=S(DipContact,2.87f);
                 Reach(spot,dip);
                 var carry=shoulder+new Vector2(6,-4+S(.7f,1.3f)*4-5*S(3.93f,4.52f));
                 var mouth=Vector2.Lerp(carry+new Vector2(2,4),spot,dip);

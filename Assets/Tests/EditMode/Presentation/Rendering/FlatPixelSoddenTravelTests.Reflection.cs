@@ -697,6 +697,8 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(3,cells[index+Zone.Width].r);
                 bool liquid=active && water.Volume>0;
                 Assert.AreEqual(!liquid?0:water.Volume<=12?4:3,cells[index].r,visitor);
+                if (active && water.Volume<=12)
+                    Assert.AreEqual(1,cells[index].b,"Keep the surrounding wet turf under "+visitor);
                 if (active && water.Volume>12) Assert.AreSame(joined,paint.At(X,Y-1));
                 Assert.AreEqual(liquid,env.ReflectsRain(zone,X,Y));
                 Assert.AreSame(actor,View().Owner);
@@ -765,6 +767,7 @@ namespace CavesOfOoo.Tests
             paint.Dirty(X,Y);
             paint.Step();
             Assert.AreEqual(4,cells[index].r);
+            Assert.AreEqual(1,cells[index].b,"Keep the surrounding wet turf after departure");
             Assert.AreNotSame(open,paint.At(X,Y));
             water.Volume=stock;
             actor=Add(visitor);

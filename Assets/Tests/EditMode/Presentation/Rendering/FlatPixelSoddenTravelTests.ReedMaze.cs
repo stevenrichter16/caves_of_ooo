@@ -85,7 +85,9 @@ namespace CavesOfOoo.Tests
             int beds=snags+6*15;
             Assert.AreEqual(beds,PeatWorksPalette.MineralBed);
             Assert.AreEqual(beds+64,PeatWorksPalette.LastBrine);
-            int count=(beds+64+16+31)/32*32;
+            Assert.AreEqual(beds+80,PeatWorksPalette.DrySalt);
+            Assert.AreEqual(beds+96,PeatWorksPalette.DampSalt);
+            int count=(beds+112+31)/32*32;
             Assert.AreEqual(count,MarshIndex("Count"));
             using var palette=new PeatWorksPalette();
             foreach(int step in new[]{0,PeatWorksRelief.DuskSteps})
@@ -110,18 +112,31 @@ namespace CavesOfOoo.Tests
                     var full=Pixels(mask+32);
                     var trace=Pixels(mask+48);
                     var open=Pixels(mask+64);
+                    var clay=Pixels(mask+80);
+                    var damp=Pixels(mask+96);
                     int wet=0,beads=0;
                     for(int p=0;p<low.Length;p++)
                     {
-                        if (open[p].a==255 && !open[p].Equals(low[p]))
+                        if ((open[p].a==255 && !open[p].Equals(low[p])) ||
+                            (clay[p].a==255 && !clay[p].Equals(dry[p])) ||
+                            (damp[p].a==255 && !damp[p].Equals(trace[p])))
                             Assert.Fail($"Bank moved under a visitor at {mask}/{p} in step {step}");
                         if (p%16<3 || p%16>12) continue;
                         if (!trace[p].Equals(dry[p])) beads++;
                         if (!trace[p].Equals(low[p]) && low[p].b>low[p].r+30 &&
                             low[p].g>low[p].r+20) wet++;
                     }
+                    if (mask==0)
+                    {
+                        foreach (var pixels in new[]{open,clay,damp})
+                        for (int y=0;y<24;y++)
+                        {
+                            Assert.Zero(pixels[16*y].a,"Unconnected west bank");
+                            Assert.Zero(pixels[16*y+15].a,"Unconnected east bank");
+                        }
+                    }
                     Assert.Greater(beads,0,"A spent film must differ from dry mud.");
-                    Assert.GreaterOrEqual(wet,20,"The shallow pool must survive on both pages.");
+                    Assert.GreaterOrEqual(wet,48,"The last liquid must reach the low bank on both pages.");
                     CollectionAssert.AreNotEqual(full,low);
                 }
             }

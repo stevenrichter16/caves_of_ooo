@@ -27,7 +27,8 @@ namespace CavesOfOoo.Rendering
         // Retain the four supply states on opaque turf when a visitor
         // needs the foreground. Leave the original frame numbers intact.
         internal const int MineralBed = MossEnd, LastBrine = MineralBed+64;
-        private const int Count = ((LastBrine + 16 + Columns - 1) / Columns) * Columns;
+        internal const int DrySalt = LastBrine+16, DampSalt = DrySalt+16;
+        private const int Count = ((DampSalt + 16 + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Slot bounds for liquid in the unlocked front layer. The same
         // palette contains animals, with identical quad size and pivot.
@@ -378,6 +379,9 @@ namespace CavesOfOoo.Rendering
 
             Unity.Collections.NativeArray<byte> heights;
             private int bladeRoot = -1;
+            // Zero is soil. One reserves a fixed mineral pixel below the
+            // first real blade height (85) on an occupied fen bed.
+            private byte groundMask;
 
             internal Painter(Color32[] buffer, bool evening, Unity.Collections.NativeArray<byte> heights = default)
             {
@@ -557,7 +561,7 @@ namespace CavesOfOoo.Rendering
                 int index = (slot / Columns * H + H-1-y) * Width + slot % Columns * W+x;
                 pixels[index] = new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
                 // A later stroke (a worn path, for example) erases the tag.
-                if (!dusk) heights[index] = bladeRoot > y ? (byte)Math.Min(255,(bladeRoot-y)*85) : (byte)0;
+                if (!dusk) heights[index] = bladeRoot > y ? (byte)Math.Min(255,(bladeRoot-y)*85) : groundMask;
             }
             private void Span(int x,int y,int width,int rgb,byte alpha=255)
             {

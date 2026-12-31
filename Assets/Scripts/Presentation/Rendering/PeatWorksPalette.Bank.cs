@@ -20,13 +20,15 @@ namespace CavesOfOoo.Rendering
                         Start(floor,turf);
                         Grass(turf);
                         Start(floor,mask);
-                        Basin(mask,band,true);
-                        if (band==1)
+                        if (band==2) Basin(mask,band,true);
+                        else
                         {
-                            ShallowSalt();
-                            Start(LastBrine+mask,mask);
-                            Basin(mask,band,true);
-                            ShallowSalt();
+                            groundMask=1;
+                            FenSaltHollow(mask,band);
+                            groundMask=0;
+                            int exposed=band==0 ? DrySalt : band==1 ? LastBrine : DampSalt;
+                            Start(exposed+mask,mask);
+                            FenSaltHollow(mask,band);
                         }
                         Start(Bog+16*band+mask,mask);
                         Basin(mask,band,false);
@@ -36,22 +38,76 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // The last usable supply settles in a scooped hollow.
-            // A narrow, broken sky on the far side, not the scattered
-            // beads on a depleted bed. Leave the clay split visible.
-            void ShallowSalt()
+            // A cracked clay patch, open to the turf on two sides. A last
+            // flask settles in the hollow. Surface film alone leaves just
+            // a few damp grains. Both layers use the exact same contour.
+            void FenSaltHollow(int mask,int band)
             {
+                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+                int mud=dusk ? 0x302e41 : 0x503f43;
+                int clay=dusk ? 0x464157 : 0x695556;
+                int damp=dusk ? 0x1f2e38 : 0x2a3734;
+                int gray=dusk ? 0x60647a : 0x85836b;
+                int flake=dusk ? 0x9398aa : 0xd9ce9f;
+                int crack=dusk ? 0x181a29 : 0x2b2229;
+                for(int y=0;y<H;y++)
+                {
+                    int end=System.Math.Min(n?24:y-2,s?24:21-y);
+                    if (end<0) continue;
+                    int hollow=end==0?4:end==1?2:end==2?1:0;
+                    int left=2+hollow+(y>=5 && y<=8 ? -1 : y>=13 && y<=16 ? 1 : 0);
+                    int right=13-hollow-(y>=7 && y<=11 ? 2 : y>=14 && y<=18 ? -1 : 0);
+                    for(int x=0;x<W;x++)
+                    {
+                        int depth=System.Math.Min(end,System.Math.Min(x-left,right-x));
+                        int mouth=System.Math.Min(y-7,16-y);
+                        if (w) depth=System.Math.Max(depth,System.Math.Min(8-x,mouth));
+                        if (e) depth=System.Math.Max(depth,System.Math.Min(x-8,mouth));
+                        if (depth<0) continue;
+                        Dot(x,y,depth==0 ? damp : depth==1 || N(7)==0 ? clay : mud);
+                    }
+                }
+
+                // Fan a few angular scales out from the old high line.
+                if (!w)
+                {
+                    Span(2,5,3,gray); Span(2,6,2,flake); Dot(1,8,gray);
+                    Span(3,14,2,gray); Dot(2,15,flake); Dot(4,18,gray);
+                }
+                if (!e)
+                {
+                    Span(11,9,2,gray); Dot(11,10,flake);
+                    Span(12,16,3,gray); Span(11,17,3,flake); Dot(13,18,gray);
+                }
+                Stroke(6,5,8,8,crack); Stroke(8,8,6,13,crack);
+                Stroke(8,8,10,7,crack); Stroke(6,13,4,12,crack);
+                Stroke(6,13,9,16,crack); Stroke(9,16,7,19,crack);
+                Dot(7,10,clay); Span(9,15,2,clay);
+
+                if (band==3)
+                {
+                    int film=dusk ? 0x406289 : 0x4c7a8a;
+                    Span(4,8,2,film); Dot(7,15,film); Span(9,11,2,film);
+                    Dot(10,11,dusk?0x7598ad:0x8eb9bc);
+                }
+                if (band!=1) return;
                 int deep=dusk ? 0x132d47 : 0x233f59;
                 int pool=dusk ? 0x316d91 : 0x437e9c;
                 int sky=dusk ? 0x8fc9dc : 0xb7dedd;
-                Span(4,10,5,deep);
-                Span(3,11,8,deep);
-                Span(3,12,9,pool);
-                Span(4,13,9,pool);
-                Span(4,14,8,deep);
-                Span(6,15,5,deep);
-                Span(4,11,3,sky); Dot(9,11,sky);
-                Span(6,12,3,sky); Span(9,14,2,pool);
+                // Spill into a low notch on the west. Keep a broad,
+                // broken flash even with the interaction outline off.
+                Span(3,9,4,deep);
+                Span(2,10,7,pool);
+                Span(1,11,10,pool);
+                Span(1,12,11,deep);
+                Span(3,13,10,pool);
+                Span(4,14,9,pool);
+                Span(6,15,6,deep);
+                Span(8,16,3,deep);
+                Span(2,11,5,sky); Dot(9,11,sky);
+                Span(5,12,6,pool);
+                Span(6,12,3,sky);
+                Span(9,14,3,sky); Dot(5,14,deep);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same

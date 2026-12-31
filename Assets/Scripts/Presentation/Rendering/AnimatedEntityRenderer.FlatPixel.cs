@@ -67,6 +67,16 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        internal Vector2Int WaterReadoutOffset(Zone zone,Entity owner)
+        {
+            if (!TryGetWalkingAnchor(zone,owner,out var feet)) return default;
+            var view=_views[owner];
+            if (view.FaceStairs || view.OnFlight || view.ForcedIdle ||
+                zone.GetEntityCell(owner)?.Level!=WalkLevel.Ground) return default;
+            var shift=16*(feet-view.MoveEnd);
+            return new Vector2Int(Mathf.RoundToInt(shift.x),Mathf.RoundToInt(shift.y));
+        }
+
         // A front stair can lift the traveler almost two rows on the
         // first step. Keep the numbers above the visible hood during it.
         internal int StairReadoutOffset(Zone zone, Entity owner)

@@ -15,6 +15,141 @@ namespace CavesOfOoo.Tests
     public sealed class FlatPixelActorMotionTests
     {
 
+        [TestCase(18,6,ToolGesture.FillFlask)]
+        [TestCase(6,0,ToolGesture.FillFlask)]
+        [TestCase(16,4,ToolGesture.FillClayFlask)]
+        [TestCase(4,0,ToolGesture.FillTonicFlask)]
+        public void SoddenDrawHoldsOnlyTheVisibleSurfaceUntilTheDip(int before,int after,ToolGesture gesture)
+        {
+            using var liquids=new ShippedLiquidScope();
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            f.AddActual("Grass",8,8);
+            var basin=f.AddActual("BrinePool",8,8);
+            var water=basin.GetPart<LiquidPoolPart>();
+            var source=f.Zone.GetEntityCell(basin);
+            basin.GetPart<TileStateSourcePart>().Seed(f.Zone,8,8);
+            water.Volume=before;
+            f.Renderer.MarkDirty(); f.Frame();
+            var shown=f.Foreground(8,8);
+            Assert.NotNull(shown);
+            StringAssert.StartsWith("Peat Works",shown.sprite.name);
+            water.Volume=after;
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,source,gesture,"brine");
+            f.Renderer.MarkCellDirty(source,"draw");
+            f.Frame(); f.Tick(.13f); f.Frame();
+            Assert.AreEqual(after,water.Volume);
+            Assert.AreSame(shown,f.Foreground(8,8),"Surface emptied before the lip arrived");
+            f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(shown,f.Foreground(8,8),"A repaint interrupted the dip");
+            f.Tick(.15f); f.Frame();
+            var drained=f.Foreground(8,8);
+            Assert.NotNull(drained);
+            Assert.AreNotSame(shown,drained,"Contact must show the committed stock");
+            f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(drained,f.Foreground(8,8));
+            Assert.AreEqual(after,water.Volume);
+        }
+
+        [TestCase(0,1)]
+        [TestCase(1,0)]
+        [TestCase(1,1)]
+        public void SoddenWetReadoutTravelsWithTheVisibleStep(int dx,int dy)
+        {
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            f.ClearReadouts();
+            var start=f.View.position;
+            var span=f.CellBounds(8+dx,9+dy).center-f.CellBounds(8,9).center;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            f.Frame(); f.Tick(.02f);
+            AsciiFxBus.EmitStatusText(f.Zone,f.Actor,"Briny","&C",true);
+            f.ReadoutFrame();
+            var delta=f.View.position-start-span;
+            Assert.Greater(delta.sqrMagnitude,.02f);
+            var label=f.GlyphPositions('B',"Briny").Single();
+            var pos=new Vector3Int(label.x,Zone.Height-1-label.y,0);
+            var at=f.FxTiles.GetTransformMatrix(pos);
+            Assert.AreEqual(Mathf.RoundToInt(16*delta.x),at.m03*16,"Horizontal step");
+            Assert.AreEqual(Mathf.RoundToInt(16*delta.y),at.m13*16,"Vertical step");
+            f.Tick(.35f); f.ReadoutFrame();
+            Assert.AreEqual(Matrix4x4.identity,f.FxTiles.GetTransformMatrix(pos));
+        }
+
+        [TestCase("release")]
+        [TestCase("cover")]
+        [TestCase("gone")]
+        [TestCase("mixture")]
+        [TestCase("hit")]
+        public void SoddenDrawReleasesTheJoinWithItsVisibleOwner(string interruption)
+        {
+            using var liquids=new ShippedLiquidScope();
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            for(int x=8;x<=9;x++)
+            {
+                f.AddActual("Grass",x,8);
+                var source=f.AddActual("BrinePool",x,8);
+                source.GetPart<TileStateSourcePart>().Seed(f.Zone,x,8);
+                source.GetPart<LiquidPoolPart>().Volume=6;
+            }
+            f.Renderer.MarkDirty(); f.Frame();
+            var held=f.Foreground(8,8);
+            var joined=f.Foreground(9,8);
+            var cell=f.Zone.GetCell(8,8);
+            var pool=cell.Objects.Single(e=>e.BlueprintName=="BrinePool");
+            pool.GetPart<LiquidPoolPart>().Volume=0;
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,ToolGesture.FillFlask,"brine");
+            f.Renderer.MarkCellDirty(cell,"FillLiquid");
+            f.Frame(); f.Tick(.04f); f.Frame();
+            Assert.AreSame(held,f.Foreground(8,8));
+            Assert.AreSame(joined,f.Foreground(9,8));
+            switch(interruption)
+            {
+                case "release": f.Tick(.24f); break;
+                case "gone": Assert.True(f.Zone.RemoveEntity(pool)); break;
+                case "cover": cell.IsVisible=false; break;
+                case "mixture": f.Zone.TileState.WriteCoating(8,8,"water",2); break;
+                case "hit": EntityVisualHooks.EmitDamage(f.Actor,null,f.Zone,1,false); break;
+            }
+            if (interruption is not ("release" or "hit")) f.Renderer.MarkCellDirty(cell,"changed");
+            f.Frame();
+            Assert.AreNotSame(held,f.Foreground(8,8),interruption);
+            Assert.AreNotSame(joined,f.Foreground(9,8),interruption);
+            var own=f.Foreground(8,8); var side=f.Foreground(9,8);
+            f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(own,f.Foreground(8,8));
+            Assert.AreSame(side,f.Foreground(9,8));
+            f.Tick(.4f);
+            if (interruption=="cover")
+            {
+                cell.IsVisible=true;
+                f.Renderer.MarkDirty(); f.Frame();
+                Assert.AreNotSame(held,f.Foreground(8,8));
+            }
+        }
+
+        [TestCase("hidden")]
+        [TestCase("body")]
+        [TestCase("number")]
+        [TestCase("dry")]
+        public void SoddenWetReadoutRespectsVisibilityAndCompetingClaims(string guard)
+        {
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            f.ClearReadouts();
+            var edge=f.Zone.GetCell(7,8);
+            if (guard=="hidden") edge.IsVisible=false;
+            if (guard=="body") Assert.True(f.Zone.AddEntity(Actor("guard","MarlbackScrabbler"),7,8));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Frame(); f.Tick(.02f);
+            AsciiFxBus.EmitStatusText(f.Zone,f.Actor,"Briny","&C",guard!="dry");
+            if (guard=="number") AsciiFxBus.EmitFloatingNumber(f.Zone,f.Actor,2,"&R");
+            f.ReadoutFrame();
+            var label=f.GlyphPositions('B',"Briny").Single();
+            var at=f.FxTiles.GetTransformMatrix(new Vector3Int(label.x,Zone.Height-1-label.y,0));
+            Assert.AreEqual(Matrix4x4.identity,at);
+            Assert.False(f.Readouts.HasReadoutAt(f.Zone,7,8));
+            f.Zone.GetEntityCell(f.Actor).IsVisible=false; f.ReadoutFrame();
+            Assert.Zero(f.Readouts.ActiveEventTextCount);
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void SoddenBranchReviewDeckHit(bool attacked)
@@ -79,12 +214,12 @@ namespace CavesOfOoo.Tests
             AsciiFxBus.EmitEventText(f.Zone,f.Actor,"Guard","&R");
             f.ReadoutFrame();
             Assert.AreEqual(2,f.Readouts.ActiveNumberCount);
-            var word=f.GlyphPositions('G').Single();
+            var word=f.GlyphPositions('G',"Guard").Single();
             var label=new Vector3Int(word.x,Zone.Height-1-word.y,0);
             Assert.AreEqual(1.5f,f.FxTiles.GetTransformMatrix(label).m13);
             f.Readouts.Update(0,.72f);
             Assert.Zero(f.Readouts.ActiveNumberCount);
-            Assert.AreEqual(word,f.GlyphPositions('G').Single());
+            Assert.AreEqual(word,f.GlyphPositions('G',"Guard").Single());
             Assert.AreEqual(1.5f,f.FxTiles.GetTransformMatrix(label).m13,"Status stays put after both numbers expire");
         }
 
@@ -1724,7 +1859,7 @@ namespace CavesOfOoo.Tests
 
                 // A compact label submits one centred tile. The full font
                 // submits five separate letters starting two cells to the left.
-                CollectionAssert.AreEqual(new[] { compact ? new Vector2Int(8,8) : new Vector2Int(6,7) }, f.GlyphPositions('G'),
+                CollectionAssert.AreEqual(new[] { compact ? new Vector2Int(8,8) : new Vector2Int(6,7) }, f.GlyphPositions('G',"Guard"),
                     "The row must not paint over its own body, but the next lane may cross that exact recipient in its corridor.");
                 Assert.AreEqual(1, f.Readouts.ActiveEventTextCount);
                 Assert.AreEqual(20, f.Actor.GetStatValue("Hitpoints"));
@@ -2289,7 +2424,7 @@ namespace CavesOfOoo.Tests
             public void Frame()=>Call(Renderer,"LateUpdate");
             public void ReadoutFrame()=>Fx.Update(0);
             public void ClearReadouts()=>Fx.CancelAll();
-            public List<Vector2Int> GlyphPositions(char glyph)
+            public List<Vector2Int> GlyphPositions(char glyph,string labelText=null)
             {
                 var positions=new List<Vector2Int>();
                 var gameplay=CP437TilesetGenerator.GetTile(glyph);var ui=CP437TilesetGenerator.GetUiTile(glyph);
@@ -2298,7 +2433,7 @@ namespace CavesOfOoo.Tests
                     var tile=FxTiles.GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
                     bool label=Readouts.CompactReadouts && tile is Tile panel && panel.sprite!=null
                         && panel.sprite.texture.name=="Field readouts"
-                        && panel.name==(glyph=='G' ? "Guard" : glyph.ToString());
+                        && panel.name==(labelText ?? glyph.ToString());
                     if(label || (!Readouts.CompactReadouts && (tile==gameplay || tile==ui)))
                         positions.Add(new Vector2Int(x,y));
                 }

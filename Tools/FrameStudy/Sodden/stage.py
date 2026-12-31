@@ -57,6 +57,11 @@ change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'UpdateIntensityAt(Tim
 change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'string id = ParentEntity.ID ?? "";', 'string id = global::SoddenClock.LampKey(ParentEntity);')
 change(src/'Presentation/Rendering/AnimatedEntityRenderer.cs','StablePhase(entity?.ID ?? entity?.BlueprintName);',
        'StablePhase(global::SoddenClock.IdleKey(entity));')
+# The static tile watch runs a separate 12 Hz wildlife performance.
+# Align the actor's first observed phase too. Entity IDs vary between
+# fresh lives. PoseKey falls back to that ID outside paired capture.
+change(src/'Presentation/Rendering/FieldBehaviorArt.cs','FormationSelector.StableIndex(owner.ID, 65521)',
+       'FormationSelector.StableIndex(global::SoddenClock.PoseKey(owner), 65521)')
 change(src/'Presentation/Rendering/WoundedPose.cs','owner.ID?.GetHashCode()',
        'global::SoddenClock.PoseKey(owner)?.GetHashCode()')
 # A dead frog or viper has ten approved poison falls and a persistent

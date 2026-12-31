@@ -433,6 +433,7 @@ namespace CavesOfOoo.Rendering
                 if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
                 _asciiFxRenderer.StairReadoutOffset = _entityVisualRenderer.StairReadoutOffset;
+                _asciiFxRenderer.WaterReadoutOffset = _entityVisualRenderer.WaterReadoutOffset;
                 _asciiFxRenderer.AlertStride = _envSpriteRenderer.AlertStride;
                 _asciiFxRenderer.WaitingForContact = (actor,cell) =>
                     _entityVisualRenderer.WaitingForVisibleContact(actor,cell) ||

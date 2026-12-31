@@ -313,6 +313,9 @@ namespace CavesOfOoo.Rendering
                     WorkTerrain.RevealWorkResult();
                 else if ((_work.tool is Tool.HandPump or Tool.GreybladderCup || _fitting != null) && time >= ToolFieldGuide.WorkArt.FlowContact)
                     WorkTerrain.RevealWorkResult();
+                else if (_work.tool is (Tool.LiquidFlask or Tool.ClayFlask or Tool.TonicFlask) &&
+                    time >= ToolFieldGuide.WorkArt.DipContact)
+                    WorkTerrain.RevealWorkResult();
                 else if (_work.tool == Tool.AbandonedFieldWorkRig && time >= ToolFieldGuide.WorkArt.SealRig)
                     WorkTerrain.RevealWorkResult();
                 else if (_work.tool == Tool.WoodenHoe)

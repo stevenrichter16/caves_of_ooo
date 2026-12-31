@@ -1829,7 +1829,8 @@ namespace CavesOfOoo.Rendering
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else
                         {
-                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint,
+                                _contact.Brine!=null ? DrawingBrine(zone,cell) : null);
                             woodHere=_peatWorks.RearWood;
                             elderHere=_peatWorks.ElderHere;
                             branchHere=_peatWorks.ForegroundBranch;

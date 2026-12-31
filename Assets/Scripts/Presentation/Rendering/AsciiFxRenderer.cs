@@ -81,6 +81,7 @@ namespace CavesOfOoo.Rendering
         /// except owner is allowed through an attribution corridor, never a row.</summary>
         public Func<Zone, int, int, Entity, bool> MovingBodyOverlapsCell { get; set; }
         internal Func<Zone, Entity, int> StairReadoutOffset;
+        internal Func<Zone, Entity, Vector2Int> WaterReadoutOffset;
         internal Func<Entity, Cell, Vector3> AlertStride;
         internal Func<Entity, Cell, bool> WaitingForContact;
         internal Func<Entity, Cell, bool> WaitingForWaterStep;
@@ -445,7 +446,7 @@ namespace CavesOfOoo.Rendering
             var cell = text.Anchor == null ? text.OriginCell : _currentZone.GetEntityCell(text.Anchor) ?? text.OriginCell;
             text.Width = CompactReadouts ? FieldReadouts.Span(text.Text,text.Numeric) : text.Text.Length;
             text.Shift = 0;
-            text.StepY = 0;
+            text.StepX = text.StepY = 0;
             text.StartX = Math.Clamp(cell.X - (text.Width - 1) / 2,0,Zone.Width-text.Width);
             if (CompactReadouts)
             {
@@ -514,7 +515,8 @@ namespace CavesOfOoo.Rendering
                 var text = _eventTexts[i];
                 if (text.Held || text.DelayRemaining > 0f) { i++; continue; }
                 int previousLane = text.Lane;
-                bool placed = previousLane >= 0 && CanPlaceEventText(text, previousLane, i);
+                bool placed = text.WetStep && FollowWaterStep(ref text)
+                    || previousLane >= 0 && CanPlaceEventText(text, previousLane, i);
                 if (!placed)
                     for (int lane = 0; lane < (CompactReadouts ? EventTextLanes*2 : EventTextLanes); lane++)
                         if (CanPlaceEventText(text, lane, i))
@@ -544,6 +546,35 @@ namespace CavesOfOoo.Rendering
             }
             if (CompactReadouts && _eventTexts.Count != 0)
                 FollowRaisedReadouts();
+        }
+
+        // A splash label already released at contact can outlive its
+        // first step. Follow the visible traveler through the next one.
+        // Retain the ordinary placement for stacks, combat and stairs.
+        bool FollowWaterStep(ref EventTextFxInstance text)
+        {
+            if (!CompactReadouts || text.Numeric || text.Raised || text.Below || _eventTexts.Count!=1 ||
+                text.Anchor?.HasTag("Player")!=true || text.Lane>=EventTextLanes ||
+                WaterReadoutOffset==null || !PeatWorksRelief.OpenFen(_currentZone)) return false;
+            var delta=WaterReadoutOffset(_currentZone,text.Anchor);
+            if (delta==default || Math.Abs(delta.x)>16 || Math.Abs(delta.y)>24) return false;
+            int lane=Math.Max(0,text.Lane);
+            int row=FirstAbove(text)-lane;
+            int left=text.StartX+(delta.x<0 ? -1 : 0);
+            int end=text.StartX+text.Width+(delta.x>0 ? 1 : 0);
+            int start=row-(delta.y>0 ? 1 : 0);
+            int stop=row+lane+(delta.y<0 ? 1 : 0);
+            // Reserve the swept span and the path to the body. Avoid even
+            // consulting the occupants of a square outside current sight.
+            for (int y=start;y<=stop;y++)
+            for (int x=left;x<end;x++)
+                if (_currentZone.GetCell(x,y) is not { Explored:true, IsVisible:true } ||
+                    HasDisclosedActorAt(x,y,text.Anchor) || PeatWorksRelief.CoversLandmark(_currentZone,x,y))
+                    return false;
+            text.Lane=lane;
+            text.StepX=delta.x;
+            text.StepY=delta.y;
+            return true;
         }
 
         // The deck lifts the feet 26 native pixels. Bring the whole
@@ -730,7 +761,8 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < _eventTexts.Count; i++)
             {
                 var text = _eventTexts[i];
-                if (!text.Placed || text.DelayRemaining > 0f || x < text.StartX || x >= text.StartX + text.Width) continue;
+                if (!text.Placed || text.DelayRemaining > 0f || x < text.StartX-(text.StepX<0 ? 1 : 0) ||
+                    x >= text.StartX+text.Width+(text.StepX>0 ? 1 : 0)) continue;
                 int rows = EventTextRow(text) - y;
                 if (rows == 0 || Math.Abs(rows * 24 - text.StepY) < 24) return true;
             }
@@ -749,7 +781,7 @@ namespace CavesOfOoo.Rendering
                     panels ??= new FieldReadouts(MaxEventTexts);
                     panels.Draw(_tilemap,i,text.StartX+text.Width/2,row,text.RecipientX,
                         row<text.BaseY,text.Text,text.Color,text.Numeric,
-                        text.Numeric && text.Anchor?.HasTag("Player")==true,text.Shift,text.StepY);
+                        text.Numeric && text.Anchor?.HasTag("Player")==true,text.Shift,text.StepY,text.StepX);
                     continue;
                 }
                 for (int j = 0; j < text.Text.Length; j++)
@@ -1745,7 +1777,7 @@ namespace CavesOfOoo.Rendering
             public Cell OriginCell, BelowCell;
             public BleedingEffect Bleed;
             public string Text, Color, StrikeId;
-            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX, Shift, StepY;
+            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX, Shift, StepX, StepY;
             public float Duration, Remaining, DelayRemaining;
             public bool Numeric, AllowOriginOnly, Placed, Below, Raised, Held, WetStep, Waited;
         }

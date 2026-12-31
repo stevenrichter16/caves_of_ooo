@@ -295,29 +295,12 @@ half3 WorkedEdge(half3 c,float2 cell,float2 p,float2 q,float4 n,float4 e,float4 
     return end || s.g==17 || n.r==1 ? CutSoil(c,coord) : c;
 }
 
-half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
+half3 FenTurfColor(float4 moss,out half3 moss2)
 {
-    float2 p=floor(i.pixel)+_FenOrigin.xy;
-    // The 5-bit root field leaves three bits for a cut or laid stem.
-    // No extra texture, material, per-square decoration or drawing pass.
-    float4 moss=SoddenPlate(p);
-    float rootByte=round(moss.a*255);
-    moss.a=floor(rootByte/8)/31;
-    float bladeID=fmod(rootByte,8);
-    float4 north=FenAt(cell+float2(0,1));
-    float4 south=FenAt(cell-float2(0,1));
-    float4 east=FenAt(cell+float2(1,0));
-    float4 west=FenAt(cell-float2(1,0));
-    float2 q=floor(local)+.5;
-    float d=min(min(north.r>0 ? 24-q.y : 32,south.r>0 ? q.y : 32),
-                min(east.r>0 ? 16-q.x : 32,west.r>0 ? q.x : 32));
-    float fringe=d+3*(moss.a-.49)+2.8*(moss.b-.5);
-    float night=_FenSky.x, rain=_FenOrigin.w;
-    float copper=4*night*(1-night)*_FenSky.y;
     float tone=floor(10*saturate(.15+.72*moss.b+.16*(moss.a-.5)+.046*(moss.g-.5)))*.1;
     half3 shade=half3(.173,.175,.136);
     half3 moss1=half3(.267,.327,.174);
-    half3 moss2=half3(.485,.529,.278);
+    moss2=half3(.485,.529,.278);
     if (_FenOrigin.z==1 || _FenOrigin.z==4)
     {
         shade=half3(.105,.167,.154);
@@ -338,6 +321,51 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
     }
     half3 c=lerp(shade,moss1,saturate(2*tone));
     c=lerp(c,moss2,saturate((tone-.5)*2));
+    return c;
+}
+
+half3 FenGrassLight(half3 c,float night,float rain)
+{
+    float copper=4*night*(1-night)*_FenSky.y;
+    c=lerp(c,c*half3(.45,.75,.93)+half3(.009,.04,.104),night);
+    c*=lerp(half3(1,1,1),half3(1.43,1.045,.91),copper);
+    c*=lerp(half3(1,1,1),half3(.83,.92,1.047),rain);
+    return c;
+}
+
+half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
+{
+    float2 p=floor(i.pixel)+_FenOrigin.xy;
+    // The 5-bit root field leaves three bits for a cut or laid stem.
+    // No extra texture, material, per-square decoration or drawing pass.
+    float4 moss=SoddenPlate(p);
+    float rootByte=round(moss.a*255);
+    moss.a=floor(rootByte/8)/31;
+    float bladeID=fmod(rootByte,8);
+    float4 north=FenAt(cell+float2(0,1));
+    float4 south=FenAt(cell-float2(0,1));
+    float4 east=FenAt(cell+float2(1,0));
+    float4 west=FenAt(cell-float2(1,0));
+    float2 q=floor(local)+.5;
+    float d=min(min(FenJoin(north,false) ? 24-q.y : 32,FenJoin(south,false) ? q.y : 32),
+                min(FenJoin(east,false) ? 16-q.x : 32,FenJoin(west,false) ? q.x : 32));
+    float fringe=d+3*(moss.a-.49)+2.8*(moss.b-.5);
+    float night=_FenSky.x, rain=_FenOrigin.w;
+    half3 moss2;
+    half3 c=FenTurfColor(moss,moss2);
+    // Damp turf beside brine sits level with the liquid. The undercut
+    // of the deep mire would put a second wall around a narrow pool.
+    if (mark.b==1 && mark.g==0 && mark.a==0 && (east.r==3 || west.r==3 || north.r==3 || south.r==3))
+    {
+        // Stop the damp stain before a dry corner. A narrow channel
+        // rounds back inside its own cell before the tile boundary.
+        float x=min(east.r==3 ? 16-q.x : 32,west.r==3 ? q.x : 32);
+        float y=min(north.r==3 ? 24-q.y : 32,south.r==3 ? q.y : 32);
+        float taper=x<y ? min(q.y,24-q.y) : min(q.x,16-q.x);
+        float wet=min(x,y)+6*(moss.a-.49)+6*(moss.g-.5);
+        float stain=smoothstep(.5,5.5,taper)*(1-smoothstep(0,3.8,wet));
+        c=lerp(c,half3(.074,.136,.111)+.035*moss.b,.61*stain);
+    }
     // Look across the boundaries of a stand. A group has one damp skirt
     // with torn margins, rather than a new dark rectangle at every root.
     if (mark.g==16 || north.g==16 || south.g==16 || west.g==16 || east.g==16)
@@ -385,12 +413,13 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
         else if (fringe<2.9) c=lerp(half3(.155,.143,.102),half3(.237,.256,.134),moss.b);
         else if (moss.a>.54) c=lerp(c,moss2,.76);
     }
-    c=lerp(c,c*half3(.45,.75,.93)+half3(.009,.04,.104),night);
-    c*=lerp(half3(1,1,1),half3(1.43,1.045,.91),copper);
-    c*=lerp(half3(1,1,1),half3(.83,.92,1.047),rain);
+    c=FenGrassLight(c,night,rain);
     // Keep the pointed blades the original wind and foot shader has bent.
     float2 ratio=_MainTex_TexelSize.zw*_Blades_TexelSize.xy;
     half tip=SAMPLE_TEXTURE2D(_Blades,sampler_Blades,i.uv*ratio).r;
+    // Occupied hollows carry the same mask as the alpha of the exposed
+    // clay. Tag 1 in the R8 heights lies below all bent blades (85+).
+    if (tip>0 && tip<.01) return CommonLitFragment(i,i.color);
     if (tip>0 && (moss.b>.29 || d<9))
     {
         half3 blade=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
@@ -409,6 +438,87 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
         tint=lerp(tint,SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb,wear);
     }
     return FenLit(i,tint,1);
+}
+
+// A wind line opens, drifts a few pixels and breaks up before the next
+// one catches light. Space them in world rows, across cell boundaries.
+half SaltFlash(float2 p,half gust)
+{
+    float row=floor(p.y/10);
+    float seed=frac(row*.6543+.117);
+    float h=p.y-row*10-floor(2+6*seed);
+    if (h>1 || h< -2) return 0;
+    float flow=_Seconds*(.27+.13*seed)+row*.8193;
+    float age=frac(flow);
+    float pulse=smoothstep(.03,.35,age)*(1-smoothstep(.63,.96,age));
+    float travel=floor((age-.5)*(2+6*_Wind.z)*_Wind.x+.5);
+    float spacing=15+floor(4*seed);
+    float x=floor(frac((p.x+row*17.92-travel+floor(flow)*7)/spacing)*spacing);
+    float tip=floor(2+3*pulse);
+    half spark=h==0 && x<tip ? .8 :
+               h==-2 && x>=1 && x<4 ? .31 :
+               h==1 && x==tip+1 ? .57 : 0;
+    return spark*pulse*(.81+.28*gust);
+}
+
+// The end of a salt run rounds back into grass. Only disclosed neighbors
+// of equal supply join. A few low blades hang over a wet, broken west lip.
+half3 FenSalt(float2 p,float4 bed,float left,float right,float up,float down,
+              float4 west,half3 sky,half light,half stroke,half gust,half foot)
+{
+    float x=floor(p.x*.5)*2, y=floor(p.y*.5)*2;
+    float bend=sin(y*.196+.061*x)+.48*sin(y*.43+x*.033);
+    float bow=-1.52*bend;
+    float reach=1.53-.74*sin(y*.547+x*.056);
+    float bar=sin(p.x*.44+y*.056)+.65*sin(x*.86);
+    float chip=floor((bed.b-.5)*3+(bed.a-.5)*3+(bed.g-.5)*2+.5);
+    float side=min(left-reach+bow,right-reach-bow);
+    float end=min(up+bar,down-bar)-1.12;
+    float depth=min(min(side,end),(side+end)*.78-3.68)+.62*chip;
+    float grain=bed.g+.68*bed.b+.28*bed.a;
+    float crust=sin(.28*y+.19*x)+.68*sin(.58*y-.47*x)+.53*(grain-.98);
+    half night=_FenSky.x,rain=_FenOrigin.w;
+    half edge=saturate(1.28-.35*depth);
+    half3 cold=lerp(half3(.053,.195,.284),half3(.31,.58,.61),
+        saturate(.33+.45*edge+stroke*.24+.43*(bed.b-.44)+.28*light));
+    half3 pool=lerp(cold,min(sky,half3(.54,.72,.8)),.16+.21*step(.3,light));
+    half flash=SaltFlash(p,gust);
+    half wrinkle=Wavelets(p-_FenOrigin.xy,float2(39,11),3.4,rain);
+    pool+=(half3(.49,.55,.52)*flash+half3(.27,.39,.39)*wrinkle)*smoothstep(.04,2,depth);
+    pool=lerp(pool,half3(.119,.272,.255)+grain*.045,.66*saturate(1.57-depth));
+    half3 tips;
+    half3 soil=FenTurfColor(bed,tips);
+    if (depth<0) pool=lerp(half3(.076,.157,.131)+.038*grain,soil,saturate(.04-.60*depth));
+
+    // Flat, angular islands of mineral. No rails between them.
+    float ridge=crust+.5*sin(.25*x+.17*y);
+    if(ridge>.51 && depth>-1.22 && depth<.51+1.32*(ridge-.51))
+    {
+        pool=grain>.95?half3(.624,.684,.569):half3(.382,.516,.478);
+        if(depth<-.47) pool*=.71;
+        if(ridge>1 && grain>1.11 && depth>-.02) pool=half3(.899,.854,.719);
+    }
+    else if(depth<1 && depth>-.2 && grain>.79 && crust>-.28)
+        pool=lerp(pool,half3(.4,.584,.542),.65);
+
+    if (left<6 && FenJoin(west,true))
+    {
+        float root=left-reach+bow;
+        if (root<1.3 && crust<.55)
+            pool*=.63+.37*saturate(abs(root-.28));
+        float v=floor(frac((p.y+floor(p.x/16)*7.0+.5)/29)*29);
+        float u=floor(left);
+        if ((v==1+u && u<5) || (v==18-u && u<3) || (v==2 && u<3))
+            pool=half3(.064,.106,.082);
+        if ((v==2+u && u<4) || (v==19-u && u<3))
+            pool=u<1 ? soil : tips*.86;
+    }
+    pool*=lerp(half3(1,1,1),half3(.62,.81,.98),night);
+    pool*=lerp(half3(1,1,1),half3(.83,.94,1.025),rain);
+    // An indentation can leave several pixels of exposed ground on
+    // the inside of this tile. Give it the light of the adjacent bank.
+    pool=lerp(pool,FenGrassLight(soil,night,rain),smoothstep(1.2,3.1,-depth));
+    return lerp(pool,half3(.812,.94,.94),saturate(foot*.72)*smoothstep(-1,1,depth));
 }
 
 half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
@@ -466,25 +576,8 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     float4 diagonal=FenAt(cell+toCorner);
     if (diagonal.r!=mark.r)
         fringe=min(fringe,bevel+3*(bed.a-.5)+2);
-    // Join only adjacent live brine. A shallow slate-blue brine pan has
-    // broken facets on a pale mineral rim, never a repeated rung.
     if (mark.r==3)
-    {
-        float cut=d-.95+floor(bed.a*4)-floor(bed.b*4)-pocket;
-        float salt=floor(4*(.48*bed.b+.22*bed.a+.3*bed.g))*.25;
-        half3 water=lerp(half3(.103,.219,.275),half3(.34,.573,.638),
-                            saturate(.17+.47*light+.51*salt+.18*stroke));
-        if (cut<-.5) water=half3(.102,.154,.156);
-        else if (cut<1.4 && salt>=.25)
-            water=lerp(half3(.34,.47,.503),half3(.769,.781,.635),saturate(salt*1.3));
-        else if (cut<2.8) water=half3(.11,.202,.232);
-        else if (cut<4 && bed.g>.46) water=half3(.288,.455,.452);
-        else if (streak>.70) water+=half3(.115,.122,.136);
-        water*=lerp(half3(1,1,1),half3(.51,.69,.85),night);
-        water+=half3(.25,.32,.295)*Wavelets(p,float2(39,11),3.4,rain);
-        water=lerp(water,half3(.812,.94,.94),saturate(foot*.72));
-        c=water;
-    }
+        c=FenSalt(global,bed,left,right,up,down,w,c,light,stroke,gust,foot);
     else
     {
         // The cloud front travels. The distant sky behind it stays still.
