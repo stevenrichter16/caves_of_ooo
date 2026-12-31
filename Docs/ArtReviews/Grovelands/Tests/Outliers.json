@@ -1,0 +1,88 @@
+{
+  "counts": {
+    "Passed": 2685,
+    "Failed": 8,
+    "Skipped": 1,
+    "Inconclusive": 4
+  },
+  "other": {
+    "CavesOfOoo.Tests.DensityLairRewardBudgetTests.BoundedWholeStackRetainsReviewedTierBiomeDistribution(Grovelands,1,20,38,0)": [
+      [
+        "Failed",
+        "full stock value at fixed reviewed cohort Expected: in range (20,38) But was: 40.0d"
+      ]
+    ],
+    "CavesOfOoo.Tests.DensityLairRewardBudgetTests.BoundedWholeStackRetainsReviewedTierBiomeDistribution(Grovelands,3,22,43,0)": [
+      [
+        "Failed",
+        "full stock value at fixed reviewed cohort Expected: in range (22,43) But was: 46.98046875d"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks": [
+      [
+        "Skipped",
+        "This runtime allocation counter does not observe a known allocation; zero cannot prove the query allocates nothing."
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,\"heat\",'^')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,\"none\",'\\0')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,\"veil-mist\",'\\'')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,\"charge\",'*')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,\"embers\",'\"')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,\"none\",'\\0')": [
+      [
+        "Failed",
+        "Expected: same as <beating-materials (UnityEngine.Texture2D)> But was: <Peat Works relief (UnityEngine.Texture2D)>"
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(\"Overworld.15.7.0\")": [
+      [
+        "Inconclusive",
+        "Current-thread allocation counter did not detect the positive control."
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(\"Overworld.16.7.0\")": [
+      [
+        "Inconclusive",
+        "Current-thread allocation counter did not detect the positive control."
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(\"Overworld.17.7.0\")": [
+      [
+        "Inconclusive",
+        "Current-thread allocation counter did not detect the positive control."
+      ]
+    ],
+    "CavesOfOoo.Tests.FlatPixelWorldMapTests(Grovelands).WarmGroundResolutionDoesNotAllocate": [
+      [
+        "Inconclusive",
+        "Allocation counter cannot detect positive control."
+      ]
+    ]
+  }
+}

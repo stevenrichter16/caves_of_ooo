@@ -71,3 +71,11 @@ The circle player contains production code 4e5170b4a. All new exports use the no
 | Bells | elm | 2.0 (68,17), 9010. COO_FOREST_SEED=234. |
 
 Temporary exception for each active `recordings/Rushes/circle/screen-<table>/<first-column>.mkv`. It supplies only the matching final export. Release each source immediately on completing that file's mux, full decode, frame, gameplay trace and stereo checks. The command `"$V/deliver-film" circle boundary crosslight mirror through unpick offering shallow elm` checks after every stage and removes each verified source before the next. The nine previous links remain protected. No other temporary purpose.
+
+### Pause on 31 December
+
+All eight MKV exceptions ended by 23:02:04 UTC. Each source was removed individually after its export passed. Available space as measured with `df -k /System/Volumes/Data` changed by +20,724, +18,676, +6,432, +10,488, +13,552, +18,688, +11,496 and +8,448 KiB. Total +108,504 KiB for those eight. Across all deletion windows, **72 videos removed, +695,456 KiB**. These are actual observed changes on the shared volume. Zero eligible videos on resumption, after the tour, the comparison plates and the interactive smoke test.
+
+The nine [final files](Screening/Walks) are required deliverables and remote review evidence. The local links in Walks at the delivery root and the tracked screening files use the same physical movies on this Mac. Do not edit in place. The nine earlier delivered links remain protected. The four pre-existing tracked Forest films are outside this job. No temporary video exception or job is active. Check again first on resume, following the standing rule above.
+
+The [cut sheet](../../../Tools/FrameStudy/Grovelands/Review/cuts.tsv) gives zero-based, half-open spans. Use `python3 -B Tools/FrameStudy/Grovelands/Review/tour.py FRESH_WALKS Tools/FrameStudy/Grovelands/Review/cuts.tsv` with the eight source deliveries and a fresh output path. The four shelf strikes skip the menus. No speed changes. Tour runs for 3,240 frames with stereo sound. The [movie records](Walks/films.jsonl) include exact frame counts and file hashes. All nine have regular 60 Hz presentation, 48 kHz stereo, no completely black interval and no identical adjacent decoded frames.
