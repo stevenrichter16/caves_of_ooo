@@ -14,12 +14,20 @@ from statistics import median
 MOVES = dict(zip("LRUD1379", ((-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-1,-1),(1,-1))))
 SECTIONS = ("InputMs", "TurnsMs", "ZoneMs", "PaintMs", "FovMs", "LightMs", "BaseCellsMs",
             "EnvironmentMs", "AirMs", "ActorsMs", "CellMs", "UpperMs", "threadBytes", "cells", "envWrites")
-EXTRA = ("submitMs","focused","CrossingMs","QuickSaveMs","FlushMs")
+EXTRA = ("submitMs","focused","CrossingMs","QuickSaveMs","FlushMs",
+         "StepMs","CatalogMs","SidebarMs","RainMs","AttackCoreMs","DamageMs")
 HEADER = ["build", "trial", "route", "phase", "frames", "median", "p95", "p99", "worst", "over16.67", "over33.33"]
 
 def read_table(path):
     with path.open() as source:
-        return {t[0]: (t[1], int(t[2]), int(t[3]), int(t[4]), t[5]) for t in csv.reader(source, delimiter="\t") if t}
+        entries = {}
+        for t in csv.reader(source, delimiter="\t"):
+            if not t or t[0].startswith("#") or t[0]=="name": continue
+            if not t[0].strip() or t[0] in entries or len(t)<6 or t[5] in ("","-"):
+                raise SystemExit(f"Invalid or repeated route in {path}: {t}")
+            entries[t[0]] = (t[1], int(t[2]), int(t[3]), int(t[4]), t[5])
+        if not entries: raise SystemExit(f"Empty timing table {path}")
+        return entries
 
 def expected(take):
     address, x, y, tick, route = take
@@ -65,6 +73,14 @@ def study(folder, table, compare):
     # Never compare a full-visibility trial to ordinary play. Legacy
     # records predate the reveal option and all use ordinary sight.
     system+=" sight="+("full" if (folder/"design.txt").is_file() else "ordinary")
+    manifest=folder/"conditions.txt"
+    inputs=folder/"commands.tsv"
+    if manifest.exists() or inputs.exists():
+        conditions=manifest.read_text().strip()
+        if not re.fullmatch(r"seed=-?\d+ syncInputs=(True|False)",conditions):
+            raise SystemExit(f"Invalid run conditions in {folder}")
+        system+=" "+conditions
+        verify(folder,inputs.read_text().splitlines(),[name+"\t"+take[4] for name,take in table.items()])
     marks=(folder/"marks.tsv").read_text().splitlines()
     verify(folder,[m.split("\t")[0] for m in marks],list(table))
     series=defaultdict(list)
@@ -114,7 +130,7 @@ def study(folder, table, compare):
                [(s,t) for s,v in table.items() for t in range(1,len(expected(v)))])
         print(f"{folder.name}, {len(states)} forced comparisons, {sum(int(s[3]) for s in states):,} tilemap cells, zero mismatches.")
         masks=re.findall(r'\[CompareHaze\] ([\w-]+)-walk (\d+) bytes=(\d+) image=([a-f0-9]{32})',log)
-        if masks:
+        if masks or manifest.is_file():
             verify(filename,[(s,t,int(n)) for s,t,n,_ in masks],
                    [(s,t,1280*600*4) for s,t,*_ in states])
             print(f"{len(masks)} fog textures, {sum(int(n) for _,_,n,_ in masks):,} matching bytes.")

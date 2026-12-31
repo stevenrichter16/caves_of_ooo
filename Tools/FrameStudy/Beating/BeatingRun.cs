@@ -161,12 +161,20 @@ public sealed partial class FrameStudy
 
     IEnumerator BeatingTimings()
     {
-        if(BeatingRun.Block) throw new InvalidOperationException("Do not benchmark the block-in.");
+        if(BeatingRun.Block || BeatingRun.Reading)
+            throw new InvalidOperationException("Do not benchmark the block-in or the particle-muted recognition view.");
+        if (input.ZoneManager is not OverworldZoneManager world || world.WorldSeed != BeatingRun.Seed)
+            throw new InvalidOperationException("The running world does not match the requested seed.");
+        bool synchronized = Environment.GetEnvironmentVariable("COO_SYNC") == "1";
+        File.WriteAllText(Path.Combine(destination,"conditions.txt"),
+            FormattableString.Invariant($"seed={world.WorldSeed} syncInputs={synchronized}"));
         if(BeatingRun.Design)File.WriteAllText(Path.Combine(destination,"design.txt"),BeatingRun.DesignMark);
         using var trace = new StreamWriter(Path.Combine(destination,"marks.tsv")) { AutoFlush=true };
+        using var commands = new StreamWriter(Path.Combine(destination,"commands.tsv")) { AutoFlush=true };
         foreach(var t in BeatingRun.Takes())
         {
             if(t.Keys.Length==0) throw new ArgumentException("Timing needs movement");
+            commands.WriteLine(t.Name+"\t"+t.Keys);
             // Record from the Update before GetZone until the two following
             // Update samples. The first row includes cold generation and paint.
             n=0;
