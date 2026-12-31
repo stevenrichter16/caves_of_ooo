@@ -1,9 +1,10 @@
-// Native 16 × 24 rehearsal. Read the actual inks, blocks and palette
-// indices from the painter. The player uses only the third performance.
-// node reach.mjs actions | magick ppm:- -sample 600% Actions.png
+// Native 16 × 24 study of the first cup, before the upright face.
+// Read the painter that supplied these original inks and blocks.
+// git show 61521f426:Assets/Scripts/Presentation/Rendering/PeatWorksPalette.Living.cs | node reach.mjs actions | magick ppm:- -sample 600% Actions.png
+// Omit "actions" for the native silhouette and color study.
 import {readFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
-const source=readFileSync(new URL('../../../../Assets/Scripts/Presentation/Rendering/PeatWorksPalette.Living.cs', import.meta.url),'utf8')
+const source=readFileSync(0,'utf8')
 const art={}
 for (const m of source.matchAll(/const string (\w+)=([^;]+)/g)) {
   art[m[1]]=[...m[2].matchAll(/"([^"]+)"/g)].map(k=>k[1])
