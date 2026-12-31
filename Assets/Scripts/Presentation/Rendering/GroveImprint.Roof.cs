@@ -178,7 +178,14 @@ namespace CavesOfOoo.Rendering
                     prev = p;
                 }
                 int l = Max(0, Mathf.CeilToInt(left)), r = Min(Width - 1, Mathf.FloorToInt(right));
-                if (l <= r) Array.Fill(branches, mark, j * Width + l, r - l + 1);
+                if (l > r) continue;
+                // In a fen keep the return of the sky *under* the wood. A
+                // boot can split the image and show that same water again.
+                if (Clearing.z == 2)
+                {
+                    for (int x = l; x <= r; ++x) branches[j * Width + x] |= 128;
+                }
+                else Array.Fill(branches, mark, j * Width + l, r - l + 1);
             }
         }
     }

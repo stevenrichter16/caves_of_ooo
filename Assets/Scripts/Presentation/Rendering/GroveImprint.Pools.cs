@@ -53,8 +53,9 @@ namespace CavesOfOoo.Rendering
                 int scale = mirror ? 121 : 68;
                 int shift = reach ? width / 6 : width / 15;
                 WaterLight(cx - side * shift, cy, width * scale / 100, depth, side);
-                if (mirror || rank == 2 && !reach)
-                    InvertedTree(cx, cy, width, depth, side, tip, reach, mirror);
+                if (rank == 1) InvertedTree(cx, cy, width, depth, reach);
+                else if (mirror || rank == 2 && !reach)
+                    HangingGarden(cx, cy, width, depth, side, tip);
                 rank++;
             }
         }
@@ -102,18 +103,47 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        // Across the quieter inlet only a cropped frond is close enough
+        // to see. The long tooth and the two empty intervals distinguish it
+        // from a second trunk and echo the split crown on the moss.
+        void HangingGarden(int cx, int cy, int width, int depth, int side, int tip)
+        {
+            float sx = side * Min(width, 360) * .01f, sy = tip * Min(depth, 218) * .01f;
+            Vector2 P(float x, float y) => new Vector2(cx+x*sx, cy+y*sy);
+            var root = P(9,64);
+            var bend = P(-5,12);
+            var end = P(-44,-8);
+            Blade(root,bend,new Vector2(-6*sx,0),11,7,4,255);
+            Blade(bend,end,new Vector2(-sx,-7*sy),4,2,0,255);
+            for (int j=0; j<14; ++j)
+            {
+                if (j is 5 or 11) continue;
+                float t = j/14f;
+                var pin = Vector2.Lerp(bend,end,t) + new Vector2(-sx,-7*sy)*(4*t*(1-t));
+                int lean = (j&1)==0 ? -1 : 1;
+                int length = j==2 ? 32 : 10 + N(10);
+                var leaf = pin + new Vector2(-(5+N(6))*sx, lean*length*(1-.64f*t)*sy);
+                Blade(pin,leaf,new Vector2(2*sx,0),1,4.1f-2.8f*t,0,255);
+                if (j==2 || j==7)
+                    Blade(Vector2.Lerp(pin,leaf,.46f),leaf+new Vector2(-4*sx,3*sy),
+                        new Vector2(-sx,0),1,2,0,255);
+            }
+            Blade(P(-1,24),P(28,13),new Vector2(0,-7*sy),4,2,0,255);
+            Blade(P(9,15),P(17,-13),new Vector2(1,1),2,3,0,255);
+        }
+
         // Draw the fork, then the thin branch that answers it, then the
         // hanging ends in open air. No replicated trees or implied footing.
-        void InvertedTree(int cx, int cy, int width, int depth, int side, int tip, bool reach, bool main)
+        void InvertedTree(int cx, int cy, int width, int depth, bool reach)
         {
             int height = Min(depth, 186);
-            float sx = side * Min(width, 384) * .01f, sy = tip * height * .01f;
+            float sx = Min(width, 384) * .01f, sy = height * .01f;
             Vector2 P(float x, float y) => new Vector2(cx + x * sx, cy + y * sy);
-            float size = main ? 1f : .57f;
-            void Fork(Vector2 a, Vector2 b, float start, float end, float dx, float dy, byte value = 252)
+            float size = reach ? .78f : .93f;
+            void Fork(Vector2 a, Vector2 b, float start, float end, float dx, float dy)
             {
                 Blade(a, b, new Vector2(dx*sx, dy*sy), start * size, (start*.58f + end*.42f) * size,
-                    end * size, value);
+                    end * size, 255);
             }
             var basePoint = P(reach ? 43 : 11, 66);
             var heart = P(reach ? 18 : 1, 8);
@@ -154,12 +184,12 @@ namespace CavesOfOoo.Rendering
                 };
                 float lean = (j % 2 == 0 ? 5 : -5) * sx;
                 var end = twig + new Vector2(lean, (.7f + N(6) * .1f) * 17 * sy);
-                Fork(twig, end, 2.1f, .3f, 0, -1, 228);
+                Fork(twig, end, 2.1f, .3f, 0, -1);
                 for (int n = 0; n < 6; ++n)
                 {
                     var root = Vector2.Lerp(twig, end, n * .18f);
                     var leaf = root + new Vector2(lean * .25f + (n % 2 == 0 ? -7 : 7), (3 + N(9)) * sy);
-                    Blade(root, leaf, new Vector2(.5f,1.2f), .8f, 1.4f + .5f * N(4), 0, (byte)(208 + N(39)));
+                    Blade(root, leaf, new Vector2(.5f,1.2f), .8f, 1.4f + .5f * N(4), 0, 255);
                 }
             }
         }

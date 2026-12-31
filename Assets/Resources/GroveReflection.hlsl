@@ -23,8 +23,8 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     float2 shift = floor(float2(shear + split,foot*4 + crease*wave*.8) + .5);
     float2 north = float2(p.x,24*_Plants_TexelSize.w-p.y);
     half code = SAMPLE_TEXTURE2D(_PoolRoof, sampler_PoolRoof, (north+shift)/float2(1280,600)).r;
-    half limb = saturate((code-.51)*2.16);
-    half sky = code < .5 ? saturate(code*2.12) : 0;
+    half limb = step(.5,code);
+    half sky = saturate((code-limb*(128.0/255))*2.16);
     half night = _Reflection.y;
     half twilight = 4*night*(1-night);
     // This is a return of the cold sky, not a local source. Keep the
@@ -35,7 +35,25 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     half light = saturate(lit.g*17 + .18);
     half body = (.085 + .74*sky)*(.90+.10*wave);
     half3 pool = lit*(1-.7*sky) + light*sun*body;
-    pool = lerp(pool,lit*half3(.37,.42,.61),limb*(.93-.2*shower));
+    // Water between the branch and dry land is continuous right to the
+    // duckweed. The bank stays the darkest thing in the image. Break both
+    // edges with uneven, thin ribbons of the undisturbed pool colour.
+    float group = floor((p.y+4)/17);
+    float jitter = frac(73.341*frac(.0783*group+.201*_Wind.w));
+    float line = (p.y+4) - (17*group+floor(3+10*jitter)+.5);
+    float drift = frac((p.x-3.6*_Seconds*_Wind.x)/132 + jitter*3.21 + .015*wave);
+    half opening = 1-smoothstep(.24,.40,abs(drift-.5));
+    half slit = (1-step(.6,abs(line))) * (.28+.72*opening);
+    half seam = 1-step(.6,abs(line-3));
+    slit += seam * saturate((jitter-.43)*1.8) * (1-opening);
+    half fallout = saturate(1.78*max(0,foot));
+    half edge = smoothstep(.58,.99,depth);
+    half3 dark = lit*half3(.49,.78,1.04) + light*sun*(.019+.071*sky);
+    pool = lerp(pool,dark,limb*edge*(1-max(slit,fallout))*(1-.36*shower));
+    // Only a planted foot catches this thin return. The old dark trough
+    // and the dimmer echo continue beyond it in the shared water shader.
+    half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));
+    pool += rim * lerp(half3(.094,.23,.18),half3(.032,.092,.13),night);
 
     // Crisp one-pixel lines turn back at different depths. Skip a strip
     // every few rows so the calm image is legible for more than one pose.
@@ -45,7 +63,7 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     float band = abs(frac((p.y+3)/9)*9 - (1.5+floor(6*n)));
     float dash = (1-step(.28,band)) * (1-smoothstep(.06,.24,abs(place-.45)));
     half flicker = smoothstep(-.16,.90,sin(1.25*_Seconds+phase*.6+8*n));
-    half gleam = dash * flicker * (.1+.68*sky+.14*limb);
+    half gleam = dash * flicker * (.085+.63*sky+.083*limb);
     pool += gleam * lerp(half3(.93,.96,.64),half3(.19,.56,.70),night);
     return lerp(lit,pool,depth);
 }
