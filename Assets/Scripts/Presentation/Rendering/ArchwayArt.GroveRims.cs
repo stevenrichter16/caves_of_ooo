@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
             // Read the *top* without the siding. Work inward in whole pixels
             // from an exposed edge. Along it we use the map coordinate so a
             // fold crosses the cut at x=15 without restarting in the next cell.
-            static void Rim(ref Color32 p, Bank form, GroveSurface floor, int u, int v,
+            static void GroveRim(ref Color32 p, Bank form, GroveSurface floor, int u, int v,
                 int side, bool north, bool south)
             {
                 int y=v%24, front=south ? 24 : 15-y, back=north ? 24 : y;
