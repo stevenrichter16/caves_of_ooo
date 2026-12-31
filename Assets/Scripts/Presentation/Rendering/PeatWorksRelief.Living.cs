@@ -28,7 +28,7 @@ namespace CavesOfOoo.Rendering
                     if (!hulkSource)
                         hulkSource=Resources.Load<Texture2D>(FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath);
                     if (hulkSource && original.sprite.texture==hulkSource)
-                        return At(PeatWorksPalette.Bole);
+                        return At(PeatWorksPalette.MossHulk);
                     break;
             }
             return original;

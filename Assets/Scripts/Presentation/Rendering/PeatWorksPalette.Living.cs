@@ -2,7 +2,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
-        internal const int Bole=SeepEnd, Lasher=Bole+1, Listener=Lasher+1, LivingEnd=Listener+2*VoiceFrames;
+        internal const int MossHulk=SeepEnd, Lasher=MossHulk+1, Listener=Lasher+1, LivingEnd=Listener+2*VoiceFrames;
 
         private sealed partial class Painter
         {
@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
                     for(int i=0;i<values.Length;i++)
                         if(values[i]!='.') Dot(i%16,i/16,values[i]=='#'?0x191527:values[i]=='+'?body:edge);
                 }
-                Paint(Bole,HulkBlock,0x8d9651,0xdee972);
+                Paint(MossHulk,HulkBlock,0x8d9651,0xdee972);
                 Paint(Lasher,LashBlock,0xa3546d,0xfdb59b);
                 for(int i=0;i<VoiceFrames*2;i++) Paint(Listener+i,HornBlock,0x458b7a,0xffd98e);
             }

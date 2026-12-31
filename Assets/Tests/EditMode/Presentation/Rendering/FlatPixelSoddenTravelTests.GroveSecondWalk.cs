@@ -361,7 +361,7 @@ namespace CavesOfOoo.Tests
         }
 
         [TestCase("Shambler",FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath, PeatWorksPalette.Lasher)]
-        [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.Bole)]
+        [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.MossHulk)]
         public void GroveSecondWalkLivingBodiesNeedTheOriginalIdentityAndMarkedFloor(
             string blueprint,string path,int frame)
         {
