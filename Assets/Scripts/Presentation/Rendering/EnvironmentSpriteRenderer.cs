@@ -337,6 +337,12 @@ namespace CavesOfOoo.Rendering
 
         private bool _groveStep;
 
+        // The canvas keeps floats. Two green values that compare equal
+        // under Unity's tolerance can straddle different lamp intensities.
+        // Preserve the exact result of a fresh paint on the tracked step.
+        private bool SameSurfaceTint(Color before,Color next) =>
+            _groveStep ? before.Equals(next) : before==next;
+
         // During a tracked walk most bare ground has no glyph. Do not reset the
         // flags, transform and tint on a tilemap slot already known empty.
         internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
@@ -377,7 +383,7 @@ namespace CavesOfOoo.Rendering
                 return false;
             if (target.GetTile(pos)==prior.Written)
             {
-                if (prior.MainTile==tile && prior.MainColor==color) return true;
+                if (prior.MainTile==tile && SameSurfaceTint(prior.MainColor,color)) return true;
                 if (_tintOnly!=null && (_groveStep || DrawingOpenFlats) && tile!=null)
                 {
                     // A narrow opening can disclose hundreds of cells at once.
@@ -2141,7 +2147,7 @@ namespace CavesOfOoo.Rendering
                 // Both incremental updates and same-zone steps may still own
                 // this layer. The base pass has already compared its own tile.
                 if (_reuseSurfaceLayers && existingBg.Written == mt
-                    && _bgTilemap.GetColor(pos) == tint
+                    && SameSurfaceTint(_bgTilemap.GetColor(pos),tint)
                     && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)
                 {
                     Perf.ReusedSurfaceTiles++;
@@ -2307,7 +2313,7 @@ namespace CavesOfOoo.Rendering
             // Keeping the tile also preserves the phase of a water ripple.
             if (_reuseSurfaceLayers && layer.GetTile(pos) == tile)
             {
-                if (layer.GetColor(pos) == tint)
+                if (SameSurfaceTint(layer.GetColor(pos),tint))
                 {
                     Perf.ReusedSurfaceTiles++;
                     return;
