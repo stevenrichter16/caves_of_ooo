@@ -187,8 +187,27 @@ namespace CavesOfOoo.Rendering
                  && !FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)) || top!=VisibleSource(zone,x,y)
                 || FieldWaterBand(zone,x,y) is not int band) return null;
             // The field atlas mirrors the salt and bog bands of the shoreline sheet.
-            return PeatWorksPalette.FieldSalt+band-PeatWorksPalette.Salt
-                +(FieldWaterBand(zone,x,y-1)==band?1:0)+(FieldWaterBand(zone,x+1,y)==band?2:0)
+            return PeatWorksPalette.FieldSalt+band-PeatWorksPalette.Salt+BasinEdges(zone,x,y,band);
+        }
+
+        // A walking body can cross a brine pan between two dry steps.
+        // Keep the basin on the lower layer only while the same exposed
+        // stock would have been drawn if the traveler stepped aside.
+        internal static int? CoveredMarshBrine(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+        {
+            if (flat.Remembered || !flat.LocalGround || flat.RepresentedBrine ||
+                flat.GroundKind!=FlatPixelGreyboxGround.Ground || flat.GroundDecorationTile ||
+                flat.Owner?.BlueprintName=="Grass" || !FlatPixelSoddenTravelCatalog.BoardCover(flat.Owner) ||
+                zone.TileState.Get(x,y) is { Cold:>0 } ||
+                !OpenFen(zone) || IsCopse(zone.ZoneID) || flat.Owner!=VisibleSource(zone,x,y) ||
+                FieldWaterBand(zone,x,y) is not int band ||
+                (uint)(band-PeatWorksPalette.Salt)>=64) return null;
+            return PeatWorksPalette.MineralBed+band-PeatWorksPalette.Salt+BasinEdges(zone,x,y,band);
+        }
+
+        static int BasinEdges(Zone zone,int x,int y,int band)
+        {
+            return (FieldWaterBand(zone,x,y-1)==band?1:0)+(FieldWaterBand(zone,x+1,y)==band?2:0)
                 +(FieldWaterBand(zone,x,y+1)==band?4:0)+(FieldWaterBand(zone,x-1,y)==band?8:0);
         }
 
@@ -197,7 +216,7 @@ namespace CavesOfOoo.Rendering
             // Ground is requested before BeginFog on a full light transition.
             if (Step!=LightStep(WorldClock.CurrentTick)) BeginPass(true);
             bool exposed=flat.Owner.BlueprintName is FishPond.LegacyBlueprint or "BrinePool" or "PeatBog" or "Grass" or "SpreadDrawPoint";
-            bool brine=frame<PeatWorksPalette.FieldBog;
+            bool brine=frame<PeatWorksPalette.FieldBog || (uint)(frame-PeatWorksPalette.MineralBed)<64;
             bool water=!brine&&frame!=PeatWorksPalette.DrawStone+1;
             return new FlatPixelGreyboxCell(At(frame),exposed?null:flat.ForegroundTile,
                 Color.white,flat.ForegroundColor,flat.Owner,flat.Kind,

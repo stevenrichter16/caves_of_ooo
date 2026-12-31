@@ -420,6 +420,7 @@ namespace CavesOfOoo.Rendering
         // deliberately opt out of wind. Record what was actually submitted.
         internal byte FenTurf { get; private set; }
         internal bool FenBoard { get; private set; }
+        internal bool LowBrine { get; private set; }
         internal bool Flood { get; private set; }
         internal float BranchAlpha { get; private set; }
         internal int WatchRow { get; private set; }
@@ -429,7 +430,7 @@ namespace CavesOfOoo.Rendering
         {
             ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
-            SummitGrass=Flood=FenBoard=false;
+            SummitGrass=Flood=FenBoard=LowBrine=false;
             FenTurf=0;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
@@ -583,6 +584,14 @@ namespace CavesOfOoo.Rendering
             var variant = Pattern(x, y);
             var surface = SeenTerrain.Unknown;
             bool grass = false;
+            // Keep mineral supply out of remembered terrain. Only a
+            // submitted nearly dry bed should interrupt the reflection.
+            if (marsh && flat.RepresentedBrine && flat.LocalGround &&
+                FlatPixelSoddenTravelCatalog.BoardCover(flat.Owner) && ground && ground.sprite)
+            {
+                surface=SeenTerrain.Grass;
+                LowBrine=(uint)(PeatWorksPalette.LocalFrame(ground.sprite.rect)-PeatWorksPalette.MineralBed-16)<16;
+            }
             bool quiet=zone.ZoneID==QuietDoor;
             bool flood = (copse || quiet) && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
                 && ForestWater(zone,x,y,ref ground);
@@ -654,7 +663,10 @@ namespace CavesOfOoo.Rendering
             else if (front && zone.ZoneID==Spivenor && SpireBody(zone,x,y,flat.Owner) is int spire)
                 front=At(spire);
             else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
+            {
                 front=At(bank);
+                LowBrine=(uint)(bank-PeatWorksPalette.LastBrine)<16;
+            }
             else if (front && quiet && QuayProp(zone,flat.Owner) is int fixture)
                 front=At(fixture);
             else if (front && (marsh || flat.Owner?.BlueprintName=="CreatureCorpse")

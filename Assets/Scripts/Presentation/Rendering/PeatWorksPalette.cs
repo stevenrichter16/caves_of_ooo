@@ -24,7 +24,10 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((MossEnd + Columns - 1) / Columns) * Columns;
+        // Retain the four supply states on opaque turf when a visitor
+        // needs the foreground. Leave the original frame numbers intact.
+        internal const int MineralBed = MossEnd, LastBrine = MineralBed+64;
+        private const int Count = ((LastBrine + 16 + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Slot bounds for liquid in the unlocked front layer. The same
         // palette contains animals, with identical quad size and pivot.

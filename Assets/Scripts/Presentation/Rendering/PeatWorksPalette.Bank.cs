@@ -15,12 +15,43 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(Salt+16*band+mask,mask);
                         Basin(mask,band,true);
+                        int floor=MineralBed+16*band+mask;
+                        int turf=mask%MeadowCount;
+                        Start(floor,turf);
+                        Grass(turf);
+                        Start(floor,mask);
+                        Basin(mask,band,true);
+                        if (band==1)
+                        {
+                            ShallowSalt();
+                            Start(LastBrine+mask,mask);
+                            Basin(mask,band,true);
+                            ShallowSalt();
+                        }
                         Start(Bog+16*band+mask,mask);
                         Basin(mask,band,false);
                     }
                     Start(Elbow+mask,mask);
                     Copper(mask);
                 }
+            }
+
+            // The last usable supply settles in a scooped hollow.
+            // A narrow, broken sky on the far side, not the scattered
+            // beads on a depleted bed. Leave the clay split visible.
+            void ShallowSalt()
+            {
+                int deep=dusk ? 0x132d47 : 0x233f59;
+                int pool=dusk ? 0x316d91 : 0x437e9c;
+                int sky=dusk ? 0x8fc9dc : 0xb7dedd;
+                Span(4,10,5,deep);
+                Span(3,11,8,deep);
+                Span(3,12,9,pool);
+                Span(4,13,9,pool);
+                Span(4,14,8,deep);
+                Span(6,15,5,deep);
+                Span(4,11,3,sky); Dot(9,11,sky);
+                Span(6,12,3,sky); Span(9,14,2,pool);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same

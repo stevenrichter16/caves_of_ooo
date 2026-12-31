@@ -91,6 +91,32 @@ def footing(name):
     print(name, 'crossed both ways dry' if dry else 'soft at row 5, sank from the bank, wet on return')
 
 root=Path(sys.argv[1])
+if sys.argv[2:]==['--brine-only']:
+    events=take('draw','flasks','flasks.tsv')
+    log=(root/'flasks-player.log').read_text(errors='replace')
+    levels=[s for s in log.splitlines() if s.startswith('[Drawdown] draw ')]
+    require(len(levels)==len(events),'Drawdown count mismatch')
+    fills=0
+    entered=[]
+    for step,entry in zip(events,levels):
+        _,_,frame,key,feet,pool,stock,load,layer=entry.split()
+        require(step.split()[2:4]==[frame,key],entry)
+        require(feet+',Ground'==step.split()[5],entry)
+        if key=='v':
+            require(feet=='2,6',entry)
+            fills+=1
+        if key=='U':
+            require(feet==pool,entry)
+            entered.append(int(stock))
+        require(pool=='2,5' and layer=='brine:2147483647',entry)
+        require(int(stock)==max(0,90-12*fills) and int(stock)+int(load)==90,entry)
+    require(fills==8 and entered==[6,0],'Expected both a wet visit and an exhausted bed after reload')
+    saved,read=find(events,' [ '),find(events,' ] ')
+    contains(saved,'9710 2,6,Ground')
+    contains(find(events,' R '),'9720 3,6,Ground')
+    require(saved.split(' [ ')[1]==read.split(' ] ')[1],'Flask save and load disagree')
+    print('Drew 7 full flasks and a final 6 units. Visited at 6 and 0. Reload restored 90 carried and an empty bed with the brine film.')
+    sys.exit(0)
 if sys.argv[2:]==['--fell-only']:
     work('fell','fell.tsv')
     logs=take('fell','fell','fell.tsv')

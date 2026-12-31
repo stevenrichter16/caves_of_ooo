@@ -445,6 +445,12 @@ namespace CavesOfOoo.Rendering
                 flat=_pools.WithBasin(flat,basin);
                 pool=basin.Id;
             }
+            else if (PeatWorksRelief.CoveredMarshBrine(zone,x,y,flat) is int underlying)
+            {
+                _peatWorks ??= new PeatWorksRelief();
+                flat=_peatWorks.WithFieldPool(flat,underlying);
+                pool="brine";
+            }
             // A visible grove brine pool already has a single-cell body.
             // Join its banks just as we do when a walker covers that body.
             else if (!flat.Remembered
@@ -1885,6 +1891,7 @@ namespace CavesOfOoo.Rendering
                         && (flat.LocalGround || ground != flat.GroundTile)))
                         plants.r = Grass;
                     else if (outdoors && flat.GroundKind == FlatPixelGreyboxGround.Ground
+                        && !(PaintingFen && flat.RepresentedBrine)
                         && (flat.LocalGround || ground != flat.GroundTile) && CoveredGrass(cell, flat.Owner))
                         plants.r = Grass;
                     if (outdoors && plants.r==WaterSurface && ground is OasisWaterTile)

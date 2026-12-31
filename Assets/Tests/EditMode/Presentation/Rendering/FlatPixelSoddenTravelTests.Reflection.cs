@@ -601,6 +601,112 @@ namespace CavesOfOoo.Tests
             Assert.Zero(cells[slot].b);
         }
 
+        [TestCase("Player")]
+        [TestCase("Reedfrog")]
+        [TestCase("Dagger")]
+        public void SoddenReflectionKeepsTheBrineRimUnderARealVisitor(string visitor)
+        {
+            zone=Attach("Overworld.14.2.0");
+            Add("Grass");
+            Add("Grass",X,Y-1);
+            Add("BrinePool",X,Y-1);
+            var pool=Add("BrinePool");
+            var water=pool.GetPart<LiquidPoolPart>();
+            var heat=pool.GetPart<ThermalPart>();
+            int stock=water.Volume;
+            float temp=heat.Temperature;
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var cells=(Color32[])Read(Read(env,"shores"),"cells");
+            var memory=zone.LastSeenTerrain[Y*Zone.Width+X];
+            int index=(Zone.Height-1-Y)*Zone.Width+X;
+            var open=paint.At(X,Y);
+            var joined=paint.At(X,Y-1);
+            var actor=Add(visitor);
+            void Check(bool active)
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+                Assert.AreEqual(3,cells[index+Zone.Width].r);
+                bool liquid=active && water.Volume>0;
+                Assert.AreEqual(!liquid?0:water.Volume<=12?4:3,cells[index].r,visitor);
+                if (active && water.Volume>12) Assert.AreSame(joined,paint.At(X,Y-1));
+                Assert.AreEqual(liquid,env.ReflectsRain(zone,X,Y));
+                Assert.AreSame(actor,View().Owner);
+                Assert.True(env.TryResolveFlatPresentation(paint.Renderer,zone,X,Y,out var paintCell,out _));
+                Assert.AreEqual(active,paintCell.RepresentedBrine);
+                Assert.AreSame(actor,paintCell.Owner);
+                if (active)
+                {
+                    Assert.AreEqual(memory,zone.LastSeenTerrain[Y*Zone.Width+X]);
+                    if (zone.TileState.Charge(X,Y)>0) Assert.NotNull(paint.Mark);
+                    else Assert.Null(paint.Mark);
+                    Assert.NotNull(paint.GroundAt(X,Y));
+                }
+            }
+            Check(true);
+            heat.Temperature=heat.FreezeTemperature;
+            Check(false);
+            heat.Temperature=temp;
+            water.Volume=0;
+            Check(true);
+            var trace=paint.GroundAt(X,Y);
+            Assert.True(zone.TileState.RemoveCoating(X,Y,"brine"));
+            Check(true);
+            Assert.AreNotSame(trace,paint.GroundAt(X,Y));
+            zone.TileState.WriteCoating(X,Y,"brine",4);
+            Check(true);
+            Assert.AreSame(trace,paint.GroundAt(X,Y));
+            water.Volume=1;
+            Check(true);
+            var shallow=paint.GroundAt(X,Y);
+            Assert.AreNotSame(shallow,trace);
+            water.Volume=12;
+            Check(true);
+            Assert.AreSame(shallow,paint.GroundAt(X,Y));
+            water.Volume=13;
+            Check(true);
+            Assert.AreNotSame(shallow,paint.GroundAt(X,Y));
+            water.Volume=stock;
+            Check(true);
+            zone.TileState.AddCharge(X,Y,1);
+            Check(true);
+            zone.TileState.AddCharge(X,Y,-1);
+            zone.TileState.AddCold(X,Y,1);
+            Check(false);
+            zone.TileState.AddCold(X,Y,-1);
+            Check(true);
+            var cell=zone.GetCell(X,Y);
+            cell.IsVisible=false;
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.False(env.ReflectsRain(zone,X,Y));
+            Assert.Zero(cells[index].r);
+            Assert.AreNotSame(joined,paint.At(X,Y-1));
+            cell.IsVisible=true;
+            Check(true);
+            var body=pool.GetPart<RenderPart>();
+            body.Visible=false;
+            Check(false);
+            body.Visible=true;
+            Check(true);
+            Assert.True(zone.RemoveEntity(actor));
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreSame(open,paint.At(X,Y));
+            water.Volume=1;
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreEqual(4,cells[index].r);
+            Assert.AreNotSame(open,paint.At(X,Y));
+            water.Volume=stock;
+            actor=Add(visitor);
+            zone.TileState.WriteCoating(X,Y,"water",3);
+            Check(false);
+            Assert.NotNull(paint.Mark);
+        }
+
         [TestCase("Overworld.14.2.0",true)]
         [TestCase("Overworld.19.2.0",true)]
         [TestCase("Overworld.15.2.0",false)]

@@ -555,6 +555,9 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         float4 mark=FenAt(cell);
                         if (mark.r>0)
                         {
+                            // The last flask sits in a cracked native bed.
+                            // Keep that puddle small on either drawing layer.
+                            if (mark.r==4) return CommonLitFragment(i,i.color);
                             if (_Channel.g>0 && !FenReceiver(i.uv,mark.r)) return CommonLitFragment(i,i.color);
                             return SoddenWater(i,cell,local,mark);
                         }

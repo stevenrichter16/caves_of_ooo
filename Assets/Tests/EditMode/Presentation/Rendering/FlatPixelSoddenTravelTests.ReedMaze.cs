@@ -38,7 +38,6 @@ namespace CavesOfOoo.Tests
         [TestCase(Crossing,false)]
         public void ReedMazeKeepsTheMatUnderItsOwnVisiblePlant(string id,bool bed)
         {
-            Assert.AreEqual((MarshIndex("FenEnd")+31)/32*32,MarshIndex("Count"));
             zone=Attach(id);
             Add("Grass");
             var rush=Add("Reeds");
@@ -71,6 +70,61 @@ namespace CavesOfOoo.Tests
             paint.Dirty(X,Y);
             paint.Step();
             Assert.IsNull(paint.DecorationAt(X,Y));
+        }
+
+        [Test] public void ReedMazeShadowAndFollowingMarshBandsFitBothPages()
+        {
+            int afterWetWood=PeatWorksPalette.WetWood+3*PeatWorksPalette.TreeCount;
+            Assert.AreEqual(afterWetWood,MarshIndex("FenEnd"));
+            Assert.AreEqual(afterWetWood,PeatWorksPalette.ReedMat(1,0));
+            Assert.AreEqual(afterWetWood+19,PeatWorksPalette.ReedMat(2,9));
+            int snags=afterWetWood+20;
+            Assert.AreEqual(snags,PeatWorksPalette.MossSnag);
+            Assert.AreEqual(snags+6*9,PeatWorksPalette.MossBack);
+            Assert.AreEqual(snags+6*12,PeatWorksPalette.MossWet);
+            int beds=snags+6*15;
+            Assert.AreEqual(beds,PeatWorksPalette.MineralBed);
+            Assert.AreEqual(beds+64,PeatWorksPalette.LastBrine);
+            int count=(beds+64+16+31)/32*32;
+            Assert.AreEqual(count,MarshIndex("Count"));
+            using var palette=new PeatWorksPalette();
+            foreach(int step in new[]{0,PeatWorksRelief.DuskSteps})
+            {
+                palette.SetLight(step);
+                UnityEngine.Color32[] Pixels(int k)
+                {
+                    var tile=palette.Get(beds+k);
+                    Assert.AreEqual(beds+k,MarshFrame(tile));
+                    var sprite=tile.sprite;
+                    var pixels=new UnityEngine.Color32[16*24];
+                    Assert.AreEqual(count/32*48,sprite.texture.height);
+                    Assert.True(PeatWorksPalette.CopyBody(sprite.texture,sprite.rect,16,24,pixels));
+                    if (k<64) foreach(var pixel in pixels)
+                        if (pixel.a!=255) Assert.Fail($"Clear ground in {k}, step {step}");
+                    return pixels;
+                }
+                for(int mask=0;mask<16;mask++)
+                {
+                    var dry=Pixels(mask);
+                    var low=Pixels(mask+16);
+                    var full=Pixels(mask+32);
+                    var trace=Pixels(mask+48);
+                    var open=Pixels(mask+64);
+                    int wet=0,beads=0;
+                    for(int p=0;p<low.Length;p++)
+                    {
+                        if (open[p].a==255 && !open[p].Equals(low[p]))
+                            Assert.Fail($"Bank moved under a visitor at {mask}/{p} in step {step}");
+                        if (p%16<3 || p%16>12) continue;
+                        if (!trace[p].Equals(dry[p])) beads++;
+                        if (!trace[p].Equals(low[p]) && low[p].b>low[p].r+30 &&
+                            low[p].g>low[p].r+20) wet++;
+                    }
+                    Assert.Greater(beads,0,"A spent film must differ from dry mud.");
+                    Assert.GreaterOrEqual(wet,20,"The shallow pool must survive on both pages.");
+                    CollectionAssert.AreNotEqual(full,low);
+                }
+            }
         }
 
         [Test] public void ReedMazeKeepsEachBladeAndRootStillAtDusk()

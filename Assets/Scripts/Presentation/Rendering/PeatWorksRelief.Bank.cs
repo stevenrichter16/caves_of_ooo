@@ -51,9 +51,16 @@ namespace CavesOfOoo.Rendering
             bool Joins(int u,int v)
             {
                 var neighbor=VisibleSource(zone,u,v);
-                return neighbor?.BlueprintName==owner.BlueprintName && BankBody(zone,u,v,neighbor)==first;
+                if (neighbor?.BlueprintName==owner.BlueprintName) return BankBody(zone,u,v,neighbor)==first;
+                // A bank stays joined when the neighbor changes
+                // drawing layers. Leave frozen, hidden and competing
+                // sources and the separate district banks alone.
+                return owner.BlueprintName=="BrinePool" &&
+                    FlatPixelSoddenTravelCatalog.BoardCover(neighbor) && OpenFen(zone) &&
+                    zone.TileState.Get(u,v) is not { Cold:>0 } && FieldWaterBand(zone,u,v)==first;
             }
-            return first+(Joins(x,y-1)?1:0)+(Joins(x+1,y)?2:0)+(Joins(x,y+1)?4:0)+(Joins(x-1,y)?8:0);
+            int edges=(Joins(x,y-1)?1:0)+(Joins(x+1,y)?2:0)+(Joins(x,y+1)?4:0)+(Joins(x-1,y)?8:0);
+            return (first==PeatWorksPalette.Salt+16 && OpenFen(zone) ? PeatWorksPalette.LastBrine : first)+edges;
         }
     }
 }

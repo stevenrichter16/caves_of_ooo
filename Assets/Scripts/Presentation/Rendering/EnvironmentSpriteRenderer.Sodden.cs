@@ -201,7 +201,8 @@ namespace CavesOfOoo.Rendering
             ref var mark=ref shores.Stamp;
             if (flat.RepresentedMire && (plants.g==WaterSurface || plants.r==WaterSurface)) mark.r=1;
             else if (flat.RepresentedBrine && (plants.g==WaterSurface || plants.r==WaterSurface)
-                && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x,y))) mark.r=3;
+                && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x,y)))
+                mark.r=_peatWorks.LowBrine ? (byte)4 : (byte)3;
             else if (shores.Origin.z==1 && plants.r==WaterSurface && _peatWorks.Flood
                 && !flat.RepresentedAcid) mark.r=2;
             mark.b=bare ? (byte)1 : _peatWorks.FenTurf;
