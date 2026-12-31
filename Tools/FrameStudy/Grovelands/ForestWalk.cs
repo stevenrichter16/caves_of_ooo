@@ -14,6 +14,7 @@ internal static partial class ForestWalk
     internal static bool Frame(int i) => Array.IndexOf(marks,i.ToString()) >= 0;
     internal static void StartClock() => origin = Time.timeAsDouble;
     internal static double Seconds(double live) => origin < 0 ? live : offset + Time.timeAsDouble - origin;
+    internal static float Delta(float live) => origin < 0 || Time.captureDeltaTime <= 0 ? live : Time.captureDeltaTime;
     static readonly bool watch = Environment.GetEnvironmentVariable("COO_OBSERVE") == "1";
 
     internal static void BringTools(InputHandler input)

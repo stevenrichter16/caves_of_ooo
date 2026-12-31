@@ -39,6 +39,23 @@ patch(render/"EnvironmentSpriteRenderer.cs", "woodHere=_peatWorks.RearWood;",
 # One timeline per take for wind, weather and presentation. Keep timed play on its own clock.
 patch(render/"ZoneRenderer.cs", "double seconds = Time.unscaledTimeAsDouble;",
       "double seconds = global::ForestWalk.Seconds(Time.unscaledTimeAsDouble);")
+# GPU readback, PNG writes and encoding also cost real seconds. All
+# presentation deltas must follow the recorder during a take. The
+# benchmark never starts this clock.
+patch(render/"AnimatedEntityRenderer.cs", "AdvanceViews(Time.unscaledDeltaTime,",
+      "AdvanceViews(global::ForestWalk.Delta(Time.unscaledDeltaTime),")
+patch(render/"FlatThreatCueLayer.cs", "kind,Time.unscaledTimeAsDouble,launch",
+      "kind,global::ForestWalk.Seconds(Time.unscaledTimeAsDouble),launch")
+patch(render/"FlatThreatCueLayer.cs", "Present(Time.unscaledTimeAsDouble,force)",
+      "Present(global::ForestWalk.Seconds(Time.unscaledTimeAsDouble),force)")
+patch(render/"AfflictionPose.cs", "Time.unscaledTimeAsDouble * StepsPerSecond",
+      "global::ForestWalk.Seconds(Time.unscaledTimeAsDouble) * StepsPerSecond")
+patch(render/"EnvironmentSpriteRenderer.Brush.cs", "float now = Time.unscaledTime;",
+      "float now = (float)global::ForestWalk.Seconds(Time.unscaledTimeAsDouble);")
+patch(render/"WorldAudioRuntime.cs", "Tick(Time.unscaledDeltaTime)",
+      "Tick(global::ForestWalk.Delta(Time.unscaledDeltaTime))")
+patch(render/"ZoneRenderer.cs", "Time.captureDeltaTime : Time.unscaledDeltaTime,",
+      "Time.captureDeltaTime : global::ForestWalk.Delta(Time.unscaledDeltaTime),")
 film = src/"BeatingFilm.cs"
 patch(film, "BeatingRun.Synchronize(input);", "BeatingRun.Synchronize(input); ForestWalk.BringTools(input);")
 patch(film, "BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ? BeatingCompositionPlan.Create(zone.ZoneID,ViewSeed)",
