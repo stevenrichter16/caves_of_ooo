@@ -36,15 +36,19 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         half code = tex2D(_GroveRoof,(map-shift)/float2(1280,600)).r;
         half frond = saturate((code-.503)*2.05);
         half window = code < .5 ? code*2 : 0;
-        float track = d.x-.43*d.y;
+        // A single opening slides across the rank. It dies before
+        // reaching the spring. The next one starts in shade.
         float side = sign(_GroveRoom.w);
-        float rift = -side*(style == 1 ? 97 : 79);
-        float sweep = sin(phase*.61-1.47);
-        float offset = track-rift-sweep*67;
-        half key = 1-smoothstep(22,121,abs(offset + 31*(fringe-.5)));
-        half aisle = 1-smoothstep(87,219,abs(d.y-127*sweep));
-        half hush = smoothstep(17,62,length(d*float2(1,1.28)));
-        half bright = key*aisle*hush;
+        float progress = frac(_GroveLight.w / 48 + .04);
+        float duration = smoothstep(.03,.25,progress)*(1-smoothstep(.76,.98,progress));
+        float path = -side*d.x;
+        float track = path-.28*d.y;
+        float across = 193-185*progress;
+        float ahead = -207+326*progress;
+        half key = 1-smoothstep(17,109,abs(track-across+24*(fringe-.5)));
+        half aisle = 1-smoothstep(81,193,abs(d.y-ahead+19*(crown-.5)));
+        half hush = smoothstep(16,68,path)*(1-smoothstep(145,198,path));
+        half bright = key*aisle*hush*duration;
         half canopy = smoothstep(.27,.79,crown*.48+fringe*.32+band*.2);
         if (style == 2)
         {
@@ -52,10 +56,10 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             bright = .35*(1-smoothstep(26,107,abs(d.y+.26*d.x)))*canopy;
             window = 0;
         }
-        half gaps = saturate(1.16*window+.30*smoothstep(.61,.77,fringe)*shaft);
-        half sun = bright*(.53+.42*canopy+.23*gaps)*(1-cloud*.51);
+        half gaps = saturate(window*(.72+.39*fringe)+.19*smoothstep(.66,.82,fringe)*shaft);
+        half sun = bright*(.41+.32*canopy+.44*gaps)*(1-cloud*.46);
         openness = saturate(.14+.27*canopy+.86*sun-.21*cover)*(1-.96*frond);
-        roof = half2(frond, gaps * bright);
+        roof = half2(frond, gaps * bright * (1-.54*cloud));
         shaft = (.12*shaft+.54*sun+.37*gaps*bright)*(1-.95*frond);
     }
     else if (_GroveRoom.z == 2)

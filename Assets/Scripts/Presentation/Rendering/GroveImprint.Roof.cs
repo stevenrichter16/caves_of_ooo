@@ -52,8 +52,8 @@ namespace CavesOfOoo.Rendering
                 Frond(x + side * 552, y + 244, x + side * 61, y + 37, -102, 128, 15, 252);
                 Frond(x + side * 496, y - 203, x + side * 134, y - 73, 41, 91, 12, 218);
                 Frond(x - side * 555, y + 144, x - side * 213, y + 79, 26, 97, 10, 227);
-                Sunbreak(x - side * 106, y, 193, 126);
-                Sunbreak(x - side * 178, y + 156, 57, 59);
+                Sunbreak(x - side * 98, y-18, 168, 7);
+                Sunbreak(x - side * 153, y + 153, 49, 2);
             }
             else if (still)
             {
@@ -70,7 +70,7 @@ namespace CavesOfOoo.Rendering
                 if (p.Emphasis > 1)
                     Frond(x - side * 402, y + dir * 287, x - side * 99,
                         y + dir * 94, -47 * dir, 103, 9, 208);
-                Sunbreak(x - side * 85, y - dir * 37, 44 + p.Emphasis * 12, 70);
+                Sunbreak(x - side * 85, y - dir * 37, 44 + p.Emphasis * 12, 4);
             }
         }
 
@@ -128,17 +128,30 @@ namespace CavesOfOoo.Rendering
 
         void Sunbreak(int x, int y, int span, int count)
         {
-            // A loose family of angular scraps in two unequal rifts. Some
-            // small paired holes at the ragged edge, no repeated spot texture.
-            for (int i = 0; i < count; ++i)
+            // The light comes through a few big holes. Old damage at an
+            // edge admits little splinters of the same light. Avoid drawing
+            // a regiment of equally sized shafts across the reading surface.
+            for (int i=0; i<count; ++i)
             {
-                int dy = N(span * 2) - span, dx = N(53) - N(53) + (N(4) == 0 ? 56 : 0);
-                int len = 7 + N(22), w = 2 + N(6);
-                var a = new Vector2(x + dx + .43f * dy, y + dy);
-                var b = a + new Vector2(.43f * len + N(6), len);
-                Blade(a, b, new Vector2(N(4) - 2, 0), 1, w, 0, (byte)(48 + N(78)));
-                if (N(3) == 0)
-                    Blade(a + Vector2.right * (w + 5), b + Vector2.right * 7, Vector2.zero, 0, 2, 0, 96);
+                int dy = (2*i+1)*span/count-span + N(21)-10;
+                int dx = N(29)-N(29);
+                int len = 28+N(36), w = 9+N(14);
+                var a = new Vector2(x + dx + .28f*dy, y + dy - len/2);
+                var b = a + new Vector2(10+N(15), len);
+                var bend = new Vector2(N(14)-7, -N(10));
+                // Wide penumbra, a blade of light and torn slits. Preserve
+                // the older bough in front wherever the masks meet.
+                Blade(a-Vector2.up*7, b+Vector2.up*11, bend, 1, w+9, 3, 15);
+                Blade(a, b, bend, 0, w, 3, (byte)(52+N(26)));
+                for (int k=-1; k<=1; k+=2)
+                {
+                    var start = Vector2.Lerp(a,b,.13f+N(24)*.01f)+Vector2.right*(k*(w-3+N(9)));
+                    var end = start+new Vector2(5+N(12),11+N(20));
+                    Blade(start, end, Vector2.right*(k*3), 0, 3+N(5), 1, (byte)(36+N(64)));
+                    if (N(4)==0) continue;
+                    var nick = new Vector2(k*(11+N(10)),4+N(15));
+                    Blade(start+nick,end+nick,Vector2.zero,1,2,0,(byte)(41+N(36)));
+                }
             }
         }
 
@@ -184,6 +197,14 @@ namespace CavesOfOoo.Rendering
                 if (Clearing.z == 2)
                 {
                     for (int x = l; x <= r; ++x) branches[j * Width + x] |= 128;
+                }
+                else if (mark is >0 and <128)
+                {
+                    for (int x=l; x<=r; ++x)
+                    {
+                        int k=j*Width+x;
+                        if (branches[k]<mark) branches[k]=mark;
+                    }
                 }
                 else Array.Fill(branches, mark, j * Width + l, r - l + 1);
             }
