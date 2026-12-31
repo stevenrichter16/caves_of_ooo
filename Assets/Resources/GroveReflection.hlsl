@@ -40,11 +40,11 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     // edges with uneven, thin ribbons of the undisturbed pool colour.
     float group = floor((p.y+4)/17);
     float jitter = frac(73.341*frac(.0783*group+.201*_Wind.w));
-    float line = (p.y+4) - (17*group+floor(3+10*jitter)+.5);
+    float offsetY = (p.y+4) - (17*group+floor(3+10*jitter)+.5);
     float drift = frac((p.x-3.6*_Seconds*_Wind.x)/132 + jitter*3.21 + .015*wave);
     half opening = 1-smoothstep(.24,.40,abs(drift-.5));
-    half slit = (1-step(.6,abs(line))) * (.28+.72*opening);
-    half seam = 1-step(.6,abs(line-3));
+    half slit = (1-step(.6,abs(offsetY))) * (.28+.72*opening);
+    half seam = 1-step(.6,abs(offsetY-3));
     slit += seam * saturate((jitter-.43)*1.8) * (1-opening);
     half fallout = saturate(1.78*max(0,foot));
     half edge = smoothstep(.58,.99,depth);
