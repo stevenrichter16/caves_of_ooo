@@ -55,3 +55,7 @@ Built-in ImageGen studies, exact prompts in [DrownedStudy](DrownedStudy.txt) and
 | Duckboard, single ground cell, and actual trestle | Real joints. Honey wear and silver fibers above the tideline, black legs below. Maintain hit states, both landings, support and cutaway. |
 
 Next — prototype Copse, Causeway and Open Mire, compare to these marks in motion, then carry successful decisions into the other three. Test results and candidate review remain pending.
+
+### Original test selection
+
+Baseline survey and seams in 5e377490d. The [broad filter](../../../Tools/FrameStudy/Sodden/tests.txt) on unmodified 4f9c22964 matched 3,200 Unity EditMode cases, 3,172 passed, 24 failed, 4 inconclusive, 0 skipped. [Non-passing cases](baseline-tests.tsv) include one density budget, six FirmMire fixtures with a reflection argument mismatch, nine upper Causeway acid checks, seven regional fixtures and two missing objects in one district model check. Four allocation counters failed positive controls. Preserve these results and compare by full name. The first timing rehearsal picked a fight on the knoll and eventually died from bog mire under a different span. Shortened the hostile approach and wet excursion, keeping the stair and two passages at 50,8. Vital distinction for the art — the bog-mire coating actually harms the wearer. Give visible live mire a dark stained tide mark and permanent shallows a cooler edge. No timing from a failed walk is usable.
