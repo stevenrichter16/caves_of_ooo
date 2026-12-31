@@ -1,5 +1,7 @@
 # The Beating · art review
 
+[Salt and shade](Five/README.md) records the separate follow-up on regional composition, climbs, shelter, paired misses and visibility checks.
+
 Started 2026-12-30 14:15 UTC on `feature/beating-visual-overhaul`. Fresh `origin/main` and worktree HEAD both resolved to `18d3de5428c3b2b78ee8ede46b863b4025aad5f4`. A sparse checkout and disposable clone keep the live project, wildlife work and personal saves separate. All changes are candidates for the player's review.
 
 At the ordinary Flat16×24 camera in hard light and at night, read the gold hood, approaching danger, next dry step and real cut through the rise first. Distinguish actual shelter from a cast shadow. Keep equipment, combat, material flags, sight and elevation intact.
