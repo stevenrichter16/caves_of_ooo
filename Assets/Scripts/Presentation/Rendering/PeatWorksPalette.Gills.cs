@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
         // Horizontal joints have three heights. Nine transitions include
         // constant, climbing and descending spans. Four true contact bits.
         internal const int Gill = PipeEnd, GillEnd = Gill + 9 * 16;
-        internal static int Shelf(int profile, int joins) => Gill + 16 * profile + joins;
+        internal static int GillFrame(int profile, int joins) => Gill + 16 * profile + joins;
 
         private sealed partial class Painter
         {
@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
                 for (int profile = 0; profile < 9; ++profile)
                 for (int joins = 0; joins < 16; ++joins)
                 {
-                    Start(Shelf(profile,joins), 491 + profile);
+                    Start(GillFrame(profile,joins), 491 + profile);
                     FlutedBracket(profile/3, profile%3, joins);
                 }
             }
