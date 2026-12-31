@@ -123,6 +123,14 @@ namespace CavesOfOoo.Rendering
                 Span(1,21,4,sky);
                 Span(5,20,2,pool);
                 Dot(3,22,pool);
+                // The dipping flask covers that lip. Let a narrower
+                // run of the same crack catch light by the other heel.
+                Span(7,20,3,deep);
+                Span(9,19,4,deep);
+                Span(10,20,4,pool);
+                Span(11,21,3,deep);
+                Span(12,20,3,sky);
+                Dot(13,19,pool);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same

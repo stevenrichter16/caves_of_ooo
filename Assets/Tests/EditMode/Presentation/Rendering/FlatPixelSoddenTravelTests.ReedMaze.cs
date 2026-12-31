@@ -144,14 +144,15 @@ namespace CavesOfOoo.Tests
                             }
                             Assert.True(flash,$"Last brine hidden at {edge} in step {step}");
                         }
-                        // Preserve a contiguous reflection beyond the left
-                        // boot even when the shoulder covers the upper glint.
-                        Assert.True(Enumerable.Range(0,4).Any(y=>Enumerable.Range(1,3).All(x=>
+                        // Either the sleeve or the dipping flask can
+                        // cover one end of the low reflection.
+                        foreach(int start in new[]{1,12})
+                        Assert.True(Enumerable.Range(0,4).Any(y=>Enumerable.Range(start,3).All(x=>
                         {
                             int k=16*y+x;
                             return low[k].b>low[k].r+30 && low[k].g>trace[k].g+40 &&
                                 low[k].g>dry[k].g+40;
-                        })),"The last water needs a visible heel below the coat");
+                        })),$"The last water needs a visible heel by column {start}");
                         foreach (var pixels in new[]{open,clay,damp})
                         for (int y=0;y<24;y++)
                         {
