@@ -8,14 +8,33 @@ using UnityEngine;
 internal static class SoddenClock
 {
     static int fps, start, first, held;
-    static double wall;
+    static double wall, origin;
+    // Capture starts after startup and world construction. Match lamp
+    // phases from here, still allowing combat to hold scaled time.
+    internal static float Scaled => fps==0 ? Time.time : (float)(Time.timeAsDouble-origin);
     internal static double Seconds => fps==0 ? Time.unscaledTimeAsDouble : (Time.frameCount-start)/(double)fps;
     internal static float Now => fps==0 ? Time.unscaledTime : (float)Seconds;
     internal static float Delta => fps==0 ? Time.unscaledDeltaTime : 1f/fps;
 
+    static bool pairLights;
+
+    // A fresh world can allocate different numeric IDs for the very same
+    // fire. In paired offline captures only, establish its *initial* flicker
+    // phase from its address. Leave the identity, light, noise and all game
+    // state alone. The normal component computes this hash just once.
+    internal static string LampKey(CavesOfOoo.Core.Entity owner)
+    {
+        if (pairLights && owner.SpatialZone is { } zone &&
+            zone.GetEntityCell(owner) is { } cell && !owner.HasTag("Creature"))
+            return FormattableString.Invariant($"{zone.ZoneID}/{cell.X},{cell.Y},{(int)cell.Level}/{owner.BlueprintName}");
+        return owner.ID ?? "";
+    }
+
     internal static void Begin(int rate)
     {
+        pairLights=Environment.GetEnvironmentVariable("COO_SYNC")=="1";
         start=Time.frameCount;
+        origin=Time.timeAsDouble;
         fps=rate;
     }
 

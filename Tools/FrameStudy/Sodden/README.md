@@ -32,3 +32,11 @@ Use one clean launch per row, with COO_ACTIONS=1, COO_SYNC=1, COO_DESIGN=1, COO_
 | duel | duel.tsv | Set COO_SPARRING=1. The probe moves the existing Bandfrog to the upper deck before starting the real walk. No damage or hit is injected. |
 
 Run `python3 -B Tools/FrameStudy/Sodden/check-play.py ROOT` on the parent directory. For a final GPU comparison use timing.tsv as the input to the film probe with COO_STEPS=1 and no movie flag. Repeat with COO_FULL=1. Run `python3 -B Tools/FrameStudy/Sodden/match.py --steps --pixels NORMAL FORCED` on those two fresh directories. The script needs ImageMagick only when file contents differ. Omit --pixels when comparing different revisions. For the old stair camera snap, --settled reports different in-motion camera frames and still checks every action, world state and settled camera. Never pair a changed camera mark as a matched screenshot.
+
+## Paired runs
+
+In the disposable player, `COO_SYNC=1` uses the address-based brain and combat seeds from the Beating harness. It also supplies reproducible seeds to the existing greatdew, caustic skin, corpse and death-loot RNG hooks and to the shuffle of fall animations. Actors still make choices and effects and drops still roll. The probe does not select a successful outcome or reseed enrolled travelers. These streams run in timing and film sessions. Disable sync for independent unscripted trials.
+
+While filming, the light clock counts scaled game time from the start of capture. In paired films only, static light sources use their initial cell, level, zone and blueprint for the phase otherwise supplied by an assigned entity ID. IDs vary between launches. This keeps the light moving through the same portion of the same curve and respects pauses. No lighting override is applied in timings. The motion, lamp and seed hooks live in the staged build only.
+
+For a positive control, run `python3 -B Tools/FrameStudy/Sodden/test_match.py` first. Recheck moving images with two independently launched players. The comparator records every differing pixel over the RGB union, including the panel. Identical PNG bytes are a fast path, never a requirement on the encoder.

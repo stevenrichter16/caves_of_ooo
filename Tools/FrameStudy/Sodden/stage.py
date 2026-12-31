@@ -28,6 +28,19 @@ change(run, '"COO_BEATING_SEED"','"COO_SODDEN_SEED"')
 change(run, '"Beating fog"', '"Peat Works fog"')
 change(run, '"Salt haze"', '"Mist over peat"')
 change(run, 'active desert fog', 'active fen fog')
+# Entering a greatdew, striking a frog and dropping loot have independent
+# wall-clock streams. Use the existing injections for paired runs. Keep
+# the real probability gates, rolls, effects, turn lengths and drops.
+change(run, '        foreach (var actor in zone.GetReadOnlyEntitiesWithPart<BrainPart>())',
+       '''        GreatdewSnarePart.TestRng=new System.Random(unchecked(key*19+7));
+        CausticSkinPart.TestRng=new System.Random(unchecked(key*23+11));
+        LootDropSystem.Rng=new System.Random(unchecked(key*29+13));
+        foreach (var actor in zone.GetReadOnlyEntitiesWithPart<BrainPart>())''')
+change(run, 'actor.GetPart<BrainPart>().Rng=new System.Random(unchecked(key*2017+pos.X+80*pos.Y));',
+       '''int roll=unchecked(key*2017+pos.X+80*pos.Y);
+            actor.GetPart<BrainPart>().Rng=new System.Random(roll);
+            if (actor.GetPart<CorpsePart>() is { } remains)
+                remains.TestRng=new System.Random(unchecked(roll*31+17));''')
 change(film,'BiomeType.Beating','BiomeType.Sodden')
 change(film,"'G'=>Key.G,", "'T'=>Key.Tab, 'G'=>Key.G,")
 # Capture at real gameplay speed even when the encoder is faster or slower.
@@ -43,6 +56,13 @@ for name in ('ZoneRenderer','EnvironmentSpriteRenderer.Brush','AfflictionPose','
         'Time.unscaledTime','global::SoddenClock.Now').replace('Time.unscaledDeltaTime','global::SoddenClock.Delta')
     if clock==original or '.global::' in clock:raise ValueError('Review the offline clock for '+name)
     path.write_text(clock)
+change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'UpdateIntensityAt(Time.time);', 'UpdateIntensityAt(global::SoddenClock.Scaled);')
+change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'string id = ParentEntity.ID ?? "";', 'string id = global::SoddenClock.LampKey(ParentEntity);')
+# A dead frog or viper has ten approved poison falls and a persistent
+# resting pose. Pair the existing shuffle only, never its outcome or damage.
+change(src/'Presentation/Rendering/AnimatedEntityRenderer.Death.cs',
+       'DeathVariants _deathVariants = new(System.Environment.TickCount);',
+       'DeathVariants _deathVariants = new(System.Environment.GetEnvironmentVariable("COO_SYNC")=="1" ? global::BeatingRun.Seed : System.Environment.TickCount);')
 change(src/'Presentation/Effects/HitStopController.cs', 'new WaitForSecondsRealtime(slice)', 'global::SoddenClock.Wait(slice)')
 change(film,'if(Option("MAPS")=="1") InventoryOf(zone);',
        'if(Option("MAPS")=="1") InventoryOf(zone); PrepareSoddenWalk(zone,t);')
@@ -165,6 +185,21 @@ if os.getenv('COO_COSTS')=='1':
     method(game/'AI/FindPath.cs','Func<Cell,bool> canContact,Func<int,int,bool> canEnter,WalkLevel goalLevel,Func<Cell,bool> canEnterCell)','Path')
     method(game/'AI/BrainPart.cs','private bool HandleTakeTurn()','Brain')
     method(render/'RegionalAtmosphere.cs','void Observe()','Weather')
+    method(render/'RegionalAtmosphere.cs','void ObserveSource(Cell cell, Entity owner, int key, ref Color32 sample)','Source')
+    method(render/'RegionalRain.cs','bool RefreshSurfaces()','RainSurface')
+    method(game/'Materials/ThermalPart.cs','private bool HandleEndTurn(GameEvent e)','Temperature')
+    method(game/'Materials/MaterialReactionResolver.cs','public static void EvaluateReactions(Entity entity, Zone zone, BurningEffect burning = null)','React')
+    mats=game/'Materials/MaterialSimSystem.cs'
+    change(mats,'Collect(zone.GetReadOnlyEntitiesWithPart<ThermalPart>',f'''var prep={timer("Gather")};
+                Collect(zone.GetReadOnlyEntitiesWithPart<ThermalPart>''')
+    change(mats,'LastCandidateCount = candidates.Count;',f'''LastCandidateCount = candidates.Count;
+                prep.Dispose(); var examine={timer("Inspect")};''')
+    change(mats,'// Most water and vegetation',f'''examine.Dispose(); var rank={timer("Rank")};
+                // Most water and vegetation''')
+    change(mats,'for (int i = 0; i < active.Count; i++)', '''rank.Dispose();
+                if(global::SoddenCell.CountDirty) UnityEngine.Debug.Log($"[Dispatch] candidates={candidates.Count} passive={passive.Count} active={active.Count}");
+                for (int i = 0; i < active.Count; i++)''')
+    change(mats,'Entity entity = passive[i];',f'using var handler={timer("Passive")}; Entity entity = passive[i];')
     change(env,'bool mire=result.RepresentedMire','''if(global::SoddenCell.CountDirty && (x*25+y)%15==0)
                 global::SoddenCell.Dirty("resolved"+result.Owner?.BlueprintName+(result.LocalGround?"L":"-")+(result.AmbientBackdrop?"A":"-")+(result.NativeForeground?"N":"-")+(result.GroundDecorationTile?"D":"-")+(result.PreserveRenderColorCue?"C":"-"));
             bool mire=result.RepresentedMire''')

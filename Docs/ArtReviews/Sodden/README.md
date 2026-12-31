@@ -187,3 +187,11 @@ Next — require exact equality on repeated stills and moving GPU frames before 
 * Self-review, no approval. The space between lights now reads before individual points. The opening sits below the contrast of the turn, enemy, bank and hood. Do not use a moon disk, invented celestial sign or a second tint on bodies.
 
 Next — isolate rolling-frame differences in actual actions and test the span in both directions. Keep the marks and the original post-free stretches.
+
+### Pass 16a · paired worlds
+
+* Night art at 5bdb14c38. The static-light correction completely removed differences across 39 repeated stills. Inspection of the moving differences showed that they were largely unrelated to lighting. The recorder had been photographing different poison-death poses. The clock-seeded pool has ten choices and retains a final frame. Pairing this shuffle exposed further differences. A maw-toad stepped on the same plant. In one life the greatdew closed and applied acid. In the other the toad brushed through. At two other marks a drop landed beside a corpse in only one life.
+* Supplied matching seeds through the existing injection points for those rolls, caustic skin and corpse checks. Left each real action, threshold, roll and result path in place. Documented both timing and recording details [with the disposable probe](../../../Tools/FrameStudy/Sodden/README.md). No hook in the playable build.
+* Tested the bridge trial bf5cefb68 with the revised probe. First moving Metal check with the corrected independent counter passed on all ten routes. Matched 1,784 frame records, 244 inputs, 266 pairs of 1920×1080 pictures. Changed pixels across separate incremental and full launches, 0 in the world and 0 in the panel. Repeat on the delivery build.
+
+Next — the underpass is locally readable. In the shower a square of bright water still follows the player. A layer inspection at (50,9) shows that the wet-ground sheet sorts above occupied water and below the vacant pool.
