@@ -137,7 +137,9 @@ namespace CavesOfOoo.Rendering
         void InvertedTree(int cx, int cy, int width, int depth, bool reach)
         {
             int height = Min(depth, 186);
-            float sx = Min(width, 384) * .01f, sy = height * .01f;
+            // North is the far bank. Invert the crown into the open
+            // water and let the highest leaves hang towards the traveler.
+            float sx = Min(width, 384) * .01f, sy = -height * .01f;
             Vector2 P(float x, float y) => new Vector2(cx + x * sx, cy + y * sy);
             float size = reach ? .78f : .93f;
             void Fork(Vector2 a, Vector2 b, float start, float end, float dx, float dy)
@@ -145,18 +147,27 @@ namespace CavesOfOoo.Rendering
                 Blade(a, b, new Vector2(dx*sx, dy*sy), start * size, (start*.58f + end*.42f) * size,
                     end * size, 255);
             }
-            var basePoint = P(reach ? 43 : 11, 66);
-            var heart = P(reach ? 18 : 1, 8);
-            var elbow = P(reach ? -5 : -16, -5);
-            var split = P(-22, -24);
-            Fork(basePoint, heart, 21, 11, -1, -4);
+            var basePoint = P(reach ? 43 : -12, 66);
+            var heart = P(reach ? 18 : 1, 5);
+            var elbow = P(reach ? -5 : -14, reach ? -5 : 1);
+            var split = P(-21, -19);
+            if (reach)
+                Fork(basePoint,heart,16,9,3,-5);
+            else
+            {
+                var knee=P(-7,21);
+                Fork(basePoint,knee,18,13,2,0);
+                Fork(knee,heart,14,9,-1,-3);
+                Fork(knee,P(-19,8),5,2,0,-2);
+                Fork(P(-19,8),P(-34,14),2.5f,.2f,1,-3);
+            }
             Fork(heart, elbow, 12, 6, 1, 2);
             Fork(elbow, split, 7, 3, -1, 0);
             Fork(split, P(-37, -36), 4, .3f, 1, -2);
             Fork(split, P(-21, -57), 3, .2f, -2, 1);
             Fork(elbow, P(-43, -16), 4.5f, .4f, 0, 3);
             Fork(P(-31, -10), P(-39, 0), 1.9f, .3f, 0, -1);
-            var arm = P(reach ? 8 : 19, -19);
+            var arm = P(reach ? 8 : 15, -10);
             Fork(heart, arm, 9, 5, 1, -2);
             Fork(arm, P(33, -31), 6, 1, 0, 2);
             Fork(P(28, -27), P(32, -44), 2, .4f, 1, -1);
@@ -170,17 +181,25 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                Fork(P(6, 22), P(29, 6), 5, 2, 1, 3);
-                Fork(P(28, 7), P(35, -8), 2.4f, 0, 0, -2);
-                Fork(P(27, 8), P(44, 12), 2, 0, 0, 1);
+                // One low branch almost doubled back on itself. The tip
+                // stops inside the swimming light, well short of the shore.
+                Fork(arm,P(27,7),4,2,1,-2);
+                Fork(P(27,7),P(36,-3),2.4f,0,0,-2);
+                Fork(P(27,7),P(39,14),2,0,0,1);
+                var crook=P(-3,-29);
+                Fork(heart,crook,6,4,2,-3);
+                Fork(crook,P(8,-45),4,.2f,-1,-3);
+                Fork(crook,P(-13,-38),3,0,1,-2);
+                Fork(P(-5,-32),P(-9,-54),2,0,1,1);
             }
             // Torn leaf clusters gather at a fork or hang in the current.
-            for (int j = 0; j < 5; ++j)
+            for (int j = 0; j < (reach ? 5 : 8); ++j)
             {
                 var twig = j switch
                 {
                     0 => split, 1 => P(-34, -11), 2 => arm,
-                    3 => P(29, -28), _ => reach ? P(-21, 9) : P(28, 7)
+                    3 => P(29,-28), 4 => reach ? P(-21,9) : P(28,7),
+                    5 => P(-3,-29), 6 => P(-11,-37), _ => P(16,-17)
                 };
                 float lean = (j % 2 == 0 ? 5 : -5) * sx;
                 var end = twig + new Vector2(lean, (.7f + N(6) * .1f) * 17 * sy);

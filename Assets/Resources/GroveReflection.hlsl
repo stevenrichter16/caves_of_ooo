@@ -18,8 +18,12 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     // then a gust travels along the bank or a foot cuts across the image.
     float wave = sin(.44*row + p.x*.018 - 2.23*_Seconds + .38*eddy);
     float crease = smoothstep(.17,.60,gust) + .42*shower;
-    float shear = (wave*.9 + 2.7*(stripe-.5)) * (.52 + 2.36*crease);
-    float split = foot * (8 + 9*stripe);
+    // An intimate inlet can hold a whole silhouette between gusts.
+    // Across the open reach a second, slower swell distorts the ends.
+    float reach = _Reflection.x == 1 ? 1 : 0;
+    float roll = sin(.21*row-.97*_Seconds+.029*p.x+eddy*.51);
+    float shear = (wave*.90+3.2*(stripe-.5))*(.56+2.86*crease)+reach*roll*2.8;
+    float split = foot * (12 + 10*stripe);
     float2 shift = floor(float2(shear + split,foot*4 + crease*wave*.8) + .5);
     float2 north = float2(p.x,24*_Plants_TexelSize.w-p.y);
     half code = SAMPLE_TEXTURE2D(_PoolRoof, sampler_PoolRoof, (north+shift)/float2(1280,600)).r;
@@ -38,22 +42,27 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     // Water between the branch and dry land is continuous right to the
     // duckweed. The bank stays the darkest thing in the image. Break both
     // edges with uneven, thin ribbons of the undisturbed pool colour.
-    float group = floor((p.y+4)/17);
+    // Let little arcs run through both edges of the wood at irregular
+    // heights. No long straight stripes and no standing line at the bank.
+    float lift = floor(1.45*wave + .55*roll);
+    float lane = (p.y+lift+4)/23;
+    float group = floor(lane);
     float jitter = frac(73.341*frac(.0783*group+.201*_Wind.w));
-    float offsetY = (p.y+4) - (17*group+floor(3+10*jitter)+.5);
-    float drift = frac((p.x-3.6*_Seconds*_Wind.x)/132 + jitter*3.21 + .015*wave);
-    half opening = 1-smoothstep(.24,.40,abs(drift-.5));
-    half slit = (1-step(.6,abs(offsetY))) * (.28+.72*opening);
-    half seam = 1-step(.6,abs(offsetY-3));
-    slit += seam * saturate((jitter-.43)*1.8) * (1-opening);
-    half fallout = saturate(1.78*max(0,foot));
+    float offsetY = frac(lane)*23-(floor(3+15*jitter)+.5);
+    float drift = frac((p.x-4.3*_Seconds*_Wind.x)/99 + jitter*3.21 + .036*wave);
+    half opening = 1-smoothstep(.085,.32,abs(drift-.5));
+    half slit = (1-step(.8,abs(offsetY))) * (.20+.71*opening);
+    half seam = 1-step(.62,abs(offsetY-3));
+    slit += seam * saturate((jitter-.26)*1.8) * (.9-.9*opening);
+    slit += .25*(1-step(1.25,abs(offsetY+2)))*opening*crease;
+    half fallout = saturate(2.14*max(0,foot));
     half edge = smoothstep(.58,.99,depth);
-    half3 dark = lit*half3(.49,.78,1.04) + light*sun*(.019+.071*sky);
-    pool = lerp(pool,dark,limb*edge*(1-max(slit,fallout))*(1-.36*shower));
+    half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
+    pool = lerp(pool,dark,limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower));
     // Only a planted foot catches this thin return. The old dark trough
     // and the dimmer echo continue beyond it in the shared water shader.
     half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));
-    pool += rim * lerp(half3(.094,.23,.18),half3(.032,.092,.13),night);
+    pool += rim * lerp(half3(.132,.29,.215),half3(.032,.092,.13),night);
 
     // Crisp one-pixel lines turn back at different depths. Skip a strip
     // every few rows so the calm image is legible for more than one pose.
