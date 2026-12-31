@@ -122,11 +122,24 @@ namespace CavesOfOoo.Core
             Touched[touchedCount++]=startIdx;
             int goalIdx = CellIndex(goalX,goalY,goalLevel);
 
+            // A synchronous pursuit through open water often tests several
+            // hundred wet cells. Without user predicates neither body's
+            // shape nor the target can change during this search. Take just
+            // the single-cell projection here, never across searches.
+            bool fixedCosts = canContact == null && canEnter == null && canEnterCell == null;
+            bool single = fixedCosts && actor != null && !actor.HasPart<SpatialFootprintPart>();
+            Cell point = null;
+            if (single && contactTarget != null)
+            {
+                var body = zone.GetOccupiedCells(contactTarget);
+                if (body.Count == 1) point = body[0];
+            }
+
             // Initialize start node
             Pool[startIdx].X = startX;
             Pool[startIdx].Y = startY;
             Pool[startIdx].G = 0;
-            Pool[startIdx].H = GoalHeuristic(zone,actor,contactTarget,startX,startY,goalX,goalY,startLevel);
+            Pool[startIdx].H = GoalHeuristic(zone,actor,contactTarget,startX,startY,goalX,goalY,startLevel,point);
             Pool[startIdx].F = Pool[startIdx].H;
             Pool[startIdx].ParentIndex = -1;
             Pool[startIdx].InOpen = true;
@@ -135,7 +148,6 @@ namespace CavesOfOoo.Core
             OpenSet.Push(startIdx, Pool[startIdx].F);
 
             int expanded = 0;
-            bool fixedCosts = canContact == null && canEnter == null && canEnterCell == null;
 
             while (OpenSet.Count > 0 && expanded < maxNodes)
             {
@@ -154,7 +166,7 @@ namespace CavesOfOoo.Core
                 // Goal reached
                 var level=currentIdx<GridSize ? WalkLevel.Ground : WalkLevel.Upper;
                 if (contactTarget == null ? currentIdx == goalIdx : level==goalLevel
-                    && SpatialQuery.ProjectedDistance(zone,actor,cx,cy,level,contactTarget)==1
+                    && ContactDistance(zone,actor,cx,cy,level,contactTarget,point)==1
                     && (canContact == null || canContact(zone.GetCell(cx,cy,level))))
                 {
                     result.Usable = true;
@@ -198,9 +210,9 @@ namespace CavesOfOoo.Core
 
                     // Doors never inherit the legacy goal-cell shortcut. A capable
                     // actor may plan one paid opening action, without changing it.
-                    int doorCost = DoorStepCost(zone, neighborCell, actor);
+                    int doorCost = DoorStepCost(zone, neighborCell, actor, single);
                     if (doorCost < 0) continue;
-                    bool wideActor = actor?.HasPart<SpatialFootprintPart>() == true;
+                    bool wideActor = !single && actor?.HasPart<SpatialFootprintPart>() == true;
                     if (wideActor || contactTarget != null)
                     {
                         if (!zone.CanPlanFootprint(actor,nx,ny,nextLevel,ignoreCreatures,true)) continue;
@@ -236,7 +248,9 @@ namespace CavesOfOoo.Core
                     // Ordinary movement may use a hazardous route at a cost.
                     // Optional trips can restrict this same search to safer steps.
                     if (canEnterCell!=null && !canEnterCell(neighborCell)) continue;
-                    int hazardWeight = actor == null ? 0 : TerrainNavigationWeight.ForStepOn(zone,nx,ny,actor,nextLevel);
+                    int hazardWeight = actor == null ? 0 : single
+                        ? TerrainNavigationWeight.OnCell(neighborCell,actor)
+                        : TerrainNavigationWeight.ForStepOn(zone,nx,ny,actor,nextLevel);
                     if (avoidHazards && hazardWeight > 0) continue;
                     int tentativeG = Pool[currentIdx].G + Cost[dir] + doorCost + hazardWeight;
 
@@ -248,7 +262,7 @@ namespace CavesOfOoo.Core
                         Pool[neighborIdx].Y = ny;
                         Pool[neighborIdx].G = tentativeG;
                         Pool[neighborIdx].EntryCost = doorCost + hazardWeight;
-                        Pool[neighborIdx].H = GoalHeuristic(zone,actor,contactTarget,nx,ny,goalX,goalY,nextLevel);
+                        Pool[neighborIdx].H = GoalHeuristic(zone,actor,contactTarget,nx,ny,goalX,goalY,nextLevel,point);
                         Pool[neighborIdx].F = tentativeG + Pool[neighborIdx].H;
                         Pool[neighborIdx].ParentIndex = currentIdx;
                         Pool[neighborIdx].InOpen = true;
@@ -269,10 +283,11 @@ namespace CavesOfOoo.Core
             return result;
         }
 
-        private static int DoorStepCost(Zone zone, Cell target, Entity actor)
+        private static int DoorStepCost(Zone zone, Cell target, Entity actor, bool single)
         {
             if (target == null) return -1;
-            var cells = actor == null ? default(OccupiedCells) : zone.GetOccupiedCells(actor,target.X,target.Y,target.Level);
+            var cells = single ? new OccupiedCells(zone,target.X,target.Y,null,target.Level)
+                : zone.GetOccupiedCells(actor,target.X,target.Y,target.Level);
             HashSet<Entity> seen = null;
             int cost = 0;
             if (actor == null)
@@ -307,10 +322,17 @@ namespace CavesOfOoo.Core
             if(from==null || to==null) return new FindPath {Usable=false,Steps=new List<(int,int)>()};
             return Search(zone, from.X, from.Y, to.X, to.Y, maxNodes, false, actor, target, avoidHazards, canContact);
         }
-        private static int GoalHeuristic(Zone zone,Entity actor,Entity target,int x,int y,int goalX,int goalY,WalkLevel level)
+
+        private static int ContactDistance(Zone zone, Entity actor, int x, int y, WalkLevel level,
+            Entity target, Cell point) => point != null
+                ? Math.Max(Math.Abs(point.X-x), Math.Abs(point.Y-y))
+                : SpatialQuery.ProjectedDistance(zone,actor,x,y,level,target);
+
+        private static int GoalHeuristic(Zone zone,Entity actor,Entity target,int x,int y,int goalX,int goalY,
+            WalkLevel level,Cell point)
         {
             if(target==null) return Heuristic(x,y,goalX,goalY);
-            int distance=SpatialQuery.ProjectedDistance(zone,actor,x,y,level,target);
+            int distance=ContactDistance(zone,actor,x,y,level,target,point);
             return distance==int.MaxValue ? 0 : Math.Max(0,distance-1)*10;
         }
 

@@ -25,11 +25,14 @@ namespace CavesOfOoo.Core
             foreach (var cell in zone.GetOccupiedCells(actor,x,y,level))
             {
                 if (cell == null) continue;
-                max = Math.Max(max, GasNavigationWeight.ForCell(cell, actor));
-                max = Math.Max(max, ForCell(cell, actor, cell == proposedGrit));
+                max = Math.Max(max, OnCell(cell, actor, cell == proposedGrit));
             }
             return max;
         }
+
+        internal static int OnCell(Cell cell, Entity actor, bool proposedGrit = false)
+            => Math.Max(GasNavigationWeight.ForCell(cell, actor), ForCell(cell, actor, proposedGrit));
+
         /// <summary>Actual nonempty pools can coat creatures; floor coatings
         /// independently cause slips. Full relevant resistance removes damage
         /// cost but not action blocking or harmful stat changes. Incoming negative

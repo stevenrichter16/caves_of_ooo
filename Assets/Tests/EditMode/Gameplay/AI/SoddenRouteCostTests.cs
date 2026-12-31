@@ -89,5 +89,82 @@ namespace CavesOfOoo.Tests
                 Assert.True(Check(z,actor,17,10,2000,false,WalkLevel.Ground).Usable);
             }
         }
+
+        [Test]
+        public void InstalledCausewayKeepsEveryLegalAndRejectedEdge()
+        {
+            // Compare the frozen representation with the same mutable
+            // dictionary, including an isolated corner, gaps and map edges.
+            UpperLevelLayout Plan()
+            {
+                var layout=new UpperLevelLayout();
+                Assert.True(layout.TryAddSurface(0,0,UpperSupport.Solid));
+                Assert.True(layout.TryAddStair(0,1,0,0));
+                Assert.True(layout.TryAddSurface(47,8,UpperSupport.Solid));
+                Assert.True(layout.TryAddStair(46,8,47,8));
+                Assert.True(layout.TryAddSurface(65,8,UpperSupport.Solid));
+                Assert.True(layout.TryAddStair(66,8,65,8));
+                for(int x=48;x<65;x++) Assert.True(layout.TryAddSurface(x,8,UpperSupport.Span));
+                Assert.True(layout.TryAddSurface(52,9,UpperSupport.Span));
+                Assert.True(layout.TryAddSurface(53,10,UpperSupport.Span));
+                Assert.True(layout.TryAddSurface(79,24,UpperSupport.Span));
+                return layout;
+            }
+            var plan=Plan();
+            var built=Plan();
+            Assert.True(new Zone("Overworld.18.2.0").TryInstallUpperLevel(built));
+            int checks=0;
+            for(int x=-1;x<=Zone.Width;x++)
+            for(int y=-1;y<=Zone.Height;y++)
+            foreach(var level in new[]{WalkLevel.Ground,WalkLevel.Upper,(WalkLevel)2})
+            {
+                if(plan.Exists(x,y,level)!=built.Exists(x,y,level)) Assert.Fail($"Missing floor {x},{y} {level}");
+                for(int dx=-1;dx<=1;dx++)
+                for(int dy=-1;dy<=1;dy++)
+                {
+                    var expected=plan.TryStep((x,y,level),dx,dy,out var a);
+                    var actual=built.TryStep((x,y,level),dx,dy,out var b);
+                    if (expected!=actual || a!=b) Assert.Fail($"Different step {x},{y} {level} by {dx},{dy}");
+                    checks++;
+                }
+            }
+            Assert.AreEqual((Zone.Width+2)*(Zone.Height+2)*3*9,checks);
+        }
+
+        [Test]
+        public void PursuitRefreshesBothBodiesAndFindsTheActualTarget()
+        {
+            using var scope=new DensityLootTestScope();
+            var z=new Zone("Overworld.18.2.0");
+            var layout=new UpperLevelLayout();
+            Assert.True(layout.TryAddSurface(10,10,UpperSupport.Solid));
+            Assert.True(layout.TryAddStair(10,11,10,10));
+            for(int x=11;x<=18;x++) Assert.True(layout.TryAddSurface(x,10,UpperSupport.Span));
+            Assert.True(z.TryInstallUpperLevel(layout));
+            var actor=scope.Factory.CreateEntity("Reedfrog");
+            var target=scope.Factory.CreateEntity("Player");
+            Assert.True(z.AddEntity(actor,23,12));
+            for(int x=11;x<=18;x++) Assert.True(z.AddEntity(scope.Factory.CreateEntity("MirePool"),x,10));
+            foreach(var floor in new[]{WalkLevel.Upper,WalkLevel.Ground})
+            {
+                Assert.True(z.AddEntity(target,17,10,floor));
+                // A remembered location off the upper layout still fails
+                // the ordinary geometric preflight on both paths.
+                if (floor==WalkLevel.Upper)
+                    Assert.False(Check(z,actor,20,9,2000,false,floor,target).Usable);
+                foreach(int limit in new[]{5,30,100,2000})
+                {
+                    // Coordinate guesses deliberately disagree with the current target.
+                    var path=Check(z,actor,16,10,limit,false,WalkLevel.Ground,target);
+                    if(limit==2000) Assert.True(path.Usable);
+                }
+                z.RemoveEntity(target);
+            }
+            target.AddPart(new SpatialFootprintPart{CellsRaw="0,0;0,1;1,1"});
+            Assert.True(z.AddEntity(target,34,14));
+            Assert.True(Check(z,actor,34,14,2000,false,WalkLevel.Ground,target).Usable);
+            Assert.True(z.MoveEntity(target,29,21));
+            Assert.True(Check(z,actor,34,14,2000,false,WalkLevel.Ground,target).Usable);
+        }
     }
 }

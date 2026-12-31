@@ -14,12 +14,20 @@ def rows(path):
 def require(condition, problem):
     if not condition:raise SystemExit(problem)
 
-def difference(a,b,area):
-    if filecmp.cmp(a,b,shallow=False):return 0
-    size=['-crop',area,'+repage'] if area else []
-    result=subprocess.check_output(['magick',str(a),str(b),*size,'-alpha','off',
-        '-metric','AE','-compare','-format','%[distortion]','info:'],text=True)
-    return int(float(result))
+def difference(a,b):
+    """Count exact RGB changes. Some ImageMagick builds return a normalized
+    %[distortion] for AE, so count a decoded binary difference mask instead.
+    This also detects a change of one code value in just one color channel.
+    """
+    if filecmp.cmp(a,b,shallow=False):return 0,0
+    mask=subprocess.check_output(['magick',str(a),str(b),'-alpha','off',
+        '-compose','Difference','-composite','-channel','RGB','-separate',
+        '-evaluate-sequence','Max','-threshold','0','-depth','8','gray:-'])
+    require(len(mask)==1920*1080,f'Expected a single 1080p mask for {a}')
+    total=mask.count(255)
+    require(total+mask.count(0)==len(mask),f'Non-binary mask for {a}')
+    world=sum(mask.count(255,y*1920,y*1920+1464) for y in range(920))
+    return total,world
 
 def main():
     ap=argparse.ArgumentParser()
@@ -70,9 +78,8 @@ def main():
     if not args.pixels:return
     images=pixels=panels=0
     for name in sorted(pictures):
-        total=difference(a/name,b/name,None)
+        total,world=difference(a/name,b/name)
         if total==0:continue
-        world=difference(a/name,b/name,'1464x920+0+0')
         panels+=total-world
         if world:
             images+=1
