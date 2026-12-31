@@ -70,8 +70,13 @@ if __name__ == "__main__":
         h = hashlib.sha256()
         if os.getenv("COO_STUDIES") == "1":
             h.update(b"motion studies enabled")
+        # Input tables and offline reports do not run inside the player.
+        # Record the C# and every injection script used by this build.
+        programs = [here/"prepare.py", here/"stage.py"]
+        if os.getenv("COO_STUDIES") == "1":
+            programs.append(here/"motion.py")
         for path in sorted([*here.parent.glob("*.cs"), here.parent/"instrument.py",
-                            *here.glob("*.cs"), *here.glob("*.py"), *here.parent.glob("Beating/*.cs"),
+                            *here.glob("*.cs"), *programs, *here.parent.glob("Beating/*.cs"),
                             here.parent/"Beating"/"prepare.py", here.parents[1]/"PlayHarness/BuildOnly/PlayHarnessBuild.cs"]):
             h.update(path.name.encode())
             h.update(path.read_bytes())
