@@ -6,15 +6,15 @@ Started 2026-12-31 06:14 UTC from freshly fetched `origin/main` at `4f9c22964449
 
 | Scope | Read to test | State |
 |---|---|---|
-| Reed Maze, 14,2 | blind bend, long water, dry threading | baseline recorded |
-| Drowned Copse, 15,2 | fork, gap, broken reflection | baseline recorded, pilot pending |
-| Peat Cuts, 16,2 | cut face, interrupted work, aprons | baseline recorded |
-| Bog Face, 17,2 | high lip, exposed climb, low way around | baseline recorded |
-| Causeway, 18,2 | dry boards, wading beneath, breach | baseline recorded, pilot pending |
-| Open Mire, 19,2 | scale and silence in the sky | baseline recorded, pilot pending |
+| Reed Maze, 14,2 | blind bend, long water, dry threading | first walk replayed |
+| Drowned Copse, 15,2 | fork, gap, broken reflection | pilot replayed |
+| Peat Cuts, 16,2 | cut face, interrupted work, aprons | first walk replayed |
+| Bog Face, 17,2 | high lip, exposed climb, low way around | first walk replayed |
+| Causeway, 18,2 | dry boards, wading beneath, breach | pilot replayed |
+| Open Mire, 19,2 | scale and silence in the sky | pilot replayed |
 | Boundaries | east and back, both sides of each seam, off-center returns | baseline 30 of 30 |
 | District and neighbors | 15–17,7, Ledger, Spivenor, Quiet’s Door, Spread | safeguards pending |
-| Shared systems | water state, illumination, weather, motion, incremental paint, frame pacing | baseline pending |
+| Shared systems | water state, illumination, weather, motion, incremental paint, frame pacing | first profile complete |
 
 Record independent first reads separately from informed self-review. Only the user can approve a candidate.
 
@@ -76,6 +76,18 @@ Prototype b4117f449 on the same marks. Twelve new 48×48 drowned tree bodies cut
 
 [Structure studies](../../../Tools/Sodden/landing.py) for the Causeway at 96×48. Side-by-side the final profile has air underneath the beam and a line above the boards. Took its worn-middle pattern and short knee. The original direct comparison showed tight repeated battens. Changed the design unit to a variable-width plank and broke the run at the passing bay. The 5b4b1dca2 rope rose in the middle, reversed the span phase in 4cee0d643. Self-review at play scale — foil the bay with quieter, continuous wear, reduce the number of clustered piles and grade the loose aprons. The deck remains readable but has a hard check at the change of grain.
 
-Reviewing the two 60 Hz replays of [pilot](../../../Tools/FrameStudy/Sodden/pilot.tsv), rows one and two, without resetting life between those two. In b4117f449 frame 200 the bog mire HP tick made the actor jump to the new cell. The flinch had ended an existing walk. At frame 330 the game checked the traveler against the *ground* address, losing the upper number. Scoped both presentation fixes. In 4cee0d643 the step develops through frames 200–207 and the damage stack follows the climb and upper walk. Matched 453 + 540 frames across both builds including keys, cell, level, facing, kit, tick, season and rain. The camera now follows the walk where it previously snapped. Keep the actual damage and the direct blow behavior. Check the first crest, early status label and upper number-to-hood spacing again after contact polish. These were informed self-reviews. [Additional affected suites](../../../Tools/FrameStudy/Sodden/related-tests.txt) started on a clone checked against the original git blobs.
+Reviewing the two 60 Hz replays of [pilot](../../../Tools/FrameStudy/Sodden/pilot.tsv), rows one and two, without resetting life between those two. In b4117f449 frame 200 the bog mire HP tick made the actor jump to the new cell. The flinch had ended an existing walk. At frame 330 the game checked the traveler against the *ground* address, losing the upper number. Scoped both presentation fixes. In 4cee0d643 the step develops through frames 200–207 and the existing damage stack follows the climb. The full upper walk failed independent review below. Matched 453 + 540 frames across both builds including keys, cell, level, facing, kit, tick, season and rain. The camera follows ground strides. The stair still needs work. Keep the actual damage and the direct blow behavior. Check the first crest, early status label and upper number-to-hood spacing again after contact polish. These were informed self-reviews. [Additional affected suites](../../../Tools/FrameStudy/Sodden/related-tests.txt) started on a clone checked against the original git blobs.
 
 Next — first pass on the three other formations, then a matched two-walk review of each. The pilot movement median with the first reuse guard is 41.31 ms, still 244 misses. The next investigation must separate turn, paint and repeated validation costs.
+
+### Pass 4 · the worked banks
+
+Tested ce0d7830f. [Native studies](../../../Tools/Sodden/banks.py) for the split fan, sharp worked edge and wild high lip. The tagged reed masses can be tall or worn down. The new turf and soil band follows the installed upper silhouette in the original platform style. Peat joins now carry cut faces, dark seams, roots and wet contact, and the short north-south boards have stringers. At seed 65, 16,2 (47,14) the north end alongside the loaded basket bears a small copper binding. No lore or interaction added. Re-evaluate the binding and its siting with the next walk. The fan and long reed forms at 14,2 number 139 and 45. At 16,2 they number 30 and 19. The inventory and any untagged state stay authoritative.
+
+First replay of all [twelve walks](../../../Tools/FrameStudy/Sodden/walk.tsv) completed, 313 movement inputs without a blocked step. Recorded 27 stills and 60 Hz clips of bend, load, ridge and twins. Self-review of the 1× proofs and the running game. The face has more depth and both landings now stand out, but the two-tined roots repeat and the top needs wear near the actual mat. The grouping of reeds needs a stronger break. The loading end and the traveler's boots run into the same tree.
+
+Independent AI second read, color and grayscale, no new briefing. The pixel artist sorted the three pairs correctly, mistook the blue strips for ladders, hesitated at the unsupported end of the plank and could barely find the hood by the basket in grayscale. The horizontal ripples resolved the earlier ridge misread at 19,2. The passing bay looked one step lower. The animator found a missed issue on the Copse replay. Old damage numbers survive the climb, then disappear f365–464 despite HP dropping from 8 to 2. Ground movements smooth out but the north stair still jumps the camera at f315 and f330. Hold the status until f207, the first wet foot. Review based on successive frames and sound. No claim of a blind human playtest.
+
+The additional [original cases](baseline-related.tsv) matched 1,233, with 1,226 passes, 6 failures and 1 skipped. The pilot motion fixture passed 215 of 215. The focused bank and travel run matched 1,195. All 1,188 prior passes retained, four new passes, same three inconclusive district allocation controls. No failures. On the ten movement routes the instrumented build spent a median 4.00 ms checking liquid reuse, 1.68 ms on material work, and 9.07 ms in zone rendering. The worst light change repainted 2,000 cells and mixed a whole palette sheet. Diagnostics include nested timers and are not the release comparison.
+
+Next — trace all six missing damage numbers, smooth both stair transitions, correct the loading end and the crowded foot, and separate the costs of light, movement and liquid refresh. Do not accept a faster frame that changes ownership, fog or terrain.

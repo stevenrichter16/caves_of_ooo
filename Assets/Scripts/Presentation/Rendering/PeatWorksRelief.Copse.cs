@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
 
         // All ordinary surfaces share water, grass, people and fog. The
         // travel catalog still owns actual zone and lair admission.
-        static bool IsMarsh(string id)
+        internal static bool IsMarsh(string id)
             => id!=OilCut && SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id) is Formation.DrownedCopse or Formation.ReedMaze
                     or Formation.OpenMire or Formation.PeatCuts or Formation.BogFace or Formation.Causeway;

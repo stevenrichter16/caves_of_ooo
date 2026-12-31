@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((LandmarkEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((FenEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -352,6 +352,7 @@ namespace CavesOfOoo.Rendering
                 DrawFootpaths();
                 DrawReedMaze();
                 DrawPeatCuts();
+                DrawCuttings();
                 DrawAprons();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }

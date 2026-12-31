@@ -67,6 +67,7 @@ namespace CavesOfOoo.Rendering
             bool forest=zone.HasSkycup && FormationSelector.ForStump(StumpBand.Summit,zone.ZoneID)==Formation.RimForest;
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
             bool wood=zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
+            bool fen=(peat||copse) && Style==PlatformArtMode.Original && PeatWorksRelief.OpenFen(zone);
             bool brick=zone.HasPortico || zone.HasWaystation;
             Desert=Style==PlatformArtMode.Original && (zone.HasDunePass || zone.HasFirebreak || salt || brick)
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
@@ -124,6 +125,8 @@ namespace CavesOfOoo.Rendering
                 else if(style!=0) surface.DrawHolloway(layout,x,y,style);
                 else if (fromTileset)
                 {
+                    if (fen && entry.Value==UpperSupport.Solid)
+                        surface.MossShelf(layout,x,y,copse);
                     if (materials!=null && entry.Value==UpperSupport.Solid)
                         surface.DressBank(materials,bank,surfaces[(x,y)],layout,x,y);
                     if (peat)
@@ -189,6 +192,7 @@ namespace CavesOfOoo.Rendering
                     cut.CopyFace(surface);
                     if (lip || !fromTileset || !cut.TryPaintCutCheekFromTileset(atlas,side))
                         cut.FrontSteps(wood,brick,pale,side,true,true,lip ? cutRock : -1);
+                    else if (fen) cut.BogCheek(side);
                     Cuts.Add((x,y),(x-side,Frame()));
                 }
                 if(stair && foot.y>y)
@@ -204,6 +208,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
                     if(lip && foot.y==y) steps.CutFlight(foot.x<x,false,cutRock);
+                    else if(fen && foot.y==y) steps.FenFlight(foot.x<x);
                     else if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
                     else if(zone.HasStoneYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);

@@ -273,7 +273,8 @@ namespace CavesOfOoo.Rendering
 
         private Tile Plank(Zone zone,int x,int y,int mask)
         {
-            if (zone.HasCauseway)
+            bool cut=(mask&10)==0 && PeatWorksPalette.NarrowWalk(zone.ZoneID);
+            if (zone.HasCauseway || cut)
             {
                 var cell=zone.GetCell(x,y);
                 int damage=0;
@@ -284,7 +285,8 @@ namespace CavesOfOoo.Rendering
                             damage=DestructiblePart.DamageBand(part.HP,part.MaxHP);
                             break;
                         }
-                return At(PeatWorksPalette.ApronFrame(mask,damage));
+                return At(cut ? PeatWorksPalette.Stringer(zone.ZoneID,x,y,mask,damage,true)
+                    : PeatWorksPalette.ApronFrame(mask,damage));
             }
             // A three-wide walk may look like a narrow crosswalk when the
             // last row alone is visible. Only the known material affects

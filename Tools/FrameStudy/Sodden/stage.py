@@ -66,3 +66,41 @@ change(src/'Presentation/Rendering/ZoneRenderer.cs',
             if (global::SoddenCell.CountDirty) global::SoddenCell.Dirty(source);''')
 change(src/'FrameStudy.cs','rows[n,c++] = WorldClock.CurrentTick;', '''rows[n,c++] = WorldClock.CurrentTick;
             if (SoddenCell.CountDirty && n>0) SoddenCell.Report(phase);''')
+# Optional instrumented builds localize spikes. Leave the release comparison
+# with the standard timing scopes, not nested per-cell stopwatches.
+import os
+if os.getenv('COO_COSTS')=='1':
+    render=src/'Presentation/Rendering'
+    game=src/'Gameplay'
+    inputFile=src/'Presentation/Input/InputHandler.cs'
+    turns=game/'Turns/TurnManager.cs'
+    zone=render/'ZoneRenderer.cs'
+    tiles=game/'World/Map/ZoneTileStateSystem.cs'
+    env=render/'EnvironmentSpriteRenderer.cs'
+    sections=[]
+    def timer(name):
+        sections.append(name)
+        return f'new global::FrameStudy.Sample(global::FrameStudy.Section.{name})'
+    def method(file,signature,name):
+        hook=signature+'\n        {'
+        change(file,hook,hook+f'\n            using var cost{name}={timer(name)};')
+    def around(file,statement,name):
+        change(file,statement,f'using ({timer(name)}) {statement}')
+    method(inputFile,'private void ExecuteMovementStep(int dx, int dy)','Execute')
+    method(inputFile,'bool resumeBlocked = false)','Payment')
+    method(turns,'public void EndTurn(Entity actor, Zone zone = null)','PayTurn')
+    method(turns,'public Entity Tick()','TurnTick')
+    around(turns,'actor.FireEventAndRelease(turnEvent);','Npc')
+    around(inputFile,'MaterialSimSystem.TickMaterialEntities(paidZone);','MaterialSim')
+    around(inputFile,'ZoneTileStateSystem.OnPlayerTurnEnd(paidZone);','Liquid')
+    around(inputFile,'ReedNurseryPart.OnPlayerTurnEnd(paidZone, paidTurns);','Nursery')
+    around(tiles,'SeedTerrainSources(zone);','Renew')
+    around(tiles,'ResolveWorld(zone);','Reactions')
+    around(tiles,'zone.TileState.Tick();','TileTick')
+    method(zone,'public void MarkCellDirty(int x, int y, string source)','Dirty')
+    method(zone,'private void RefreshWorldLights()','RefreshLights')
+    method(zone,'private void RenderCell(int x, int y)','RenderCell')
+    method(env,'internal bool RetainsPool(Zone zone,int x,int y)','Retain')
+    method(render/'PeatWorksPalette.cs','internal void SetLight(int step)','SkySheet')
+    method(render/'EnvironmentSpriteRenderer.Wind.cs','internal void ObserveWind(Zone zone, Vector2 direction, bool rain, uint seed, float time)','Breeze')
+    change(src/'FrameStudy.cs','Swing, BodyRead, Count','Swing, BodyRead, '+', '.join(sections)+', Count')
