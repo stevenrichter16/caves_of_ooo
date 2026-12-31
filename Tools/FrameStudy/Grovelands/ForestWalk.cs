@@ -26,7 +26,28 @@ internal static partial class ForestWalk
             throw new InvalidOperationException("Hatchet unavailable");
     }
 
-    internal static bool Operate(InputHandler input, char action) => false;
+    static bool imported;
+    internal static bool Operate(InputHandler input, char action)
+    {
+        if (action!=']' || imported) return false;
+        string source=Environment.GetEnvironmentVariable("COO_IMPORT");
+        if (string.IsNullOrEmpty(source)) return false;
+        var root=SaveGameService.SaveRootOverride;
+        if (string.IsNullOrEmpty(root) || !Path.GetFileName(root).StartsWith("save-"))
+            throw new InvalidOperationException("Import requires a private root");
+        string game=Path.GetFileName(source);
+        if (!Guid.TryParseExact(game,"N",out _)) throw new InvalidOperationException("Expected a study game ID");
+        var copy=Path.Combine(root,game);
+        if (Directory.Exists(copy)) throw new IOException("Refusing to replace a save");
+        SaveGameService.FlushPendingSaves();
+        Directory.CreateDirectory(copy);
+        foreach(string file in new[]{"Quick.sav.gz","Quick.json"})
+            File.Copy(Path.Combine(source,file),Path.Combine(copy,file));
+        SaveGameService.SetActiveGameID(game);
+        Debug.Log("[Restore] Copy of "+game+" selected for F6");
+        imported=true;
+        return false;
+    }
 
     static void Observe(InputHandler input, int frame, char key, Cell c)
     {
