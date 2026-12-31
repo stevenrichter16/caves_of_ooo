@@ -1,0 +1,22 @@
+take	scene	zone	input count	start x	start y	start level	start tick	final x	final y	final level	final tick	equipped at end
+work	stock	Overworld.15.2.0	18	41	10	0	4310	41	10	0	4490	Hatchet
+work	sack	Overworld.18.2.0	24	47	8	0	4490	66	8	0	4730	Hatchet
+work	stave	Overworld.18.2.0	31	66	8	0	4730	66	8	0	4750	Hatchet
+old	reload	Overworld.18.2.0	29	66	8	0	4310	47	8	0	4800	Hatchet
+old	yard	Overworld.15.2.0	16	41	10	0	4800	41	10	0	4960	Hatchet
+duel	duel	Overworld.18.2.0	24	47	8	0	4310	67	8	0	4540	none
+retail	stock	Overworld.15.2.0	18	41	10	0	4310	41	10	0	4490	Hatchet
+retail	toll	Overworld.16.7.0	11	39	9	0	4490	41	9	0	4560	Hatchet
+retail	kit	Overworld.17.7.0	9	60	6	0	4560	60	6	0	4570	Hatchet
+retail	salvage	Overworld.17.7.0	11	26	16	0	4570	26	16	0	4580	Hatchet
+retail	harvest	Overworld.15.7.0	7	47	10	0	4580	47	10	0	4590	Hatchet
+retail	bench	Overworld.15.7.0	30	34	7	0	4590	34	7	0	4610	Hatchet
+bypass	bank	Overworld.16.7.0	58	60	12	0	4310	20	12	0	4890	none
+drying	drying	Overworld.17.2.0	45	40	8	0	4310	58	8	0	4540	none
+cutting	stock	Overworld.15.2.0	18	41	10	0	4310	41	10	0	4490	Hatchet
+cutting	cutting	Overworld.16.2.0	51	45	14	0	4490	47	14	0	4660	Hatchet
+crest	crest	Overworld.17.2.0	45	40	8	0	9690	58	8	0	9920	none
+fell	stock	Overworld.15.2.0	18	41	10	0	4310	41	10	0	4490	Hatchet
+fell	fell	Overworld.16.2.0	22	45	14	0	4490	45	14	0	4520	Hatchet
+rootway	rootway	Overworld.15.7.0	12	53	8	0	37820	53	8	0	37940	none
+sinking	sinking	Overworld.15.7.0	7	53	8	0	36570	53	3	0	36640	none

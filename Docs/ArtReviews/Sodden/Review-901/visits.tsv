@@ -1,0 +1,21 @@
+sight	route	zone	cache before transition	classification
+check	bend	Overworld.14.2.0	miss	cold
+check	saw	Overworld.15.2.0	miss	cold
+check	knoll	Overworld.17.0.0	miss	cold
+check	load	Overworld.16.2.0	miss	cold
+check	ridge	Overworld.17.2.0	miss	cold
+check	twins	Overworld.18.2.0	miss	cold
+check	single	Overworld.17.1.0	miss	cold
+check	fork	Overworld.19.2.0	miss	cold
+check	reach	Overworld.14.3.0	miss	cold
+check	under	Overworld.18.2.0	hit	revisit
+ordinary	bend	Overworld.14.2.0	miss	cold
+ordinary	saw	Overworld.15.2.0	miss	cold
+ordinary	knoll	Overworld.17.0.0	miss	cold
+ordinary	load	Overworld.16.2.0	miss	cold
+ordinary	ridge	Overworld.17.2.0	miss	cold
+ordinary	twins	Overworld.18.2.0	miss	cold
+ordinary	single	Overworld.17.1.0	miss	cold
+ordinary	fork	Overworld.19.2.0	miss	cold
+ordinary	reach	Overworld.14.3.0	miss	cold
+ordinary	under	Overworld.18.2.0	hit	revisit

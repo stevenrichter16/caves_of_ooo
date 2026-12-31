@@ -11,7 +11,11 @@ Stage with `diagnose.py REVISION DISPOSABLE_CLONE` in place of stage.py on both 
 * At the Causeway both waits use the regular clock transition. The recorder places a real seeded BrinePool at the mark if the ground was empty grass. Sample a distant masonry tile at (59,8) before the wait, after it and after f.
 * At Bog Face use ordinary movement through the natural stand immediately north of a pool. Confirm the plant remains underfoot before checking the shore channel.
 
-Keep the directory name and its adjacent NAME-player.log together. Run `python3 -B verify.py BEFORE AFTER` for the five paired scenes. This checks the original failures and the corrected results, including every input and camera sample. The EditMode filter is `SoddenBranchReview|SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss`. The independent report’s two existing stair cases are controls.
+Keep the directory name and its adjacent NAME-player.log together. Run `python3 -B verify.py BEFORE AFTER` for the five paired scenes. This checks the original failures and the corrected results, including every input and camera sample. To reproduce exactly the eight EditMode cases from the independent report, use the following filter. The two existing stair cases are controls.
+
+    SoddenBranchReviewDeckHit|SoddenBranchReviewBridgeTint|SoddenBranchReviewPlank|SoddenBranchReviewReed|SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss
+
+The wider filter `SoddenBranchReview|SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss` also covers the added deck angles, sight changes, damage bands, dawn and reeds under other creatures. Use the exact eight for the XML comparison before evaluating the expanded group.
 
 Repeat the candidate design capture in a new directory with COO_FULL=1 and use `python3 -B ../match.py --steps --pixels NORMAL FORCED`. Capture video separately with COO_MOVIE=1 and COO_RATE=60. After [export](../export.sh), run `python3 -B ../film.py marks.tsv BEFORE AFTER` to verify clocks, traces, encoding and audio.
 
