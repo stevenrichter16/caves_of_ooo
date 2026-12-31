@@ -315,6 +315,7 @@ namespace CavesOfOoo.Rendering
         // Keep the established palettes of named settlements and outposts
         // independent of the six open formations. Both atlases load lazily.
         private BeatingRelief _beating;
+        internal Vector4 BrineReflection => DrawingOpenFlats ? _beating.Reflection : default;
         internal bool DrawingOpenFlats => DrawingFlats && _beating.OpenFlats;
         internal bool DrawingFlats => _activeFog!=null && _activeFog==_beating?.Fog;
         private SandstoneRelief _sandstone;
@@ -1735,6 +1736,8 @@ namespace CavesOfOoo.Rendering
                         {
                             _beating.Paint(zone,x,zoneY,flat,ref ground,ref front,ref baseTint,bare);
                             _beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
+                            if (!detail && !flat.Remembered && cell.Objects.Count>=3 && Walker(flat.Owner))
+                                _beating.BeddingAtFeet(zone,cell,flat.Owner,ref detail,ref canopyTint);
                         }
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else

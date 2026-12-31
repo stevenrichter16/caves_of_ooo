@@ -131,18 +131,15 @@ namespace CavesOfOoo.Rendering
                     return;
                 }
 
-                int oxide=0;
-                if(!dune && !salt)
-                {
-                    uint saltKey=WorldRemarks.Hash(zone.ZoneID)^unchecked((uint)(WorldLocationContext.For(zone)?.WorldSeed??0));
-                    oxide=(int)((saltKey^(saltKey>>15))&0xffff);
-                }
+                uint key=WorldRemarks.Hash(zone.ZoneID)^unchecked((uint)(WorldLocationContext.For(zone)?.WorldSeed??0));
+                int oxide=(int)((key^(key>>15))&0xffff);
                 bool west=!plan.TrySupport(x-1,y,out var left);
                 bool east=!plan.TrySupport(x+1,y,out var right);
                 bool front=!plan.TrySupport(x,y+1,out _), back=!plan.TrySupport(x,y-1,out _);
                 bool stair=plan.TryStair(x,y,out var foot), down=stair && foot.y>y;
                 bool toWest=stair && foot.y==y && foot.x<x || !west && left==UpperSupport.Span;
                 bool toEast=stair && foot.y==y && foot.x>x || !east && right==UpperSupport.Span;
+                var wear=new TreadWear(plan,x,y,oxide,dune,salt,shore);
                 for(int i=0;i<16;i++)
                 {
                     int u=x*16+i;
@@ -202,6 +199,9 @@ namespace CavesOfOoo.Rendering
                             if(far<2 || edge<2) top=Math.Min(far,edge)==0 ? 0x713f4b : 0xdb7b52;
                             if(lip<3) top=lip==0 ? 0x914342 : lip==1 && tooth>14 ? 0xffc88c : 0xe68b52;
                         }
+                        // Preserve the cut, the true lip and both outside outlines.
+                        if(dune ? edge>=3 && far>=3 && lip>=4 : edge>=2 && far>=2 && lip>=3)
+                            top=wear.ColorAt(i,j-Lift,top);
                         Dot(i,j,top);
                     }
                 }

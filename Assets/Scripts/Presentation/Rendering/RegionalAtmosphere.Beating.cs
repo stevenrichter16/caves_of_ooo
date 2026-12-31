@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
         bool openDesert;
         const byte Brine=255, WetGround=210, Raised=160, Mineral=96;
         Vector2 skyOrigin;
+        static readonly int BrineReflection=Shader.PropertyToID("_BrineReflection");
         static readonly int DesertSun=Shader.PropertyToID("_DesertSun");
         static readonly int OpenAir=Shader.PropertyToID("_OpenAir");
         static readonly int OpenLight=Shader.PropertyToID("_OpenLight");
@@ -139,6 +140,7 @@ namespace CavesOfOoo.Rendering
             var sun=new Vector4(low,side,raining?1:0,salt%997);
             var weather=new Vector4(skyOrigin.x-(float)driftX*3.5f,skyOrigin.y-(float)driftY*3.5f,wet,night);
             skyMaterial.SetVector(DesertSun,sun);
+            skyMaterial.SetVector(BrineReflection,vegetation.BrineReflection);
             if (daylightMaterial)
             {
                 daylightMaterial.SetVector(DesertSun,sun);

@@ -117,6 +117,7 @@ namespace CavesOfOoo.Rendering
         {
             Texture=null;
             Palette=0;
+            Reflection=default;
             splitStrata=false;
             if (!FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)) return;
             var plan=BeatingCompositionPlan.Create(zone.ZoneID,WorldLocationContext.For(zone).WorldSeed);
@@ -153,6 +154,7 @@ namespace CavesOfOoo.Rendering
                 case Formation.RuinField: Street(plan); break;
                 case Formation.WindBarrens: Lee(); break;
             }
+            RegionalPrint(plan,p.x,p.y);
             plate.SetPixelData(ink,0);
             plate.Apply(false,false);
             Texture=plate;

@@ -386,7 +386,10 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     else if (palette == 5 && surface == 2 && material == 2)
                     {
                         half track=saturate((.94h-pigment.g)*7.0h);
-                        pigment*=1-.092h*_SaltToSand.w*track;
+                        // Leave the drift at the pavement boundary alone.
+                        // Only the dark wheel channels need a deeper core.
+                        half rut=saturate((.866h-pigment.g)*13.0h);
+                        pigment*=1-_SaltToSand.w*(.092h*track+.18h*rut);
                     }
                     if (surface == 0 || surface == material)
                         i.color.rgb *= lerp(1.0h, pigment * pigment, weight);

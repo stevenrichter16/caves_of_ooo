@@ -29,7 +29,11 @@ half3 openLight(float2 p,float4 sky,float rake,float side,half salt,half relief)
     half cloud=day*(.52+.79*rake+.49*wet)*overcast;
     half wetStone=wet*(.066+.083*reach.b+relief*(.276+.132*fringe))*(1-.47*night);
     half moon=night*(.05+.46*ray)*(.64+.36*salt)*(1-.7*wet);
-    half3 low=rake*day*half3(.045,-.08,-.025);
+    // Low sun reaches a few exposed facets first. The shaded bed
+    // reflects cool sky in the east and rose clay at the western end.
+    half first=rake*day*(1-.65*wet);
+    half3 horizon=lerp(half3(.083,-.175,.028),half3(-.292,-.128,.151),east);
+    half3 low=first*(horizon+gap*half3(.139,.044,-.038));
     half3 skyBlue=moon*half3(.06,.25,.32);
     half3 twilight=night*(.09+.14*overcast)*half3(.95,.82,.53);
     return clamp(1+low+hot*sun+skyBlue-cool*cloud-wetStone*half3(1,.95,.63)-twilight,.35,1.64);

@@ -1,6 +1,6 @@
 // Point-filtered disclosure comes before every light or reflection. Radiance
 // and visibility share the 80 x 25 open-air map, including the real live bed.
-float4 _DesertSun;
+float4 _DesertSun, _BrineReflection;
 
 half4 desertColumn(float2 center)
 {
@@ -71,7 +71,18 @@ half4 brineLight(float2 center,float2 p,float2 local)
     half3 silver=lerp(half3(.38,.85,.82),half3(.59,.89,1),night);
     half glint=(threadLight+.26*echo+.48*turn)*(.21+.77*join)*(.37+.63*night)*(1-.73*wet);
     half wash=(fromY*max(0,1-abs(dist.y-4)*.18)+fromX*max(0,1-abs(dist.x-4)*.25))*.058*night*join;
-    return half4(silver,min(.92,glint+wash));
+    // Reflect a broken strip of sky over the former strand. It crosses
+    // only disclosed liquid. The far neck, ink-blue night and glint survive.
+    float4 bed=_BrineReflection;
+    float along=(p.x-bed.x)*bed.z;
+    float across=p.y-bed.y-along*bed.w;
+    half opening=1-smoothstep(10,166,abs(across+52*along-21+6*slope+3*chop));
+    half film=step(.0001,bed.z)*(1-night)*(1-.56*wet)*opening
+             *(.24+.11*saturate(along))*(.96+.04*chop);
+    half streak=min(.92,glint+wash);
+    half weight=film*(1-streak);
+    half3 tint=lerp(half3(.07,.19,.28),half3(.23,.26,.34),saturate(along));
+    return half4((silver*streak+tint*weight)/max(.0001,streak+weight),streak+weight);
 }
 
 half castDesert(half4 column,float2 q,float lean,float stretch)
@@ -83,7 +94,7 @@ half castDesert(half4 column,float2 q,float lean,float stretch)
     if(kind==9) { kind=2; q.y+=4; }
     bool slab=kind==4 || kind>=7;
     float dy=q.y-(slab?23:20);
-    if(dy<0 || dy>14) return 0;
+    if(dy<0 || dy>19) return 0;
     float tall=kind==2?.46:kind==1?.74:kind==6?.76:kind==7?.61:1;
     float t=dy/(stretch*tall);
     if(t>1) return 0;
@@ -122,8 +133,10 @@ half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
     float rake=_DesertSun.x;
     float side=_DesertSun.y;
     float2 stepUV=_MainTex_TexelSize.xy;
-    float reach=4.5+9*rake;
-    float lean=.31+side*1.21;
+    // Stay inside the original four disclosed samples, even at
+    // sunrise. The furthest corner of a slab can travel one cell.
+    float reach=4+15*rake;
+    float lean=side*.83;
     float facing=lean>=0 ? 1 : -1;
     float2 lateral=float2(-facing*stepUV.x,0);
     float2 above=float2(0,stepUV.y);
@@ -139,7 +152,7 @@ half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
     // it must not receive the same cast again on every interior row.
     int surfaceId=(int)round(255*here.g);
     if(surfaceId==4 || surfaceId==7 || surfaceId==8) shade=0;
-    shade*=.33*(1+.28*rake)*(1-.61*wet)*(1-.48*night);
+    shade*=.35*(1+.49*rake)*(1-.61*wet)*(1-.48*night);
     // Cool air runs over the lee, with long gaps of raw sun. The band
     // drifts past the floor instead of breathing in the actor's spotlight.
     float2 wind=_Wind.xy;

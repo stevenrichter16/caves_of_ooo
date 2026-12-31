@@ -9,6 +9,35 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [Test]
+        public void FrontDuneFlightShowsItsTreadsAboveBothRowsOfSolidBacking()
+        {
+            var prior=ArchwayArt.PlatformSetting;
+            try
+            {
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                zone=manager.GetZone("Overworld.19.14.0");
+                manager.SetActiveZone(zone);
+                Reveal(zone);
+                foreach(var c in zone.UpperCells)c.IsVisible=c.Explored=true;
+                var plan=zone.UpperLayout;
+                var top=zone.UpperCells.First(c=>plan.TryStair(c.X,c.Y,out var f) && f.y>c.Y);
+                using var paint=new Paint(world,zone);
+                paint.Step();
+                var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+                var steps=(Tilemap)Read(env,"upperCrowns");
+                Assert.NotNull(steps.GetTile(new Vector3Int(top.X,Zone.Height-1-top.Y,0)));
+                for(int y=top.Y;y>=top.Y-1;y--)
+                {
+                    if(!plan.TrySupport(top.X,y,out _))continue;
+                    Assert.AreEqual(SeenTerrain.Dune,zone.LastSeenTerrain[y*Zone.Width+top.X]);
+                    Assert.NotNull(paint.GroundAt(top.X,y));
+                    Assert.IsNull(paint.At(top.X,y),"Backing covers the steps on the actor layer");
+                }
+            }
+            finally { ArchwayArt.PlatformSetting=prior; }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void VisibleFootBodyCrossesTheRealStairWithOneContinuousAnchor(bool side)

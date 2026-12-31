@@ -60,12 +60,12 @@ namespace CavesOfOoo.Rendering
 
         // Landmark addresses are deliberately outside the wilderness plan.
         // Check the receiving world, even for a zone with the expected name.
-        static bool OutlyingFlat(Zone z)=>z?.ZoneID switch
+        internal static bool OutlyingFlat(Zone z)=>z?.ZoneID switch
         {
             OverworldZoneManager.AbandonedCounterZoneA=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,18),
             OverworldZoneManager.AbandonedCounterZoneB=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,19),
             OverworldZoneManager.TenthFireZoneID=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,2,19),
-            _=>false
+            _=>FlatPixelBeatingMaterialsCatalog.LairEntrance(z)
         };
 
         void LoadSupplement(int id)

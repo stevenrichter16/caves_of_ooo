@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
         // Keep the numbered originals and alternate atlas unchanged.
         const int WildDoor=Count+ExtraSlots, GuestScreen=WildDoor+4, OtherPanels=GuestScreen+32,
             CoolFloor=OtherPanels+24, GuestPole=CoolFloor+10, GuestKeeper=GuestPole+1,
-            GuestWell=GuestKeeper+1, Draws=GuestWell+1, Arms=Draws+4, WildEnd=Arms+4;
+            GuestWell=GuestKeeper+1, Draws=GuestWell+1, Arms=Draws+4, SpreadRoll=Arms+4, WallLee=SpreadRoll+1, WildEnd=WallLee+5;
         static int WildSlot(int id) => Indigo+id-WildDoor;
         Tile[] tiles;
         Color32[] pixels;
@@ -50,6 +50,7 @@ namespace CavesOfOoo.Rendering
         internal readonly PeatWorksFog Fog;
         readonly BeatingImprint imprint = new();
         internal Texture2D FloorPrint => openFlats ? imprint.Texture : null;
+        internal Vector4 Reflection => openFlats ? imprint.Reflection : default;
         internal bool OpenFlats => openFlats;
         internal byte Profile(BeatingFloorTile tile) => (byte)(imprint.Palette+tile.Profile);
         internal int Step { get; private set; }
@@ -455,6 +456,8 @@ namespace CavesOfOoo.Rendering
             if (flat.Remembered || !flat.ForegroundTile || e==null
                 || e.GetPart<RenderPart>() is not { Visible:true } r
                 || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            if(e.BlueprintName=="Bedroll" && PlainBedding(zone,x,y,e) && Disclosed(zone,x,y,e))
+                return Get(SpreadRoll);
             // The wild fauna catalog has already checked the exact living
             // body. A custom appearance, glyph or unrelated ruin keeps its art.
             if (openFlats && e.BlueprintName=="SkeletalSentry" && flat.NativeForeground
@@ -667,7 +670,10 @@ namespace CavesOfOoo.Rendering
                     mat=Meets(zone,x,y-1,GuestScreen) || Meets(zone,x-1,y,GuestScreen) ||
                         Meets(zone,x+1,y,GuestScreen) || Meets(zone,x,y+1,GuestScreen);
                     int profile=floorStyle switch {Track=>1,Clay=>2,Gravel=>3,ChalkBed=>4,_=>0};
-                    ground=Get(CoolFloor+2*profile+(mat?1:0));
+                    // The two wings of a wayside cistern flank a dry gap.
+                    // Only an actual interior under disclosed masonry qualifies.
+                    ground=Get(!mat && Meets(zone,x,y-1,Wall) ? WallLee+profile
+                        : CoolFloor+2*profile+(mat?1:0));
                 }
                 var sun=mat ? Color.Lerp(Color.white,standingLight,.71f)
                     : ground is BeatingFloorTile bed ? DryLight(bed) : light;
@@ -686,7 +692,24 @@ namespace CavesOfOoo.Rendering
                 if (flat.Owner.BlueprintName=="BrinePool") kind=SeenTerrain.SaltWater;
                 else if (flat.Owner.BlueprintName=="SandstoneWall") kind=SeenTerrain.DesertWall;
                 else if (flat.Owner.BlueprintName=="StoneWall") kind=SeenTerrain.RuinStone;
-                else if (flat.Owner.BlueprintName=="DuneCrest") kind=SeenTerrain.Dune;
+                else if (flat.Owner.BlueprintName=="DuneCrest")
+                {
+                    kind=SeenTerrain.Dune;
+                    // A front flight is painted behind the standing traveler.
+                    // Its own solid backing must stay underneath as well,
+                    // including the row overlapped by the projected landing.
+                    // Only a native crest can move. Never suppress an actor.
+                    if(openFlats && zone.HasDunePass && ArchwayArt.PlatformSetting==PlatformArtMode.Original
+                        && zone.UpperLayout is { } layout && layout.TrySupport(x,y,out var support)
+                        && support==UpperSupport.Solid &&
+                        (layout.TryStair(x,y,out var landing) && landing.y>y ||
+                         layout.TryStair(x,y+1,out var south) && south.y>y+1))
+                    {
+                        ground=body;
+                        tint=light;
+                        front=null;
+                    }
+                }
                 else if (openFlats && flat.Owner.BlueprintName=="TentWall") kind=SeenTerrain.GuestWall;
             }
             Fog.Observe(x,y,kind);

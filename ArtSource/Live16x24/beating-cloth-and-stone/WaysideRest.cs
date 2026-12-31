@@ -49,6 +49,27 @@ namespace CavesOfOoo.Rendering
                 f.Blit(study,w,left+24,top,n==0?1:n==1?2:0);
             }
             Write(Path.Combine(folder,"resting.ppm"),study,w,h);
+
+            // Rejected upright rollout on the left, the low roll on the
+            // right. Read the head and selvedge before comparing color.
+            const int cols=4, rows=4, wide=cols*40, high=rows*28;
+            var checks=new int[wide*high];
+            for(int y=0;y<rows;y++)
+            {
+                Array.Fill(checks,y==3 ? 0xb8b8b8 : ground,y*28*wide,28*wide);
+                int mode=y==0 ? 1 : y==1 ? 2 : y==3 ? 3 : 0;
+                for(int x=0;x<cols;x++)
+                {
+                    var f=new BeatingForms();
+                    if(x==0) f.Bedding(0);
+                    else f.SpreadBedding();
+                    f.Blit(checks,wide,x*40+12,y*28+2,mode);
+                    if(x==0) f.WallRest(0,false);
+                    else f.WaysideLee(x==1 ? 0 : x==2 ? 3 : 4);
+                    f.Blit(checks,wide,x*40+28,y*28+2,mode);
+                }
+            }
+            Write(Path.Combine(folder,"lee.ppm"),checks,wide,high);
         }
     }
 }

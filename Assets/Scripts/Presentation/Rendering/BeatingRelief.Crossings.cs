@@ -119,6 +119,13 @@ namespace CavesOfOoo.Rendering
                     Start(WildSlot(Arms+k));Foot();
                     Forms.RouteBoards(k);Stamp();
                 }
+                Start(WildSlot(SpreadRoll));
+                Forms.SpreadBedding();Stamp();
+                for(int k=0;k<5;k++)
+                {
+                    Start(WildSlot(WallLee+k));
+                    Forms.WaysideLee(k);Stamp();
+                }
             }
         }
 
