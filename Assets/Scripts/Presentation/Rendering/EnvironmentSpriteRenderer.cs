@@ -1036,6 +1036,10 @@ namespace CavesOfOoo.Rendering
             return _flatPixelGreybox.TryGetSubjectSprite(subject, x, y, out sprite, out tint);
         }
 
+        internal Sprite AfterChoirOffering(Zone zone, Entity speaker, Cell root)
+            => root!=null && _peatWorks!=null && _activeFog==_peatWorks.Fog
+                ? _peatWorks.SpeakerPortrait(zone,speaker,root.X,root.Y,afterOffering:true) : null;
+
         public bool TryGetFlatSubjectSprite(Zone zone, Entity subject, int x, int y, out Sprite sprite, out Color tint)
         {
             sprite = null; tint = Color.white;

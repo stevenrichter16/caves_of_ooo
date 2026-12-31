@@ -70,12 +70,19 @@ namespace CavesOfOoo.Rendering
             return frame;
         }
 
-        Sprite SpeakerPortrait(Zone zone, Entity owner, int x, int y)
+        internal Sprite SpeakerPortrait(Zone zone, Entity owner, int x, int y, bool afterOffering=false)
         {
             if (zone==glade && LivingWood)
                 foreach (var shown in listeners)
                     if (shown.singer==owner && shown.cell.X==x && shown.cell.Y==y && InView(zone,shown.cell,owner))
-                        return At(shown.frame).sprite;
+                    {
+                        // The reply can precede the next paint. Borrow the
+                        // other pose without acknowledging a world repaint.
+                        int frame=shown.frame;
+                        if (afterOffering && frame>=PeatWorksPalette.Offering && !ChoirOffering.CanOffer(owner))
+                            frame-=PeatWorksPalette.Offering-PeatWorksPalette.Listener;
+                        return At(frame).sprite;
+                    }
             return null;
         }
 

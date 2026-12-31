@@ -312,6 +312,10 @@ namespace CavesOfOoo.Rendering
                 ShowImmediately(0);
                 return;
             }
+            // Only the actual offering may change the held pose inside a
+            // conversation. Opening the card remains an identity-only read.
+            bool offering = _portrait.Texture && _portraitDocument?.Subject?.BlueprintName == "ChoirTendril"
+                && (uint)index < DisplayedChoices.Count && DisplayedChoices[index].GetAction(ChoirOffering.Action) != null;
             bool continues = ConversationManager.SelectChoice(index);
             if (!continues)
             {
@@ -320,6 +324,8 @@ namespace CavesOfOoo.Rendering
                 return;
             }
 
+            if (offering && IsCurrentPortraitSession())
+                WorldPresentation.RefreshChoirHand(_portraitDocument,ref _portrait);
             _cursorIndex = 0;
             RebuildText();
             Render();

@@ -55,13 +55,26 @@ namespace CavesOfOoo.Rendering
             if (_envSpriteRenderer.TryGetFlatSubjectSprite(CurrentZone, document.Subject, cell?.X ?? 0, cell?.Y ?? 0,
                 out var sprite, out var tint) && sprite != null && sprite.texture != null)
             {
-                var texture = sprite.texture;
-                var rect = sprite.rect;
-                portrait = new ExaminePortrait(texture,
-                    new Rect(rect.x / texture.width, rect.y / texture.height,
-                        rect.width / texture.width, rect.height / texture.height), tint, false);
+                portrait = FlatPortrait(sprite, tint);
             }
             return true;
+        }
+
+        static ExaminePortrait FlatPortrait(Sprite sprite, Color tint)
+        {
+            var texture = sprite.texture;
+            var rect = sprite.rect;
+            return new ExaminePortrait(texture,
+                new Rect(rect.x / texture.width, rect.y / texture.height,
+                    rect.width / texture.width, rect.height / texture.height), tint, false);
+        }
+
+        internal void RefreshChoirHand(AnnouncementDocument document, ref ExaminePortrait portrait)
+        {
+            if (!portrait.Texture || !FlatPixelModeActive ||
+                !ExaminePortraitRenderer.IsCurrentPresentationSubject(document,this)) return;
+            var frame=_envSpriteRenderer.AfterChoirOffering(CurrentZone,document.Subject,document.SubjectCell);
+            if (frame && frame.texture==portrait.Texture) portrait=FlatPortrait(frame,portrait.Tint);
         }
 
         /// <summary>Both fresh and loaded bootstraps bind after creating the camera,

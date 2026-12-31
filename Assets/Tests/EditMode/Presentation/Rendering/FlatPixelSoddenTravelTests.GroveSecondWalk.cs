@@ -394,10 +394,17 @@ namespace CavesOfOoo.Tests
             Assert.True(ChoirOffering.CanOffer(singer));
             paint.Step();
             Check(true);
+            var full=Drawn();
+            Assert.AreSame(full.sprite,environment.AfterChoirOffering(zone,singer,seat),"Refused or still holding");
             Assert.True(pack.RemoveObject(ore));
+            var reply=environment.AfterChoirOffering(zone,singer,seat);
+            Assert.AreEqual(PeatWorksPalette.Listener+wet,PeatWorksPalette.LocalFrame(reply.rect));
+            Assert.AreSame(full,Drawn(),"Reading a reply cannot repaint the world");
             paint.Step();
             Check(false);
+            Assert.AreSame(reply,Drawn().sprite);
             seat.IsVisible=false;
+            Assert.IsNull(environment.AfterChoirOffering(zone,singer,seat));
             paint.Dirty(x,y);
             paint.Step();
             var hidden=Drawn();
