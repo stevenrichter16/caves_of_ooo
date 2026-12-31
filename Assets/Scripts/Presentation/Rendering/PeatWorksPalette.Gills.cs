@@ -44,12 +44,18 @@ namespace CavesOfOoo.Rendering
                     {
                         int t=Min(y,23-y);
                         int offset=Min(2,t/3)*(n%2==0 ? 1 : -1);
-                        int stemX=3+offset, stemEnd=12+offset;
-                        Span(stemX,y,10,line);
-                        Span(stemX+1,y,8,deep);
-                        Span(stemX+1,y,2,fold);
-                        Dot(stemX+(t<3 ? 2 : 3),y,rib);
-                        Dot(stemEnd-2,y,fold);
+                        int lean=Min(3,t/2)*(n%2==0 ? -1 : 1);
+                        int stemX=3+Min(offset,lean), stemEnd=12+Max(offset,lean);
+                        Span(stemX,y,stemEnd-stemX+1,line);
+                        Span(stemX+1,y,stemEnd-stemX-1,deep);
+                        // A pinched seam swells into an uneven, fluted heel
+                        // under each ear. No plank runs along the whole stem.
+                        int knee=(y+2*n)%12;
+                        int ribX=stemX+2+Min(knee,11-knee)/2;
+                        Span(ribX-1,y,3,fold);
+                        if(t<3 || knee<9) Dot(t<3 ? 5 : ribX,y,rib);
+                        Span(stemEnd-3,y,2,fold);
+                        if (knee>2 && knee<8) Dot(stemEnd-2,y,rind);
                     }
                     void Ear(int cx,int h,int radius,int tilt)
                     {
@@ -81,10 +87,29 @@ namespace CavesOfOoo.Rendering
                     }
                     else if (n>=6)
                     {
-                        // A low bud and a bare fold of purple skin.
-                        Ear(n==6 ? 5 : 10,n==8 ? 4 : 8,n==8 ? 5 : 4,n==6 ? -1 : 1);
-                        Stroke(6,13,5,18,rind); Dot(6,15,rose);
+                        // Older, spent brackets. The thin rim turns over
+                        // and the dark gills fan down into the broad heel.
+                        int c=n==6 ? 7 : 8;
+                        int lean=n==6 ? -1 : 1;
+                        for (int j=-7;j<=7;j++)
+                        {
+                            int x=c+j;
+                            int bend=5 + (n==8 ? 2 : 0) + j*lean/3 + j*j/20;
+                            int end=Min(21,bend+12-Abs(j));
+                            for(int y=bend;y<=end;y++)
+                            {
+                                int d=y-bend;
+                                int pleat=(x+(d*j)/12+17)%4;
+                                int ink=d==0 || y==end || Abs(j)==7 ? line
+                                    : d==1 ? (j*lean<3 ? rind : fold)
+                                    : d==2 ? rust : d==3 ? (j*lean<0 ? butter : rust)
+                                    : d==4 ? deep : pleat==1 ? rib : pleat==2 ? fold : deep;
+                                Dot(x,y,ink);
+                            }
+                        }
                         if (n==8) Ear(5,11,4,-1);
+                        else if (n==6) Ear(10,12,5,1);
+                        else Ear(5,1,4,-1);
                     }
                     else if (n%3==0)
                     {

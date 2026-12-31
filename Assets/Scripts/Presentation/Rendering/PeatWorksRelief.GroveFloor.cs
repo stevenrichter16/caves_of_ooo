@@ -387,7 +387,7 @@ namespace CavesOfOoo.Rendering
                         return PeatWorksPalette.GillFrame(forestBed.ShelfProfile(x,y), joins);
                     }
                     if (!PeatWorksPalette.PolishedGrove && FloorPrint?.Clearing.z == 2 && joins != 0)
-                        return PeatWorksPalette.GillFrame((joins & 10)==0 ? Pattern(x,y)%6 : 0, joins);
+                        return PeatWorksPalette.GillFrame(forestBed.ShelfProfile(x,y), joins);
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
                     if (leadingFan is {} fan && !PeatWorksPalette.PolishedGrove)

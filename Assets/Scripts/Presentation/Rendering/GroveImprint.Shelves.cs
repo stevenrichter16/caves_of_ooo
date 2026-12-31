@@ -17,14 +17,18 @@ namespace CavesOfOoo.Rendering
         {
             GreatFan = default;
             var wall = p.Wall;
-            if (wall == null || wall.Shelves.Count == 0) return;
-            var fan = wall.LeadingFan();
-            bool small = p.Site.Layout is GroveLayout.Archipelago or GroveLayout.Wilderness
-                or GroveLayout.Rupture or GroveLayout.Overgrowth;
-            Clearing = new UnityEngine.Vector4(fan.x * W + W / 2, fan.y * H + H / 2, 3, small ? 1 : 2);
+            var sockets = wall?.Shelves ?? p.Fen?.Shelves;
+            if (sockets == null) return;
             shelves ??= new byte[Zone.Width * Zone.Height];
             System.Array.Clear(shelves, 0, shelves.Length);
-            foreach (var pos in wall.Shelves)
+            if (sockets.Count == 0) return;
+            bool wet = wall == null;
+            (int x,int y) fan = wet ? (-1,-1) : wall.LeadingFan();
+            bool small = wet || p.Site.Layout is GroveLayout.Archipelago or GroveLayout.Wilderness
+                or GroveLayout.Rupture or GroveLayout.Overgrowth;
+            if (!wet)
+                Clearing = new UnityEngine.Vector4(fan.x * W + W / 2, fan.y * H + H / 2, 3, small ? 1 : 2);
+            foreach (var pos in sockets)
                 shelves[pos.y * Zone.Width + pos.x] = 255;
 
             // One rare, continuous flush. Use the stable sockets of the
@@ -32,7 +36,7 @@ namespace CavesOfOoo.Rendering
             if (!small && p.Site.Prominence != GroveProminence.Quiet)
             {
                 int bestScore = int.MinValue;
-                foreach (var pos in wall.Shelves)
+                foreach (var pos in sockets)
                 {
                     if (pos.y < 1) continue;
                     int room = 0;
@@ -70,6 +74,11 @@ namespace CavesOfOoo.Rendering
                 if (!leading) peak = count / 2 + p.Roll(start,y,348) % 2;
                 // The tallest light edge is deliberately a little off axis.
                 // Break the minor stands into buds, small fans and late fruit.
+                // A narrow strand stays close to the water, with one older
+                // spreading ear. Agree on *both* seam heights up front so
+                // it cannot turn into a level row of fence teeth in a fen.
+                int clutch=p.Roll(start,y,354);
+                int high=1+clutch%(count-1);
                 int grade = 0;
                 for (int j = 0; j < count; ++j)
                 {
@@ -78,7 +87,13 @@ namespace CavesOfOoo.Rendering
                     int height = d == 0 ? 0 : small && !leading
                         ? p.Roll(start+next,y,349) < 43 ? 1 : 0
                         : Min(d, Abs(next - peak) <= 1 ? 2 : 1);
-                    if (leading && d > 0 && next == peak) height = 2;
+                    if (wet)
+                    {
+                        int dh=Abs(next-high);
+                        height = d==0 ? 0 : dh==0 ? count>=4 && clutch%3!=0 ? 2 : 1
+                            : dh==1 || next%5==clutch%5 ? 1 : 0;
+                    }
+                    else if (leading && d > 0 && next == peak) height = 2;
                     else if (!leading && count<=4 && d>0)
                     {
                         // A newer arm curves into the hollow. Its opposite
