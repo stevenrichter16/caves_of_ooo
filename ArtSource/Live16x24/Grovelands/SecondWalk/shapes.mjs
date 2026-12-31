@@ -1,7 +1,8 @@
+import wells from "./well.mjs"
 // Node shapes.mjs | magick ppm:- -scale 200% Counters.png
 // Working silhouettes before color. 0 is paper, 1/2/3 are core, body, edge.
 // The top half of each row shows all six in silhouette, then the three studies below.
-const w=648,h=544, plate = new Uint8Array(w*h).fill(0)
+const w=648,h=process.argv[2]==="wells"?108:544, plate = new Uint8Array(w*h).fill(0)
 const line=(x,y,u,v,r,b,f)=>{
   const n=Math.ceil(Math.hypot(x-u,y-v)*1.35)+1
   for(let i=0;i<=n;i++){
@@ -20,6 +21,8 @@ function draw(row, selected, motif){
     motif(flat?j:selected[j-6],brush,box,shape)
   }
 }
+if (process.argv[2]==="wells") wells(draw)
+else {
 // Roof. Slits, a spiral fiddlehead, paired sickles, fruit veil, pierced
 // elephant ears, ragged hand. The opening competes with the silhouette.
 draw(0,[1,2,5],(j,b,box,s)=>{
@@ -131,6 +134,7 @@ draw(4,[1,2,3],(j,b,box)=>{
   if(j===4)for(let i=0;i<5;i++)b(1,17,26+i*3,1,66,34-i*3,.5,96,27+i,.5)
   if(j===5)for(let i=0;i<8;i++)b(1,18+i*9,32,5,20+i*9,25+i%3*2,2)
 })
+}
 for (let y=107;y<h-1;y+=108)for(let i=0;i<w;i++)plate[y*w+i]=4
 const colors=[0xb2b2b2,0x171717,0x565656,0xf9f9f9,0x838383]
 const buf=Buffer.alloc(w*h*3)
