@@ -11,6 +11,7 @@ namespace CavesOfOoo.Rendering
         private readonly HashSet<int> mendleaf = new HashSet<int>();
         private readonly GroveImprint forestBed = new();
         internal GroveImprint FloorPrint => grove && glade!=null ? forestBed : null;
+        bool UseSourceBowl => FloorPrint?.Clearing.z==1 && !PeatWorksPalette.PolishedGrove;
         private int[] duff;
         private GrovelandsCompositionPlan.Bed[] groveBeds;
         private bool youngGrove;
@@ -270,7 +271,7 @@ namespace CavesOfOoo.Rendering
 
         int GreatFanFrame(Zone zone,int x,int y,bool above)
         {
-            if (glade!=zone || !forestBed.InsideFan(x,y)) return -1;
+            if (PeatWorksPalette.PolishedGrove || glade!=zone || !forestBed.InsideFan(x,y)) return -1;
             if (above && !WholeFan(zone,x,y)) return -1;
             var north=zone.GetCell(x,y-1);
             if (north is not { IsVisible:true, Explored:true, IsInterior:false } ||
@@ -300,7 +301,7 @@ namespace CavesOfOoo.Rendering
         private int BedFrame(int x,int y,int links,bool pocket)
         {
             if(pocket) return PeatWorksPalette.Pocket+links;
-            if (FloorPrint?.Clearing.z == 4)
+            if (!PeatWorksPalette.PolishedGrove && FloorPrint?.Clearing.z == 4)
                 return PeatWorksPalette.TendedBed + PeatWorksPalette.CourseCount * links + forestBed.Tilth(x,y);
             int stage=-1;
             if(groveBeds!=null)
@@ -326,7 +327,7 @@ namespace CavesOfOoo.Rendering
         // in sight, each survivor reverts to its own free-standing drawing.
         private int? PairedColumn(Zone zone, int x, int y)
         {
-            if (naveColumns == null || !naveColumns.Contains((x, y))) return null;
+            if (PeatWorksPalette.PolishedGrove || naveColumns == null || !naveColumns.Contains((x, y))) return null;
             int other = naveColumns.Contains((x, y + 1)) ? y + 1 : y - 1;
             if (!naveColumns.Contains((x, other))) return null;
             int north = Mathf.Min(y, other);
@@ -378,13 +379,13 @@ namespace CavesOfOoo.Rendering
                     int joins=(LiveShelf(zone,x,y-1)?1:0) | (LiveShelf(zone,x+1,y)?2:0)
                         | (LiveShelf(zone,x,y+1)?4:0) | (LiveShelf(zone,x-1,y)?8:0);
                     if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
-                    if (FloorPrint?.Clearing.z == 3)
+                    if (!PeatWorksPalette.PolishedGrove && FloorPrint?.Clearing.z == 3)
                     {
                         int large=GreatFanFrame(zone,x,y,false);
                         if (large>=0) return large;
                         return PeatWorksPalette.GillFrame(forestBed.ShelfProfile(x,y), joins);
                     }
-                    if (FloorPrint?.Clearing.z == 2 && joins != 0)
+                    if (!PeatWorksPalette.PolishedGrove && FloorPrint?.Clearing.z == 2 && joins != 0)
                         return PeatWorksPalette.GillFrame((joins & 10)==0 ? Pattern(x,y)%6 : 0, joins);
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
@@ -419,6 +420,8 @@ namespace CavesOfOoo.Rendering
                         : PeatWorksPalette.ColdPillar+form;
                 case "GroveSeep":
                     if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;
+                    if (inWater && UseSourceBowl)
+                        return source.Volume>0 ? PeatWorksPalette.RisingWater : PeatWorksPalette.StillWater;
                     return source.Volume>0 ? PeatWorksPalette.Seep : PeatWorksPalette.QuietSeep;
                 case "GroveSign":
                     return PeatWorksPalette.LivingSign;
