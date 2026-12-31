@@ -81,8 +81,8 @@ def take(folder, table, name, ordinary=False):
     clock = re.findall(r'\[SoddenClock\] ' + re.escape(name) +
                        r' frames=(\d+) fps=60 opening=(\d+) closing=(\d+) held=(\d+) shown=([\d.]+)s', log)
     require(len(clock) == 1, f'Capture clock missing at {folder} {name}')
-    frames, opening, closing, held, shown = clock[0]
-    require(count == int(frames) == int(closing) - int(opening) + 1 and abs(float(shown) - count / 60) < 1e-5,
+    frames, first, closing, held, shown = clock[0]
+    require(count == int(frames) == int(closing) - int(first) + 1 and abs(float(shown) - count / 60) < 1e-5,
             f'Clock skipped a frame at {folder} {name}')
     require((folder / (name + '.audio')).read_text().split()[-1] == 'True', 'Missing game audio')
     inspect(folder / (name + '.mp4'), count)
