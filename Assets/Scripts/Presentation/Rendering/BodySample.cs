@@ -64,7 +64,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (!ReadPacked(sprite, atlas)) return Clear();
             }
-            else
+            else if (!PeatWorksPalette.CopyBody(atlas,rect,Width,Height,pixels))
             {
                 // Sample texel centers. A 32x48 replacement at 32 PPU and
                 // its 16x24 predecessor land on exactly the same grid.

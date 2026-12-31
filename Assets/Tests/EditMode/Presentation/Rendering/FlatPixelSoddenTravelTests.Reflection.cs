@@ -10,6 +10,43 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [Test]
+        public void SoddenReflectionBorrowsTheSameDeathFrameInBothLights()
+        {
+            using var palette=new PeatWorksPalette();
+            using var body=new BodySample();
+            var endpoints=(Color32[])Read(palette,"endpoints");
+            var buffer=new Color32[16*24];
+            foreach(int step in new[]{0, PeatWorksRelief.DuskSteps})
+            {
+                palette.SetLight(step);
+                foreach (int key in new[]{PeatWorksPalette.Banded,PeatWorksPalette.Adder,
+                    PeatWorksPalette.Gin,PeatWorksPalette.ReedFrog,PeatWorksPalette.Toad})
+                {
+                    var sprite=palette.Get(key).sprite;
+                    Assert.False(sprite.texture.isReadable);
+                    Assert.True(body.Read(sprite));
+                    Assert.AreEqual(sprite.pivot,body.Pivot);
+                    Assert.That(body.Shoulder,Is.GreaterThan(body.Hip));
+                    for (int y=0;y<24;y++)
+                    for (int x=0;x<16;x++)
+                    {
+                        var index=((int)sprite.rect.y+y)*sprite.texture.width+(int)sprite.rect.x+x;
+                        Assert.AreEqual(endpoints[index],body.Pixel(x,y));
+                    }
+                    Assert.False(PeatWorksPalette.CopyBody(sprite.texture,sprite.rect,32,48,buffer));
+                    var off=sprite.rect;
+                    off.x+=1;
+                    Assert.False(PeatWorksPalette.CopyBody(sprite.texture,off,16,24,buffer));
+                }
+            }
+            palette.SetLight(4);
+            var blended=palette.Get(PeatWorksPalette.Banded).sprite;
+            Assert.True(blended.texture.isReadable);
+            Assert.False(PeatWorksPalette.CopyBody(blended.texture,blended.rect,16,24,buffer));
+            Assert.True(body.Read(blended));
+        }
+
+        [Test]
         public void SoddenReflectionRainStaysWithThePoolWhenAnActorCoversIt()
         {
             zone=Attach("Overworld.19.2.0");

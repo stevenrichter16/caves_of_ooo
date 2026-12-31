@@ -34,6 +34,25 @@ namespace CavesOfOoo.Rendering
         private readonly Sprite[] sprites = new Sprite[Count * 3];
         private readonly Color32[] endpoints = new Color32[Width * Height];
         private readonly Color32[] mixed = new Color32[Width * Height / 2];
+        // The endpoints are already retained for twilight. A fall can borrow
+        // the native frame from those same bytes instead of stalling Metal
+        // to read it back. The changeable twilight page stays on its own path.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D,PeatWorksPalette> sheets=new();
+        readonly uint sheetRevision;
+
+        internal static bool CopyBody(Texture2D atlas, Rect rect, int width, int height, Color32[] into)
+        {
+            if (width!=W || height!=H || rect.width!=W || rect.height!=H ||
+                !sheets.TryGetValue(atlas,out var palette) || atlas.updateCount!=palette.sheetRevision)
+                return false;
+            int x=(int)rect.x,y=(int)rect.y;
+            if (x!=rect.x || y!=rect.y || x<0 || y<0 || x%W!=0 || y%H!=0 ||
+                x>Width-W || y>Height-H) return false;
+            for (int row=0;row<H;row++)
+                Array.Copy(palette.endpoints,x+(y+row)*Width,into,row*W,W);
+            return true;
+        }
+
         private int page;
         // The blended page contains thousands of frames for other places.
         // Keep a bounded index of the frames actually materialized on this
@@ -59,6 +78,8 @@ namespace CavesOfOoo.Rendering
             sheet = Sheet(Height);
             sheet.SetPixels32(endpoints);
             sheet.Apply(false, true);
+            sheetRevision=sheet.updateCount;
+            sheets.Add(sheet,this);
             twilight = Sheet(Height / 2);
         }
 
@@ -324,6 +345,7 @@ namespace CavesOfOoo.Rendering
             foreach (var sprite in sprites) Release(sprite);
             Release(twilight);
             Release(BladeHeights);
+            sheets.Remove(sheet);
             Release(sheet);
         }
 
