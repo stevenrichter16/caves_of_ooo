@@ -9,6 +9,7 @@ namespace CavesOfOoo.Rendering
             internal float lean;
             internal string source;
             internal int waterEdge;
+            internal bool dipAtBoot;
             private Vector2 shoulder;
             private static readonly Vector2 Feet = new(76,44);
 
@@ -223,7 +224,7 @@ namespace CavesOfOoo.Rendering
             {
                 int px=R(spot.x),py=R(spot.y);
                 int liquid=tool is Tool.LiquidFlask or Tool.ClayFlask or Tool.TonicFlask ? LiquidColor : Water;
-                if(dip>.96f)
+                if(dip>.96f && (!dipAtBoot || t>=DipContact))
                 {
                     front.Line(px-2,py,px+2,py,Foam);
                     front.Line(px-1,py+1,px+1,py+1,liquid);
@@ -236,6 +237,7 @@ namespace CavesOfOoo.Rendering
                     for(int dx=-width;dx<=width;dx++)
                     {
                         if(px+dx<waterEdge || (tool!=Tool.Waterskin && Mathf.Abs(dx)>7))continue;
+                        if(dipAtBoot && (px+dx>=Feet.x+8 || t<DipContact))continue;
                         int dy=R(.33f*Mathf.Sqrt(width*width-dx*dx));
                         int alpha=R(230*(1-u));
                         front.Dot(px+dx,py-dy,Foam,alpha);

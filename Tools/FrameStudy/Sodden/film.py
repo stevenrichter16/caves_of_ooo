@@ -50,15 +50,24 @@ def inspect(path, count):
     require(peak and float(peak[1]) > -91, f'Silent or missing audio at {path}')
 
 
-def take(folder, table, name):
-    require((folder / 'done').is_file() and (folder / 'design.txt').is_file(),
-            f'Incomplete design take at {folder}')
+def opening(folder, table, name, ordinary):
+    design = (folder / 'design.txt').is_file()
+    require((folder / 'done').is_file() and design == (not ordinary),
+            f'Incomplete take or wrong sight mode at {folder}')
     record = [r for r in rows(folder / 'marks.tsv') if r['name'] == name]
     require(len(record) == 1, f'Duplicate or missing {name} at {folder}')
     mark = record[0]
-    address, x, y, tick, keys, spacing, hold = table
-    require((mark['zone'], mark['x'], mark['y'], mark['tick'], mark['visible']) ==
-            ('Overworld.' + address, x, y, tick, '2000'), f'Opening {name} at {folder}')
+    address, x, y, tick = table[:4]
+    require((mark['zone'], mark['x'], mark['y'], mark['tick']) ==
+            ('Overworld.' + address, x, y, tick), f'Opening {name} at {folder}')
+    visible = int(mark['visible'])
+    require(0 < visible <= 2000 and (ordinary or visible == 2000), f'Sight at {folder}')
+    return mark
+
+
+def take(folder, table, name, ordinary=False):
+    mark = opening(folder, table, name, ordinary)
+    keys, spacing, hold = table[4:]
     count = at(2 * int(hold) + len(keys) * int(spacing))
     expected = {at(int(hold) + i * int(spacing)): key for i, key in enumerate(keys)}
     samples = rows(folder / (name + '.tsv'))
@@ -107,18 +116,19 @@ def main():
     parser.add_argument('after', type=Path)
     parser.add_argument('--only', action='append')
     parser.add_argument('--follow', action='store_true', help='Allow labeled moving camera differences.')
+    parser.add_argument('--ordinary', action='store_true', help='Require ordinary sight in both recordings.')
     args = parser.parse_args()
     with args.table.open() as stream:
         data = [r for r in csv.reader(stream, delimiter='\t') if len(r) == 8]
     require(data and len(data) == len({r[0] for r in data}), 'Missing or ambiguous walk')
     require(set(args.only or []) <= {r[0] for r in data}, 'Unrecognized name')
-    for path in ['seed.txt', 'design.txt', '../probe.sha1']:
+    for path in ['seed.txt', '../probe.sha1'] + ([] if args.ordinary else ['design.txt']):
         require((args.before / path).read_bytes() == (args.after / path).read_bytes(), 'Different ' + path)
     print('clip\tframes\tinputs\thit_stop_frames\tchanged_camera_frames\tcomparison')
     for name, *spec in data:
         if args.only and name not in args.only:
             continue
-        a, b = [take(f, spec, name) for f in (args.before, args.after)]
+        a, b = [take(f, spec, name, args.ordinary) for f in (args.before, args.after)]
         changed = compare(a, b, args.follow)
         print(name, len(a[2]), len(spec[4]), a[1], len(changed),
               'different moving cameras' if changed else 'strict', sep='\t')

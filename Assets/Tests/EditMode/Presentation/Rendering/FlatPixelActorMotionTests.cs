@@ -125,6 +125,19 @@ namespace CavesOfOoo.Tests
             f.Renderer.MarkCellDirty(source,"draw");
             f.Frame(); f.Tick(.13f); f.Frame();
             var mid=Surface();
+            object Field(string name) => typeof(AnimatedEntityRenderer).GetField(name,I).GetValue(f.Actors);
+            var art=Field("_work");
+            Assert.AreEqual(underfoot,art.GetType().GetField("dipAtBoot",I).GetValue(art));
+            if (underfoot)
+            {
+                // Include the pixel pushed out along the neck in DipAt
+                // and the two pixels of foam either side of the lip.
+                var target=new Vector2((int)Field("_workX")-76,(int)Field("_workY")-44);
+                var mouth=target+(target-Vector2.up*10).normalized;
+                int px=Mathf.RoundToInt(mouth.x)*(int)Field("_workFacing");
+                Assert.That(px,Is.InRange(-5,-3),"Aim over the glint inside the left edge");
+                Assert.That(Mathf.RoundToInt(mouth.y),Is.InRange(2,4));
+            }
             var env=(EnvironmentSpriteRenderer)typeof(ZoneRenderer).GetField("_envSpriteRenderer",I).GetValue(f.Renderer);
             Assert.True(env.ReflectsRain(f.Zone,8,8),"Drops still land in the visible water during the reach");
             f.Renderer.MarkDirty(); f.Frame();

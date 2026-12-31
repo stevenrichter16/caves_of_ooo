@@ -231,7 +231,24 @@ namespace CavesOfOoo.Rendering
             bool lighting = gesture is ToolGesture.LightTorch or ToolGesture.LightCandle;
             _work.heldIgniter = lighting && cell == zone.GetEntityCell(actor)
                 && material is "FlintStriker" or "Torch" or "WickrushCandle" or "FireMoss";
-            if (!lighting && gesture < ToolGesture.SetCampFixture && delta.x == 0 && delta.y == 0) { _workX += 7; _workY -= 6; }
+            // The final visible tongue of a Sodden pool is just inside
+            // the left boot. DipAt adds one pixel along the neck. Leave
+            // room for that pixel and the meniscus within the selected bed.
+            _work.dipAtBoot = WorkTerrain && WorkTerrain.PaintingFen && material == "brine"
+                && _work.tool is (Tool.LiquidFlask or Tool.ClayFlask or Tool.TonicFlask)
+                && cell.Level == WalkLevel.Ground && cell == zone.GetEntityCell(actor)
+                && delta.x == 0 && delta.y == 0;
+            if (_work.dipAtBoot)
+            {
+                _workFacing = -1;
+                _workX = 76 + 4;
+                _workY = 44 + 4;
+            }
+            else if (!lighting && gesture < ToolGesture.SetCampFixture && delta.x == 0 && delta.y == 0)
+            {
+                _workX += 7;
+                _workY -= 6;
+            }
             if (gesture == ToolGesture.CastNet && delta.x != 0) _workX += 4;
             // The terrain is never flipped. The visible tail is two pixels
             // east of the creel's centre even on a westward reach.

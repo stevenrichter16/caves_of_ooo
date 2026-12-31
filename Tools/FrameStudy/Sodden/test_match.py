@@ -5,7 +5,7 @@ import subprocess
 import unittest
 
 from match import difference
-from film import at, clock, compare
+from film import at, clock, compare, opening
 
 
 class PixelCounts(unittest.TestCase):
@@ -32,6 +32,30 @@ class PixelCounts(unittest.TestCase):
 
 
 class Films(unittest.TestCase):
+    def test_ordinary_sight_can_be_open_but_cannot_use_reveal(self):
+        with TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / 'done').touch()
+            spec = ('14.2.0', '53', '6', '9690')
+
+            def mark(visible):
+                (folder / 'marks.tsv').write_text(
+                    'name\tzone\tx\ty\ttick\tvisible\n'
+                    f'dark\tOverworld.14.2.0\t53\t6\t9690\t{visible}\n')
+
+            for count in (1781, 2000):
+                mark(count)
+                opening(folder, spec, 'dark', True)
+                with self.assertRaises(SystemExit):
+                    opening(folder, spec, 'dark', False)
+            (folder / 'design.txt').touch()
+            opening(folder, spec, 'dark', False)
+            with self.assertRaises(SystemExit):
+                opening(folder, spec, 'dark', True)
+            mark(1781)
+            with self.assertRaises(SystemExit):
+                opening(folder, spec, 'dark', False)
+
     def test_presentation_order_and_an_unchanged_average(self):
         clock('1/48000', [0, 1600, 800, 2400], 4)
         for points in ([0, 800, 800, 2400], [0, 801, 1599, 2400], [0, 1600, 2400]):
