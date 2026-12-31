@@ -28,6 +28,16 @@ def read(path):
     for key, value in declared.items():
         if root.get(key) is not None and int(root.get(key)) != value:
             raise ValueError(f'{path} declares {key}={root.get(key)} but contains {value}')
+    # A fixture can fail in teardown even when all of its cases pass.
+    # Only a failure explained by a child belongs in a case comparison.
+    for suite in (root, *root.iter('test-suite')):
+        if suite.get('result', '').split('(')[0] != 'Failed':
+            continue
+        if suite.get('site') in ('SetUp', 'TearDown') or not any(
+                c.get('result') == 'Failed' for c in suite.iter('test-case')):
+            raise ValueError(f"Unresolved suite failure in {path}: {suite.get('fullname', suite.tag)}")
+    if root.get('result') == 'Passed' and totals['Failed']:
+        raise ValueError(f'{path} reports a pass but contains failing cases')
     print(path, len(cases), ' '.join(f'{key}={totals[key]}' for key in OUTCOMES))
     for c in cases:
         if c.get('result') == 'Passed':

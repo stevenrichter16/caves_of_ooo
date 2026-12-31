@@ -137,7 +137,9 @@ public sealed partial class GroveDepthFilm : MonoBehaviour
         WorldPresentationSettings.Mode = WorldPresentationMode.Flat16x24;
         stills = Environment.GetEnvironmentVariable("COO_GROVE_STILLS") == "1";
         yield return new WaitForSecondsRealtime(1);
-        Press(Key.N);
+        // The private save directory is fresh. There is no Continue
+        // menu to dismiss and N can already mean southeast.
+        Press(Key.None);
         yield return null;
         Press(Key.None);
         for (int i=0; i<900; ++i)

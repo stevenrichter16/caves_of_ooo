@@ -28,6 +28,25 @@ internal static class SoddenCell
         return actor.GetPart<RenderPart>().VisualFacing+"\t"+string.Join("|",gear);
     }
 
+    // Before the first zone change or clock adjustment, catch any
+    // stray boot input. Even a paid step before a camera mark changes
+    // the starting simulation. Do not reset the facing to conceal it.
+    internal static bool VerifyStart(CavesOfOoo.Rendering.InputHandler input,string folder)
+    {
+        var actor=input.PlayerEntity;
+        var zone=input.CurrentZone;
+        var c=zone.GetEntityCell(actor);
+        string row=FormattableString.Invariant($"{zone.ZoneID}\t{c.X}\t{c.Y}\t{(int)c.Level}\t{WorldClock.CurrentTick}\t{Traveler(actor)}");
+        System.IO.File.WriteAllText(System.IO.Path.Combine(folder,"start.tsv"),
+            "zone\tx\ty\tlevel\ttick\tfacing\tequipped\n"+row+"\n");
+        if (BeatingRun.Seed!=65 || (c.X==40 && c.Y==12 && c.Level==WalkLevel.Ground &&
+            WorldClock.CurrentTick==10 && actor.GetPart<RenderPart>().VisualFacing==EntityVisualFacing.South))
+            return true;
+        Debug.LogError("Unexpected seed-65 starting turn: "+row);
+        Application.Quit(2);
+        return false;
+    }
+
     internal static string Coating(Zone zone, Cell c)
     {
         var coatings=c.Level==WalkLevel.Ground?zone.TileState.Get(c.X,c.Y)?.Coatings:null;

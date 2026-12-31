@@ -154,7 +154,9 @@ public sealed partial class FrameStudy : MonoBehaviour
         keys = InputSystem.AddDevice<Keyboard>();
         WorldPresentationSettings.Mode = WorldPresentationMode.Flat16x24;
         yield return new WaitForSecondsRealtime(1);
-        Tap(Key.N);
+        // The private save directory is fresh. There is no Continue
+        // menu to dismiss and N can already mean southeast.
+        Tap(Key.None);
         yield return null;
         Tap(Key.None);
         for(int i=0;i<900;++i)

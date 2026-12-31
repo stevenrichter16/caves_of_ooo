@@ -7,6 +7,8 @@ Run from a dedicated worktree. Use the adjacent Beating FrameStudy procedure and
 * Use trek0.tsv, trek-1.tsv and trek1.tsv in separate lives with COO_TREK=1 and COO_KIT=1. Set COO_TREK_LEVEL=6 for the two offset trials. Run seams.py CENTER NORTH SOUTH on the three output directories. The walk paths originated with survey.py --trail and include a detour around an actual wandering frog.
 * Movie and timing use separate runs. Use COO_MOVIE=1 for offline, real-time output. Choose COO_RATE=60 and the local [export.sh](export.sh) for the review copies. Check camera, weather, facing, gear and action traces before pairing. For timing use timing.tsv, no movie flags and Beating/timings.py --table Tools/FrameStudy/Sodden/timing.tsv. COO_COMPARE=1 is a separate correctness run. Use COO_DESIGN=0 only for a separate ordinary sight regression.
 
+The player boots with an empty, private save directory. An unconditional N can spend a turn because that key means southeast after the menu closes. Use a neutral keyboard at launch. Read `start.tsv` before comparing the first staged mark. Seed 65 requires the original south-facing traveler on ground (40,12) at tick 10. Record the natural position for other seeds.
+
 All coordinates are x then y. Zone suffix .0 denotes the surface, separate from a walk level. A table contains tab-delimited name, address, x, y, initial tick and optionally key sequence, spacing and hold (units of 1/24 second). Never overwrite an earlier run.
 
 ## Render and turn probes
@@ -108,6 +110,6 @@ The [analyzer](../Beating/timings.py) rejects mixed cache histories, missing ent
 
 ## Compare matched EditMode results
 
-Run `python3 -B Tools/FrameStudy/Sodden/cases.py BASE.xml FIRST.xml SECOND.xml`. Every candidate is compared to the first file. Repairs, recovered coverage and additional passes are reported separately. New failures, lost cases, new skips, inconclusive transitions, malformed results and ambiguous pairings fail the comparison. Unchanged baseline failures and inconclusives still appear in the report. A zero exit code describes the delta only. Check case counts and absolute failures too.
+Run `python3 -B Tools/FrameStudy/Sodden/cases.py BASE.xml FIRST.xml SECOND.xml`. Every candidate is compared to the first file. Repairs, recovered coverage and additional passes are reported separately. New failures, lost cases, new skips, inconclusive transitions, malformed results, unexplained suite failures and ambiguous pairings fail the comparison. Unchanged baseline failures and inconclusives still appear in the report. A zero exit code describes the delta only. Check case counts and absolute failures too.
 
 Exercise the comparison and cache rules with `python3 -B -m unittest discover -s Tools/FrameStudy/Sodden` and `python3 -B -m unittest discover -s Tools/FrameStudy/Beating`.

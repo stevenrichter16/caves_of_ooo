@@ -64,10 +64,22 @@ class OutcomeTests(unittest.TestCase):
 
 
 class HeaderTests(unittest.TestCase):
+    def test_teardown_is_not_a_repair(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)/"run.xml"
+            root.write_text('<test-run total="1" result="Failed(Child)">'
+                            '<test-case fullname="fixed" result="Failed"/></test-run>')
+            for site, result in (('TearDown', 'Failed'), ('Child', 'Failed'), ('Child', 'Failed(Child)')):
+                path = Path(tmp)/"new.xml"
+                path.write_text(f'<test-run total="1" result="{result}"><test-suite result="Failed" site="{site}">'
+                                '<test-case fullname="fixed" result="Passed"/></test-suite></test-run>')
+                with self.subTest(site=site, result=result), redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+                    self.assertEqual(1, main([str(root), str(path)]))
+
     def test_inconsistent_declared_counts(self):
         with tempfile.TemporaryDirectory() as tmp:
             f = Path(tmp)/"unit.xml"
-            for summary in ('total="2"', 'failed="1"', 'passed="0"', 'skipped="?"'):
+            for summary in ('total="2"', 'failed="1"', 'passed="0"', 'skipped="?"', 'result="Failed"'):
                 f.write_text(f'<test-run {summary}><test-case fullname="ok" result="Passed"/></test-run>')
                 with self.subTest(summary=summary), self.assertRaises(ValueError), redirect_stdout(StringIO()):
                     main([str(f)])

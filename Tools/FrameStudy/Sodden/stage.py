@@ -28,6 +28,9 @@ change(run, '"COO_BEATING_SEED"','"COO_SODDEN_SEED"')
 change(run, '"Beating fog"', '"Peat Works fog"')
 change(run, '"Salt haze"', '"Mist over peat"')
 change(run, 'active desert fog', 'active fen fog')
+for file,anchor,folder in [(run, '        if(BeatingRun.Block) throw', 'destination'),
+                           (film, '        var takes=BeatingRun.Takes().ToList();', 'output')]:
+    change(file,anchor,'        if (!SoddenCell.VerifyStart(input,'+folder+')) yield break;\n'+anchor)
 # Entering a greatdew, striking a frog and dropping loot have independent
 # wall-clock streams. Use the existing injections for paired runs. Keep
 # the real probability gates, rolls, effects, turn lengths and drops.
