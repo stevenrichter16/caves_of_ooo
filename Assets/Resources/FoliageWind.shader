@@ -18,6 +18,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Feet ("Passing the palm", Vector) = (-100,-100,0,0)
         [HideInInspector] _SaltToSand ("Sand below chipped salt and dusk", Vector) = (1,1,1,0)
         [HideInInspector] _WaterToSalt ("Salt around brine", Vector) = (1,1,1,0)
+        [HideInInspector] _Fruiting ("Great fan in view", Float) = 0
         [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
     }
@@ -61,7 +62,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float4 _SaltToSand, _WaterToSalt, _Reflection;
                 float4x4 _WorldToMap;
                 float _Seconds;
-                float _StepCount, _NearLeaves, _FlatsRipple;
+                float _StepCount, _NearLeaves, _FlatsRipple, _Fruiting;
                 float4 _StepRings[16]; // Map pixel centre, radius and strength.
             CBUFFER_END
             #include "GroveLowRoad.hlsl"
@@ -280,7 +281,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float kind = round(255 * dot(art, _Channel));
                 // The large oyster is rigid, even at its highest point.
                 // Only the visible player's moving feet give a local cut.
-                if (_Channel.b > 0 && kind == 12 && _FlatsRipple == 0)
+                if (_Channel.b > 0 && kind == 12 && _Fruiting > 0)
                 {
                     i.color.a *= GroveLowRoad(i.pixel,_Feet.xy,false);
                     return CommonLitFragment(i,i.color);

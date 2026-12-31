@@ -31,6 +31,7 @@ namespace CavesOfOoo.Rendering
         static bool IsTurf(byte ground) => ground==Grass || ground==(ForestBed | Grass);
         static readonly int PoolRoof = Shader.PropertyToID("_PoolRoof");
         static readonly int Reflection = Shader.PropertyToID("_Reflection");
+        static readonly int Fruiting = Shader.PropertyToID("_Fruiting");
         static readonly int FlatsRipple = Shader.PropertyToID("_FlatsRipple");
         static readonly int WindClock = Shader.PropertyToID("_Seconds");
         static readonly int WindVector = Shader.PropertyToID("_Wind");
@@ -138,6 +139,13 @@ namespace CavesOfOoo.Rendering
                 }
                 material.SetMatrix("_WorldToMap", map.transform.worldToLocalMatrix);
                 if (nearLeaves && !map.gameObject.activeSelf) map.gameObject.SetActive(true);
+            }
+
+            // Branch profiles share a byte with other regions. Clear the
+            // previous lip when this layer binds to any other kind of wall.
+            internal void SetLip(bool active)
+            {
+                if (view && material) material.SetFloat(Fruiting, active ? 1f : 0f);
             }
 
             internal void Reflect(GroveImprint floor, int step)
@@ -273,6 +281,7 @@ namespace CavesOfOoo.Rendering
                 plantWind.BankLight(_beating,rain);
             }
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
+            branchWind.SetLip(GroveFloor is { GreatFan: { width: > 0 } } floor && floor.Clearing.z == 3);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 || forestBank ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
             deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100));
