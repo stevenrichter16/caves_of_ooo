@@ -251,10 +251,10 @@ namespace CavesOfOoo.Rendering
                 cap.speed = 4f;
                 tile = cap;
             }
-            else if(index is >= Duff and < Fern or >= CairnFloor and < CairnLip)
+            else if(index is >= Duff and < Fern or >= CairnFloor and < CairnLip or SourceBed)
             {
                 var floor=ScriptableObject.CreateInstance<ForestFloorTile>();
-                floor.Stone=index>=CairnFloor;
+                floor.Stone=index is >= CairnFloor and < CairnLip;
                 tile=floor;
             }
             else tile = ScriptableObject.CreateInstance<Tile>();

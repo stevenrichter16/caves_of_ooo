@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
             void DrawUpwelling()
             {
                 Start(SourceBed,23);
-                MossCarpet(40);
+                MossCarpet(0);
                 // The open bowl is low enough to walk across. Its filament
                 // roots turn twice, breaking the dark eye into the turf.
                 for(int r=0;r<13;r++)

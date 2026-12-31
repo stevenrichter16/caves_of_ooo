@@ -473,9 +473,13 @@ namespace CavesOfOoo.Rendering
                     ? ground as FlatPixelGrovelandsMaterialsCatalog.FenTile : null;
                 if(current is not null)
                 {
-                    ground=At(current.DryEdges==15 && front && flat.NativeForeground
-                        && flat.Owner?.BlueprintName=="GroveSeep"
-                        ? UseSourceBowl ? PeatWorksPalette.SourceBed : PeatWorksPalette.WetRim
+                    // This is a soil and water mark only. The moving white
+                    // filament stays on the disclosed owner's foreground.
+                    bool isolated=current.DryEdges==15;
+                    bool source=front && flat.NativeForeground && flat.Owner?.BlueprintName=="GroveSeep";
+                    if (isolated && UseSourceBowl && (source || IsActor(flat)))
+                        ground=At(PeatWorksPalette.SourceBed);
+                    else ground=At(isolated && source ? PeatWorksPalette.WetRim
                         : PeatWorksPalette.FenWater(current.DryEdges,x,y));
                 }
                 else if(flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.StoneFloor &&
