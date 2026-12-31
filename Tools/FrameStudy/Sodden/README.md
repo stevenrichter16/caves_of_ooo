@@ -95,3 +95,19 @@ Use the same film build on both revisions and record its probe hash including fl
 ### High ground at night
 
 Use the regular player with [crest.tsv](crest.tsv) in a fresh directory named crest, COO_MOVIE=1 COO_RATE=60 COO_STEPS=1 COO_CONTACTS=1 COO_ACTIONS=1. This repeats the daytime drying walk starting at 9690 in Overworld.17.2.0. Check the harvest, F5, move away, F6 and descent with `python3 check-play.py /path/to/parent --crest-only` on both runs, then export crest and run `python3 film.py crest.tsv /old/crest /new/crest`.
+
+## First visits and revisits
+
+Each standalone timing process owns one world for the entire [table](timing.tsv). The [shared recorder](../Beating/BeatingRun.cs) checks the zone cache immediately before entering each address. It verifies the returned instance and writes entries.tsv after the two entry frames. Keep this file with marks.tsv and system.txt.
+
+* A **cold** sample is the first frame of the first request for an address with a confirmed cache miss. It includes the transition, generation and paint. The engine and shared art can already be warm.
+* A first request that hits the cache is **cached**. A repeat hit is a **revisit**. A repeat miss is **reloaded**. In the standard table, twins and under use the same 18,2 address. Only twins can qualify as cold.
+* The following update has a separate -next row for each class. Neither row contributes to the walk. A legacy recording without a cache trace distinguishes **unverified** and **unverified-revisit**. Neither counts as cold.
+
+The [analyzer](../Beating/timings.py) rejects mixed cache histories, missing entries from a current player, invalid rows, changed starts, duplicate trials and [withdrawn takes](../excluded.tsv). An EXCLUDED.txt in a trial directory also blocks it. Keep one tab-separated row in the registry per archived first entry CSV, with the SHA-256 digest followed by a reason. The open38 set is withdrawn because the independent Unity review overlapped high37/open38-1. Rebuild both players from the same instrument sources before timing.
+
+## Compare matched EditMode results
+
+Run `python3 -B Tools/FrameStudy/Sodden/cases.py BASE.xml FIRST.xml SECOND.xml`. Every candidate is compared to the first file. Repairs, recovered coverage and additional passes are reported separately. New failures, lost cases, new skips, inconclusive transitions, malformed results and ambiguous pairings fail the comparison. Unchanged baseline failures and inconclusives still appear in the report. A zero exit code describes the delta only. Check case counts and absolute failures too.
+
+Exercise the comparison and cache rules with `python3 -B -m unittest discover -s Tools/FrameStudy/Sodden` and `python3 -B -m unittest discover -s Tools/FrameStudy/Beating`.

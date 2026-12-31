@@ -346,7 +346,10 @@ public sealed partial class FrameStudy : MonoBehaviour
         priorTick=WorldClock.CurrentTick;
         checkedSteps=0;
         phase=label;
-        while(Time.realtimeSinceStartupAsDouble-start<duration || k<route.Length)
+        // Tap queues the change for the next input update. This early
+        // sampler sees the resulting move one Update later. Keep that
+        // interval (and the end-of-frame comparison) even on an overrun.
+        while(Time.realtimeSinceStartupAsDouble-start<duration || k<route.Length || release)
         {
             if (release) { Tap(Key.None); release=false; }
             else if(k<route.Length && Time.realtimeSinceStartupAsDouble>=due)
@@ -379,7 +382,6 @@ public sealed partial class FrameStudy : MonoBehaviour
             yield return null;
         }
         phase=null;
-        if(release) Tap(Key.None);
         if(n==0 || n>=rows.GetLength(0)) throw new InvalidOperationException("Incomplete sample");
         using var output=new StreamWriter(Path.Combine(destination,label+".csv"));
         output.Write("frameMs,threadBytes,tick,x,y,full,partial,cells,envWrites,reuse,gc0,baseCount,catalogCount,views");

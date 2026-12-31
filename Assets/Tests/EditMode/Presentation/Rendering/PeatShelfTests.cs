@@ -182,15 +182,15 @@ namespace CavesOfOoo.Tests
         [Test] public void ReuseConnectedTilesAndLoseTheRackWhenThePoolIsRemoved()
         {
             using var flat=new FlatPixelGreyboxCatalog();
-            var type=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksRelief");
-            using var relief=(System.IDisposable)System.Activator.CreateInstance(type,true);
-            var paint=type.GetMethod("Paint", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            using var relief=new PeatWorksRelief();
             Tile Icon()
             {
                 if(!flat.TryResolvePresentation(Zone,X,Y,out var view) || view.Remembered)return null;
-                var args=new object[]{ Zone,X,Y,view,view.GroundTile,view.ForegroundTile,view.GroundDecorationTile,null };
-                paint.Invoke(relief,args);
-                return (Tile)args[5];
+                var ground=view.GroundTile;
+                var front=view.ForegroundTile;
+                var detail=view.GroundDecorationTile;
+                relief.Paint(Zone,X,Y,view,ref ground,ref front,ref detail,out _);
+                return front;
             }
             At(24);var wet=Icon();Assert.NotNull(wet);
             At(26);var ready=Icon();Assert.NotNull(ready);
