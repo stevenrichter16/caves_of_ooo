@@ -180,7 +180,7 @@ namespace CavesOfOoo.Rendering
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
-        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); ReleaseShoulder(); forestBed.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -503,6 +503,8 @@ namespace CavesOfOoo.Rendering
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
                 }
+                if (flat.NativeForeground && flat.Owner?.BlueprintName=="Shambler")
+                    front=GroveShoulder(zone,flat.Owner,front);
                 if (front && flat.Owner!=null && (flat.NativeForeground || GroveProp(flat.Owner))
                     && GrovePlant(zone,x,y,flat.Owner,current is not null) is int body)
                 {

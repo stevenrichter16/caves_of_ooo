@@ -98,6 +98,7 @@ namespace CavesOfOoo.Rendering
                 }
                 Face("reedback-grazer",2,-1,14,0x946235);
                 Face("shambler",10,-1,7,0x805775);
+                indices.Add(("Grove shoulder",0),indices[("shambler",0)]);
                 Face("maw-toad",8,12,13,0x896539);
                 Register("reedfrog",0,new Lid(4,10,12,0x527035,2,2));
                 // The bandfrog faces diagonally. Its second eye is one row lower.
