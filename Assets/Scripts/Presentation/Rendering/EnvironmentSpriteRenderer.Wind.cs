@@ -275,6 +275,7 @@ namespace CavesOfOoo.Rendering
                 plantWind.BankLight(_beating,rain);
             }
             branchWind.Bind(occupied.b != 0 ? branches : null, new Vector4(0,0,1,0), windMask);
+            if (!PaintingFen) branchWind.Clearance(new Vector2(-100,-100));
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap,floor:fire);

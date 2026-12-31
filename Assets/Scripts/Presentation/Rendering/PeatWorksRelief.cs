@@ -711,9 +711,14 @@ namespace CavesOfOoo.Rendering
                     var kind=SourceAt(zone,tx,ty).kind;
                     if (kind==Source.Tree)
                     {
-                        if (!copse && row==1)
-                            RearWood=At(PeatWorksPalette.RearWood+Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx);
                         ForegroundBranch=At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
+                        if (!copse && row==1)
+                        {
+                            int band=Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx;
+                            if (marsh && flat.Owner?.BlueprintName is "MirePool" or "PeatBog" or "BrinePool")
+                                ForegroundBranch=At(PeatWorksPalette.WetWood+band);
+                            else RearWood=At(PeatWorksPalette.RearWood+band);
+                        }
                     }
                     else if (kind==Source.Crown && row==1)
                         ForegroundBranch=At(SpireTree(tx,ty)+1-dx);
@@ -723,7 +728,7 @@ namespace CavesOfOoo.Rendering
                     {
                         // Two of the drowned silhouettes end below the
                         // waterline cell's upper edge. Leave those bare.
-                        if (!copse || Pattern(tx,ty)%PeatWorksPalette.BoleCount is not (0 or 7))
+                        if (!copse || BoleShape(tx,ty) is not (0 or 7))
                             WatchRow=1;
                     }
                     break;

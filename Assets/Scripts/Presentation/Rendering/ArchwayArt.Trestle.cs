@@ -8,7 +8,8 @@ namespace CavesOfOoo.Rendering
         internal static bool HasTrestlePile(UpperLevelLayout plan,int x,int y)
             => !plan.TrySupport(x,y+1,out _) && (plan.TryStair(x,y,out _) ||
                 !plan.TrySupport(x-1,y,out _) || !plan.TrySupport(x+1,y,out _) ||
-                x%3==0 && !plan.TryStair(x-1,y,out _) && !plan.TryStair(x+1,y,out _));
+                x%3==0 && plan.TrySupport(x-2,y,out _) && plan.TrySupport(x+2,y,out _) &&
+                !plan.TryStair(x-1,y,out _) && !plan.TryStair(x+1,y,out _));
 
         readonly partial struct Painter
         {
@@ -94,7 +95,7 @@ namespace CavesOfOoo.Rendering
                 bool landing=plan.TryStair(x,y,out _);
                 // The projecting bay changes grain. Abraded tenths of boards
                 // end at the real return, never part way across an open lane.
-                bool bay=!(front && rear) && (left || right || front && !rear);
+                bool bay=!rear && front && !landing;
                 int top=Lift+23;
                 for(int i=0;i<16;i++)
                 {
@@ -105,9 +106,10 @@ namespace CavesOfOoo.Rendering
                     for(int j=a;j<=b;j++)
                     {
                         int v=j-Lift;
-                        int c=bay ? Slat(v+(Zone.Height-y)*24,u%24,31+x/4,false,false)
+                        int c=bay ? Slat(v+(Zone.Height-y)*24,6+u%12,31+x/6,false,false)
                             : Slat(u,v,y,front,rear);
-                        if(bay && ((u+11*(v/6))%49)==3) c=BarkLip;
+                        if (bay && v>19 && u%7<2) c=Sap;
+                        if (!bay && !front && u%33<2 && v<7) c=0xce985a;
                         if(!landing && end<2) c=end==0 ? TarWood : Flax;
                         Dot(i,j,c);
                     }

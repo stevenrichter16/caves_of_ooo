@@ -25,8 +25,14 @@ namespace CavesOfOoo.Rendering
             => id!=null && id!=OilCut && id!=Spivenor && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id)==Formation.DrownedCopse;
 
+        // Keep a run of neighboring roots from repeating a silhouette.
+        // The stride around the twelve forms changes by row. It is
+        // independent of which neighboring trees still stand or are seen.
+        internal static int BoleShape(int x,int y)
+            => (x*((y&1)==0 ? 5 : 7)+7*y+Pattern(y,17))%PeatWorksPalette.BoleCount;
+
         static int Wood(int x,int y)
-            => PeatWorksPalette.Bole + Pattern(x,y)%PeatWorksPalette.BoleCount*6;
+            => PeatWorksPalette.Bole + BoleShape(x,y)*6;
 
         bool ForestWater(Zone zone,int x,int y,ref Tile ground)
         {

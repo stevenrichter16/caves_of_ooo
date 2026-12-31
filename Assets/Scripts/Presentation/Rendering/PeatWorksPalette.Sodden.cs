@@ -5,7 +5,9 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class PeatWorksPalette
     {
         internal const int Slices=LandmarkEnd, Ties=Slices+SoddenPeat.Runs;
-        const int TieGroups=6, SplitTies=Ties+TieGroups*4, FenEnd=SplitTies+5*4;
+        const int TieGroups=6, SplitTies=Ties+TieGroups*4;
+        internal const int WetWood=SplitTies+5*4;
+        const int FenEnd=WetWood+TreeCount*3;
 
         internal static bool NarrowWalk(string id) =>
             SoddenCompositionPlan.IsWildernessZone(id) &&
@@ -24,6 +26,26 @@ namespace CavesOfOoo.Rendering
 
         private sealed partial class Painter
         {
+            // The middle third has two planes. An empty, disclosed pool
+            // is itself a foreground tile. Keep the bole over that water.
+            // Restore its original rear layer when a walker takes the cell.
+            void WetTrunk(int shape)
+            {
+                for(int col=0;col<3;col++)
+                {
+                    int back=page+RearWood+3*shape+col;
+                    int front=page+Snag+shape*TreeSlices+3+col;
+                    int dest=page+WetWood+3*shape+col;
+                    int Offset(int slot,int y)=>(slot/Columns*H+y)*Width+slot%Columns*W;
+                    for(int y=0;y<H;y++)
+                    for(int x=0;x<W;x++)
+                    {
+                        var over=pixels[Offset(front,y)+x];
+                        pixels[Offset(dest,y)+x]=over.a>0 ? over : pixels[Offset(back,y)+x];
+                    }
+                }
+            }
+
             void DrawCuttings()
             {
                 for (int i=0;i<SoddenPeat.Runs;i++)
@@ -52,7 +74,7 @@ namespace CavesOfOoo.Rendering
             // crossings in the cuts have no upper level or handrail.
             void CrossTie(int m,int v,int stage)
             {
-                int top=(m&1)==0 ? 2 : 0, end=(m&2)==0 ? 21 : 23;
+                int top=0, end=23;
                 int seam=dusk ? 0x171724 : 0x231917;
                 int dark=dusk ? 0x412f36 : 0x61392a;
                 int old=dusk ? 0x674943 : 0x946045;
@@ -66,7 +88,6 @@ namespace CavesOfOoo.Rendering
                     int wood=x<5 || x>9 ? old : tan;
                     for(int y=top;y<=end;y++)
                     {
-                        if((y==top && top!=0) || (y==end && end!=23)) continue;
                         int c=i==1 ? dark : i==2 ? tan : wood;
                         if(v==3 && x>9) c=i==2 ? edge : i==1 ? dark : tan;
                         if(N(18)==0) c=old;
@@ -74,7 +95,18 @@ namespace CavesOfOoo.Rendering
                         Dot(x,y,c);
                     }
                 }
-                int cleat=top!=0 ? 5 : end!=23 ? 16 : v%3==1 ? 10 : -8;
+                // Wide bearers sit on the two real shore contacts.
+                if ((m&1)==0) Bearer(0);
+                if ((m&2)==0) Bearer(19);
+                void Bearer(int y)
+                {
+                    Rect(0,y,16,5,seam);
+                    Span(0,y+1,16,edge); Span(1,y+2,15,tan);
+                    Span(1,y+3,14,dark);
+                    Dot(2,y+1,old); Dot(13,y+2,seam);
+                    Dot(2,y+2,seam); Dot(7,y+3,old);
+                }
+                int cleat=m==3 && v%3==1 ? 10 : -8;
                 Rect(0,cleat,16,4,seam);
                 Span(1,cleat+1,14,edge); Span(1,cleat+2,14,old);
                 Dot(3,cleat+1,dark); Dot(12,cleat+1,dark);

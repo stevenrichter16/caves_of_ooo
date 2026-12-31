@@ -381,6 +381,7 @@ namespace CavesOfOoo.Rendering
                 {
                     Start(Snag+i*TreeSlices,i,3,3);
                     Tree(i);
+                    WetTrunk(i);
                 }
                 Start(TreeShade,0,3,2);
                 CanopyShadow();

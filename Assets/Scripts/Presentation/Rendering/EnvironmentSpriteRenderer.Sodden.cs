@@ -23,6 +23,8 @@ namespace CavesOfOoo.Rendering
             internal Vector4 Origin;
             bool dirty=true;
 
+            internal bool Liquid(int index) => cells[index].r!=0;
+
             internal void Clear()
             {
                 System.Array.Clear(cells,0,cells.Length);
@@ -87,7 +89,7 @@ namespace CavesOfOoo.Rendering
             }
             if (!flat.NativeForeground || flat.Owner==null) return;
             if (trunk && shores.Origin.z==1 && flat.Owner.BlueprintName=="DeadTree")
-                mark.g=(byte)(1+PeatWorksRelief.Pattern(x,y)%PeatWorksPalette.BoleCount);
+                mark.g=(byte)(1+PeatWorksRelief.BoleShape(x,y));
             else if (flat.Owner.BlueprintName=="Reeds" && plants.g==Rush) mark.g=16;
             else if (flat.Owner.BlueprintName=="PeatBank") mark.g=17;
             else if (flat.Owner.BlueprintName=="Duckboard") mark.g=18;

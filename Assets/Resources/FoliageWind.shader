@@ -677,6 +677,14 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         i.color.rgb *= 1 + (.16*abs(shift) + .60*pressure)*tip;
                     }
                 }
+                // Only the front branch layer receives the traveler's
+                // disclosed moving feet. Keep the roots beside the body
+                // and the rear trunk at full opacity. No cutout over NPCs.
+                if (_Channel.b>0 && _Feet.x>=0)
+                {
+                    float2 d=(floor(i.pixel)+.5-_Feet.xy-float2(0,11.5))/float2(8,14);
+                    i.color.a*=lerp(.14,1,smoothstep(.77,1.72,dot(d,d)));
+                }
                 if (_FenOrigin.z>0 && _Channel.r>0 && kind<=1)
                 {
                     float4 mark=FenAt(cell);

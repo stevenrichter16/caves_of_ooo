@@ -115,6 +115,10 @@ namespace CavesOfOoo.Rendering
                 if (age >= 1) continue;
                 steps[kept++] = step;
                 float radius = step.Size * (3.5f + 11.5f * age * (2 - age));
+                // The first raised lip should clear a twelve-pixel coat.
+                // Keep the original contact time, travel limit and decay.
+                if (PaintingFen && shores.Liquid(step.Slot) && step.Size>.9f)
+                    radius+=3.25f*(1-age)*(1-age);
                 float strength = step.Size * (1 - Mathf.SmoothStep(0, 1, age));
                 rings[visible++] = new Vector4(step.Feet.x, step.Feet.y, radius, strength);
             }

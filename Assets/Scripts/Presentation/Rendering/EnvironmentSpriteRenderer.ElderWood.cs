@@ -23,7 +23,8 @@ namespace CavesOfOoo.Rendering
             bool tree=elderWood!=null && elderWood.Visible;
             bool bank=groveBank && upperZone==zone;
             bool fronds=DrawingFlats && _beating.AtOasis;
-            if (!tree && !bank && !fronds) return;
+            bool fen=PaintingFen && branches;
+            if (!tree && !bank && !fronds && !fen) return;
             var at = player == null ? null : zone.GetEntityCell(player);
             Vector2 away=new(-100,-100);
             Vector2 soles=away;
@@ -34,6 +35,7 @@ namespace CavesOfOoo.Rendering
                     ? (Vector2)_overlayTilemap.transform.parent.InverseTransformPoint(feet) * 16
                     : new Vector2(at.X*16+8, (Zone.Height-1-at.Y)*24 + ArchwayArt.FootHeight(at));
             }
+            if (fen) branchWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
             if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
             if (fronds) vergeWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
             if (bank)

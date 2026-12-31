@@ -195,16 +195,16 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     float acrossBank=min(left,right);
     float alongBank=min(up,down);
     float pocket=1-smoothstep(0,15,acrossBank+alongBank);
-    float fringe=d+4*(bed.a-.5)+5*(bed.b-.5)-4*pocket;
+    float fringe=d+3*(bed.a-.5)+3*(bed.b-.5)-2*pocket;
     // Let a strip of black, reflected turf continue past each projecting
     // corner. Follow the four disclosed diagonals as well as the banks.
     float2 toCorner=float2(uv.x<8 ? -1 : 1,uv.y<12 ? -1 : 1);
     float bevel=length(min(uv,float2(16,24)-uv));
     if (FenAt(cell+toCorner).r!=mark.r)
         fringe=min(fringe,bevel+3*(bed.a-.5)+2);
-    half3 steep=lerp(half3(.116,.141,.114),half3(.080,.223,.223),shallow);
+    half3 steep=lerp(half3(.072,.115,.117),half3(.080,.223,.223),shallow);
     steep=lerp(steep,half3(.042,.103,.139),night);
-    c=lerp(steep,c,smoothstep(2.2,24,fringe));
+    c=lerp(steep,c,smoothstep(1.3,19,fringe));
     float wrinkle=Crease(global,_Seconds,rain);
     if (shallow>0)
         c=ReturnBough(c,cell,uv,floor(lift*2.2+stroke*3+.5),foot,n);
@@ -237,20 +237,25 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
         // floodwater. Flecks of duckweed collect in the lee, away from open sky.
         half3 stain=lerp(half3(.42,.254,.129),half3(.218,.436,.409),shallow);
         float clot=bed.a+.49*bed.b+stroke*.11;
-        float skin=clot-.032*fringe+.32*pocket;
-        if (fringe<.93) c=half3(.047,.076,.066);
+        float skin=clot-.069*d+.12*pocket;
+        // Open water right up to a planted foot. A narrow floating
+        // necklace breaks in the troughs. Leave each toe on the wet side.
+        float tooth=bed.g+.16*roll;
+        if (shallow==0 && d<8 && tooth>.55 && d>2.5)
+            c+=half3(.083,.102,.097)*(1-smoothstep(3,8,d));
+        if (fringe<.55 && d<2) c=half3(.034,.058,.074);
         else if (shallow>0 && fringe<3.4 && bed.g>.29)
             c=stain*(.67+.30*bed.a)*(1-.53*night);
-        else if (shallow==0 && skin>.63)
+        else if (shallow==0 && skin>.55 && d<5 && (tooth>.27 || d<1))
         {
             // Rusted, torn edges of a soft clot. No straight line of gold
             // that could be read as a plank or as the edge of a platform.
-            c=lerp(half3(.094,.068,.075),stain,step(.74,skin)*.91);
-            if (skin>.88 && bed.g>.58) c=half3(.715,.454,.235);
+            c=lerp(half3(.148,.073,.085),stain,step(.65,skin)*.95);
+            if (skin>.78 && bed.g>.57) c=half3(.765,.407,.213);
             if (skin>1.11) c=half3(.18,.123,.090);
             c*=1-.40*night;
         }
-        else if (skin>.67 && bed.g>.38)
+        else if (shallow>0 && skin>.60 && bed.g>.38)
             c=lerp(half3(.198,.286,.111),half3(.568,.622,.233),step(.83,skin))*(1-.45*night);
     }
     c*=1+min(0,foot)*1.3;
