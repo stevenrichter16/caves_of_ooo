@@ -5,6 +5,7 @@ import subprocess
 import unittest
 
 from match import difference
+from film import at, compare
 
 
 class PixelCounts(unittest.TestCase):
@@ -28,6 +29,34 @@ class PixelCounts(unittest.TestCase):
             # A hot pixel counts once, even when all three channels change.
             write('-fill','#ffffff','-draw','rectangle 0,0 1919,1079')
             self.assertEqual(difference(a,b),(1920*1080,1464*920))
+
+
+class Films(unittest.TestCase):
+    def test_half_intervals_use_the_recorder_clock(self):
+        self.assertEqual([at(i) for i in (0, 1, 2, 7, 22, 29)], [0, 3, 5, 18, 55, 73])
+
+    def test_camera_exception_cannot_hide_a_changed_turn(self):
+        def sample(i, **updates):
+            fields = dict(command='R' if i == 1 else '-', xWorld='41', yWorld='12',
+                          x='41', y='12', tick='4350', rain='False', level='0')
+            return dict(fields, **updates)
+
+        def clip(change=None, **updates):
+            return ('same mark', 0, [sample(i, **updates) if i == change else sample(i)
+                                     for i in range(32)])
+
+        a = clip()
+        self.assertFalse(compare(a, a, False))
+        b = clip(2, xWorld='42')
+        with self.assertRaises(SystemExit):
+            compare(a, b, False)
+        self.assertEqual(compare(a, b, True), [2])
+        for altered in (clip(0, xWorld='42'), clip(31, xWorld='42'), clip(25, xWorld='42'),
+                        clip(3, yWorld='14'), clip(2, xWorld='42', x='42'),
+                        clip(1, command='D'), clip(2, rain='True'), clip(2, tick='4360'),
+                        clip(3, level='1'), ('same mark', 1, a[2])):
+            with self.assertRaises(SystemExit):
+                compare(a, altered, True)
 
 
 if __name__ == '__main__':

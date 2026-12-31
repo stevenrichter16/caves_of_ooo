@@ -68,7 +68,33 @@ def peat():
     contains(cut[-1],'4660 47,14,Ground','load=Grass,WovenBasket[] bank=Grass plank=','hp=27','SalvagedTimber*2')
     print('Emptied the timber basket. Opened and reloaded a breach. Waded across and returned over the intact boards.')
 
+def footing(name):
+    dry=name=='rootway'
+    steps=[8,7,6,5,4,3,2]+([3,4,5,6,7,8] if dry else [3])
+    events=take(name,name,name+'.tsv')
+    require(len(events)==len(steps)+1,name+' root crossing length')
+    with (root/name/(name+'.tsv')).open() as f:
+        frames=list(csv.DictReader(f,delimiter='\t'))
+    for i,line in enumerate(events):
+        n=min(i,len(steps)-1)
+        y=steps[n]
+        sample=frames[int(line.split()[2])]
+        tick=(37820 if dry else 36570)+n*10
+        rain=not dry and n>=3
+        require(sample['zone']=='Overworld.15.7.0' and sample['rain']==str(rain),line)
+        cover='firm' if not rain else 'soft' if n<=5 else 'open'
+        pools=','.join(cover+('+' if row==y and cover!='open' else '')+'/60'
+                       for row in range(3,7))
+        wet=rain and n==7
+        contains(line, f' {tick} 53,{y},Ground roots={pools} ',
+                 ('coat=bog-mire/36 hp=39' if wet else 'coat=dry hp=40')+' drams=50 ')
+    print(name, 'crossed both ways dry' if dry else 'soft at row 5, sank from the bank, wet on return')
+
 root=Path(sys.argv[1])
+if sys.argv[2:]==['--roots-only']:
+    footing('rootway')
+    footing('sinking')
+    sys.exit(0)
 peat()
 if sys.argv[2:]==['--peat-only']:sys.exit(0)
 work('work','work-actions.tsv')

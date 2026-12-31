@@ -102,6 +102,22 @@ public sealed partial class GroveDepthFilm
             "Overworld.16.2.0" when t.Name=="cutting"=>$"load={At(46,14)} bank={At(45,15)} plank={At(47,15)}",
             _=>""
         };
+        if (t.Name is "rootway" or "sinking")
+        {
+            // The label stays off screen. Observe the four live owners
+            // through the weather change and the player's last dry step.
+            var roots=Enumerable.Range(3,4).Select(y=>
+            {
+                var pool=zone.GetCell(53,y).Objects.Single(o=>o.BlueprintName=="MirePool");
+                var mat=pool.GetPart<FirmMirePart>();
+                var cover=mat==null ? "absent" : !mat.Raised ? "open" : mat.Soft ? "soft" : "firm";
+                var supported=mat?.Walker==actor.ID ? "+" : "";
+                return cover+supported+"/"+pool.GetPart<LiquidPoolPart>().Volume;
+            });
+            var wet=actor.GetEffect<LiquidCoveredEffect>();
+            var coat=wet==null ? "dry" : wet.LiquidId+"/"+wet.Amount;
+            note="roots="+string.Join(",",roots)+" coat="+coat;
+        }
         if(t.Name=="duel")
         {
             var frog=zone.GetReadOnlyEntities().SingleOrDefault(e=>e.BlueprintName=="Bandfrog");

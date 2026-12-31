@@ -384,3 +384,11 @@ Next — profile work on apparently unchanged cells and verify every changed pix
 * Two matched six-route runs each at default sync, ABBA against 15d7eafb8. 330 movements per build. Median catalog resolutions 125 to 87, cell work 2.094 to 1.739 ms, zone work 8.335 to 8.053 ms. Movement frames in ms, median / p95 / p99 / worst, then misses over 16.67 / 33.33. Before 24.696 / 28.502 / 41.700 / 61.256 and 284 / 7. After 24.062 / 25.509 / 39.715 / 64.611 and 279 / 5. Worst still noisy. The reduction in repeated drawing is measurable. The frame budget is still open.
 
 Next — around the district's actual roots, verify both a dry return and the onset of rain during a crossing. Continue measuring per-step costs.
+
+### Pass 30 · a crossing in borrowed time
+
+* District control 15,7 at (53,8), ordinary kit weighing twelve pounds. Compared 4f9c22964 with 91d8d832c. First read of the illuminated root line at dawn was passable and fragile. The panel actually specifies 12/48 lb and the dry crossing. There is no second line or plank under it. Preserve that local idiom. Informed self-review.
+* [At 37820](../../../Tools/FrameStudy/Sodden/rootway.tsv) crossed to (53,2) and back. [At 36570](../../../Tools/FrameStudy/Sodden/sinking.tsv) reached (53,6) on a firm mat. At tick 36600 on row 5 the rain arrived and all four mats softened. The registered traveler could still finish. The roots disappeared at the north bank. Volumes stayed 60 throughout. Turning back into the pool at 36640 left a bog-mire coating of 36 and took one HP, 40 to 39.
+* Captured all 19 actions on both builds. Compared every frame at 60 Hz including weather, facing, equipment, HUD camera and hit stop. All 345 plus 280 records matched, as did all 25 full-size PNGs pixel for pixel. Independently verified active footing, supported walker, burden readout in play and liquid state. Both soundtracks decoded. [Film audit](../../../Tools/FrameStudy/Sodden/film.py) regression tests 3/3. Full-visibility development recorder.
+
+Next — look at the shape and rhythm of the longest peat faces and find distinct secondary portraits from a wider region.
