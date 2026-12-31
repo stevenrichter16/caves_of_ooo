@@ -461,6 +461,64 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Overworld.0.5.0")]
+        [TestCase("Overworld.7.3.0")]
+        [TestCase("Overworld.3.9.0")]
+        [TestCase("Overworld.6.2.0")]
+        public void GroveSecondWalkDryStandsMatchTheIndependentSelector(string id)
+        {
+            using var paint=SecondWalk(id);
+            var pass=new FlatPixelGreyboxCatalog.PaintArt(world,zone);
+            Assert.True(pass.GroveStand);
+            var material=pass.GrovelandsMaterials;
+            int stands=0, beds=0;
+            Cell first=null;
+            foreach (Cell cell in zone.Cells)
+            {
+                int x=cell.X,y=cell.Y;
+                if (!world.TryResolveFallback(zone,x,y,out var picked)) continue;
+                if (material.TryDryStand(zone,cell,picked,out var stand))
+                {
+                    Assert.True(world.TryResolvePresentation(zone,x,y,out var slow));
+                    Assert.AreEqual(slow,stand,$"{picked.Owner.BlueprintName} at {x},{y}");
+                    stands++;
+                }
+                else if (material.TryBareNeighbor(zone,cell,picked.Owner,out var ground))
+                {
+                    Assert.True(world.TryResolvePresentation(zone,x,y,out var slow));
+                    Assert.True(slow.LocalGround && !slow.Remembered && !slow.NativeForeground);
+                    Assert.IsNull(slow.ForegroundTile);
+                    Assert.IsNull(slow.GroundDecorationTile);
+                    Assert.AreSame(slow.GroundTile,ground.GroundTile);
+                    Assert.AreSame(slow.Owner,ground.Owner);
+                    Assert.AreEqual(slow.GroundColor,ground.GroundColor);
+                    Assert.AreEqual(slow.GroundKind,ground.GroundKind);
+                    beds++;
+                    first??=cell;
+                }
+            }
+            TestContext.Out.WriteLine($"{id} {stands} stands and {beds} bare beds");
+            Assert.Greater(stands,0);
+            Assert.Greater(beds,0);
+            var grass=first.Objects[0];
+            bool Eligible()=>material.TryBareNeighbor(zone,first,grass,out _);
+            Assert.True(Eligible());
+            first.IsVisible=false;
+            Assert.False(Eligible(),"Through fog");
+            first.IsVisible=true;
+            var item=Add("Dagger",first.X,first.Y);
+            Assert.False(Eligible(),"Covered");
+            zone.RemoveEntity(item);
+            Assert.True(Eligible());
+            var extra=new PaintCountPart();
+            grass.AddPart(extra);
+            Assert.False(Eligible(),"Custom renderer");
+            grass.RemovePart(extra);
+            Assert.True(Eligible());
+            zone.TileState.AddHeat(first.X,first.Y,25);
+            Assert.False(Eligible(),"Hazard");
+        }
+
         [TestCase("Shambler",FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath, PeatWorksPalette.Lasher)]
         [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.MossHulk)]
         public void GroveSecondWalkLivingBodiesNeedTheOriginalIdentityAndMarkedFloor(
