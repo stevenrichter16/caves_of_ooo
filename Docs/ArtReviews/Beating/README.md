@@ -556,4 +556,3 @@ The B44a miss was reproducible. `MaterialPart` adds Liquid, Water and Conductor 
 ### B47 · Working faces
 
 The first salt action on the shelf at 18,14 and the strand at 16,14 submitted a second complete 2,000-cell grid in the comparison. One full grid is the independent control. Both actual mines are ordinary non-opaque deposits. The real transaction already marks the source column, including overflow. Retain the original inventory transaction and turn. Only accept its local repaint on disclosed, canonical Beating veins whose source actually departed, with the normal renderer callback still attached. Other sources keep their existing fallback. `mine47a` passed 9/9 including refusal, rollback, a full pack and the two real upper sockets, (67,15) and (28,16). Next verify incremental submissions against full paint on the same key sequences and time the player separately.
-

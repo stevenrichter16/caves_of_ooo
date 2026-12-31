@@ -144,6 +144,19 @@ internal static class BeatingRun
 public sealed partial class FrameStudy
 {
     readonly int[] heights = new int[12000];
+    readonly long[] submitted = new long[12000];
+    readonly bool[] focused = new bool[12000];
+
+    // Record the interval from the early Update to WaitForEndOfFrame.
+    // The remaining time can include presentation waits and work outside
+    // that coroutine. Neither interval is a GPU measurement. Keep the
+    // complete Update-to-Update measurement as the pass/fail metric.
+    void ObserveSubmission()
+    {
+        if (phase == null || n >= submitted.Length || BeatingRun.Table == null) return;
+        submitted[n] = System.Diagnostics.Stopwatch.GetTimestamp() - previous;
+        focused[n] = Application.isFocused;
+    }
 
     IEnumerator BeatingTimings()
     {

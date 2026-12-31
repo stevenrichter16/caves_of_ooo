@@ -60,11 +60,20 @@ patch(timing, 'using var output=new StreamWriter(Path.Combine(destination,label+
 patch(timing, 'rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;',
       '''rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;
             if (BeatingRun.Table != null) heights[n]=(int)(cell?.Level ?? WalkLevel.Ground);''')
-patch(timing, 'output.WriteLine(",lastGpuMs");','output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level" : ",lastGpuMs");')
+patch(timing, 'yield return end;', 'yield return end; ObserveSubmission();')
+patch(timing, 'output.WriteLine(",lastGpuMs");',
+      'output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level,submitMs,focused" : ",lastGpuMs");')
 patch(timing, 'output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture));',
-      '''output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture)+(BeatingRun.Table!=null ? ","+heights[i] : ""));''')
+      '''output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture)+(BeatingRun.Table!=null ?
+                ","+heights[i]+","+(submitted[i]*1000.0/Watch.Frequency).ToString("F4",CultureInfo.InvariantCulture)
+                +","+(focused[i] ? 1 : 0) : ""));''')
 # Full keyboard commands for a turn that spends time while the actor
 # stays in one cell. The T mark is the right arrow into a real hostile.
+# A long present wait can consume the tail of the allotted interval.
+# Finish the key-up frame before closing the sample so the early Update
+# records the last tick and EndOfFrame can compare its submitted paint.
+patch(timing, 'Time.realtimeSinceStartupAsDouble-start<duration || k<route.Length)',
+      'Time.realtimeSinceStartupAsDouble-start<duration || k<route.Length || (BeatingRun.Table!=null && release))')
 patch(timing, "Tap(GroveDepthFilm.Translate(action));",
       """Tap(BeatingRun.Table == null ? GroveDepthFilm.Translate(action) : action switch
                     {
