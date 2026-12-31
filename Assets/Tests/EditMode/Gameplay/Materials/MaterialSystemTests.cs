@@ -45,6 +45,35 @@ namespace CavesOfOoo.Tests
             Compare();
         }
 
+        [Test]
+        public void MaterialQueryReadsFirstPartsAgainAfterReorderingAndRemoval()
+        {
+            var entity = new Entity();
+            void Check()
+            {
+                var found = new MaterialSimSystem.MaterialParts(entity);
+                Assert.AreSame(entity.GetPart<MaterialPart>(), found.Material);
+                Assert.AreSame(entity.GetPart<ThermalPart>(), found.Thermal);
+                Assert.AreSame(entity.GetPart<StatusEffectsPart>(), found.Status);
+                Assert.AreEqual(entity.HasPart<LifespanPart>(), found.HasLifespan);
+            }
+            Check();
+            entity.AddPart(new RenderPart());
+            entity.AddPart(new ThermalPart());
+            entity.AddPart(new MaterialPart());
+            entity.AddPart(new StatusEffectsPart());
+            entity.AddPart(new LifespanPart());
+            Check();
+            entity.AddPart(new MaterialPart());
+            entity.AddPart(new ThermalPart());
+            Check();
+            entity.Parts.Reverse();
+            Check();
+            entity.RemovePart(entity.GetPart<LifespanPart>());
+            entity.RemovePart(entity.GetPart<StatusEffectsPart>());
+            Check();
+        }
+
         // ========================
         // Helpers
         // ========================

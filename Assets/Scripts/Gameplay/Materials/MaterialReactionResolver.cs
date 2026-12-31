@@ -73,9 +73,10 @@ namespace CavesOfOoo.Core
                 return;
             burning?.ExtinguishIfSpent(entity);
 
-            var material = entity.GetPart<MaterialPart>();
-            var thermal = entity.GetPart<ThermalPart>();
-            bool canHaveEffects = burning != null || entity.HasPart<StatusEffectsPart>();
+            var fields = new MaterialSimSystem.MaterialParts(entity);
+            var material = fields.Material;
+            var thermal = fields.Thermal;
+            bool canHaveEffects = burning != null || fields.Status != null;
 
             for (int i = 0; i < _reactions.Count; i++)
             {

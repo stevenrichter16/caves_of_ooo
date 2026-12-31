@@ -269,8 +269,8 @@ namespace CavesOfOoo.Core
 
             // Check if fire has gone out — remove the BurningEffect directly
             if (ParentEntity != null
-                && Temperature < GetEffectiveFlameTemperature()
-                && ParentEntity.HasEffect<BurningEffect>())
+                && ParentEntity.HasEffect<BurningEffect>()
+                && Temperature < GetEffectiveFlameTemperature())
             {
                 ParentEntity.RemoveEffect<BurningEffect>();
                 ParentEntity.FireEvent("Extinguished");

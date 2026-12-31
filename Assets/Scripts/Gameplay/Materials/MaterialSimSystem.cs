@@ -13,6 +13,33 @@ namespace CavesOfOoo.Core
         /// <summary>Candidate owners inspected by the most recent material turn, before creature/activity gates.</summary>
         public static int LastCandidateCount { get; private set; }
 
+        // A lens may have hundreds of cooling pools. Read the same first
+        // matches as GetPart<T> in one pass. This is a point-in-time query,
+        // never retained across a material event or a reaction.
+        internal readonly struct MaterialParts
+        {
+            internal readonly ThermalPart Thermal;
+            internal readonly MaterialPart Material;
+            internal readonly StatusEffectsPart Status;
+            internal readonly bool HasLifespan;
+
+            internal MaterialParts(Entity entity)
+            {
+                this = default;
+                var parts = entity.Parts;
+                for (int i = 0; i < parts.Count; i++)
+                {
+                    switch (parts[i])
+                    {
+                        case ThermalPart thermal: Thermal ??= thermal; break;
+                        case MaterialPart material: Material ??= material; break;
+                        case StatusEffectsPart status: Status ??= status; break;
+                        case LifespanPart _: HasLifespan = true; break;
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Tick non-creature entities that participate in the material
         /// simulation. Burning or steam-bearing entities get a full BeginTakeAction (fuel
@@ -45,14 +72,15 @@ namespace CavesOfOoo.Core
                 {
                     var obj = candidates[i];
                     if (obj.HasTag("Creature")) continue;
-                    var status = obj.GetPart<StatusEffectsPart>();
+                    var fields = new MaterialParts(obj);
+                    var status = fields.Status;
                     if (status != null && (status.HasEffect<BurningEffect>() || status.HasEffect<SteamEffect>()))
                     { active.Add(obj); continue; }
                     if (status != null && (status.HasEffect<WetEffect>() || status.HasEffect<FrozenEffect>()
                         || status.HasEffect<AcidicEffect>() || status.HasEffect<ElectrifiedEffect>())
-                        || obj.GetPart<LifespanPart>() != null)
+                        || fields.HasLifespan)
                     { passive.Add(obj); continue; }
-                    var thermal = obj.GetPart<ThermalPart>();
+                    var thermal = fields.Thermal;
                     if (thermal != null && thermal.Temperature != thermal.AmbientTemperature)
                         passive.Add(obj);
                 }
