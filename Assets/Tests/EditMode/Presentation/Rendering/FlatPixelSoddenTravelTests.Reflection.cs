@@ -9,6 +9,74 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Overworld.14.2.0",2)]
+        [TestCase("Overworld.15.2.0",1)]
+        [TestCase("Overworld.19.2.0",2)]
+        [TestCase("Overworld.17.2.0",2)]
+        public void SoddenReflectionLightOnGrassFollowsTheDisclosedSource(string id,int height)
+        {
+            var prior=TurnManager.Active;
+            try
+            {
+                zone=Attach(id);
+                for (int u=X-3;u<=X+3;u++)
+                for (int v=Y-3;v<=Y+3;v++)
+                    Add("Grass",u,v);
+                using var paint=new Paint(world,zone);
+                var clock=new TurnManager();
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock,4570);
+                Assert.AreEqual(4570,WorldClock.CurrentTick);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                Assert.True(env.PaintingFen);
+                long Refresh(int x,int y)
+                {
+                    var dirty=new System.Collections.Generic.HashSet<int> {y*Zone.Width+x};
+                    long before=EnvironmentSpriteRenderer.Perf.CellsResolved;
+                    using (env.ShareWorksPaint(zone,null,new System.Collections.Generic.HashSet<int>()))
+                        env.PostRender(zone,Zone.Width,Zone.Height,dirty);
+                    return EnvironmentSpriteRenderer.Perf.CellsResolved-before;
+                }
+
+                Assert.AreEqual(1,Refresh(X,Y));
+                var floor=paint.GroundAt(X,Y);
+                var tree=Add("DeadTree",X,Y+height);
+                var origin=zone.GetCell(X,Y+height);
+                Assert.Greater(Refresh(X,Y+height),1);
+                Assert.NotNull(paint.BranchAt(X,Y));
+                origin.IsVisible=false;
+                Refresh(X,Y+height);
+                Assert.IsNull(paint.BranchAt(X,Y));
+                origin.IsVisible=true;
+                Refresh(X,Y+height);
+                Assert.NotNull(paint.BranchAt(X,Y));
+                Assert.True(zone.RemoveEntity(tree));
+                Refresh(X,Y+height);
+                Assert.IsNull(paint.BranchAt(X,Y));
+                var rush=Add("Reeds",X+1,Y);
+                Refresh(X+1,Y);
+                Assert.NotNull(paint.DecorationAt(X,Y));
+                Assert.True(zone.RemoveEntity(rush));
+                Refresh(X+1,Y);
+                Assert.IsNull(paint.DecorationAt(X,Y));
+                Assert.AreSame(floor,paint.GroundAt(X,Y));
+                Assert.AreEqual(1,Refresh(X,Y));
+                // A departing fire leaves no visible source to test. Its
+                // previous wear must still clear on all six receiving cells.
+                var before=new Tile[6];
+                Tile Bed(int i)=>paint.GroundAt(X+i%3-1,Y-1+i/3);
+                for (int i=0;i<before.Length;i++) before[i]=Bed(i);
+                var fire=Add("Campfire",X,Y-1);
+                Refresh(X,Y-1);
+                Assert.IsNull(paint.DecorationAt(X,Y),"Direct sun, no lamp");
+                for (int i=0;i<before.Length;i++) Assert.AreNotSame(before[i],Bed(i));
+                Assert.True(zone.RemoveEntity(fire));
+                Refresh(X,Y-1);
+                for (int i=0;i<before.Length;i++) Assert.AreSame(before[i],Bed(i),"Old hearth at "+i);
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
+        }
+
         [Test]
         public void SoddenReflectionDryingMatKeepsTheRealBasketAndHidesItsStockInFog()
         {

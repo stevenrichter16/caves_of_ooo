@@ -495,7 +495,7 @@ namespace CavesOfOoo.Rendering
             internal int? ClearPoolVolume;
             internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds, RetainedMain;
             internal Tile PoolBase;
-            internal Color PoolColor;
+            internal Color BaseGroundColor;
             internal int SurfacePattern;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
@@ -652,7 +652,7 @@ namespace CavesOfOoo.Rendering
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
                 PoolBase = mire && !result.LocalGround && !result.AmbientBackdrop ? result.GroundTile : null,
-                PoolColor = result.GroundColor,
+                BaseGroundColor = result.GroundColor,
                 PlainWet = mire &&
                     !result.PreserveRenderColorCue && !result.GroundDecorationTile,
                 NeutralDry = sand && result.GroundColor.Equals(Color.white),
@@ -1671,6 +1671,9 @@ namespace CavesOfOoo.Rendering
             _reuseSurfaceLayers = sameSurface && SurfaceReliefActive;
             bool walkingFlats = _reuseSurfaceLayers && _tintOnly!=null &&
                 _collectWorks==zone && DrawingOpenFlats;
+            bool walkingFen = _reuseSurfaceLayers && _tintOnly!=null && !shifted && PaintingFen &&
+                _activeFog==_peatWorks?.Fog && _collectWorks==zone && foliageZone==zone &&
+                _flatStateOwner && _flatStateOwner.CurrentZone==zone;
             foreach (int key in _incrScratch)
             {
                 int zx = key % Zone.Width;
@@ -1680,6 +1683,7 @@ namespace CavesOfOoo.Rendering
                 if (walkingFlats && !dirtyKeys.Contains(key) &&
                     _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
+                if (walkingFen && !dirtyKeys.Contains(key) && KeepFenTurf(zone,key,zx,zy,pos)) continue;
                 if (_reuseSurfaceLayers)
                 {
                     _staticAfflictionBodies.Remove(pos);

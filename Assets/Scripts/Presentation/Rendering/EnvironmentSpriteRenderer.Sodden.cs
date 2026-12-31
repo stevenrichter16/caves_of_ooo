@@ -25,6 +25,10 @@ namespace CavesOfOoo.Rendering
             bool dirty=true;
 
             internal bool Liquid(int index) => cells[index].r!=0;
+            // The blue channel distinguishes untouched grass from the
+            // six wear stamps cast by a mooring or a departing fire.
+            internal bool WasPlainGrass(int index)
+                => cells[index] is { r:0, g:0, b:1, a:0 };
 
             internal byte Mirror(Vector2 feet,out float weight)
             {
@@ -105,7 +109,7 @@ namespace CavesOfOoo.Rendering
             if (!_bgClaims.TryGetValue(pos,out var claim) || claim.MainTile!=receipt.PoolBase ||
                 !claim.Written || _bgTilemap.GetTile(pos)!=claim.Written ||
                 (!receipt.BareWet && claim.Written!=receipt.PoolBase)) return false;
-            claim.MainColor=_flatStateOwner.ApplyFlatLighting(receipt.PoolColor,cell.X,cell.Y);
+            claim.MainColor=_flatStateOwner.ApplyFlatLighting(receipt.BaseGroundColor,cell.X,cell.Y);
             _bgClaims[pos]=claim;
             if (!receipt.BareWet)
             {
@@ -113,6 +117,35 @@ namespace CavesOfOoo.Rendering
                 Perf.TilemapWrites++;
             }
             return true;
+        }
+
+        // A walking neighbor is included for joins, even on ground
+        // that cannot join. Only retain a previously bare, still bare
+        // receiver. Any former contact or current source gets repainted.
+        bool KeepFenTurf(Zone zone,int key,int x,int y,Vector3Int pos)
+        {
+            ref readonly var r=ref _flatPaintReceipts[key];
+            if (r.Zone!=zone || !r.AuthoredBed || r.WaterBed ||
+                zone.LastSeenTerrain[key]!=SeenTerrain.Grass) return false;
+            var c=zone.GetCell(x,y);
+            var stem=r.Owner;
+            if (r.Cell!=c || !c.IsVisible || !c.Explored || c.IsInterior || c.IsFoundation ||
+                c.Objects.Count!=1 || c.Objects[0]!=stem || c.SpatialOwners!=null || c.SpatialAnchors!=null ||
+                stem.SpatialZone!=zone || stem.IntProperties.Count!=0 || zone.GetEntityCell(stem)!=c ||
+                (zone.UpperLayout!=null && zone.GetCell(x,y,WalkLevel.Upper)!=null) ||
+                zone.TileState.Get(x,y) is { IsEmpty:false } || _contact.Cell==c || _struck.Cell==c ||
+                !FlatPixelSoddenTravelCatalog.PlainGrass(stem) || r.Render!=stem.Parts[0]) return false;
+            int slot=pos.y*Zone.Width+x;
+            var mask=windArt[slot];
+            if (!shores.WasPlainGrass(slot) || mask.r!=Grass || mask.g!=0 || mask.b!=0 || HasBranch(x,y) ||
+                !_peatWorks.OpenTurf(zone,x,y)) return false;
+            return _bgTilemap && _bgClaims.TryGetValue(pos,out var bg) && bg.Written &&
+                _bgTilemap.GetTile(pos)==bg.Written && _claims.ContainsKey(pos) &&
+                !_mainTilemap.HasTile(pos) && !_overlayTilemap.HasTile(pos) &&
+                (!_flatGroundDecorationTilemap || !_flatGroundDecorationTilemap.HasTile(pos)) &&
+                (!_flatGroundShadowTilemap || !_flatGroundShadowTilemap.HasTile(pos)) &&
+                _bgTilemap.GetColor(pos)==_flatStateOwner.ResolveFlatGroundColor(r.BaseGroundColor,x,y,true,false) &&
+                _bgTilemap.GetTransformMatrix(pos)==Matrix4x4.identity;
         }
 
         internal bool CanShiftFenLight(Zone zone) => PaintingFen && foliageZone==zone &&

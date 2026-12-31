@@ -866,6 +866,17 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        // Only a bare grass receiver can use this. Check the same
+        // disclosed sources as Paint and CastShade, including the far
+        // row of the taller snags. The cache lasts one paint pass.
+        internal bool OpenTurf(Zone zone,int x,int y)
+        {
+            for (int row=-1; row<=(copse ? 1 : 2); row++)
+            for (int dx=-1; dx<=1; dx++)
+                if (SourceAt(zone,x+dx,y+row).kind!=Source.None) return false;
+            return true;
+        }
+
         private (Source kind, float strength) SourceAt(Zone zone, int x, int y)
         {
             if ((uint)x >= Zone.Width || (uint)y >= Zone.Height) return (Source.None, 0f);
