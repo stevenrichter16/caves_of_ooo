@@ -440,6 +440,8 @@ namespace CavesOfOoo.Rendering
                 _asciiFxRenderer.DrawsDeathParticles = _entityVisualRenderer.DrawsDeathParticles;
                 _asciiFxRenderer.WaitingForMiss = (x,y) => _entityVisualRenderer.WaitingForMeleeMiss(x,y) ||
                     _envSpriteRenderer && _envSpriteRenderer.WaitingForDesertMiss(x,y);
+                _asciiFxRenderer.PairedMiss = id => _envSpriteRenderer
+                    ? _envSpriteRenderer.PairedMiss(id) : AsciiFxRenderer.BiteMiss.Unpaired;
                 _asciiFxRenderer.WaitingForStrike = id => _entityVisualRenderer.WaitingForSkillStrike(id) ||
                     _envSpriteRenderer && _envSpriteRenderer.WaitingForSecondBite(id);
                 _asciiFxRenderer.SkillReadoutBelow = _entityVisualRenderer.SkillReadoutBelow;

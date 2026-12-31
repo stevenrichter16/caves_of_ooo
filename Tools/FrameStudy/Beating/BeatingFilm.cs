@@ -241,6 +241,17 @@ public sealed partial class GroveDepthFilm
             bool due=next<t.Keys.Length && i==At(next);
             char key=due ? t.Keys[next++] : '-';
             if(contacts!=null) contacts.Frame=i;
+            // Isolated regression shot. Preserve the approach, the action
+            // queue and both real d20 rolls. Never inject damage or FX.
+            if (t.Name=="evade" && i==140*rate/Fps && Option("PAIRED_MISS")=="1")
+            {
+                var traveler=input.PlayerEntity;
+                traveler.GetStat("DV").BaseValue+=200;
+                foreach(var attacker in input.CurrentZone.GetReadOnlyEntitiesWithPart<BrainPart>())
+                    if (attacker.BlueprintName=="BrittleHound")
+                        attacker.GetPart<BrainPart>().Rng=new System.Random(17);
+                Debug.Log("[PairedMiss] Controlled dodge "+CombatSystem.GetDV(traveler));
+            }
             if(due) Operate(key);
             Press(key=='F' ? FireWalk.Cast(input.PlayerEntity) : Command(key));
             yield return null;

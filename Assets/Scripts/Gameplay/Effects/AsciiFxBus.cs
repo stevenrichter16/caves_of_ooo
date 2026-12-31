@@ -76,6 +76,9 @@ namespace CavesOfOoo.Core
         // Several impacts may be committed to the same cell in one turn.
         // Preserve their identity until presentation consumes the request.
         internal string StrikeId;
+        // The action is announced before a natural strike has a child ID.
+        // The miss and its attack pose share this outer identity.
+        internal string MissActionId;
         /// <summary>A visible lethal-at-emission receipt may briefly remain at
         /// its origin after that exact owner is removed. Never grants authority
         /// to follow a removed living owner or a replacement entity.</summary>
@@ -119,6 +122,7 @@ namespace CavesOfOoo.Core
             Number = 0;
             OriginCell = null;
             StrikeId = null;
+            MissActionId = null;
             AllowOriginOnly = false;
             LiquidContact = false;
         }
@@ -404,6 +408,8 @@ namespace CavesOfOoo.Core
             var req = Rent();
             req.Type = AsciiFxRequestType.Particle;
             req.Zone = zone;
+            if (glyph == '-' && colorString == "&y" && MeleeStrikeScope.Current.Origin == MeleeStrikeOrigin.Ordinary)
+                req.MissActionId = MeleeStrikeScope.Current.ActionId;
             // A death spray can land several cells away from the strike.
             // Capture its owner before removal, independently of its draw cell.
             if (impactTarget != null)

@@ -84,6 +84,8 @@ namespace CavesOfOoo.Rendering
         internal Func<Entity, Cell, bool> WaitingForWaterStep;
         internal Func<Entity, Cell, bool> DrawsDeathParticles;
         internal Func<int, int, bool> WaitingForMiss;
+        internal enum BiteMiss { Unpaired, Hold, Show, End }
+        internal Func<string, BiteMiss> PairedMiss;
         internal Func<string, bool> WaitingForStrike;
         internal Func<Entity, Cell, bool> SkillReadoutBelow;
 
@@ -284,13 +286,17 @@ namespace CavesOfOoo.Rendering
                     if (alert && !AlertVisible(request.X,request.Y)) break;
                     bool holdHit = request.Anchor != null &&
                         (WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId));
+                    var bite = request.MissActionId != null && PairedMiss != null
+                        ? PairedMiss(request.MissActionId) : BiteMiss.Unpaired;
+                    if (bite == BiteMiss.End) break;
                     _particles.Add(new ParticleFxInstance
                     {
                         StrikeId = request.StrikeId,
                         Alert = alert,
                         HitTarget = holdHit ? request.Anchor : null,
                         HitOrigin = holdHit ? request.OriginCell : null,
-                        HeldMiss = request.Glyph == '-' && request.ColorString == "&y" &&
+                        PairedMissId = bite == BiteMiss.Unpaired ? null : request.MissActionId,
+                        HeldMiss = bite == BiteMiss.Unpaired && request.Glyph == '-' && request.ColorString == "&y" &&
                             (WaitingForMiss?.Invoke(request.X, request.Y) == true || PendingStrike(request.StrikeId)),
                         X = request.X,
                         Y = request.Y,
@@ -969,7 +975,16 @@ namespace CavesOfOoo.Rendering
                         particle.HitTarget = null;
                         particle.HitOrigin = null;
                     }
-                    if (particle.HeldMiss)
+                    if (particle.PairedMissId != null)
+                    {
+                        var cue = PairedMiss?.Invoke(particle.PairedMissId);
+                        // A lost owner or interrupted pair cancels a queued
+                        // dash. Never reassign it to a later occupant.
+                        if (cue == BiteMiss.Hold) { particle.HeldMiss = true; continue; }
+                        if (cue != BiteMiss.Show) { _particles.RemoveAt(i); continue; }
+                        particle.HeldMiss = false;
+                    }
+                    else if (particle.HeldMiss)
                     {
                         particle.HeldMiss = WaitingForMiss?.Invoke(particle.X, particle.Y) == true || PendingStrike(particle.StrikeId);
                         if (particle.HeldMiss) continue;
@@ -1565,6 +1580,7 @@ namespace CavesOfOoo.Rendering
             public float Remaining;
             public float DelayRemaining;
             public bool IsAura, HeldMiss, Alert;
+            public string PairedMissId;
             public AuraEmitterInstance Venom;
             public string StrikeId;
             public Entity HitTarget;

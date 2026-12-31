@@ -32,7 +32,7 @@ namespace CavesOfOoo.Rendering
             internal float Age;
             internal bool Through, Landing, Pair, FirstHit, Reply;
             internal ImpactSound Sound, FirstSound;
-            internal string SecondBite;
+            internal string SecondBite, ActionId, FirstActionId;
             internal bool Before(float at,int submittedFrame)
             {
                 // UI and body passes can submit in either order.
@@ -98,6 +98,26 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
+        // Two ordinary misses share a cell and their 150 ms dashes would
+        // overlap. Lift the first at the next windup, then release the
+        // second at its own jaw closure. Always sample the body clock.
+        internal AsciiFxRenderer.BiteMiss PairedMiss(string actionId)
+        {
+            if(actionId==null)return AsciiFxRenderer.BiteMiss.Unpaired;
+            for(int i=desertStrikes.Count-1;i>=0;i--)
+            {
+                var stroke=desertStrikes[i];
+                if(!stroke.Pair || stroke.ActionId==stroke.FirstActionId)continue;
+                bool first=stroke.FirstActionId==actionId;
+                if(!first && stroke.ActionId!=actionId)continue;
+                if(!DrawingOpenFlats || !stroke.InView(foliageZone) ||
+                    first && !stroke.Before(NextBite,_bodyFrame))return AsciiFxRenderer.BiteMiss.End;
+                return stroke.Before(SnapTime+(first?0:NextBite),_bodyFrame)
+                    ? AsciiFxRenderer.BiteMiss.Hold : AsciiFxRenderer.BiteMiss.Show;
+            }
+            return AsciiFxRenderer.BiteMiss.Unpaired;
+        }
+
         internal bool WaitingForSecondBite(string id)
         {
             if(id==null)return false;
@@ -137,7 +157,8 @@ namespace CavesOfOoo.Rendering
             var from=zone.GetEntityCell(actor);
             var to=zone.GetEntityCell(target);
             if(from==null || to==null || from==to || Mathf.Abs(to.X-from.X)>1 || Mathf.Abs(to.Y-from.Y)>1) return;
-            var stroke=new DesertStrike { Actor=actor, Target=target, From=from, To=to, Age=-1 };
+            var stroke=new DesertStrike { Actor=actor, Target=target, From=from, To=to, Age=-1,
+                ActionId=MeleeStrikeScope.Current.ActionId };
             if(!stroke.InView(zone)) return;
             for(int i=desertStrikes.Count-1;i>=0;i--)
             {
@@ -147,6 +168,7 @@ namespace CavesOfOoo.Rendering
                     && prior.From==from && prior.To==to)
                 {
                     stroke.Pair=true;
+                    stroke.FirstActionId=prior.ActionId;
                     stroke.FirstHit=prior.Through;
                     stroke.FirstSound=prior.Sound;
                 }

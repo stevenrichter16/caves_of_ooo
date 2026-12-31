@@ -454,10 +454,27 @@ namespace CavesOfOoo.Tests
 
         [Test]
         public void PairedBitesUseTheClearSideAndReleaseOnlyTheirOwnNumbers()
+            => CheckPair("BrittleHound",true,true);
+
+        [TestCase("BrittleHound",false,false)]
+        [TestCase("BrittleHound",false,true)]
+        [TestCase("BrittleHound",true,false)]
+        [TestCase("SunStriker",false,false)]
+        [TestCase("SunStriker",false,true)]
+        [TestCase("SunStriker",true,false)]
+        [TestCase("SunStriker",true,true)]
+        public void PairedBitesReportEachOutcomeAtItsOwnClosure(string species,bool firstHit,bool secondHit)
+            => CheckPair(species,firstHit,secondHit);
+
+        [Test]
+        public void LostAttackerCancelsBothMissesBeforeTheSecondBite()
+            => CheckPair("BrittleHound",false,false,true);
+
+        void CheckPair(string species,bool firstHit,bool secondHit,bool hide=false)
         {
             Add("Sand");
             Add("Sand",X,Y-1);
-            var actor=Add("BrittleHound",X,Y-1);
+            var actor=Add(species,X,Y-1);
             var target=Add("Player");
             var weapon=CavesOfOoo.Core.Anatomy.NaturalWeaponFactory.Create(actor.GetProperty("NaturalWeapon"));
             using var paint=new Paint(world,zone);
@@ -479,6 +496,8 @@ namespace CavesOfOoo.Tests
                 fx.CompactReadouts=true;
                 fx.WaitingForContact=env.WaitingForDesertImpact;
                 fx.WaitingForStrike=env.WaitingForSecondBite;
+                fx.WaitingForMiss=env.WaitingForDesertMiss;
+                fx.PairedMiss=env.PairedMiss;
                 Tile Label(int y)=>map.GetTile<Tile>(new Vector3Int(X,Zone.Height-1-y,0));
                 void Advance(float delta)
                 {
@@ -486,32 +505,56 @@ namespace CavesOfOoo.Tests
                     Write(env,"_bodyFrame",Time.frameCount);
                     fx.Update(delta);
                 }
-                string Snap(int amount)
+                string Snap(bool hit,int amount)
                 {
-                    var strike=MeleeStrikeProvenance.Action(MeleeStrikeOrigin.Ordinary).Child(MeleeStrikeOrigin.Ordinary);
-                    using var scope=new MeleeStrikeScope(strike);
+                    // Match PerformMeleeAttackCore's outer action, followed by
+                    // PerformSingleAttack's child scope for hit or miss.
+                    using var action=MeleeStrikeScope.BeginAction(MeleeStrikeOrigin.Ordinary);
                     EntityVisualHooks.EmitAttack(actor,target,zone);
-                    EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
-                    AsciiFxBus.EmitFloatingNumber(zone,target,amount,"&R");
+                    var strike=MeleeStrikeScope.Current.Child(MeleeStrikeOrigin.Ordinary);
+                    using var scope=new MeleeStrikeScope(strike);
+                    if(hit)
+                    {
+                        EntityVisualHooks.EmitWeaponHit(actor,target,zone,weapon,false);
+                        AsciiFxBus.EmitFloatingNumber(zone,target,amount,"&R");
+                    }
+                    else AsciiFxBus.EmitParticle(zone,X,Y,'-', "&y",.15f);
                     return strike.StrikeId;
                 }
-                string first=Snap(5),second=Snap(13);
+                string first=Snap(firstHit,5),second=Snap(secondHit,13);
                 Advance(0);
                 Assert.IsFalse(env.WaitingForSecondBite(first));
-                Assert.IsTrue(env.WaitingForSecondBite(second));
+                Assert.AreEqual(secondHit,env.WaitingForSecondBite(second));
                 Assert.IsNull(Label(Y+1));
+                Assert.IsNull(Label(Y));
                 Advance(.043f);
                 Assert.IsNull(Label(Y-1));
-                Assert.AreEqual("5",Label(Y+1)?.name);
+                Assert.AreEqual(firstHit ? "5" : null,Label(Y+1)?.name);
+                Assert.AreEqual(firstHit ? null : "Miss",Label(Y)?.name);
                 Assert.IsNull(Label(Y+2));
+                if(hide)
+                {
+                    zone.GetCell(X,Y-1).IsVisible=false;
+                    Advance(.01f);
+                    Assert.IsNull(Label(Y));
+                    zone.GetCell(X,Y-1).IsVisible=true;
+                    Advance(.12f);
+                    Assert.IsNull(Label(Y));
+                    Assert.Zero(fx.ActiveParticleCount);
+                    return;
+                }
                 Advance(.085f);
+                Assert.IsNull(Label(Y),"Clear the first dash during the second windup.");
                 Assert.IsNull(Label(Y+2));
+                Assert.AreEqual(firstHit ? "5" : null,Label(Y+1)?.name);
                 Advance(.036f);
                 Assert.IsFalse(env.WaitingForSecondBite(second));
-                Assert.AreEqual("13",Label(Y+2)?.name);
-                Assert.AreEqual("5",Label(Y+1)?.name);
+                Assert.AreEqual(secondHit ? null : "Miss",Label(Y)?.name);
+                Assert.AreEqual(firstHit ? "5" : secondHit ? "13" : null,Label(Y+1)?.name);
+                Assert.AreEqual(firstHit && secondHit ? "13" : null,Label(Y+2)?.name);
                 zone.GetCell(X,Y).IsVisible=false;
                 Advance(.01f);
+                Assert.IsNull(Label(Y));
                 Assert.IsNull(Label(Y+1));
                 Assert.IsNull(Label(Y+2));
             }
