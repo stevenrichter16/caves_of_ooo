@@ -99,6 +99,7 @@ namespace CavesOfOoo.Rendering
         internal void CheckGroveChanges(Zone zone, ZoneRenderer renderer)
         {
             if (!grove || zone!=glade) return;
+            CheckListeners(zone,renderer);
             if (bellTree != null)
             {
                 var cell = zone.GetEntityCell(bellTree);
@@ -365,7 +366,7 @@ namespace CavesOfOoo.Rendering
                 case "Bush":
                     return PeatWorksPalette.Fern+v;
                 case "ChoirTendril":
-                    return Speaker(inWater);
+                    return Speaker(owner,inWater);
                 case "SteamVent":
                     return PeatWorksPalette.FenVent+(v&1);
                 case "ChoirIronVein":

@@ -145,7 +145,8 @@ namespace CavesOfOoo.Rendering
                 tile=GroveMotion(slot,4,index==ShopForge?5f:3f);
             else if (index==HearthMoss)
                 tile=GroveMotion(slot,3,1.5f);
-            else if (index==Voice || index==Voice+VoiceFrames || index==Listener || index==Listener+VoiceFrames)
+            else if (index==Voice || index==Voice+VoiceFrames
+                || index>=Listener && index<LivingEnd && (index-Listener)%VoiceFrames==0)
                 tile=GroveMotion(slot,VoiceFrames,3f);
             else if (index>=Pillar && index<ColdPillar || index>=Pipe && index<PipeEnd)
                 tile=GroveMotion(slot,PulseFrames,3f);

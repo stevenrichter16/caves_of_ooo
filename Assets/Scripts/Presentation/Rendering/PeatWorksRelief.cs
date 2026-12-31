@@ -77,6 +77,7 @@ namespace CavesOfOoo.Rendering
             markedTree = default;
             if (!full) return;
             bellTree = null;
+            listeners.Clear();
             mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
             if (step == Step) return;
@@ -230,7 +231,7 @@ namespace CavesOfOoo.Rendering
             "CompostRow" or "CompostCache" when grove && e.SpatialZone is { HasLoamyard:true } plot &&
                 plot.GetEntityCell(e) is {Level:WalkLevel.Upper} row
                 => At(BedFrame(row.X,row.Y,ArchwayArt.BedLinks(plot,row),e.BlueprintName=="CompostCache")),
-            "ChoirTendril" => At(Speaker(false)),
+            "ChoirTendril" => At(Speaker(e,false)),
             "GroveRedGrowth" => At(PeatWorksPalette.RedFruit),
             "Player" => At(PeatWorksPalette.Traveler),
             "SariSnake" => At(PeatWorksPalette.Snake),
@@ -933,16 +934,26 @@ namespace CavesOfOoo.Rendering
 
         internal Sprite ResidentPortrait(Zone zone,Entity owner,int x,int y,FlatPixelGreyboxCatalog catalog)
         {
-            if (!Supports(zone) || owner==null || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (!Supports(zone) || owner==null) return null;
+            if (owner.BlueprintName=="ChoirTendril" && LivingWood)
+                return SpeakerPortrait(zone,owner,x,y);
+            if (!ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             if (zone.ZoneID==LampwellMouth && LampwellBody(zone,x,y,owner) is int lamp)
                 return At(lamp).sprite;
             if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int town)
                 return At(town).sprite;
             if (grove && zone==glade && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
                 && catalog.TryResolvePresentation(zone,x,y,out var subject)
-                && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner))
-                && GrovePlant(zone,x,y,owner,subject.GroundTile is FlatPixelGrovelandsMaterialsCatalog.FenTile) is int plant)
-                return At(plant).sprite;
+                && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner)))
+            {
+                if (subject.NativeForeground && owner.BlueprintName is "Mosshulk" or "Shambler")
+                {
+                    var creature=GroveCreature(zone,owner,subject.ForegroundTile);
+                    if (creature && creature!=subject.ForegroundTile) return creature.sprite;
+                }
+                if (GrovePlant(zone,x,y,owner,subject.GroundTile is FlatPixelGrovelandsMaterialsCatalog.FenTile) is int plant)
+                    return At(plant).sprite;
+            }
             if (FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone))
             {
                 if ((owner.BlueprintName is "BrinePool" or "PeatBog") && FieldPool(zone,x,y,owner) is int pool)
