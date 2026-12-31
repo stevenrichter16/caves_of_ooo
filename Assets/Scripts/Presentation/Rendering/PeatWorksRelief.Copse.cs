@@ -25,14 +25,22 @@ namespace CavesOfOoo.Rendering
             => id!=null && id!=OilCut && id!=Spivenor && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id)==Formation.DrownedCopse;
 
-        // Keep a run of neighboring roots from repeating a silhouette.
-        // The stride around the twelve forms changes by row. It is
-        // independent of which neighboring trees still stand or are seen.
-        internal static int BoleShape(int x,int y)
-            => (x*((y&1)==0 ? 5 : 7)+7*y+Pattern(y,17))%PeatWorksPalette.BoleCount;
+        // Scatter leaves two cells clear around each trunk. Run four
+        // plots of 3x3 across by three down, slipping one column west
+        // per band. Start a fresh band at the additional low lane (y=10).
+        // Use the next digit of the zone hash after the formation roll.
+        // Neither a neighboring felling nor a sight change rerolls a tree.
+        internal static int BoleShape(string zoneID,int x,int y)
+        {
+            const int count=PeatWorksPalette.BoleCount;
+            int offset=FormationSelector.StableIndex(zoneID,count*count)/count;
+            int band=(y+2)/3;
+            int plot=(x+band)/3+4*band;
+            return (5*plot+offset)%count;
+        }
 
-        static int Wood(int x,int y)
-            => PeatWorksPalette.Bole + BoleShape(x,y)*6;
+        static int Wood(Zone zone,int x,int y)
+            => PeatWorksPalette.Bole + BoleShape(zone.ZoneID,x,y)*6;
 
         bool ForestWater(Zone zone,int x,int y,ref Tile ground)
         {
@@ -125,7 +133,7 @@ namespace CavesOfOoo.Rendering
             if (FerryBody(owner) is int prop) return prop;
             if (HasBeam(owner)) return PeatWorksPalette.Beam;
             if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner))
-                return IsCopse(zone.ZoneID) ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root;
+                return IsCopse(zone.ZoneID) ? Wood(zone,x,y)+4 : Snag(x,y)+PeatWorksPalette.Root;
             if (owner.BlueprintName=="AcidPool" && AcidAt(zone,x,y)) return AcidFrame(zone,x,y);
             return CopseFrog(owner);
         }

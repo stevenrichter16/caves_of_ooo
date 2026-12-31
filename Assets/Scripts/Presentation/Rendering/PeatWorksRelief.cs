@@ -674,7 +674,7 @@ namespace CavesOfOoo.Rendering
                         }
                         break;
                     case "DeadTree":
-                        front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
+                        front = At(copse ? Wood(zone,x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
                         break;
                     case "Player" when PlainForm(flat.Owner, "@"): front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
@@ -724,7 +724,7 @@ namespace CavesOfOoo.Rendering
                     var kind=SourceAt(zone,tx,ty).kind;
                     if (kind==Source.Tree)
                     {
-                        ForegroundBranch=At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
+                        ForegroundBranch=At((copse ? Wood(zone,tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
                         if (!copse && row==1)
                         {
                             int band=Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx;
@@ -741,7 +741,7 @@ namespace CavesOfOoo.Rendering
                     {
                         // Two of the drowned silhouettes end below the
                         // waterline cell's upper edge. Leave those bare.
-                        if (!copse || BoleShape(tx,ty) is not (0 or 7))
+                        if (!copse || BoleShape(zone.ZoneID,tx,ty) is not (0 or 7))
                             WatchRow=1;
                     }
                     break;

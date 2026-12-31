@@ -10,6 +10,47 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [Test]
+        public void SoddenReflectionEachCopseCrownHasItsOwnSpaceAndKeepsTheRootInOneCell()
+        {
+            const int count=PeatWorksPalette.BoleCount;
+            const string copse="Overworld.15.2.0";
+            var shapes=new bool[count];
+            for(int y=0;y<9;y+=3)
+            for(int x=0;x<12;x+=3)
+            {
+                int v=PeatWorksRelief.BoleShape(copse,x,y);
+                Assert.That(v,Is.InRange(0,count-1));
+                Assert.False(shapes[v]);
+                shapes[v]=true;
+            }
+            var page=Resources.Load<Texture2D>("SoddenSnags");
+            Assert.AreEqual((48*count,48),(page.width,page.height));
+            Assert.AreEqual(FilterMode.Point,page.filterMode);
+            Assert.AreEqual(1,page.mipmapCount);
+            var cells=page.GetPixels32();
+            for(int i=0;i<count;i++)
+            {
+                int above=0,below=0;
+                for(int y=0;y<48;y++)
+                for(int x=0;x<48;x++)
+                {
+                    byte a=cells[y*page.width+48*i+x].a;
+                    if (a==0) continue;
+                    Assert.AreEqual(255,a);
+                    Assert.Less(y,47,"A root outline wrapped onto the sky.");
+                    if (y>=24) above++;
+                    else
+                    {
+                        Assert.That(x,Is.InRange(16,31));
+                        below++;
+                    }
+                }
+                Assert.Positive(below);
+                Assert.AreEqual(i is 0 or 7,above==0,"Only the short forms must leave the upper row clear.");
+            }
+        }
+
+        [Test]
         public void SoddenReflectionBorrowsTheSameDeathFrameInBothLights()
         {
             using var palette=new PeatWorksPalette();
@@ -174,11 +215,37 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(2,cells[slot].r);
             int branch=PeatWorksPalette.LocalFrame(original.sprite.rect)-PeatWorksPalette.Bole;
             Assert.AreEqual(32+branch,cells[slot].b);
+            Assert.AreEqual(1+branch/6,cells[slot-Zone.Width].g);
+            // The two side slices can be lost independently. The shader
+            // checks the lower (source of the root's column) and the upper
+            // (actual projected pixels). Do not permit a stale permission.
+            foreach(int side in new[]{-1,1})
+            {
+                int bottom=slot+side-Zone.Width;
+                Assert.AreEqual(32+branch+side,cells[slot+side].b);
+                Assert.AreEqual(32+branch+side+3,cells[bottom].b);
+                var neighbor=zone.GetCell(x+side,y);
+                neighbor.IsVisible=false;
+                paint.Dirty(x+side,y);
+                paint.Step();
+                Assert.Zero(cells[slot+side].b);
+                Assert.Zero(cells[slot+side].r);
+                Assert.AreEqual(32+branch,cells[slot].b);
+                neighbor.IsVisible=true;
+                paint.Dirty(x+side,y);
+                paint.Step();
+                Assert.AreEqual(32+branch+side,cells[slot+side].b);
+            }
             tree.IsVisible=false;
             paint.Dirty(x,y+1);
             paint.Step();
             Assert.IsNull(paint.BranchAt(x,y));
-            Assert.Less(cells[slot].b,32);
+            for(int i=-1;i<=1;i++)
+            {
+                Assert.Less(cells[slot+i].b,32);
+                Assert.Less(cells[slot+i-Zone.Width].b,32);
+            }
+            Assert.Zero(cells[slot-Zone.Width].g);
             tree.IsVisible=true;
             paint.Dirty(x,y+1);
             paint.Step();

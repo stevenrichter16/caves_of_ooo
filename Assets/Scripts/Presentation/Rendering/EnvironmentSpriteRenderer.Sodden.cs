@@ -171,7 +171,7 @@ namespace CavesOfOoo.Rendering
             }
             if (!flat.NativeForeground || flat.Owner==null) return;
             if (trunk && shores.Origin.z==1 && flat.Owner.BlueprintName=="DeadTree")
-                mark.g=(byte)(1+PeatWorksRelief.BoleShape(x,y));
+                mark.g=(byte)(1+PeatWorksRelief.BoleShape(zone.ZoneID,x,y));
             else if (flat.Owner.BlueprintName=="Reeds" && plants.g==Rush) mark.g=16;
             else if (flat.Owner.BlueprintName=="PeatBank") mark.g=17;
             else if (flat.Owner.BlueprintName=="Duckboard") mark.g=18;

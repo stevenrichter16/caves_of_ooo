@@ -81,34 +81,60 @@ half PassingWings(float2 world,float lift,float stroke,half wake)
     return (frame<48 ? shading.r : frame<96 ? shading.g : shading.b)*(1-.96*saturate(wake));
 }
 
-// Reflect actual boughs rather than drawing another stump a tile below.
-// At each receiving pixel the source is above, on the same bank of water.
-// A disclosed root can project into the first row. A second row must join.
+// A wet cell under a branch remembers its slice. Resolve the nearest
+// root on that side of the water, then check the projected source again:
+// wave displacement can move the sample into a different crown slice.
+bool BoleColumn(float4 stamp)
+{
+    return (stamp.g>=1 && stamp.g<=12) || (stamp.b>=32 && fmod(stamp.b-32,6)>=3);
+}
+
 half3 ReturnBough(half3 c, float2 cell,float2 uv,float sway,half wake,float4 n)
 {
+    // The mask clamps at its edges. Never let the final row cast
+    // an image of itself into its own cell.
+    float rows=_Plants_TexelSize.w-1-cell.y;
+    if (n.r!=2 || rows<1) return c;
     float reach=27.5-uv.y;
     float row=1;
-    float4 trunk=n;
-    if (trunk.r!=2) return c;
-    if (trunk.g==0 || trunk.g>12)
+    if (!BoleColumn(n))
     {
-        if (reach>12) return c;
-        trunk=FenAt(cell+float2(0,2));
+        if (reach>12 || rows<2) return c;
+        n=FenAt(cell+float2(0,2));
+        if (n.r!=2 || !BoleColumn(n)) return c;
         row=2;
         reach+=24;
     }
-    if (trunk.g<1 || trunk.g>12 || trunk.r!=2) return c;
+
+    float v=n.g-1;
+    float column=1;
+    if (v<0 || v>=12)
+    {
+        // An empty lower side slice locates the visible root. A break
+        // in the water or loss of sight on either side stops the echo.
+        v=floor((n.b-32)/6);
+        column=n.b-32-6*v-3;
+        float4 root=FenAt(cell+float2(1-column,row));
+        if (root.r!=2 || root.g!=v+1) return c;
+    }
     float depth=reach*1.33;
-    // The crown itself may have disappeared behind a sight boundary.
-    if (depth>20 && FenAt(cell+float2(0,row+1)).r==0 && FenAt(cell+float2(0,row+1)).b==0)
-        return c;
     float strength=smoothstep(.8,18,reach);
-    float2 q=float2(16+uv.x+sway*strength+5*wake,3+depth+sway*.9);
-    if (q.y>47) return c;
+    float2 q=float2(16*column+uv.x+sway*strength+5*wake,3+depth+sway*.9);
+    if (q.y>=48 || q.x<0 || q.x>=48) return c;
+    if (q.y>=24)
+    {
+        float part=floor(q.x/16);
+        float2 source=cell+float2(part-column,row+1);
+        if (rows<=row || source.x<0 || source.x>=_Plants_TexelSize.z) return c;
+        float4 crown=FenAt(source);
+        bool slice=crown.r==2 && crown.b==32+6*v+part;
+        bool bank=part==1 && crown.r==0 && crown.b==1;
+        if (!slice && !bank) return c;
+    }
     half4 echo=SAMPLE_TEXTURE2D(_FenSnags,sampler_FenSnags,
-                                 (floor(q)+float2(48*(trunk.g-1)+.5,.5))/float2(576,48));
+                                 (floor(q)+float2(48*v+.5,.5))/float2(576,48));
     half3 ink=half3(.024,.057,.078)+echo.rgb*.135;
-    return lerp(c,ink,echo.a*(1-.43*strength)*(1-smoothstep(29,46,depth))*(1-.85*saturate(wake)));
+    return lerp(c,ink,echo.a*(1-.37*strength)*(1-smoothstep(32,46,depth))*(1-.85*saturate(wake)));
 }
 
 // Boughs part locally for the viewer. Keep a contact ring behind
