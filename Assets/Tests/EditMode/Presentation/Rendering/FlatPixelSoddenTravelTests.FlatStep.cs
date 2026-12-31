@@ -157,6 +157,49 @@ namespace CavesOfOoo.Tests
 
         [TestCase(false)]
         [TestCase(true)]
+        public void FlatStepFenSightKeepsSoftFogBesideAPlainFloor(bool queriedSight)
+        {
+            zone=Attach("Overworld.15.2.0");
+            const int radius=4, left=X-radius, right=X+radius+1;
+            for (int y=Y-radius-1;y<=Y+radius+1;y++)
+            for (int x=left-1;x<=right+1;x++) Add("Grass",x,y);
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            var player=Add("Player");
+            Add("Reeds",right-1,Y);
+            var water=Add("MirePool",left+1,Y);
+            water.GetPart<TileStateSourcePart>().Seed(zone,left+1,Y);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=radius;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            byte[] Fog()=>((PeatWorksFog)Read(env,"_activeFog")).Veil.GetRawTextureData();
+            object Sample(int x)=>(paint.GroundAt(x,Y),paint.At(x,Y),paint.MarkAt(x,Y),
+                paint.BranchAt(x,Y),paint.DecorationAt(x,Y));
+            object[] Snapshot()=>new[]{Sample(left),Sample(left+1),Sample(right-1),Sample(right)};
+            foreach (int dx in new[]{1,-1})
+            {
+                long full=Perf.FullPasses;
+                byte[] prior=Fog();
+                Assert.True(MovementSystem.TryMove(player,zone,dx,0));
+                if (queriedSight) FieldOfView.Compute(zone,zone.GetEntityCell(player).X,Y,radius);
+                paint.Step();
+                Assert.AreEqual(full,Perf.FullPasses);
+                var walked=Snapshot();
+                byte[] fog=Fog();
+                Assert.AreEqual(dx>0,zone.GetCell(right,Y).IsVisible);
+                Assert.AreEqual(dx<0,zone.GetCell(left,Y).IsVisible);
+                Assert.False(System.Linq.Enumerable.SequenceEqual(prior,fog));
+                renderer.MarkDirty();
+                paint.Step();
+                CollectionAssert.AreEqual(walked,Snapshot());
+                Assert.True(System.Linq.Enumerable.SequenceEqual(fog,Fog()),"All nine samples of the sight edge");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
         public void FlatStepFenFootfallDistinguishesALoneBodyAndAnIndependentChange(bool flooded)
         {
             zone=Attach("Overworld.15.2.0");
