@@ -26,6 +26,26 @@ namespace CavesOfOoo.Rendering
 
             internal bool Liquid(int index) => cells[index].r!=0;
 
+            internal byte Mirror(Vector2 feet,out float weight)
+            {
+                weight=0;
+                int x=Mathf.FloorToInt(feet.x/16);
+                int y=Mathf.FloorToInt((feet.y+3)/24);
+                if ((uint)x>=Zone.Width || (uint)y>=Zone.Height) return 0;
+                int k=y*Zone.Width+x;
+                byte water=cells[k].r;
+                if (water is not (1 or 2)) return 0;
+                // Lose the gold over the last few moving pixels instead
+                // of switching the whole inverted hood off at the bank.
+                float u=feet.x-16*x, v=feet.y+3-24*y, distance=1;
+                if (x==0 || water!=cells[k-1].r) distance=Mathf.Min(distance,u/7);
+                if (x==Zone.Width-1 || water!=cells[k+1].r) distance=Mathf.Min(distance,(16-u)/7);
+                if (y==0 || water!=cells[k-Zone.Width].r) distance=Mathf.Min(distance,v/10);
+                if (y==Zone.Height-1 || water!=cells[k+Zone.Width].r) distance=Mathf.Min(distance,(24-v)/10);
+                weight=Mathf.SmoothStep(0,1,distance);
+                return water;
+            }
+
             internal void Clear()
             {
                 System.Array.Clear(cells,0,cells.Length);
@@ -132,6 +152,13 @@ namespace CavesOfOoo.Rendering
             else if (shores.Origin.z==1 && plants.r==WaterSurface && _peatWorks.Flood
                 && !flat.RepresentedAcid) mark.r=2;
             mark.b=bare ? (byte)1 : _peatWorks.FenTurf;
+            // In open water this channel is free. Record the actual front
+            // slice that survived composition, not a neighboring tree guess.
+            if (mark.r==2 && branchHere && branchHere.sprite is { } branch)
+            {
+                int slice=PeatWorksPalette.LocalFrame(branch.rect)-PeatWorksPalette.Bole;
+                if ((uint)slice<6*PeatWorksPalette.BoleCount) mark.b=(byte)(32+slice);
+            }
             if (zone.UpperLayout!=null && zone.GetCell(x,y,WalkLevel.Upper) is { IsVisible:true,Explored:true }
                 && (zone.HasCauseway || zone.HasCopseWalk) &&
                 zone.UpperLayout.TrySupport(x,y,out var support) && support==UpperSupport.Span)
@@ -146,6 +173,44 @@ namespace CavesOfOoo.Rendering
             else if (flat.Owner.BlueprintName=="Reeds" && plants.g==Rush) mark.g=16;
             else if (flat.Owner.BlueprintName=="PeatBank") mark.g=17;
             else if (flat.Owner.BlueprintName=="Duckboard") mark.g=18;
+        }
+
+        // A reflection borrows the actual displayed body and current pose.
+        // Map a native pixel at the waterline back into that sprite's rect,
+        // including mirroring, pivot, stride lift and reaction transforms.
+        // No second view, camera, texture upload or animation clock.
+        readonly struct FenPose
+        {
+            internal readonly Texture2D Page;
+            internal readonly Vector4 Plane, Rect, Across, Up;
+
+            internal FenPose(Transform grid,SpriteRenderer body,Sprite sprite,Vector2 feet,byte liquid,float weight)
+            {
+                Page=sprite.texture;
+                var rect=sprite.rect;
+                Rect=new Vector4(rect.x,rect.y,rect.width,rect.height);
+                Plane=new Vector4(feet.x,feet.y+3,liquid,body.color.a*weight);
+                Matrix4x4 pose=body.transform.worldToLocalMatrix * grid.localToWorldMatrix;
+                var sole=pose.MultiplyPoint3x4(new Vector3(Plane.x,Plane.y,0)/16);
+                float sx=body.flipX ? -sprite.pixelsPerUnit : sprite.pixelsPerUnit;
+                float sy=body.flipY ? -sprite.pixelsPerUnit : sprite.pixelsPerUnit;
+                var pivot=sprite.pivot;
+                Across=new Vector4(pose.m00*sx/16,pose.m01*sx/16,sole.x*sx+pivot.x,1f/Page.width);
+                Up=new Vector4(pose.m10*sy/16,pose.m11*sy/16,sole.y*sy+pivot.y,1f/Page.height);
+            }
+        }
+
+        void ReflectTraveler(Zone zone,Entity player,AnimatedEntityRenderer actors,Vector2 feet,bool grounded)
+        {
+            FenPose pose=default;
+            float weight=0;
+            byte water=grounded ? shores.Mirror(feet,out weight) : (byte)0;
+            if (water!=0 && actors && !player.HasTag("Flying") &&
+                actors.NearbyBody(zone,player) is { } body &&
+                body.sprite is { packed:false } sprite && sprite.texture)
+                pose=new FenPose(_overlayTilemap.transform.parent,body,sprite,feet,water,weight);
+            turfWind.Mirror(in pose);
+            plantWind.Mirror(in pose);
         }
 
         // Both materials use the same continuous motion. Fog, actors, trees,

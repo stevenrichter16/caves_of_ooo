@@ -10,6 +10,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         [HideInInspector] _FenFlight ("Wings in reflection", 2D) = "black" {}
         [HideInInspector] _FenBank ("Disclosed shores", 2D) = "black" {}
         [HideInInspector] _FenWeather ("Inverted sky", 2D) = "black" {}
+        [HideInInspector] _FenWalker ("Traveling reflection", 2D) = "black" {}
         [HideInInspector] _FenSnags ("Drowned timber", 2D) = "black" {}
         [HideInInspector] _FenOrigin ("Ground, formation, rain", Vector) = (0,0,0,0)
         [HideInInspector] _FenSky ("Night, evening, drift", Vector) = (0,0,0,0)
@@ -53,6 +54,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             SAMPLER(sampler_FenFlight);
             TEXTURE2D(_FenBank);
             SAMPLER(sampler_FenBank);
+            TEXTURE2D(_FenWalker);
             TEXTURE2D(_FenSnags);
             SAMPLER(sampler_FenSnags);
             TEXTURE2D(_FenWeather);
@@ -70,6 +72,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4 _SaltToSand, _WaterToSalt;
                 float4 _FenOrigin, _FenSky;
+                float4 _FenPlane, _FenRect, _FenAcross, _FenUp;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;

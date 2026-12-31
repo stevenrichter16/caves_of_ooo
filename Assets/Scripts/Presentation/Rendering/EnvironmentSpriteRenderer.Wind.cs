@@ -147,10 +147,28 @@ namespace CavesOfOoo.Rendering
             static readonly int FenOrigin=Shader.PropertyToID("_FenOrigin");
             static readonly int FenSky=Shader.PropertyToID("_FenSky");
 
+            static readonly int FenWalker=Shader.PropertyToID("_FenWalker");
+            static readonly int FenPlane=Shader.PropertyToID("_FenPlane");
+            static readonly int FenRect=Shader.PropertyToID("_FenRect");
+            static readonly int FenAcross=Shader.PropertyToID("_FenAcross");
+            static readonly int FenUp=Shader.PropertyToID("_FenUp");
+            FenPose reflected;
+
+            internal void Mirror(in FenPose pose)
+            {
+                if (reflected.Plane.z==0 && pose.Plane.z==0 || !view || !material) return;
+                if (!ReferenceEquals(reflected.Page,pose.Page)) material.SetTexture(FenWalker,pose.Page);
+                if (reflected.Plane!=pose.Plane) material.SetVector(FenPlane,pose.Plane);
+                if (reflected.Rect!=pose.Rect) material.SetVector(FenRect,pose.Rect);
+                if (reflected.Across!=pose.Across) material.SetVector(FenAcross,pose.Across);
+                if (reflected.Up!=pose.Up) material.SetVector(FenUp,pose.Up);
+                reflected=pose;
+            }
+
             internal void Bank(FenSurface fen)
             {
                 if (!view || !material) return;
-                if (fen==null) { material.SetVector(FenOrigin,Vector4.zero); return; }
+                if (fen==null) { Mirror(default); material.SetVector(FenOrigin,Vector4.zero); return; }
                 material.SetTexture(FenBank,fen.Bank);
                 material.SetTexture(FenWeather,fen.Weather);
                 material.SetTexture(FenSnags,fen.Snags);
@@ -196,6 +214,7 @@ namespace CavesOfOoo.Rendering
 
             internal void Hide()
             {
+                if (reflected.Plane.z!=0) Mirror(default);
                 if (nearLeaves && view) view.gameObject.SetActive(false);
                 if (view && material && view.sharedMaterial == material) view.sharedMaterial = original;
                 view = null;

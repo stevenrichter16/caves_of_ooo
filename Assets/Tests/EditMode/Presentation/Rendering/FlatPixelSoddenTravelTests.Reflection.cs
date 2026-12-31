@@ -136,6 +136,61 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenReflectionBreaksAtTheBankAndUsesOnlyTheDisclosedBough()
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone("Overworld.15.2.0");
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            foreach(var c in zone.UpperCells) c.IsVisible=c.Explored=true;
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var surface=Read(env,"shores");
+            var cells=(Color32[])Read(surface,"cells");
+            var test=surface.GetType().GetMethod("Mirror",I);
+            (byte liquid,float weight) At(int x,int y,float u,float v)
+            {
+                var boot=new Vector2(x*16+u,(Zone.Height-1-y)*24+v-3);
+                object[] args={boot,0f};
+                byte water=(byte)test.Invoke(surface,args);
+                return (water,(float)args[1]);
+            }
+            var center=At(28,14,8,12);
+            var upper=At(28,14,8,20);
+            Assert.AreEqual((2,1f),((int)center.liquid,center.weight));
+            Assert.AreEqual(2,upper.liquid);
+            Assert.That(upper.weight,Is.InRange(.01f,.65f));
+            Assert.Zero(At(28,13,8,1).liquid);
+            Assert.Zero(At(-1,13,8,1).liquid);
+            Assert.Zero(At(28,Zone.Height,8,1).liquid);
+            // On the eastbound walk the boot passes directly behind
+            // the split trunk. The dry crown is one row north of its foot.
+            const int x=30,y=16;
+            var tree=zone.GetCell(x,y+1);
+            int slot=(Zone.Height-1-y)*Zone.Width+x;
+            var original=paint.BranchAt(x,y);
+            Assert.True(original);
+            Assert.AreEqual(2,cells[slot].r);
+            int branch=PeatWorksPalette.LocalFrame(original.sprite.rect)-PeatWorksPalette.Bole;
+            Assert.AreEqual(32+branch,cells[slot].b);
+            tree.IsVisible=false;
+            paint.Dirty(x,y+1);
+            paint.Step();
+            Assert.IsNull(paint.BranchAt(x,y));
+            Assert.Less(cells[slot].b,32);
+            tree.IsVisible=true;
+            paint.Dirty(x,y+1);
+            paint.Step();
+            Assert.AreEqual(32+branch,cells[slot].b);
+            zone.GetCell(x,y).IsVisible=false;
+            paint.Dirty(x,y);
+            paint.Step();
+            Assert.Zero(At(x,y,8,12).liquid);
+            Assert.Zero(cells[slot].b);
+        }
+
+        [Test]
         public void SoddenReflectionRechecksTheActualSourceAtEveryRenewal()
         {
             zone=Attach("Overworld.19.2.0");

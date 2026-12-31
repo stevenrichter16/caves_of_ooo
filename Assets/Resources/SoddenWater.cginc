@@ -92,6 +92,46 @@ half3 ReturnBough(half3 c, float2 cell,float2 uv,float sway,half wake,float4 n)
     return lerp(c,ink,echo.a*(1-.43*strength)*(1-smoothstep(29,46,depth))*(1-.85*saturate(wake)));
 }
 
+// Boughs part locally for the viewer. Keep a contact ring behind
+// the bark in that opening as well. Use the occupied slice and the
+// same wind deformation as the actual front branch.
+bool OverhangingWood(float slice,float2 pixel,float2 local)
+{
+    float bole=floor(slice/6);
+    float part=slice-6*bole;
+    float row=part<3 ? 1 : 0;
+    float flex=1.18*smoothstep(12,40,floor(local.y)+24*row);
+    float margin=min(local.x,16-local.x);
+    float shift=clamp(Bend(pixel,6+row,flex)*flex,-1.65,1.65)*smoothstep(0,2.25,margin);
+    float u=local.x-clamp(shift,-.92*margin,.92*margin);
+    float2 texel=float2(48*bole+16*fmod(part,3)+floor(u),24*row+floor(local.y));
+    return SAMPLE_TEXTURE2D(_FenSnags,sampler_FenSnags,(texel+.5)/float2(576,48)).a>.5;
+}
+
+// Draw in the receiving water only. Limit the projection to one row
+// and, at a diagonal corner, require both side cells to carry this water.
+half3 WaterFigure(half3 c, float2 p, float2 cell, float water, float lift, float stroke, float ring)
+{
+    float2 d=p+.5-_FenPlane.xy;
+    float depth=-d.y;
+    if (water!=_FenPlane.z || depth<0 || depth>22 || abs(d.x)>14) return c;
+    float2 boot=floor(_FenPlane.xy/float2(16,24));
+    if (all(boot!=cell) &&
+        (FenAt(float2(boot.x,cell.y)).r!=water || FenAt(float2(cell.x,boot.y)).r!=water)) return c;
+    float spread=smoothstep(1,14,depth);
+    float ripple=lift+.8*stroke;
+    float2 refraction=float2(d.x+floor(.5+spread*(1.53*ripple+3.2*ring)),
+                            1.32*depth+spread*(.93*ripple+1.9*ring));
+    float opacity=.72-.32*spread;
+    float3 ray=float3(refraction,1);
+    float2 texel=floor(float2(dot(_FenAcross.xyz,ray),dot(_FenUp.xyz,ray)));
+    if (any(texel<0) || any(texel>=_FenRect.zw)) return c;
+    float2 uv=(_FenRect.xy+texel+.5)*float2(_FenAcross.w,_FenUp.w);
+    half4 ink=SAMPLE_TEXTURE2D(_FenWalker,sampler_FenSnags,uv);
+    half3 stain=half3(.026,.062,.074)+sqrt(max(0,ink.rgb))*half3(.59,.57,.46);
+    return lerp(c,stain,ink.a*opacity*_FenPlane.w*(1-saturate(1.55*abs(ring))));
+}
+
 // Interrupted highlights on moving capillary waves. Long, broken strokes
 // cross the boundary of a reflected cloud, not individual asset rectangles.
 half Crease(float2 p,float time,float wind)
@@ -218,6 +258,12 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     float2 drift=_FenSky.zw;
     float night=_FenSky.x, rain=_FenOrigin.w;
     float foot=Footprints(p+.5);
+    bool bark=false;
+    if (mark.b>=32 && (foot!=0 || _FenPlane.z>0 && all(abs(p-_FenPlane.xy)<24)))
+    {
+        bark=OverhangingWood(mark.b-32,i.pixel,local);
+        if (bark) foot=0;
+    }
     float phase,across,eddy;
     float gust=Gust(p,_Seconds,phase,across,eddy);
     float stroke=SoddenPlate(global+floor(float2(-drift.x*1.8,drift.y*.52))).g-.5;
@@ -319,6 +365,8 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
         }
         if (n.g==16 || n.g==17)
             c*=.38+.62*smoothstep(3,18,24-uv.y+stroke*4+bed.a*4);
+        if (_FenPlane.z>0 && !bark)
+            c=WaterFigure(c,p,cell,mark.r,lift,stroke,foot);
         c+=half3(.45,.49,.44)*wrinkle*smoothstep(.5,10,fringe);
         // Almost still, with an occasional paired stroke, darkest just behind
         // the crest. The wake carries the hue of the sky across the cloud edge.
