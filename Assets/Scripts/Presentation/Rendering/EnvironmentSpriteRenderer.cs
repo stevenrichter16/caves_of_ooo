@@ -554,7 +554,21 @@ namespace CavesOfOoo.Rendering
 
         internal bool RetainsPool(Zone zone,int x,int y)
         {
-            ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
+            int key=y*Zone.Width+x;
+            // A source renews its coating even on the far side of a
+            // sight break. Both the submitted fog and the live cell must
+            // still hide it. A reveal dirties the square independently
+            // in TryPrepareFlatStep, even after a pre-paint sight query.
+            if (PaintingFen && foliageZone==zone && _activeFog!=null && _activeFog==_peatWorks?.Fog &&
+                _activeFog.Tracks(zone) && _activeFog.StayedHidden(key,zone.GetCell(x,y)))
+            {
+                var state=zone.TileState.Get(x,y);
+                if (state!=null && state.Heat==0 && state.Cold==0 && state.Charge==0 &&
+                    state.Residues.Count==0 && string.IsNullOrEmpty(state.Cloud) &&
+                    (FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state) ||
+                     FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state))) return true;
+            }
+            ref var r=ref _flatPaintReceipts[key];
             if (r.ClearPoolVolume is not int volume || r.CoveredBrine!=null || r.Zone!=zone || _activeFog==null ||
                 !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y)) return false;
             if (PaintingFen && _activeFog==_peatWorks?.Fog && SimpleFenPool(in r,zone,x,y,volume)) return true;
@@ -1702,7 +1716,7 @@ namespace CavesOfOoo.Rendering
                 int zy = key / Zone.Width;
                 // Never skip the changed cell itself, a disclosure, an
                 // upper-level update or the edge of the fog sheet.
-                if (walkingFlats && !dirtyKeys.Contains(key) &&
+                if ((walkingFlats || walkingFen) && !dirtyKeys.Contains(key) &&
                     _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
                 if (walkingFen && !dirtyKeys.Contains(key) && KeepFenTurf(zone,key,zx,zy,pos)) continue;

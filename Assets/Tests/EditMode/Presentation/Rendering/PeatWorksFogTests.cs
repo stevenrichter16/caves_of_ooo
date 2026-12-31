@@ -13,12 +13,23 @@ namespace CavesOfOoo.Tests
     {
         [Test]
         public void CachedSaltHazeMatchesUncachedMaterialAtTheEdgeAndAcrossVisits()
+            => CompareGrades(false);
+
+        [Test]
+        public void CachedFenHazeMatchesUncachedMaterialAtTheEdgeAndAcrossVisits()
+            => CompareGrades(true);
+
+        private static void CompareGrades(bool fen)
         {
-            var parent=new GameObject("Salt memory test");
+            var parent=new GameObject("Terrain memory test");
             const BindingFlags flags=BindingFlags.NonPublic | BindingFlags.Instance;
             var pixels=typeof(PeatWorksFog).GetField("pixels",flags);
-            var grades=typeof(PeatWorksFog).GetField("saltMemory",flags);
-            var surfaces=new[]
+            var grades=typeof(PeatWorksFog).GetField("grades",flags);
+            var surfaces=fen ? new[]
+            {
+                SeenTerrain.Grass,SeenTerrain.Mire,SeenTerrain.Track,SeenTerrain.PeatBank,
+                SeenTerrain.Duckboard,SeenTerrain.PeatShelf,SeenTerrain.Unknown
+            } : new[]
             {
                 SeenTerrain.Sand,SeenTerrain.SaltPlate,SeenTerrain.SaltWater,SeenTerrain.RuinStone,
                 SeenTerrain.PackedTrail,SeenTerrain.DryClay,SeenTerrain.Shingle,SeenTerrain.SaltFlat,
@@ -27,11 +38,15 @@ namespace CavesOfOoo.Tests
             };
             try
             {
-                using var atlas=new BeatingRelief(parent.transform);
-                var fog=atlas.Fog;
+                using var atlas=fen ? null : new BeatingRelief(parent.transform);
+                using var palette=fen ? new PeatWorksPalette() : null;
+                using var mist=fen ? new PeatWorksFog(parent.transform,palette) : null;
+                var fog=mist ?? atlas.Fog;
                 for (int visit=0;visit<2;visit++)
                 {
-                    var zone=new Zone(visit==0 ? "Overworld.19.12.0" : "Overworld.9.16.0");
+                    var zone=new Zone(fen
+                        ? visit==0 ? "Overworld.14.2.0" : "Overworld.17.2.0"
+                        : visit==0 ? "Overworld.19.12.0" : "Overworld.9.16.0");
                     fog.Begin(zone);
                     Assert.NotNull(grades.GetValue(fog));
                     for (int step=0;step<7;step++)
@@ -41,11 +56,11 @@ namespace CavesOfOoo.Tests
                             int i=cell.X+Zone.Width*cell.Y;
                             cell.Explored=step%3!=1 || (i+step)%17!=0;
                             cell.IsVisible=cell.Explored && (i+3*cell.Y+step)%5==0;
-                            fog.Observe(cell.X,cell.Y,step==0 ? SeenTerrain.Sand :
+                            fog.Observe(cell.X,cell.Y,step==0 ? surfaces[0] :
                                 surfaces[(cell.X/3+cell.Y/2+step*3+visit)%surfaces.Length]);
                         }
                         fog.Present(zone);
-                        using var reference=new PeatWorksFog(parent.transform,null,atlas);
+                        using var reference=new PeatWorksFog(parent.transform,palette,atlas);
                         reference.Begin(zone);
                         grades.SetValue(reference,null);
                         reference.Present(zone);

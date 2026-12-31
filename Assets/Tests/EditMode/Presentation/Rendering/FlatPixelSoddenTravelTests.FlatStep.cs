@@ -9,6 +9,57 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void FlatStepKeepsRenewingMireBehindFogUntilSightReturns(bool remembered,bool queriedSight)
+        {
+            zone=Attach("Overworld.19.2.0");
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            var player=Add("Player");
+            const int radius=4, x=X+radius+1, key=Y*Zone.Width+x;
+            Add("Grass",x,Y);
+            var pool=Add("MirePool",x,Y);
+            var shore=zone.GetCell(x,Y);
+            shore.Explored=remembered;
+            pool.GetPart<TileStateSourcePart>().Seed(zone,x,Y);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=radius;
+            paint.Step();
+            Assert.False(shore.IsVisible);
+            Assert.AreEqual(remembered,shore.Explored);
+            var dirty=(System.Collections.Generic.HashSet<int>)Read(renderer,"_dirtyCells");
+            var first=(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y));
+            zone.TileState.Tick();
+            pool.GetPart<TileStateSourcePart>().Seed(zone,x,Y);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.False(dirty.Contains(key),"A renewal under unchanged fog has no pixels to submit");
+            Assert.True(FlatPixelSoddenTravelCatalog.IsSoleLiveMire(zone.TileState.Get(x,Y)));
+            paint.Step();
+            Assert.AreEqual(first,(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y)));
+            paint.Dirty(x,Y);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.True(dirty.Contains(key),"An independent edit must survive a renewal");
+            paint.Step();
+            zone.TileState.AddCharge(x,Y,15);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.True(dirty.Contains(key),"A reaction is not plain water");
+            paint.Step();
+            Assert.IsNull(paint.MarkAt(x,Y));
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            if (queriedSight) FieldOfView.Compute(zone,X+1,Y,radius);
+            paint.Step();
+            Assert.True(shore.IsVisible);
+            Assert.NotNull(paint.MarkAt(x,Y),"Live charge on first disclosure");
+            var after=(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y));
+            renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(after,(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y)));
+        }
+
         [Test]
         public void FlatStepChecksActualFenLayersEvenOnAQuietSquare()
         {
