@@ -471,6 +471,48 @@ namespace CavesOfOoo.Tests
             Check(0);
         }
 
+        [TestCase("Player")]
+        [TestCase("Reedfrog")]
+        public void SoddenReflectionKeepsTheDisclosedWorkingEndUnderAVisitor(string actor)
+        {
+            zone=Attach("Overworld.16.2.0");
+            for(int x=X-1;x<=X+1;x++)Add("Grass",x);
+            Add("Grass",X,Y+1);
+            var wood=Add("Duckboard");
+            var bank=Add("PeatBank",X+1);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var surface=Read(env,"shores");
+            var cells=(Color32[])Read(surface,"cells");
+            byte Pen(int x)=>cells[(Zone.Height-1-Y)*Zone.Width+x].g;
+            void Check(int board,int edge)
+            {
+                paint.Dirty(X,Y);
+                paint.Dirty(X+1,Y);
+                paint.Step();
+                Assert.AreEqual(board,Pen(X));
+                Assert.AreEqual(edge,Pen(X+1));
+                Assert.AreEqual(0,Pen(X-1));
+            }
+            Check(18,17);
+            var body=Add(actor);
+            Check(18,17);
+            Assert.True(zone.MoveEntity(body,X-1,Y));
+            Check(18,17);
+            zone.GetCell(X,Y).IsVisible=false;
+            Check(0,17);
+            zone.GetCell(X+1,Y).IsVisible=false;
+            Check(0,0);
+            zone.GetCell(X,Y).IsVisible=true;
+            Check(18,0);
+            Assert.True(zone.RemoveEntity(wood));
+            zone.GetCell(X+1,Y).IsVisible=true;
+            Check(0,17);
+            Assert.True(zone.RemoveEntity(bank));
+            Check(0,0);
+        }
+
         [Test]
         public void SoddenReflectionRemovesAllSlicesWithTheTrunk()
         {

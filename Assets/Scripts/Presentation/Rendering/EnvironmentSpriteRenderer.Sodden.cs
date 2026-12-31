@@ -169,6 +169,9 @@ namespace CavesOfOoo.Rendering
                 if (zone.HasCauseway && upperArt?.Style==PlatformArtMode.Original &&
                     ArchwayArt.HasTrestlePile(zone.UpperLayout,x,y)) mark.a=2;
             }
+            // The wood under a body still owns the landing. Never
+            // infer it from a gap, a pending plan or the previous visit.
+            if (shores.Origin.z==5 && _peatWorks.FenBoard) mark.g=18;
             if (!flat.NativeForeground || flat.Owner==null) return;
             if (trunk && shores.Origin.z==1 && flat.Owner.BlueprintName=="DeadTree")
                 mark.g=(byte)(1+PeatWorksRelief.BoleShape(zone.ZoneID,x,y));

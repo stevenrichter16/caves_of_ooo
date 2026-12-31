@@ -224,9 +224,9 @@ float Shore(float2 p,float2 q,float4 n,float4 e,float4 s,float4 w,float4 diagona
     float lane=row-6*floor(row/6);
     float x=flat ? p.x : p.y;
     float2 coord=float2(x+row*79,(aspect*6+lane)*16+8+depth);
-    // The stationary strips share only the unused alpha channel with
-    // the moving flock. RGB and the lookup into the sky remain independent.
-    return round(255*SAMPLE_TEXTURE2D(_FenFlight,sampler_FenFlight,(coord+.5)/float2(1152,384)).a);
+    // Two stationary strips share a channel with the moving flock.
+    // RGB and the lookup into the sky remain independent.
+    return fmod(round(255*SAMPLE_TEXTURE2D(_FenFlight,sampler_FenFlight,(coord+.5)/float2(1152,384)).a),32);
 }
 
 // Pigment, not a new layer. The undercut is usually dark. Fibres hang
@@ -248,6 +248,48 @@ half3 BankInk(half3 original,float pen,half shallow)
     }
     if (pen<=16) return lerp(original,half3(.423,.573,.512),pen==15 ? .86 : .34);
     return pen==17 ? half3(.294,.304,.123) : half3(.115,.185,.154);
+}
+
+// Removed turves and the short scrape of a loaded basket. One strip
+// follows a standing cut. The opposite side of an exposed pool has only
+// the loose chips. Use the disclosed surface in this render, never a plan.
+half3 CutSoil(half3 base,float2 coord)
+{
+    float pen=floor(round(255*SAMPLE_TEXTURE2D(_FenFlight,sampler_FenFlight,
+        (coord+.5)/float2(1152,384)).a)/32);
+    if(pen<1) return base;
+    half3 earth=pen==1 ? half3(.298,.263,.161) : pen==2 ? half3(.263,.204,.153) :
+        pen==3 ? half3(.153,.118,.106) : pen==4 ? half3(.361,.212,.149) :
+        pen==5 ? half3(.514,.278,.173) : pen==6 ? half3(.675,.435,.212) : half3(.769,.608,.357);
+    return lerp(base,earth,pen>3 ? .92 : .72);
+}
+
+half3 WorkedEdge(half3 c,float2 cell,float2 p,float2 q,float4 n,float4 e,float4 s,float4 w)
+{
+    // One tight apron on either side of the real loading end. A scraper
+    // cannot reach around a blind corner or across a missing stringer.
+    float2 corner=float2(q.x<8 ? -1 : 1,q.y<12 ? -1 : 1);
+    float2 board=float2(0,0);
+    if(e.g==18 || w.g==18) board.x=e.g==18 ? 1 : -1;
+    else if(n.g==18 || s.g==18) board.y=n.g==18 ? 1 : -1;
+    else if (FenAt(cell+corner).g==18) board=corner;
+    float2 coord=float2(0,0);
+    bool end=any(board!=0);
+    if (end)
+    {
+        float x=(p.x-floor(q.x))/16+board.x;
+        float column=x-24*floor(x/24);
+        coord=float2(48*column+16,312)+floor(q)-board*float2(16,24);
+    }
+    else
+    {
+        bool face=s.g==17;
+        float row=(p.y-floor(q.y))/24;
+        float span=face ? 8 : 4;
+        float lane=row-span*floor(row/span);
+        coord=float2(p.x+row*103,lane*24+(face ? floor(q.y) : 215-floor(q.y)));
+    }
+    return end || s.g==17 || n.r==1 ? CutSoil(c,coord) : c;
 }
 
 half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
@@ -279,11 +321,17 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
         moss1=half3(.217,.321,.174);
         moss2=half3(.405,.506,.247);
     }
-    if (_FenOrigin.z>=5)
+    if (_FenOrigin.z==5)
     {
-        shade=half3(.245,.173,.152);
-        moss1=half3(.327,.333,.203);
-        moss2=half3(.497,.512,.282);
+        shade=half3(.222,.144,.118);
+        moss1=half3(.322,.318,.152);
+        moss2=half3(.525,.555,.261);
+    }
+    if (_FenOrigin.z==6)
+    {
+        shade=half3(.119,.143,.115);
+        moss1=half3(.246,.318,.192);
+        moss2=half3(.478,.520,.281);
     }
     half3 c=lerp(shade,moss1,saturate(2*tone));
     c=lerp(c,moss2,saturate((tone-.5)*2));
@@ -314,6 +362,8 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
         if (bladeID>=5) presence=.88;
         c=lerp(c,straw,presence*(mark.g==16 ? .41 : 1));
     }
+    if (_FenOrigin.z==5 && mark.g==0 && mark.b==1)
+        c=WorkedEdge(c,cell,p,q,north,east,south,west);
     if (mark.g>=17) c*=.88;
     if (mark.g==18) c=lerp(c,half3(.458,.344,.212),.51);
     if (north.g>=17 && north.g<=18)

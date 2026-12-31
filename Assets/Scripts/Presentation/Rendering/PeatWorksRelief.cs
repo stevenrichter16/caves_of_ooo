@@ -387,6 +387,7 @@ namespace CavesOfOoo.Rendering
         // The turf can be under still actors, fires and detail layers that
         // deliberately opt out of wind. Record what was actually submitted.
         internal byte FenTurf { get; private set; }
+        internal bool FenBoard { get; private set; }
         internal bool Flood { get; private set; }
         internal float BranchAlpha { get; private set; }
         internal int WatchRow { get; private set; }
@@ -396,7 +397,7 @@ namespace CavesOfOoo.Rendering
         {
             ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
-            SummitGrass=Flood=false;
+            SummitGrass=Flood=FenBoard=false;
             FenTurf=0;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
@@ -706,6 +707,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (grass && (surface==SeenTerrain.Grass || surface==SeenTerrain.Duckboard))
                     FenTurf=1;
+                FenBoard=surface==SeenTerrain.Duckboard;
                 Flood=flood;
             }
             Fog?.Observe(x,y,surface);
