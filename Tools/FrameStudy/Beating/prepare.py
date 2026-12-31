@@ -59,14 +59,29 @@ patch(timing, 'using var output=new StreamWriter(Path.Combine(destination,label+
         using var output=new StreamWriter(Path.Combine(destination,label+".csv"));''')
 patch(timing, 'rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;',
       '''rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;
-            if (BeatingRun.Table != null) heights[n]=(int)(cell?.Level ?? WalkLevel.Ground);''')
+            if (BeatingRun.Table != null)
+            {
+                heights[n]=(int)(cell?.Level ?? WalkLevel.Ground);
+                places[n]=input.CurrentZone.ZoneID;
+            }''')
 patch(timing, 'yield return end;', 'yield return end; ObserveSubmission();')
 patch(timing, 'output.WriteLine(",lastGpuMs");',
-      'output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level,submitMs,focused" : ",lastGpuMs");')
+      'output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level,submitMs,focused,place" : ",lastGpuMs");')
 patch(timing, 'output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture));',
       '''output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture)+(BeatingRun.Table!=null ?
                 ","+heights[i]+","+(submitted[i]*1000.0/Watch.Frequency).ToString("F4",CultureInfo.InvariantCulture)
-                +","+(focused[i] ? 1 : 0) : ""));''')
+                +","+(focused[i] ? 1 : 0)+","+places[i] : ""));''')
+# Real arrow crossings request a save. Measure the request and stable
+# write in place. The staged Enter() call does not request one.
+patch(timing, 'Swing, BodyRead, Count', 'Swing, BodyRead, Crossing, QuickSave, Flush, Count')
+for file, signature, section in [
+        ("Presentation/Input/InputHandler.cs",
+         "private void CompleteZoneTransition(ZoneTransitionResult result, bool requestAutosave)", "Crossing"),
+        ("Gameplay/Save/SaveSystem.cs", "public static bool RequestQuickSave()", "QuickSave"),
+        ("Gameplay/Save/SaveSystem.cs", "public static bool FlushStableRequests()", "Flush")]:
+    start = signature + "\n        {"
+    patch(src / file, start, start + "\n            using var timingSample = new global::FrameStudy.Sample("
+          + f"global::FrameStudy.Section.{section});")
 # Full keyboard commands for a turn that spends time while the actor
 # stays in one cell. The T mark is the right arrow into a real hostile.
 # A long present wait can consume the tail of the allotted interval.

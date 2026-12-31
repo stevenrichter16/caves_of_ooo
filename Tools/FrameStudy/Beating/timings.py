@@ -14,6 +14,7 @@ from statistics import median
 MOVES = dict(zip("LRUD1379", ((-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-1,-1),(1,-1))))
 SECTIONS = ("InputMs", "TurnsMs", "ZoneMs", "PaintMs", "FovMs", "LightMs", "BaseCellsMs",
             "EnvironmentMs", "AirMs", "ActorsMs", "CellMs", "UpperMs", "threadBytes", "cells", "envWrites")
+EXTRA = ("submitMs","focused","CrossingMs","QuickSaveMs","FlushMs")
 HEADER = ["build", "trial", "route", "phase", "frames", "median", "p95", "p99", "worst", "over16.67", "over33.33"]
 
 def read_table(path):
@@ -21,8 +22,9 @@ def read_table(path):
         return {t[0]: (t[1], int(t[2]), int(t[3]), int(t[4]), t[5]) for t in csv.reader(source, delimiter="\t") if t}
 
 def expected(take):
-    _, x, y, tick, route = take
-    points=[(tick,x,y)]
+    address, x, y, tick, route = take
+    u,v,level=map(int,address.split("."))
+    points=[(tick,x,y,"Overworld."+address)]
     targeting=False
     for step in route:
         if step=="_": continue
@@ -35,7 +37,12 @@ def expected(take):
             continue
         dx,dy=(0,0) if step in ".ET" else MOVES[step]
         x,y,tick=x+dx,y+dy,tick+10
-        points.append((tick,x,y))
+        if not (0<=x<80 and 0<=y<25):
+            if dx and dy: raise ValueError("Only cardinal border crossings are supported")
+            u+=x//80
+            v+=y//25
+            x,y=x%80,y%25
+        points.append((tick,x,y,f"Overworld.{u}.{v}.{level}"))
     if targeting: raise ValueError(f"Incomplete interaction in {route}")
     return points
 
@@ -79,13 +86,15 @@ def study(folder, table, compare):
                 count=0
                 for row in rows:
                     dt=float(row[columns['frameMs']])
-                    spot=(int(row[columns['tick']]),int(row[columns['x']]),int(row[columns['y']]),int(row[columns['level']]))
+                    place = row[columns['place']] if 'place' in columns else zone
+                    spot=(int(row[columns['tick']]),int(row[columns['x']]),int(row[columns['y']]),int(row[columns['level']]),place)
                     if phase=="walk" and spot!=last:
                         history.append(spot)
                         if last:
-                            kind="move" if last[1:]!=spot[1:] else "stationary"
+                            kind="cross" if last[4]!=place else "move" if last[1:]!=spot[1:] else "stationary"
                             series[name,kind].append(dt)
-                            sections.append([name,*spot,dt,*[float(row[columns[k]]) for k in SECTIONS],kind])
+                            sections.append([name,*spot[:4],dt,*[float(row[columns[k]]) for k in SECTIONS],kind,place,
+                                             *[float(row[columns[k]]) if k in columns else "" for k in EXTRA]])
                     last=spot
                     if phase=="entry" and count==0:
                         series[name,"cold"].append(dt)
@@ -93,7 +102,7 @@ def study(folder, table, compare):
                     count+=1
                 if count==0 or count>=12000 or phase=="entry" and count!=2:
                     raise SystemExit(f"Invalid length {count} for {filename}")
-        verify(filename,[s[:3] for s in history],expected(take))
+        verify(filename,[(*s[:3],s[4]) for s in history],expected(take))
         traces[name]=history
     if compare:
         filename=folder.parent/(folder.name+"-player.log")
@@ -121,7 +130,7 @@ def main():
     table=read_table(args.table)
     base=None
     results=[HEADER]
-    detail=[["build","trial","route","tick","x","y","level","frameMs",*SECTIONS,"phase"]]
+    detail=[["build","trial","route","tick","x","y","level","frameMs",*SECTIONS,"phase","place",*EXTRA]]
     pooled=defaultdict(list)
     trials=Counter()
     for item in args.samples:

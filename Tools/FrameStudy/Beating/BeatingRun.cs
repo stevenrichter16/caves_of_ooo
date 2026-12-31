@@ -144,6 +144,7 @@ internal static class BeatingRun
 public sealed partial class FrameStudy
 {
     readonly int[] heights = new int[12000];
+    readonly string[] places = new string[12000];
     readonly long[] submitted = new long[12000];
     readonly bool[] focused = new bool[12000];
 
