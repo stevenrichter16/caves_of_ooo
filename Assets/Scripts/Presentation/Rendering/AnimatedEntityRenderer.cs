@@ -69,6 +69,7 @@ namespace CavesOfOoo.Rendering
             public bool SideFlight;
             public bool FaceStairs;
             public bool ApproachSide;
+            public float WalkingHurtUntil;
             public Vector2 AttackDirection;
             public Color LightTint = Color.white;
             public SpriteRenderer Lids;
@@ -737,7 +738,14 @@ namespace CavesOfOoo.Rendering
                     EndMeleeSwing();
                 }
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
-                    RequestFlatReaction(flatView, EntityVisualState.Hurt);
+                {
+                    if (!lethal && EntityVisualHooks.PeriodicCause == "poison" &&
+                        flatView.IsMoving && !flatView.ForcedIdle &&
+                        BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                        HurtDuringStep(flatView);
+                    else
+                        RequestFlatReaction(flatView, EntityVisualState.Hurt);
+                }
                 return;
             }
             if (!ReferenceEquals(zone, _zone) || target == null || amount <= 0) return;
@@ -845,6 +853,7 @@ namespace CavesOfOoo.Rendering
             view.ApproachSide = false;
             view.SideFlight = false;
             view.FaceStairs = false;
+            view.WalkingHurtUntil = 0f;
             view.StateDuration = duration;
             view.BodyTransform.localPosition = Vector3.zero;
             view.Body.enabled = true;

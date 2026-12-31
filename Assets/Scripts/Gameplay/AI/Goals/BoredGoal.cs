@@ -104,7 +104,7 @@ namespace CavesOfOoo.Core
                         ParentEntity.GetPart<CombatTacticsPart>()?.AlertAllies(hostile, CurrentZone);
                         var myPos = CurrentZone.GetEntityPosition(ParentEntity);
                         if (myPos.x >= 0)
-                            AsciiFxBus.EmitParticle(CurrentZone, myPos.x, myPos.y - 1, '!', "&R", 0.25f);
+                            AsciiFxBus.EmitParticle(CurrentZone, myPos.x, myPos.y - 1, '!', "&R", 0.25f, alertOwner:ParentEntity);
                     }
 
                     if (ShouldFlee())

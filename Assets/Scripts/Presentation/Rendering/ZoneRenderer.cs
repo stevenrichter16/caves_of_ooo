@@ -432,6 +432,8 @@ namespace CavesOfOoo.Rendering
                 _entityVisualRenderer.TileActorMoved = _envSpriteRenderer.MoveTileActor;
                 if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
+                _asciiFxRenderer.StairReadoutOffset = _entityVisualRenderer.StairReadoutOffset;
+                _asciiFxRenderer.AlertStride = _envSpriteRenderer.AlertStride;
                 _asciiFxRenderer.WaitingForContact = (actor,cell) =>
                     _entityVisualRenderer.WaitingForVisibleContact(actor,cell) ||
                     _envSpriteRenderer && _envSpriteRenderer.WaitingForDesertImpact(actor,cell);

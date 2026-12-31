@@ -67,6 +67,15 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // A front stair can lift the traveler almost two rows on the
+        // first step. Keep the numbers above the visible hood during it.
+        internal int StairReadoutOffset(Zone zone, Entity owner)
+        {
+            if (!TryGetWalkingAnchor(zone, owner, out var feet)) return 0;
+            var view = _views[owner];
+            return view.FaceStairs ? Mathf.RoundToInt(16 * (feet.y - view.MoveEnd.y)) : 0;
+        }
+
         /// <summary>Read-only supplement to logical readout occupancy. An exact
         /// current native walking body can still cover a departed cell. Check
         /// actual visible bounds, including partial overlap, without admitting
@@ -406,6 +415,16 @@ namespace CavesOfOoo.Rendering
             UpdateFlatContactShadow(view);
         }
 
+        // Ongoing poison can tick in the very frame that starts a step.
+        // Show the flinch immediately, but keep the feet on the existing
+        // stride or stair curve. Only an unfinished pose survives landing.
+        private static void HurtDuringStep(EntityView view)
+        {
+            if (view.WalkingHurtUntil > view.StateTime) return;
+            view.WalkingHurtUntil = view.StateTime + view.Asset.Definition.GetDuration(EntityVisualState.Hurt);
+            view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Hurt, view.Facing, 0);
+        }
+
         private void RequestFlatReaction(EntityView view, EntityVisualState state)
         {
             if (view.State == state) return;
@@ -502,14 +521,26 @@ namespace CavesOfOoo.Rendering
                     stride = view.Stride.Pose;
                 }
                 else view.RootTransform.position=PixelSnap(feet);
-                if(view.FaceStairs)
+                float hurtLeft = view.WalkingHurtUntil - view.StateTime;
+                if (hurtLeft > 0f)
+                    view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Hurt, view.Facing,
+                        hurtLeft > FlatRecoveryDuration ? 0 : 1);
+                else if(view.FaceStairs)
                 {
                     view.Body.flipX=stride==1;
                     view.Body.sprite=_peatFigures.StairPose(view.Facing==EntityVisualFacing.North,true);
                 }
                 else view.Body.sprite=view.Asset.GetFrame(view.ForcedIdle ? EntityVisualState.Idle : EntityVisualState.Walk,
                     view.Facing,view.ForcedIdle ? 0 : stride);
-                if(t>=1f)
+                if (t >= 1f && hurtLeft > 0f)
+                {
+                    float duration = view.Asset.Definition.GetDuration(EntityVisualState.Hurt);
+                    BeginState(view, EntityVisualState.Hurt, duration);
+                    view.StateTime = duration - hurtLeft;
+                    if (hurtLeft <= FlatRecoveryDuration)
+                        view.Body.sprite = view.Asset.GetFrame(EntityVisualState.Hurt, view.Facing, 1);
+                }
+                else if(t>=1f)
                 {
                     BeginState(view,EntityVisualState.Idle,0f);
                     FaceLanding(view);

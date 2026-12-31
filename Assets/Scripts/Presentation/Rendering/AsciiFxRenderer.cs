@@ -80,6 +80,8 @@ namespace CavesOfOoo.Rendering
         /// their cells while a visible body is moving between them. The exact
         /// except owner is allowed through an attribution corridor, never a row.</summary>
         public Func<Zone, int, int, Entity, bool> MovingBodyOverlapsCell { get; set; }
+        internal Func<Zone, Entity, int> StairReadoutOffset;
+        internal Func<Entity, Cell, Vector3> AlertStride;
         internal Func<Entity, Cell, bool> WaitingForContact;
         internal Func<Entity, Cell, bool> WaitingForWaterStep;
         internal Func<Entity, Cell, bool> DrawsDeathParticles;
@@ -283,7 +285,8 @@ namespace CavesOfOoo.Rendering
                     if (request.Anchor != null && DrawsDeathParticles?.Invoke(request.Anchor, request.OriginCell) == true) break;
                     bool alert = CompactReadouts && request.Glyph=='!' && request.ColorString=="&R" &&
                         FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
-                    if (alert && !AlertVisible(request.X,request.Y)) break;
+                    if (alert && (!AlertVisible(request.X,request.Y) ||
+                        request.AlertOwner != null && request.OriginCell != _currentZone.GetCell(request.X,request.Y+1))) break;
                     bool holdHit = request.Anchor != null &&
                         (WaitingForContact?.Invoke(request.Anchor, request.OriginCell) == true || PendingStrike(request.StrikeId));
                     var bite = request.MissActionId != null && PairedMiss != null
@@ -293,6 +296,8 @@ namespace CavesOfOoo.Rendering
                     {
                         StrikeId = request.StrikeId,
                         Alert = alert,
+                        AlertOwner = alert ? request.AlertOwner : null,
+                        AlertOrigin = alert ? request.OriginCell : null,
                         HitTarget = holdHit ? request.Anchor : null,
                         HitOrigin = holdHit ? request.OriginCell : null,
                         PairedMissId = bite == BiteMiss.Unpaired ? null : request.MissActionId,
@@ -440,10 +445,16 @@ namespace CavesOfOoo.Rendering
             var cell = text.Anchor == null ? text.OriginCell : _currentZone.GetEntityCell(text.Anchor) ?? text.OriginCell;
             text.Width = CompactReadouts ? FieldReadouts.Span(text.Text,text.Numeric) : text.Text.Length;
             text.Shift = 0;
+            text.StepY = 0;
             text.StartX = Math.Clamp(cell.X - (text.Width - 1) / 2,0,Zone.Width-text.Width);
             if (CompactReadouts)
             {
                 text.BaseY=cell.Y;
+                // A stair raises the hood into the next row before the level
+                // changes. Reserve that row for the body, including old
+                // receipts still following it. Keep the pointer on its owner.
+                text.Raised=ArchwayArt.FootHeight(cell)>0 &&
+                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
                 text.RecipientX=cell.X;
                 // A held knockback receipt can have a new landing cell.
                 // Its original visibility gate still applies to every frame.
@@ -474,7 +485,7 @@ namespace CavesOfOoo.Rendering
             if (CompactReadouts)
             {
                 if (text.Below) return text.BaseY+1+text.Lane;
-                return text.BaseY+(text.Lane<EventTextLanes ? -1-text.Lane : 1+text.Lane-EventTextLanes);
+                return text.BaseY+(text.Lane<EventTextLanes ? (text.Raised?-2:-1)-text.Lane : 1+text.Lane-EventTextLanes);
             }
             return text.BaseY - text.Lane * EventTextLaneStride - (text.Remaining <= text.Duration * .5f ? 1 : 0);
         }
@@ -523,6 +534,47 @@ namespace CavesOfOoo.Rendering
                 }
                 text.Placed = true;
                 _eventTexts[i++] = text;
+            }
+            if (CompactReadouts && _eventTexts.Count != 0 && StairReadoutOffset != null)
+                FollowStairNumbers();
+        }
+
+        // Move the whole stack together, keeping the reserved rows intact.
+        // A word, second owner or obscured lane keeps the fixed layout.
+        private void FollowStairNumbers()
+        {
+            Entity player = null;
+            int x = 0, shift = 0;
+            for (int i = 0; i < _eventTexts.Count; i++)
+            {
+                var t = _eventTexts[i];
+                if (!t.Placed || !t.Raised || !t.Numeric || t.Anchor?.HasTag("Player") != true) continue;
+                player = t.Anchor;
+                x = t.RecipientX;
+                shift = StairReadoutOffset(_currentZone, player);
+                break;
+            }
+            if (shift == 0) return;
+            int rows = (Math.Abs(shift) + 23) / 24;
+            for (int i = 0; i < _eventTexts.Count; i++)
+            {
+                var t = _eventTexts[i];
+                if (!t.Placed || x < t.StartX || x >= t.StartX + t.Width) continue;
+                if (t.Anchor != player || !t.Numeric || t.Width != 1 || t.Below ||
+                    t.Lane >= EventTextLanes) return;
+                for (int j = 1; j <= rows; j++)
+                {
+                    int y = EventTextRow(t) - j * Math.Sign(shift);
+                    if (_currentZone.GetCell(x,y) is not { IsVisible:true, Explored:true } ||
+                        HasDisclosedActorAt(x,y,player)) return;
+                }
+            }
+            for (int i = 0; i < _eventTexts.Count; i++)
+            {
+                var t = _eventTexts[i];
+                if (!t.Placed || t.Anchor != player) continue;
+                t.StepY = shift;
+                _eventTexts[i] = t;
             }
         }
 
@@ -573,7 +625,7 @@ namespace CavesOfOoo.Rendering
         {
             // Only the actual map edge can open extra slots below a
             // recipient. Never switch sides to evade an intervening body.
-            if (CompactReadouts && lane>=EventTextLanes && (text.Below || text.BaseY>=EventTextLanes))
+            if (CompactReadouts && lane>=EventTextLanes && (text.Below || text.BaseY>=(text.Raised?1:0)+EventTextLanes))
                 return false;
             text.Lane = lane;
             int row = EventTextRow(text);
@@ -622,8 +674,9 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < _eventTexts.Count; i++)
             {
                 var text = _eventTexts[i];
-                if (text.Placed && text.DelayRemaining <= 0f && y == EventTextRow(text)
-                    && x >= text.StartX && x < text.StartX + text.Width) return true;
+                if (!text.Placed || text.DelayRemaining > 0f || x < text.StartX || x >= text.StartX + text.Width) continue;
+                int rows = EventTextRow(text) - y;
+                if (rows == 0 || Math.Abs(rows * 24 - text.StepY) < 24) return true;
             }
             return false;
         }
@@ -640,7 +693,7 @@ namespace CavesOfOoo.Rendering
                     panels ??= new FieldReadouts(MaxEventTexts);
                     panels.Draw(_tilemap,i,text.StartX+text.Width/2,row,text.RecipientX,
                         row<text.BaseY,text.Text,text.Color,text.Numeric,
-                        text.Numeric && text.Anchor?.HasTag("Player")==true,text.Shift);
+                        text.Numeric && text.Anchor?.HasTag("Player")==true,text.Shift,text.StepY);
                     continue;
                 }
                 for (int j = 0; j < text.Text.Length; j++)
@@ -964,7 +1017,7 @@ namespace CavesOfOoo.Rendering
                 for (int i = _particles.Count - 1; i >= 0; i--)
                 {
                     ParticleFxInstance particle = _particles[i];
-                    if (particle.Alert && !AlertVisible(particle.X,particle.Y))
+                    if (particle.Alert && !PlaceAlert(particle))
                     {
                         _particles.RemoveAt(i);
                         continue;
@@ -1277,6 +1330,32 @@ namespace CavesOfOoo.Rendering
             _currentZone.GetCell(x,y) is { IsVisible:true, Explored:true } &&
             _currentZone.GetCell(x,y+1) is { IsVisible:true, Explored:true };
 
+        // Keep the original receipt and the moving creature disclosed.
+        // A replacement in the vacated cell never inherits this notice.
+        private bool PlaceAlert(ParticleFxInstance particle)
+        {
+            var owner = particle.AlertOwner;
+            if (owner == null) return AlertVisible(particle.X, particle.Y);
+            if (!AsciiFxBus.IsReadoutOriginVisible(_currentZone, particle.AlertOrigin)
+                || !AlertVisible(particle.AlertOrigin.X, particle.AlertOrigin.Y-1)
+                || !AsciiFxBus.CanShowEventText(_currentZone, owner)
+                || _currentZone.GetEntityCell(owner) is not { Level:WalkLevel.Ground } at
+                || at.GetTopVisibleObject() != owner || !AlertVisible(at.X, at.Y-1)) return false;
+
+            particle.X = at.X;
+            particle.Y = at.Y-1;
+            var offset = AlertStride?.Invoke(owner, at) ?? Vector3.zero;
+            particle.AlertOffset = offset;
+            if (offset == Vector3.zero) return true;
+            // A subcell stride can straddle a fog edge. Reject the cue
+            // unless all cells swept by its tile are still visible.
+            float px = at.X + offset.x, py = at.Y-1 - offset.y/1.5f;
+            for (int y=Mathf.FloorToInt(py); y<=Mathf.CeilToInt(py); y++)
+            for (int x=Mathf.FloorToInt(px); x<=Mathf.CeilToInt(px); x++)
+                if (!AlertVisible(x,y)) return false;
+            return true;
+        }
+
         private void RenderParticle(ParticleFxInstance particle)
         {
             if (particle.HitTarget != null || particle.HeldMiss || particle.DelayRemaining > 0f)
@@ -1284,10 +1363,12 @@ namespace CavesOfOoo.Rendering
             if (particle.Venom!=null && DrawVenom(particle.Venom)) return;
             bool miss = CompactReadouts && !particle.IsAura && particle.Glyph=='-' && particle.ColorString=="&y"
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
-            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss, alert:particle.Alert && CompactReadouts);
+            RenderGlyphAt(particle.X, particle.Y, particle.Glyph, particle.ColorString, particle.IsAura, miss:miss,
+                alert:particle.Alert && CompactReadouts, alertOffset:particle.AlertOffset,
+                paired:particle.PairedMissId!=null);
         }
 
-        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null, bool miss = false, bool alert = false)
+        private void RenderGlyphAt(int x, int y, char glyph, string colorString, bool isAura = false, bool isReadout = false, ThrowFlightPoint? flight = null, bool miss = false, bool alert = false, Vector3 alertOffset = default, bool paired = false)
         {
             if (_tilemap == null || _currentZone == null || !_currentZone.InBounds(x, y))
                 return;
@@ -1315,13 +1396,21 @@ namespace CavesOfOoo.Rendering
             {
                 panels ??= new FieldReadouts(MaxEventTexts);
                 tile = miss ? panels.Miss() : panels.Alert(HasDisclosedActorAt(x,y,null));
+                // The traveler's stride can briefly enter the row above.
+                // Keep the dash clear of that same hood throughout the pair,
+                // while honoring another visible body or word in that row.
+                if (miss && paired && _currentZone.GetCell(x,y-1) is { IsVisible:true,Explored:true }
+                    && !HasDisclosedActorAt(x,y-1,cell.GetTopVisibleObject()) && !EventTextCovers(x,y-1)
+                    && !PeatWorksRelief.CoversLandmark(_currentZone,x,y-1))
+                    offset.z+=6f/16f;
             }
             _tilemap.SetTile(tilePos, tile);
             _tilemap.SetTileFlags(tilePos, TileFlags.None);
             // Reset every draw: explicit feedback can reuse an aura cell within
             // this frame, or after the coordinator returns to fallback presentation.
             if (flight?.Level == WalkLevel.Upper) offset.z += ArchwayArt.Lift/16f;
-            _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform : Matrix4x4.Translate(new Vector3(offset.x,offset.z,0)));
+            _tilemap.SetTransformMatrix(tilePos, isAura && CompactAuras ? CompactAuraTransform :
+                Matrix4x4.Translate(alert ? alertOffset : new Vector3(offset.x,offset.z,0)));
             _tilemap.SetColor(tilePos, miss || alert ? Color.white : QudColorParser.Parse(colorString));
         }
 
@@ -1580,6 +1669,9 @@ namespace CavesOfOoo.Rendering
             public float Remaining;
             public float DelayRemaining;
             public bool IsAura, HeldMiss, Alert;
+            public Entity AlertOwner;
+            public Cell AlertOrigin;
+            public Vector3 AlertOffset;
             public string PairedMissId;
             public AuraEmitterInstance Venom;
             public string StrikeId;
@@ -1597,9 +1689,9 @@ namespace CavesOfOoo.Rendering
             public Cell OriginCell, BelowCell;
             public BleedingEffect Bleed;
             public string Text, Color, StrikeId;
-            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX, Shift;
+            public int OriginX, OriginY, StartX, BaseY, Lane, Number, Width, RecipientX, Shift, StepY;
             public float Duration, Remaining, DelayRemaining;
-            public bool Numeric, AllowOriginOnly, Placed, Below, Held, WetStep, Waited;
+            public bool Numeric, AllowOriginOnly, Placed, Below, Raised, Held, WetStep, Waited;
         }
 
         private class AuraEmitterInstance

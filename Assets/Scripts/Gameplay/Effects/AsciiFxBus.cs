@@ -79,6 +79,9 @@ namespace CavesOfOoo.Core
         // The action is announced before a natural strike has a child ID.
         // The miss and its attack pose share this outer identity.
         internal string MissActionId;
+        // A sighting can move before the render queue drains. Keep its
+        // owner separate from the target of an impact or a death spray.
+        internal Entity AlertOwner;
         /// <summary>A visible lethal-at-emission receipt may briefly remain at
         /// its origin after that exact owner is removed. Never grants authority
         /// to follow a removed living owner or a replacement entity.</summary>
@@ -123,6 +126,7 @@ namespace CavesOfOoo.Core
             OriginCell = null;
             StrikeId = null;
             MissActionId = null;
+            AlertOwner = null;
             AllowOriginOnly = false;
             LiquidContact = false;
         }
@@ -400,7 +404,8 @@ namespace CavesOfOoo.Core
             int dy = 0,
             float moveInterval = 0f,
             float delay = 0f,
-            Entity impactTarget = null)
+            Entity impactTarget = null,
+            Entity alertOwner = null)
         {
             if (zone == null || !zone.InBounds(x, y) || lifetime <= 0f)
                 return;
@@ -408,6 +413,14 @@ namespace CavesOfOoo.Core
             var req = Rent();
             req.Type = AsciiFxRequestType.Particle;
             req.Zone = zone;
+            if (alertOwner != null && glyph == '!' && colorString == "&R")
+            {
+                req.AlertOwner = alertOwner;
+                var at = zone.GetEntityCell(alertOwner);
+                if (at is { Level:WalkLevel.Ground } && at.X == x && at.Y == y + 1
+                    && at.GetTopVisibleObject() == alertOwner && CanShowEventText(zone, alertOwner)
+                    && IsReadoutOriginVisible(zone, zone.GetCell(x, y))) req.OriginCell = at;
+            }
             if (glyph == '-' && colorString == "&y" && MeleeStrikeScope.Current.Origin == MeleeStrikeOrigin.Ordinary)
                 req.MissActionId = MeleeStrikeScope.Current.ActionId;
             // A death spray can land several cells away from the strike.

@@ -224,7 +224,35 @@ namespace CavesOfOoo.Rendering
         {
             if(dy<0)
             {
-                int x=through?4:0,y=through?(shut?-6:-5):(shut?0:1);
+                if(!through && !shut)
+                {
+                    // The pack can still be crossing this row on the first
+                    // bite. Pull the wrist and open jaw back together. Keep
+                    // two pixels of air at the edge and the rear foot fixed.
+                    Hound(0,1,
+                        "...........###",
+                        "..........#gi#",
+                        ".......#.##g#.",
+                        "......#i#*gr.#",
+                        "......#r#efi##",
+                        ".....##iggb#..",
+                        "....#igfec#.##",
+                        "...#ifgefc##i#",
+                        "...#gfece#cf#.",
+                        "...#fc##efc#..",
+                        "..##ge#.#c#...",
+                        ".#igffc#.#....",
+                        ".#gffgec#.....",
+                        "##gec#ccb#....",
+                        "#cei##.##f#...",
+                        "#g#e#...#i#...",
+                        "#i#f#...##....",
+                        ".##f#.........",
+                        "...#gi#.......",
+                        "....##........");
+                    return;
+                }
+                int x=through?4:0,y=through?(shut?-6:-5):0;
                 Hound(x,y,
                     "..............###.",
                     ".............#gi#.",

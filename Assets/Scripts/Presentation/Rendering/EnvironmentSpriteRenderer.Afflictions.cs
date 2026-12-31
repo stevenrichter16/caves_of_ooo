@@ -263,6 +263,15 @@ namespace CavesOfOoo.Rendering
             if (!desertReady && DrawingOpenFlats) PrepareDesertStrikes();
         }
 
+        // The alert sits above the head. Read the same interpolated foot
+        // position without advancing the stride or copying its tilt.
+        internal Vector3 AlertStride(Entity owner, Cell cell)
+        {
+            if (!_tileWalks.TryGetValue(owner, out var walk) || walk.Cell != cell) return Vector3.zero;
+            var stride = walk.Stride;
+            return CellStride.Snap(walk.Position(ref stride, _walkClock - walk.Started));
+        }
+
         internal Vector3 TileActorOffset(Entity owner, Cell cell, out Quaternion rotation, out Vector3 scale)
         {
             rotation = Quaternion.identity;

@@ -334,8 +334,19 @@ namespace CavesOfOoo.Core
             Zone zone,
             int amount,
             bool lethal)
+            => EmitHealthLoss(target,source,zone,amount,lethal,null);
+
+        // The inflictor can still be the original scorpion several rooms
+        // later. Describe this particular tick to presentation listeners.
+        // Restore the outer cause if a listener triggers a separate hit.
+        internal static string PeriodicCause { get; private set; }
+        internal static void EmitHealthLoss(Entity target, Entity source, Zone zone,
+            int amount, bool lethal, string periodicCause)
         {
-            DamageCallback?.Invoke(target, source, zone, amount, lethal);
+            string previous = PeriodicCause;
+            PeriodicCause = periodicCause;
+            try { DamageCallback?.Invoke(target, source, zone, amount, lethal); }
+            finally { PeriodicCause = previous; }
         }
 
         public static void EmitDeath(Entity target, Entity killer, Zone zone, int x, int y)

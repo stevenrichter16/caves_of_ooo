@@ -1342,12 +1342,13 @@ namespace CavesOfOoo.Core
                 if (hpAlias != null && !ReferenceEquals(hpAlias, hpStat))
                     hpAlias.BaseValue = Math.Max(hpAlias.Min, hpAlias.BaseValue - amount);
 
-                EntityVisualHooks.EmitDamage(
+                EntityVisualHooks.EmitHealthLoss(
                     target,
                     source,
                     zone,
                     Math.Min(amount, hpBefore),
-                    hpStat.BaseValue <= 0);
+                    hpStat.BaseValue <= 0,
+                    periodicCause);
 
                 // D2.2 diag hook (Docs/D2-HOOKS-PLAN.md §4 D2.2).
                 // Records damage AFTER it lands. Broader than the

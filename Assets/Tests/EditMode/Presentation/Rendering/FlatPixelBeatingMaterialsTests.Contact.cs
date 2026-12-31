@@ -247,6 +247,8 @@ namespace CavesOfOoo.Tests
                         if(study.Pixels[y*32+x]==0)continue;
                         Assert.True(x>=8 && (dx!=0 || x<24),"Cropped side");
                         Assert.True((dy<0 || y>=12) && (dy>0 || y<36),"Cropped end");
+                        if(!striker && contact==0 && dx==1 && dy<0 && phase==1)
+                            Assert.Less(x,22,"Keep the open jaw off the departing pack.");
                         int xx=x-8-dx*16, yy=y-12-dy*24;
                         overlap|=xx>=2 && xx<=13 && yy>=2 && yy<=21;
                     }
@@ -568,6 +570,63 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SightingFollowsTheDisclosedOwnerAndRetiresOnLoss(bool hiddenAtEmission)
+        {
+            var grid=new GameObject("Moving notice",typeof(Grid));
+            var plane=new GameObject("Readouts",typeof(Tilemap),typeof(TilemapRenderer));
+            plane.transform.SetParent(grid.transform,false);
+            var map=plane.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var pos=new Vector3Int(X,Zone.Height-1-Y);
+            AsciiFxBus.Clear();
+            try
+            {
+                var hunter=Add("Scorpion",X,Y+1);
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                zone.GetCell(X,Y).IsVisible=!hiddenAtEmission;
+                AsciiFxBus.EmitParticle(zone,X,Y,'!',"&R",.25f,alertOwner:hunter);
+                zone.GetCell(X,Y).IsVisible=true;
+                Assert.True(zone.MoveEntity(hunter,X+1,Y+1));
+                Add("BrittleHound",X,Y+1);
+                var fxList=AsciiFxBus.Drain();
+                var notice=fxList.Find(r=>r.AlertOwner==hunter);
+                Assert.NotNull(notice);
+                fx.AcceptRequest(notice);
+                foreach(var request in fxList) AsciiFxBus.Release(request);
+                fx.AlertStride=(actor,cell)=>new Vector3(-.5f,0,0);
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(pos));
+                if(hiddenAtEmission)
+                {
+                    Assert.Zero(fx.ActiveParticleCount);
+                    return;
+                }
+                var second=pos+Vector3Int.right;
+                Assert.AreEqual("Alert",map.GetTile(second)?.name);
+                Assert.AreEqual(-.5f,map.GetTransformMatrix(second).m03);
+                fx.AlertStride=null;
+                Assert.True(zone.MoveEntity(hunter,X+2,Y+1));
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(second));
+                Assert.AreEqual("Alert",map.GetTile(second+Vector3Int.right)?.name);
+                zone.GetCell(X+2,Y+1).IsVisible=false;
+                fx.Update(.01f);
+                Assert.Zero(fx.ActiveParticleCount);
+                zone.GetCell(X+2,Y+1).IsVisible=true;
+                fx.Update(.01f);
+                Assert.IsNull(map.GetTile(second+Vector3Int.right));
+            }
+            finally
+            {
+                AsciiFxBus.Clear();
+                fx.CompactReadouts=false;
+                Object.DestroyImmediate(grid);
+            }
+        }
+
         [Test]
         public void ARedSightingKeepsThePlayersFaceClearAndEndsWithSight()
         {
@@ -618,6 +677,110 @@ namespace CavesOfOoo.Tests
                 fx.Update(.01f);
                 Assert.IsNull(map.GetTile(pos));
                 Assert.Zero(fx.ActiveParticleCount);
+            }
+            finally
+            {
+                fx.CompactReadouts=false;
+                Object.DestroyImmediate(grid);
+            }
+        }
+
+        [TestCase(57,20)]
+        [TestCase(42,21)]
+        public void StairMovementLiftsTheWholeReadoutStackOffTheHood(int x,int y)
+        {
+            zone=manager.GetZone("Overworld.19.14.0");
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            Assert.Greater(ArchwayArt.FootHeight(zone.GetCell(x,y)),0);
+            var hero=Add("Player",x,y);
+            var go=new GameObject("Stair poison",typeof(Grid));
+            var layer=new GameObject("Numbers",typeof(Tilemap),typeof(TilemapRenderer));
+            layer.transform.SetParent(go.transform,false);
+            var map=layer.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var mode=SpellFxSettings.Mode;
+            try
+            {
+                AsciiFxBus.Clear();
+                SpellFxSettings.Mode=SpellFxMode.Full;
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                AsciiFxBus.EmitFloatingNumber(zone,hero,2,"&R");
+                AsciiFxBus.EmitFloatingNumber(zone,hero,1,"&R");
+                fx.Update(.01f);
+                Tile Label(int row)=>map.GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y+row));
+                Assert.IsNull(Label(1));
+                Assert.AreEqual("2",Label(2)?.name);
+                Assert.AreEqual("1",Label(3)?.name);
+                int height = -44;
+                fx.StairReadoutOffset = (mapZone,owner) => mapZone==zone && owner==hero ? height : 0;
+                float Shift(int row) => map.GetTransformMatrix(new Vector3Int(x,Zone.Height-1-y+row)).m13;
+                fx.Update(.01f);
+                Assert.AreEqual(-44f/16,Shift(2));
+                Assert.AreEqual(Shift(2),Shift(3));
+                Assert.True(fx.HasReadoutAt(zone,x,y));
+                Assert.True(fx.HasReadoutAt(zone,x,y-1));
+                height = -13;
+                fx.Update(.01f);
+                Assert.AreEqual(-13f/16,Shift(2));
+                Assert.AreEqual(Shift(2),Shift(3));
+                Assert.False(fx.HasReadoutAt(zone,x,y));
+                zone.GetCell(x,y-1).IsVisible=false;
+                fx.Update(.01f);
+                Assert.AreEqual(0f,Shift(2));
+                Assert.AreEqual(0f,Shift(3));
+                zone.GetCell(x,y-1).IsVisible=true;
+                fx.MovingBodyOverlapsCell = (mapZone,cx,cy,except) => cx==x && cy==y-1;
+                fx.Update(.01f);
+                Assert.AreEqual(0f,Shift(2));
+                Assert.AreEqual(0f,Shift(3));
+                fx.MovingBodyOverlapsCell = null;
+                zone.GetCell(x,y).IsVisible=false;
+                fx.Update(.01f);
+                Assert.IsNull(Label(2));
+                Assert.IsNull(Label(3));
+            }
+            finally
+            {
+                AsciiFxBus.Clear();
+                fx.CompactReadouts=false;
+                SpellFxSettings.Mode=mode;
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void ACheckedPairCanClearItsOwnMovingHoodButNeverAnotherActor()
+        {
+            Add("Sand");
+            var hero=Add("Player");
+            var grid=new GameObject("Checked pair",typeof(Grid));
+            var plane=new GameObject("Readouts",typeof(Tilemap),typeof(TilemapRenderer));
+            plane.transform.SetParent(grid.transform,false);
+            var map=plane.GetComponent<Tilemap>();
+            var fx=new AsciiFxRenderer(map);
+            var pos=new Vector3Int(X,Zone.Height-1-Y);
+            try
+            {
+                fx.SetZone(zone);
+                fx.CompactReadouts=true;
+                fx.PairedMiss=id=>AsciiFxRenderer.BiteMiss.Show;
+                fx.MovingBodyOverlapsCell=(z,x,y,except)=>y==Y-1 && except!=hero;
+                fx.AcceptRequest(new AsciiFxRequest
+                {
+                    Zone=zone, Type=AsciiFxRequestType.Particle, X=X, Y=Y,
+                    Glyph='-', ColorString="&y", Lifetime=.15f, MissActionId="checked"
+                });
+                fx.Update(0);
+                Assert.AreEqual(6f/16f,map.GetTransformMatrix(pos).m13);
+                zone.GetCell(X,Y-1).IsVisible=false;
+                fx.Update(.01f);
+                Assert.AreEqual(Matrix4x4.identity,map.GetTransformMatrix(pos));
+                zone.GetCell(X,Y-1).IsVisible=true;
+                Add("BrittleHound",X,Y-1);
+                fx.Update(.01f);
+                Assert.AreEqual(Matrix4x4.identity,map.GetTransformMatrix(pos));
             }
             finally
             {

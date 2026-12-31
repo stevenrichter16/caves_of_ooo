@@ -877,6 +877,71 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(tiles[(7,8)],cuts[(7,8)].tile);
         }
 
+        [TestCase(0,-1)]
+        [TestCase(1,0)]
+        public void PoisonDuringDesertStepShowsHurtWithoutTeleporting(int dx,int dy)
+        {
+            using var f=new Fixture(map:"Overworld.19.14.0");
+            var plan=new UpperLevelLayout();
+            int x=8+dx,y=9+dy;
+            Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,x,y));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            var landing=f.Zone.GetCell(x,y,WalkLevel.Upper);
+            landing.IsVisible=landing.Explored=true;
+            f.Renderer.MarkDirty();
+            f.Frame();
+            Vector3 start=f.View.position;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            // Starting a northward move changes draw order in Z. Compare
+            // all three coordinates at impact, after that sort has run.
+            Vector3 launch=f.View.position;
+            Assert.AreEqual(start.x,launch.x,.001f);
+            Assert.AreEqual(start.y,launch.y,.001f);
+            var walking=f.Body.sprite;
+            EntityVisualHooks.EmitHealthLoss(f.Actor,null,f.Zone,1,false,"poison");
+            Assert.AreNotSame(walking,f.Body.sprite);
+            Assert.AreEqual(launch,f.View.position);
+            Assert.IsNull(EntityVisualHooks.PeriodicCause);
+            f.Frame();
+            f.Tick(.10f);
+            Vector3 midway=f.View.position;
+            f.Tick(.25f);
+            Vector3 end=f.View.position;
+            Assert.That(midway.y,Is.GreaterThan(start.y).And.LessThan(end.y));
+            Assert.True(f.Shadow.enabled);
+            Assert.AreSame(landing,f.Zone.GetEntityCell(f.Actor));
+            // A direct blow uses the ordinary immediate contact at the
+            // destination, even after the previous dose.
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-dx,-dy));
+            EntityVisualHooks.EmitDamage(f.Actor,null,f.Zone,1,false);
+            Assert.AreEqual(start.y,f.View.position.y,.001f);
+        }
+
+        [Test]
+        public void NestedDirectHitSeesItsOwnCauseAndRestoresTheOriginalDose()
+        {
+            var original=EntityVisualHooks.DamageCallback;
+            int calls=0;
+            try
+            {
+                EntityVisualHooks.DamageCallback=(target,source,zone,amount,lethal)=>
+                {
+                    if (++calls==1)
+                    {
+                        Assert.AreEqual("poison",EntityVisualHooks.PeriodicCause);
+                        EntityVisualHooks.EmitDamage(target,source,zone,amount,false);
+                        Assert.AreEqual("poison",EntityVisualHooks.PeriodicCause);
+                    }
+                    else Assert.IsNull(EntityVisualHooks.PeriodicCause);
+                };
+                EntityVisualHooks.EmitHealthLoss(null,null,null,1,false,"poison");
+                Assert.IsNull(EntityVisualHooks.PeriodicCause);
+                Assert.AreEqual(2,calls);
+            }
+            finally { EntityVisualHooks.DamageCallback=original; }
+        }
+
         [TestCase(1,0,18)][TestCase(-1,0,18)][TestCase(0,-1,20)]
         public void BootsStartOnTheTreadAndClimbFacesTheLanding(int dx,int dy,int inset)
         {
@@ -2021,6 +2086,8 @@ namespace CavesOfOoo.Tests
                     {
                         Manager=OverworldZoneManager.CreateDetached(content.Factory,64,true);Manager.SetActiveZone(Zone);
                         if(sill) Assert.True(FlatPixelSillEnvelopeCatalog.IsSupportedZone(Zone));
+                        else if(BeatingCompositionPlan.IsWildernessZone(map))
+                            Assert.True(FlatPixelBeatingMaterialsCatalog.IsSupportedZone(Zone));
                         else Assert.True(FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(Zone));
                     }
                     for(int y=7;y<12;y++)for(int x=6;x<14;x++)

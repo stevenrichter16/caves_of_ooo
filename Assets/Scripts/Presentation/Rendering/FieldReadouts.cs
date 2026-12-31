@@ -64,7 +64,7 @@ namespace CavesOfOoo.Rendering
             => (InkWidth(value,number)+4+15)/16;
 
         internal void Draw(Tilemap map,int index,int x,int y,int recipientX,bool above,
-            string value,string color,bool number,bool incoming,int shift=0)
+            string value,string color,bool number,bool incoming,int shift=0,int stepY=0)
         {
             if (!tiles[index])
             {
@@ -89,7 +89,8 @@ namespace CavesOfOoo.Rendering
             var pos=new Vector3Int(x,Zone.Height-1-y,0);
             map.SetTile(pos,tiles[index]);
             map.SetTileFlags(pos,TileFlags.None);
-            map.SetTransformMatrix(pos,shift==0?Matrix4x4.identity:Matrix4x4.Translate(Vector3.right*(shift/16f)));
+            map.SetTransformMatrix(pos,shift==0 && stepY==0 ? Matrix4x4.identity :
+                Matrix4x4.Translate(new Vector3(shift/16f,stepY/16f,0)));
             map.SetColor(pos,Color.white);
         }
 

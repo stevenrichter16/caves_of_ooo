@@ -89,7 +89,10 @@ namespace CavesOfOoo.Rendering
                         // Turn outside the number over the receiving body.
                         // Enter its cell below the word, at the crouched hood.
                         int bend=x+(dx<0?2:13);
-                        Telson(root,baseY,bend,y+3,bend,y+30,tx,ty);
+                        // Land on the shoulder as the hood recoils. The
+                        // last joint stays outside the damage number and
+                        // the cold barb is already planted on first contact.
+                        Telson(root,baseY,bend,y+3,bend+dx,y+26,tx+dx*(high?1:2),ty+1,true);
                     }
                     else Telson(root,baseY,root+outSign*7,y+5,tx+outSign*5,ty-8,tx,ty);
                 }
