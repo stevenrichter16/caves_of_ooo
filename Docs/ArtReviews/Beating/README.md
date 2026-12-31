@@ -1,5 +1,7 @@
 # The Beating · art review
 
+[A second look](Read/README.md) tracks the visual refinements, [scoured walls](Read/README.md#sand-against-the-wall), [rare surviving pavement](Read/README.md#beneath-the-wheel-ruts), roadless cactus stands and the player's full-visibility development setting on the same follow-up branch.
+
 [Salt and shade](Five/README.md) records the separate follow-up on regional composition, climbs, shelter, paired misses and visibility checks.
 
 Started 2026-12-30 14:15 UTC on `feature/beating-visual-overhaul`. Fresh `origin/main` and worktree HEAD both resolved to `18d3de5428c3b2b78ee8ede46b863b4025aad5f4`. A sparse checkout and disposable clone keep the live project, wildlife work and personal saves separate. All changes are candidates for the player's review.

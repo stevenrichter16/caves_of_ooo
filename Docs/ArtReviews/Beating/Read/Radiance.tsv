@@ -1,0 +1,9 @@
+condition	pixels	center	west	east	south	southeast	leaks
+air	680	124	55	55	55	15	0
+hidden lamp	0	0	0	0	0	0	0
+east hidden	564	124	55	0	55	0	0
+wall	564	124	55	0	55	0	0
+blocked corner	564	124	55	55	0	0	0
+water	564	124	55	0	55	0	0
+solid deck	564	124	55	0	55	0	0
+restore	680	124	55	55	55	15	0

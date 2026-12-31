@@ -1,0 +1,11 @@
+Set	Test	Result	At baseline
+Presentation and weather	CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks	Skipped	not in control subset
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""none"",'\0')"	Failed	Failed
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""none"",'\0')"	Failed	Failed
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""charge"",'*')"	Failed	Failed
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""heat"",'^')"	Failed	Failed
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""embers"",'""')"	Failed	Failed
+Presentation and weather	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""veil-mist"",'\'')"	Failed	Failed
+Travel and melee	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.15.7.0"")"	Inconclusive	Inconclusive
+Travel and melee	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.16.7.0"")"	Inconclusive	Inconclusive
+Travel and melee	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.17.7.0"")"	Inconclusive	Inconclusive

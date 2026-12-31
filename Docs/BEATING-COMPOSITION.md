@@ -2,6 +2,32 @@
 
 # The Beating: exposure and passage
 
+## Under the wheel ruts
+
+**Player direction, December 31, 2026.** At first glance this should look like the aftermath of a society that drove carts on unpaved roads. The familiar ruins, patched shade, packed earth and worn crossings tell that story on their own. Only a few places should make a traveler question how much older the land beneath those ruins might be.
+
+**In this pass.** Most crossings carry wheel wear in earth. At 19,12 and 6,18, a few tightly fitted pieces show through where the wind has stripped a road. At 3,17, an interrupted line of evenly spaced impressions runs at odds with the walls. A gust changes how much the traveler can make out. These are three separate discoveries. Nothing labels or connects them for the player. See [the walks and comparisons](ArtReviews/Beating/Read/README.md#beneath-the-wheel-ruts).
+
+**For future ruins.** A cart track could bend around a wall while a much older strip of fitted paving keeps going straight. Farther along, a pair of sockets could have exactly the same spacing as the ones on the far side of the wall. The people who repaired the wall might have used a piece of that paving sideways. Let the player be the one to notice.
+
+Use that kind of precision sparingly. Keep common tracks earthen, let a passing bay weather into the sand, and preserve long reaches with no track at all. Reserve glimpses of old pavement for a few convincing sites. Bury both ends when a fragment could mislead the player about a route. Avoid lane paint, road signs from our world, conspicuous machinery, glowing clues and lore text that answers the question. Preserve the distinction between a real road surface, a passable sandy approach and an archaeological impression under loose sand.
+
+The [history of the ruins](../Lore/History/03_History.md) leaves function uncertain and describes sophisticated techniques grown alongside the Tree. This is a direction for what players may infer. It leaves the builders, dates, original purpose and number of collapses open. Keep that ambiguity even if a player walks straight past the evidence.
+
+## Roadless cactus stands · December 31, 2026
+
+**Design decision from the player.** Keep only a handful of Beating chunks thick with cacti and free of roads. The change in scenery is the first sign that the player has stumbled on something valuable. **These chunks are intended to provide resources obtainable nowhere else in the game.** Keep the first acquisition exclusive to those stands across all biomes, including loot, trade, drops, recipes and farming. Crossing the sand without a route marker and recognizing the clustered silhouettes is part of the reward.
+
+**Current implementation.** The visual pass preserves placement and access. The existing `Cactus` is solid scenery with an Examine description. The exclusive resource is a future gameplay requirement. Keep ripe fruit, harvest glints and action cues out of the art until a real owner supplies them.
+
+In the 107-address surveys, seeds 65, 777 and 314 contained respectively three, four and four chunks with cacti. None had a road or packed trail. At seed 314, 11,16 the count was 62. The stand at 19,19 held 53–55 across the three seeds. This is evidence of scarcity, not a fixed list of eligible locations.
+
+### A possible reward for a later gameplay pass
+
+**Sunthread** is a working name for the waxed fibre between the ribs of old cacti. A traveler could comb a single hank from a mature stand, then use it to stitch a torn shade cloth in the field. The patch would restore the cloth's existing protection against dives without enlarging its footprint. A caravan could keep moving without hauling a second kit. Ordinary repairs would remain available.
+
+Let the player see the stand before seeing the particular rib that has split. Give a small number of real plants a readable seam and an adjacent action. Combing closes that seam and leaves the plant standing. Save the spent state on the source, make Look agree with it, and check that leaving, reloading, planting elsewhere or trading cannot produce another hank. This idea needs balance and gameplay review. The rarity and exclusivity above are the player decision.
+
 ## Open ground, December 18
 
 The last unpainted outer pan now shares the region’s sand, salt, stone and fog. Its geography and solitude are intact. The shared renderer keeps matching ground tiles while the player walks and still checks what has come into view. [Screenshots and measured costs](Verification/BeatingRelief/OpenPan/README.md)
