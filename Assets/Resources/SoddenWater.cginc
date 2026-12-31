@@ -1,0 +1,259 @@
+// Only the approved ground/foreground material calls this include. A single
+// renderer often submits both in the same cell. Never tint the visitor above it.
+float4 FenAt(float2 cell)
+{
+    return round(255*SAMPLE_TEXTURE2D(_FenBank,sampler_FenBank,(cell+.5)*_Plants_TexelSize.xy));
+}
+
+float4 SoddenPlate(float2 p)
+{
+    return SAMPLE_TEXTURE2D(_FenWeather,sampler_FenWeather,(p+.5)/float2(1536,768));
+}
+
+half4 FenLit(Varyings i,half3 rgb,half alpha)
+{
+    SurfaceData2D s;
+    InputData2D d;
+    InitializeSurfaceData(rgb*i.color.rgb,alpha*i.color.a,half4(1,1,1,1),half3(0,0,1),s);
+    InitializeInputData(i.uv,i.lightingUV,d);
+    return CombinedShapeLightShared(s,d);
+}
+
+// Tone the reflected sky in display values first. The dark pool still has
+// chroma between the clouds, even at the height of the day.
+half3 ReflectedLight(half u,half shallow)
+{
+    half night=_FenSky.x, evening=_FenSky.y, rain=_FenOrigin.w;
+    half twilight=4*night*(1-night);
+    half amber=twilight*evening;
+    half silver=twilight*(1-evening);
+    half3 shadow=lerp(half3(.044,.149,.151),half3(.066,.202,.234),shallow);
+    half3 bed=lerp(shadow,half3(.039,.082,.135),night);
+    half3 head=lerp(half3(.24,.382,.405),half3(.12,.215,.302),night);
+    half3 sun=lerp(half3(.74,.807,.72),half3(.54,.749,.81),night);
+    bed=lerp(bed,half3(.076,.102,.153),amber);
+    head=lerp(head,half3(.64,.34,.309),amber);
+    sun=lerp(sun,half3(1,.854,.616),amber);
+    head=lerp(head,half3(.42,.52,.578),silver);
+    sun=lerp(sun,half3(.858,.889,.858),silver);
+    head=lerp(head,half3(.18,.30,.341)*(1-.30*night),rain*.89);
+    sun=lerp(sun,half3(.55,.65,.647)*(1-.18*night),rain*.93);
+    half3 c=lerp(bed,head,saturate(1.93*u));
+    return lerp(c,sun,saturate((u-.51)*2.07));
+}
+
+// Reflect actual boughs rather than drawing another stump a tile below.
+// At each receiving pixel the source is above, on the same bank of water.
+// A disclosed root can project into the first row. A second row must join.
+half3 ReturnBough(half3 c, float2 cell,float2 uv,float sway,half wake,float4 n)
+{
+    float reach=27.5-uv.y;
+    float row=1;
+    float4 trunk=n;
+    if (trunk.r!=2) return c;
+    if (trunk.g==0 || trunk.g>12)
+    {
+        if (reach>12) return c;
+        trunk=FenAt(cell+float2(0,2));
+        row=2;
+        reach+=24;
+    }
+    if (trunk.g<1 || trunk.g>12 || trunk.r!=2) return c;
+    float depth=reach*1.33;
+    // The crown itself may have disappeared behind a sight boundary.
+    if (depth>20 && FenAt(cell+float2(0,row+1)).r==0 && FenAt(cell+float2(0,row+1)).b==0)
+        return c;
+    float strength=smoothstep(.8,18,reach);
+    float2 q=float2(16+uv.x+sway*strength+5*wake,3+depth+sway*.9);
+    if (q.y>47) return c;
+    half4 echo=SAMPLE_TEXTURE2D(_FenSnags,sampler_FenSnags,
+                                 (floor(q)+float2(48*(trunk.g-1)+.5,.5))/float2(576,48));
+    half3 ink=half3(.024,.057,.078)+echo.rgb*.135;
+    return lerp(c,ink,echo.a*(1-.43*strength)*(1-smoothstep(29,46,depth))*(1-.85*saturate(wake)));
+}
+
+// Interrupted highlights on moving capillary waves. Long, broken strokes
+// cross the boundary of a reflected cloud, not individual asset rectangles.
+half Crease(float2 p,float time,float wind)
+{
+    float2 st=(p+float2(-.52*time,.86*time))/float2(79,12);
+    st.x+=.624*floor(st.y);
+    float2 a=frac(floor(st)*float2(.697,.381)+floor(st).yx*float2(.133,.71));
+    float2 b=(frac(st)-.5)*float2(79,12);
+    float q=b.x-(a.y-.5)*31;
+    float v=floor(b.y+(a.x-.5)*6+.35*sin(time*1.7+a.x*25+.095*q));
+    float lamp=sin(time*1.47+a.x*20+a.y*11);
+    float length=(7+18*a.x)*(1+.45*wind);
+    float arc=q/length;
+    float f=smoothstep(.04,.81,lamp+wind*.12);
+    if (abs(arc)>1 || (q>1 && q<3 && a.y<.49)) return 0;
+    return f*(v==0 ? .67 : (v==-1 ? -.33 : (v==2 && abs(arc+.35)<.37 ? .28 : 0)));
+}
+
+half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
+{
+    float2 p=floor(i.pixel)+_FenOrigin.xy;
+    float4 moss=SoddenPlate(p);
+    float4 north=FenAt(cell+float2(0,1));
+    float4 south=FenAt(cell-float2(0,1));
+    float4 east=FenAt(cell+float2(1,0));
+    float4 west=FenAt(cell-float2(1,0));
+    float2 q=floor(local)+.5;
+    float d=min(min(north.r>0 ? 24-q.y : 32,south.r>0 ? q.y : 32),
+                min(east.r>0 ? 16-q.x : 32,west.r>0 ? q.x : 32));
+    float fringe=d+3*(moss.a-.49)+2.8*(moss.b-.5);
+    float night=_FenSky.x, rain=_FenOrigin.w;
+    float copper=4*night*(1-night)*_FenSky.y;
+    float tone=floor(10*saturate(.15+.72*moss.b+.16*(moss.a-.5)+.046*(moss.g-.5)))*.1;
+    half3 shade=half3(.173,.175,.136);
+    half3 moss1=half3(.267,.327,.174);
+    half3 moss2=half3(.485,.529,.278);
+    if (_FenOrigin.z==1 || _FenOrigin.z==4)
+    {
+        shade=half3(.105,.167,.154);
+        moss1=half3(.217,.321,.174);
+        moss2=half3(.405,.506,.247);
+    }
+    if (_FenOrigin.z>=5)
+    {
+        shade=half3(.245,.173,.152);
+        moss1=half3(.327,.333,.203);
+        moss2=half3(.497,.512,.282);
+    }
+    half3 c=lerp(shade,moss1,saturate(2*tone));
+    c=lerp(c,moss2,saturate((tone-.5)*2));
+    if (mark.g>=17) c*=.88;
+    if (mark.g==18) c=lerp(c,half3(.458,.344,.212),.51);
+    if (north.g>=17 && north.g<=18)
+        c*=.65+.35*smoothstep(.5,11,24-q.y+moss.g*2);
+    if (fringe<6)
+    {
+        if (fringe<.93) c=half3(.098,.115,.086);
+        else if (fringe<2.9) c=lerp(half3(.155,.143,.102),half3(.237,.256,.134),moss.b);
+        else if (moss.a>.54) c=lerp(c,moss2,.76);
+    }
+    c=lerp(c,c*half3(.45,.75,.93)+half3(.009,.04,.104),night);
+    c*=lerp(half3(1,1,1),half3(1.43,1.045,.91),copper);
+    c*=lerp(half3(1,1,1),half3(.83,.92,1.047),rain);
+    // Keep the pointed blades the original wind and foot shader has bent.
+    float2 ratio=_MainTex_TexelSize.zw*_Blades_TexelSize.xy;
+    half tip=SAMPLE_TEXTURE2D(_Blades,sampler_Blades,i.uv*ratio).r;
+    if (tip>0 && (moss.b>.29 || d<9))
+    {
+        half3 blade=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+        half luminance=saturate(dot(blade,half3(.52,1.22,.26)));
+        c*=.63+.94*luminance+.33*tip;
+        if (tip>.55 && moss.b>.63) c+=half3(.127,.131,.039)*(1-.56*night);
+    }
+    half3 tint=c*c;
+    if (mark.b>=3)
+    {
+        // Worn ground round an actual post or fire keeps its authored marks.
+        float2 h=float2(fmod(mark.b,3)*16+q.x,floor((mark.b-3)/3)*24+24-q.y);
+        h-=float2(23,20);
+        h.x+=h.y*.33;
+        float wear=1-smoothstep(296,519,dot(h,h*float2(1,3)));
+        tint=lerp(tint,SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb,wear);
+    }
+    return FenLit(i,tint,1);
+}
+
+half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
+{
+    float2 p=floor(i.pixel);
+    float2 global=p+_FenOrigin.xy;
+    float2 uv=floor(local)+.5;
+    float2 drift=_FenSky.zw;
+    float night=_FenSky.x, rain=_FenOrigin.w;
+    float foot=Footprints(p+.5);
+    float phase,across,eddy;
+    float gust=Gust(p,_Seconds,phase,across,eddy);
+    float stroke=SoddenPlate(global+floor(float2(-drift.x*1.8,drift.y*.52))).g-.5;
+    float roll=sin(.38*p.y+.031*p.x-1.34*_Seconds+eddy+.6*sin(phase+.076*across));
+    float lift=(_Wind.z+.57*gust)*(.83*roll+1.3*stroke);
+    // A drifting sky and a ripple are different movements. The wind advances
+    // the whole bank. A pushing foot buckles just a few reflected rows.
+    float2 bend=float2(2.1*lift+6*stroke,lift*(1.5+rain)+foot*7.5);
+    float2 displacement=floor(bend+float2(-drift.x,drift.y)*.71+.5);
+    // Cracks of open water split the bright outline. Small groups of
+    // horizontal pixels do more to suggest a surface than white noise.
+    float streak=SoddenPlate(float2(global.x*.48,global.y*2)+floor(drift*.26)).g;
+    if (streak>.74) displacement+=float2(0,floor(10*streak+6*sin(roll)));
+    half light=SoddenPlate(global+displacement).r;
+    if (streak>.78 && light>.48) light*=.49;
+    light=saturate((light-.124)*1.13);
+    half shallow=mark.r==2;
+    half3 c=ReflectedLight(light,shallow);
+    float4 n=FenAt(cell+float2(0,1)),s=FenAt(cell-float2(0,1));
+    float4 e=FenAt(cell+float2(1,0)),w=FenAt(cell-float2(1,0));
+    float up=n.r==mark.r ? 48 : 24-uv.y;
+    float down=s.r==mark.r ? 48 : uv.y;
+    float left=w.r==mark.r ? 48 : uv.x;
+    float right=e.r==mark.r ? 48 : 16-uv.x;
+    float d=min(min(up,down),min(left,right));
+    float4 bed=SoddenPlate(global);
+    float acrossBank=min(left,right);
+    float alongBank=min(up,down);
+    float pocket=1-smoothstep(0,15,acrossBank+alongBank);
+    float fringe=d+4*(bed.a-.5)+5*(bed.b-.5)-4*pocket;
+    // Let a strip of black, reflected turf continue past each projecting
+    // corner. Follow the four disclosed diagonals as well as the banks.
+    float2 toCorner=float2(uv.x<8 ? -1 : 1,uv.y<12 ? -1 : 1);
+    float bevel=length(min(uv,float2(16,24)-uv));
+    if (FenAt(cell+toCorner).r!=mark.r)
+        fringe=min(fringe,bevel+3*(bed.a-.5)+2);
+    half3 steep=lerp(half3(.116,.141,.114),half3(.080,.223,.223),shallow);
+    steep=lerp(steep,half3(.042,.103,.139),night);
+    c=lerp(steep,c,smoothstep(2.2,24,fringe));
+    float wrinkle=Crease(global,_Seconds,rain);
+    if (shallow>0)
+        c=ReturnBough(c,cell,uv,floor(lift*2.2+stroke*3+.5),foot,n);
+    if (mark.a>0) c=lerp(c,half3(.038,.070,.094),.74);
+    if (n.a>0)
+    {
+        float r=(24-uv.y)+3*lift;
+        c*=.46+.54*smoothstep(-1,20,r);
+        if (n.a==2 && r<18 && abs(uv.x-(4+round(lift*1.46)))<2.74)
+            c=lerp(c,half3(.038,.057,.073),.86*(1-smoothstep(6,18,r)));
+    }
+    if (mark.g>=1 && mark.g<=12 && uv.y<7)
+    {
+        float track=abs(uv.x-8+stroke*2);
+        if (uv.y<3 && track<7) c*=.60;
+        if (uv.y<1 && track<5 && track>1)
+            c=lerp(c,half3(.52,.77,.67),.58*(1-.5*night));
+    }
+    if (n.g==16 || n.g==17)
+        c*=.38+.62*smoothstep(3,18,24-uv.y+stroke*4+bed.a*4);
+    c+=half3(.45,.49,.44)*wrinkle*smoothstep(.5,10,fringe);
+    // Almost still, with an occasional paired stroke, darkest just behind
+    // the crest. The wake carries the hue of the sky across the cloud edge.
+    half wave=Wavelets(p,float2(46,17),4.8,rain)*(.55+.32*rain+.19*gust);
+    c+=half3(.25,.295,.30)*(wave+min(.082,stroke*.18))*smoothstep(.7,6,fringe);
+    c*=1-.30*(1-smoothstep(0,12,up+bed.a*3));
+    if (fringe<15)
+    {
+        // An exposed tea stain on live bog mire, cool sediment in permanent
+        // floodwater. Flecks of duckweed collect in the lee, away from open sky.
+        half3 stain=lerp(half3(.42,.254,.129),half3(.218,.436,.409),shallow);
+        float clot=bed.a+.49*bed.b+stroke*.11;
+        float skin=clot-.032*fringe+.32*pocket;
+        if (fringe<.93) c=half3(.047,.076,.066);
+        else if (shallow>0 && fringe<3.4 && bed.g>.29)
+            c=stain*(.67+.30*bed.a)*(1-.53*night);
+        else if (shallow==0 && skin>.63)
+        {
+            // Rusted, torn edges of a soft clot. No straight line of gold
+            // that could be read as a plank or as the edge of a platform.
+            c=lerp(half3(.094,.068,.075),stain,step(.74,skin)*.91);
+            if (skin>.88 && bed.g>.58) c=half3(.715,.454,.235);
+            if (skin>1.11) c=half3(.18,.123,.090);
+            c*=1-.40*night;
+        }
+        else if (skin>.67 && bed.g>.38)
+            c=lerp(half3(.198,.286,.111),half3(.568,.622,.233),step(.83,skin))*(1-.45*night);
+    }
+    c*=1+min(0,foot)*1.3;
+    c=lerp(c,half3(.86,.94,.875),saturate(foot*.81));
+    return FenLit(i,c*c,1);
+}

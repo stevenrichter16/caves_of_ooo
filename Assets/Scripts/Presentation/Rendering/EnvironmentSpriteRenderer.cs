@@ -1886,6 +1886,8 @@ namespace CavesOfOoo.Rendering
                         if (_struck.Cell == cell && flat.Owner == _struck.Owner && !flat.Remembered) ApplyMeleeTile();
                     }
                     else ClaimMainCellWithoutOverlay(pos);
+                    if (PaintingFen && outdoors)
+                        RecordFen(zone,flat,plants,x,zoneY,front && flat.Owner!=null,bare);
                     // Keep the shore lit independently of who owns the water.
                     if (outdoors && (plants.g==WaterSurface && front is BrineEdgeTile { Joins:<15 } ||
                         plants.r==WaterSurface && ground is BrineEdgeTile { Joins:<15 }))

@@ -44,7 +44,7 @@ namespace CavesOfOoo.Rendering
 
         internal bool WaitingForWaterStep(Entity walker, Cell cell, AnimatedEntityRenderer actors)
         {
-            if (!DrawingOpenFlats || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
+            if ((!DrawingOpenFlats && !PaintingFen) || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
                 || walker.HasTag("Flying") || cell.ParentZone!=foliageZone || foliageZone.GetEntityCell(walker)!=cell)
                 return false;
             int slot=(Zone.Height-1-cell.Y)*Zone.Width+cell.X;

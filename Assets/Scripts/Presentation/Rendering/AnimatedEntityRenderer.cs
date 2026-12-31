@@ -739,9 +739,12 @@ namespace CavesOfOoo.Rendering
                 }
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
                 {
-                    if (!lethal && EntityVisualHooks.PeriodicCause == "poison" &&
-                        flatView.IsMoving && !flatView.ForcedIdle &&
-                        BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                    // Mire on the clothes ticks after the movement callback,
+                    // even on a dry stair. A direct blow still interrupts.
+                    if (!lethal && flatView.IsMoving && !flatView.ForcedIdle &&
+                        (EntityVisualHooks.PeriodicCause == "poison" &&
+                             BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ||
+                         EntityVisualHooks.PeriodicCause == "bog mire" && PeatWorksRelief.OpenFen(zone)))
                         HurtDuringStep(flatView);
                     else
                         RequestFlatReaction(flatView, EntityVisualState.Hurt);

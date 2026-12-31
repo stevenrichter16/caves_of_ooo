@@ -918,6 +918,63 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(start.y,f.View.position.y,.001f);
         }
 
+        [TestCase(1,0)]
+        [TestCase(0,-1)]
+        [TestCase(-1,1)]
+        public void SoddenCoatingShowsTheFlinchAndStillPlantsEachFoot(int dx,int dy)
+        {
+            using var f=new Fixture(map:"Overworld.18.2.0");
+            var start=f.View.position;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            var launch=f.View.position;
+            var walking=f.Body.sprite;
+            EntityVisualHooks.EmitHealthLoss(f.Actor,null,f.Zone,1,false,"bog mire");
+            Assert.AreNotSame(walking,f.Body.sprite);
+            Assert.AreEqual(launch,f.View.position);
+            Assert.IsNull(EntityVisualHooks.PeriodicCause);
+            f.Frame();
+            f.Tick(.064f);
+            var middle=f.View.position;
+            f.Tick(.25f);
+            var end=f.View.position;
+            var advance=new Vector2(dx,-dy);
+            float Travel(Vector3 p)=>Vector2.Dot(advance,p-start);
+            Assert.That(Travel(middle),Is.GreaterThan(0).And.LessThan(Travel(end)));
+            Assert.AreSame(f.Zone.GetCell(8+dx,9+dy),f.Zone.GetEntityCell(f.Actor));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-dx,-dy));
+            EntityVisualHooks.EmitDamage(f.Actor,null,f.Zone,1,false);
+            Assert.AreEqual(start.x,f.View.position.x,.001f);
+            Assert.AreEqual(start.y,f.View.position.y,.001f);
+        }
+
+        [Test]
+        public void SoddenUpperReadoutRequiresTheActualVisibleOwnerOnTheDeck()
+        {
+            using var f=new Fixture(map:"Overworld.18.2.0");
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(9,9,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(10,9,UpperSupport.Span));
+            Assert.True(plan.TryAddStair(8,9,9,9));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            typeof(Zone).GetProperty(nameof(Zone.HasCauseway)).SetValue(f.Zone,true);
+            var deck=f.Zone.GetCell(10,9,WalkLevel.Upper);
+            var water=f.Zone.GetCell(10,9);
+            deck.IsVisible=deck.Explored=true;
+            f.Zone.GetCell(9,9,WalkLevel.Upper).IsVisible=f.Zone.GetCell(9,9,WalkLevel.Upper).Explored=true;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            Assert.AreSame(deck,f.Zone.GetEntityCell(f.Actor));
+            Assert.True(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
+            deck.IsVisible=false;
+            Assert.True(water.IsVisible);
+            Assert.False(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
+            water.IsVisible=false;
+            deck.IsVisible=true;
+            Assert.True(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
+            deck.Explored=false;
+            Assert.False(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
+        }
+
         [Test]
         public void NestedDirectHitSeesItsOwnCauseAndRestoresTheOriginalDose()
         {
@@ -2088,6 +2145,8 @@ namespace CavesOfOoo.Tests
                         if(sill) Assert.True(FlatPixelSillEnvelopeCatalog.IsSupportedZone(Zone));
                         else if(BeatingCompositionPlan.IsWildernessZone(map))
                             Assert.True(FlatPixelBeatingMaterialsCatalog.IsSupportedZone(Zone));
+                        else if(SoddenCompositionPlan.IsWildernessZone(map))
+                            Assert.True(FlatPixelSoddenTravelCatalog.IsSupportedZone(Zone));
                         else Assert.True(FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(Zone));
                     }
                     for(int y=7;y<12;y++)for(int x=6;x<14;x++)

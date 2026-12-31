@@ -892,7 +892,7 @@ namespace CavesOfOoo.Rendering
                 // cell anyway. Keep the original path for all other zones.
                 if (source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
                     && (!_fullDirty || _walkOrigin?.ParentZone==CurrentZone && !_nativeGeometryFullDirty
-                        && BeatingCompositionPlan.IsWildernessZone(CurrentZone.ZoneID))
+                        && (_envSpriteRenderer.PaintingFen || BeatingCompositionPlan.IsWildernessZone(CurrentZone.ZoneID)))
                     && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
                     && _envSpriteRenderer.RetainsPool(CurrentZone,x,y)) return;
                 int key = EncodeCellKey(x, y);

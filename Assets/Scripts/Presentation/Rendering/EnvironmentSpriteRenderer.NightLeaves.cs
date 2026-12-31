@@ -41,6 +41,7 @@ namespace CavesOfOoo.Rendering
                     leafSeed=FormationSelector.StableIndex(zone.ZoneID,65521);
                 }
             }
+            OpenFen(zone);
             afterDark=zone!=null && WorldClock.GetBand(WorldClock.CurrentTick)==DayBand.Dark;
         }
 
@@ -84,10 +85,12 @@ namespace CavesOfOoo.Rendering
             branchAlpha=1;
             eyeHere=lidHere=-1;
             ref var plants = ref windArt[pos.y * Zone.Width + x];
+            if (PaintingFen) shores.Stamp=default;
             var before = plants;
             plants.r = plants.g = plants.b = 0;
             revealHere=foregroundHere=false;
             ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand,out var brineAtFeet);
+            if (PaintingFen) shores.Record(pos.y*Zone.Width+x);
             PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
             // A short ring sits over disclosed wet feet on the existing
             // near-leaf layer. No change to the body or its animation.

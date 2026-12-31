@@ -64,7 +64,14 @@ namespace CavesOfOoo.Rendering
             {
                 // Integrate the bearing too. A wind change should turn a
                 // passing bank of mist in place, even after a long pause.
-                skyMaterial.SetVector(FenLight, new Vector4(night, setting, (float)driftX, (float)driftY));
+                var fenLight=new Vector4(night,setting,(float)driftX,(float)driftY);
+                skyMaterial.SetVector(FenLight,fenLight);
+                if (vegetation && vegetation.PaintingFen)
+                {
+                    wind.w=1;
+                    skyMaterial.SetVector(Wind,wind);
+                    vegetation.FenLight(fenLight,wind.z);
+                }
                 reedLight = night * night * (1 - .85f * cloudCover);
             }
             else

@@ -8,6 +8,19 @@ using UnityEngine.Tilemaps;
 
 internal static class SoddenCell
 {
+    internal static readonly bool CountDirty=Environment.GetEnvironmentVariable("COO_PROFILE")=="1";
+    static readonly Dictionary<string,int> changes=new();
+    internal static void Dirty(string source)
+    {
+        source ??= "-";
+        changes.TryGetValue(source,out int count);
+        changes[source]=count+1;
+    }
+    internal static void Report(string phase)
+    {
+        if (changes.Count!=0) Debug.Log("[Changes] "+phase+" "+string.Join(" ",changes.Select(p=>$"{p.Key}={p.Value}")));
+        changes.Clear();
+    }
     static readonly Dictionary<int,Tile> colors = new();
     internal static string Traveler(Entity actor)
     {

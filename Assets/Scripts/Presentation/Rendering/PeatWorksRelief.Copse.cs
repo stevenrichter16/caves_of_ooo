@@ -8,6 +8,9 @@ namespace CavesOfOoo.Rendering
     {
         bool copse,marsh;
 
+        internal static bool OpenFen(Zone zone)
+            => FlatPixelSoddenTravelCatalog.IsSupportedZone(zone) && IsMarsh(zone.ZoneID);
+
         // All ordinary surfaces share water, grass, people and fog. The
         // travel catalog still owns actual zone and lair admission.
         static bool IsMarsh(string id)

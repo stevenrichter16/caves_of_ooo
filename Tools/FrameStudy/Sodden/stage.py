@@ -58,3 +58,11 @@ change(film,r'visible\tupper");',r'visible\tupper\tfacing\tequipped");')
 change(film,'a.Explored && a.IsVisible))}");',r'a.Explored && a.IsVisible))}\t{SoddenCell.Traveler(input.PlayerEntity)}");')
 change(film,r'shade\toverhead");',r'shade\toverhead\tfacing\tequipped");')
 change(film,'{ShadePart.CoversFromAbove(zone,c)}");',r'{ShadePart.CoversFromAbove(zone,c)}\t{SoddenCell.Traveler(input.PlayerEntity)}");')
+# Development only. Optional counts distinguish a broad invalidation from a costly cell.
+change(src/'Presentation/Rendering/ZoneRenderer.cs',
+       'public void MarkCellDirty(int x, int y, string source)\n        {',
+       '''public void MarkCellDirty(int x, int y, string source)
+        {
+            if (global::SoddenCell.CountDirty) global::SoddenCell.Dirty(source);''')
+change(src/'FrameStudy.cs','rows[n,c++] = WorldClock.CurrentTick;', '''rows[n,c++] = WorldClock.CurrentTick;
+            if (SoddenCell.CountDirty && n>0) SoddenCell.Report(phase);''')

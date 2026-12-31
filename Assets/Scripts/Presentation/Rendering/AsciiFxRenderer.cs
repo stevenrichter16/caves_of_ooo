@@ -454,7 +454,7 @@ namespace CavesOfOoo.Rendering
                 // changes. Reserve that row for the body, including old
                 // receipts still following it. Keep the pointer on its owner.
                 text.Raised=ArchwayArt.FootHeight(cell)>0 &&
-                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
+                    (AsciiFxBus.FenDeck(_currentZone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone));
                 text.RecipientX=cell.X;
                 // A held knockback receipt can have a new landing cell.
                 // Its original visibility gate still applies to every frame.
@@ -465,7 +465,7 @@ namespace CavesOfOoo.Rendering
                 // traveler stays put, with the pointer toward their feet.
                 if (cell.Y>0 && cell.Y+1<Zone.Height && cell!=text.BelowCell &&
                     text.Anchor?.HasTag("Player")==true &&
-                    FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone) &&
+                    (AsciiFxBus.FenDeck(_currentZone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone)) &&
                     HasDisclosedActorAt(cell.X,cell.Y-1,text.Anchor))
                     text.BelowCell=cell;
                 text.Below = cell == text.BelowCell && cell.Y + 1 < Zone.Height ||
@@ -656,6 +656,16 @@ namespace CavesOfOoo.Rendering
 
         private bool HasDisclosedActorAt(int x, int y, Entity except)
         {
+            // The upper body is lifted one row. Check its own disclosed
+            // square before touching occupants. Ground visibility is unrelated.
+            if (AsciiFxBus.FenDeck(_currentZone) && y+1<Zone.Height &&
+                _currentZone.GetCell(x,y+1,WalkLevel.Upper) is { Explored:true,IsVisible:true } deck)
+            {
+                var other=deck.GetTopVisibleObject();
+                if (other!=null && other!=except && (other.HasTag("Player") || other.HasTag("Creature")) &&
+                    _currentZone.GetEntityCell(other)==deck && AsciiFxBus.CanShowEventText(_currentZone,other))
+                    return true;
+            }
             var cell = _currentZone.GetCell(x, y);
             if (cell == null || !cell.Explored || !cell.IsVisible) return false;
             var owner = cell.GetTopVisibleObject();

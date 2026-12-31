@@ -455,10 +455,17 @@ namespace CavesOfOoo.Core
             return IsReadoutOriginVisible(zone, cell) && cell.Objects.Contains(anchor);
         }
 
+        // An installed fen deck is a separately disclosed cell. Never
+        // substitute the visibility of the water or worker underneath it.
+        internal static bool FenDeck(Zone zone) =>
+            (zone.HasCauseway || zone.HasCopseWalk || zone.HasPeatRim)
+            && SoddenCompositionPlan.IsWildernessZone(zone.ZoneID);
+
         internal static bool IsReadoutOriginVisible(Zone zone, Cell origin)
         {
             if (zone == null || origin == null || origin.ParentZone != zone
-                || !ReferenceEquals(zone.GetCell(origin.X, origin.Y), origin)
+                || (origin.Level!=WalkLevel.Ground && !FenDeck(zone))
+                || !ReferenceEquals(zone.GetCell(origin.X, origin.Y, origin.Level), origin)
                 || !origin.Explored || !origin.IsVisible) return false;
             var manager = WorldLocationContext.For(zone);
             return manager == null || zone.ZoneID != null && manager.CachedZones != null

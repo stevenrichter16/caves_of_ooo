@@ -212,7 +212,7 @@ namespace CavesOfOoo.Rendering
                     else if(salt || zone.HasSuncut || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((zone.HasGreenfold || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(zone.HasGreenfold || farm || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard) steps.FieldSteps(foot.y==y);
-                    else if(crossing) steps.TimberFlight(foot.x<x);
+                    else if(crossing) steps.FenFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
                 }

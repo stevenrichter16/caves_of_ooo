@@ -191,7 +191,10 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half spill = clear * smoothstep(.47,.79,sky) * (.092+.080*amber) * (1-.72*night)
                            * (1-.92*trunk) * (1-.81*basin) * (1-.77*amber*bank);
                 half glint = 0;
-                if (water > .5)
+                // In the ordinary fen the real, submitted water layer now
+                // reflects the weather. Keep mist here, above the bank.
+                if (_Wind.w>.5 && water>.5) shade*=.22;
+                if (water > .5 && _Wind.w<.5)
                 {
                     // Broken strips of reflected light. Keep the last
                     // bright crest away from a bank, roof or hidden neighbour.

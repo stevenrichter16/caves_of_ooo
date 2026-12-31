@@ -369,6 +369,10 @@ namespace CavesOfOoo.Rendering
         internal Tile ForegroundBranch { get; private set; }
         internal int BranchRow { get; private set; }
         internal bool SummitGrass { get; private set; }
+        // The turf can be under still actors, fires and detail layers that
+        // deliberately opt out of wind. Record what was actually submitted.
+        internal byte FenTurf { get; private set; }
+        internal bool Flood { get; private set; }
         internal float BranchAlpha { get; private set; }
         internal int WatchRow { get; private set; }
 
@@ -377,7 +381,8 @@ namespace CavesOfOoo.Rendering
         {
             ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
-            SummitGrass=false;
+            SummitGrass=Flood=false;
+            FenTurf=0;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
             if (zone.ZoneID==LampwellMouth)
@@ -682,6 +687,12 @@ namespace CavesOfOoo.Rendering
                 surface = SeenTerrain.Duckboard;
                 detail = Plank(zone,x,y,covered);
             }
+            if (marsh)
+            {
+                if (grass && (surface==SeenTerrain.Grass || surface==SeenTerrain.Duckboard))
+                    FenTurf=1;
+                Flood=flood;
+            }
             Fog?.Observe(x,y,surface);
             if (flat.Owner?.BlueprintName=="DeadTree" || zone.ZoneID==Spivenor && flat.Owner?.BlueprintName=="Tree")
                 WatchRow=-1;
@@ -757,6 +768,7 @@ namespace CavesOfOoo.Rendering
                 {
                     int first = source.kind==Source.Fire ? PeatWorksPalette.AshRing : PeatWorksPalette.Mooring;
                     ground = At(first+slice-3);
+                    if (marsh) FenTurf=(byte)slice;
                     wearDistance = distance;
                 }
                 if (distance >= nearest) continue;

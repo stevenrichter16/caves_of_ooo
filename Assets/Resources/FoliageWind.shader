@@ -7,6 +7,11 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _NormalMap ("Normal map", 2D) = "bump" {}
         _Plants ("Wind surfaces by layer", 2D) = "black" {}
         _Blades ("Painted grass tips", 2D) = "black" {}
+        [HideInInspector] _FenBank ("Disclosed shores", 2D) = "black" {}
+        [HideInInspector] _FenWeather ("Inverted sky", 2D) = "black" {}
+        [HideInInspector] _FenSnags ("Drowned timber", 2D) = "black" {}
+        [HideInInspector] _FenOrigin ("Ground, formation, rain", Vector) = (0,0,0,0)
+        [HideInInspector] _FenSky ("Night, evening, drift", Vector) = (0,0,0,0)
         _Brush ("Foliage contacts", 2D) = "black" {}
         _ForestBed ("Exposed soil", 2D) = "black" {}
         [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
@@ -43,6 +48,12 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             };
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Lit2DCommon.hlsl"
 
+            TEXTURE2D(_FenBank);
+            SAMPLER(sampler_FenBank);
+            TEXTURE2D(_FenSnags);
+            SAMPLER(sampler_FenSnags);
+            TEXTURE2D(_FenWeather);
+            SAMPLER(sampler_FenWeather);
             TEXTURE2D(_Plants);
             SAMPLER(sampler_Plants);
             TEXTURE2D(_Blades);
@@ -55,6 +66,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4 _SaltToSand, _WaterToSalt;
+                float4 _FenOrigin, _FenSky;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;
@@ -235,6 +247,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 return pose;
             }
+
+            #include "SoddenWater.cginc"
 
             half4 Frag(Varyings i) : SV_Target
             {
@@ -530,6 +544,11 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 if (kind == 10)
                 {
+                    if (_FenOrigin.z>0)
+                    {
+                        float4 mark=FenAt(cell);
+                        if (mark.r>0) return SoddenWater(i,cell,local,mark);
+                    }
                     // A disclosed oasis joins its real underlying sand.
                     // The warm outside of the shore shares the lee pigment
                     // with dry neighbours. Fronds and actors stay separate.
@@ -657,6 +676,11 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                             i.uv = restUV;
                         i.color.rgb *= 1 + (.16*abs(shift) + .60*pressure)*tip;
                     }
+                }
+                if (_FenOrigin.z>0 && _Channel.r>0 && kind<=1)
+                {
+                    float4 mark=FenAt(cell);
+                    if (mark.b>0 && mark.r==0) return SoddenGrass(i,cell,local,mark);
                 }
                 return CommonLitFragment(i, i.color);
             }

@@ -92,6 +92,8 @@ namespace CavesOfOoo.Rendering
         void ClearWind()
         {
             HideWind();
+            if (PaintingFen) shores.Clear();
+            PaintingFen=false;
             System.Array.Clear(Dust.Ground, 0, Dust.Ground.Length);
             System.Array.Clear(windArt, 0, windArt.Length);
             windDirty = true;
@@ -136,6 +138,28 @@ namespace CavesOfOoo.Rendering
                 }
                 material.SetMatrix("_WorldToMap", map.transform.worldToLocalMatrix);
                 if (nearLeaves && !map.gameObject.activeSelf) map.gameObject.SetActive(true);
+            }
+
+            static readonly int FenBank=Shader.PropertyToID("_FenBank");
+            static readonly int FenWeather=Shader.PropertyToID("_FenWeather");
+            static readonly int FenSnags=Shader.PropertyToID("_FenSnags");
+            static readonly int FenOrigin=Shader.PropertyToID("_FenOrigin");
+            static readonly int FenSky=Shader.PropertyToID("_FenSky");
+
+            internal void Bank(FenSurface fen)
+            {
+                if (!view || !material) return;
+                if (fen==null) { material.SetVector(FenOrigin,Vector4.zero); return; }
+                material.SetTexture(FenBank,fen.Bank);
+                material.SetTexture(FenWeather,fen.Weather);
+                material.SetTexture(FenSnags,fen.Snags);
+            }
+
+            internal void Sky(Vector4 light,Vector4 place)
+            {
+                if (!view || !material) return;
+                material.SetVector(FenOrigin,place);
+                material.SetVector(FenSky,light);
             }
 
             internal void BankLight(BeatingRelief art,bool wet)
@@ -209,7 +233,7 @@ namespace CavesOfOoo.Rendering
             }
             wetLip=rain;
             bool bank=groveBank && upperArt?.Desert==true && upperZone==zone && zone.HasDunePass;
-            if (!bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
+            if (!PaintingFen && !bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
             if (!windMask)
             {
                 windMask = new Texture2D(Zone.Width, Zone.Height, TextureFormat.RGBA32, false, true)
@@ -231,7 +255,7 @@ namespace CavesOfOoo.Rendering
                 brushMap.Apply(false, false);
                 brushDirty = false;
             }
-            turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap,
+            turfWind.Bind(PaintingFen || occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap,
                 DrawingFlats ? _beating.FloorPrint : _peatWorks?.FloorPrint?.Texture, DrawingFlats && _beating.OpenFlats);
             // At the landing the outermost shore tiles are painted over turf.
             bool oasis=DrawingFlats && _beating.AtOasis;
@@ -242,6 +266,9 @@ namespace CavesOfOoo.Rendering
             var fire=DrawingOpenFlats ? _beating.FireSheet : null;
             plantWind.Bind(occupied.g != 0 ? _overlayTilemap : null, new Vector4(0,1,0,0), windMask, brush: brushMap,
                 floor:fire, flats:DrawingOpenFlats);
+            if (PaintingFen) shores.Apply();
+            turfWind.Bank(PaintingFen ? shores : null);
+            plantWind.Bank(PaintingFen ? shores : null);
             if (DrawingOpenFlats)
             {
                 turfWind.BankLight(_beating,false);
@@ -326,6 +353,9 @@ namespace CavesOfOoo.Rendering
             deckTips.Dispose();
             if (brushMap) WeatherPixels.Release(brushMap);
             if (windMask) WeatherPixels.Release(windMask);
+            if (shores!=null) WeatherPixels.Release(shores.Bank);
+            shores=null;
+            PaintingFen=false;
         }
     }
 }
