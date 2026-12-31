@@ -142,6 +142,7 @@ namespace CavesOfOoo.Rendering
 
             static readonly int FenBank=Shader.PropertyToID("_FenBank");
             static readonly int FenWeather=Shader.PropertyToID("_FenWeather");
+            static readonly int FenFlight=Shader.PropertyToID("_FenFlight");
             static readonly int FenSnags=Shader.PropertyToID("_FenSnags");
             static readonly int FenOrigin=Shader.PropertyToID("_FenOrigin");
             static readonly int FenSky=Shader.PropertyToID("_FenSky");
@@ -153,6 +154,7 @@ namespace CavesOfOoo.Rendering
                 material.SetTexture(FenBank,fen.Bank);
                 material.SetTexture(FenWeather,fen.Weather);
                 material.SetTexture(FenSnags,fen.Snags);
+                material.SetTexture(FenFlight,fen.Flight);
             }
 
             internal void Sky(Vector4 light,Vector4 place)

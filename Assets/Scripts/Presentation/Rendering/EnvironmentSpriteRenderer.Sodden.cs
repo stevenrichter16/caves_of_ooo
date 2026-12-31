@@ -12,6 +12,7 @@ namespace CavesOfOoo.Rendering
         sealed class FenSurface
         {
             internal readonly Texture2D Snags = Resources.Load<Texture2D>("SoddenSnags");
+            internal readonly Texture2D Flight = Resources.Load<Texture2D>("SoddenFlight");
             internal readonly Texture2D Weather = Resources.Load<Texture2D>("SoddenWeather");
             internal readonly Texture2D Bank = new Texture2D(Zone.Width,Zone.Height,TextureFormat.RGBA32,false,true)
             {

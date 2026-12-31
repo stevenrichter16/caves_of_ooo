@@ -42,6 +42,26 @@ half3 ReflectedLight(half u,half shallow)
     return lerp(c,sun,saturate((u-.51)*2.07));
 }
 
+// A passing flight in the high clouds. One group crosses the 1,536-pixel
+// plate in just over 51 seconds. It disappears into deeper shade and never
+// draws over a post, landing, loot or body. The camera is not a time source.
+half PassingWings(float2 world,float lift,float stroke,half wake)
+{
+    float t=_Seconds;
+    float2 heading=floor(float2(438+30*t,377-13*sin(.13*(t-1)))+.5);
+    float2 group=world+floor(_FenSky.zw*float2(-.71,.71)+.5)-heading;
+    float2 period=float2(1536,768);
+    group-=floor(group/period+.5)*period;
+    if (abs(group.x)>76 || abs(group.y)>39) return 0;
+    float2 p=group+float2(72,32)+floor(float2(1.15*lift+stroke,.58*lift+3*wake)+.5);
+    if (any(p<0) || any(p>=float2(144,64))) return 0;
+    float frame=floor(frac(t/12)*144);
+    float index=fmod(frame,48);
+    float2 uv=(p+float2(fmod(index,8)*144,floor(index/8)*64)+.5)/float2(1152,384);
+    half3 shading=SAMPLE_TEXTURE2D(_FenFlight,sampler_FenFlight,uv).rgb;
+    return (frame<48 ? shading.r : frame<96 ? shading.g : shading.b)*(1-.96*saturate(wake));
+}
+
 // Reflect actual boughs rather than drawing another stump a tile below.
 // At each receiving pixel the source is above, on the same bank of water.
 // A disclosed root can project into the first row. A second row must join.
@@ -93,7 +113,12 @@ half Crease(float2 p,float time,float wind)
 half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
 {
     float2 p=floor(i.pixel)+_FenOrigin.xy;
+    // The 5-bit root field leaves three bits for a cut or laid stem.
+    // No extra texture, material, per-square decoration or drawing pass.
     float4 moss=SoddenPlate(p);
+    float rootByte=round(moss.a*255);
+    moss.a=floor(rootByte/8)/31;
+    float bladeID=fmod(rootByte,8);
     float4 north=FenAt(cell+float2(0,1));
     float4 south=FenAt(cell-float2(0,1));
     float4 east=FenAt(cell+float2(1,0));
@@ -134,6 +159,20 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
         float root=smoothstep(-6,8,field);
         c=lerp(c,half3(.098,.186,.157)+.066*moss.b,root*.83);
         if(field>0 && moss.a>.57 && moss.g>.54) c=lerp(c,half3(.36,.401,.163),.64);
+    }
+    // Dry chaff in groups. The short stems have already been bent or
+    // shorn. Taller living grass takes the real wind and foot pressure below.
+    if (bladeID>0 && mark.g<17 && d>1.5)
+    {
+        half3 straw=bladeID<2 ? c*.63 :
+                     bladeID<3 ? half3(.126,.166,.117) :
+                     bladeID<4 ? half3(.315,.207,.147) :
+                     bladeID<5 ? half3(.257,.332,.141) :
+                     bladeID<6 ? half3(.544,.595,.268) :
+                     bladeID<7 ? half3(.60,.434,.216) : half3(.843,.667,.358);
+        float presence=.57+.27*smoothstep(.24,.75,moss.b);
+        if (bladeID>=5) presence=.88;
+        c=lerp(c,straw,presence*(mark.g==16 ? .41 : 1));
     }
     if (mark.g>=17) c*=.88;
     if (mark.g==18) c=lerp(c,half3(.458,.344,.212),.51);
@@ -205,6 +244,7 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     float right=e.r==mark.r ? 48 : 16-uv.x;
     float d=min(min(up,down),min(left,right));
     float4 bed=SoddenPlate(global);
+    bed.a=floor(round(bed.a*255)/8)/31;
     float acrossBank=min(left,right);
     float alongBank=min(up,down);
     float pocket=1-smoothstep(0,15,acrossBank+alongBank);
@@ -236,6 +276,12 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     }
     else
     {
+        float glass=4*(1-night)*night*(1-rain);
+        if (glass>0 && fringe>5 && light>.08)
+        {
+            half ink=PassingWings(global,lift,stroke,foot);
+            c=lerp(c,half3(.036,.062,.094),.88*glass*ink*smoothstep(5,24,fringe)*smoothstep(.08,.41,light));
+        }
         half3 steep=lerp(half3(.072,.115,.117),half3(.080,.223,.223),shallow);
         steep=lerp(steep,half3(.042,.103,.139),night);
         c=lerp(steep,c,smoothstep(1.3,19,fringe));

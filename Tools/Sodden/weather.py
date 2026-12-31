@@ -3,6 +3,7 @@ Run python3 -B Tools/Sodden/weather.py PROOFS [--write] with numpy installed.
 Coordinates rise from the bottom left, as in the map mesh. No artist image inputs.
 """
 import argparse
+from sward import sward
 from ink import ART, Path, np, proof, png, color, palette
 
 W,H=1536,768
@@ -122,6 +123,8 @@ if __name__=='__main__':
     a=p.parse_args();a.output.mkdir(exist_ok=True)
     sketches(a.output)
     atlas=np.rint(Weather().paint()).astype(np.uint8)[::-1]
+    roots=np.rint(atlas[:,:,3]* (31./255.)).astype(np.uint8)
+    atlas[:,:,3]=roots*8+sward(W,H,a.output)[::-1]
     if a.write:png(ART/'SoddenWeather.png',atlas)
     png(a.output/'Sky.png',color(atlas[:,:,0]/255.,SUNSET))
     png(a.output/'Field.png',color(atlas[200:670,400:1190,2]/255.,MOSS))

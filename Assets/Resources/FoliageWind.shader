@@ -7,6 +7,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _NormalMap ("Normal map", 2D) = "bump" {}
         _Plants ("Wind surfaces by layer", 2D) = "black" {}
         _Blades ("Painted grass tips", 2D) = "black" {}
+        [HideInInspector] _FenFlight ("Wings in reflection", 2D) = "black" {}
         [HideInInspector] _FenBank ("Disclosed shores", 2D) = "black" {}
         [HideInInspector] _FenWeather ("Inverted sky", 2D) = "black" {}
         [HideInInspector] _FenSnags ("Drowned timber", 2D) = "black" {}
@@ -48,6 +49,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             };
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Lit2DCommon.hlsl"
 
+            TEXTURE2D(_FenFlight);
+            SAMPLER(sampler_FenFlight);
             TEXTURE2D(_FenBank);
             SAMPLER(sampler_FenBank);
             TEXTURE2D(_FenSnags);
