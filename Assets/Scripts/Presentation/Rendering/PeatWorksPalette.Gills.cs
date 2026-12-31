@@ -44,12 +44,12 @@ namespace CavesOfOoo.Rendering
                     {
                         int t=Min(y,23-y);
                         int offset=Min(2,t/3)*(n%2==0 ? 1 : -1);
-                        int left=3+offset, right=12+offset;
-                        Span(left,y,10,line);
-                        Span(left+1,y,8,deep);
-                        Span(left+1,y,2,fold);
-                        Dot(left+(t<3 ? 2 : 3),y,rib);
-                        Dot(right-2,y,fold);
+                        int stemX=3+offset, stemEnd=12+offset;
+                        Span(stemX,y,10,line);
+                        Span(stemX+1,y,8,deep);
+                        Span(stemX+1,y,2,fold);
+                        Dot(stemX+(t<3 ? 2 : 3),y,rib);
+                        Dot(stemEnd-2,y,fold);
                     }
                     void Ear(int cx,int h,int radius,int tilt)
                     {

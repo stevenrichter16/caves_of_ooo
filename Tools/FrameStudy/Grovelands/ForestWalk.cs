@@ -53,5 +53,16 @@ internal static partial class ForestWalk
         Sheet("bed",PeatWorksPalette.RaisedBed,32,8);
         Sheet("water",PeatWorksPalette.FenWater(0,0,0) - 16*(PeatWorksRelief.Pattern(0,0)&3),64,16);
         Sheet("fan",PeatWorksPalette.Fan,8,8);
+        void NewSheet(string field, string file, int n, int columns, int start = 0)
+        {
+            var f = typeof(PeatWorksPalette).GetField(field,
+                System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Static);
+            if (f != null) Sheet(file, (int)f.GetRawConstantValue()+start, n, columns);
+        }
+        NewSheet("Pipe","pipes",48,8);
+        NewSheet("Gill","gills",144,16);
+        NewSheet("TendedBed","return",48,12);
+        NewSheet("Corbel","small",24,4);
+        NewSheet("Corbel","great",36,6,24);
     }
 }
