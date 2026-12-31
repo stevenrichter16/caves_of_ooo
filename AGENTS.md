@@ -1,5 +1,7 @@
 # Caves of Ooo
 
+For biome work, read **Sprites and animations** and the complete section for the assigned region, **The Beating** or **The Sodden**. If the supplied instructions stop early, open this file in the worktree and read through the end of that region's section.
+
 ## Sprites and animations
 
 Before creating, modifying or reviewing any sprite or animation, read and apply [Sprite and animation standards](Docs/SPRITE-AND-ANIMATION-STANDARDS.md). This covers artwork, sheets, generators, import settings and code that affects appearance or movement across characters, terrain, UI, combat, effects and ambient motion.
@@ -140,3 +142,87 @@ At the start of a desert campaign, create or resume `Docs/ArtReviews/Beating/REA
    - For trail changes, include [passages and crossings](Assets/Tests/EditMode/Presentation/Rendering/FlatPixelSoddenTravelTests.Crossings.cs) and [ground memory and rim states](Assets/Tests/EditMode/Presentation/Rendering/FlatPixelSoddenTravelTests.OuterFlats.cs) under `FlatPixelSoddenTravelTests`. Exercise loose and packed sand, seasonal finds and spent crust with `SandPrintTests`, `DesertBloomTests`, `ScouredCampTests` and `BrineRimStockTests`. Verify prints on naturally generated ground too. The print fixture replaces its test patch with clean sand.
 4. **Show the work.** Share matched in-game before and after screenshots at milestones, in daylight and at night, plus downloadable real-time gameplay of walking, fighting and using the changed feature. Match seed, zone, position, elevation, facing, equipment, camera, weather, tick and inputs. Use normal fog and HUD first. Label any unobstructed whole-chunk survey separately and keep reveal overrides out of play. Record source art, prompts, tests, corrections, unresolved cases and the next action with the evidence.
 5. **Measure 60 FPS honestly.** Use [FrameStudy](Tools/FrameStudy/README.md) on matched standalone builds and hardware, typically 1920×1080. It archives committed files. Adapt the forest probe to verified Beating routes, check its zoom overrides against the default camera and use the same probe on both revisions. Measure cold entry before warmup. Separate timing from recording. Repeat runs and reject mismatched tick or position traces. Split idle, whole walks and actual movement frames. Report counts, median, p95, p99, worst frame and misses over 16.67 and 33.33 ms. The forest landmark run averaged 114 FPS yet missed 16.67 ms on 156 of 224 steps. Investigate spikes without reducing visual quality.
+
+## Floodland visual overhaul · The Sodden
+
+**I want to see the sky under my boots before I can see how to cross.** A pale apricot evening hangs upside down in tea-black water. A few drowned trunks cut the reflection. Round a screen of reeds and a sliver of dry board catches the light. For the first time in a long while you can imagine getting your feet dry. The flood still feeds people. Show where they work, what they mend and where they refuse to go.
+
+At normal zoom the player must find the gold hood, a nearby threat, the next dry step, the costlier wet shortcut and both ends of a climb. Let the player discover the history on a second look.
+
+- **Regional overhaul.** Work autonomously through the six formations, their boundaries and the places affected by shared changes. Implement the art and composition in Unity. Continue through critique, corrections, tests, footage and benchmarks.
+- **Focused correction.** Reproduce the misread, fix it locally and replay that shot and adjacent states. Check other users of shared assets and benchmark affected routes when rendering cost changes.
+- **Review or mockup.** Keep the scope to the requested study. Use a disposable game build for in-game mockups. Label concepts and preserve production assets.
+
+### Start or resume a Sodden branch
+
+Check `git worktree list`, `git branch --all`, `df -h .` and any existing `Docs/ArtReviews/Sodden/README.md`. Resume an existing worktree only when assigned to continue that campaign and the previous worker has handed it off. Check its status, commits and evidence before resuming. Preserve the original baseline. A clean worktree may still be in use.
+
+For a new campaign, create a dedicated worktree **from freshly fetched `origin/main`**. Keep local `main`, `feature/sodden-lighting`, other agents' work and personal saves untouched. Use this example from the repository root, substituting an unused branch name and directory if either is occupied.
+
+```sh
+git fetch --no-tags origin &&
+  git worktree add --quiet --no-track --no-checkout -b feature/sodden-visual-overhaul ../caves-of-ooo-sodden origin/main &&
+  cd ../caves-of-ooo-sodden &&
+  git sparse-checkout set --cone Assets Packages ProjectSettings Tools Lore Docs/ArtReviews \
+    Docs/Verification/FrameStudy/Sodden Docs/Verification/WorldVisualPass/Wayside \
+    Docs/Verification/WorldVisualPass/ReedMaze Docs/Verification/WorldVisualPass/PeatCuts \
+    Docs/Verification/WorldVisualPass/Trestle Docs/Verification/WorldVisualPass/OpenMire &&
+  git checkout &&
+  test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" &&
+  git rev-parse HEAD origin/main
+```
+
+Verify the two IDs match on a new start and record the baseline. Expand with `git sparse-checkout add` as needed. Create or resume `Docs/ArtReviews/Sodden/README.md`. Track the branch, revisions, seed, camera marks, formation and boundary coverage, decisions, evidence, corrections, remaining risks and next action. Update it after each pass and before pausing. Commit verified milestones on the feature branch. Push or merge only as explicitly requested.
+
+### Find the living floodplain
+
+- Read the [canon guide](Lore/10_Bible.md), [second spine](Lore/11_SecondSpine.md), [geography](Lore/History/02_Geography.md), [history](Lore/History/03_History.md), [material culture](Lore/History/08_MaterialCulture.md) and [mystery ledger](Lore/MYSTERY-LEDGER.md). Check the [floodland plan](Docs/SODDEN-COMPOSITION.md) and [excavation](Docs/DROWNED-LEDGER-COMPOSITION.md) against current gameplay. Older voxel studies may describe different presentation.
+- Study the [Grovelands](Docs/GROVELANDS-COMPOSITION.md), [Salt and shade](Docs/ArtReviews/Beating/Five/README.md), [second Beating pass](Docs/ArtReviews/Beating/Read/README.md) and [previous Sodden walks](Docs/Verification/FrameStudy/Sodden/Walking.md). Bring forward their lessons about quiet stretches, rare landmarks, believable wear and the timing of a reveal. Let water set the rhythm here.
+- Follow `BiomeType.Sodden` through [OverworldZoneManager.CreateSoddenPipeline](Assets/Scripts/Gameplay/World/Map/OverworldZoneManager.cs). Fresh wilderness uses [SoddenCompositionPlan.IsWildernessZone](Assets/Scripts/Gameplay/World/Generation/SoddenCompositionPlan.cs) and [SoddenCompositionBuilder](Assets/Scripts/Gameplay/World/Generation/Builders/SoddenCompositionBuilder.cs). The fallback uses `JungleBuilder` and `SoddenFormationBuilder`. Inspect the final population, waysites and conditional upper layouts. Keep named places, sinkholes, district overrides and runtime points of interest on their own pipelines.
+
+**Let one mystery survive.** Try at most one rare trace of older cultivated technology where a present-day use already makes sense. At a real [DuckboardLanding](Assets/Scripts/Gameplay/World/Generation/Waysites.cs), a worn patch on the hook post might line up with a hollow root and one dead leaf on the opposite bank. Or a fresh peat cut might expose a single copper repair among torn strands of bog timber. Show a response across the water only when both banks are already visible and a real action caused it. Preserve the uncertainty of the vanished ferry. The study of wooden teeth belongs at examination scale only. Leave the Ledger's three witnesses and their clues intact. Add no new lore claims, interactions, rewards or misleading signals.
+
+### Walk the six formations
+
+Use a [verification clone](Tools/CloneVerification/README.md), isolated save, normal player, equipment, HUD, controls and default zoom. **Turn fog of war off for Sodden development and testing in the disposable recorder only.** Adapt [BeatingRun](Tools/FrameStudy/Beating/BeatingRun.cs) with an active route table and `COO_DESIGN=1`. Verify the design marker, all 2,000 ground cells and the upper sheet on both revisions. Label revealed footage. Keep production visibility intact and run separate regression checks for ordinary fog, memory and hidden actors.
+
+The [seed 65 inventory](Docs/Verification/WorldVisualPass/Wayside/AddressReview.md#sodden) sampled addresses independently. Verify the following walk in one save, east from `Overworld.14.2.0` to `Overworld.19.2.0` and back. Log actual departure and arrival cells, elevation and return. Try off-center transfers so fallback landings cannot conceal a bad seam.
+
+| Expected formation | Compose the approach | Protect the decision |
+| --- | --- | --- |
+| 14,2 · [Reed Maze](Docs/Verification/WorldVisualPass/ReedMaze/README.md) | Follow a diagonal opening between staggered screens. Compare the four inlets at 13,1. | Distinguish passable rushes from solid woven walls. Keep the breaks through the channels legible. |
+| 15,2 · Drowned Copse | A few pale forks cut into reflected sky. Leave one long gap between trunks. | Keep the maw-toad visible through mist and a moving actor distinct from its wake. |
+| 16,2 · [Peat Cuts](Docs/Verification/WorldVisualPass/PeatCuts/README.md) | Stagger short banks around a dry return. Contrast the broad work face at 19,1. | Show why a short board crosses here. Keep the basket, cut face and exit accessible after damage. |
+| 17,2 · Bog Face | Catch the light on a high lip above a dark wet face. Reveal a bypass as the bank turns. | Preserve the stair foot, working top and lower route as three readable spaces. |
+| 18,2 · [Causeway](Docs/Verification/WorldVisualPass/Trestle/README.md) | Two short trestles turn across an island. Compare the single reach at 17,1. | Keep dry deck, passing bay, wade beneath and dry detour distinct. |
+| 19,2 · [Open Mire](Docs/Verification/WorldVisualPass/OpenMire/README.md) | Hold a long, almost empty reflection. Compare the island chain at 14,3 with the outer bypass at 17,3. | Keep the shore traceable in rain and at night. Preserve space to stop and turn. |
+
+Survey neighboring views across the region and another seed. Compare two structurally distinct approaches per formation. Vary sightline length, the side carrying the visual weight and the timing of a reveal. Preserve formation weights, reciprocal three-cell dry approaches and quiet stretches with no visible trail. Keep continuous board routes special to the Causeway in ordinary wilderness. Test a bearing from several entrances on intended and shortest reversible routes. If both walks genuinely lose direction, try promoting one existing silhouette. Compare against leaving it alone. Preserve intentional solitude.
+
+### Build for the player in motion
+
+Review the plan for repetition, false cues, lore, feasibility and cost until further critique stops changing priorities. Begin with Drowned Copse, Causeway and Open Mire. Try an original moment of wonder on a real walk. Revise the large shapes first, then the native sprites, then the light and motion. Give all six a first pass before repeatedly polishing favorites.
+
+Use the [live 16×24 pipeline](Docs/LIVE-16X24-ART-DIRECTION.md#required-production-pipeline-and-agent-handoff). Ground ImageGen studies in gameplay captures. Extract footprints, pivots, parts and states, then build editable native sprites or deterministic painters. Retain Flat16x24, square pixels, Point sampling, current actor scale and approved motion. Keep the low mint outline at the visible adjacent object's base, including diagonals. Leave open ground quiet. Check unlabeled at 1×, in silhouette, grayscale and beside the traveler. Preserve [one block of elevation](Docs/WALKABLE-UPPER-LEVELS.md). Design wet faces and walkable tops together. Let a short cut, seep or repair begin at a real edge. Test irregular runs with the sides hidden. Sort trunks by their feet, reserve their backdrop and cut back only what obstructs the moving player.
+
+| Light | Try | Revise if |
+| --- | --- | --- |
+| Dawn | A silver opening in low mist, interrupted by a snag. | The glint joins two banks into a false crossing. |
+| High sun | Bottle-green shade, straw tips and dry timber against black water. | The hood vanishes or reeds read as a wall. |
+| Dusk | Apricot sky below the feet and copper along the newest peat cut. | A highlight implies harvestable stock. |
+| Night and rain | A few warm working lights, wet board edges and broken rings on open water. | A real threat, stair or change of depth disappears. |
+
+Inspect the existing fen pass in [RegionalAtmosphere.Sky](Assets/Scripts/Presentation/Rendering/RegionalAtmosphere.Sky.cs) and [RegionalSky.shader](Assets/Resources/RegionalSky.shader), [wind masks](Assets/Scripts/Presentation/Rendering/EnvironmentSpriteRenderer.Wind.cs), `PeatWorksFog`, `PeatWorksRelief` and `FlatPixelSoddenTravelCatalog` before adding layers. Anchor reflections to disclosed water. Interrupt them at trunks, shorelines and decks. Let one gust travel across ripples, pinned reeds and low mist with varied delays and shelter. Keep ambient motion alive between turns. Start wakes and part vegetation at foot contact for player and creatures. Test two cycles, pause, interruption, weather change, sight loss, reentry and cleanup.
+
+### Prove the water and routes still work
+
+- **Check real owners.** [Floodwater](Assets/Scripts/Presentation/Rendering/FlatPixelFloodWaterCatalog.cs) over grass is a permanent, ownerless coating shared with the Spread. Compare the Sodden pilot at 16,5 with 18,10 and Spread controls at 6,8 and 8,6. Distinguish passing rain, live or empty `MirePool`, `PeatBog`, `FirmMirePart` states and dry boards. Recheck after depletion, removal and reload. Keep Look, damage, movement and visual cues consistent. Respect saved edits and old flat layouts. Never regenerate a visited floor to install art.
+- **Test the two levels.** With climbing disabled, reach the exits, focal point, cave approaches, work sites and stair feet on the ground. Restore climbing and test reversible routes on both levels. At 18,2 verify the earlier ascent near (47,8), fight on deck, save on top, break a loose approach board, return and wade beneath near (50,8). Check coating damage on exit and reload under the span. Keep steps and structural supports protected.
+- **Visit exceptions.** Check the Quiet's Door at 16,1, Spivenor at 16,4 and Drowned Ledger at 17,5. Sumphold at 15,6 belongs to the Spread. On eligible fresh saves follow the [district](Assets/Scripts/Gameplay/World/Generation/SoddenDistrictPlan.cs) from dressing shelter at 15,7 through cutbank crossing at 16,7 to the abandoned peat works at 17,7. Check the toll, southern dry bypass, direct wade, repairs and stock. At 17,9 distinguish the surface vent from the passive mineral trace below.
+- **Run Unity EditMode.** Cover affected `SoddenComposition`, `SoddenDistrict` and `FlatPixelSodden` suites, the six formations, `SoddenTrestleMovementTests`, `CausewaySteamSeamTests`, `PeatShelfTests`, `FlatPixelFloodWaterTests`, `FlatPixelCausewayUpperTests`, `FlatPixelDrownedLedgerWaterTests`, fog and shared neighbors. Confirm actual matched cases and compare passes, failures, skips and inconclusives against baseline.
+
+### Review and deliver the Sodden
+
+1. **Review recognition and play separately.** Watch unlabeled walks at normal speed. Ask where a newcomer would step, where a returning player would fight and which shape a pixel artist would simplify. Seek independent critique. Distinguish fresh human feedback, informed AI critique and self-review. Fix the worst misread and replay the same shot. Only the user approves a candidate.
+2. **Measure consistent 60 FPS.** Seed cosmetic choices independently of gameplay randomness. Cache stable surfaces, update changed joins and compare incremental frames with forced redraws. Avoid per-frame allocations, cell objects and full uploads on every step. Use [FrameStudy](Tools/FrameStudy/README.md) on matched committed standalone builds and hardware at 1920×1080, default zoom. Separate recording from timing. Repeat identical input traces three times and reject position or tick mismatches. Measure cold entry before warmup. Separate idle, whole walks and movement frames. Report counts, median, p95, p99, worst frame and misses over 16.67 and 33.33 ms. Investigate spikes without sacrificing visual quality.
+3. **Show the result.** Share matched before and after in-game screenshots by day and night, a phone-friendly comparison and downloadable real-time gameplay of travel, rain, combat, wading and using the changed sites. Match seed, zone, position, elevation, facing, equipment, camera, weather, tick and inputs. Label whole-chunk surveys separately. Include prompts, source art, corrections, tests, unresolved cases, branch and commits.
