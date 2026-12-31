@@ -33,25 +33,30 @@ namespace CavesOfOoo.Rendering
                 int lip=dusk ? 0xd77e51 : 0xf8a65c;
                 int brass=dusk ? 0xebb972 : 0xffdf87;
                 int welt=dusk ? 0x43263b : 0x572734;
-                // One end of the old loop remains. The other has folded.
-                Span(5,4,6,Ink);
-                Span(4,5,8,Ink); Span(5,5,5,fold);
-                Span(3,6,3,Ink); Dot(4,6,lip);
-                Span(9,6,4,Ink); Span(10,6,2,calf);
-                // Ink on both outward corners, even against deep night turf.
-                Rect(2,8,12,7,Ink);
-                Span(4,7,10,Ink); Span(3,15,9,Ink);
-                Rect(3,9,10,5,calf);
-                Span(8,8,5,lip); Span(3,9,5,lip);
-                Span(8,9,5,fold); Span(3,10,8,fold);
-                Span(4,11,6,fold); Span(5,12,3,welt);
-                Span(10,11,3,welt);
-                Span(8,11,2,brass); Span(8,12,2,lip); Span(8,13,2,welt);
-                Dot(4,12,lip); Dot(5,13,fold); Span(6,14,4,calf);
-                // A loose stitch in the same pale fiber as the sleeve.
-                Dot(11,10,brass);
-                Span(11,13,2,0x839694); Span(12,14,2,0x5c757b);
-                Dot(3,14,0x767943); Dot(4,15,0x898346);
+                // The left corner of the pouch has sunk into the ground.
+                // Carry its weight off the centre line. The torn loop trails
+                // into the course on the other side and pins it to the bed.
+                Span(3,3,5,Ink); Span(2,4,8,Ink);
+                Span(3,4,4,fold); Dot(7,4,lip); Dot(2,5,Ink);
+                Span(8,5,4,Ink); Dot(9,5,calf);
+                // A tilted flap. The higher seam gives the hood three
+                // more rows of uninterrupted soil when the player passes.
+                Rect(1,7,10,6,Ink);
+                Span(4,6,7,Ink);
+                Span(10,6,2,Ink); Rect(11,7,2,4,Ink);
+                Span(2,13,4,Ink);
+                Span(8,6,3,lip); Span(4,7,4,lip); Span(2,8,2,lip);
+                Span(8,7,3,fold); Span(4,8,7,fold); Dot(11,8,calf);
+                Span(2,9,4,fold); Span(6,9,3,welt); Span(9,9,3,calf);
+                Span(2,10,3,calf); Span(5,10,3,welt); Span(8,10,2,calf);
+                Span(2,11,4,calf); Span(6,11,3,welt);
+                Span(3,12,3,welt); Dot(2,12,0x767943);
+                Span(6,9,2,brass); Span(6,10,2,lip);
+                // One loose stitch in the same pale fiber as the sleeve.
+                Dot(3,10,lip); Dot(9,8,brass);
+                Span(11,11,3,Ink); Span(12,12,3,Ink);
+                Span(10,10,2,0x839694); Span(12,11,2,0x5c757b);
+                Dot(13,12,0x667842); Dot(14,13,0x898346);
             }
 
             void Course(int joins, int v)
