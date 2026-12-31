@@ -273,6 +273,48 @@ namespace CavesOfOoo.Tests
             Assert.True(relief.IsActorFooting(tile) || relief.IsLitFooting(tile));
         }
 
+        [TestCase("MirePool",false)]
+        [TestCase("MirePool",true)]
+        [TestCase("Reeds",false)]
+        [TestCase("Reeds",true)]
+        public void SoddenReflectionReleasesTheDepartingActorsPose(string surface,bool full)
+        {
+            zone=Attach("Overworld.17.2.0");
+            Add("Grass");
+            Add("Grass",X+1);
+            Add(surface);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var layer=(Tilemap)Read(env,"_overlayTilemap");
+            var pos=new Vector3Int(X,Zone.Height-1-Y,0);
+            var water=paint.At(X,Y);
+            Assert.NotNull(water);
+            var baseline=layer.GetTransformMatrix(pos);
+            Assert.AreEqual(water.transform,baseline);
+
+            var frog=Add("Bandfrog");
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.AreNotSame(water,paint.At(X,Y));
+            // The actual low pose in the ridge walk, frame 88. Tile flags
+            // let this drawn actor move independently of the world grid.
+            var squash=Matrix4x4.TRS(new Vector3(0,-.04707f,0),Quaternion.identity,
+                new Vector3(1.02251f,.93724f,1));
+            layer.SetTransformMatrix(pos,squash);
+            Assert.AreEqual(squash,layer.GetTransformMatrix(pos));
+            Assert.True(zone.MoveEntity(frog,X+1,Y));
+            if (full) paint.Renderer.MarkDirty();
+            else { paint.Dirty(X,Y); paint.Dirty(X+1,Y); }
+            paint.Step();
+            Assert.AreSame(water,paint.At(X,Y));
+            Assert.AreEqual(baseline,layer.GetTransformMatrix(pos));
+            Assert.AreSame(frog,zone.GetCell(X+1,Y).GetTopVisibleObject());
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(baseline,layer.GetTransformMatrix(pos));
+        }
+
         [TestCase("BrinePool",3)]
         [TestCase("MirePool",1)]
         public void SoddenReflectionJoinsOnlyTheDisclosedStock(string name,int water)

@@ -8,6 +8,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument("folder",type=Path)
 parser.add_argument("--table",type=Path,default=here/'timing.tsv')
 parser.add_argument("--ordinary",action="store_true")
+parser.add_argument("--grid",action="store_true",help="Require disclosed water on its own native grid at every comparison")
 parser.add_argument("--open",action="store_true",help="Allow constant memory only if the whole map was visible at every step")
 args=parser.parse_args()
 folder=args.folder
@@ -38,3 +39,17 @@ for line in lines:
     flashes+=int(flash)
 verify(folder,marks,[(name,i+1) for name,v in table.items() for i,_ in enumerate(v[-1])])
 print(f"{len(marks)} matching wind and bank masks, {flashes} replayed owner flashes.")
+
+if args.grid or '[SoddenGrid]' in log:
+    surfaces=[]
+    received=0
+    for line in log.splitlines():
+        if '[SoddenGrid]' not in line: continue
+        m=re.fullmatch(r'\[SoddenGrid\] \[ComparePaint\] phase=([\w-]+)-walk step=(\d+) liquid=(\d+) off=0',line.strip())
+        if not m:raise SystemExit(f"Misaligned receivers or malformed record {line}")
+        name,index,wet=m.groups()
+        received+=int(wet)
+        surfaces.append((name,int(index)))
+    verify(folder,surfaces,marks)
+    if received==0:raise SystemExit("No liquid tested")
+    print(f"{received:,} disclosed water cells checked for displaced tiles.")

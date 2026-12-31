@@ -230,3 +230,11 @@ Next — measure remaining work on a light-only change and replay ordinary sight
 * Matched uncapped cost check across those ten walks. Per movement, median affected cells went 97 → 85 and environment writes 109.5 → 87. Median paint 0.938 → 0.717 ms, median frame 10.088 → 9.524 and p95 13.258 → 12.564. Both had 3/244 steps over 16.67 and 1/244 over 33.33. Keep the narrower path for its measured saving. No 60 Hz claim from these diagnostics.
 
 Next — track the misplaced patch of original water art through the mask, material and actor paths at the exact moment the frog leaves.
+
+### 18b · A crouch left in the water
+
+* Seed 65, Bog Face from 40,12 at 4350. Stop at the top beside 48,7 at 4480, frame 88 of the 24 Hz pass. An animal slipping into the water near the fire leaves five pieces of bright original tile art in an otherwise dark pool. All five still contain the same full live mire and carry the correct wind and bank codes. Removing fog, remains, sky or characters in diagnostic renders did not repair them. Highlighting off-grid vertices found the same shape as the final frog crouch.
+* A Unity tile swap on the unlocked front map kept the previous scale (1.02251, 0.93724) and vertical offset (−0.04707). When a new foreground tile takes the place of a moving body in the fen, restore the incoming tile's own transform if it differs. Leave same-tile animation and adjacent cells alone. Four new tests failed before the change and passed afterwards, on reeds and mire with incremental and forced draws. 93/93 passed across those and the related motion, contact and pool cases.
+* Added a separate placement assertion before forcing a repaint. Old 45cde55c4 failed 22/24 steps despite complete agreement between redraws. Trial 777d5730d9 checked 9,000 wet squares with none misplaced. 752,000 tilemap cells, 24 fog and wind/bank pairs and 11 owner flashes matched. All ten walks in the trial also matched their forced images (266/266, including the panel). Compare Passes/Frog-18.png. The same hour tables for 43 fen and 36 control frames have legal starting positions. No human approval.
+
+Next — 60 Hz contact review caught a separate flicker when a creature is exactly over its previous water square on a new movement. Recheck the first moving frame.

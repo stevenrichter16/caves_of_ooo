@@ -40,3 +40,9 @@ In the disposable player, `COO_SYNC=1` uses the address-based brain and combat s
 While filming, the light clock counts scaled game time from the start of capture. In paired films only, static light sources use their initial cell, level, zone and blueprint for the phase otherwise supplied by an assigned entity ID. IDs vary between launches. This keeps the light moving through the same portion of the same curve and respects pauses. No lighting override is applied in timings. The motion, lamp and seed hooks live in the staged build only.
 
 For a positive control, run `python3 -B Tools/FrameStudy/Sodden/test_match.py` first. Recheck moving images with two independently launched players. The comparator records every differing pixel over the RGB union, including the panel. Identical PNG bytes are a fast path, never a requirement on the encoder.
+
+## Plates and water alignment
+
+Use portraits.tsv for 43 fixed openings, including alternate routes. Use neighbors.tsv for 36 controls. A weather suffix samples the same clock in each place. Check the recorded weather column before describing a storm. The climates can differ.
+
+In a timing player with COO_COMPARE=1 add `--grid` to validate.py. On each step the probe requires a submitted tile on the actual receiving layer and a level transform at every disclosed water mark, before the forced redraw. This catches repeated errors invisible to frame equality, including a vacated pool keeping the last crouch of a moving animal. Continue to check the motion between commands in a film.

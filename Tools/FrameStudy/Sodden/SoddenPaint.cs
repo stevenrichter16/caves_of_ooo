@@ -48,6 +48,9 @@ internal static class SoddenPaint
         Debug.Log($"[SightCount] {tag} seen={seen} memory={remembered} upper={decks}/{deckCount}");
         var wind=environment.SoddenPixels(true,false);
         var bank=environment.SoddenPixels(true,true);
+        // Two renders can agree on a stale transform. The sky needs the
+        // actual vertices of the live receiver seated on its grid as well.
+        if (bank!=null) environment.CheckSoddenGrid(tag,wind,bank);
         int Count(Color32[] a,Color32[] b)
         {
             if (a==null && b==null) return 0;
@@ -84,6 +87,24 @@ internal static class SoddenPaint
 
 namespace CavesOfOoo.Rendering
 {
+    public partial class EnvironmentSpriteRenderer
+    {
+        internal void CheckSoddenGrid(string tag,Color32[] wind,Color32[] banks)
+        {
+            int wet=0,missed=0;
+            for(int k=0;k<banks.Length;k++)
+            {
+                if(banks[k].r==0)continue;
+                wet++;
+                var layer=wind[k].r==WaterSurface ? _bgTilemap : wind[k].g==WaterSurface ? _overlayTilemap : null;
+                var pos=new Vector3Int(k%Zone.Width,k/Zone.Width,0);
+                if(layer && layer.HasTile(pos) && layer.GetTransformMatrix(pos)==Matrix4x4.identity)continue;
+                if(missed++==0) Debug.LogWarning($"[OffGrid] {tag} x={pos.x} y={Zone.Height-1-pos.y}");
+            }
+            Debug.Log($"[SoddenGrid] {tag} liquid={wet} off={missed}");
+        }
+    }
+
     public partial class ZoneRenderer
     {
         internal EnvironmentSpriteRenderer SoddenEnvironment=>_envSpriteRenderer;

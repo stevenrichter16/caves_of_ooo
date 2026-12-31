@@ -2355,6 +2355,14 @@ namespace CavesOfOoo.Rendering
             layer.SetTileFlags(pos, TileFlags.None);
             layer.SetColor(pos, tint);
             Perf.TilemapWrites += 3;
+            // A tile swap can keep the departing actor's transform. Even
+            // a slight crouch knocks a water quad off the reflection grid.
+            // Restore the incoming sprite's own basis on replacement only.
+            if (PaintingFen && layer == _overlayTilemap && layer.GetTransformMatrix(pos) != tile.transform)
+            {
+                layer.SetTransformMatrix(pos, tile.transform);
+                Perf.TilemapWrites++;
+            }
         }
 
         private void ClaimMainCellWithoutOverlay(Vector3Int pos)
