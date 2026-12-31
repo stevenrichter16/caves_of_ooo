@@ -286,6 +286,8 @@ namespace CavesOfOoo.Rendering
                 2 => n<18 ? 7 : n<29 ? 5 : 2,           // almost black humus
                 _ => n%8
             };
+            if (forestBed.Clearing.z == 4)
+                return PeatWorksPalette.TendedBed + 12 * links + forestBed.Tilth(x,y,stage,remnant);
             return PeatWorksPalette.RaisedBed+8*links+remnant;
         }
 

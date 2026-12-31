@@ -78,6 +78,19 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         openness = saturate(.12 + wash*(.41+.43*fringe) + .17*band - .27*cover);
         shaft = (.31 + .36*shaft)*wash*(1-.79*cloud);
     }
+    else if (_GroveRoom.z == 4)
+    {
+        float2 d = map - _GroveRoom.xy;
+        bool work = _GroveRoom.w == 1;
+        float width = work ? 139 : 96;
+        float corner = work ? 0 : -153;
+        float strip = d.x-.43*d.y - corner + (fringe-.5)*43;
+        half raking = 1-smoothstep(49,width*1.65,abs(strip));
+        half edge = 1-smoothstep(32,128,abs(d.y+42+(crown-.5)*81));
+        half ribbons = smoothstep(.24,.63,.57*slit+.43*fringe);
+        openness = saturate(.13+.64*raking+.26*edge-.26*cover);
+        shaft = (.18+.49*ribbons)*raking + .22*edge*(1-cloud);
+    }
     return openness;
 }
 #endif

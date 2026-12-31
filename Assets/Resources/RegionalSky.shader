@@ -126,6 +126,13 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     shade = (.44-.39*opening+.21*forest.r+.31*shadow)*(1-.4*bark);
                     ray = lerp(half3(1,.45,.13),ray,night+.35*wet*(1-night));
                 }
+                else if (_GroveRoom.z == 4)
+                {
+                    cool = half3(.004,.009,.022);
+                    light = (.007*opening + .083*beam + .037*fleck)*clear;
+                    shade = (.46-.44*opening+.17*forest.r+.29*shadow)*(1-.39*bark);
+                    ray = lerp(half3(1,.54,.16),ray,night+.43*wet*(1-night));
+                }
                 // Narrow bands drift just above wet soil. Displace them around
                 // the roots, then cut the densest part out of the timber.
                 float2 low = (p-drift*1.35)*float2(.019,.094);

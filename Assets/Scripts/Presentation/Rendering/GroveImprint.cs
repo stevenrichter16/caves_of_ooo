@@ -72,6 +72,7 @@ namespace CavesOfOoo.Rendering
                     CanopyLight(plan);
                     DrawRoof(plan);
                     ShapeWall(plan);
+                    ShapeField(plan);
                 }
             }
             else DrawMouth(site);
