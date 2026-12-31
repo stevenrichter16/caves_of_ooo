@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
                 : ApplyFlatLighting(flat.ForegroundColor, x, y);
             var foreground = flat.NativeForeground ? (flat.PreserveRenderColorCue ? nativeColorCue : flat.ForegroundColor) : tint;
             var mainColor = FixedLampTint(CurrentZone, flat, foreground);
-            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, mainColor, pool);
+            _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, mainColor, pool, bank);
             if (!_envSpriteRenderer.DefersMain(CurrentZone) &&
                 !_envSpriteRenderer.RetainMain(CurrentZone,_tilemap,position,flat.ForegroundTile,mainColor))
             {

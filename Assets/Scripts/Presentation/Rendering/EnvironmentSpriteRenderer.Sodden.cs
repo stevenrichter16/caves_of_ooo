@@ -98,6 +98,24 @@ namespace CavesOfOoo.Rendering
                 && floor.RenderLayer<=render.RenderLayer;
         }
 
+        // Brine renews a four-turn coating even if the level has not
+        // moved. Retain only the uncovered native bank we could draw now.
+        // Extra handlers, ice, a changed supply or a second liquid still
+        // need the full mark and neighboring shoreline update.
+        static bool PlainSaltWater(Zone zone, Cell cell, Entity owner)
+        {
+            if (cell.SpatialAnchors!=null || cell.SpatialOwners!=null || cell.Objects.Count!=2 ||
+                cell.Objects[1]!=owner || owner.IntProperties.Count!=0 || owner.Tags.Count!=4 ||
+                !owner.HasTag("Water") || !owner.HasTag("Liquid") || !owner.HasTag("Conductor") ||
+                !FlatPixelSoddenTravelCatalog.PlainGrass(cell.Objects[0]) ||
+                !PeatWorksRelief.OpenFen(zone) || PeatWorksRelief.IsCopse(zone.ZoneID)) return false;
+            var p=owner.Parts;
+            return p.Count==7 && p[0].GetType()==typeof(RenderPart) && p[1].GetType()==typeof(PhysicsPart) &&
+                p[2].GetType()==typeof(ExaminablePart) && p[3].GetType()==typeof(MaterialPart) &&
+                p[4].GetType()==typeof(LiquidPoolPart) && p[5].GetType()==typeof(ThermalPart) &&
+                p[6].GetType()==typeof(TileStateSourcePart) && FlatPixelKitchenBrineCatalog.HasBrineBody(owner);
+        }
+
         // The live water is drawn in front. Its displaced backdrop may use
         // the moving light. Keep both the release snapshot and the visible
         // layer exact, without resolving the pool and its four joins again.

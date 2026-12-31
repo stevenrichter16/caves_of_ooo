@@ -601,6 +601,71 @@ namespace CavesOfOoo.Tests
             Assert.Zero(cells[slot].b);
         }
 
+        [TestCase("Overworld.14.2.0",true)]
+        [TestCase("Overworld.19.2.0",true)]
+        [TestCase("Overworld.15.2.0",false)]
+        public void SoddenReflectionBrineRenewalStillTracksTheLastFlask(string address,bool native)
+        {
+            zone=Attach(address);
+            Add("Grass");
+            var pool=Add("BrinePool");
+            var liquid=pool.GetPart<LiquidPoolPart>();
+            int stock=liquid.Volume;
+            var cell=zone.GetCell(X,Y);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            bool Same()=>env.RetainsPool(zone,X,Y);
+            Assert.AreEqual(native,Same(),string.Join("/",pool.Tags.Keys)+" "+
+                string.Join("/",pool.Parts.Select(p=>p.Name))+" "+string.Join("/",pool.IntProperties.Keys));
+            if (!native) return;
+
+            var full=paint.At(X,Y);
+            Assert.NotNull(full);
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            Assert.True(Same());
+            cell.IsVisible=false;
+            Assert.False(Same());
+            cell.IsVisible=true;
+            var heat=pool.GetPart<ThermalPart>();
+            float temp=heat.Temperature;
+            heat.Temperature=heat.FreezeTemperature;
+            Assert.False(Same());
+            heat.Temperature=temp;
+            var listener=new PaintCountPart();
+            pool.AddPart(listener);
+            Assert.False(Same());
+            pool.RemovePart(listener);
+            var actor=Add("Player");
+            Assert.False(Same());
+            Assert.True(zone.RemoveEntity(actor));
+            Assert.True(Same());
+            void Update(int amount)
+            {
+                liquid.Volume=amount;
+                Assert.False(Same());
+                paint.Renderer.MarkCellDirty(X,Y,"TileState");
+                paint.Step();
+                Assert.True(Same());
+                Assert.AreEqual(amount,liquid.Volume);
+                Assert.Null(paint.Mark);
+            }
+            Update(1);
+            var low=paint.At(X,Y);
+            Assert.AreNotSame(full,low);
+            Update(0);
+            Assert.AreNotSame(full,paint.At(X,Y));
+            Assert.AreNotSame(low,paint.At(X,Y));
+            Update(stock);
+            Assert.AreSame(full,paint.At(X,Y));
+            zone.TileState.WriteCoating(X,Y,"water",3);
+            Assert.False(Same());
+            paint.Renderer.MarkCellDirty(X,Y,"TileState");
+            paint.Step();
+            Assert.NotNull(paint.Mark);
+            Assert.AreNotSame(full,paint.At(X,Y));
+        }
+
         [Test]
         public void SoddenReflectionRechecksTheActualSourceAtEveryRenewal()
         {

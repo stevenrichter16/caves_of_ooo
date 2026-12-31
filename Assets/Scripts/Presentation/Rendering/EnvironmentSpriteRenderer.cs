@@ -553,6 +553,8 @@ namespace CavesOfOoo.Rendering
             if (r.Owner.BlueprintName=="MirePool")
                 return _activeFog==_peatWorks?.Fog &&
                     FlatPixelSoddenTravelCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y)>=0;
+            if (PaintingFen && _activeFog==_peatWorks?.Fog)
+                return PlainSaltWater(zone,r.Cell,r.Owner);
             return DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
@@ -637,11 +639,12 @@ namespace CavesOfOoo.Rendering
         }
 
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result,
-            Color tint, Color nativeColorCue, Color mainColor, string pool)
+            Color tint, Color nativeColorCue, Color mainColor, string pool, bool bank)
         {
             if (_collectWorks == zone) _worksPaint[y * Zone.Width + x] = result;
-            bool brine=(result.RepresentedBrine || pool=="brine") && !result.Remembered
-                && result.Owner?.BlueprintName=="BrinePool" && BeatingRelief.Supports(zone);
+            bool brine=!result.Remembered && result.Owner?.BlueprintName=="BrinePool" &&
+                ((result.RepresentedBrine || pool=="brine") && BeatingRelief.Supports(zone) ||
+                 bank && PlainSaltWater(zone,zone.GetCell(x,y),result.Owner));
             bool mire=result.RepresentedMire && !result.Remembered &&
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             bool sand=result.Owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone"
