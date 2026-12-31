@@ -377,6 +377,7 @@ namespace CavesOfOoo.Rendering
 
         private void MoveFlatView(EntityView view, int oldX, int oldY, int newX, int newY, bool forced)
         {
+            var residual = view.IsMoving ? WalkOffset(view) : Vector3.zero;
             view.CellX = newX; view.CellY = newY;
             view.Facing = view.Entity.GetPart<RenderPart>().VisualFacing;
             view.MoveStart = view.RootTransform.position;
@@ -401,6 +402,8 @@ namespace CavesOfOoo.Rendering
                 {
                     view.Stride = default;
                     BeginState(view,EntityVisualState.Walk,forced ? .08f : flight ? .24f : approach ? .17f : .1f);
+                    if (!forced && view.Entity.HasTag("Player") && AsciiFxBus.FenDeck(_zone) && PeatWorksRelief.OpenFen(_zone))
+                        view.StairCamera = CellAnchor(oldX,oldY) - CellAnchor(newX,newY) + residual;
                 }
                 view.OnFlight=flight;
                 view.SideFlight=flight && side;

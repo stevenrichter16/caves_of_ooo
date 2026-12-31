@@ -975,6 +975,51 @@ namespace CavesOfOoo.Tests
             Assert.False(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
         }
 
+        [TestCase(0,-1)]
+        [TestCase(1,0)]
+        public void SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss(int dx,int dy)
+        {
+            using var f=new Fixture(map:"Overworld.18.2.0");
+            var plan=new UpperLevelLayout();
+            int x=8+dx,y=9+dy;
+            Assert.True(plan.TryAddSurface(x,y,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,x,y));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            typeof(Zone).GetProperty(nameof(Zone.HasCauseway)).SetValue(f.Zone,true);
+            var deck=f.Zone.GetCell(x,y,WalkLevel.Upper);
+            deck.Explored=deck.IsVisible=true;
+            for(int row=3;row<=6;row++)
+                f.Zone.GetCell(x,row).Explored=f.Zone.GetCell(x,row).IsVisible=true;
+            f.Renderer.MarkDirty();
+            f.Frame();
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,dx,dy));
+            var start=f.Actors.CameraOffset(f.Zone,f.Actor);
+            Assert.That(Vector3.Distance(start,Vector3.zero),Is.GreaterThan(.9f));
+            var moving=f.View.position;
+            // ResolveActorZone deliberately supplies no ground context here.
+            Assert.IsNull(AsciiFxBus.LossDisplay(null,f.Actor,null));
+            var other=new Zone("Overworld.17.2.0");
+            Assert.AreSame(other,AsciiFxBus.LossDisplay(other,f.Actor,"bog mire"));
+            Assert.AreEqual(1,CombatSystem.ApplyDamageAndGetAmount(f.Actor,new Damage(1),null,null,"bog mire"));
+            Assert.AreEqual(19,f.Actor.GetStatValue("Hitpoints"));
+            Assert.AreEqual(moving,f.View.position);
+            f.Frame();
+            f.ReadoutFrame();
+            Assert.AreEqual(1,f.Readouts.ActiveNumberCount);
+            Assert.AreEqual(new Vector2Int(x,y-2),f.GlyphPositions('1').Single());
+            f.Tick(.12f);
+            var midway=f.Actors.CameraOffset(f.Zone,f.Actor);
+            Assert.That(midway.magnitude/start.magnitude,Is.InRange(.25f,.65f));
+            f.Tick(.2f);
+            Assert.AreEqual(Vector3.zero,f.Actors.CameraOffset(f.Zone,f.Actor));
+            Assert.AreSame(deck,f.Zone.GetEntityCell(f.Actor));
+            deck.IsVisible=false;
+            f.ReadoutFrame();
+            Assert.Zero(f.Readouts.ActiveNumberCount);
+            Assert.IsNull(AsciiFxBus.LossDisplay(null,f.Actor,"bog mire"));
+            Assert.True(f.Zone.GetCell(x,y).IsVisible);
+        }
+
         [Test]
         public void NestedDirectHitSeesItsOwnCauseAndRestoresTheOriginalDose()
         {

@@ -1342,10 +1342,11 @@ namespace CavesOfOoo.Core
                 if (hpAlias != null && !ReferenceEquals(hpAlias, hpStat))
                     hpAlias.BaseValue = Math.Max(hpAlias.Min, hpAlias.BaseValue - amount);
 
+                var displayZone = AsciiFxBus.LossDisplay(zone, target, periodicCause);
                 EntityVisualHooks.EmitHealthLoss(
                     target,
                     source,
-                    zone,
+                    displayZone,
                     Math.Min(amount, hpBefore),
                     hpStat.BaseValue <= 0,
                     periodicCause);
@@ -1412,13 +1413,13 @@ namespace CavesOfOoo.Core
                 // numbers (PressurePlate / TripWire / SpikeTrap / FireTrap /
                 // BearTrap, plus per-turn DOT ticks from BleedingEffect /
                 // BurningEffect / etc.).
-                if (zone != null)
+                if (displayZone != null)
                 {
                     int displayedAmount = Math.Min(amount, hpBefore);
                     if (displayedAmount > 0)
                     {
-                        AsciiFxBus.EmitFloatingNumber(zone, target, displayedAmount, "&R",
-                            allowOriginOnly: hpStat.BaseValue <= 0);
+                        AsciiFxBus.EmitLossNumber(displayZone, target, displayedAmount, "&R",
+                            allowOriginOnly: hpStat.BaseValue <= 0, liquidContact: periodicCause == "bog mire");
                     }
                 }
 
