@@ -36,3 +36,5 @@ Use [the recorder instructions](../../../Tools/FrameStudy/Grovelands/README.md) 
 ## Retention log
 
 December 31 19:55 UTC. Removed 51 finished source videos and eight anonymous review crops. Available 32,966,676 → 33,467,416 KiB, a gain of 500,740 KiB. Four early proof exports in FirstWalk and Water are protected working links. No temporary exceptions. Resume check 19:57 UTC found the same four and no more gameplay videos. Unity package documentation is outside scope.
+
+20:19 UTC resumption and the following bank and action batches. No additional video. Recreate the stills on 1291b2a72 with `COO_HATCHET=1 COO_OBSERVE=1 COO_MAPS=1`, the save, high, cut or drink input sheet and `COO_KEEP=220,341,866,1056`. The D key means down. F5 and F6 use the private save root.
