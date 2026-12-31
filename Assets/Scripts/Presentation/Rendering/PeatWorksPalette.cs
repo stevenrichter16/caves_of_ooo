@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((SeepEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((LivingEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
@@ -145,7 +145,7 @@ namespace CavesOfOoo.Rendering
                 tile=GroveMotion(slot,4,index==ShopForge?5f:3f);
             else if (index==HearthMoss)
                 tile=GroveMotion(slot,3,1.5f);
-            else if (index==Voice || index==Voice+VoiceFrames)
+            else if (index==Voice || index==Voice+VoiceFrames || index==Listener || index==Listener+VoiceFrames)
                 tile=GroveMotion(slot,VoiceFrames,3f);
             else if (index>=Pillar && index<ColdPillar || index>=Pipe && index<PipeEnd)
                 tile=GroveMotion(slot,PulseFrames,3f);
@@ -346,6 +346,7 @@ namespace CavesOfOoo.Rendering
                 DrawCorbels();
                 DrawCourses();
                 DrawUpwelling();
+                DrawLiving();
                 DrawOldRoad();
                 DrawBells();
                 DrawCrofts();

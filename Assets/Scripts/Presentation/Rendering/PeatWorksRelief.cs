@@ -180,7 +180,7 @@ namespace CavesOfOoo.Rendering
             Fog ??= new PeatWorksFog(grid,atlas);
             Fog.Begin(zone);
         }
-        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); ReleaseShoulder(); forestBed.Dispose(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -230,7 +230,7 @@ namespace CavesOfOoo.Rendering
             "CompostRow" or "CompostCache" when grove && e.SpatialZone is { HasLoamyard:true } plot &&
                 plot.GetEntityCell(e) is {Level:WalkLevel.Upper} row
                 => At(BedFrame(row.X,row.Y,ArchwayArt.BedLinks(plot,row),e.BlueprintName=="CompostCache")),
-            "ChoirTendril" => At(PeatWorksPalette.Voice),
+            "ChoirTendril" => At(Speaker(false)),
             "GroveRedGrowth" => At(PeatWorksPalette.RedFruit),
             "Player" => At(PeatWorksPalette.Traveler),
             "SariSnake" => At(PeatWorksPalette.Snake),
@@ -508,8 +508,8 @@ namespace CavesOfOoo.Rendering
                     // An adjacent occupied tile keeps its own silhouette.
                     if(slice<=6 && (!front || slice==5))return;
                 }
-                if (flat.NativeForeground && flat.Owner?.BlueprintName=="Shambler")
-                    front=GroveShoulder(zone,flat.Owner,front);
+                if (flat.NativeForeground && flat.Owner?.BlueprintName is "Shambler" or "Mosshulk")
+                    front=GroveCreature(zone,flat.Owner,front);
                 if (front && flat.Owner!=null && (flat.NativeForeground || GroveProp(flat.Owner))
                     && GrovePlant(zone,x,y,flat.Owner,current is not null) is int body)
                 {

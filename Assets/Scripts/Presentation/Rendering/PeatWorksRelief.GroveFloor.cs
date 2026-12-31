@@ -365,7 +365,7 @@ namespace CavesOfOoo.Rendering
                 case "Bush":
                     return PeatWorksPalette.Fern+v;
                 case "ChoirTendril":
-                    return PeatWorksPalette.Voice+(inWater ? PeatWorksPalette.VoiceFrames : 0);
+                    return Speaker(inWater);
                 case "SteamVent":
                     return PeatWorksPalette.FenVent+(v&1);
                 case "ChoirIronVein":

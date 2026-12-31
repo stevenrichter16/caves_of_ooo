@@ -311,13 +311,13 @@ namespace CavesOfOoo.Rendering
                     }
                     if (tile && owner.HasTag("Creature") && !owner.HasTag("Corpse"))
                     {
+                        if (_peatWorks!=null && owner.BlueprintName is "Shambler" or "Mosshulk")
+                            tile=_peatWorks.GroveCreature(upperZone,owner,tile);
                         stillBlink??=new FlatBlinkAtlas(false);
                         int id=stillBlink.Identify(tile.sprite);
                         if (id>=0) lids=stillBlink.Cycle(id);
                     }
                     if (!tile) tile=upperArt.Item(owner);
-                    if (tile && owner.BlueprintName=="Shambler" && _peatWorks!=null)
-                        tile=_peatWorks.GroveShoulder(upperZone,owner,tile);
                 }
                 // Both levels share the phase-painted growth and speaker.
                 // Multiplying that sprite by a second blue sky tint erases

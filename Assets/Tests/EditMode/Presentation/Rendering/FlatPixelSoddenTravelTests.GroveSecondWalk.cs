@@ -360,35 +360,34 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [Test]
-        public void GroveSecondWalkShamblerKeepsItsFootEyeLidsAndNativeSilhouette()
+        [TestCase("Shambler",FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath, PeatWorksPalette.Lasher)]
+        [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.Bole)]
+        public void GroveSecondWalkLivingBodiesNeedTheOriginalIdentityAndMarkedFloor(
+            string blueprint,string path,int frame)
         {
-            var src=Resources.Load<Texture2D>(FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath);
-            Assert.True(src.isReadable);
-            var p=src.GetPixels32();
-            var original=(Color32[])p.Clone();
-            PeatWorksRelief.ShoulderLight(p);
-            CollectionAssert.AreEqual(original.Select(c=>c.a),p.Select(c=>c.a));
-            Assert.AreEqual(original[16*(23-7)+10],p[16*(23-7)+10],"The eye is a blink anchor");
-            Assert.AreNotEqual(original,p);
+            var src=Resources.Load<Texture2D>(path);
             using var paint=SecondWalk("Overworld.7.3.0");
             paint.Step();
             var relief=(PeatWorksRelief)Read(Read(paint.Renderer,"_envSpriteRenderer"),"_peatWorks");
-            var actor=content.Factory.CreateEntity("Shambler");
+            var actor=content.Factory.CreateEntity(blueprint);
             var tile=ScriptableObject.CreateInstance<Tile>();
-            tile.sprite=Sprite.Create(src,new Rect(0,0,16,24),new Vector2(.5f,.5f),16);
+            tile.sprite=Sprite.Create(src,new Rect(0,0,16,src.height),new Vector2(.5f,.5f),16);
             try
             {
-                var raised=relief.GroveShoulder(zone,actor,tile);
+                var raised=relief.GroveCreature(zone,actor,tile);
                 Assert.AreNotSame(tile,raised);
-                Assert.AreSame(raised,relief.GroveShoulder(zone,actor,tile));
-                Assert.AreSame(tile,relief.GroveShoulder(new Zone(Crossing),actor,tile));
+                Assert.AreEqual(frame,PeatWorksPalette.LocalFrame(raised.sprite.rect));
+                Assert.AreSame(raised,relief.GroveCreature(zone,actor,tile));
+                Assert.AreSame(tile,relief.GroveCreature(new Zone(Crossing),actor,tile));
+                var other=content.Factory.CreateEntity(blueprint=="Mosshulk" ? "Shambler" : "Mosshulk");
+                Assert.AreSame(tile,relief.GroveCreature(zone,other,tile));
                 using var lids=new FlatBlinkAtlas(false);
                 int a=lids.Identify(tile.sprite), b=lids.Identify(raised.sprite);
                 Assert.GreaterOrEqual(a,0);
-                Assert.AreEqual(a,b);
-                foreach (bool shut in new[]{false,true}) Assert.AreSame(lids.Pose(a,shut),lids.Pose(b,shut));
-                Assert.AreEqual(tile.sprite.pivot,raised.sprite.pivot);
+                Assert.GreaterOrEqual(b,0);
+                Assert.AreNotEqual(a,b);
+                Assert.AreEqual(new Vector2(8,12),raised.sprite.pivot);
+                Assert.AreEqual(16,raised.sprite.pixelsPerUnit);
                 Assert.AreEqual(FilterMode.Point,raised.sprite.texture.filterMode);
             }
             finally
