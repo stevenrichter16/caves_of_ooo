@@ -17,6 +17,7 @@ namespace CavesOfOoo.Rendering
         private readonly Transform _gridTransform;
         private readonly float _referenceZoom;
         private readonly List<(Vector3Int position, Tile tile, Color tint)> _glyphs = new(512);
+        private readonly Tile[] _runGlyphs = new Tile[256];
         private TileBase[] _displayed = System.Array.Empty<TileBase>();
         private int[] _positions = System.Array.Empty<int>();
         private RectInt _textBounds;
@@ -166,6 +167,9 @@ namespace CavesOfOoo.Rendering
                     return;
 
                 _glyphs.Clear();
+                // Borrow only within this one synchronous text pass. A font
+                // rebuild or release between readouts must be observed.
+                System.Array.Clear(_runGlyphs, 0, _runGlyphs.Length);
 
             int startX = metrics.StartCharX;
             int width = sidebarWidthChars;
@@ -654,9 +658,14 @@ namespace CavesOfOoo.Rendering
 
         private void DrawChar(int x, int y, char c, Color color)
         {
-            Tile tile = HudPixelFont.GetTile(c);
-            if (tile == null)
-                return;
+            c = Cp437.Map(c);
+            Tile tile = c < _runGlyphs.Length ? _runGlyphs[c] : null;
+            if (ReferenceEquals(tile, null))
+            {
+                tile = HudPixelFont.GetTile(c);
+                if (tile == null) return;
+                if (c < _runGlyphs.Length) _runGlyphs[c] = tile;
+            }
 
             _glyphs.Add((new Vector3Int(x, y, 0), tile, color));
         }
@@ -701,7 +710,7 @@ namespace CavesOfOoo.Rendering
             {
                 if (_positions[i] <= 0)
                 {
-                    if (_displayed[i] != null)
+                    if (!ReferenceEquals(_displayed[i], null) && _displayed[i] != null)
                         _tilemap.SetTile(new Vector3Int(bounds.x + i % bounds.width, bounds.y + i / bounds.width, 0), null);
                     continue;
                 }

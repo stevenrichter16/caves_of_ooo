@@ -197,6 +197,7 @@ namespace CavesOfOoo.Tests
                 }
             }
             Compare(shortRow, false);
+            Compare(new SidebarSnapshot(new[] { "HP 1111", "✓ ✓ ? ▒ 水" }, "Salt", null, log), false);
             Compare(thoughts, false);
             Compare(full, true);
             Compare(full, false);
