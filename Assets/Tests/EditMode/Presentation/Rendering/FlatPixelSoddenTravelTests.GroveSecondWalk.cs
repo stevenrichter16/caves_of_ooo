@@ -360,6 +360,95 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Overworld.7.3.0",64,8,WalkLevel.Ground)]
+        [TestCase("Overworld.6.3.0",38,16,WalkLevel.Upper)]
+        public void GroveSecondWalkSpeakerGivesOnlyWhatItHolds(string id,int x,int y,WalkLevel level)
+        {
+            using var paint=SecondWalk(id);
+            var seat=zone.GetCell(x,y,level);
+            var singer=seat.Objects.Single(e=>e.BlueprintName=="ChoirTendril");
+            var pack=singer.GetPart<InventoryPart>();
+            foreach (var old in pack.Objects.ToArray()) Assert.True(pack.RemoveObject(old));
+            var ore=content.Factory.CreateEntity("ChoirIron");
+            int wet=level==WalkLevel.Ground ? PeatWorksPalette.VoiceFrames : 0;
+            var environment=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            Tile Drawn() => level==WalkLevel.Ground ? paint.At(x,y) :
+                ((Tilemap)Read(environment,"upperObjects")).GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
+            void Check(bool full)
+            {
+                var first=Drawn();
+                Assert.AreEqual((full?PeatWorksPalette.Offering:PeatWorksPalette.Listener)+wet,NativeIndex(first));
+                Assert.True(environment.TryGetFlatSubjectSprite(zone,singer,x,y,out var portrait,out _));
+                Assert.AreSame(first.sprite,portrait);
+                Assert.AreEqual(full?1:0,pack.Objects.Count);
+            }
+            paint.Step();
+            Check(false);
+            long passes=EnvironmentSpriteRenderer.Perf.FullPasses;
+            Assert.True(pack.AddObject(ore));
+            Assert.True(ChoirOffering.CanOffer(singer));
+            paint.Step();
+            Check(true);
+            Assert.True(pack.RemoveObject(ore));
+            paint.Step();
+            Check(false);
+            seat.IsVisible=false;
+            paint.Dirty(x,y);
+            paint.Step();
+            var hidden=Drawn();
+            Assert.True(pack.AddObject(ore));
+            paint.Step();
+            Assert.AreSame(hidden,Drawn());
+            seat.IsVisible=true;
+            paint.Dirty(x,y);
+            paint.Step();
+            Check(true);
+            Assert.AreEqual(passes,EnvironmentSpriteRenderer.Perf.FullPasses);
+            paint.Renderer.MarkDirty("Same gesture after full paint");
+            paint.Step();
+            Check(true);
+        }
+
+        [Test]
+        public void GroveSecondWalkNativeEyesAndTheTwoRootContacts()
+        {
+            using var palette=new PeatWorksPalette();
+            var pixels=(Color32[])Read(palette,"endpoints");
+            int pitch=palette.BladeHeights.width;
+            int count=pixels.Length/(2*16*24);
+            Color32 Texel(int id,int x,int y)
+                => pixels[(id/32*24+23-y)*pitch+id%32*16+x];
+            foreach(int page in new[]{0,count})
+            {
+                palette.SetLight(page==0 ? 0 : PeatWorksRelief.DuskSteps);
+                int hulk=page+PeatWorksPalette.MossHulk, lash=page+PeatWorksPalette.Lasher;
+                Assert.AreEqual(new Color32(249,255,101,255),Texel(hulk,6,9));
+                Assert.AreEqual(Texel(hulk,6,9),Texel(hulk,9,9));
+                Assert.Greater(Texel(lash,11,8).g,214);
+                Assert.Zero(Texel(lash,6,5).a,"Keep the bend of the lash open");
+                Assert.Zero(Texel(hulk,4,14).a,"Left elbow");
+                Assert.Zero(Texel(hulk,11,14).a,"Right elbow");
+                for (int type=0;type<4;type++)
+                {
+                    int frame=PeatWorksPalette.Listener+type*PeatWorksPalette.VoiceFrames;
+                    var tile=(SeasonalStandTile)palette.Get(frame);
+                    Assert.AreEqual(3,tile.speed);
+                    Assert.AreEqual(8,tile.breeze.Length);
+                    Assert.AreEqual(8,tile.breeze.Distinct().Count());
+                    for(int t=0;t<tile.breeze.Length;t++)
+                    {
+                        int slot=frame+page+t;
+                        Assert.AreEqual(frame+t,PeatWorksPalette.LocalFrame(tile.breeze[t].rect));
+                        Assert.AreEqual(type>=2,Texel(slot,3,14).r>160,"Closed hand versus live gift");
+                        for(int x=0;x<16;x++)
+                        for(int y=19;y<24;y++)
+                            if ((type&1)==0 || y!=21)
+                                Assert.AreEqual(Texel(frame+page,x,y),Texel(slot,x,y),"Pinned root");
+                    }
+                }
+            }
+        }
+
         [TestCase("Shambler",FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath, PeatWorksPalette.Lasher)]
         [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.MossHulk)]
         public void GroveSecondWalkLivingBodiesNeedTheOriginalIdentityAndMarkedFloor(
