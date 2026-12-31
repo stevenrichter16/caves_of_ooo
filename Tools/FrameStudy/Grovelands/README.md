@@ -41,3 +41,12 @@ The living cast uses bole.tsv (low branch), hulk.tsv (seed 234 at the bells), ma
 To diagnose cell selection by material in a **different** build, run `python3 -B Review/detail.py PRIVATE_PROJECT` immediately after the build staging step and before starting Unity. Copy the updated digest. This counts actual calls and sampled time inside the shared selector and just after it. It writes a separate table per walk. Base is the direct call and edge is the request during a neighbor pass. State 0 is hidden, 1 is visible but unexplored, 2 is visible and explored and 3 is visible water. Call categories can include the same object more than once. Keep this player out of performance pairs.
 
 To split fog shading from uploads, apply `Review/texture.py PRIVATE_PROJECT` immediately after detail.py. Run it on both diagnostic builds. The totals are measured inside each walk, outside the level entries. Counters read once at the end of a walk lose all the previous frames, so accumulate elapsed ticks inside the walk. The veil rows give elapsed, transfer and remaining milliseconds, number of changed tiles, whole tiles cleared, unchanged tiles checked, then numbers of individual redrawn quadrants in unexplored ground, memory beside the unknown, interior memory, sight beside the unknown and interior sight. The last two counters are base and neighbor catalog calls. Compare outputs only when the probe hashes and all 224 step positions agree. The official comparison omits both instruments.
+
+For the final timing runs with only the common probe, use a unique name and guarded launch per invocation. Keep terminal recording, video encoders and other benchmarks off the device. The first phase of each route is entry, followed by an idle interval and the scripted walk. Check the two startup intervals separately. Each directory needs the UTC start and end stamps and a positive exclusivity check, as well as the product revision and probe identity in the parent directory.
+
+```sh
+python3 -B score.py "$report" --check-overlap old="$a" new="$b" new="$c" old="$d" old="$e" new="$f"
+python3 -B Review/sections.py "$report" old="$a" new="$b" new="$c" old="$d" old="$e" new="$f"
+```
+
+Both commands use the same chronological arguments. Do not add the overlapping timers. The second report joins the accepted movement rows to the nested samples, lists all excursions over 33.33 ms and verifies the run intervals. The GPU counter is historical and can lag a frame. Neither these figures nor a movie frame rate are interchangeable with the movement sample.
