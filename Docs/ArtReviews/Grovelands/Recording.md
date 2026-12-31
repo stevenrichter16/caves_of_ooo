@@ -54,3 +54,20 @@ Temporary exception for `willow/pool/glass.mkv` only while the requested short c
 22:15 UTC. Resumed and checked the scratch, source takes and exports throughout the new body comparisons. No unneeded video. Nine working links and the four existing tracked reference films remain protected. All hand and combat crops to here are from stills, ordinary sight and normal HUD, 867e9dfeb. Run `"$V/roles" welcome live march listen choir shallow bole hulk dormant elm`, `"$V/mouth" welcome`, `"$V/gifts" welcome visit offering cup decline`. hulk and elm use seed 234. Other takes use 65. Read the named tables for real starts and turns.
 
 22:34 UTC. On resumption after the exact tint comparison, 37,629,332 → 37,629,320 KiB (−12). No eligible video. The same nine active links and four earlier tracked films. No temporary exception.
+
+### Final takes · 4e5170b4a
+
+The circle player contains production code 4e5170b4a. All new exports use the normal Flat16x24 game, golden traveler, equipment and HUD, ordinary sight, default zoom 14.3438, 1920 × 1080 and 60 actual captured frames/s with original stereo game sound. Dry Flourishing, seed 65, surface, offset 8 seconds except where specified. Address, start, time, full key sequence and duration are in the table named below. All exports go under the delivery root's Walks folder. Set the same input sheet, `COO_RATE=60 COO_MOVIE=1 COO_MAPS=1 COO_OBSERVE=1`, the seed and the given offset for the window command above. A new project needs its own unused build and take IDs.
+
+| Clip | Table | Camera and conditions |
+| --- | --- | --- |
+| Crossing | boundary | 6.3 (66,14), 3010 east into 7.3. One uncut walk. |
+| Nave | crosslight | 0.5 (35,14), 3010. COO_OFFSET=18. |
+| Water | mirror | 7.3 (31,15), 3010. |
+| Opening | through | 3.9 (45,16), 3010. COO_HATCHET=1. |
+| Pocket | unpick | 6.2 (46,13), 3010. COO_HATCHET=1. |
+| Offering | offering | 7.3 (60,8), 3010. F5 and F6 use an isolated slot. |
+| Lash | shallow | 7.3 (37,13), 9010. |
+| Bells | elm | 2.0 (68,17), 9010. COO_FOREST_SEED=234. |
+
+Temporary exception for each active `recordings/Rushes/circle/screen-<table>/<first-column>.mkv`. It supplies only the matching final export. Release each source immediately on completing that file's mux, full decode, frame, gameplay trace and stereo checks. The command `"$V/deliver-film" circle boundary crosslight mirror through unpick offering shallow elm` checks after every stage and removes each verified source before the next. The nine previous links remain protected. No other temporary purpose.
