@@ -58,6 +58,9 @@ patch(render/"WorldAudioRuntime.cs", "Tick(Time.unscaledDeltaTime)",
 patch(render/"ZoneRenderer.cs", "Time.captureDeltaTime : Time.unscaledDeltaTime,",
       "Time.captureDeltaTime : global::ForestWalk.Delta(Time.unscaledDeltaTime),")
 film = src/"BeatingFilm.cs"
+# The input sheets express hold and spacing in historical 1/24 s units.
+# Render a new frame every 1/60 s, including still-only gameplay replays.
+patch(film, 'int rate=film && Option("RATE")=="60" ? 60 : Fps;', "const int rate=60;")
 patch(film, "BeatingRun.Synchronize(input);", "BeatingRun.Synchronize(input); ForestWalk.BringTools(input);")
 patch(film, "BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ? BeatingCompositionPlan.Create(zone.ZoneID,ViewSeed)",
       "GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID) ? GrovelandsCompositionPlan.ForFloor(zone,ViewSeed)")
@@ -146,3 +149,5 @@ if os.getenv("COO_STUDIES") == "1":
 
 patch(film, 'if(movie) encoder.Frame(still);', '''if(movie) encoder.Frame(still);
             if(!movie && keep) ForestWalk.Read(input,output,t.Name,i);''')
+
+patch(film, 'Photograph(title);', 'ForestWalk.View(input,title); Photograph(title);')

@@ -15,6 +15,7 @@ internal static partial class ForestWalk
     internal static void StartClock() => origin = Time.timeAsDouble;
     internal static double Seconds(double live) => origin < 0 ? live : offset + Time.timeAsDouble - origin;
     internal static float Delta(float live) => origin < 0 || Time.captureDeltaTime <= 0 ? live : Time.captureDeltaTime;
+    static readonly string[] focus=(Environment.GetEnvironmentVariable("COO_WATCH")??"").Split(',');
     static readonly bool watch = Environment.GetEnvironmentVariable("COO_OBSERVE") == "1";
 
     internal static void BringTools(InputHandler input)
@@ -49,8 +50,38 @@ internal static partial class ForestWalk
         return false;
     }
 
+    internal static void View(InputHandler input, string name)
+    {
+        if(!watch) return;
+        var zone=input.CurrentZone;
+        foreach(var e in zone.GetReadOnlyEntities())
+        {
+            var motif=GrovelandsLandmarks.Read(e);
+            if(motif==GroveLandmark.None) continue;
+            var root=zone.GetEntityCell(e);
+            int near=0, visible=0;
+            foreach(var creature in zone.GetReadOnlyEntitiesWithPart<BrainPart>())
+            {
+                if(creature.BlueprintName!="Mosshulk" || creature.GetStatValue("Hitpoints")<=0 ||
+                    CombatSystem.IsDeathHandled(creature) || !FactionManager.IsHostile(creature,input.PlayerEntity)) continue;
+                var at=zone.GetEntityCell(creature);
+                if(at==null || root.Level!=at.Level ||
+                    Math.Max(Math.Abs(root.X-at.X),Math.Abs(root.Y-at.Y))>10) continue;
+                near++;
+                if(at.IsVisible) visible++;
+            }
+            bool alarm=motif==GroveLandmark.Bells && GrovelandsLandmarks.Alarmed(zone,root,input.PlayerEntity);
+            Debug.Log($"[Landmark] {name} {motif} at={root.X},{root.Y} seen={root.IsVisible} nearby={near} visible={visible} alarm={alarm}");
+        }
+    }
+
     static void Observe(InputHandler input, int frame, char key, Cell c)
     {
+        if(focus.Length==2)
+        {
+            var point=input.CurrentZone.GetCell(int.Parse(focus[0]),int.Parse(focus[1]));
+            Debug.Log($"[Sight] {frame} {point.X},{point.Y} {point.IsVisible} {point.Explored}");
+        }
         var menu=input.WorldActionMenuUI;
         if (menu != null && menu.IsOpen)
         {
