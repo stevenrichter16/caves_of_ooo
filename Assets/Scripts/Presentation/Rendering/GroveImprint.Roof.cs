@@ -15,6 +15,18 @@ namespace CavesOfOoo.Rendering
         internal Texture2D Roof => Clearing.z!=0 ? roof : null;
         internal Vector4 Clearing { get; private set; }
 
+        // Positive across the eastern opening in the morning. The light
+        // climbs clear of both rows, then enters from the opposite end.
+        // Use the calendar for this slow movement and wind for the leaves.
+        internal static float LowSun(int tick)
+        {
+            float t=WorldClock.TickOfDay(tick)/(float)WorldClock.BandLengthTicks;
+            if (t>3f) t-=4f;
+            static float Reach(float time) =>
+                Mathf.SmoothStep(0,1,(time+.27f)*3) * Mathf.SmoothStep(0,1,(.86f-time)*1.62f);
+            return Reach(t)-Reach(2f-t);
+        }
+
         void DrawRoof(GrovelandsCompositionPlan p)
         {
             if (p.Formation is not (Formation.Grove or Formation.TendrilFen) && Clearing.z == 0) return;

@@ -36,8 +36,22 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     half3 sun = lerp(half3(.39,.72,.56),half3(.62,.43,.22),twilight*(.54+.40*_Reflection.z));
     sun = lerp(sun,half3(.055,.195,.24),night);
     sun = lerp(sun,sun*half3(.44,.65,.82),shower);
+    // Only reflected skylight takes the low sun. Let the cool pond
+    // surround the pale reach at dawn and interrupt it in the evening.
+    float rake = _Reflection.w*(1-shower);
+    half pearl = 0;
+    UNITY_BRANCH
+    if (abs(rake) > .001)
+    {
+        float spanY = north.y + rake*(.155*(north.x-602)+24) + 3*wave;
+        half lap = 1-smoothstep(6,49,abs(frac(spanY/146+.12)-.5)*146);
+        pearl = lap*(.58+.42*stripe)*abs(rake);
+        half3 rim = rake>0 ? half3(1,.80,.51) : half3(.98,.39,.21);
+        sun = lerp(sun,half3(.22,.56,.57),abs(rake)*.67);
+        sun = lerp(sun,rim,pearl);
+    }
     half light = saturate(lit.g*17 + .18);
-    half body = (.085 + .74*sky)*(.90+.10*wave);
+    half body = (.085 + .74*sky)*(.90+.10*wave+.34*pearl);
     half3 pool = lit*(1-.7*sky) + light*sun*body;
     // Water between the branch and dry land is continuous right to the
     // duckweed. The bank stays the darkest thing in the image. Break both

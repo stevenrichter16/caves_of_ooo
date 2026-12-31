@@ -156,7 +156,8 @@ namespace CavesOfOoo.Rendering
                     float night = Mathf.Clamp01(step / (float)PeatWorksRelief.DuskSteps);
                     float setting = WorldClock.GetBand(WorldClock.CurrentTick) == DayBand.Dusk ? 1 : 0;
                     material.SetTexture(PoolRoof, floor.Roof);
-                    material.SetVector(Reflection, new Vector4(floor.Clearing.w, night, setting, 0));
+                    material.SetVector(Reflection, new Vector4(floor.Clearing.w, night, setting,
+                        GroveImprint.LowSun(WorldClock.CurrentTick)));
                 }
                 else material.SetVector(Reflection, Vector4.zero);
             }

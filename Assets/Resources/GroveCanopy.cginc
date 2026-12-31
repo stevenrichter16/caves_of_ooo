@@ -22,6 +22,10 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
     half weather = tex2D(_Grain,((p-drift*5.5)*float2(.005,.009))/64).a;
     cloud = smoothstep(.47,.80,weather*.84+fringe*.16);
     half openness = smoothstep(.33,.68,crown*.57 + fringe*.22 + band*.21 - cover*.30) * (1-.84*cloud);
+    // The pitch is shared by the field, the bark and the travelers.
+    // In low sun the far rank catches first and the near rank last.
+    float rake = _GroveDrift.w * (1-.74*_Wind.z);
+    half angle = abs(rake);
     roof = 0;
     UNITY_BRANCH
     if (_GroveRoom.z == 1)
@@ -33,6 +37,7 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         // A heavy bough, almost still. Looser leaves shift farther. Only the
         // floating drawing moves, always by whole native pixels.
         float2 shift = floor(.5 + air*float2(1.7,1.1) + (fringe-.5)*2.4);
+        shift += floor(.5+float2(-41,15)*rake);
         half code = tex2D(_GroveRoof,(map-shift)/float2(1280,600)).r;
         half frond = saturate((code-.503)*2.05);
         half window = code < .5 ? code*2 : 0;
@@ -56,6 +61,18 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             bright = .35*(1-smoothstep(26,107,abs(d.y+.26*d.x)))*canopy;
             window = 0;
         }
+        UNITY_BRANCH
+        if (angle > .001)
+        {
+            // Seen between the trunks, a low broken blade of daylight
+            // instead of the upright travelling break in the roof.
+            float rowY = d.y+rake*(107+.16*d.x)+16*(fringe-.5);
+            half blade = 1-smoothstep(15,72,abs(rowY));
+            half ends = 1-smoothstep(103,287,abs(d.x-64*rake));
+            half streak = blade*ends*(.60+.40*canopy);
+            bright = lerp(bright,streak*(style==2 ? .48 : 1.16),angle);
+            window = lerp(window,smoothstep(.42,.73,fringe*.6+crown*.4)*ends,angle);
+        }
         half gaps = saturate(window*(.72+.39*fringe)+.19*smoothstep(.66,.82,fringe)*shaft);
         half sun = bright*(.41+.32*canopy+.44*gaps)*(1-cloud*.46);
         openness = saturate(.14+.27*canopy+.86*sun-.21*cover)*(1-.96*frond);
@@ -68,6 +85,7 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         // The sharp openings in this wood belong to the reflected sky.
         float2 d = map - _GroveRoom.xy;
         half reach = 1-smoothstep(22,110,abs(d.y + 45*(crown-.5)));
+        reach = lerp(reach,1-smoothstep(16,86,abs(d.y+rake*(81+.17*d.x)+37*(crown-.5))),angle);
         openness = saturate(.18 + .37*reach + .22*fringe - .34*cover);
         shaft *= .19*reach;
     }
@@ -79,12 +97,17 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         bool family = _GroveRoom.w == 1;
         float lip = d.y - 28 + d.x*(family ? -.54 : .13) + 55*(crown-.5);
         half wash = 1-smoothstep(13,family ? 152 : 97,abs(lip + (fringe-.5)*36));
+        // Skim the oldest cap. Let the light slide under the near lip
+        // at the other end of the day. Leave the actual notch open.
+        float fold = d.y+34*rake+.15*d.x*rake+24*(fringe-.5);
+        wash = lerp(wash,1-smoothstep(16,87,abs(fold)),angle);
         float2 swing = float2(.63+fringe, .44+band)*sin(.31*_GroveLight.w+.013*map.y);
         half code = tex2D(_GroveRoof,(map-floor(swing+.5))/float2(1280,600)).r;
         half plate = saturate((code-.503)*2.04);
         half seam = code < .5 ? code*2 : 0;
         half bridge = smoothstep(.08,.84,crown*.62+band*.38);
         half slip = seam*(.24+.76*bridge)*(1-cloud);
+        slip += angle*.66*wash * smoothstep(.36,.73,band*.73+fringe*.27)*(1-plate);
         openness = saturate(.12 + wash*(.41+.43*fringe) + .17*band - .27*cover
             + .6*slip)*(1-.84*plate);
         shaft = ((.31 + .36*shaft)*wash*(1-.79*cloud)+.45*slip)*(1-.81*plate);
@@ -99,6 +122,11 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         float strip = d.x-.43*d.y - corner + (fringe-.5)*43;
         half raking = 1-smoothstep(49,width*1.65,abs(strip));
         half edge = 1-smoothstep(32,128,abs(d.y+42+(crown-.5)*81));
+        // Lower than the seed heads, stray horizontal light revisits
+        // the last worked furrow, leaving the far half of the plot still.
+        half crossLight = 1-smoothstep(16,91,abs(d.y+84*rake+.17*d.x*rake+26*(fringe-.5)));
+        raking = lerp(raking,crossLight*(.4+.7*smoothstep(.25,.7,crown)),angle);
+        edge = lerp(edge,crossLight,angle);
         half ribbons = smoothstep(.24,.63,.57*slit+.43*fringe);
         // The heavy grain follows the passing gust well after the tips.
         // Anchor the stems. Weight increases toward their high ends.
@@ -106,7 +134,7 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         float phase = .47*_GroveLight.w-map.x*.014*_Wind.x+map.y*.006;
         float swell = sin(phase)*.50 + .25*sin(.65*phase) + (fringe-.5);
         float lean = (2+5.5*_Wind.z)*weight*swell;
-        float2 wind = floor(.5+lean*float2(_Wind.x,.22*_Wind.y));
+        float2 wind = floor(.5+lean*float2(_Wind.x,.22*_Wind.y)+float2(-58,19)*rake*weight);
         half code = tex2D(_GroveRoof,(map-wind)/float2(1280,600)).r;
         half seed = saturate((code-.503)*2.04);
         half glean = edge*smoothstep(.39,.71,band+.22*fringe-.09*cloud);

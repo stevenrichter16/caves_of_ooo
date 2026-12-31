@@ -135,6 +135,16 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     shade = min(.72,shade)*(1-.25*night);
                     ray = lerp(half3(1,.54,.16),ray,night+.43*wet*(1-night));
                 }
+                // The early opening leaves cool air along the floor.
+                // Sunset sinks into the warmer underside of the leaves.
+                half lowSun = _GroveDrift.w*(1-wet);
+                half rising = saturate(lowSun);
+                half last = saturate(-lowSun);
+                ray = lerp(ray,half3(.99,.65,.34),rising);
+                ray = lerp(ray,half3(.99,.315,.135),last);
+                cool = lerp(cool,half3(.004,.020,.048),rising);
+                cool = lerp(cool,half3(.023,.004,.033),last);
+                light *= 1+.36*rising+.62*last;
                 // Narrow bands drift just above wet soil. Displace them around
                 // the roots, then cut the densest part out of the timber.
                 float2 low = (p-drift*1.35)*float2(.019,.094);
@@ -143,6 +153,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half wisp = tex2D(_Grain,low/64).r;
                 half fog = smoothstep(.47,.85,wisp*.77+curl*.23) * forest.b
                          * (.094+.043*wet+.012*night) * (1-.78*bark);
+                fog *= 1+1.02*rising-.32*last;
                 if (_GroveRoom.z == 2) fog *= .34 + .41*wet;
                 half3 vapour = lerp(half3(.28,.45,.43),half3(.068,.20,.29),night);
                 vapour = lerp(vapour,ray,beam*.6);
