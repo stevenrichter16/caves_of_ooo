@@ -519,6 +519,31 @@ namespace CavesOfOoo.Tests
             Assert.False(Eligible(),"Hazard");
         }
 
+        [Test]
+        public void GroveSecondWalkPreservesSubbyteColorStepsOnALiveBackground()
+        {
+            using var paint=SecondWalk("Overworld.3.9.0");
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            Assert.True(env.TracksGrove(zone));
+            const int x=66,y=19;
+            var pos=new Vector3Int(x,Zone.Height-1-y,0);
+            var map=paint.Renderer.BgTilemap;
+            Assert.NotNull(map.GetTile(pos));
+            var submitted=map.GetColor(pos);
+            // Replay the old delta from the nocturnal return at tick 9160.
+            // Unity's approximate comparison considers these the same.
+            var near=submitted;
+            near.g-=.00000226f;
+            Assert.True(near==submitted);
+            map.SetColor(pos,near);
+            Assert.False(submitted.Equals(map.GetColor(pos)));
+            var dirty=new System.Collections.Generic.HashSet<int>{y*Zone.Width+x};
+            using (env.ShareWorksPaint(zone,tintOnly:dirty))
+                env.PostRender(zone,Zone.Width,Zone.Height,dirty);
+            Assert.True(submitted.Equals(map.GetColor(pos)), "A retained tile still needs its exact tint");
+        }
+
         [TestCase("Shambler",FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath, PeatWorksPalette.Lasher)]
         [TestCase("Mosshulk",FlatPixelGrovelandsActorsCatalog.MosshulkResourcePath, PeatWorksPalette.MossHulk)]
         public void GroveSecondWalkLivingBodiesNeedTheOriginalIdentityAndMarkedFloor(
