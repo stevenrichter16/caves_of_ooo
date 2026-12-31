@@ -418,6 +418,9 @@ namespace CavesOfOoo.Rendering
                     && receipt.Owner == flat.Owner && (flat.Owner == null ||
                         (receipt.Render != null && receipt.Render.Visible && receipt.Owner.SpatialZone == zone
                          && cell.GetTopVisibleObject() == flat.Owner))) return true;
+                if (_groveStep && _reuseSurfaceLayers && _paintArt.GroveStand &&
+                    receipt.Zone==zone && receipt.Cell==cell && receipt.AuthoredBed && !receipt.WaterBed &&
+                    _paintArt.GrovelandsMaterials.TryBareNeighbor(zone,cell,receipt.Owner,out flat)) return true;
             }
             return ResolveMaterial(zone,x,y,out flat,out _);
         }

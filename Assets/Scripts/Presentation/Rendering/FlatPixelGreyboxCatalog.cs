@@ -1141,6 +1141,7 @@ namespace CavesOfOoo.Rendering
             internal readonly FlatPixelSettlementGroundCatalog SettlementGround;
             internal readonly FlatPixelBeatingMaterialsCatalog BeatingMaterials;
             internal readonly FlatPixelGrovelandsMaterialsCatalog GrovelandsMaterials;
+            internal readonly bool GroveStand;
             internal readonly FlatPixelOverwritMaterialsCatalog OverwritMaterials;
             internal readonly FlatPixelShallowCavesCatalog ShallowCaves;
             internal readonly FlatPixelLimestoneCavesCatalog LimestoneCaves;
@@ -1162,6 +1163,9 @@ namespace CavesOfOoo.Rendering
                 SettlementGround = catalog.SettlementGroundArtFor(zone);
                 BeatingMaterials = catalog.BeatingMaterialsArtFor(zone);
                 GrovelandsMaterials = catalog.GrovelandsMaterialsArtFor(zone);
+                GroveStand = GrovelandsMaterials!=null && GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID)
+                    && GroveSite.Read(zone).Current && !FlatPixelSharedVineWallCatalog.IsSupportedZone(zone)
+                    && !LairStacks.IsCommittedSurface(WorldLocationContext.For(zone),zone,BiomeType.Grovelands);
                 OverwritMaterials = catalog.OverwritMaterialsArtFor(zone);
                 ShallowCaves = catalog.ShallowCavesArtFor(zone);
                 LimestoneCaves = catalog.LimestoneCavesArtFor(zone);
@@ -1182,6 +1186,8 @@ namespace CavesOfOoo.Rendering
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
             var cell = zone.GetCell(x, y);
+            if (paired && !local && catalogs.GroveStand &&
+                catalogs.GrovelandsMaterials.TryDryStand(zone,cell,fallback,out result)) return true;
             // A narrow gap in a court can move a whole street in and out of
             // sight at once. Reuse the same selector and regional validation.
             // Keep the reader and the unbatched path independent of this cut.
