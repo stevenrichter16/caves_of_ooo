@@ -65,6 +65,38 @@ namespace CavesOfOoo.Tests
             foreach(var step in path.Steps){x+=step.dx;y+=step.dy;if(Math.Abs(x-10)<=1&&Math.Abs(y-10)<=1)touches=true;}
             Assert.AreEqual(immune,touches);
         }
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SoddenRouteCostsReadSteamAfreshEvenUnderAProjectedFoot(bool projected)
+        {
+            Assert.True(zone.MoveEntity(actor,5,10));
+            Assert.True(zone.RemoveEntity(source));
+            if (projected) source.AddPart(new SpatialFootprintPart{CellsRaw="-4,0;-4,1"});
+
+            void Compare(bool hot)
+            {
+                Assert.AreEqual(hot,Cost()>0);
+                foreach (bool safe in new[]{false,true})
+                {
+                    // A user predicate always takes the unshared path.
+                    var expected=FindPath.Search(zone,5,10,15,10,actor:actor,avoidHazards:safe,canEnterCell:_=>true);
+                    var actual=FindPath.Search(zone,5,10,15,10,actor:actor,avoidHazards:safe);
+                    Assert.True(expected.Usable && actual.Usable);
+                    CollectionAssert.AreEqual(expected.Steps,actual.Steps);
+                    Assert.AreEqual(hot,actual.Steps.Any(d=>d.dy!=0));
+                }
+            }
+            Compare(false);
+            Assert.True(zone.AddEntity(source,projected?14:10,10));
+            Compare(true);
+            steam.Duration=0;
+            Compare(false);
+            steam.Duration=5;
+            Compare(true);
+            Assert.True(zone.RemoveEntity(source));
+            Compare(false);
+        }
+
         [Test]public void SoleHazardousPassageAndEscapeRemainPossible()
         {
             Assert.True(zone.MoveEntity(actor,5,10));

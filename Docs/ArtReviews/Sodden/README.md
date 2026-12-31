@@ -265,3 +265,11 @@ Next — profile the shoreline in the standalone game and work on the repeated c
 * Guard test d3652f690, 16 matched views against 17ca9ef1e. No changed world or HUD pixels. See Passes/Stand-20.png, Through-20.png and Across-20.mp4 (620 recorded frames, 10.33 seconds, full sight, native sound).
 
 Next — isolate the cost of pursuing a wet target. Measure separately from simulation, water renewal and painting. Preserve the route down to each chosen diagonal and real steam contact.
+
+### Pass 21a · the first pursuit
+
+* Instrumented 9981dac48, then bf371845b. The default 1080p run updates 433 tile states on many bends and 656 at the fork. Keep the notifications. The bigger cost on a pursuit was scoring the neighbors. Steam used to look for an effect on each body in each of nine cells for each destination, then look up a location even for a missing effect. One empty ground cell can be checked nine times.
+* Keep evidence of absence only on the stack of the current synchronous single body search. No user predicates. Even an expired steam effect still takes the full ownership, temperature and physical distance checks. The proposed step still tests gas, liquid, door, physical admission, stair, corners and actor. A fresh invocation begins empty. Added two [hot source walks](../../../Assets/Tests/EditMode/Gameplay/AI/HotSteamNavigationTests.cs) with and without a displaced physical foot, including removal, expiry and reactivation. All 194 focused cases passed, zero skips.
+* Ten diagnostic walks, all 244 step traces equal. On the 68 movements of bend, saw and knoll, median path time fell from 3.62 to 2.06 ms. The 244-step median with nested timers stayed at about 25 ms. One first entry was 907.636 ms vs 391.546. The timed zone-render portion of those frames was nearly the same (242.6 vs 240.0). No attribution of the unexplained time to the search. This was an instrumented build. Repeat independently.
+
+Next — measure live terrain checks and the cost of writing and immediately replacing an unchanged foreground. Check old and newly covered cells against full paint.

@@ -128,6 +128,11 @@ namespace CavesOfOoo.Core
             // the single-cell projection here, never across searches.
             bool fixedCosts = canContact == null && canEnter == null && canEnterCell == null;
             bool single = fixedCosts && actor != null && !actor.HasPart<SpatialFootprintPart>();
+            // Overlapping 3x3 contact queries can otherwise revisit a
+            // dry square nine times. No state survives this search and
+            // searches with user callbacks never share observations.
+            Span<byte> noSteam = single ? stackalloc byte[GridSize] : default;
+            noSteam.Clear();
             Cell point = null;
             if (single && contactTarget != null)
             {
@@ -249,7 +254,7 @@ namespace CavesOfOoo.Core
                     // Optional trips can restrict this same search to safer steps.
                     if (canEnterCell!=null && !canEnterCell(neighborCell)) continue;
                     int hazardWeight = actor == null ? 0 : single
-                        ? TerrainNavigationWeight.OnCell(neighborCell,actor)
+                        ? TerrainNavigationWeight.OnCell(neighborCell,actor,noSteam:noSteam)
                         : TerrainNavigationWeight.ForStepOn(zone,nx,ny,actor,nextLevel);
                     if (avoidHazards && hazardWeight > 0) continue;
                     int tentativeG = Pool[currentIdx].G + Cost[dir] + doorCost + hazardWeight;
