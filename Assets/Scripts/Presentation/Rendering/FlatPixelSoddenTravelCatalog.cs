@@ -459,6 +459,23 @@ namespace CavesOfOoo.Rendering
                 || BoardCover(selected.Owner) && Placed(zone, cell, selected.Owner) && VisiblePhysicalOwner(selected.Owner));
         }
 
+        // In the wild the common two-owner cell has just one visible
+        // backdrop, selected by the ordinary glyph resolver, and a native
+        // pool. The pool rules out a second ground material. Join it to
+        // the current four disclosed neighbours just like the full path.
+        internal bool TryPaintPool(Zone zone,int x,int y,Entity owner,out Tile tile)
+        {
+            tile=null;
+            if (fenGround==null || !ReadyCell(zone,x,y,out var cell) ||
+                cell.SpatialOwners!=null || cell.SpatialAnchors!=null ||
+                cell.Objects.Count!=2 || cell.Objects[1]!=owner ||
+                !PlainMire(owner,zone.TileState.Get(x,y),out _,out _)) return false;
+            var grass=cell.Objects[0];
+            if (!PlainGrass(grass) || !Placed(zone,cell,grass)) return false;
+            tile=MireTile(zone,x,y,owner);
+            return tile!=null;
+        }
+
         static bool MireAt(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);
@@ -595,8 +612,27 @@ namespace CavesOfOoo.Rendering
                 default: return -1;
             }
         }
+        // A bare fen floor also lies beneath most adjacent joins. Prove
+        // all three standard parts in one read. Extra handlers and tags,
+        // changed render properties and old layouts use the general rules.
+        internal static bool PlainGrass(Entity grass)
+        {
+            if (grass?.BlueprintName != "Grass" || grass.Tags.Count != 3 ||
+                !grass.HasTag("Terrain") || !grass.HasTag("Vegetation") || !grass.HasTag("Plantable"))
+                return false;
+            var p = grass.Parts;
+            return p.Count == 3 && p[0] is RenderPart r && p[1] is PhysicsPart body &&
+                r.GetType() == typeof(RenderPart) && body.GetType() == typeof(PhysicsPart) &&
+                p[2].GetType() == typeof(ExaminablePart) &&
+                r.ParentEntity == grass && body.ParentEntity == grass && p[2].ParentEntity == grass &&
+                !body.Solid && !body.Takeable && body.InInventory == null && body.Equipped == null &&
+                r.Visible && r.RenderString == "." && r.GlyphVariants == "...,.'`" &&
+                string.IsNullOrEmpty(r.VisualID) && string.IsNullOrEmpty(r.VisualVariant);
+        }
+
         internal static bool OrdinaryFloor(Entity owner, bool isGrass)
         {
+            if (isGrass && PlainGrass(owner)) return true;
             if (!PlainOwner(owner) || HasForeignMeaning(owner, false) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || Owned<PhysicsPart>(owner).Solid
                 || owner.HasPart<MaterialPart>() || owner.HasPart<ThermalPart>() || owner.HasPart<DestructiblePart>()) return false;

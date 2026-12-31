@@ -324,3 +324,12 @@ Next — isolate the remaining cost in common water cells and in the paid turn. 
 * Replay at 7c289f92f, then b2abedeae. Drying twice per build. All four identical. Compare the two actions across builds, with corrected sampling. 114 commands, 1,248 frame states, 122 image pairs. **Zero differences in the world and panel.** The load is at frame 278 in drying. Cutting still makes a real breach then returns over the intact crossing.
 
 Next — re-stage both matched players with the same probe before final measurements.
+
+### Pass 24a · a floor the player has just left
+
+* Reviewed 17,2 from 40,8 and the working face at 16,2. The hood still crosses the stair, a second approach still reads under rain, and the remaining timber is separate from the upright wood. A diagnostic breakdown by the visible owner found far more repeated visits to **grass** than to pools. On six walks the neighboring paint took in about 65 grass cells per update, even after the moving actors had gone by. Preserve every visit for the edge, wind, shadows, canopy, memory, water and cover passes. Narrow the catalog search when the current contents have already ruled out all other kinds of art.
+* fe3e5bd36 with pool handling alone. Compared first against an older recorder, 13/14 exact. Replayed on **identical probes**, 14/14 exact. Extended to a bare standard floor and independently validated two-owner covers at c6efec95f. Still using the ordinary selector, the live receiving graph, ledgers, upper style and neighbors. Compared to b2abedeae with the same probe. 14/14 openings, 48/48 drying samples and 74/74 Copse tool and cut samples match exactly on Metal. All 1,248 frame traces identical.
+* [Changed and hidden forms](../../../Assets/Tests/EditMode/Presentation/Rendering/FlatPixelSoddenTravelTests.GroundResolution.cs). Compare every field against the independent catalog path for all 16 joins, full and depleted, a real frog, damaged or removed fixtures, a mixed surface, nonstandard art and a step cost. Floor24 · 308 matched, 302 passes, six inconclusive allocation controls, no failures or skips.
+* One isolated uncapped diagnostic per revision, same 165 steps. Ground catalog median 1.30 to 0.99 ms, complete movement median 8.918 to 8.331, p95 12.386 to 11.022. Three over 16.67 and one over 33.33 remain in this run. Keep these separate from default sync.
+
+Next — compare the live weather and renewal changes. Revisit the last light on the front stair, beyond the player.

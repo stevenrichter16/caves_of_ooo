@@ -1137,6 +1137,7 @@ namespace CavesOfOoo.Rendering
             internal readonly FlatPixelSillEnvelopeCatalog SillEnvelope;
             internal readonly FlatPixelSillRiverCatalog SillRiver;
             internal readonly FlatPixelSoddenTravelCatalog SoddenTravel;
+            internal readonly string MarshAddress;
             internal readonly FlatPixelFloodWaterCatalog FloodWater;
             internal readonly FlatPixelSettlementGroundCatalog SettlementGround;
             internal readonly FlatPixelBeatingMaterialsCatalog BeatingMaterials;
@@ -1158,6 +1159,7 @@ namespace CavesOfOoo.Rendering
                 SillEnvelope = catalog.SillEnvelopeArtFor(zone);
                 SillRiver = catalog.SillRiverArtFor(zone);
                 SoddenTravel = catalog.SoddenTravelArtFor(zone);
+                MarshAddress = SoddenTravel != null && PeatWorksRelief.IsMarsh(zone.ZoneID) ? zone.ZoneID : null;
                 FloodWater = catalog.FloodWaterArtFor(zone);
                 SettlementGround = catalog.SettlementGroundArtFor(zone);
                 BeatingMaterials = catalog.BeatingMaterialsArtFor(zone);
@@ -1243,6 +1245,38 @@ namespace CavesOfOoo.Rendering
             {
                 result = fallback;
                 return true;
+            }
+            if (paired && !local && !fallback.Remembered && catalogs.MarshAddress != null &&
+                catalogs.MarshAddress == zone.ZoneID && owner?.BlueprintName is "MirePool" or "Reeds" or "VineWall" or "PeatBank")
+            {
+                var fen = catalogs.SoddenTravel;
+                Tile face = null;
+                if (owner.BlueprintName == "MirePool" && fen.TryPaintPool(zone, x, y, owner, out face))
+                {
+                    result = new FlatPixelGreyboxCell(fallback.GroundTile, face, fallback.GroundColor,
+                        Color.white, owner, fallback.Kind, fallback.GroundKind, false, fallback.BlocksMovement,
+                        nativeForeground: true, representedMire: true);
+                    return true;
+                }
+                // Two confirmed owners, with no other mark above or below.
+                // Keep current wall connections and the live floor selector.
+                if (owner.BlueprintName != "MirePool" && cell.Objects.Count == 2 && cell.Objects[1] == owner &&
+                    cell.SpatialOwners == null && cell.SpatialAnchors == null &&
+                    FlatPixelSoddenTravelCatalog.PlainGrass(cell.Objects[0]) &&
+                    FlatPixelFallbackCatalog.BasicTerrainParts(owner) &&
+                    zone.TileState.Get(x, y) is not { IsEmpty: false } &&
+                    fen.TryResolveGround(zone, x, y, out var turf, out var floor) && floor == cell.Objects[0])
+                {
+                    bool vine = owner.BlueprintName == "VineWall";
+                    if (vine ? SharedVineWallArtFor(zone, owner)?.TryResolve(zone, x, y, out face) == true
+                        : fen.TryResolveForeground(zone, x, y, owner, out face))
+                    {
+                        result = new FlatPixelGreyboxCell(turf, face, Color.white, Color.white, owner,
+                            fallback.Kind, FlatPixelGreyboxGround.Ground, false, fallback.BlocksMovement,
+                            nativeForeground: true, localGround: true, preserveRenderColorCue: vine);
+                        return true;
+                    }
+                }
             }
             // A lone blade bed has no fixture, foreground or covering layer.
             // Use the same native floor validation and variants, then skip the
