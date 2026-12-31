@@ -70,9 +70,9 @@ namespace CavesOfOoo.Rendering
                 if (plan.Site.Current)
                 {
                     CanopyLight(plan);
-                    DrawRoof(plan);
                     ShapeWall(plan);
                     ShapeField(plan);
+                    DrawRoof(plan);
                 }
             }
             else DrawMouth(site);

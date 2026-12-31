@@ -12,12 +12,12 @@ namespace CavesOfOoo.Rendering
         // R8: zero is air, 1..127 holes, 128..255 leaf. One upload on entry.
         Texture2D roof;
         byte[] branches;
-        internal Texture2D Roof => Clearing.z is 1 or 2 ? roof : null;
+        internal Texture2D Roof => Clearing.z!=0 ? roof : null;
         internal Vector4 Clearing { get; private set; }
 
         void DrawRoof(GrovelandsCompositionPlan p)
         {
-            if (p.Formation is not (Formation.Grove or Formation.TendrilFen)) return;
+            if (p.Formation is not (Formation.Grove or Formation.TendrilFen) && Clearing.z == 0) return;
             uint previous = seed;
             seed ^= 0x5481b6f1u;
             if (!roof)
@@ -32,7 +32,9 @@ namespace CavesOfOoo.Rendering
             else Array.Clear(branches, 0, branches.Length);
 
             if (p.Formation == Formation.Grove) SpringRoof(p);
-            else DrawPools(p);
+            else if (p.Formation == Formation.TendrilFen) DrawPools(p);
+            else if (p.Formation == Formation.FruitingWall) PleatedRoof(p);
+            else Windrows(p);
             roof.SetPixelData(branches, 0);
             roof.Apply(false, false);
             seed = previous;

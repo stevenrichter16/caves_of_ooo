@@ -306,7 +306,18 @@ namespace CavesOfOoo.Tests
             imprint.Prepare(plan,-1);
             Assert.AreEqual(formation,imprint.Clearing.z);
             var score=imprint.Clearing;
-            var bytes=imprint.Roof ? imprint.Roof.GetRawTextureData<byte>().ToArray() : null;
+            Assert.NotNull(imprint.Roof);
+            Assert.AreEqual(TextureFormat.R8,imprint.Roof.format);
+            Assert.AreEqual(FilterMode.Point,imprint.Roof.filterMode);
+            var sheet=imprint.Roof;
+            var bytes=sheet.GetRawTextureData<byte>().ToArray();
+            Assert.AreEqual(1280*600,bytes.Length);
+            Assert.That(bytes.Count(b=>b>=128),Is.InRange(200,bytes.Length/2),
+                "Wood overhead and open sky must both survive");
+            var other=manager.GetZone(formation==2 ? "Overworld.1.1.0" : "Overworld.7.3.0");
+            imprint.Prepare(GrovelandsCompositionPlan.ForFloor(other,65),-1);
+            Assert.AreSame(sheet,imprint.Roof);
+            Assert.False(bytes.SequenceEqual(sheet.GetRawTextureData<byte>().ToArray()));
             var legacy=GrovelandsCompositionPlan.ForFloor(new Zone(id),65);
             Assert.False(legacy.Site.Current);
             imprint.Prepare(legacy,-1);
@@ -316,7 +327,8 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(Vector4.zero,imprint.Clearing);
             imprint.Prepare(plan,-1);
             Assert.AreEqual(score,imprint.Clearing);
-            if (bytes!=null) CollectionAssert.AreEqual(bytes,imprint.Roof.GetRawTextureData<byte>().ToArray());
+            Assert.AreSame(sheet,imprint.Roof);
+            CollectionAssert.AreEqual(bytes,imprint.Roof.GetRawTextureData<byte>().ToArray());
         }
     }
 }

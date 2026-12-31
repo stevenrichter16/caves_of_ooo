@@ -122,15 +122,17 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 else if (_GroveRoom.z == 3)
                 {
                     cool = half3(.009,.002,.021);
-                    light = (.008*opening + .063*beam + .084*fleck*shaft)*clear;
-                    shade = (.44-.39*opening+.21*forest.r+.31*shadow)*(1-.4*bark);
+                    light = (.008*opening+.086*beam+.084*fleck*shaft+.105*roof.y)*clear*(1-.67*shadow);
+                    shade = (.44-.39*opening+.21*forest.r+.31*shadow+.24*roof.x)*(1-.4*bark);
+                    shade = min(.72,shade)*(1-.25*night);
                     ray = lerp(half3(1,.45,.13),ray,night+.35*wet*(1-night));
                 }
                 else if (_GroveRoom.z == 4)
                 {
                     cool = half3(.004,.009,.022);
-                    light = (.007*opening + .083*beam + .037*fleck)*clear;
-                    shade = (.46-.44*opening+.17*forest.r+.29*shadow)*(1-.39*bark);
+                    light = (.010*opening+.083*beam+.037*fleck+.035*roof.y)*clear*(1-.78*roof.x);
+                    shade = (.46-.44*opening+.17*forest.r+.29*shadow+.23*roof.x)*(1-.39*bark);
+                    shade = min(.72,shade)*(1-.25*night);
                     ray = lerp(half3(1,.54,.16),ray,night+.43*wet*(1-night));
                 }
                 // Narrow bands drift just above wet soil. Displace them around

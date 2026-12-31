@@ -79,8 +79,16 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         bool family = _GroveRoom.w == 1;
         float lip = d.y - 28 + d.x*(family ? -.54 : .13) + 55*(crown-.5);
         half wash = 1-smoothstep(13,family ? 152 : 97,abs(lip + (fringe-.5)*36));
-        openness = saturate(.12 + wash*(.41+.43*fringe) + .17*band - .27*cover);
-        shaft = (.31 + .36*shaft)*wash*(1-.79*cloud);
+        float2 swing = float2(.63+fringe, .44+band)*sin(.31*_GroveLight.w+.013*map.y);
+        half code = tex2D(_GroveRoof,(map-floor(swing+.5))/float2(1280,600)).r;
+        half plate = saturate((code-.503)*2.04);
+        half seam = code < .5 ? code*2 : 0;
+        half bridge = smoothstep(.08,.84,crown*.62+band*.38);
+        half slip = seam*(.24+.76*bridge)*(1-cloud);
+        openness = saturate(.12 + wash*(.41+.43*fringe) + .17*band - .27*cover
+            + .6*slip)*(1-.84*plate);
+        shaft = ((.31 + .36*shaft)*wash*(1-.79*cloud)+.45*slip)*(1-.81*plate);
+        roof = half2(plate,slip);
     }
     else if (_GroveRoom.z == 4)
     {
@@ -92,8 +100,19 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         half raking = 1-smoothstep(49,width*1.65,abs(strip));
         half edge = 1-smoothstep(32,128,abs(d.y+42+(crown-.5)*81));
         half ribbons = smoothstep(.24,.63,.57*slit+.43*fringe);
-        openness = saturate(.13+.64*raking+.26*edge-.26*cover);
-        shaft = (.18+.49*ribbons)*raking + .22*edge*(1-cloud);
+        // The heavy grain follows the passing gust well after the tips.
+        // Anchor the stems. Weight increases toward their high ends.
+        float weight = saturate((221-d.y)*.0033);
+        float phase = .47*_GroveLight.w-map.x*.014*_Wind.x+map.y*.006;
+        float swell = sin(phase)*.50 + .25*sin(.65*phase) + (fringe-.5);
+        float lean = (2+5.5*_Wind.z)*weight*swell;
+        float2 wind = floor(.5+lean*float2(_Wind.x,.22*_Wind.y));
+        half code = tex2D(_GroveRoof,(map-wind)/float2(1280,600)).r;
+        half seed = saturate((code-.503)*2.04);
+        half glean = edge*smoothstep(.39,.71,band+.22*fringe-.09*cloud);
+        openness = saturate(.13+.64*raking+.26*edge-.26*cover+.26*glean)*(1-.85*seed);
+        shaft = ((.18+.49*ribbons)*raking + .22*edge*(1-cloud)+.15*glean)*(1-.90*seed);
+        roof = half2(seed,glean);
     }
     return openness;
 }
