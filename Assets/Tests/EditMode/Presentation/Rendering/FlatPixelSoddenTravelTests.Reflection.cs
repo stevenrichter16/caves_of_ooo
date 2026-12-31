@@ -10,6 +10,95 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [Test]
+        public void SoddenReflectionRainStaysWithThePoolWhenAnActorCoversIt()
+        {
+            zone=Attach("Overworld.19.2.0");
+            var cell=zone.GetCell(X,Y);
+            Add("Grass");
+            Add("MirePool");
+            using var paint=new Paint(world,zone);
+            var grid=paint.Renderer.transform.parent;
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            using var rain=new RegionalRain(grid) { Vegetation=env };
+            int tick=RegionalWeather.NextRainWindow(manager.WorldSeed,BiomeType.Sodden,0)*RegionalWeather.WindowTicks;
+            Color32 Mask()
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+                rain.Present(zone,tick,1,true);
+                var mask=(Texture2D)Read(rain,"mask");
+                Assert.NotNull(mask);
+                return mask.GetPixels32()[(Zone.Height-1-Y)*Zone.Width+X];
+            }
+            var reflected=new Color32(255,0,0,0);
+            Assert.AreEqual(reflected,Mask());
+            var player=Add("Player");
+            Assert.AreEqual(reflected,Mask());
+            // The shower still throws rings. Only the wet film is omitted.
+            var surfaces=(System.Array)Read(rain,"surfaces");
+            Assert.AreEqual("Reflected",surfaces.GetValue(Y*Zone.Width+X).ToString());
+            Assert.True(zone.RemoveEntity(player));
+            Assert.AreEqual(reflected,Mask());
+            cell.IsVisible=false;
+            Assert.AreEqual(default(Color32),Mask());
+            cell.IsVisible=true;
+            Assert.AreEqual(reflected,Mask());
+            rain.Vegetation=null;
+            Assert.AreEqual(new Color32(255,0,0,255),Mask());
+        }
+
+        [Test]
+        public void SoddenReflectionBridgeChecksBothLevelsAndKeepsTheUpperPlayerAboveIt()
+        {
+            var previous=ArchwayArt.PlatformSetting;
+            try
+            {
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+                zone=manager.GetZone("Overworld.18.2.0");
+                manager.SetActiveZone(zone);
+                Reveal(zone);
+                foreach(var c in zone.UpperCells) c.IsVisible=c.Explored=true;
+                const int x=50,y=8;
+                var above=zone.GetCell(x,y,WalkLevel.Upper);
+                var below=zone.GetCell(x,y);
+                var player=Add("Player",x,y);
+                using var paint=new Paint(world,zone);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var surface=Read(env,"shores");
+                var cells=(Color32[])Read(surface,"cells");
+                byte Support()=>cells[(Zone.Height-1-y)*Zone.Width+x].a;
+                Vector4 Focus()
+                {
+                    paint.Dirty(x,y);
+                    paint.Step();
+                    var bridge=(Material)Read(env,"fenBridge");
+                    Assert.True(bridge && bridge.shader.isSupported);
+                    env.FocusGrove(zone,player,null);
+                    return bridge.GetVector("_Feet");
+                }
+                Vector4 low=new Vector4(x*16+8,(Zone.Height-1-y)*24,0,0);
+                Vector4 away=new Vector4(-100,-100,0,0);
+                Assert.AreEqual(low,Focus());
+                Assert.Greater(Support(),0);
+                above.IsVisible=false;
+                Assert.AreEqual(low,Focus());
+                Assert.AreEqual(0,Support());
+                above.IsVisible=true;
+                below.IsVisible=false;
+                Assert.AreEqual(away,Focus());
+                Assert.AreEqual(0,Support());
+                below.IsVisible=true;
+                Assert.True(zone.RemoveEntity(player));
+                Assert.True(zone.AddEntity(player,x,y,WalkLevel.Upper));
+                Assert.AreEqual(away,Focus());
+                Assert.Greater(Support(),0);
+            }
+            finally { ArchwayArt.PlatformSetting=previous; }
+        }
+
+        [Test]
         public void SoddenReflectionRechecksTheActualSourceAtEveryRenewal()
         {
             zone=Attach("Overworld.19.2.0");

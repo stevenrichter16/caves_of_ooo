@@ -1348,6 +1348,7 @@ namespace CavesOfOoo.Rendering
                     _atmosphere ??= new RegionalAtmosphere(_tilemap.transform, _envSpriteRenderer)
                         { GroveActors = _entityVisualRenderer };
                     double seconds = Time.unscaledTimeAsDouble;
+                    _rain.Vegetation = _envSpriteRenderer;
                     _rain.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                     _atmosphere.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                     _envSpriteRenderer?.FocusGrove(CurrentZone, PlayerEntity, _entityVisualRenderer);

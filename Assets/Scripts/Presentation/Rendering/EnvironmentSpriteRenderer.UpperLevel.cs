@@ -21,7 +21,8 @@ namespace CavesOfOoo.Rendering
         private Tile upperShade;
         private bool cutaway;
         private bool RaisedCourt => upperArt.Desert && upperZone.HasPortico;
-        private Material groveBank;
+        private Material groveBank, fenBridge;
+        private Vector2 bridgeFocus;
         internal Material DesertMasonry(Zone zone)
             => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
         private Vector2 bankFocus, awningFocus;
@@ -108,6 +109,15 @@ namespace CavesOfOoo.Rendering
                 bankFocus=awningFocus=new Vector2(-100,-100);
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
             }
+            if (PaintingFen && (zone.HasCauseway || zone.HasCopseWalk) &&
+                upperArt.Style==PlatformArtMode.Original && Resources.Load<Shader>("SoddenBridge") is { } bridge)
+            {
+                fenBridge = new Material(bridge) { hideFlags = HideFlags.HideAndDontSave };
+                fenBridge.SetTexture("_FenBank",shores.Bank);
+                fenBridge.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
+                bridgeFocus = new Vector2(-100,-100);
+                masonry.GetComponent<TilemapRenderer>().sharedMaterial=fenBridge;
+            }
             // A standing creature at a stair foot belongs above its treads.
             // Keep the vault itself in front of brush on the low street behind.
             streetSteps=LeafLayer("Street steps",OverlaySortingOrder-1);
@@ -144,6 +154,8 @@ namespace CavesOfOoo.Rendering
             ClearDeckWalkers();
             EndBuildingLayers();
             upperShade=null;
+            PeatWorksPalette.Release(fenBridge);
+            fenBridge=null;
             PeatWorksPalette.Release(groveBank);
             groveBank=null;
             cascadeLayer=null;
@@ -166,7 +178,7 @@ namespace CavesOfOoo.Rendering
             // Peel the deck back only for a traveler on the lower road.
             // A passerby never makes the paving disappear under your feet.
             var player=_flatStateOwner?.PlayerEntity;
-            if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
+            if (!fenBridge && player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
             float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,upperArt.Desert ? BeatingRelief.Night : new Color(.40f,.51f,.65f),night);
@@ -201,7 +213,8 @@ namespace CavesOfOoo.Rendering
                 if (span && visible)
                 {
                     if (open) tint.a=.32f;
-                    else if (FlatPixelGreyboxCatalog.VisibleOwner(upperZone,baseCell)?.HasTag("Creature")==true)
+                    else if (FlatPixelGreyboxCatalog.VisibleOwner(upperZone,baseCell) is { } traveler &&
+                        traveler.HasTag("Creature") && (!fenBridge || traveler!=player))
                         tint.a=.68f;
                 }
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible

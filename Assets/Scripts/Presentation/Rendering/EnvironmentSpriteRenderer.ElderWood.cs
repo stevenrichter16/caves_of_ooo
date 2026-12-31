@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
             bool bank=groveBank && upperZone==zone;
             bool fronds=DrawingFlats && _beating.AtOasis;
             bool fen=PaintingFen && branches;
-            if (!tree && !bank && !fronds && !fen) return;
+            if (!tree && !bank && !fronds && !fen && !fenBridge) return;
             var at = player == null ? null : zone.GetEntityCell(player);
             Vector2 away=new(-100,-100);
             Vector2 soles=away;
@@ -36,6 +36,15 @@ namespace CavesOfOoo.Rendering
                     : new Vector2(at.X*16+8, (Zone.Height-1-at.Y)*24 + ArchwayArt.FootHeight(at));
             }
             if (fen) branchWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
+            if (fenBridge)
+            {
+                Vector2 low = seen && at.Level==WalkLevel.Ground && ArchwayArt.FootHeight(at)==0 ? soles : away;
+                if (bridgeFocus!=low)
+                {
+                    bridgeFocus=low;
+                    fenBridge.SetVector(BankFeet,new Vector4(low.x,low.y,0,0));
+                }
+            }
             if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
             if (fronds) vergeWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
             if (bank)

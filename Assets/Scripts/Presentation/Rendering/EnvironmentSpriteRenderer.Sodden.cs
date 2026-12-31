@@ -52,6 +52,9 @@ namespace CavesOfOoo.Rendering
         FenSurface shores;
         internal bool PaintingFen { get; private set; }
 
+        internal bool ReflectsRain(Zone zone,int x,int y) =>
+            PaintingFen && zone==foliageZone && shores.Liquid((Zone.Height-1-y)*Zone.Width+x);
+
         // Compare the live stock and the exact same source, even when a
         // permanent coating was renewed. Do not consume another dirty reason.
         // Only two plain objects, in drawing order, can take this shortcut.

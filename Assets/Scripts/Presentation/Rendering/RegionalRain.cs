@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
     internal sealed class RegionalRain : IDisposable
     {
         const int W = 16, H = 24, Count = Zone.Width * Zone.Height;
-        enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet }
+        enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet, Reflected }
         readonly Transform grid;
         readonly Surface[] surfaces = new Surface[Count];
         readonly byte[] shelter = new byte[Count];
@@ -28,6 +28,8 @@ namespace CavesOfOoo.Rendering
         long lastFrame = -1;
         bool wet;
         WeatherPixels drops;
+
+        internal EnvironmentSpriteRenderer Vegetation;
 
         internal RegionalRain(Transform grid) { this.grid = grid; }
 
@@ -89,16 +91,24 @@ namespace CavesOfOoo.Rendering
             if (!sheet) CreateSheet();
             bool changed = false;
             ProjectShelter(current, shelter, false);
+            bool reflecting=Vegetation && Vegetation.PaintingFen && Vegetation.RenderingEnabled &&
+                Vegetation.FlatPixelGreyboxEnabled;
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
                 var kind = shelter[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), false);
+                // Vacant water paints in front of the wet-ground sheet.
+                // Under an actor the same pool moves to the back. Keep rain
+                // impacts in both cases and let the water take one wash.
+                if (reflecting && kind==Surface.Water && Vegetation.ReflectsRain(current,x,y))
+                    kind=Surface.Reflected;
                 if (surfaces[i] == kind) continue;
                 surfaces[i] = kind;
                 changed = true;
                 maskPixels[(Zone.Height - 1 - y) * Zone.Width + x] = kind switch
                 {
                     Surface.Water => new Color32(255,0,0,255),
+                    Surface.Reflected => new Color32(255,0,0,0),
                     Surface.Hard => new Color32(0,255,0,255),
                     Surface.Sand => new Color32(0,0,255,255),
                     // The painted inlet includes banks and planks within water
@@ -262,7 +272,7 @@ namespace CavesOfOoo.Rendering
             Surface hit = At(x, y);
             if (hit == Surface.Hidden) return;
             if (age == 0) { Mark(x - 1, y, 3, 1, strength); return; }
-            if (hit is Surface.Water or Surface.Inlet)
+            if (hit is Surface.Water or Surface.Inlet or Surface.Reflected)
             {
                 int radius = 1 + age / 2, rise = 1 + age / 5;
                 int alpha = strength * (11 - age) / 12;
