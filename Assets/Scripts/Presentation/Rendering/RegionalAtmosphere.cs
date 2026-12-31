@@ -268,10 +268,20 @@ namespace CavesOfOoo.Rendering
 
         internal static bool Flowing(Entity owner, string liquid)
         {
-            var pool = owner.GetPart<LiquidPoolPart>();
+            // Pool, temperature and freezing can change between paints.
+            // Read the first of each together, without retaining any state.
+            LiquidPoolPart pool = null;
+            ThermalPart thermal = null;
+            StatusEffectsPart effects = null;
+            for (int i = owner.Parts.Count - 1; i >= 0; i--)
+            {
+                var part = owner.Parts[i];
+                if (part is LiquidPoolPart p) pool = p;
+                else if (part is ThermalPart t) thermal = t;
+                else if (part is StatusEffectsPart s) effects = s;
+            }
             if (pool is not { Volume: > 0 } || pool.ParentEntity != owner || pool.LiquidId != liquid
-                || owner.HasEffect<FrozenEffect>()) return false;
-            var thermal = owner.GetPart<ThermalPart>();
+                || effects?.HasEffect<FrozenEffect>() == true) return false;
             return thermal == null || thermal.Temperature > thermal.FreezeTemperature && !thermal.IsAflame;
         }
 

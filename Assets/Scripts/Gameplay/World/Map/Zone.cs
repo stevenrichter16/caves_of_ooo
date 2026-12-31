@@ -219,7 +219,42 @@ namespace CavesOfOoo.Core
         }
         private CellOrderComparer _cellOrderComparer;
         internal void SortInCellOrder(List<Entity> owners)
-            => owners.Sort(_cellOrderComparer ?? (_cellOrderComparer = new CellOrderComparer(this)));
+        {
+            // A long stretch of water can have 800 displaced thermal owners.
+            // With one per coordinate, a fixed-size scatter gives precisely
+            // the existing X/Y order with just one location lookup per owner.
+            // On any tie (including different elevations) leave the input
+            // untouched and use the original object-order comparer.
+            if (owners.Count >= 64 && owners.Count <= Width * Height && TryOrderDistinctCells(owners))
+                return;
+            owners.Sort(_cellOrderComparer ?? (_cellOrderComparer = new CellOrderComparer(this)));
+        }
+
+        private bool TryOrderDistinctCells(List<Entity> owners)
+        {
+            const int slots = Width * Height;
+            var cells = System.Buffers.ArrayPool<Entity>.Shared.Rent(slots);
+            try
+            {
+                System.Array.Clear(cells, 0, slots);
+                for (int i = 0; i < owners.Count; i++)
+                {
+                    var owner = owners[i];
+                    var cell = GetEntityCell(owner);
+                    if (cell == null || (uint)cell.X >= Width || (uint)cell.Y >= Height)
+                        return false;
+                    int at = cell.X * Height + cell.Y;
+                    if (cells[at] != null) return false;
+                    cells[at] = owner;
+                }
+                int next = 0;
+                for (int i = 0; i < slots; i++)
+                    if (cells[i] != null) owners[next++] = cells[i];
+                return true;
+            }
+            finally { System.Buffers.ArrayPool<Entity>.Shared.Return(cells, clearArray: true); }
+        }
+
         private ZoneSpatialIndex _spatial;
         private ZoneSpatialIndex Spatial => _spatial ?? (_spatial = new ZoneSpatialIndex(this));
 

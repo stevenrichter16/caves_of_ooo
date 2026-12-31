@@ -73,9 +73,18 @@ namespace CavesOfOoo.Core
                 return;
             burning?.ExtinguishIfSpent(entity);
 
-            var material = entity.GetPart<MaterialPart>();
-            var thermal = entity.GetPart<ThermalPart>();
-            bool canHaveEffects = burning != null || entity.HasPart<StatusEffectsPart>();
+            // Read live parts after EndTurn (which may attach a status or
+            // replace material). Keep GetPart's first match for each type.
+            MaterialPart material = null;
+            ThermalPart thermal = null;
+            bool canHaveEffects = burning != null;
+            for (int i = entity.Parts.Count - 1; i >= 0; i--)
+            {
+                var part = entity.Parts[i];
+                if (part is MaterialPart m) material = m;
+                else if (part is ThermalPart t) thermal = t;
+                else if (part is StatusEffectsPart) canHaveEffects = true;
+            }
 
             for (int i = 0; i < _reactions.Count; i++)
             {

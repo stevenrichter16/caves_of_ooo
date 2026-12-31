@@ -198,17 +198,29 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var owner = cell.Objects[i];
-                if (owner.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner)
+                // Inspect the live surface once per occupant. A replacement,
+                // added effect or exhausted pool must change rain on this pass.
+                RenderPart render = null;
+                LiquidPoolPart pool = null;
+                MaterialPart material = null;
+                for (int j = owner.Parts.Count - 1; j >= 0; j--)
+                {
+                    var part = owner.Parts[j];
+                    if (part is RenderPart r) render = r;
+                    else if (part is LiquidPoolPart p) pool = p;
+                    else if (part is MaterialPart m) material = m;
+                }
+                if (render is not { Visible: true } || render.ParentEntity != owner)
                     continue;
                 if (owner.BlueprintName == "WaterPuddle" && zone.ZoneID == MarketLandingSite.ZoneID
                     && owner.GetIntProperty(MarketLandingSite.GroundKey) > 0
                     && zone.TileState.HasCoating(cell.X, cell.Y, "water"))
                     return Surface.Inlet;
-                if (owner.GetPart<LiquidPoolPart>() is { Volume: > 0 } pool && pool.ParentEntity == owner
+                if (pool is { Volume: > 0 } && pool.ParentEntity == owner
                     && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
                     kind = Surface.Water;
                 else if (owner.BlueprintName == "Duckboard" || owner.HasTag("Terrain")
-                    && owner.GetPart<MaterialPart>()?.MaterialID is "Wood" or "Stone" or "Metal")
+                    && material?.MaterialID is "Wood" or "Stone" or "Metal")
                     return Surface.Hard;
                 else if (kind == Surface.Ground && owner.BlueprintName == "Sand") kind = Surface.Sand;
             }
