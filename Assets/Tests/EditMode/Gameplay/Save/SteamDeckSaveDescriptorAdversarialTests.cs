@@ -115,10 +115,16 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(checkedWorker);
         }
 
-        [TestCase("render")] [TestCase("physics")] [TestCase("thermal")]
+        [TestCase("render")] [TestCase("physics")] [TestCase("thermal")] [TestCase("examine")]
         public void EveryDirectFieldReadsItsCurrentValue(string kind)
         {
-            Part part = kind == "render" ? (Part)new RenderPart() : kind == "physics" ? new PhysicsPart() : new ThermalPart();
+            Part part = kind switch
+            {
+                "render" => new RenderPart(),
+                "physics" => new PhysicsPart(),
+                "examine" => new ExaminablePart(),
+                _ => new ThermalPart()
+            };
             var owner = new Entity { ID = "all-fields-" + kind }; owner.AddPart(part);
             var fields = (FieldInfo[])Fields.Invoke(null, new object[] { part.GetType(), null });
             byte[] previous = Graph(owner, false);

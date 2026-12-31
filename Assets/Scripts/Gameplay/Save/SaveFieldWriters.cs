@@ -137,11 +137,16 @@ namespace CavesOfOoo.Core
                     case nameof(PhysicsPart.Solid): return (o, w) => w.Write(((PhysicsPart)o).Solid);
                     case nameof(PhysicsPart.Weight): return (o, w) => w.Write(((PhysicsPart)o).Weight);
                     case nameof(PhysicsPart.Takeable): return (o, w) => w.Write(((PhysicsPart)o).Takeable);
+                    case nameof(PhysicsPart.ThrowBase): return (o, w) => w.Write(((PhysicsPart)o).ThrowBase);
+                    case nameof(PhysicsPart.ThrowHeight): return (o, w) => w.Write(((PhysicsPart)o).ThrowHeight);
+                    case nameof(PhysicsPart.ThrowIntercept): return (o, w) => w.Write(((PhysicsPart)o).ThrowIntercept);
                     case nameof(PhysicsPart.Category): return (o, w) => w.WriteString(((PhysicsPart)o).Category);
                     case nameof(PhysicsPart.InInventory): return (o, w) => w.WriteEntityReference(((PhysicsPart)o).InInventory);
                     case nameof(PhysicsPart.Equipped): return (o, w) => w.WriteEntityReference(((PhysicsPart)o).Equipped);
                 }
             }
+            if (field.DeclaringType == typeof(ExaminablePart) && field.Name == nameof(ExaminablePart.Text))
+                return (o, w) => w.WriteString(((ExaminablePart)o).Text);
             if (field.DeclaringType == typeof(ThermalPart))
             {
                 switch (field.Name)
