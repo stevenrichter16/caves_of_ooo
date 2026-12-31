@@ -145,7 +145,7 @@ namespace CavesOfOoo.Rendering
                             Glaze(ref p,edgeTone,3+n%3);
                         if (d>3 && patch%9==4 && n%10<2)
                             Glaze(ref p,edgeTone,2+n%3);
-                        if (floor.Regional && !landing && j>=26)
+                        if (floor.Regional && !landing)
                             GroveRim(ref p,form,floor,offset,row,rim,north,south);
                         pixels[k]=p;
                     }
