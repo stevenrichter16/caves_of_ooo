@@ -12,3 +12,22 @@ The [study](../../../Docs/ArtReviews/Grovelands/README.md) uses the existing Fra
 Use **60 fps** for recordings. The input tables retain the historic time units of one twenty-fourth of a second, independent of render rate. The recorder maps each key to the nearest actual displayed frame. It advances the game presentation at 1/60 s intervals, reads each backbuffer once and captures the associated stereo samples. No resampling of previously recorded gameplay. On earlier versions of the recorder set `COO_RATE=60` at launch as well. Verify the trace length, render rate, sound, time base and playback after muxing.
 
 For the motion study alone, set `COO_STUDIES=1` at build time. Launch with `COO_TRIAL=1`, `2`, `3` or `0` and perform.tsv. Temporary atlas frames and shader alternatives remain in the private player. Keep studies and pixel reads out of performance builds. `COO_PIXELS=1` renders the camera three times at each requested `COO_KEEP` frame. Compare its first pair as a control. Then compare its second and third draw across the full world paint. Inspect the corresponding ordinary screenshot. For actual input state use `COO_OBSERVE=1` and optionally `COO_WATCH=x,y` for a cell's sight history. To read a copy of an older verification Quick slot via F6 pass `COO_IMPORT` with the absolute private game ID directory. The new recording directory gets an independent copy.
+
+### Matched reviews
+
+Use `COO_MAPS=1 COO_OBSERVE=1` here. The clock always captures 60 new frames per second. Leave the original 24-unit hold and spacing fields intact. Their conversion is tested independently on every frame. Use `COO_READ=1` only for the recognition walk in blind.tsv, which suppresses the free decorative particles in RegionalAtmosphere.Air. Preserve weather, foot contact, cloud hazards, sight and overlays.
+
+For each hour, pass just the four lines of hours.tsv ending in that suffix in column one. Run each on a separate fresh launch in both builds. Keep every visit to the same site in its own intended order. The controls include a return and deliberately end at the fight. The earlier struggle.tsv is a rejected pairing which can leave a following movement input unaccepted. `COO_HATCHET=1` supplies a standard hatchet to the starting bag for the work site, destruction and pocket walks. `COO_OFFSET=18` for crosslight.tsv holds the moving light in the field of view during the pause. The default is eight seconds.
+
+The following checks are offline and do not enter the Unity player. Run inside this directory. The optional format `take-folder:table` selects a named input when the take folder has a different name. Filenames without extensions in these commands refer to the tab-separated input lists.
+
+```sh
+python3 -B Review/walks.py "$old" "$new" Visits.tsv dawn high dusk dark rain new-growth unpick
+python3 -B Review/walks.py "$old" "$new" Crossings.tsv steady:controls
+python3 -B Review/control.py "$old/steady" "$new/steady" > ControlPixels.tsv
+swiftc Review/Header.swift -o "$scratch/heading"
+python3 -B Review/pair.py "$old/high" "$new/high" pool-high 157 Fen.png "Tendril Fen" Day --header "$scratch/heading"
+python3 -B Review/film.py Return.mp4 --take "$new/pool" --table mirror
+```
+
+The control pixel report reads PNGs with Pillow and numpy. The paired stills use ImageMagick and macOS AppKit. The caption lives outside the full, pixel-verified screenshots. For a tight view supply e.g. `--crop 980x612+368+267` and label it as such. The film check runs ffmpeg and ffprobe on the final MP4. It checks all presentation timestamps, the command grid, native camera and resolution, decoded stereo, adjacent frame checksums and any near-black transition. The optional `--frames` mode checks an edit without claiming it is a continuous take. Capture, export and image comparison must run outside frame-cost trials.
