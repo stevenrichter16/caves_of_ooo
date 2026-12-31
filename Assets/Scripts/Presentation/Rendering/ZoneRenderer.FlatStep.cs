@@ -24,13 +24,18 @@ namespace CavesOfOoo.Rendering
             private readonly Color tint;
             private readonly Entity owner;
 
-            internal WalkPaint(Cell cell, LightMap light)
+            internal WalkPaint(Cell cell, LightMap light, bool fen=false)
             {
                 int x = cell.X, y = cell.Y;
                 visible = cell.IsVisible;
                 explored = cell.Explored;
-                owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
-                dynamicTint = NeedsRender(owner);
+                owner=null;
+                dynamicTint=false;
+                if (visible && explored && (!fen || !FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out owner)))
+                {
+                    owner=FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone,cell);
+                    dynamicTint=NeedsRender(owner);
+                }
                 brightness = light.GetBrightness(x, y);
                 tint = light.GetTint(x, y);
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
@@ -107,7 +112,7 @@ namespace CavesOfOoo.Rendering
             {
                 int key = EncodeCellKey(x, y);
                 var cell = CurrentZone.GetCell(x, y);
-                var current = new WalkPaint(cell, _lightMap);
+                var current = new WalkPaint(cell, _lightMap, fen);
                 ref readonly var prior = ref _walkPaint[key];
                 if (!prior.SameSurface(current)) _dirtyCells.Add(key);
                 else if ((!prior.SameTint(current) || sky && cell.IsVisible && cell.Explored) &&

@@ -483,6 +483,39 @@ namespace CavesOfOoo.Rendering
             => (owner?.BlueprintName == "Duckboard" || owner?.BlueprintName == "Reeds" || owner?.BlueprintName == "PeatBank")
                 && ForegroundFrame(owner, null, x, y) >= 0;
 
+        // Most of a visible fen is one standing floor with or without
+        // a second pool. Read the current owners even if neither square
+        // was dirtied. A tie goes to the last object, as in VisibleOwner.
+        // None of these part types has a changing tint in NeedsRender.
+        internal static bool StillFenOwner(Cell cell,out Entity result)
+        {
+            result=null;
+            var objects=cell.Objects;
+            if (cell.SpatialOwners!=null || cell.SpatialAnchors!=null || objects.Count is not (1 or 2))
+                return false;
+            var grass=objects[0];
+            var floor=grass.Parts;
+            if (grass.BlueprintName!="Grass" || floor.Count!=3 ||
+                floor[0] is not RenderPart { Visible:true } a ||
+                floor[1] is not PhysicsPart { Takeable:false } || floor[2] is not ExaminablePart ||
+                grass.HasTag("Item") || grass.HasTag("Corpse")) return false;
+            if (objects.Count==2)
+            {
+                var pool=objects[1];
+                var body=pool.Parts;
+                if (pool.BlueprintName!="MirePool" || body.Count!=9 ||
+                    body[0] is not RenderPart { Visible:true } b ||
+                    body[1] is not PhysicsPart { Takeable:false } ||
+                    body[2] is not ExaminablePart || body[3] is not MaterialPart ||
+                    body[4] is not LiquidPoolPart || body[5] is not ThermalPart ||
+                    body[6] is not TileStateSourcePart || body[7] is not DestructiblePart ||
+                    body[8] is not BurnOffGasPart || pool.HasTag("Item") || pool.HasTag("Corpse")) return false;
+                if (b.RenderLayer>=a.RenderLayer) { result=pool; return true; }
+            }
+            result=grass;
+            return true;
+        }
+
         // A plain wild pool is evaluated for its own body, for four
         // shoreline joins and every time the source renews. Read the exact
         // current parts once. Anything else (including an old save with a

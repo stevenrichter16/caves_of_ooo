@@ -335,11 +335,21 @@ namespace CavesOfOoo.Rendering
         private HashSet<int> _tintOnly;
         internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
 
-        // During a tracked walk most sand has no glyph. Do not reset the
-        // flags, transform and tint on a tilemap slot already known empty.
-        internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
-            _tintOnly!=null && _collectWorks==zone && target==_mainTilemap &&
-            DrawingOpenFlats && !target.HasTile(pos);
+        // Keep the exact displaced foreground while the overlay owns
+        // this empty slot. Otherwise a native pool, body or reed is written
+        // and removed again in the same synchronous render. A different
+        // writer, fallback glyph or full repaint still takes precedence.
+        internal bool RetainMain(Zone zone, Tilemap target, Vector3Int pos, Tile tile, Color color)
+        {
+            if (_tintOnly==null || _collectWorks!=zone || target!=_mainTilemap) return false;
+            if (!PaintingFen) return !tile && DrawingOpenFlats && !target.HasTile(pos);
+            if (!_claims.TryGetValue(pos,out var claim) || target.HasTile(pos)) return false;
+            claim.MainTile=tile;
+            claim.MainColor=tile ? color : Color.white;
+            _claims[pos]=claim;
+            _flatPaintReceipts[(Zone.Height-1-pos.y)*Zone.Width+pos.x].RetainedMain=true;
+            return true;
+        }
 
         internal readonly struct WorksPaintScope : IDisposable
         {
@@ -375,7 +385,7 @@ namespace CavesOfOoo.Rendering
             if (target.GetTile(pos)==prior.Written)
             {
                 if (prior.MainTile==tile && prior.MainColor==color) return true;
-                if (_tintOnly!=null && DrawingOpenFlats && tile!=null)
+                if (_tintOnly!=null && (PaintingFen || DrawingOpenFlats) && tile!=null)
                 {
                     // A narrow opening can disclose hundreds of cells at once.
                     // Advance the displaced snapshot in place. The synchronous
@@ -483,7 +493,7 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
-            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds;
+            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds, RetainedMain;
             internal Tile PoolBase;
             internal Color PoolColor;
             internal int SurfacePattern;
@@ -1674,11 +1684,12 @@ namespace CavesOfOoo.Rendering
                 {
                     _staticAfflictionBodies.Remove(pos);
                     ClearFlatWallShadow(pos);
-                    // A paired base cell supersedes its old snapshot even when
-                    // a newly hidden or vacated cell submitted an empty tile.
-                    // Expanded neighbors retain their original displaced glyph.
-                    if ((_collectWorks == zone && dirtyKeys.Contains(key)) || _mainTilemap.HasTile(pos))
-                        _claims.Remove(pos);
+                    // An actual base write supersedes the old snapshot,
+                    // including a newly hidden cell. A retained foreground
+                    // already recorded the latest glyph and Render tint.
+                    if ((_collectWorks==zone && dirtyKeys.Contains(key) && !_flatPaintReceipts[key].RetainedMain)
+                        || _mainTilemap.HasTile(pos)) _claims.Remove(pos);
+                    _flatPaintReceipts[key].RetainedMain=false;
                     if (_bgTilemap != null && _bgClaims.TryGetValue(pos, out var previous)
                         && _bgTilemap.GetTile(pos) != previous.Written) _bgClaims.Remove(pos);
                 }
@@ -1756,6 +1767,18 @@ namespace CavesOfOoo.Rendering
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
                 if (ResolvePaint(zone, x, zoneY, out var flat))
                 {
+                    // A neighbor becoming visible changes the board or pool
+                    // join without repainting this base cell. On release keep
+                    // the latest disclosed mask and the original Render tint.
+                    // Never replace an unrelated or rediscovered owner.
+                    if (_reuseSurfaceLayers && PaintingFen && !flat.Remembered && flat.NativeForeground &&
+                        flat.Owner?.BlueprintName is "MirePool" or "Duckboard" &&
+                        _flatPaintReceipts[zoneY*Zone.Width+x].Owner==flat.Owner &&
+                        _claims.TryGetValue(pos,out var displaced) && displaced.MainTile!=flat.ForegroundTile)
+                    {
+                        displaced.MainTile=flat.ForegroundTile;
+                        _claims[pos]=displaced;
+                    }
                     if (leafBiome==BiomeType.Grovelands && _peatWorks?.HasElderSite==true && !flat.Remembered)
                     {
                         revealHere = flat.Kind is FlatPixelGreyboxKind.Actor or FlatPixelGreyboxKind.LooseItem

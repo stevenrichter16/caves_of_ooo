@@ -9,6 +9,56 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test]
+        public void FlatStepChecksActualFenLayersEvenOnAQuietSquare()
+        {
+            zone=Attach("Overworld.19.2.0");
+            var g=Add("Grass");
+            var cell=zone.GetCell(X,Y);
+            void Check(Entity expected)
+            {
+                Assert.True(FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out var current));
+                Assert.AreSame(expected,current);
+                Assert.AreSame(FlatPixelGreyboxCatalog.VisibleOwner(zone,cell),current);
+            }
+            void Reject()=>Assert.False(FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out _));
+            Check(g);
+            var pool=Add("MirePool");
+            var front=pool.GetPart<RenderPart>();
+            var floor=g.GetPart<RenderPart>();
+            Check(pool);
+            floor.RenderLayer=front.RenderLayer;
+            Check(pool);
+            floor.RenderLayer++;
+            Check(g);
+            floor.RenderLayer--;
+            var observer=new PaintCountPart();
+            pool.AddPart(observer);
+            Reject();
+            pool.RemovePart(observer);
+            Check(pool);
+            pool.SetTag("Corpse");
+            Reject();
+            pool.Tags.Remove("Corpse");
+            var body=pool.GetPart<PhysicsPart>();
+            body.Takeable=true;
+            Reject();
+            body.Takeable=false;
+            front.Visible=false;
+            Reject();
+            front.Visible=true;
+            Check(pool);
+            g.SetTag("Item");
+            Reject();
+            g.Tags.Remove("Item");
+            g.AddPart(observer);
+            Reject();
+            g.RemovePart(observer);
+            Check(pool);
+            Add("Reedfrog");
+            Reject();
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void FlatStepMatchesFullPaintAcrossBothSightEdgesAndKeepsQueuedHazard(bool queriedSight)
@@ -52,6 +102,58 @@ namespace CavesOfOoo.Tests
             paint.Step();
             Assert.AreEqual(full + 1, Perf.FullPasses);
             CollectionAssert.AreEqual(stepped, Snapshot());
+        }
+
+        [TestCase("Grass")]
+        [TestCase("MirePool")]
+        [TestCase("Duckboard")]
+        public void FlatStepFenReleaseMatchesFullForegroundAndBackingAfterAChange(string surface)
+        {
+            zone=Attach("Overworld.19.2.0");
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            for(int x=X-4;x<=X+5;x++)
+            {
+                Add("Grass",x);
+                if (surface!="Grass" && x!=X) Add(surface,x);
+            }
+            var player=Add("Player");
+            var frog=Add("Reedfrog",X-2);
+            var removed=Add("Dagger",X-4);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=4;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            Assert.True(env.PaintingFen);
+            var main=(Tilemap)Read(renderer,"_tilemap");
+            var bg=renderer.BgTilemap;
+            var passes=Perf.IncrementalPasses;
+            Assert.True(zone.RemoveEntity(removed));
+            Assert.True(zone.MoveEntity(frog,X-3,Y));
+            paint.Dirty(X-4,Y);
+            paint.Dirty(X-3,Y);
+            paint.Dirty(X-2,Y);
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            Assert.AreEqual(passes+1,Perf.IncrementalPasses);
+            Assert.False(zone.GetCell(X-4,Y).IsVisible);
+            Assert.True(zone.GetCell(X+5,Y).IsVisible);
+            object[] Release()
+            {
+                env.ReleaseAllClaims();
+                var values=new object[10];
+                for(int i=0;i<10;i++)
+                {
+                    var p=new Vector3Int(X-4+i,Zone.Height-1-Y,0);
+                    values[i]=(main.GetTile(p),main.GetColor(p),bg.GetTile(p),bg.GetColor(p));
+                }
+                return values;
+            }
+            var stepped=Release();
+            renderer.MarkDirty();
+            paint.Step();
+            CollectionAssert.AreEqual(Release(),stepped);
         }
 
         [Test]
