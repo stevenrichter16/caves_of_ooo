@@ -36,6 +36,47 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void BodyTokensFollowEncounterOrderAcrossGrowthCyclesAndSeparateWrites()
+        {
+            var first = Floor("first");
+            var second = Floor("second");
+            var third = Floor("third");
+            var fourth = Floor("fourth");
+            first.GetPart<PhysicsPart>().Equipped = third;
+            third.GetPart<PhysicsPart>().InInventory = first;
+            using var stream = new MemoryStream();
+            var writer = new SaveWriter(stream, true, 1);
+            writer.WriteEntityReference(first);
+            writer.WriteEntityReference(null);
+            writer.WriteEntityReference(second);
+            writer.WriteEntityReference(first);
+            writer.WriteQueuedEntityBodies();
+            writer.WriteEntityReference(third);
+            writer.WriteEntityReference(fourth);
+            writer.WriteQueuedEntityBodies();
+
+            stream.Position = 0;
+            var reader = new SaveReader(stream, null);
+            foreach (int token in new[] { 1, 0, 2, 1 }) Assert.AreEqual(token, reader.ReadInt());
+            stream.Position = 0;
+            var a = reader.ReadEntityReference();
+            Assert.Null(reader.ReadEntityReference());
+            var b = reader.ReadEntityReference();
+            Assert.AreSame(a, reader.ReadEntityReference());
+            reader.ReadEntityBodies(false);
+            var c = reader.ReadEntityReference();
+            var d = reader.ReadEntityReference();
+            reader.ReadEntityBodies(false);
+            Assert.AreEqual("first", a.ID);
+            Assert.AreEqual("second", b.ID);
+            Assert.AreEqual("third", c.ID);
+            Assert.AreEqual("fourth", d.ID);
+            Assert.AreSame(c, a.GetPart<PhysicsPart>().Equipped);
+            Assert.AreSame(a, c.GetPart<PhysicsPart>().InInventory);
+            Assert.AreEqual(stream.Length, stream.Position);
+        }
+
+        [Test]
         public void EveryValueStillBelongsToItsOwnFloor()
         {
             var first = Floor("first");

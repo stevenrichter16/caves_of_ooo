@@ -53,9 +53,8 @@ namespace CavesOfOoo.Core
         internal int WireVersion { get; private set; } = UpperFormatVersion;
 
         private readonly BinaryWriter _writer;
-        private readonly Dictionary<Entity, int> _entityTokens = new Dictionary<Entity, int>();
-        private readonly List<Entity> _entityQueue = new List<Entity>();
-        private int _nextEntityToken = 1;
+        private readonly Dictionary<Entity, int> _entityTokens;
+        private readonly List<Entity> _entityQueue;
         private int _bodyWriteIndex;
 
         // Writer-local diagnostic arm for exact-byte/throughput comparison.
@@ -63,13 +62,13 @@ namespace CavesOfOoo.Core
         internal bool UseLegacyFieldWriters { get; set; }
         internal readonly SaveGraphSerializer.TerrainBodies Terrain;
 
-        public SaveWriter(Stream stream)
+        public SaveWriter(Stream stream) : this(stream, false) { }
+
+        internal SaveWriter(Stream stream, bool reuseTerrain, int owners = 0)
         {
             _writer = new BinaryWriter(stream);
-        }
-
-        internal SaveWriter(Stream stream, bool reuseTerrain) : this(stream)
-        {
+            _entityQueue = new List<Entity>(owners);
+            _entityTokens = new Dictionary<Entity, int>(owners);
             if (reuseTerrain) Terrain = new SaveGraphSerializer.TerrainBodies();
         }
 
@@ -131,13 +130,9 @@ namespace CavesOfOoo.Core
                 return;
             }
 
-            if (!_entityTokens.TryGetValue(entity, out int token))
-            {
-                token = _nextEntityToken++;
-                _entityTokens[entity] = token;
-                _entityQueue.Add(entity);
-            }
-
+            int token = _entityQueue.Count + 1;
+            if (_entityTokens.TryAdd(entity, token)) _entityQueue.Add(entity);
+            else token = _entityTokens[entity];
             Write(token);
         }
 
@@ -147,7 +142,9 @@ namespace CavesOfOoo.Core
             while (_bodyWriteIndex < _entityQueue.Count)
             {
                 Entity entity = _entityQueue[_bodyWriteIndex++];
-                Write(_entityTokens[entity]);
+                // Tokens are one-based positions in this append-only queue,
+                // including references discovered while writing a body.
+                Write(_bodyWriteIndex);
                 SaveGraphSerializer.SaveEntityBody(entity, this);
             }
             Write(0);
@@ -820,9 +817,17 @@ namespace CavesOfOoo.Core
             var timer = System.Diagnostics.Stopwatch.StartNew();
             string savePath = GetSavePath(name, state.GameID);
             string metadataPath = GetMetadataPath(name, state.GameID);
-            using (var stream = new MemoryStream())
+            bool terrain = BeatingCompositionPlan.IsWildernessZone(state.ActiveZoneID);
+            int owners = 0;
+            if (terrain && state.ZoneManager != null)
+                foreach (var zone in state.ZoneManager.CachedZones.Values)
+                    owners = Math.Min(65536, owners + Math.Min(65536, zone.EntityCount));
+            // Ordinary floors occupy about 800 bytes each. Start near the
+            // likely size on a crossing to avoid repeatedly copying all
+            // visited zones. Only the initial allocation is bounded.
+            using (var stream = new MemoryStream(owners * 1024))
             {
-                state.Save(new SaveWriter(stream, BeatingCompositionPlan.IsWildernessZone(state.ActiveZoneID)));
+                state.Save(new SaveWriter(stream, terrain, owners));
                 string metadata = JsonUtility.ToJson(state.CreateInfo(), prettyPrint: true);
                 timer.Stop();
                 LastCaptureMilliseconds = timer.Elapsed.TotalMilliseconds;
