@@ -12,12 +12,12 @@ namespace CavesOfOoo.Rendering
         // R8: zero is air, 1..127 holes, 128..255 leaf. One upload on entry.
         Texture2D roof;
         byte[] branches;
-        internal Texture2D Roof => Clearing.z == 1 ? roof : null;
+        internal Texture2D Roof => Clearing.z is 1 or 2 ? roof : null;
         internal Vector4 Clearing { get; private set; }
 
         void DrawRoof(GrovelandsCompositionPlan p)
         {
-            if (p.Formation != Formation.Grove) return;
+            if (p.Formation is not (Formation.Grove or Formation.TendrilFen)) return;
             uint previous = seed;
             seed ^= 0x5481b6f1u;
             if (!roof)
@@ -31,6 +31,15 @@ namespace CavesOfOoo.Rendering
             }
             else Array.Clear(branches, 0, branches.Length);
 
+            if (p.Formation == Formation.Grove) SpringRoof(p);
+            else DrawPools(p);
+            roof.SetPixelData(branches, 0);
+            roof.Apply(false, false);
+            seed = previous;
+        }
+
+        void SpringRoof(GrovelandsCompositionPlan p)
+        {
             int x = p.FocalX * W + W / 2, y = p.FocalY * H + H / 2;
             int side = p.LongSide;
             bool nave = p.Site.Layout == GroveLayout.Cathedral;
@@ -63,9 +72,6 @@ namespace CavesOfOoo.Rendering
                         y + dir * 94, -47 * dir, 103, 9, 208);
                 Sunbreak(x - side * 85, y - dir * 37, 44 + p.Emphasis * 12, 70);
             }
-            roof.SetPixelData(branches, 0);
-            roof.Apply(false, false);
-            seed = previous;
         }
 
         // Native north-down coordinates. Paired, torn leaflets rise from the

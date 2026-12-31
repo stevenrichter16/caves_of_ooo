@@ -113,6 +113,12 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     ray = lerp(ray,half3(.10,.26,.55),smoothstep(.50,.90,night));
                     ray = lerp(ray,half3(.16,.36,.46),wet*.8);
                 }
+                else if (_GroveRoom.z == 2)
+                {
+                    cool = half3(.001,.013,.022);
+                    light = (.011*opening+.026*beam)*clear;
+                    shade = (.40-.33*opening+.17*forest.r+.34*shadow)*(1-.35*bark);
+                }
                 // Narrow bands drift just above wet soil. Displace them around
                 // the roots, then cut the densest part out of the timber.
                 float2 low = (p-drift*1.35)*float2(.019,.094);
@@ -121,6 +127,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half wisp = tex2D(_Grain,low/64).r;
                 half fog = smoothstep(.47,.85,wisp*.77+curl*.23) * forest.b
                          * (.094+.043*wet+.012*night) * (1-.78*bark);
+                if (_GroveRoom.z == 2) fog *= .34 + .41*wet;
                 half3 vapour = lerp(half3(.28,.45,.43),half3(.068,.20,.29),night);
                 vapour = lerp(vapour,ray,beam*.6);
 
@@ -195,6 +202,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half under = tex2D(_MainTex,uv+.63*row).g;
                 half trunk = smoothstep(.07,.48,max(surface.g,max(upper*.86,under*.69)));
                 half fog = veil * (.057+.040*basin+.039*rain) * (1-.37*night) * (1-.77*trunk);
+                if (_GroveRoom.z == 2) fog *= .34 + .41*wet;
                 half3 vapour = lerp(half3(.21,.42,.38),half3(.085,.24,.32),night);
                 vapour = lerp(vapour,light,clear*gap*.57);
 

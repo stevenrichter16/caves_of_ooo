@@ -105,6 +105,25 @@ namespace CavesOfOoo.Rendering
                         Edge(p+2,2,silk); Edge(p+3,2,silk);
                     }
                 }
+
+                // The grass-tip mask is unused on water cells. Store depth
+                // there, using the actual dry joins. Exclude the rim and the
+                // whole of each floating mat from the reflected canopy.
+                if (dusk) return;
+                for (int y = 0; y < H; ++y)
+                for (int x = 0; x < W; ++x)
+                {
+                    int index = (frame / Columns * H + H - 1 - y) * Width + frame % Columns * W + x;
+                    var pixel = pixels[index];
+                    int color = pixel.r << 16 | pixel.g << 8 | pixel.b;
+                    if (color != deep && color != mid && color != pale && color != silk) continue;
+                    int d = 12;
+                    if ((mask & 1) != 0) d = Mathf.Min(d, y);
+                    if ((mask & 2) != 0) d = Mathf.Min(d, W-1-x);
+                    if ((mask & 4) != 0) d = Mathf.Min(d, H-1-y);
+                    if ((mask & 8) != 0) d = Mathf.Min(d, x);
+                    heights[index] = (byte)Mathf.Min(255, d * 36);
+                }
             }
 
             // The exposed gill of each shelf runs into the same mycelial

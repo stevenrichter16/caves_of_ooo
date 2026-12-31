@@ -29,6 +29,8 @@ namespace CavesOfOoo.Rendering
         // surface, a coating and a tile with custom art cannot opt in.
         const byte ForestBed = 16;
         static bool IsTurf(byte ground) => ground==Grass || ground==(ForestBed | Grass);
+        static readonly int PoolRoof = Shader.PropertyToID("_PoolRoof");
+        static readonly int Reflection = Shader.PropertyToID("_Reflection");
         static readonly int FlatsRipple = Shader.PropertyToID("_FlatsRipple");
         static readonly int WindClock = Shader.PropertyToID("_Seconds");
         static readonly int WindVector = Shader.PropertyToID("_Wind");
@@ -138,6 +140,19 @@ namespace CavesOfOoo.Rendering
                 if (nearLeaves && !map.gameObject.activeSelf) map.gameObject.SetActive(true);
             }
 
+            internal void Reflect(GroveImprint floor, int step)
+            {
+                if (!material) return;
+                if (floor?.Clearing.z == 2)
+                {
+                    float night = Mathf.Clamp01(step / (float)PeatWorksRelief.DuskSteps);
+                    float setting = WorldClock.GetBand(WorldClock.CurrentTick) == DayBand.Dusk ? 1 : 0;
+                    material.SetTexture(PoolRoof, floor.Roof);
+                    material.SetVector(Reflection, new Vector4(floor.Clearing.w, night, setting, 0));
+                }
+                else material.SetVector(Reflection, Vector4.zero);
+            }
+
             internal void BankLight(BeatingRelief art,bool wet)
             {
                 if (!view || !material) return;
@@ -233,6 +248,7 @@ namespace CavesOfOoo.Rendering
             }
             turfWind.Bind(occupied.r != 0 ? _bgTilemap : null, new Vector4(1,0,0,0), windMask, _peatWorks?.BladeHeights, brushMap,
                 DrawingFlats ? _beating.FloorPrint : _peatWorks?.FloorPrint?.Texture, DrawingFlats && _beating.OpenFlats);
+            turfWind.Reflect(_peatWorks?.FloorPrint, _peatWorks?.Step ?? 0);
             // At the landing the outermost shore tiles are painted over turf.
             bool oasis=DrawingFlats && _beating.AtOasis;
             vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID || oasis ? _flatGroundDecorationTilemap : null,

@@ -58,6 +58,15 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         roof = half2(frond, gaps * bright);
         shaft = (.12*shaft+.54*sun+.37*gaps*bright)*(1-.95*frond);
     }
+    else if (_GroveRoom.z == 2)
+    {
+        // Keep a horizontal strip of diffuse light along the passage.
+        // The sharp openings in this wood belong to the reflected sky.
+        float2 d = map - _GroveRoom.xy;
+        half reach = 1-smoothstep(22,110,abs(d.y + 45*(crown-.5)));
+        openness = saturate(.18 + .37*reach + .22*fringe - .34*cover);
+        shaft *= .19*reach;
+    }
     return openness;
 }
 #endif

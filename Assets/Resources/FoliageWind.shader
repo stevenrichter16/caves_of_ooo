@@ -7,6 +7,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _NormalMap ("Normal map", 2D) = "bump" {}
         _Plants ("Wind surfaces by layer", 2D) = "black" {}
         _Blades ("Painted grass tips", 2D) = "black" {}
+        _PoolRoof ("Distant grove canopy", 2D) = "black" {}
+        _Reflection ("Pool, night, evening", Vector) = (0,0,0,0)
         _Brush ("Foliage contacts", 2D) = "black" {}
         _ForestBed ("Exposed soil", 2D) = "black" {}
         [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
@@ -49,12 +51,14 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             SAMPLER(sampler_Blades);
             TEXTURE2D(_ForestBed);
             SAMPLER(sampler_ForestBed);
+            TEXTURE2D(_PoolRoof);
+            SAMPLER(sampler_PoolRoof);
             TEXTURE2D(_Brush);
             SAMPLER(sampler_Brush);
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
-                float4 _SaltToSand, _WaterToSalt;
+                float4 _SaltToSand, _WaterToSalt, _Reflection;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;
@@ -177,6 +181,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 i.color.rgb *= 1 + .038*force*roll + min(0,crest) + max(0,crest)*float3(1.2,1.58,1.86);
                 return Footprints(p+.5);
             }
+
+            #include "GroveReflection.hlsl"
 
             // The same mask covers both palette endpoints and twilight.
             // Look back along the bend so a moving tip carries its
@@ -567,6 +573,9 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     }
                     float foot = Ripple(i,stepUV,margin);
                     half4 water = CommonLitFragment(i, i.color);
+                    UNITY_BRANCH
+                    if (_Reflection.x > 0)
+                        water.rgb = GroveReflection(i.pixel,i.uv,water.rgb,foot);
                     // Borrow the local light so a wake falls into shade too.
                     water.rgb *= 1 + 1.7*min(0,foot);
                     water.rgb += min(.12,water.g) * max(0,foot) * half3(2.1,3.8,3.4);
