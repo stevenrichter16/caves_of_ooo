@@ -8,10 +8,14 @@ namespace CavesOfOoo.Rendering
         // Original growth stages, never visibility or occupancy. Even when
         // a section is lost the surviving lips retain their individual size.
         byte[] shelves;
+        internal (int x, int y, int width) GreatFan { get; private set; }
+        internal bool InsideFan(int x, int y) => Clearing.z == 3 && y == GreatFan.y &&
+            (uint)(x - GreatFan.x) < GreatFan.width;
         internal int ShelfProfile(int x, int y) => shelves?[x + Zone.Width*y] ?? 0;
 
         void ShapeWall(GrovelandsCompositionPlan p)
         {
+            GreatFan = default;
             var wall = p.Wall;
             if (wall == null || wall.Shelves.Count == 0) return;
             var fan = wall.LeadingFan();
@@ -23,6 +27,31 @@ namespace CavesOfOoo.Rendering
             foreach (var pos in wall.Shelves)
                 shelves[pos.y * Zone.Width + pos.x] = 255;
 
+            // One rare, continuous flush. Use the stable sockets of the
+            // original body. Never expand along a newly disclosed edge.
+            if (!small && p.Site.Prominence != GroveProminence.Quiet)
+            {
+                int bestScore = int.MinValue;
+                foreach (var pos in wall.Shelves)
+                {
+                    if (pos.y < 1) continue;
+                    int room = 0;
+                    int start = pos.y*Zone.Width+pos.x;
+                    while (room < 6 && pos.x+room < Zone.Width && shelves[start+room]==255
+                        && shelves[start+room-Zone.Width]!=255
+                        && (pos.y+1>=Zone.Height || shelves[start+room+Zone.Width]!=255)) room++;
+                    if (room<4) continue;
+                    int width = room == 6 ? 6 : 4;
+                    int score = width*14 - Abs(pos.x+width/2-p.FocalX) - Abs(pos.y-p.FocalY);
+                    if (score > bestScore || score == bestScore && (pos.y < GreatFan.y ||
+                        pos.y==GreatFan.y && pos.x < GreatFan.x))
+                    {
+                        GreatFan = (pos.x,pos.y,width);
+                        bestScore = score;
+                    }
+                }
+            }
+
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
@@ -31,6 +60,11 @@ namespace CavesOfOoo.Rendering
                 int start = x;
                 while (x + 1 < Zone.Width && shelves[row+x+1] == 255) ++x;
                 int count = x - start + 1;
+                if (count == 1)
+                {
+                    shelves[row+start] = (byte)(p.Roll(start,y,352) % 6);
+                    continue;
+                }
                 bool leading = y == fan.y && fan.x >= start && fan.x <= x;
                 int peak = Clamp(fan.x - start, 1, Max(1, count-1));
                 if (!leading) peak = count / 2 + p.Roll(start,y,348) % 2;

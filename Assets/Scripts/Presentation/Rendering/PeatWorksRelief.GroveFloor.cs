@@ -258,6 +258,36 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(body,zone,zone.GetCell(x,y),x,y)>=0;
         }
 
+        // A lobe has a real footing. Its upper half can fold down where
+        // sight ends or another object, wall or stair already owns the space.
+        static bool WholeFan(Zone zone,int x,int y)
+        {
+            var e=VisibleSource(zone,x,y,"FruitingBody");
+            return e?.BlueprintName=="FruitingBody" &&
+                e.GetPart<DestructiblePart>() is { } hp && hp.HP>hp.MaxHP/2 &&
+                FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(e,zone,zone.GetCell(x,y),x,y)>=0;
+        }
+
+        int GreatFanFrame(Zone zone,int x,int y,bool above)
+        {
+            if (glade!=zone || !forestBed.InsideFan(x,y)) return -1;
+            if (above && !WholeFan(zone,x,y)) return -1;
+            var north=zone.GetCell(x,y-1);
+            if (north is not { IsVisible:true, Explored:true, IsInterior:false } ||
+                zone.TileState.Get(x,y-1) is { IsEmpty:false } ||
+                zone.UpperLayout!=null && (zone.UpperLayout.TrySupport(x,y-1,out _) ||
+                    zone.UpperLayout.TryStair(x,y-1,out _))) return -1;
+            var cover=VisibleSource(zone,x,y-1);
+            if (cover!=null && cover.BlueprintName!="Grass" && !cover.HasTag("Creature")
+                && !cover.HasTag("Player")) return -1;
+            var fan=forestBed.GreatFan;
+            int i=x-fan.x;
+            bool left=i!=0 && !WholeFan(zone,x-1,y);
+            bool right=i!=fan.width-1 && !WholeFan(zone,x+1,y);
+            if (left && right) return -1;
+            return PeatWorksPalette.CorbelFrame(fan.width,i,above,left ? 1 : right ? 2 : 0);
+        }
+
         // Same admission as the stone reader. The rendering pass only
         // selects materials for disclosed owners on the current visit.
         static int CairnSite(Zone zone) => zone.ZoneID switch
@@ -286,7 +316,7 @@ namespace CavesOfOoo.Rendering
                 2 => n<18 ? 7 : n<29 ? 5 : 2,           // almost black humus
                 _ => n%8
             };
-            if (forestBed.Clearing.z == 4)
+            if (FloorPrint?.Clearing.z == 4)
                 return PeatWorksPalette.TendedBed + 12 * links + forestBed.Tilth(x,y,stage,remnant);
             return PeatWorksPalette.RaisedBed+8*links+remnant;
         }
@@ -348,10 +378,14 @@ namespace CavesOfOoo.Rendering
                     int joins=(LiveShelf(zone,x,y-1)?1:0) | (LiveShelf(zone,x+1,y)?2:0)
                         | (LiveShelf(zone,x,y+1)?4:0) | (LiveShelf(zone,x-1,y)?8:0);
                     if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
-                    if (forestBed.Clearing.z == 3)
+                    if (FloorPrint?.Clearing.z == 3)
+                    {
+                        int large=GreatFanFrame(zone,x,y,false);
+                        if (large>=0) return large;
                         return PeatWorksPalette.GillFrame(forestBed.ShelfProfile(x,y), joins);
-                    if (forestBed.Clearing.z == 2 && joins != 0)
-                        return PeatWorksPalette.GillFrame(0, joins);
+                    }
+                    if (FloorPrint?.Clearing.z == 2 && joins != 0)
+                        return PeatWorksPalette.GillFrame((joins & 10)==0 ? Pattern(x,y)%6 : 0, joins);
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
                     if (leadingFan is {} fan && !PeatWorksPalette.PolishedGrove)

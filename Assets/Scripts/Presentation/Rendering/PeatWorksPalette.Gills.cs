@@ -35,12 +35,75 @@ namespace CavesOfOoo.Rendering
                 bool foot = (joins&4)!=0, west = (joins&8)!=0;
                 bool cross = east || west;
                 if (!foot) Shadow();
+                int n = a*3+b;
+                if (!cross)
+                {
+                    // Vertical growth is imbricated, like a clutch of ears.
+                    // The same narrow cord passes through every exposed join.
+                    for (int y=top ? 0 : 7;y<(foot ? H : 21);++y)
+                    {
+                        int t=Min(y,23-y);
+                        int offset=Min(2,t/3)*(n%2==0 ? 1 : -1);
+                        int left=3+offset, right=12+offset;
+                        Span(left,y,10,line);
+                        Span(left+1,y,8,deep);
+                        Span(left+1,y,2,fold);
+                        Dot(left+(t<3 ? 2 : 3),y,rib);
+                        Dot(right-2,y,fold);
+                    }
+                    void Ear(int cx,int h,int radius,int tilt)
+                    {
+                        for(int j=-radius; j<=radius; j++)
+                        {
+                            int u=cx+j;
+                            int arc=(j*j*3)/(radius*radius);
+                            int apex=h+arc+j*tilt/3;
+                            int edge=h+6+tilt*j/3-arc/2;
+                            int baseY=h+10+(radius-Abs(j))/2;
+                            if (Abs(j)>=radius-1) baseY-=4;
+                            for(int k=apex;k<=baseY;k++)
+                            {
+                                int c=k<=apex || k==baseY || Abs(j)==radius ? line
+                                    : k==apex+1 ? j<1 ? rose : cap
+                                    : k<edge-1 ? (j<0 ? cap : rind)
+                                    : k==edge-1 ? rust
+                                    : k==edge ? j<0 ? ivory : butter
+                                    : k==edge+1 ? deep
+                                    : (u+(k-edge)*tilt)%3==0 ? rib : fold;
+                                Dot(u,k,c);
+                            }
+                        }
+                    }
+                    if (!top && !foot)
+                    {
+                        Ear(8,6+n%3,7,n%2==0 ? 1 : -1);
+                        if(n%3!=0) Ear(4,13,4,0);
+                    }
+                    else if (n%3==0)
+                    {
+                        Ear(6,top ? 1 : 3,6,-1);
+                        Ear(11,9,4,1);
+                        if (foot) Ear(5,14,5,-1);
+                    }
+                    else if(n%3==1)
+                    {
+                        Ear(9,top ? -1 : 4,6,1);
+                        Ear(7,8,7,-1);
+                    }
+                    else
+                    {
+                        Ear(7,top ? 0 : 2,7,-1);
+                        Ear(10,10,5,1);
+                        if(foot) Ear(4,13,4,0);
+                    }
+                    return;
+                }
 
                 // Anchor both north and south flutes before turning the cap.
                 for (int y = 0; y < H; ++y)
                 {
                     if (!top && y < 12 || !foot && y > 20) continue;
-                    int x = y < 4 || y > 19 ? 3 : y < 10 ? 4 : 2;
+                    int x = y < 3 || y > 20 ? 3 : y < 10 ? 4 : 2;
                     Span(x,y,10,line);
                     Span(x+1,y,8,deep);
                     Span(x+1,y,2,rib);
@@ -52,14 +115,13 @@ namespace CavesOfOoo.Rendering
                 // If its other half is gone, close the exposed lip locally.
                 int lo = west ? 0 : 1, hi = east ? 15 : 14;
                 int left = 11-5*a, right = 11-5*b;
-                int outer = !cross ? 3 : 1;
+                int outer = 1;
                 for (int x = lo; x <= hi; x++)
                 {
                     int z = x*15-x*x;
-                    int rise = Min(left,right)==1 ? 1 : 3;
+                    int rise = Min(left,right)==1 ? 1 : a==b && a==1 ? 0 : 2;
                     int crest = (left*(15-x) + right*x + 7) / 15 - (rise*z+28)/56;
-                    if (!cross) crest = 10 - z / 10;
-                    if (west && east && a == 0 && b == 0) crest -= z / 28;
+                    if (west && east && a == 0 && b == 0) crest -= z / 38;
                     int end = Min(west ? 24 : x - lo, east ? 24 : hi - x);
                     int cut = Max(0,3-end);
                     int outerY = Max(0,crest + cut);
@@ -97,10 +159,10 @@ namespace CavesOfOoo.Rendering
 
                 // Sister buds grow on one side of an upright face. Their
                 // gills do not lead into the next tile across an open gap.
-                if (!cross || (a == 0 && !west) || (b == 0 && !east))
+                if (a == 0 && !west || b == 0 && !east)
                 {
                     int pos = !west ? 4 : 11;
-                    int y = !cross ? 14 : 15;
+                    int y = 15;
                     for (int k = -4; k <= 4; ++k)
                     {
                         int x = pos+k, t = y + (k*k)/7;

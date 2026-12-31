@@ -456,6 +456,18 @@ namespace CavesOfOoo.Rendering
                         if (root==x && !IsActor(flat)) WatchRow=1;
                     }
                 }
+                if (slice==0 && !ForegroundBranch && forestBed.InsideFan(x,y+1))
+                {
+                    int gill = GreatFanFrame(zone,x,y+1,true);
+                    if (gill>=0)
+                    {
+                        // A shelf is anchored. It must not wave as a tree.
+                        ForegroundBranch=At(gill);
+                        BranchRow=-1;
+                        if (flat.Kind==FlatPixelGreyboxKind.Player || flat.Owner?.HasTag("Player")==true)
+                            BranchAlpha=.12f;
+                    }
+                }
                 var current=flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
                     ? ground as FlatPixelGrovelandsMaterialsCatalog.FenTile : null;
                 if(current is not null)

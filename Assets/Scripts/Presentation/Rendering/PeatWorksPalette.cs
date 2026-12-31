@@ -343,6 +343,7 @@ namespace CavesOfOoo.Rendering
                 DrawLandmarks();
                 DrawPipes();
                 DrawGills();
+                DrawCorbels();
                 DrawCourses();
                 DrawOldRoad();
                 DrawBells();

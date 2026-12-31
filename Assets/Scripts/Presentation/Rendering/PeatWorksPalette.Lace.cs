@@ -4,7 +4,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
-        internal const int TendedBed = GillEnd, TendedEnd = TendedBed + 4 * 12;
+        internal const int TendedBed = CorbelEnd, TendedEnd = TendedBed + 4 * 12;
         private sealed partial class Painter
         {
             void DrawCourses()
