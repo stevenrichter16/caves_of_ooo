@@ -417,18 +417,21 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
     // Keep the pointed blades the original wind and foot shader has bent.
     float2 ratio=_MainTex_TexelSize.zw*_Blades_TexelSize.xy;
     half tip=SAMPLE_TEXTURE2D(_Blades,sampler_Blades,i.uv*ratio).r;
-    // Occupied hollows carry the same mask as the alpha of the exposed
-    // clay. Tag 1 in the R8 heights lies below all bent blades (85+).
-    if (tip>0 && tip<.01) return CommonLitFragment(i,i.color);
-    if (tip>0 && (moss.b>.29 || d<9))
+    // Tag 1 in the R8 heights reserves an opaque clay pixel on an
+    // occupied bed. It lies below all bent blades (85+).
+    bool mineral=tip>0 && tip<.01;
+    if (!mineral && tip>0 && (moss.b>.29 || d<9))
     {
         half3 blade=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
         half luminance=saturate(dot(blade,half3(.52,1.22,.26)));
         c*=.63+.94*luminance+.33*tip;
         if (tip>.55 && moss.b>.63) c+=half3(.127,.131,.039)*(1-.56*night);
     }
+    // Give the native bed and the surrounding turf one lighting path.
     half3 tint=c*c;
-    if (mark.b>=3)
+    if (mineral)
+        tint=SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv).rgb;
+    else if (mark.b>=3)
     {
         // Worn ground round an actual post or fire keeps its authored marks.
         float2 h=float2(fmod(mark.b,3)*16+q.x,floor((mark.b-3)/3)*24+24-q.y);
