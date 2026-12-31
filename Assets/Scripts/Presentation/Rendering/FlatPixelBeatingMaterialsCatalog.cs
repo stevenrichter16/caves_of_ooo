@@ -121,16 +121,22 @@ namespace CavesOfOoo.Rendering
             return OpenSurface(zone,point.x,point.y);
         }
 
-        // A committed entrance can borrow the landmark renderer's sandstone
-        // without entering the wilderness floor, entity or memory catalogs.
-        // A map label alone cannot establish which graph is actually present.
-        internal static bool LairEntrance(Zone zone)
+        // These surface sites borrow the landmark renderer's sandstone
+        // without entering the wilderness floor, actor or memory catalogs.
+        // A lair needs its committed ledger. A merchant stop is a surface
+        // stamp and cannot borrow a saved lair column from an earlier world.
+        internal static bool SurfaceLandmark(Zone zone)
         {
             if (zone?.ZoneID == null || !coordinates.TryGetValue(zone.ZoneID, out var point)) return false;
             var manager = WorldLocationContext.For(zone);
-            return LairStacks.IsCommittedSurface(manager, zone, BiomeType.Beating)
-                && BeatingMap(manager.WorldMap, point.x, point.y)
-                && manager.WorldMap.GetPOI(point.x, point.y)?.Type == POIType.Lair;
+            if (manager?.CachedZones == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)
+                || !ReferenceEquals(current, zone) || !BeatingMap(manager.WorldMap,point.x,point.y)) return false;
+            return manager.WorldMap.GetPOI(point.x,point.y)?.Type switch
+            {
+                POIType.Lair => LairStacks.IsCommittedSurface(manager,zone,BiomeType.Beating),
+                POIType.MerchantCamp => !LairStacks.HasSavedColumn(manager,zone.ZoneID),
+                _ => false
+            };
         }
 
         static bool BeatingMap(WorldMap map, int x, int y)

@@ -65,7 +65,7 @@ namespace CavesOfOoo.Rendering
             OverworldZoneManager.AbandonedCounterZoneA=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,18),
             OverworldZoneManager.AbandonedCounterZoneB=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,19,19),
             OverworldZoneManager.TenthFireZoneID=>FlatPixelBeatingMaterialsCatalog.OpenSurface(z,2,19),
-            _=>FlatPixelBeatingMaterialsCatalog.LairEntrance(z)
+            _=>FlatPixelBeatingMaterialsCatalog.SurfaceLandmark(z)
         };
 
         void LoadSupplement(int id)

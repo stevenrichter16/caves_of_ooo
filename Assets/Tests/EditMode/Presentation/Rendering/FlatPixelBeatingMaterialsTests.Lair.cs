@@ -7,6 +7,36 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [TestCase(777,3)]
+        [TestCase(314,11)]
+        public void MerchantStopKeepsItsOwnPopulationAndBorrowsOnlyTheDisclosedGround(int seed,int x)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,seed,true);
+            string id=WorldMap.ToZoneID(x,16);
+            zone=manager.GetZone(id);
+            manager.SetActiveZone(zone);
+            var poi=manager.WorldMap.GetPOI(x,16);
+            Assert.AreEqual(POIType.MerchantCamp,poi?.Type);
+            Assert.False(Supported(zone));
+            Assert.True(BeatingRelief.Supports(zone));
+            Assert.False(BeatingRelief.Supports(new Zone(id)));
+            Reveal(zone);
+            var merchant=zone.GetReadOnlyEntities().First(e=>e.BlueprintName=="Merchant");
+            var stall=zone.GetEntityCell(merchant);
+            int before=zone.EntityVersion;
+            var sand=zone.Cells.Cast<Cell>().First(c=>c.GetTopVisibleObject()?.BlueprintName=="Sand");
+            using(var paint=new Paint(world,zone))
+            {
+                paint.Step();
+                Flats(paint.GroundAt(sand.X,sand.Y),0,264);
+                Assert.IsNull(paint.At(sand.X,sand.Y));
+                Assert.AreSame(stall,zone.GetEntityCell(merchant));
+            }
+            Assert.AreEqual(before,zone.EntityVersion);
+            manager.WorldMap.Tiles[x,16]=BiomeType.Sodden;
+            Assert.False(BeatingRelief.Supports(zone));
+        }
+
         [Test]
         public void BeatingLairBorrowsOnlyDisclosedEntranceMaterials()
         {
