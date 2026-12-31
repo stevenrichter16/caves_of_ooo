@@ -130,18 +130,6 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        // A spreading crown can appear on the far side of a sight change.
-        // Ask its real source before retaining an adjacent square of moss.
-        internal bool OpenMoss(Zone zone,Cell cell,Tile original,out Tile ground)
-        {
-            int x=cell.X,y=cell.Y;
-            ground=original;
-            if (!grove || glade!=zone || leafSlices[y*Zone.Width+x]!=0 ||
-                forestBed.InsideFan(x,y+1) || OverheadRoot(zone,x,y+1)>=0) return false;
-            GroveGround(zone,x,y,original,ref ground);
-            return ground is ForestFloorTile { Stone:false };
-        }
-
         private void GroveGround(Zone zone,int x,int y,Tile original,ref Tile ground)
         {
             if (original is null || glade != zone) return;

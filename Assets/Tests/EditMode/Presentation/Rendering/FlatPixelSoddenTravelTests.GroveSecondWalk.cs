@@ -520,7 +520,7 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
-        public void GroveSecondWalkOpenMossStillTakesANewBranchAndItsRemoval()
+        public void GroveSecondWalkOpenMossTakesANewBranchAndItsRemoval()
         {
             using var paint=SecondWalk("Overworld.0.5.0");
             paint.Step();
@@ -548,31 +548,28 @@ namespace CavesOfOoo.Tests
             var map=paint.Renderer.BgTilemap;
             var tint=map.GetColor(pos);
             var dirty=new System.Collections.Generic.HashSet<int>{y*Zone.Width+x};
-            long Draw()
+            void Draw()
             {
-                var before=EnvironmentSpriteRenderer.Perf.CellsResolved;
                 using (env.ShareWorksPaint(zone,tintOnly:new System.Collections.Generic.HashSet<int>()))
                 {
                     Assert.True(env.TryResolveFlatPresentation(paint.Renderer,zone,x,y,out _,out _));
                     env.PostRender(zone,Zone.Width,Zone.Height,dirty);
                 }
-                return EnvironmentSpriteRenderer.Perf.CellsResolved-before;
             }
-            long still=Draw();
-            Assert.That(still,Is.InRange(1L,8L),"Retain a checked neighbor off the dirty square");
+            Draw();
             var near=tint;
             near.g-=.00000226f;
             map.SetColor(pos,near);
-            Assert.Greater(Draw(),still);
+            Draw();
             Assert.True(map.GetColor(pos).Equals(tint));
             var tree=Add("Tree",x,y);
             Draw();
             Assert.NotNull(paint.BranchAt(x,y-1),"New crown");
-            Assert.Greater(Draw(),still,"Living crown");
+            Draw();
+            Assert.NotNull(paint.BranchAt(x,y-1),"Living crown");
             zone.RemoveEntity(tree);
             Draw();
             Assert.IsNull(paint.BranchAt(x,y-1),"Lost crown");
-            Assert.AreEqual(still,Draw());
             SameAfterRepaint(paint,x,y);
         }
 
