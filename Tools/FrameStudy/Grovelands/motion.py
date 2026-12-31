@@ -7,28 +7,35 @@ def install(project, patch):
     patch(src / "ForestWalk.cs", "static double origin = -1;", '''
     internal static readonly int Trial=int.TryParse(Environment.GetEnvironmentVariable("COO_TRIAL"),out int trial) ? trial : 0;
     static double origin = -1;''')
-    patch(render / "RegionalAtmosphere.Sky.cs", "new Vector4((float)driftX, (float)driftY, 0, 0)",
-          "new Vector4((float)driftX, (float)driftY, 0, global::ForestWalk.Trial)")
+    # Both .w lanes now belong to low sunlight. Use a study-only
+    # uniform independent of the actual direction and time of day.
+    patch(src / "ForestWalk.cs", "internal static void StartClock() => origin = Time.timeAsDouble;",
+          'internal static void StartClock() { origin=Time.timeAsDouble; Shader.SetGlobalFloat("_GroveTrial",Trial); }')
+    for file,symbol in [("GroveCanopy.cginc","COO_GROVE_CANOPY"),
+                        ("GroveReflection.hlsl","COO_GROVE_REFLECTION")]:
+        start="#define "+symbol
+        patch(res/file, start, start+"\n#ifndef COO_GROVE_TRIAL\n#define COO_GROVE_TRIAL\nfloat _GroveTrial;\n#endif")
+    patch(src / "ForestWalk.cs", 'NewSheet("Corbel","great",36,6,24);',
+          'NewSheet("Corbel","great",36,6,24);\n        NewSheet("MossHulk","bodies",2,2);'
+          '\n        NewSheet("Listener","hands",32,8);')
     patch(res / "GroveCanopy.cginc", "half bright = key*aisle*hush*duration;", '''
         half bright = key*aisle*hush*duration;
-        if (_GroveDrift.w == 1)
+        if (_GroveTrial == 1)
         {
             float beam = 176 - 184*frac(_GroveLight.w/19);
             bright = (1-smoothstep(14,37,abs(track-beam)))*hush;
         }
-        if (_GroveDrift.w == 2)
+        if (_GroveTrial == 2)
             bright = hush * (.48-.43*cos(.42*_GroveLight.w));
 ''')
-    patch(render / "EnvironmentSpriteRenderer.Wind.cs", "new Vector4(floor.Clearing.w, night, setting, 0)",
-          "new Vector4(floor.Clearing.w, night, setting, global::ForestWalk.Trial)")
     patch(res / "GroveReflection.hlsl",
           "float2 shift = floor(float2(shear + split,foot*4 + crease*wave*.8) + .5);", '''
-    if (_Reflection.w == 1)
+    if (_GroveTrial == 1)
     {
         shear = 8.2*sin(.045*row - 1.2*_Seconds + p.x*.001);
         crease = 0;
     }
-    if (_Reflection.w == 2)
+    if (_GroveTrial == 2)
         shear = (wave+stripe-.5)*(.4+8*smoothstep(.1,.86,sin(_Seconds*5.+p.x*.014)));
     float2 shift = floor(float2(shear + split,foot*4 + crease*wave*.8) + .5);
 ''')
@@ -40,11 +47,14 @@ def install(project, patch):
     # The cap and rows get three hand-registered experiments each, on a
     # temporary atlas extension. No extra sprites in the shipping atlas.
     palette = render / "PeatWorksPalette.cs"
-    patch(palette, "private const int Count = ((SeepEnd + Columns", '''
+    last="LivingEnd" if (render/"PeatWorksPalette.Living.cs").exists() else "SeepEnd"
+    def extend(before,after):
+        patch(palette,before.replace("SeepEnd",last),after.replace("SeepEnd",last))
+    extend("private const int Count = ((SeepEnd + Columns", '''
         private const int StudySpan = TendedPocket-Corbel;
         private const int Count = ((SeepEnd + 3*StudySpan + Columns''')
     patch(palette, "sheet = Sheet(Height);", "StudyFrames(); sheet = Sheet(Height);")
-    patch(palette, "if (index >= Mire && index < Spent", '''
+    extend("if (index >= Mire && index < Spent", '''
             if (global::ForestWalk.Trial!=0 && index>=Corbel && index<TendedPocket)
             {
                 int a=page+SeepEnd+index-Corbel;
@@ -55,7 +65,7 @@ def install(project, patch):
                 tile=walk;
             }
             else if (index >= Mire && index < Spent''')
-    patch(palette, "private static Texture2D Sheet(int height)", '''
+    extend("private static Texture2D Sheet(int height)", '''
         void StudyFrames()
         {
             int which=global::ForestWalk.Trial;
