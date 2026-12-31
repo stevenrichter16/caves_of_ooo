@@ -114,3 +114,7 @@ Initial guesses for stair walks from ground coordinates stayed at level zero. On
 * [Six wells and three studies](Study/Well.png). A is a royal crown at distance and D suggests two stocks. E lets the little upright in the left root catch the light, like a miniature of the horn in the rank. The bowl can be irregular and open low at the front. Keep the permanent water when the last offered measure goes. [Study code](../../../ArtSource/Live16x24/Grovelands/SecondWalk/well.mjs).
 
 Next compare the shambler at rest, in motion and at its real wind-up in wet and dry light. Test the source, tops and landmarks. Reserve the physical stock and encounter checks for actual actors in addition to controlled renderer fixtures. Still candidates.
+
+### Handoff · keep the recording area small
+
+At the start of every resumed session, after **each** capture batch, comparison or export, every 30 minutes at most during work, and before pausing, handing off or finishing, check the private scratch, verification and delivery roots. Follow the [standing rule and shot notes](Recording.md). Permanently remove each verified, unneeded gameplay video from this task, including unique takes. Keep the recipe. No scheduled job. The user gave this instruction on December 31 during Pass II.

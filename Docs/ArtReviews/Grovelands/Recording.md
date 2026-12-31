@@ -1,0 +1,38 @@
+# Gameplay recordings
+
+## Standing handoff rule
+
+Check at every resumption, after every capture batch, comparison or export, at least every 30 minutes while working, and before pausing, handing off or finishing. Do this manually. No background job. Record `df -k /System/Volumes/Data` immediately before and after cleanup. Report the number removed, actual change in available KiB and purpose of retained groups.
+
+Inspect the private scratch, verification and export roots below. Confirm real paths, origin from this task's run records, file owner and identity, Git tracking, open handles, writers and encoders. Ignore uncertain ownership, other agents' work, personal footage, tracked material, active writes, working user links, deliverables and explicitly required evidence. Use the real file, never a symlink. Permanently delete **individual verified gameplay videos only** when they have no specific present use. This includes one-offs, failures, obsolete comparisons, intermediate encodes, raw takes and duplicate exports. Never sweep directories, source, saves, builds or other files. Record every temporary exception with its purpose and release event. Remove it immediately when that event occurs.
+
+## Reproduction
+
+The independent project and raw takes are in `~/coo-verification/grovelands2-1231` under `player` and `recordings/Rushes`. Anonymous crops used `room/First`. The delivery root is `~/.codex/visualizations/2026/12/31/01a2cd6d-ea28-7b00-be32-9494f98f4672/Grovelands`. The inventory and per-file revisions are in the private `cleanup.jsonl`.
+
+[Input sheets](../../../Tools/FrameStudy/Grovelands) give each address, exact starting cell, tick, inputs, spacing and hold. Initial shots use seed 65, surface, standard traveler, Flat16x24, 1920 × 1080, default camera 14.3438, normal HUD and sight, dry Flourishing, Height 3010 or Dark 9010, synchronized presentation, offset 8, 24 fps real-speed playback. Rebuild a committed product in an isolated project with the recorded probe, wait for exclusive use of the machine and take a fresh output name. Here is the first nave.
+
+```sh
+V="$HOME/coo-verification/grovelands2-1231"
+S=Tools/FrameStudy/Grovelands
+"$V/build" replay01 24a0db36a
+COO_MOVIE=1 COO_MAPS=1 "$V/window" replay01 replay01/take "$S/roof.tsv"
+"$V/mux" "$V/replay01/take/aisle" "$V/replay01/aisle.mp4"
+```
+
+Use [the recorder instructions](../../../Tools/FrameStudy/Grovelands/README.md) in another environment. The local wrappers set the synchronized clock, run the real player and mux its stereo stream. Use stills and traces alone for checks without motion. Leave COO_MOVIE unset for those.
+
+| Input sheet | Product revisions and marks |
+| --- | --- |
+| roof.tsv | 3e81daab0, 24a0db36a, c5087cd52. Both marks. FirstWalk/Before and After use aisle on the first two. |
+| pools.tsv | 3e63b8fe4, 3d496beb0, c5087cd52. Three marks. Water/Fork and Broken use glass on the first two. |
+| below.tsv | 3e81daab0, eb6b3db32. Low road day and night. |
+| banks.tsv | 3e81daab0 stairs, c5087cd52 banks. Root, shelf and field. |
+| boundary.tsv | 3e81daab0 border. East to the fen. |
+| oyster.tsv | 3e81daab0, 81d474b5b, e4ffb6683. Arc, inside and hook. |
+| rows.tsv | 3e81daab0, 7bb82e8b5, e4ffb6683. Work and quiet. |
+| blind.tsv | 3fdb8e409 A–H, 3d496beb0 D and G. Review crops use `"$V/excerpts" tilth room` on tilth/blind. Start at frames 29, 35, 115, 101, 24, 18, 17, 13 respectively. Take 48 frames cropped 1456 × 914 from (0,0), silent. |
+
+## Retention log
+
+December 31 19:55 UTC. Removed 51 finished source videos and eight anonymous review crops. Available 32,966,676 → 33,467,416 KiB, a gain of 500,740 KiB. Four early proof exports in FirstWalk and Water are protected working links. No temporary exceptions. Resume check 19:57 UTC found the same four and no more gameplay videos. Unity package documentation is outside scope.
