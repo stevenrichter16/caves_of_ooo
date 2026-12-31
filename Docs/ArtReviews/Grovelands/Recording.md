@@ -38,3 +38,9 @@ Use [the recorder instructions](../../../Tools/FrameStudy/Grovelands/README.md) 
 December 31 19:55 UTC. Removed 51 finished source videos and eight anonymous review crops. Available 32,966,676 → 33,467,416 KiB, a gain of 500,740 KiB. Four early proof exports in FirstWalk and Water are protected working links. No temporary exceptions. Resume check 19:57 UTC found the same four and no more gameplay videos. Unity package documentation is outside scope.
 
 20:19 UTC resumption and the following bank and action batches. No additional video. Recreate the stills on 1291b2a72 with `COO_HATCHET=1 COO_OBSERVE=1 COO_MAPS=1`, the save, high, cut or drink input sheet and `COO_KEEP=220,341,866,1056`. The D key means down. F5 and F6 use the private save root.
+
+### Reflection close approach
+
+After the water correction at 8a04936fd, use [mirror.tsv](../../../Tools/FrameStudy/Grovelands/mirror.tsv). Seed 65, 7.3 (31,15) at 3010, ordinary HUD and fog, default zoom and equipment, dry Height, 1920 × 1080, offset 8. Run `COO_RATE=60 COO_MOVIE=1 COO_MAPS=1 "$V/window" waterlight waterlight/pool "$S/mirror.tsv"`. Mux the glass take with the standard command above into `$O/Water/Return.mp4`.
+
+Temporary exception for `waterlight/pool/glass.mkv` only while the requested short clip is being muxed and checked. Remove the source as soon as the visual, sound and duration checks on the MP4 finish. Protect the delivered link.
