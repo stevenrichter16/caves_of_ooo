@@ -8,6 +8,37 @@ namespace CavesOfOoo.Tests
         private const int Right = Zone.Width - 1;
         private const int Bottom = Zone.Height - 1;
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void OpeningChangesSightAtThePhysicalCellEvenWhenTheAnchorIsEmpty(bool offset)
+        {
+            var zone = new Zone("SightAperture");
+            var panel = MultiCellSpatialTests.Body(offset ? "1,0;1,1" : null);
+            var door = new DoorPart();
+            panel.AddPart(door);
+            Assert.True(zone.AddEntity(panel, offset ? 10 : 11, 10));
+            var hinge = zone.GetCell(11, 10);
+            var beyond = zone.GetCell(12, 10);
+            Check(false);
+            Check(true);
+            Check(false);
+            Assert.True(beyond.Explored, "Closing the door keeps the previously seen floor");
+            Assert.True(zone.RemoveEntity(panel));
+            FieldOfView.Compute(zone, 8, 10, 999);
+            Assert.False(hinge.IsWall());
+            Assert.True(beyond.IsVisible);
+
+            void Check(bool open)
+            {
+                door.IsOpen = open;
+                FieldOfView.Compute(zone, 8, 10, 999);
+                Assert.False(zone.GetCell(10, 10).IsWall(), "An anchor alone casts no shadow");
+                Assert.AreEqual(!open, hinge.IsWall());
+                Assert.True(hinge.IsVisible);
+                Assert.AreEqual(open, beyond.IsVisible);
+            }
+        }
+
         [TestCase(40, 12, 0)]
         [TestCase(40, 12, 1)]
         [TestCase(40, 12, 12)]
