@@ -171,13 +171,12 @@ namespace CavesOfOoo.Tests
         public void GroveSecondWalkSleeveTraversesThreeRealRowsAndThePurseCanLeave()
         {
             using var paint=SecondWalk("Overworld.1.1.0");
+            // Purses are rolled from eligible rows. The first visit from
+            // the title screen need not pick the same row as this fixture.
+            foreach (var cache in zone.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CompostCache"
+                && zone.LevelOf(e)==WalkLevel.Ground).ToArray())
+                Assert.True(zone.RemoveEntity(cache));
             paint.Step();
-            var purse=zone.GetCell(24,8).Objects.Single(e=>e.BlueprintName=="CompostCache");
-            Assert.AreEqual(PeatWorksPalette.TendedPocket+3,NativeIndex(paint.At(24,8)));
-            Assert.True(zone.RemoveEntity(purse));
-            paint.Dirty(24,8);
-            paint.Step();
-            Assert.That(NativeIndex(paint.At(24,8)),Is.InRange(PeatWorksPalette.TendedBed+48,PeatWorksPalette.TendedPocket-1));
             var pieces=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CompostRow")
                 .Select(e=>zone.GetEntityCell(e)).Where(c=>c.Level==WalkLevel.Ground && paint.At(c.X,c.Y))
                 .Where(c=>NativeIndex(paint.At(c.X,c.Y))-PeatWorksPalette.TendedBed-48 is >=8 and <=10)
@@ -190,6 +189,16 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(PeatWorksPalette.TendedBed+56+i,NativeIndex(paint.At(pieces[i].X,pieces[i].Y)));
             }
             int x=pieces[1].X, y=pieces[1].Y;
+            var seam=paint.At(x,y);
+            var purse=Add("CompostCache",x,y);
+            paint.Dirty(x,y);
+            paint.Step();
+            Assert.AreEqual(PeatWorksPalette.TendedPocket+3,NativeIndex(paint.At(x,y)));
+            Assert.True(zone.RemoveEntity(purse));
+            paint.Dirty(x,y);
+            paint.Step();
+            Assert.AreSame(seam,paint.At(x,y));
+            SameAfterRepaint(paint,x,y);
             pieces[1].IsVisible=false;
             paint.Dirty(x,y);
             paint.Step();
