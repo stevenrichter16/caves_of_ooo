@@ -300,6 +300,8 @@ namespace CavesOfOoo.Rendering
         private int BedFrame(int x,int y,int links,bool pocket)
         {
             if(pocket) return PeatWorksPalette.Pocket+links;
+            if (FloorPrint?.Clearing.z == 4)
+                return PeatWorksPalette.TendedBed + PeatWorksPalette.CourseCount * links + forestBed.Tilth(x,y);
             int stage=-1;
             if(groveBeds!=null)
                 foreach(var bed in groveBeds)
@@ -316,8 +318,6 @@ namespace CavesOfOoo.Rendering
                 2 => n<18 ? 7 : n<29 ? 5 : 2,           // almost black humus
                 _ => n%8
             };
-            if (FloorPrint?.Clearing.z == 4)
-                return PeatWorksPalette.TendedBed + 12 * links + forestBed.Tilth(x,y,stage,remnant);
             return PeatWorksPalette.RaisedBed+8*links+remnant;
         }
 

@@ -4,18 +4,28 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
-        internal const int TendedBed = CorbelEnd, TendedEnd = TendedBed + 4 * 12;
+        internal const int TendedBed = CorbelEnd, CourseCount = 16, TendedEnd = TendedBed + 4 * CourseCount;
         private sealed partial class Painter
         {
             void DrawCourses()
             {
                 for (int mask = 0; mask < 4; ++mask)
-                for (int v = 0; v < 12; ++v)
+                for (int v = 0; v < CourseCount; ++v)
                 {
-                    Start(TendedBed + 12 * mask + v, 119 + v);
+                    Start(TendedBed + CourseCount * mask + v, 119 + v);
                     // Keep the old ground joint and the low curve of the bed.
-                    ReturnedSoil(mask, v is 7 or 11 ? 7 : v is 5 or 6 ? 5 : 2);
+                    ReturnedSoil(mask, v is 7 or 11 or 12 ? 7 : v is 5 or 6 ? 5 : 2);
                     Course(mask, v);
+                    // End columns are the joint, even under a cuff. Restore
+                    // them from the approved soil slice of the same mask.
+                    int reference = page + RaisedBed + 8*mask;
+                    for (int y=0; y<H; ++y)
+                    for (int x=0; x<W; x+=W-1)
+                    {
+                        int src=(reference/Columns*H+y)*Width+reference%Columns*W+x;
+                        int dst=(frame/Columns*H+y)*Width+frame%Columns*W+x;
+                        pixels[dst]=pixels[src];
+                    }
                 }
             }
 
@@ -31,43 +41,57 @@ namespace CavesOfOoo.Rendering
                 int flax = dusk ? 0xc8b492 : 0xf4db9b;
                 int twine = dusk ? 0x908067 : 0xc19c6a;
 
-                // A low, folded bank of straw and leaf. Let the lower edge
-                // come away in little pockets. Avoid a hard retaining wall.
-                bool fallow = v is 5 or 7 or 11;
-                int rise = v is 0 or 1 or 4 ? 5 : v == 2 ? 4 : fallow ? 1 : 3;
-                int left = (joins&1) == 0 ? 4 : 1, right = (joins&2) == 0 ? 11 : 14;
-                for (int x = left; x <= right; x++)
+                // The straw lies across several portions. A slack course
+                // dips to the continuous earthen seam instead of repeating
+                // one raised bundle on every square.
+                bool fallow = v is 5 or 7 or 11 or 12;
+                int left = (joins&1)==0 ? 4 : 1, right = (joins&2)==0 ? 11 : 14;
+                for (int x=left; x<=right; ++x)
                 {
-                    int k = Min(x - left,right - x);
-                    int y = 12 - Min(rise, k) + (x+v*3)/5%2;
-                    int s = fallow ? stem : v is 3 or 6 ? twine : ochre;
-                    for (int j = y; j < 17; ++j)
-                        Dot(x,j,j == y ? s : j - y <= 2 ? fallow ? 0x455131 : turned : j == 15 ? soil : wet);
-                    if (x%3!=0)
+                    int k=Min(x-left,right-x);
+                    int crest = v switch
                     {
-                        Dot(x,y-1,fallow ? stem : s);
-                        Dot(x,y,fallow ? 0x58592e : turned);
-                        if (k > 0 && x%4 == 1) Dot(x+1,y-2,fallow ? tip : straw);
+                        0 => x/6, 13 => 1-x/7, 14 => (x+2)/8,
+                        2 or 4 or 15 => x<6 ? 1 : 0, _=>2
+                    };
+                    int y = 11 + crest + Max(0,2-k);
+                    int s = fallow ? stem : v==15 ? soil : v is 3 or 6 ? twine : ochre;
+                    Dot(x,y,s);
+                    Dot(x,y+1,fallow ? soil : turned);
+                    if (k>1 && (x+v)%5!=1) Dot(x,y+2,wet);
+                    if (v is 0 or 2 or 13 or 14)
+                    {
+                        int strand = y+2+((x+v)/6)%2;
+                        Dot(x,strand,turned);
+                        if (k>=2 && (v==13 || v==0) && x>4) Dot(x,strand+1,ochre);
                     }
-                    if (x%4 == 1) Dot(x,17,turned);
+                    if (v==12 && k>0) Span(x,y-2,1,0x485638);
                 }
-                if (v is 0 or 2 or 4)
+                if (v==0 || v==2)
                 {
-                    for (int j = 0; j < 4; ++j)
-                    {
-                        int x = 2 + j * 3;
-                        if (x < left || x > right-1) continue;
-                        int y = 11 - N(rise);
-                        Stroke(x,y+2,x+2,y,ochre,2);
-                        Dot(x+2,y,v == 2 ? twine : straw);
-                        Dot(x,y+3,soil);
-                    }
-                    if (v == 0) { Stroke(6,14,10,11,turned,2); Dot(9,11,straw); }
-                    if (v == 4)
-                    {
-                        Stroke(3,10,8,12,twine); Stroke(7,11,11,10,flax);
-                        Stroke(8,11,11,15,twine); Dot(7,13,straw);
-                    }
+                    Stroke(3,13,10,9,turned,2); Stroke(3,12,9,9,ochre,2);
+                    Span(8,9,3,straw);
+                    if (v==2) { Stroke(7,14,12,11,turned); Dot(11,11,ochre); }
+                }
+                if (v==13)
+                {
+                    Stroke(4,14,7,10,turned,2); Stroke(4,13,7,10,twine);
+                    Stroke(7,10,12,11,ochre); Span(10,11,3,straw);
+                    Span(3,16,6,wet); Span(9,15,3,soil);
+                }
+                if (v==14 || v==15)
+                {
+                    // Local collapse. Leave a broad dark patch beside it.
+                    Span(5,13,7,wet); Span(4,14,9,soil); Span(7,15,5,wet);
+                    Stroke(10,13,12,10,v==14 ? ochre : stem);
+                    Span(8,14,3,v==14 ? turned : wet);
+                    if (v==15) { Stroke(8,16,13,17,stem); Dot(4,14,twine); }
+                }
+                if (v==4)
+                {
+                    Stroke(4,11,10,8,ochre,2); Stroke(3,10,10,8,straw);
+                    Stroke(7,9,9,15,soil,2); Stroke(7,10,9,14,twine);
+                    Dot(8,12,flax); Span(10,16,3,soil);
                 }
                 if (v == 1)
                 {
@@ -106,7 +130,7 @@ namespace CavesOfOoo.Rendering
                     // Worn and split open. One living point above the earth.
                     Stroke(4,16,9,13,stem,2);
                     Stroke(6,16,11,16,0x434631);
-                    if (v != 7)
+                    if (v is 5 or 11)
                     {
                         Stroke(8,14,8,10,stem); Stroke(8,11,5,8,stem,2);
                         Stroke(8,11,11,9,tip); Dot(5,8,tip); Span(11,8,2,stem);
@@ -118,7 +142,7 @@ namespace CavesOfOoo.Rendering
                     Sleeves(v - 8, joins, flax, twine);
                 // Preserve the original seam exactly wherever two materials
                 // meet. A pale stitch dissolves into the soil before the foot.
-                if (v != 7 && N(3)!=0)
+                if (v is 0 or 6 or 11 or 14)
                 {
                     Stroke(3,18,7,16,twine); Dot(7,16,flax);
                     Stroke(7,16,11,17,soil); Dot(9,18,ochre);
@@ -135,13 +159,13 @@ namespace CavesOfOoo.Rendering
                 {
                     int u = slice*W+x;
                     if (u < 3 || u > 44) continue;
-                    int top = 9 + (u<6 ? 6-u : u>28 ? 2 : u/5%2);
+                    int top = 9 + (u<6 ? 6-u : u>28 ? 3 : u/7%2);
                     int height = u < 27 ? 8 : u < 33 ? 5 : u < 38 ? 3 : 0;
                     if (u < 35)
                     {
                         for (int j=0;j<height;j++)
                             Dot(x,top+j,j == 0 ? hem : j==1 || j==4 ? coat : shadow);
-                        if (u >= 14 && u%4 < 2) Dot(x,top+3,twine);
+                        if (u >= 14 && u%5 < 2) Dot(x,top+3,twine);
                     }
                     if (u < 25) continue;
                     int wave = (u-25)%8;
