@@ -99,4 +99,3 @@ if __name__=="__main__":
     long=sorted([r for r in data if r["frameMs"]>33.33],key=lambda r:-r["frameMs"])
     if long:
         save(out/"long.tsv",long)
-
