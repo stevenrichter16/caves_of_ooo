@@ -21,7 +21,10 @@ bool FenReceiver(float2 uv,float water)
 
 float4 FenAt(float2 cell)
 {
-    return round(255*SAMPLE_TEXTURE2D(_FenBank,sampler_FenBank,(cell+.5)*_Plants_TexelSize.xy));
+    float4 mark=round(255*SAMPLE_TEXTURE2D(_FenBank,sampler_FenBank,(cell+.5)*_Plants_TexelSize.xy));
+    // Only actual spans and their piles break the sky in the lower water.
+    if (mark.a>2) mark.a=0;
+    return mark;
 }
 
 float4 SoddenPlate(float2 p)

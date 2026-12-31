@@ -214,11 +214,11 @@ namespace CavesOfOoo.Rendering
                 if ((uint)slice<6*PeatWorksPalette.BoleCount) mark.b=(byte)(32+slice);
             }
             if (zone.UpperLayout!=null && zone.GetCell(x,y,WalkLevel.Upper) is { IsVisible:true,Explored:true }
-                && (zone.HasCauseway || zone.HasCopseWalk) &&
-                zone.UpperLayout.TrySupport(x,y,out var support) && support==UpperSupport.Span)
+                && zone.UpperLayout.TrySupport(x,y,out var support))
             {
-                mark.a=1;
-                if (zone.HasCauseway && upperArt?.Style==PlatformArtMode.Original &&
+                if (zone.HasPeatRim && support==UpperSupport.Solid) mark.a=3;
+                else if ((zone.HasCauseway || zone.HasCopseWalk) && support==UpperSupport.Span) mark.a=1;
+                if (mark.a==1 && zone.HasCauseway && upperArt?.Style==PlatformArtMode.Original &&
                     ArchwayArt.HasTrestlePile(zone.UpperLayout,x,y)) mark.a=2;
             }
             // The wood under a body still owns the landing. Never

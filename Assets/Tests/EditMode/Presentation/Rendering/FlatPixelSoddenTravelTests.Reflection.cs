@@ -194,6 +194,72 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenReflectionNightFollowsTheDisclosedPeatShelfOnBothLevels()
+        {
+            var setting=ArchwayArt.PlatformSetting;
+            var prior=TurnManager.Active;
+            try
+            {
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+                zone=manager.GetZone("Overworld.17.2.0");
+                manager.SetActiveZone(zone);
+                Reveal(zone);
+                foreach(var c in zone.UpperCells) c.IsVisible=c.Explored=true;
+                using var paint=new Paint(world,zone);
+                var clock=new TurnManager();
+                var ticks=typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock,4310);
+                Assert.AreEqual(4310,WorldClock.CurrentTick);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var material=(Material)Read(env,"fenBridge");
+                var cells=(Color32[])Read(Read(env,"shores"),"cells");
+                byte Support(int x,int y)=>cells[(Zone.Height-1-y)*Zone.Width+x].a;
+                Assert.AreEqual(0,material.GetFloat("_WetShelf"));
+                Assert.AreEqual(0,Support(40,8),"The low flight has its own light");
+                Assert.AreEqual(3,Support(45,6),"Woven floor");
+                var upper=zone.GetCell(45,6,WalkLevel.Upper);
+                var ground=zone.GetCell(45,6);
+                var pos=new Vector3Int(45,Zone.Height-7,0);
+                var floor=(Tilemap)Read(env,"masonry");
+                var props=(Tilemap)Read(env,"upperObjects");
+                var weave=floor.GetTile(pos);
+                var basket=props.GetTile(pos);
+                Assert.NotNull(basket);
+                void Redraw(int tick,bool seen)
+                {
+                    ticks.SetValue(clock,tick);
+                    paint.Dirty(45,6);
+                    paint.Step();
+                    Assert.AreEqual(seen?3:0,Support(45,6));
+                    Assert.AreEqual(PeatWorksRelief.LightStep(tick)/(float)PeatWorksRelief.DuskSteps,
+                        material.GetFloat("_WetShelf"),.0001f);
+                    Assert.AreSame(weave,floor.GetTile(pos));
+                    Assert.AreSame(seen?basket:null,props.GetTile(pos));
+                }
+                Redraw(6000,true);
+                Redraw(9690,true);
+                upper.IsVisible=false;
+                Redraw(9690,false);
+                upper.IsVisible=true;
+                ground.IsVisible=false;
+                Redraw(9690,false);
+                upper.IsVisible=false;
+                var memory=floor.GetColor(pos);
+                Redraw(4310,false);
+                Assert.AreEqual(memory,floor.GetColor(pos));
+                upper.IsVisible=ground.IsVisible=true;
+                Redraw(9690,true);
+            }
+            finally
+            {
+                ArchwayArt.PlatformSetting=setting;
+                typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior);
+            }
+        }
+
+        [Test]
         public void SoddenReflectionDryingMatKeepsTheRealBasketAndHidesItsStockInFog()
         {
             var previous=ArchwayArt.PlatformSetting;

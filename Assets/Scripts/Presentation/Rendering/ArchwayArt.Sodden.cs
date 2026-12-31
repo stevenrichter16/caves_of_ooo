@@ -184,21 +184,31 @@ namespace CavesOfOoo.Rendering
             // centre, two skids and loose straw remain after the basket goes.
             static int RackLitter(int a,int b,int color,int n)
             {
-                if (Abs(a)>81 || Abs(b)>54) return color;
-                int ring=Max(0,Abs(a)-22);
-                int radius=ring*ring+b*b;
-                int cut=180+Fleck((a+85)/5,(b+70)/3)%320;
-                if (radius>1420+cut) return color;
-                int clod=Fleck((a+180)/4,(b+150)/2);
-                if (radius<640+cut) color=(clod%5) switch
+                // The far hem lies against living moss. Short cut reeds
+                // and trampled peat fan out at the side used for lifting.
+                if (a<-74 || a>51 || b<-45 || b>38) return color;
+                int chip=Fleck((a+90)/4,(b+60)/2);
+                int torn=Fleck((a+104)/9,(b+51)/4)%9;
+                int under=Max(Abs(a)-28,Abs(b-2)-14);
+                int heel=Max(Abs(a+12)-24,Abs(b+15)-3);
+                int drag=Max(Abs(a+40)-12,Abs(b+12-(a+45)/5)-3);
+                int pressure=Min(under,Min(heel,drag+2));
+                if (a>19 && b>4) pressure+=3;
+                int wear=pressure-torn+3;
+                if (wear>13) return color;
+                if (wear<1 || wear<6 && chip%4!=1 || wear<10 && chip%6==0)
                 {
-                    0=>0x725135,1=>0x674932,2=>0x7f5b37,_=>0x765536
-                };
-                else if (clod%4==0 || n%4==0) color=0x807037;
-                if (radius>380 && radius<1200 && (clod%13==0 || clod%17==5))
-                    color=n%3==1 ? 0x82603d : 0xba8d4d;
-                if (radius<1240 && b<0 && b>-24 &&
-                    ((a+b/6+49)%27==4 || (a+b/6+49)%27==5)) color=0x56372d;
+                    int peat=(chip%5) switch
+                    {
+                        0=>0x644f32, 1=>0x63482e, 2=>0x705335, _=>0x705835
+                    };
+                    if (wear>2) return n%5<2 ? color : 0x706339;
+                    if (b< -13 && a<15 && (a+b/5+86)%23 is 1 or 2) return 0x56372d;
+                    return peat;
+                }
+                if (b<0 && wear<9 && chip%11==0)
+                    return n%3==0 ? 0x876239 : 0xb78f55;
+                if (a< -36 && b< -4 && (chip%6==0 || n%17==0)) return 0x7c783f;
                 return color;
             }
 

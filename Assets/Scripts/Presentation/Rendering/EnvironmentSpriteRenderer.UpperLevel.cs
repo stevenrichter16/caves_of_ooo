@@ -27,6 +27,8 @@ namespace CavesOfOoo.Rendering
             => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
         private Vector2 bankFocus, awningFocus;
         private static readonly int BankFeet=Shader.PropertyToID("_Feet");
+        private static readonly int WetShelf=Shader.PropertyToID("_WetShelf");
+        private float shelfLight;
         private static readonly int CourtFog=Shader.PropertyToID("_CourtFog");
 
         // Structural owners and actors can share a cell. Sort local building
@@ -109,13 +111,14 @@ namespace CavesOfOoo.Rendering
                 bankFocus=awningFocus=new Vector2(-100,-100);
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=groveBank;
             }
-            if (PaintingFen && (zone.HasCauseway || zone.HasCopseWalk) &&
+            if (PaintingFen && (zone.HasCauseway || zone.HasCopseWalk || zone.HasPeatRim) &&
                 upperArt.Style==PlatformArtMode.Original && Resources.Load<Shader>("SoddenBridge") is { } bridge)
             {
                 fenBridge = new Material(bridge) { hideFlags = HideFlags.HideAndDontSave };
                 fenBridge.SetTexture("_FenBank",shores.Bank);
                 fenBridge.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
                 bridgeFocus = new Vector2(-100,-100);
+                shelfLight = -1f;
                 masonry.GetComponent<TilemapRenderer>().sharedMaterial=fenBridge;
             }
             // A standing creature at a stair foot belongs above its treads.
@@ -189,6 +192,11 @@ namespace CavesOfOoo.Rendering
             bool groveNight=night>0 && _peatWorks?.PaintingGrove==true;
             bool fenNight=night>0 && PaintingFen && upperArt.Style==PlatformArtMode.Original &&
                 (upperZone.HasCauseway || upperZone.HasCopseWalk || upperZone.HasPeatRim);
+            if (upperZone.HasPeatRim && fenBridge && shelfLight!=night)
+            {
+                shelfLight=night;
+                fenBridge.SetFloat(WetShelf,night);
+            }
             var turf=Color.Lerp(Color.white,new Color(.20f,.62f,1f),night);
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
@@ -348,6 +356,8 @@ namespace CavesOfOoo.Rendering
                     }
                     if (!tile) tile=upperArt.Item(owner);
                 }
+                if (fenNight && upperZone.HasPeatRim && tile && owner?.BlueprintName=="WovenBasket")
+                    tint=Color.Lerp(tint,timber,.85f*night);
                 // Both levels share the phase-painted growth and speaker.
                 // Multiplying that sprite by a second blue sky tint erases
                 // the red warning. Plain wicker still needs its night tint.

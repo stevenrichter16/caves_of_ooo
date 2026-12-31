@@ -41,17 +41,20 @@ def work(folder,table):
     contains(stock[-1],'41,10,Ground')
     return stock
 
-def peat():
-    mat=take('drying','drying','drying.tsv')
-    contains(mat[0],'40,8,Ground','mat=WovenBasket[DriedPeatBrick]')
-    find(mat,' T ','4380 44,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
+def harvest(name, start):
+    mat=take(name,name,name+'.tsv')
+    contains(mat[0],f'{start} 40,8,Ground','mat=WovenBasket[DriedPeatBrick]')
+    find(mat,' T ',f'{start+70} 44,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
     saved=find(mat,' [ ')
     read=find(mat,' ] ')
-    contains(saved,'4400 46,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
-    contains(find(mat,' L '),'4410 45,6,Upper')
+    contains(saved,f'{start+90} 46,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
+    contains(find(mat,' L '),f'{start+100} 45,6,Upper')
     require(saved.split(' [ ')[1]==read.split(' ] ')[1],'Drying mat save and load disagree')
-    contains(mat[-1],'4540 58,8,Ground','mat=WovenBasket[]',',DriedPeatBrick')
+    contains(mat[-1],f'{start+230} 58,8,Ground','mat=WovenBasket[]',',DriedPeatBrick')
     print('Took the one brick, saved and loaded the empty basket on the mat. Returned to ground at the side stair.')
+
+def peat():
+    harvest('drying',4310)
     work('cutting','cutting.tsv')
     cut=take('cutting','cutting','cutting.tsv')
     contains(cut[0],'4490 45,14,Ground','load=Grass,WovenBasket[SalvagedTimber] bank=Grass,PeatBank(10)')
@@ -91,6 +94,9 @@ def footing(name):
     print(name, 'crossed both ways dry' if dry else 'soft at row 5, sank from the bank, wet on return')
 
 root=Path(sys.argv[1])
+if sys.argv[2:]==['--crest-only']:
+    harvest('crest',9690)
+    sys.exit(0)
 if sys.argv[2:]==['--brine-only']:
     events=take('draw','flasks','flasks.tsv')
     log=(root/'flasks-player.log').read_text(errors='replace')
