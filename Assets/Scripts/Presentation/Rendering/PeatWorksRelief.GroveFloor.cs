@@ -300,9 +300,10 @@ namespace CavesOfOoo.Rendering
         // material only after a visible row or a real pocket owns the tile.
         private int BedFrame(int x,int y,int links,bool pocket)
         {
-            if(pocket) return PeatWorksPalette.Pocket+links;
             if (!PeatWorksPalette.PolishedGrove && FloorPrint?.Clearing.z == 4)
-                return PeatWorksPalette.TendedBed + PeatWorksPalette.CourseCount * links + forestBed.Tilth(x,y);
+                return pocket ? PeatWorksPalette.TendedPocket + links
+                    : PeatWorksPalette.TendedBed + PeatWorksPalette.CourseCount * links + forestBed.Tilth(x,y);
+            if (pocket) return PeatWorksPalette.Pocket + links;
             int stage=-1;
             if(groveBeds!=null)
                 foreach(var bed in groveBeds)

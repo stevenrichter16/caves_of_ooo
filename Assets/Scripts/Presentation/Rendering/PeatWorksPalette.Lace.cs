@@ -4,26 +4,22 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
-        internal const int TendedBed = CorbelEnd, CourseCount = 16, TendedEnd = TendedBed + 4 * CourseCount;
+        internal const int TendedBed = CorbelEnd, CourseCount = 16,
+            TendedPocket = TendedBed + 4 * CourseCount, TendedEnd = TendedPocket + 4;
         private sealed partial class Painter
         {
             void DrawCourses()
             {
                 for (int mask = 0; mask < 4; ++mask)
-                for (int v = 0; v < CourseCount; ++v)
                 {
-                    Start(TendedBed + CourseCount * mask + v, 119 + v);
-                    Course(mask, v);
-                    // End columns are the joint, even under a cuff. Restore
-                    // them from the approved soil slice of the same mask.
-                    int reference = page + RaisedBed + 8*mask;
-                    for (int y=0; y<H; ++y)
-                    for (int x=0; x<W; x+=W-1)
+                    for (int v = 0; v < CourseCount; ++v)
                     {
-                        int src=(reference/Columns*H+y)*Width+reference%Columns*W+x;
-                        int dst=(frame/Columns*H+y)*Width+frame%Columns*W+x;
-                        pixels[dst]=pixels[src];
+                        Start(TendedBed + CourseCount * mask + v, 119 + v);
+                        Course(mask, v);
                     }
+                    Start(TendedPocket + mask, 13);
+                    Course(mask, 15);
+                    LeatherPouch();
                 }
             }
 
@@ -43,7 +39,8 @@ namespace CavesOfOoo.Rendering
                 // walls inside a run. Give an exposed end a narrowing heel.
                 int mud = dusk ? 0x4c3433 : 0x56392f;
                 bool fallow = v is 5 or 7 or 11 or 12;
-                for (int x=1; x<W-1; ++x)
+                int from = (joins&1)==0 ? 1 : 0, to = (joins&2)==0 ? 14 : 15;
+                for (int x=from; x<=to; ++x)
                 {
                     int heel = Max((joins&1)==0 ? 5-x : 0,(joins&2)==0 ? x-10 : 0);
                     int dy = Max(0,heel);
@@ -57,7 +54,7 @@ namespace CavesOfOoo.Rendering
                             : fallow ? dusk ? 0x28212b : 0x33272a : soil;
                         Dot(x,y,c,c==0x51432d ? (byte)126 : (byte)245);
                     }
-                    if (dy==0 && (x+3*v)%11==0)
+                    if (dy==0 && x>0 && x<14 && (x+3*v)%11==0)
                     {
                         Dot(x,19,0x795036); Dot(x+1,19,mud);
                         if(!fallow) Dot(x,20,0x644336);
@@ -68,7 +65,7 @@ namespace CavesOfOoo.Rendering
                 // The straw lies across several portions. A slack course
                 // dips to the continuous earthen seam instead of repeating
                 // one raised bundle on every square.
-                int left = (joins&1)==0 ? 4 : 1, right = (joins&2)==0 ? 11 : 14;
+                int left = (joins&1)==0 ? 4 : 0, right = (joins&2)==0 ? 11 : 15;
                 for (int x=left; x<=right; ++x)
                 {
                     int k=Min((joins&1)==0 ? x-left : 8,(joins&2)==0 ? right-x : 8);
@@ -77,6 +74,9 @@ namespace CavesOfOoo.Rendering
                         0 => x/6, 13 => 1-x/7, 14 => (x+2)/8,
                         2 or 4 or 15 => x<6 ? 1 : 0, _=>2
                     };
+                    // Let the tops drift back to a common contour where two
+                    // cells touch. Horizontal marks can run across the cut.
+                    if (x<2 || x>13) crest=1;
                     int y = 12 + crest + Max(0,2-k);
                     int s = fallow ? stem : v==15 ? soil : v is 3 or 6 ? twine : ochre;
                     Dot(x,y,s);
@@ -174,10 +174,20 @@ namespace CavesOfOoo.Rendering
                     }
                     if (v == 11) { Span(8,16,3,twine); Dot(10,15,flax); Dot(11,14,flax); }
                 }
+                // Continue both depressions under every kind of remnant.
+                // Keep the cuff continuous across its two real joins.
+                for (int x=0; x<W; x+=W-1)
+                {
+                    if ((joins & (x==0 ? 1 : 2)) == 0) continue;
+                    Span(x,11,1,0x51432d,126);
+                    Dot(x,12,mud); Dot(x,13,dusk ? 0x78503e : 0x9e6139);
+                    Dot(x,14,turned); Dot(x,15,soil); Dot(x,16,wet);
+                    Dot(x,17,soil); Dot(x,18,soil); Dot(x,19,wet);
+                    Dot(x,20,soil); Dot(x,21,mud); Dot(x,22,0x51432d,126);
+                }
                 if (v is >= 8 and <= 10)
                     Sleeves(v - 8, joins, flax, twine);
-                // Preserve the original seam exactly wherever two materials
-                // meet. A pale stitch dissolves into the soil before the foot.
+                // A pale stitch dissolves into the soil before the foot.
                 if (v is 0 or 6 or 11 or 14)
                 {
                     Stroke(3,18,7,16,twine); Dot(7,16,flax);
