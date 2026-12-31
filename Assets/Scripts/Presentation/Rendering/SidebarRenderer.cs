@@ -34,6 +34,19 @@ namespace CavesOfOoo.Rendering
         // A zero-sized rectangle forces a full rebuild after Clear or Invalidate.
         private RectInt _backgroundBounds;
         private Color _backgroundTint;
+
+        // A move invalidates the text even when all but a single digit
+        // stay put. Compose the completed glyphs before touching the map.
+        private BoundsInt _textBounds;
+        private TileBase[] _existing;
+        private Glyph[] _letters;
+        private Tile[] _priorBase;
+        private struct Glyph
+        {
+            public Tile Tile, Base;
+            public Color Ink;
+        }
+        private readonly Tile[] _font = new Tile[256];
         private float _lastScale;
         private bool _needsRedraw = true;
         private int _lastSnapshotFingerprint;
@@ -161,8 +174,7 @@ namespace CavesOfOoo.Rendering
                 if (textUnchanged)
                     return;
 
-                _tilemap.ClearAllTiles();
-                PerformanceDiagnostics.RecordTilemapClear();
+                BeginText(bounds, rebuild);
 
             int startX = metrics.StartCharX;
             int width = sidebarWidthChars;
@@ -250,6 +262,7 @@ namespace CavesOfOoo.Rendering
                     contentWidth, snapshot, flashActive);
             }
 
+                ApplyText();
                 IsVisible = true;
                 _needsRedraw = false;
                 _lastSnapshotFingerprint = fingerprint;
@@ -609,17 +622,8 @@ namespace CavesOfOoo.Rendering
 
         private void DrawDivider(int dividerX, int bottomY, int rows)
         {
-            Tile dividerTile = HudPixelFont.GetTile(CP437TilesetGenerator.BoxVertical);
-            if (dividerTile == null)
-                return;
-
             for (int y = 0; y < rows; y++)
-            {
-                Vector3Int pos = new Vector3Int(dividerX, bottomY + y, 0);
-                _tilemap.SetTile(pos, dividerTile);
-                _tilemap.SetTileFlags(pos, TileFlags.None);
-                _tilemap.SetColor(pos, QudColorParser.DarkGray);
-            }
+                DrawChar(dividerX, bottomY + y, CP437TilesetGenerator.BoxVertical, QudColorParser.DarkGray);
         }
 
         private void DrawSectionHeader(int dividerX, int contentX, int y, int width, string title, Color color)
@@ -652,14 +656,68 @@ namespace CavesOfOoo.Rendering
 
         private void DrawChar(int x, int y, char c, Color color)
         {
-            Tile tile = HudPixelFont.GetTile(c);
-            if (tile == null)
-                return;
+            int slot = (y - _textBounds.yMin) * _textBounds.size.x + x - _textBounds.xMin;
+            ref var glyph = ref _letters[slot];
+            glyph.Tile = c < _font.Length ? (_font[c] ??= HudPixelFont.GetTile(c)) : HudPixelFont.GetTile(c);
+            glyph.Ink = color;
+            // The first tile supplies the transform. A section name drawn
+            // over the rule uses its scale, a normal letter uses the font's.
+            glyph.Base ??= glyph.Tile;
+        }
 
-            Vector3Int pos = new Vector3Int(x, y, 0);
-            _tilemap.SetTile(pos, tile);
-            _tilemap.SetTileFlags(pos, TileFlags.None);
-            _tilemap.SetColor(pos, color);
+        private void BeginText(RectInt bounds, bool rebuild)
+        {
+            // Leave the existing one-character minimum for a narrow
+            // viewport, and room below an empty Thoughts header.
+            int cols = Mathf.Max(3, bounds.width);
+            int rows = bounds.height + 1;
+            _textBounds = new BoundsInt(bounds.xMin, bounds.yMin - 1, 0, cols, rows, 1);
+            int count = cols * rows;
+            if (_letters == null || _letters.Length < count)
+            {
+                _letters = new Glyph[count];
+                _priorBase = new Tile[count];
+                _existing = new TileBase[count];
+            }
+            else System.Array.Clear(_letters, 0, count);
+            System.Array.Clear(_font, 0, _font.Length);
+
+            if (rebuild)
+            {
+                _tilemap.ClearAllTiles();
+                PerformanceDiagnostics.RecordTilemapClear();
+                System.Array.Clear(_existing, 0, count);
+            }
+            else
+            {
+                // Check real tiles. A map cleared by a mode change must
+                // still recover on the next world update.
+                _tilemap.GetTilesBlockNonAlloc(_textBounds, _existing);
+            }
+        }
+
+        private void ApplyText()
+        {
+            int slot = 0;
+            for (int y = _textBounds.yMin; y < _textBounds.yMax; y++)
+            for (int x = _textBounds.xMin; x < _textBounds.xMax; x++, slot++)
+            {
+                ref var glyph = ref _letters[slot];
+                var pos = new Vector3Int(x, y, 0);
+                if (ReferenceEquals(glyph.Tile, _existing[slot]) && ReferenceEquals(glyph.Base, _priorBase[slot]))
+                {
+                    if (ReferenceEquals(glyph.Tile, null) || _tilemap.GetColor(pos) == glyph.Ink) continue;
+                }
+                else
+                {
+                    _priorBase[slot] = glyph.Base;
+                    _tilemap.SetTile(pos, glyph.Tile);
+                    if (ReferenceEquals(glyph.Tile, null)) continue;
+                    _tilemap.SetTileFlags(pos, TileFlags.None);
+                    _tilemap.SetTransformMatrix(pos, glyph.Base.transform);
+                }
+                _tilemap.SetColor(pos, glyph.Ink);
+            }
         }
     }
 }
