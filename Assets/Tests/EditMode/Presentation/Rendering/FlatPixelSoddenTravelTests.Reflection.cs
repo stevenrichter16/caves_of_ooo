@@ -273,6 +273,51 @@ namespace CavesOfOoo.Tests
             Assert.True(relief.IsActorFooting(tile) || relief.IsLitFooting(tile));
         }
 
+        [TestCase("Overworld.14.2.0","MirePool")]
+        [TestCase("Overworld.17.0.0","BrinePool")]
+        [TestCase("Overworld.14.2.0","BrinePool")]
+        public void SoddenReflectionKeepsTheAnimalOutsideTheWaterFrames(string address,string pool)
+        {
+            zone=Attach(address);
+            Add("Grass");
+            Add(pool);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var wet=PeatWorksPalette.WetPage;
+            var salt=PeatWorksPalette.SaltFrames;
+            // Use the actual submitted sheet. Drowned Copse borrows the
+            // horizontal brine strip. The other pools use a tall atlas.
+            bool Admitted(Sprite sprite)
+            {
+                var rect=sprite.rect;
+                int columns=sprite.texture.width/16,rows=sprite.texture.height/24;
+                int x=(int)rect.x/16, y=(int)rect.y/24;
+                if (rows==1 && columns==salt.z)
+                    return pool=="BrinePool" && x>=salt.w && x<salt.w+4;
+                if (columns!=wet.x || (rows!=wet.y && rows!=2*wet.y)) return false;
+                int frame=columns*(y%(int)wet.y)+x;
+                return pool=="MirePool" ? frame>=wet.z && frame<wet.w : frame>=salt.x && frame<salt.y;
+            }
+            var tile=paint.At(X,Y);
+            Assert.True(Admitted(tile.sprite),tile.sprite.name);
+            Add("Bandfrog");
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.False(Admitted(paint.At(X,Y).sprite));
+            if (pool!="MirePool") return;
+            using var palette=new PeatWorksPalette();
+            foreach(int light in new[]{0, PeatWorksRelief.DuskSteps/2, PeatWorksRelief.DuskSteps})
+            {
+                palette.SetLight(light);
+                for(int k=0;k<PeatWorksPalette.WaterPatterns;k++)
+                {
+                    var ripple=(PeatWorksRippleTile)palette.Get(PeatWorksPalette.Mire+16*k+15);
+                    foreach (var sprite in ripple.Frames) Assert.True(Admitted(sprite),sprite.name);
+                }
+                Assert.False(Admitted(palette.Get(PeatWorksPalette.Toad).sprite));
+            }
+        }
+
         [TestCase("MirePool",false)]
         [TestCase("MirePool",true)]
         [TestCase("Reeds",false)]

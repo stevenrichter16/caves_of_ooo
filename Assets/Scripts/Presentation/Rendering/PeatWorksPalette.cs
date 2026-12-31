@@ -26,6 +26,13 @@ namespace CavesOfOoo.Rendering
         internal const int ChoirLog = Apron + 24;
         private const int Count = ((FenEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
+        // Slot bounds for liquid in the unlocked front layer. The same
+        // palette contains animals, with identical quad size and pivot.
+        internal static Vector4 WetPage => new(Columns,Count/Columns,Mire,Footing);
+        // The copse keeps the shared brine sheet. Its four wet variants
+        // start at frame 20 in FlatPixelBeatingMaterialsCatalog.
+        internal static Vector4 SaltFrames => new(Salt,Bog,FlatPixelBeatingMaterialsCatalog.FrameCount,20);
+
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
         private readonly Texture2D sheet, twilight;

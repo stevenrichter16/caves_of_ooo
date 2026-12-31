@@ -126,6 +126,8 @@ namespace CavesOfOoo.Rendering
                     material.SetTexture("_Plants", mask);
                     material.SetVector("_Channel", channel);
                     if (nearLeaves) material.SetFloat("_NearLeaves", 1);
+                    material.SetVector("_FenWetPage",PeatWorksPalette.WetPage);
+                    material.SetVector("_FenSaltFrames",PeatWorksPalette.SaltFrames);
                 }
                 material.SetFloat(FlatsRipple, flats ? 1f : 0f);
                 if (blades) material.SetTexture("_Blades", blades);

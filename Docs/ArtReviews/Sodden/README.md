@@ -238,3 +238,11 @@ Next — track the misplaced patch of original water art through the mask, mater
 * Added a separate placement assertion before forcing a repaint. Old 45cde55c4 failed 22/24 steps despite complete agreement between redraws. Trial 777d5730d9 checked 9,000 wet squares with none misplaced. 752,000 tilemap cells, 24 fog and wind/bank pairs and 11 owner flashes matched. All ten walks in the trial also matched their forced images (266/266, including the panel). Compare Passes/Frog-18.png. The same hour tables for 43 fen and 36 control frames have legal starting positions. No human approval.
 
 Next — 60 Hz contact review caught a separate flicker when a creature is exactly over its previous water square on a new movement. Recheck the first moving frame.
+
+### 18c · Hold the first frame
+
+* In the 60 Hz ridge walk from the same mark an aligned front-layer actor could inherit the uncovered water's grid code. It was replaced by an opaque, damage-tinted copy of the pool at the start of each step. Front-facing water now checks the sprite frame on the submitted page, including the alternate animated frames. The ground can still receive sky beneath a body.
+* Trial 48e28ae09 restored the frog but changed one brine square at the knoll. Found the copse's separate four-frame brine run on the shared sheet. It is distinct from the acid family. Rejected this build. Trial 8a58eefb6 restored all 43 opening images exactly and preserved 440/440 trace records. Passes/Hop-18.png enlarges frames 115, 130, 145 and 160 above and below the fix. At the same four contacts the count of red pixels from the damaged frog went from 0, 0, 0, 4 to 160, 160, 136, 140. Water still bends in the wake.
+* 96 tests matched, 96 passed with the added copse, pool, ripple and actor coverage. In the ten-walk step comparison to the previous build the panel was unchanged. Six frames changed in the world, each at an animal crossing water (ridge and the long flank). Examined the submitted image differences and the adjacent 60 Hz frames separately.
+
+Next — ask which banks were cut by a tool and which by the current. Judge the smallest corners and the last dry step beside them before revising the open stretches.

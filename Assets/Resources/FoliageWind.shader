@@ -71,7 +71,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4 _SaltToSand, _WaterToSalt;
-                float4 _FenOrigin, _FenSky;
+                float4 _FenOrigin, _FenSky, _FenWetPage, _FenSaltFrames;
                 float4 _FenPlane, _FenRect, _FenAcross, _FenUp;
                 float4x4 _WorldToMap;
                 float _Seconds;
@@ -553,7 +553,11 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     if (_FenOrigin.z>0)
                     {
                         float4 mark=FenAt(cell);
-                        if (mark.r>0) return SoddenWater(i,cell,local,mark);
+                        if (mark.r>0)
+                        {
+                            if (_Channel.g>0 && !FenReceiver(i.uv,mark.r)) return CommonLitFragment(i,i.color);
+                            return SoddenWater(i,cell,local,mark);
+                        }
                     }
                     // A disclosed oasis joins its real underlying sand.
                     // The warm outside of the shore shares the lee pigment

@@ -1,5 +1,24 @@
 // Only the approved ground/foreground material calls this include. A single
 // renderer often submits both in the same cell. Never tint the visitor above it.
+// On the first frame of a step, a moving tile can line up exactly with
+// the square it just left. That cell now advertises the water behind the
+// animal. Accept the native pool only, on either endpoint or the dusk page.
+bool FenReceiver(float2 uv,float water)
+{
+    float2 extent=_MainTex_TexelSize.zw/float2(16,24);
+    if (extent.y==1 && extent.x==_FenSaltFrames.z)
+    {
+        float frame=floor(uv.x*extent.x)-_FenSaltFrames.w;
+        return water==3 && frame>=0 && frame<4;
+    }
+    if (extent.x!=_FenWetPage.x || (extent.y!=_FenWetPage.y && extent.y!=2*_FenWetPage.y)) return false;
+    float2 tile=floor(uv*extent);
+    if (tile.y>=_FenWetPage.y) tile.y-=_FenWetPage.y;
+    float slot=tile.x+tile.y*extent.x;
+    if (water==1) return slot>=_FenWetPage.z && slot<_FenWetPage.w;
+    return water==3 && slot>=_FenSaltFrames.x && slot<_FenSaltFrames.y;
+}
+
 float4 FenAt(float2 cell)
 {
     return round(255*SAMPLE_TEXTURE2D(_FenBank,sampler_FenBank,(cell+.5)*_Plants_TexelSize.xy));
