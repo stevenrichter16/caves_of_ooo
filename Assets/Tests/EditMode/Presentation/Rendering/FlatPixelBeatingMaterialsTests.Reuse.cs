@@ -91,7 +91,10 @@ namespace CavesOfOoo.Tests
         public void GeneratedLensAcceptsOrdinaryBrineAndRejectsExchangedTags()
         {
             var lens=manager.GetZone("Overworld.16.14.0");
+            Reveal(lens);
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world,lens);
             int count=0;
+            int compared=0;
             foreach(Cell cell in lens.Cells)
             foreach(var owner in cell.Objects)
             {
@@ -99,6 +102,16 @@ namespace CavesOfOoo.Tests
                 var state=lens.TileState.Get(cell.X,cell.Y);
                 Assert.True(FlatPixelBeatingMaterialsCatalog.PlainBrine(owner,state,out var liquid));
                 Assert.AreSame(owner.GetPart<LiquidPoolPart>(),liquid);
+                Assert.True(world.TryResolvePresentation(lens,cell.X,cell.Y,out var reference));
+                Assert.True(world.TryResolvePaint(lens,cell.X,cell.Y,art,out var painted,out bool openBed));
+                Assert.False(openBed);
+                Assert.AreEqual(reference,painted);
+                Assert.True(world.TryResolveFallback(lens,cell.X,cell.Y,out var fallback));
+                if (art.BeatingMaterials.TryOpenBrine(lens,cell.X,cell.Y,fallback,out var fast))
+                {
+                    ++compared;
+                    Assert.AreEqual(reference,fast);
+                }
                 if(count++!=0) continue;
                 owner.Tags.Remove("Water");
                 owner.SetTag("Item");
@@ -108,6 +121,37 @@ namespace CavesOfOoo.Tests
                 owner.SetTag("Water");
             }
             Assert.Greater(count,0);
+            Assert.Greater(compared,0);
+        }
+
+        [Test]
+        public void DepletedNativeBrineKeepsItsBackdropUntilAnotherLayerAppears()
+        {
+            var sand = Add("Sand");
+            var brine = Add("BrinePool");
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
+            void Check(bool ordinary)
+            {
+                Assert.True(world.TryResolveFallback(zone,X,Y,out var fallback));
+                Assert.AreEqual(ordinary,art.BeatingMaterials.TryOpenBrine(zone,X,Y,fallback,out _));
+                Assert.True(world.TryResolvePaint(zone,X,Y,art,out var result));
+                Assert.AreEqual(View(),result);
+            }
+            Check(true);
+            brine.GetPart<LiquidPoolPart>().Volume = 0;
+            sand.GetPart<RenderPart>().BackgroundColor = "^r";
+            Check(true);
+            var walker = Add("Player");
+            Check(false);
+            zone.RemoveEntity(walker);
+            zone.GetCell(X,Y).IsVisible = false;
+            Check(false);
+            zone.GetCell(X,Y).IsVisible = true;
+            Check(true);
+            zone.TileState.AddCharge(X,Y,1);
+            Check(false);
+            zone.TileState.WriteCoating(X,Y,"oil",3);
+            Check(false);
         }
 
         [Test]

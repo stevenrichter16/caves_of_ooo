@@ -1182,13 +1182,15 @@ namespace CavesOfOoo.Rendering
         {
             bool paired = zone != null && catalogs.Zone == zone;
             result = default;
-            openBed = paired && !_disposed && catalogs.BeatingMaterials != null
-                && catalogs.BeatingMaterials == _beatingMaterialsArt && !IsAdmitted(zone)
-                && catalogs.BeatingMaterials.TryOpenBed(zone,x,y,_glyphFallback,out result);
+            bool desert = paired && !_disposed && catalogs.BeatingMaterials != null
+                && catalogs.BeatingMaterials == _beatingMaterialsArt && !IsAdmitted(zone);
+            openBed = desert && catalogs.BeatingMaterials.TryOpenBed(zone,x,y,_glyphFallback,out result);
             if (openBed) return true;
             if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
-            bool local = IsAdmitted(zone);
             var owner = fallback.Owner;
+            if (desert && owner?.BlueprintName == "BrinePool" &&
+                catalogs.BeatingMaterials.TryOpenBrine(zone,x,y,fallback,out result)) return true;
+            bool local = !desert && IsAdmitted(zone);
             var cell = zone.GetCell(x, y);
             // A narrow gap in a court can move a whole street in and out of
             // sight at once. Reuse the same selector and regional validation.

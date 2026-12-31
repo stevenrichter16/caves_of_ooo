@@ -311,6 +311,29 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // The fallback reader has already selected the visible owner and
+        // its backdrop. Live brine suppresses the native dry bed even in
+        // a depleted pool. Preserve this backdrop and only replace the wave.
+        internal bool TryOpenBrine(Zone zone, int x, int y, in FlatPixelGreyboxCell fallback,
+            out FlatPixelGreyboxCell result)
+        {
+            result = default;
+            if (materials == null || brineOnly || rootRocksOnly || fallback.Remembered ||
+                !ReadyCell(zone,x,y,out var cell) || cell.SpatialOwners != null || cell.SpatialAnchors != null ||
+                cell.Level != WalkLevel.Ground || cell.Objects.Count != 2 || cell.Objects[1] != fallback.Owner ||
+                fallback.Owner?.SpatialZone != zone || zone.GetEntityCell(fallback.Owner) != cell ||
+                !IsGroundName(cell.Objects[0]?.BlueprintName) || !PlainFloorParts(cell.Objects[0],out _) ||
+                zone.TileState.Get(x,y) is not { Heat: 0, Cold: 0, Charge: 0 } state ||
+                !string.IsNullOrEmpty(state.Cloud) || state.Residues.Count != 0 ||
+                !PlainBrine(fallback.Owner,state,out var pool)) return false;
+            var surface = materials[BrineFrame(pool,x,y)];
+            if (!surface) return false;
+            result = new FlatPixelGreyboxCell(fallback.GroundTile, surface, fallback.GroundColor, Color.white,
+                fallback.Owner, fallback.Kind, fallback.GroundKind, false, fallback.BlocksMovement,
+                nativeForeground: true, representedBrine: true);
+            return true;
+        }
+
         /// <summary>Small sandstone-wall shade pilot: one disclosed dry sand or
         /// paving owner, with no other visible physical occupant. Hidden owners
         /// cannot disclose themselves by suppressing the presentation layer.</summary>
@@ -463,10 +486,13 @@ namespace CavesOfOoo.Rendering
                 && source!=null && source.EffectiveCoating=="brine" && source.CoatingTurns>0
                 && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state);
 
+        static int BrineFrame(LiquidPoolPart pool, int x, int y)
+            => (pool.Volume == 0 ? 24 : 20) + VariantAt(x,y);
+
         internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
             if (owner?.BlueprintName=="BrinePool" && PlainBrine(owner,state,out var liquid))
-                return (liquid.Volume==0 ? 24 : 20)+VariantAt(x,y);
+                return BrineFrame(liquid,x,y);
             if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner)) return -1;
             if (!string.IsNullOrEmpty(render.GlyphVariants)) return -1;
             switch (owner.BlueprintName)
@@ -496,7 +522,7 @@ namespace CavesOfOoo.Rendering
                         && !owner.HasTag("Solid") && !physics.Solid && !owner.HasPart<DestructiblePart>()
                         && BrineState(render,Owned<MaterialPart>(owner),pool,Owned<ThermalPart>(owner),
                             Owned<TileStateSourcePart>(owner),state)
-                        ? (pool.Volume == 0 ? 24 : 20) + VariantAt(x, y) : -1;
+                        ? BrineFrame(pool,x,y) : -1;
                 case "TarSeep":
                     return TarFrame(owner, state);
                 case "PaleSaltVein":
