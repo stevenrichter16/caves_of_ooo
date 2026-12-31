@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((FenEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((ReedGroundEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Slot bounds for liquid in the unlocked front layer. The same
         // palette contains animals, with identical quad size and pivot.

@@ -1,10 +1,112 @@
 using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
 using NUnit.Framework;
 
 namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Overworld.14.2.0")]
+        [TestCase("Overworld.13.1.0")]
+        [TestCase("Overworld.16.2.0")]
+        public void ReedMazeLeavesRoomBetweenMatchingPlumes(string id)
+        {
+            int drift=FormationSelector.StableIndex(id,10);
+            for (int form=1; form<=2; form++)
+            {
+                int At(int x,int y) => PeatWorksPalette.ReedFrame(form,PeatWorksRelief.ReedPattern(drift,x,y));
+                var shapes = new System.Collections.Generic.HashSet<int>();
+                for (int y=0;y<Zone.Height;y++)
+                for (int x=0;x<Zone.Width;x++)
+                {
+                    int shape=At(x,y);
+                    shapes.Add(shape);
+                    if (x>0) Assert.AreNotEqual(shape,At(x-1,y));
+                    if (y==0) continue;
+                    Assert.AreNotEqual(shape,At(x,y-1));
+                    if (x>0) Assert.AreNotEqual(shape,At(x-1,y-1));
+                    if (x+1<Zone.Width) Assert.AreNotEqual(shape,At(x+1,y-1));
+                }
+                Assert.AreEqual(10,shapes.Count);
+            }
+        }
+
+        [TestCase("Overworld.14.2.0",true)]
+        [TestCase("Overworld.13.1.0",true)]
+        [TestCase("Overworld.16.2.0",true)]
+        [TestCase("Overworld.19.2.0",false)]
+        [TestCase(Crossing,false)]
+        public void ReedMazeKeepsTheMatUnderItsOwnVisiblePlant(string id,bool bed)
+        {
+            Assert.AreEqual((MarshIndex("FenEnd")+31)/32*32,MarshIndex("Count"));
+            zone=Attach(id);
+            Add("Grass");
+            var rush=Add("Reeds");
+            var at=zone.GetCell(X,Y);
+            using var paint=new Paint(world,zone);
+            foreach (int form in new[] {0,1,2,1})
+            {
+                rush.SetIntProperty(SoddenCompositionPlan.ReedFormKey,form);
+                paint.Dirty(X,Y);
+                paint.Step();
+                var mat=paint.DecorationAt(X,Y);
+                Assert.NotNull(mat);
+                if (bed)
+                {
+                    int drift=FormationSelector.StableIndex(id,10);
+                    int stem=PeatWorksRelief.ReedPattern(drift,X,Y);
+                    Assert.AreEqual(PeatWorksPalette.ReedMat(form,stem),MarshFrame(mat));
+                }
+                else Assert.Less(MarshFrame(mat),MarshIndex("FenEnd"));
+                at.IsVisible=false;
+                paint.Dirty(X,Y);
+                paint.Step();
+                Assert.IsNull(paint.DecorationAt(X,Y));
+                at.IsVisible=true;
+                paint.Dirty(X,Y);
+                paint.Step();
+                Assert.AreSame(mat,paint.DecorationAt(X,Y));
+            }
+            Assert.True(zone.RemoveEntity(rush));
+            paint.Dirty(X,Y);
+            paint.Step();
+            Assert.IsNull(paint.DecorationAt(X,Y));
+        }
+
+        [Test] public void ReedMazeKeepsEachBladeAndRootStillAtDusk()
+        {
+            using var palette=new PeatWorksPalette();
+            var day=new UnityEngine.Color32[16*24];
+            var night=new UnityEngine.Color32[16*24];
+            var shapes=new System.Collections.Generic.HashSet<string>();
+            for (int form=1; form<=2; form++)
+            for (int pattern=0; pattern<10; pattern++)
+            foreach (bool under in new[] {false,true})
+            {
+                int index=under ? PeatWorksPalette.ReedMat(form,pattern)
+                    : PeatWorksPalette.ReedFrame(form,pattern);
+                void Frame(int step,UnityEngine.Color32[] into)
+                {
+                    palette.SetLight(step);
+                    var sprite=palette.Get(index).sprite;
+                    Assert.True(PeatWorksPalette.CopyBody(sprite.texture,sprite.rect,16,24,into));
+                }
+                Frame(0,day);
+                Frame(PeatWorksRelief.DuskSteps,night);
+                var silhouette=new char[day.Length];
+                for (int p=0;p<day.Length;p++)
+                {
+                    // A translucent pool of light can appear behind a head.
+                    // The actual dry stems should never dissolve or regrow.
+                    bool stroke=day[p].a>=128;
+                    if (stroke!=(night[p].a>=128)) Assert.Fail($"Shifted blade in {index} at {p}");
+                    silhouette[p]=stroke ? '#' : '.';
+                }
+                if (!under) Assert.True(shapes.Add(new string(silhouette)),"Repeated rush");
+            }
+            Assert.AreEqual(20,shapes.Count);
+        }
+
         [Test] public void ReedMazePlumesReuseTilesAndReleaseTheBank()
         {
             int previousRows=(MarshIndex("FootpathEnd")+31)/32;

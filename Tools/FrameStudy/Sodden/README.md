@@ -65,3 +65,9 @@ Use [continuous.py](continuous.py) **in place of** stage.py for a separate film-
 * Run [validate-crossing.py](validate-crossing.py) with both 60 Hz movie directories for a strict comparison. It checks each step against the expected world coordinates, compares the commands including all retries, bumps and drinks, and requires identical return-movie.tsv records, including the camera on every frame.
 * For a separate route check use --ordinary with one movie directory and a regular COO_TREK=1 recording directory using the same table, kit and probe version. The audit samples mid-stride cameras at 24 Hz. An input retried during a reaction can be ignored a different number of times. Report these counts and compare every input that changes the tick, health or position. This comparison cannot certify a movie pair.
 * Export the return stem with the same Beating/export.sh. Check both the frame count and the SoddenClock lines before use. At 60 Hz, ten frames correspond to one four-unit interval in the original 24 Hz table.
+
+## Reed spacing and contact
+
+Run [reeds.py](reeds.py) on both unmodified inventory directories. It compares old and new foreground frame selection at each pair of same-form plants in Reed Maze and Peat Cuts. Dormant nurseries, untagged rushes and the surrounding dry mat are outside that count. Look at the actual group and the path in color and grayscale. Removing duplicates alone does not remove rows.
+
+Use [reeds.tsv](reeds.tsv) in a fresh life with COO_MOVIE=1, COO_RATE=60 and COO_CONTACTS=1. Both paths thread the clumps and double back without stepping into mire. At seed 65 the second ends with a Maw Toad closing on the traveler in the rain. Compare the two take directories with match.py. The --steps option is for per-key stills only. The clock, traces and number of encoded frames must agree.

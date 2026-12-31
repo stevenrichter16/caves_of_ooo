@@ -48,6 +48,8 @@ namespace CavesOfOoo.Rendering
             ReedNurseryPart.Emerged+=Splash;
         }
 
+        private int reedDrift=-1;
+
         internal Tile ReedTile(Zone zone, Entity plant, int x, int y)
         {
             int nursery=-1;
@@ -60,8 +62,20 @@ namespace CavesOfOoo.Rendering
                 if(first)splashed=null;
                 if(second)otherSplash=null;
             }
-            return At(nursery>=0 ? nursery : PeatWorksPalette.ReedFrame(
-                plant.GetIntProperty(SoddenCompositionPlan.ReedFormKey),Pattern(x,y)));
+            if (nursery>=0) return At(nursery);
+            int form=plant.GetIntProperty(SoddenCompositionPlan.ReedFormKey);
+            int pattern=form is 1 or 2 && reedDrift>=0
+                ? ReedPattern(reedDrift,x,y) : Pattern(x,y);
+            return At(PeatWorksPalette.ReedFrame(form,pattern));
+        }
+
+        // Offset successive sweeps of wind. One silhouette spans five
+        // units. Even after varying a tip by two, neighbours (including
+        // diagonals) are separated by at least five. No reads across fog.
+        internal static int ReedPattern(int drift,int x,int y)
+        {
+            int tip=Pattern(x+drift,y)%3;
+            return ((x*7+y*19+drift+tip)/5+drift)%10;
         }
 
         private void Splash(Entity reeds)
@@ -175,6 +189,9 @@ namespace CavesOfOoo.Rendering
             }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
+            reedDrift=marsh && zone.ZoneID!=QuietDoor && zone.ZoneID!=Spivenor &&
+                FormationSelector.For(BiomeType.Sodden,zone.ZoneID) is Formation.ReedMaze or Formation.PeatCuts
+                ? FormationSelector.StableIndex(zone.ZoneID,10) : -1;
             if (zone.ZoneID == Ledger)
             {
                 wornLanes=null;
@@ -798,7 +815,11 @@ namespace CavesOfOoo.Rendering
                     glow = PeatWorksPalette.Lamp + slice;
                 else if (source.kind == Source.Reeds && surface == SeenTerrain.Grass
                     && (!front || flat.Owner?.BlueprintName == "Reeds"))
-                    glow = PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
+                    glow = reedDrift>=0 && distance==0 && flat.Owner?.BlueprintName=="Reeds" &&
+                        !flat.Owner.HasPart<ReedNurseryPart>()
+                        ? PeatWorksPalette.ReedMat(flat.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey),
+                            ReedPattern(reedDrift,x,y))
+                        : PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
                 else continue;
                 nearest = distance;
                 opacity = source.strength;
