@@ -28,8 +28,8 @@ namespace CavesOfOoo.Rendering
             {
                 int size = W*cells, baseX = cells == 6 ? 55 : 23;
                 int black = dusk ? 0x100e20 : 0x231327, hollow = dusk ? 0x181329 : 0x351a33;
-                int plum = dusk ? 0x35213c : 0x552242, damson = dusk ? 0x552551 : 0x852e59;
-                int wine = dusk ? 0x77345d : 0xa74762, pink = dusk ? 0xaa5c78 : 0xd46776;
+                int plum = dusk ? 0x35213c : 0x542344, damson = dusk ? 0x552551 : 0x743562;
+                int wine = dusk ? 0x77345d : 0x9e4770, pink = dusk ? 0xaa5c78 : 0xd27888;
                 int cream = dusk ? 0xeac08e : 0xffe4a2, peach = dusk ? 0xd08464 : 0xffb567;
                 int bronze = dusk ? 0x8c4f46 : 0xc46132, cuticle = dusk ? 0x643044 : 0x973e38;
                 int lilac = dusk ? 0x986988 : 0xc9828a, vein = dusk ? 0x644362 : 0x885061;
@@ -55,8 +55,8 @@ namespace CavesOfOoo.Rendering
                         int bow = (int)Round(t*t*lift);
                         int tooth = (x+4)%19;
                         int nick = (tooth==0 && x%5<2 ? 2 : tooth==1 || tooth==18 ? 1 : 0);
-                        int crest = high + bow + (int)Round(1.6*Sin(t*8+high)) + nick;
-                        int mouth = roll + (int)Round(1.9*Sin(t*6+2)+t*t*(lift*.5f)) + Min(1,nick);
+                        int crest = high + bow + (int)Round(1.6*Sin(t*6+high)) + nick;
+                        int mouth = roll + (int)Round(1.4*Sin(t*5+high)+t*t*(lift*.46f)+t*2) + Min(1,nick);
                         int flare = Min(4,end);
                         crest = Min(crest+4-flare,mouth-3);
                         int toe = bottom - (int)Round(Abs(x-root)*.16) + (int)Round(Sin(x*.28));
@@ -67,7 +67,7 @@ namespace CavesOfOoo.Rendering
                             float f = (y-mouth)/(float)(toe-mouth);
                             // Unequal lengths. Gills bend inward in pairs,
                             // disappearing under the next lobe without a seam.
-                            float blade = (x-root+2*f*f)/(1-.58f*f);
+                            float blade = (x-root+2*f*f)/(1-.46f*f);
                             int k = (int)Floor(256+blade*1.3f);
                             int c = (k%11) switch
                             {
@@ -96,10 +96,11 @@ namespace CavesOfOoo.Rendering
                 }
                 if (cells==6)
                 {
-                    Lobe(44,52,32,14,24,65,42,8);
-                    Lobe(0,75,38,9,22,53,44,14);
-                    Lobe(51,43,20,26,32,56,44,5);
-                    Lobe(1,30,12,28,35,18,42,4);
+                    Lobe(41,55,35,17,25,64,42,8);
+                    Lobe(0,73,34,8,21,51,45,14);
+                    Lobe(55,41,28,25,33,59,44,6);
+                    Lobe(0,19,7,31,35,11,41,4);
+                    Lobe(4,27,10,24,30,21,44,7);
                 }
                 else
                 {

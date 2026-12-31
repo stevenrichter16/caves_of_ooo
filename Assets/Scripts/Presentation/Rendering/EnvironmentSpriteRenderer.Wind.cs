@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
         // Independent blue channel, outside the frond bits.
-        const byte BrineMargin = 128, WetFeet = 16;
+        const byte BrineMargin = 128, WetFeet = 16, FruitingLip = 12;
         static readonly int SaltToSand = Shader.PropertyToID("_SaltToSand");
         static readonly int WaterToSalt = Shader.PropertyToID("_WaterToSalt");
         static readonly int Sail = Shader.PropertyToID("_Sail");

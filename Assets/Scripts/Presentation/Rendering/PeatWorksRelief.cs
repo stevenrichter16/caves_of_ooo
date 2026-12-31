@@ -464,8 +464,9 @@ namespace CavesOfOoo.Rendering
                         // A shelf is anchored. It must not wave as a tree.
                         ForegroundBranch=At(gill);
                         BranchRow=-1;
-                        if (flat.Kind==FlatPixelGreyboxKind.Player || flat.Owner?.HasTag("Player")==true)
-                            BranchAlpha=.12f;
+                        // The shoulder of the lip stays intact as the
+                        // hood moves across a join (see FocusGrove).
+                        BranchAlpha=1;
                     }
                 }
                 var current=flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water

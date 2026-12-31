@@ -98,8 +98,8 @@ namespace CavesOfOoo.Rendering
             }
             else if((before.b&WetFeet)!=0 && lowLeaves && plants.g!=Covered+Rush && plants.g!=Covered+Shrub)
                 PutUpper(lowLeaves,pos,null,Color.white);
-            if (!ReferenceEquals(branchHere,null) && _peatWorks.BranchRow >= 0 && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
-                plants.b = (byte)(Crown + _peatWorks.BranchRow);
+            if (!ReferenceEquals(branchHere,null) && zone.GetCell(x,zoneY) is { IsVisible:true, Explored:true, IsInterior:false })
+                plants.b = _peatWorks.BranchRow < 0 ? FruitingLip : (byte)(Crown + _peatWorks.BranchRow);
             windDirty |= before.r != plants.r || before.g != plants.g || before.b != plants.b;
             if (leafBiome==BiomeType.Grovelands && _peatWorks?.HasElderSite==true)
             {

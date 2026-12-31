@@ -61,7 +61,7 @@ namespace CavesOfOoo.Rendering
                             int edge=h+6+tilt*j/3-arc/2;
                             int baseY=h+10+(radius-Abs(j))/2;
                             if (Abs(j)>=radius-1) baseY-=4;
-                            for(int k=apex;k<=baseY;k++)
+                            for(int k=Max(apex,top ? 1 : 0);k<=Min(baseY,foot ? 22 : 21);k++)
                             {
                                 int c=k<=apex || k==baseY || Abs(j)==radius ? line
                                     : k==apex+1 ? j<1 ? rose : cap
@@ -78,6 +78,13 @@ namespace CavesOfOoo.Rendering
                     {
                         Ear(8,6+n%3,7,n%2==0 ? 1 : -1);
                         if(n%3!=0) Ear(4,13,4,0);
+                    }
+                    else if (n>=6)
+                    {
+                        // A low bud and a bare fold of purple skin.
+                        Ear(n==6 ? 5 : 10,n==8 ? 4 : 8,n==8 ? 5 : 4,n==6 ? -1 : 1);
+                        Stroke(6,13,5,18,rind); Dot(6,15,rose);
+                        if (n==8) Ear(5,11,4,-1);
                     }
                     else if (n%3==0)
                     {
@@ -103,12 +110,30 @@ namespace CavesOfOoo.Rendering
                 for (int y = 0; y < H; ++y)
                 {
                     if (!top && y < 12 || !foot && y > 20) continue;
-                    int x = y < 3 || y > 20 ? 3 : y < 10 ? 4 : 2;
+                    int x = y < 3 || y > 20 ? 3 : (east ? 5 : 1);
                     Span(x,y,10,line);
                     Span(x+1,y,8,deep);
                     Span(x+1,y,2,rib);
                     Dot(x+4,y,fold);
                     Span(x+6,y,2,fold);
+                }
+
+                if (top)
+                {
+                    // Carry a small directed lip around a turn instead of
+                    // exposing a vertical run of post-like straight struts.
+                    int s = east ? 1 : -1, m=east ? 6 : 9;
+                    for(int j=-6;j<=6;++j)
+                    {
+                        int x=m+j;
+                        int y=4+j*s/3+(j*j)/9;
+                        Stroke(x,y,x-j/2,15,line,2);
+                        if (Abs(j)==6) continue;
+                        Dot(x,y+1,j<1 ? rose : cap);
+                        Dot(x,y+2,rind); Dot(x,y+3,rust);
+                        Dot(x,y+4,j<2 ? ivory : butter);
+                        Stroke(x,y+6,x-j/2,14,j%2==0 ? rib : fold);
+                    }
                 }
 
                 // Height at each joint is agreed by both original sockets.
@@ -129,7 +154,7 @@ namespace CavesOfOoo.Rendering
                     int inset = Max(0,4-end);
                     int toe = 20 - inset;
                     int dist = a-b;
-                    if (a == b && cross) toe -= (x < 4 ? 4-x : x > 12 ? x-12 : 0)/2;
+                    if (a == b && !foot) toe -= (x < 4 ? 4-x : x > 12 ? x-12 : 0)/2;
                     for (int y = lip; y <= toe; ++y)
                     {
                         // The outward pleats all narrow toward the same root.

@@ -62,7 +62,7 @@ namespace CavesOfOoo.Rendering
                 int count = x - start + 1;
                 if (count == 1)
                 {
-                    shelves[row+start] = (byte)(p.Roll(start,y,352) % 6);
+                    shelves[row+start] = (byte)(p.Roll(start,y,352) % 9);
                     continue;
                 }
                 bool leading = y == fan.y && fan.x >= start && fan.x <= x;
@@ -79,6 +79,14 @@ namespace CavesOfOoo.Rendering
                         ? p.Roll(start+next,y,349) < 43 ? 1 : 0
                         : Min(d, Abs(next - peak) <= 1 ? 2 : 1);
                     if (leading && d > 0 && next == peak) height = 2;
+                    else if (!leading && count<=4 && d>0)
+                    {
+                        // A newer arm curves into the hollow. Its opposite
+                        // side can be largely spent even over a short distance.
+                        int curl=p.Roll(start,y,351);
+                        height=curl<35 ? 0 : next==(curl%2==0 ? 1 : count-1)
+                            ? small ? 1 : 2 : curl<66 ? 0 : 1;
+                    }
                     shelves[row+start+j] = (byte)(grade * 3 + height);
                     grade = height;
                 }

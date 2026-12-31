@@ -278,6 +278,13 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
                 float kind = round(255 * dot(art, _Channel));
+                // The large oyster is rigid, even at its highest point.
+                // Only the visible player's moving feet give a local cut.
+                if (_Channel.b > 0 && kind == 12 && _FlatsRipple == 0)
+                {
+                    i.color.a *= GroveLowRoad(i.pixel,_Feet.xy,false);
+                    return CommonLitFragment(i,i.color);
+                }
                 // Three slices across the fan are consecutive. One bend
                 // runs across all six slices, pinned at the physical roots.
                 if (_FlatsRipple > 0 && (all(_Channel == 0) || _NearLeaves > 0))
