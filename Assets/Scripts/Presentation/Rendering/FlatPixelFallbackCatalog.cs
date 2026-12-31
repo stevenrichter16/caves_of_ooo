@@ -63,6 +63,7 @@ namespace CavesOfOoo.Rendering
         private readonly bool[] _hasInk = new bool[GlyphCount];
         private Texture2D _atlas;
         private bool _disposed;
+        internal bool HasAtlas => !_disposed && _atlas != null;
         internal Tile BackgroundTile => _disposed ? null : _tiles[BackgroundIndex];
 
         public FlatPixelFallbackCatalog() : this(CP437TilesetGenerator.GetAtlasTexture()) { }
@@ -97,7 +98,7 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
         {
             result = default;
-            if (_disposed || _atlas == null || !IsCurrentGraph(zone)) return false;
+            if (!HasAtlas || !IsCurrentGraph(zone)) return false;
             Cell cell = zone.GetCell(x, y);
             if (!CurrentCell(zone, cell) || cell.X != x || cell.Y != y || !cell.Explored) return false;
 
@@ -263,7 +264,7 @@ namespace CavesOfOoo.Rendering
             return glyph;
         }
 
-        private static Color ForegroundColor(RenderPart render)
+        internal static Color ForegroundColor(RenderPart render)
             => QudColorParser.Parse(AsciiWorldRenderPolicy.GetColorOrFallback(render, out _));
 
         private void BuildAtlas(Color32[] source)

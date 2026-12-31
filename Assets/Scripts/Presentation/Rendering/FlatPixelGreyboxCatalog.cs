@@ -1175,9 +1175,17 @@ namespace CavesOfOoo.Rendering
         }
 
         internal bool TryResolvePaint(Zone zone, int x, int y, in PaintArt catalogs, out FlatPixelGreyboxCell result)
+            => TryResolvePaint(zone,x,y,catalogs,out result,out _);
+
+        internal bool TryResolvePaint(Zone zone, int x, int y, in PaintArt catalogs,
+            out FlatPixelGreyboxCell result, out bool openBed)
         {
             bool paired = zone != null && catalogs.Zone == zone;
             result = default;
+            openBed = paired && !_disposed && catalogs.BeatingMaterials != null
+                && catalogs.BeatingMaterials == _beatingMaterialsArt && !IsAdmitted(zone)
+                && catalogs.BeatingMaterials.TryOpenBed(zone,x,y,_glyphFallback,out result);
+            if (openBed) return true;
             if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;

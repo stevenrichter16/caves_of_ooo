@@ -89,10 +89,22 @@ namespace CavesOfOoo.Rendering
             if (!sheet) CreateSheet();
             bool changed = false;
             ProjectShelter(current, shelter, false);
+            bool flats = FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
-                var kind = shelter[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), false);
+                var cell = current.GetCell(x,y);
+                Surface kind;
+                if (shelter[i] != 0) kind = Surface.Hidden;
+                else if (flats && Exposed(current,cell,false) &&
+                    FlatPixelBeatingMaterialsCatalog.LoneFloor(cell) is { } floor)
+                {
+                    // The single floor has no pool or hard material part.
+                    // Coatings can still change without replacing it.
+                    kind = current.TileState.HasCoating(x,y,"water") ? Surface.Water
+                        : floor.BlueprintName == "Sand" ? Surface.Sand : Surface.Ground;
+                }
+                else kind = Classify(current, cell, false);
                 if (surfaces[i] == kind) continue;
                 surfaces[i] = kind;
                 changed = true;

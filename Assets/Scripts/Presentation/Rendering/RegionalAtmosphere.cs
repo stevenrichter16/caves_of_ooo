@@ -202,8 +202,7 @@ namespace CavesOfOoo.Rendering
                     // No plant, active light, standing form or liquid can
                     // belong to a single ordinary dry floor. Still compare
                     // the real exposure and the remembered salt classification.
-                    bool plain = openDesert && deck==null && !vegetation.ShowsWater(current,slot)
-                        && FlatPixelBeatingMaterialsCatalog.LoneFloor(cell)!=null;
+                    bool plain = openDesert && deck==null && FlatPixelBeatingMaterialsCatalog.LoneFloor(cell)!=null;
                     var owner = plain ? null : reed ?? surface.GetTopVisibleObject();
                     // An exposed, visible flyer can cross the bright upper bank.
                     // Reuse the sky sample. A wingbeat never dirties this mask.

@@ -268,16 +268,47 @@ namespace CavesOfOoo.Rendering
             if (crust != null && substrate != null && substrate.BlueprintName != "Sand") return false;
             floor = crust ?? substrate;
             if (floor == null) return false;
-            int variation = VariantAt(x, y);
-            switch (floor.BlueprintName)
-            {
-                case "Sand": tile = materials == null ? null : materials[variation]; break;
-                case "SaltCrust": tile = materials == null ? null : materials[4 + variation]; break;
-                case "SandstoneFloor": tile = materials == null ? null : materials[12 + variation]; break;
-                case "RoadStone": tile = materials == null ? null : materials[32 + ((x + y) & 1)]; break;
-            }
+            tile = FloorTile(floor, x, y);
             if (tile != null) return true;
             floor = null; return false;
+        }
+
+        Tile FloorTile(Entity floor, int x, int y)
+        {
+            if (materials == null) return null;
+            int variation = VariantAt(x, y);
+            return floor.BlueprintName switch
+            {
+                "Sand" => materials[variation],
+                "SaltCrust" => materials[4 + variation],
+                "SandstoneFloor" => materials[12 + variation],
+                "RoadStone" => materials[32 + ((x + y) & 1)],
+                _ => null
+            };
+        }
+
+        // The lone dry floor replaces its glyph outright. Resolve that exact
+        // case without first building a discarded glyph, fixture and background.
+        // A second occupant, a new part (including tracks), a wet state, an
+        // old anchor or a missing atlas always returns to ordinary selection.
+        internal bool TryOpenBed(Zone zone, int x, int y, FlatPixelFallbackCatalog glyphs,
+            out FlatPixelGreyboxCell result)
+        {
+            result = default;
+            if (brineOnly || rootRocksOnly || glyphs != selector || !ReadyCell(zone,x,y,out var cell)
+                || cell.Level != WalkLevel.Ground || LoneFloor(cell) is not { } owner
+                || owner.SpatialZone != zone || zone.GetEntityCell(owner) != cell
+                || zone.TileState.Get(x,y) is { IsEmpty: false } || !selector.HasAtlas) return false;
+            var render = (RenderPart)owner.Parts[0];
+            if (!string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant)
+                || !GroundGlyph(owner,render)) return false;
+            var dry = FloorTile(owner,x,y);
+            if (!dry) return false;
+            var kind = owner.BlueprintName == "SandstoneFloor"
+                ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
+            result = new FlatPixelGreyboxCell(dry, null, Color.white, FlatPixelFallbackCatalog.ForegroundColor(render),
+                owner, FlatPixelGreyboxKind.Ground, kind, false, cell.BlocksMovement(), localGround: true);
+            return true;
         }
 
         /// <summary>Small sandstone-wall shade pilot: one disclosed dry sand or
@@ -588,6 +619,11 @@ namespace CavesOfOoo.Rendering
             else if (!PlainOwner(owner,out render,out var physics) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasTag("Vegetation")
                 || physics.Solid || !NoMaterialState(owner)) return false;
+            return GroundGlyph(owner,render);
+        }
+
+        static bool GroundGlyph(Entity owner, RenderPart render)
+        {
             if (render.RenderLayer != 0) return false;
             switch (owner.BlueprintName)
             {
