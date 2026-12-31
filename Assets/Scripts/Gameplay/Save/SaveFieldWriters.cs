@@ -7,6 +7,106 @@ namespace CavesOfOoo.Core
 {
     public static partial class SaveGraphSerializer
     {
+        // A Beating crossing saves every visited floor, including earlier
+        // regions. Reuse a block only during this capture, for a plain floor
+        // with the same three concrete data parts and the same ordered tags.
+        // IDs, entity tokens and owner order always go through the live writer.
+        internal sealed class TerrainBodies
+        {
+            static readonly bool supported = Plain(typeof(RenderPart), 13) && Plain(typeof(PhysicsPart), 9) &&
+                Plain(typeof(ExaminablePart), 1);
+            readonly Dictionary<(string blueprint, int? surface), Sample> samples = new();
+
+            static bool Plain(Type type, int fields)
+            {
+                // A new saved field, custom writer or nontrivial hook automatically
+                // restores the full path. The snapshot names every existing field.
+                var signature = new[] { typeof(SaveWriter) };
+                return !typeof(ISaveSerializable).IsAssignableFrom(type)
+                    && type.GetMethod(nameof(Part.OnBeforeSave), signature)?.DeclaringType == typeof(Part)
+                    && type.GetMethod(nameof(Part.OnAfterSave), signature)?.DeclaringType == typeof(Part)
+                    && GetSerializablePublicFields(type, null).Length == fields;
+            }
+
+            internal bool TryWrite(Entity owner, SaveWriter writer)
+            {
+                if (!supported || owner.BlueprintName is not { Length: > 0 and <= 128 } name ||
+                    owner.Parts.Count != 3 || owner.Tags is not { Count: <= 6 } || !owner.HasTag("Terrain") ||
+                    owner.Properties?.Count != 0 || owner.IntProperties is not { Count: <= 1 } || owner.Statistics.Count != 0 ||
+                    owner.Parts[0] is not RenderPart r || r.GetType() != typeof(RenderPart) ||
+                    !string.IsNullOrEmpty(r.VisualID) ||
+                    owner.Parts[1] is not PhysicsPart p || p.GetType() != typeof(PhysicsPart) ||
+                    p.InInventory != null || p.Equipped != null ||
+                    owner.Parts[2] is not ExaminablePart e || e.GetType() != typeof(ExaminablePart)) return false;
+                // The first floor visited often carries a site-specific skin.
+                // Keep it out of the plain-floor slot. A saved wear value is
+                // part of the key, including the distinction between 0 and absent.
+                int? surface = null;
+                foreach (var property in owner.IntProperties)
+                {
+                    if (property.Key != BeatingPassageBuilder.Surface) return false;
+                    surface = property.Value;
+                }
+                if (!samples.TryGetValue((name, surface), out var sample))
+                {
+                    if (samples.Count == 32 || e.Text is { Length: > 2048 }) return false;
+                    using var buffer = new MemoryStream();
+                    WriteEntityContents(owner, new SaveWriter(buffer));
+                    sample = buffer.Length <= 4096 ? new Sample(owner, r, p, e, buffer.ToArray()) : null;
+                    samples.Add((name, surface), sample);
+                }
+                if (sample == null || !sample.Matches(owner, r, p, e)) return false;
+                writer.WriteBytes(sample.Bytes);
+                return true;
+            }
+
+            sealed class Sample
+            {
+                internal readonly byte[] Bytes;
+                readonly KeyValuePair<string, string>[] tags;
+                readonly string display, glyph, color, background, variants, detail, tileColor, tile, visual, variant;
+                readonly EntityVisualFacing facing;
+                readonly int layer, weight, throwBase, height, intercept;
+                readonly bool visible, solid, takeable;
+                readonly string category, text;
+
+                internal Sample(Entity owner, RenderPart r, PhysicsPart p, ExaminablePart e, byte[] bytes)
+                {
+                    Bytes = bytes;
+                    tags = new KeyValuePair<string, string>[owner.Tags.Count];
+                    int i = 0;
+                    foreach (var pair in owner.Tags) tags[i++] = pair;
+                    display = r.DisplayName; glyph = r.RenderString; color = r.ColorString;
+                    background = r.BackgroundColor; variants = r.GlyphVariants; detail = r.DetailColor;
+                    tileColor = r.TileColor; tile = r.Tile; visual = r.VisualID; variant = r.VisualVariant;
+                    facing = r.VisualFacing; layer = r.RenderLayer; visible = r.Visible;
+                    solid = p.Solid; weight = p.Weight; takeable = p.Takeable; category = p.Category;
+                    throwBase = BitConverter.SingleToInt32Bits(p.ThrowBase);
+                    height = BitConverter.SingleToInt32Bits(p.ThrowHeight);
+                    intercept = p.ThrowIntercept; text = e.Text;
+                }
+
+                internal bool Matches(Entity owner, RenderPart r, PhysicsPart p, ExaminablePart e)
+                {
+                    if (tags.Length != owner.Tags.Count) return false;
+                    int i = 0;
+                    foreach (var pair in owner.Tags)
+                    {
+                        if (tags[i].Key != pair.Key || tags[i].Value != pair.Value) return false;
+                        i++;
+                    }
+                    return display == r.DisplayName && glyph == r.RenderString && color == r.ColorString &&
+                        background == r.BackgroundColor && variants == r.GlyphVariants && detail == r.DetailColor &&
+                        tileColor == r.TileColor && tile == r.Tile && visual == r.VisualID && variant == r.VisualVariant &&
+                        facing == r.VisualFacing && layer == r.RenderLayer && visible == r.Visible &&
+                        solid == p.Solid && weight == p.Weight && takeable == p.Takeable && category == p.Category &&
+                        throwBase == BitConverter.SingleToInt32Bits(p.ThrowBase) &&
+                        height == BitConverter.SingleToInt32Bits(p.ThrowHeight) &&
+                        intercept == p.ThrowIntercept && text == e.Text;
+                }
+            }
+        }
+
         private sealed class SerializableFieldWriter
         {
             internal readonly byte[] EncodedName;

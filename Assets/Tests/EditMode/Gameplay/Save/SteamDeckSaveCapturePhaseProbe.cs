@@ -197,8 +197,18 @@ namespace CavesOfOoo.Tests
                 state.World = SpreadRareEncounterPlan.BindForSave(state.ZoneManager, state.World);
                 state.World = SpreadWayhousePlan.BindForSave(state.ZoneManager, state.World);
                 state.World = SpreadExplorationPlan.BindForSave(state.ZoneManager, state.World);
+                state.World = PeatWorksMap.BindForSave(state.ZoneManager, state.World);
+                state.World = Bloodstain.BindForSave(state.ZoneManager, state.World);
+                HouseDramaRuntime.BindForSave(state.World, state.ZoneManager);
+                WorldClock.SaveCalendar(state.TurnManager, state.World ?? state.Player);
+                bool upper = false;
+                if (state.ZoneManager != null)
+                    foreach (var zone in state.ZoneManager.CachedZones.Values)
+                        if (zone.UpperLayout != null) { upper = true; break; }
                 row.bindingMs = phase.Elapsed.TotalMilliseconds; phase.Restart();
-                writer.WriteHeader(state.GameVersion); writer.WriteCheck("GameSession.Begin");
+                writer.WriteHeader(state.GameVersion, upper);
+                state.SaveVersion = writer.WireVersion;
+                writer.WriteCheck("GameSession.Begin");
                 writer.Write(state.SaveVersion); writer.WriteString(state.GameID); writer.WriteString(state.GameVersion);
                 writer.Write(state.WorldSeed); writer.WriteString(state.ActiveZoneID); writer.Write(state.SelectedHotbarSlot);
                 writer.WriteCheck("Player"); writer.WriteEntityReference(state.Player);

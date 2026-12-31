@@ -61,10 +61,16 @@ namespace CavesOfOoo.Core
         // Writer-local diagnostic arm for exact-byte/throughput comparison.
         // Gameplay uses the default cached writer path; no process-global mode.
         internal bool UseLegacyFieldWriters { get; set; }
+        internal readonly SaveGraphSerializer.TerrainBodies Terrain;
 
         public SaveWriter(Stream stream)
         {
             _writer = new BinaryWriter(stream);
+        }
+
+        internal SaveWriter(Stream stream, bool reuseTerrain) : this(stream)
+        {
+            if (reuseTerrain) Terrain = new SaveGraphSerializer.TerrainBodies();
         }
 
         public void WriteHeader(string gameVersion) => WriteHeader(gameVersion,false);
@@ -816,7 +822,7 @@ namespace CavesOfOoo.Core
             string metadataPath = GetMetadataPath(name, state.GameID);
             using (var stream = new MemoryStream())
             {
-                state.Save(new SaveWriter(stream));
+                state.Save(new SaveWriter(stream, BeatingCompositionPlan.IsWildernessZone(state.ActiveZoneID)));
                 string metadata = JsonUtility.ToJson(state.CreateInfo(), prettyPrint: true);
                 timer.Stop();
                 LastCaptureMilliseconds = timer.Elapsed.TotalMilliseconds;
@@ -1034,6 +1040,13 @@ namespace CavesOfOoo.Core
         {
             writer.WriteCheck("Entity.Begin");
             writer.WriteString(entity.ID);
+            if (writer.Terrain == null || writer.UseLegacyFieldWriters || !writer.Terrain.TryWrite(entity, writer))
+                WriteEntityContents(entity, writer);
+            writer.WriteCheck("Entity.End");
+        }
+
+        private static void WriteEntityContents(Entity entity, SaveWriter writer)
+        {
             writer.WriteString(entity.BlueprintName);
             WriteStringDictionary(entity.Tags, writer);
             WriteStringDictionary(entity.Properties, writer);
@@ -1049,7 +1062,6 @@ namespace CavesOfOoo.Core
             writer.Write(entity.Parts.Count);
             for (int i = 0; i < entity.Parts.Count; i++)
                 SavePart(entity.Parts[i], writer);
-            writer.WriteCheck("Entity.End");
         }
 
         public static void LoadEntityBody(Entity entity, SaveReader reader)
