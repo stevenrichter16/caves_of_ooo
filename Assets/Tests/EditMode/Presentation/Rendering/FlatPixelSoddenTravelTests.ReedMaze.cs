@@ -128,6 +128,21 @@ namespace CavesOfOoo.Tests
                     }
                     if (mask==0)
                     {
+                        // A standing traveler can cover columns 2 through
+                        // 13. Keep a little sky to either side of that pose.
+                        foreach (int edge in new[]{1,14})
+                        {
+                            bool flash=false;
+                            for(int y=0;y<24;y++)
+                            {
+                                int k=16*y+edge;
+                                var color=low[k];
+                                if (color.b>color.r+30 && color.g>color.r+20 &&
+                                    color.g>trace[k].g+40 && color.g>dry[k].g+40)
+                                    flash=true;
+                            }
+                            Assert.True(flash,$"Last brine hidden at {edge} in step {step}");
+                        }
                         foreach (var pixels in new[]{open,clay,damp})
                         for (int y=0;y<24;y++)
                         {

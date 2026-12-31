@@ -94,20 +94,24 @@ namespace CavesOfOoo.Rendering
                 int deep=dusk ? 0x132d47 : 0x233f59;
                 int pool=dusk ? 0x316d91 : 0x437e9c;
                 int sky=dusk ? 0x8fc9dc : 0xb7dedd;
-                // Spill into a low notch on the west. Keep a broad,
-                // broken flash even with the interaction outline off.
-                Span(3,9,4,deep);
-                Span(2,10,7,pool);
-                Span(1,11,10,pool);
-                Span(1,12,11,deep);
+                // The last water settles into an oblique fissure. Leave a
+                // broken horizontal glint by either boot and a pixel of
+                // grass between unconnected beds.
+                Span(8,9,4,deep);
+                Span(7,10,6,pool);
+                Span(5,11,9,pool);
+                Span(4,12,11,deep);
                 Span(3,13,10,pool);
-                Span(4,14,9,pool);
-                Span(6,15,6,deep);
-                Span(8,16,3,deep);
-                Span(2,11,5,sky); Dot(9,11,sky);
-                Span(5,12,6,pool);
-                Span(6,12,3,sky);
-                Span(9,14,3,sky); Dot(5,14,deep);
+                Span(2,14,8,pool);
+                Span(1,15,8,deep);
+                Span(1,16,6,pool);
+                Span(2,17,3,deep);
+                Span(11,11,4,sky);
+                Span(8,12,3,pool);
+                Span(5,13,4,sky);
+                Dot(9,13,deep);
+                Span(3,15,3,pool);
+                Span(1,16,4,sky);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same
