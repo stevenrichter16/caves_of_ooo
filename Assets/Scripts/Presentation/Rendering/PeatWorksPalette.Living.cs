@@ -21,8 +21,8 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            // The spine holds its S bend. The ribs open in two unequal
-            // arcs. The smallest growth lifts after the lip, then rests.
+            // The spine holds its S bend. The cap opens before
+            // the greeting. Hold eye contact through the lift.
             void Hear(int pose, bool wet, bool holding)
             {
                 if (!wet) Shadow();
@@ -30,23 +30,25 @@ namespace CavesOfOoo.Rendering
                 Figure(pose switch { 0 or 7 => Hush, 2 or 3 or 4 => Chorus, _ => Answer });
                 if (pose is 3 or 4)
                 {
-                    // A single soft vowel, without turning the face
-                    // into the kind of open jaw the lash might have.
-                    Dot(5,9,LivingInk('a'));
-                    Dot(6,9,LivingInk('a'));
-                    Dot(7,3,LivingInk('g'));
-                    if (pose==4) Dot(8,3,LivingInk('p'));
-                }
-                if (pose is 5 or 6)
-                {
-                    Dot(11,1,LivingInk('t'));
-                    Dot(13,2,LivingInk('p'));
-                    if (pose==5)
+                    Dot(10,2,LivingInk('p'));
+                    Dot(11,3,LivingInk('i'));
+                    if (pose==4)
                     {
-                        Dot(3,7,LivingInk('a'));
-                        Dot(7,7,LivingInk('a'));
+                        Dot(12,1,LivingInk('p'));
+                        Dot(13,1,LivingInk('q'));
                     }
                 }
+                if (pose==5)
+                {
+                    Dot(13,0,LivingInk('q'));
+                    Dot(12,2,LivingInk('j'));
+                }
+                if (pose==6)
+                {
+                    Dot(4,6,LivingInk('a'));
+                    Dot(8,6,LivingInk('a'));
+                }
+                if (pose==7) Dot(13,1,LivingInk('q'));
                 if (holding)
                 {
                     bool lift=pose is 3 or 4 or 5;
@@ -144,9 +146,9 @@ namespace CavesOfOoo.Rendering
                 "...#vgtb#.cbh#.."+
                 "....#ppa#..#uv#."+
                 "....#eb#...#uc#."+
-                "....eghb#..#ec#."+
-                "...#pu#va#.#bav#"+
-                "...#cu.#ec.#a.#a"+
+                "....eghb#..#gv#."+
+                "...#pu#va#.#hcv#"+
+                "...#wu.#ec.#a.#a"+
                 "...av#.#cu#.#.#."+
                 "..#ev...#h#...#."+
                 "..#v#..#av#....."+
@@ -156,77 +158,77 @@ namespace CavesOfOoo.Rendering
                 "..###...........";
 
             const string Rooted=
-                ".......#qjkkz#.."+
-                ".......pkkzz#..."+
-                ".......pqkz#...."+
-                "......#qjkz#...."+
-                "......qjkz#....."+
-                "....#jkkz#pqq#.."+
-                "....#jkkzjk##p#."+
-                "....#qkzjk#..k#."+
-                "...#pjkkz#...#.."+
-                "..kjjzkzkjz#...."+
-                ".#kzk##z##zk#..."+
-                "..##......##....";
+                "......#qpipjz#.."+
+                "......#pjkjpjk#."+
+                ".....#jkzkzpqk#."+
+                ".....#kjzz#pjz#."+
+                "....#kjpkkpjz#.."+
+                ".....#jkkpqz#..."+
+                ".....#pkkz##j#.."+
+                "....#pjkz#..#q#."+
+                "....#ijkz##..q#."+
+                "...#jkjzjkj###.."+
+                "..kkjz#z#jkzz..."+
+                "...##.....##....";
 
             const string Held=
-                "....#."+
-                ".#ix#."+
-                "q#eeqi"+
-                "pippj#"+
-                ".#jkkj";
+                "..#i#."+
+                "q#pge#"+
+                "jkirqp"+
+                ".jipij"+
+                "..#kkj";
 
             const string Resting=
                 "......"+
                 "......"+
                 "......"+
-                "......"+
-                "...#p#"+
-                "...#jq"+
-                "....#p"+
-                "....##";
+                "..#jiq"+
+                "..#jkk"+
+                "...##p"+
+                ".....#"+
+                "......";
 
             const string Hush=
-                "..........#ip..."+
-                ".....####.##e#.."+
-                "....#ipgepi.ep#."+
-                "...#pcegppq#..e."+
-                "..#gcchrrpjppke."+
-                "...ippipp#eqqke."+
-                "..#accbbapcrjz#."+
-                "..#aa##aacbpkz#."+
-                "..#i###iacbpkz#."+
-                "...#pcecbkqpkj#."+
-                "....#pp##iqpjz#."+
-                ".....##.#qojkz#.";
+                "................"+
+                "......##....ip#."+
+                ".....#gpig#.#kt."+
+                "...#pgggrrpqpe#."+
+                "..#pprecrrrpej#."+
+                ".#ipippqppjjpk#."+
+                "..#aba##baqpkz#."+
+                "..#aiaa#iaepkz#."+
+                "..#aiaa#iacqjz#."+
+                "..#bcbcbbazjk#.."+
+                "...#pipiq#qkz#.."+
+                "....##qpipjk#...";
 
             const string Answer=
-                ".....####..#pi.."+
-                "....#ipgp#pi#e#."+
-                "...#prggpep#.t#."+
-                "..#pcehregpqqke."+
-                ".#ggprrrcpgpjte."+
-                ".#ppippipegrkz#."+
-                "..#cbabeecckjz#."+
-                "..#iaa#ieepjkz#."+
-                "..#iaa#iebapjz#."+
-                "...#pcpcaaqkkj#."+
-                "....#pp##iqpjz#."+
-                ".....##.#qojkz#.";
+                ".............p#."+
+                ".....#ppig#.iqe."+
+                "...#pgrrjgipp#e."+
+                "..#iprrccgkjqke."+
+                ".#ippiippppkjt#."+
+                "..#acb##aa#kjz#."+
+                "..#aiaa#iaeqjz#."+
+                "..#aiaa#iaepjz#."+
+                "..#bccaabbzqjz#."+
+                "...#pqpepcjkk#.."+
+                "....#ipqjipkz#.."+
+                ".....#qpipjk#...";
 
             const string Chorus=
-                "....#ipp#...#i#."+
-                "...#pgrrip#.qpe#"+
-                "..#pgcegrpip#.p#"+
-                ".#pgrchhrgrjp#e#"+
-                ".igpgcccepgpjjke"+
-                ".#piipppiepgjkp#"+
-                "..#cbbbcceccqjz#"+
-                "..#iaa#iehcrkjz#"+
-                "..#iaa#iebcpkz#."+
-                "...#pcaeaqqpkj#."+
-                "....#pp##iqpjz#."+
-                ".....##.#qojkz#.";
+                ".....#piip..#i.."+
+                "....#pgrrip#jp#."+
+                "..#pggrrcgip.kp."+
+                ".#igrphregrqpke#"+
+                "#piiippqipijkjt#"+
+                ".#acb##abaekjjz#"+
+                "..#aiaa#iaeqpjz#"+
+                "..#aiaa#iaepkkz#"+
+                "..#bcbabbazqjk#."+
+                "...#ppccpcjkkz#."+
+                "....#pipqipkz#.."+
+                ".....#qpipjk#...";
         }
     }
 }
