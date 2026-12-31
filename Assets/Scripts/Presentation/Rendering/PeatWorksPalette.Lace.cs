@@ -13,8 +13,6 @@ namespace CavesOfOoo.Rendering
                 for (int v = 0; v < CourseCount; ++v)
                 {
                     Start(TendedBed + CourseCount * mask + v, 119 + v);
-                    // Keep the old ground joint and the low curve of the bed.
-                    ReturnedSoil(mask, v is 7 or 11 or 12 ? 7 : v is 5 or 6 ? 5 : 2);
                     Course(mask, v);
                     // End columns are the joint, even under a cuff. Restore
                     // them from the approved soil slice of the same mask.
@@ -41,24 +39,57 @@ namespace CavesOfOoo.Rendering
                 int flax = dusk ? 0xc8b492 : 0xf4db9b;
                 int twine = dusk ? 0x908067 : 0xc19c6a;
 
+                // Carve two low furrows into the strip. There are no end
+                // walls inside a run. Give an exposed end a narrowing heel.
+                int mud = dusk ? 0x4c3433 : 0x56392f;
+                bool fallow = v is 5 or 7 or 11 or 12;
+                for (int x=1; x<W-1; ++x)
+                {
+                    int heel = Max((joins&1)==0 ? 5-x : 0,(joins&2)==0 ? x-10 : 0);
+                    int dy = Max(0,heel);
+                    int furrow = (v+x/6)%4;
+                    for (int y=11+dy; y<=22-dy; ++y)
+                    {
+                        int c = y==11+dy || y==22-dy ? 0x51432d
+                            : y<14 || y==21-dy ? mud
+                            : y==16 || y==19 && furrow!=0 ? wet
+                            : y==17 && v<5 ? 0x78402e
+                            : fallow ? dusk ? 0x28212b : 0x33272a : soil;
+                        Dot(x,y,c,c==0x51432d ? (byte)126 : (byte)245);
+                    }
+                    if (dy==0 && (x+3*v)%11==0)
+                    {
+                        Dot(x,19,0x795036); Dot(x+1,19,mud);
+                        if(!fallow) Dot(x,20,0x644336);
+                    }
+                    if (dy==0 && fallow && (x+v)%6<3) Dot(x,21,0x4e4d32);
+                }
+
                 // The straw lies across several portions. A slack course
                 // dips to the continuous earthen seam instead of repeating
                 // one raised bundle on every square.
-                bool fallow = v is 5 or 7 or 11 or 12;
                 int left = (joins&1)==0 ? 4 : 1, right = (joins&2)==0 ? 11 : 14;
                 for (int x=left; x<=right; ++x)
                 {
-                    int k=Min(x-left,right-x);
+                    int k=Min((joins&1)==0 ? x-left : 8,(joins&2)==0 ? right-x : 8);
                     int crest = v switch
                     {
                         0 => x/6, 13 => 1-x/7, 14 => (x+2)/8,
                         2 or 4 or 15 => x<6 ? 1 : 0, _=>2
                     };
-                    int y = 11 + crest + Max(0,2-k);
+                    int y = 12 + crest + Max(0,2-k);
                     int s = fallow ? stem : v==15 ? soil : v is 3 or 6 ? twine : ochre;
                     Dot(x,y,s);
                     Dot(x,y+1,fallow ? soil : turned);
                     if (k>1 && (x+v)%5!=1) Dot(x,y+2,wet);
+                    // Converging fibers follow the fold, never a tile center.
+                    if (!fallow && k>1 && v!=15 && v!=1 && x>=1 && x<=14)
+                    {
+                        Dot(x,y-1,turned);
+                        if (v==13 && x<11 || v==2 && x>3) Dot(x,y-2,ochre);
+                        if (v==0 && x>6) Dot(x,10,straw);
+                        if (v==14 && x<6) Dot(x,11,straw);
+                    }
                     if (v is 0 or 2 or 13 or 14)
                     {
                         int strand = y+2+((x+v)/6)%2;
@@ -67,16 +98,21 @@ namespace CavesOfOoo.Rendering
                     }
                     if (v==12 && k>0) Span(x,y-2,1,0x485638);
                 }
-                if (v==0 || v==2)
+                if (v==0)
                 {
-                    Stroke(3,13,10,9,turned,2); Stroke(3,12,9,9,ochre,2);
-                    Span(8,9,3,straw);
-                    if (v==2) { Stroke(7,14,12,11,turned); Dot(11,11,ochre); }
+                    Stroke(2,14,10,12,turned,2);
+                    Span(10,12,5,ochre); Dot(6,12,straw);
+                    Stroke(8,14,13,17,soil);
+                }
+                if (v==2)
+                {
+                    Span(2,12,6,turned); Span(4,12,7,ochre);
+                    Stroke(9,11,12,9,ochre); Span(12,9,2,straw);
                 }
                 if (v==13)
                 {
                     Stroke(4,14,7,10,turned,2); Stroke(4,13,7,10,twine);
-                    Stroke(7,10,12,11,ochre); Span(10,11,3,straw);
+                    Stroke(7,10,12,11,ochre); Span(2,12,4,straw);
                     Span(3,16,6,wet); Span(9,15,3,soil);
                 }
                 if (v==14 || v==15)
@@ -89,8 +125,8 @@ namespace CavesOfOoo.Rendering
                 }
                 if (v==4)
                 {
-                    Stroke(4,11,10,8,ochre,2); Stroke(3,10,10,8,straw);
-                    Stroke(7,9,9,15,soil,2); Stroke(7,10,9,14,twine);
+                    Stroke(4,12,12,11,ochre,2); Stroke(1,11,8,10,straw);
+                    Stroke(6,10,8,15,soil,2); Stroke(6,11,8,14,twine);
                     Dot(8,12,flax); Span(10,16,3,soil);
                 }
                 if (v == 1)
