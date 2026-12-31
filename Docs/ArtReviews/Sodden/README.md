@@ -2,19 +2,19 @@
 
 **In production.** At normal zoom the gold hood and any threat should read first against reflected sky. A dry toe of land, a slower wet alternative and the two landings must remain distinct, even in rain and at night. An image in water must never look like a deck, another actor, a second pickup or a promise of shelter.
 
-Started 2026-12-31 06:14 UTC from freshly fetched `origin/main` at `4f9c229644499b7bf61fd01fca218b4ebb0461dd`, identical to the new worktree HEAD. Local branch `feature/sodden-visual-overhaul` in `/Users/steven/caves-of-ooo-sodden`. No publication or merge. Disposable Unity 6000.3.4f1 clone `sodden-1231-unity`, separate product and saves. Development footage uses full visibility in the recorder only. Production fog, remembered terrain and hidden actors require separate regression checks.
+Started 2026-12-31 06:14 UTC from freshly fetched `origin/main` at `4f9c229644499b7bf61fd01fca218b4ebb0461dd`, identical to the new worktree HEAD. Local branch `feature/sodden-visual-overhaul` in `/Users/steven/caves-of-ooo-sodden`. Pushed to [the feature branch](https://github.com/stevenrichter16/caves_of_ooo/tree/feature/sodden-visual-overhaul) at the author’s request. No merge. Disposable Unity 6000.3.4f1 clone `sodden-1231-unity`, separate product and saves. Development footage uses full visibility in the recorder only. Production fog, remembered terrain and hidden actors require separate regression checks.
 
 | Scope | Read to test | State |
 |---|---|---|
-| Reed Maze, 14,2 | blind bend, long water, dry threading | first walk replayed |
-| Drowned Copse, 15,2 | fork, gap, broken reflection | pilot replayed |
-| Peat Cuts, 16,2 | cut face, interrupted work, aprons | first walk replayed |
-| Bog Face, 17,2 | high lip, exposed climb, low way around | first walk replayed |
-| Causeway, 18,2 | dry boards, wading beneath, breach | pilot replayed |
-| Open Mire, 19,2 | scale and silence in the sky | pilot replayed |
-| Boundaries | east and back, both sides of each seam, off-center returns | baseline 30 of 30 |
-| District and neighbors | 15–17,7, Ledger, Spivenor, Quiet’s Door, Spread | safeguards pending |
-| Shared systems | water state, illumination, weather, motion, incremental paint, frame pacing | first profile complete |
+| Reed Maze, 14,2 | blind bend, long water, dry threading | Staggered banks and moving rush tips. Rain and the divided channels at 13,1 replayed. |
+| Drowned Copse, 15,2 | fork, gap, broken reflection | Split boles, submerged shadows and visits to the saw floor. Checked a felled tree after reload. |
+| Peat Cuts, 16,2 | cut face, interrupted work, aprons | Dark wet cuts with a higher exposed seam and scuffed boards. Collected timber and reopened a gap. |
+| Bog Face, 17,2 | high lip, exposed climb, low way around | Worked the upper mat by day and night, saw the empty basket after reload, came down the far flight. |
+| Causeway, 18,2 | dry boards, wading beneath, breach | Front and lateral flights, moving clearance, fight, broken board and legacy save replayed. |
+| Open Mire, 19,2 | scale and silence in the sky | Matched long reflections, a body breaking the surface and real withdrawals down to the last flask. |
+| Boundaries | east and back, both sides of each seam, off-center returns | Baseline 30 of 30. Continuous round trip 804 moves in each revision at Pass 21. Repeat at handoff. |
+| District and neighbors | 15–17,7, Ledger, Spivenor, Quiet’s Door, Spread | Paid gate, bypass, stock, repairs and both rootway outcomes replayed. Repeat shared rendering checks at handoff. |
+| Shared systems | water state, illumination, weather, motion, incremental paint, frame pacing | Matched 244 incremental steps against full painting at Pass 37. Cost of synchronized turns still under study. |
 
 Record independent first reads separately from informed self-review. Only the user can approve a candidate.
 
@@ -450,3 +450,33 @@ Next — pick out the wet edge of the upper peat and the drying mat without ligh
 * Independent observation on standalone d6b5bf5ce, never a timed player. The thread allocation meter read zero even for 16,384 retained 64-byte arrays. In 11 control batches without collection both managed heap counters grew by 1.71 to 1.87 MB. Discarded one control during collection. Across 15–17,7, nine warmed batches of 16,384 authority calls each were all successful with no collection or measured growth in either heap counter. These coarse readings cannot establish zero allocations. Preserve the three inconclusives.
 
 Next — look for repeated work in wet turns and the light comparison. Keep the counter, stock and clock regressions in the release checks. The author requested publication on the feature branch. First push verified at d6b5bf5ce. No merge.
+
+### Passes 38–39 · held for independent review
+
+Performance work paused at 901e4fc1a. Preserved all eight modified files in a private local checkpoint (83128b26b), plus separate diffs of the sight and walking experiments. Removed those experiments from the release candidate before applying the supplied rendering tests. Exclude high37/open38-1 and the associated open38 aggregate. The reviewer ran Unity during this sample. Discard any provisional timing conclusions from that set.
+
+Next — reproduce all four failures and passing controls on the pushed code. At normal zoom the player must see the actual HP loss above or below the fight, a split board on impact, the same twilight on the whole high road, and a rooted reed underfoot with its shade intact. A narrow mineral pool must look like shallow water a boot could enter. Keep the reflected sky, approved silhouettes and motion, input timing and production sight rules.
+
+### Pass 40 · independent report on 901e4fc1a
+
+Using the untouched supplied reproduction patch in the isolated EditMode project, review40 repeated the four reported failures. The four reported controls passed. With added controls on unchanged game code, controls40 had ten passes and ten failures. The same projection failed on all three fen walkway types. Both directions of twilight failed in brine. In the first correction the shadow still failed after a break in sight, and reeds40a failed both first-painted occupants.
+
+* The compact number starts two rows north of a raised body. Use that row and the intervening row to choose the clear side. Only count displayed actors with their own layer disclosed. The original lane and collision checks still apply. A completely blocked fight keeps the log.
+* Both ends of a stringer use damage bands. Tell the renderer whenever a surviving Duckboard changes band. In the 20 HP test, 19 strikes cover every band and leave paints unchanged while the band holds steady. Board damage and destruction checks passed 87/87.
+* A submitted ground pool can already have advanced the palette. Give the upper floor its own last applied lighting step. Check the remote span after dusk 6040 → 6050 and dawn 11950 → 11960 against forced repaint, with and without brine.
+* Resolve the living stand before submitting its shore marker. On load and after sight returns, require a visible, current, native reed under the visitor. Reject a removed, hidden, disguised or ambiguous plant. Confirm the drawn tile, leaf shading and identity. No guesses from the last-seen terrain.
+
+The corrected trial e02e1bdd0 passed review40e (46/46), then expanded40 (734 passed, zero failures, one skip out of 735). WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks skipped because the allocation counter missed its positive control. No zero-allocation claim.
+
+[Controlled Metal scenes](../../../Tools/FrameStudy/Sodden/Review/marks.tsv) at 1920×1080, seed 65, default camera. The combat fixture positions a Bandfrog one square north on the actual deck and calls a real melee attack. Both builds lose 3 and 4 health. The correction shows both receipts. The wood fixture calls structural damage directly, with no swing animation or extra dirty call. The span cases add a brine pool under the traveler in an empty patch beside the causeway. The reed walk uses the natural stand at (24,14). All five ordinary-fog traces match, including the camera. The design captures also match for 2,210 paired frames of 60 Hz footage with audio. The corrected normal and forced renderers agree exactly across 86 Metal image pairs, including the UI, at 884 logged frames and 76 inputs. Capture speed is independent of runtime performance.
+
+Independent AI motion review confirmed the new plank cracks at frames 85 and 265, a hundred frames before the reference redraw in each case. The two reed clips looked alike at normal size. The changed shadow is local and subtle. On the stair the two values and status were legible but appeared attached to the timber below the traveler. Next, narrow that gap while respecting the other level. Compare six pool silhouettes at the same bend before deciding how to paint the salt.
+
+### Pass 41 · distance from the lifted feet
+
+In 2a3ff632f reserve the original rows, then raise the below-deck group by one tile if every additional square is disclosed, unoccupied and free of other readouts and landmarks. The first number now sits just below the feet. The original movement timing, grouping and visual design remain intact. Check the gap against both a hidden lower lane and a visible wader. A fourth case showed that the word moved back down when both numbers expired. Added that check, then let the status keep the same clearance on its own. See the successive frames 365, 388 and 410 of north. The contact at frame 365 removes the same seven HP.
+
+* Four unsuccessful pointer placement checks in number41a. Initial revision 92/92 in numbers41b, one failure of two in guard41. Corrected deck41c matched 364, passed 363 with only the allocation-control skip. All original regressions and controls passed.
+* Reviewed all five fog-enabled comparisons and paired 60 Hz clips with the closer stack. Same camera records and player actions for 2,210 frames. [The verifier](../../../Tools/FrameStudy/Sodden/Review/verify.py) also checks a fresh design take on the reviewed build. An exploratory take with two additional combat commands failed the facing comparison as expected and is excluded. Candidate incremental and forced painting again agree exactly at 86/86 images.
+
+Next — keep these scenes for the combined gate. Compare the narrow mineral pool by shape, surface movement and actual supply. The optimization experiments remain held.

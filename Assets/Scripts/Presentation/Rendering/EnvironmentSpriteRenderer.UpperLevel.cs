@@ -29,6 +29,7 @@ namespace CavesOfOoo.Rendering
         private static readonly int BankFeet=Shader.PropertyToID("_Feet");
         private static readonly int WetShelf=Shader.PropertyToID("_WetShelf");
         private float shelfLight;
+        private int upperLightStep = -1;
         private static readonly int CourtFog=Shader.PropertyToID("_CourtFog");
 
         // Structural owners and actors can share a cell. Sort local building
@@ -167,6 +168,7 @@ namespace CavesOfOoo.Rendering
             upperArt?.Dispose();
             upperArt=null;
             cutaway=false;
+            upperLightStep=-1;
             upperZone=null;
         }
 
@@ -183,7 +185,15 @@ namespace CavesOfOoo.Rendering
             var player=_flatStateOwner?.PlayerEntity;
             if (!fenBridge && player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
-            float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
+            // A pool can advance the ground palette before this pass.
+            // The deck owns its per-tile tints, including distant spans.
+            int step=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+            if (upperLightStep!=step)
+            {
+                dirty=null;
+                upperLightStep=step;
+            }
+            float night=step/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,upperArt.Desert ? BeatingRelief.Night : new Color(.40f,.51f,.65f),night);
             PaintCascade(sky);
             // Marsh night is cool teal. Match the lower turf without

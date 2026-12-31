@@ -50,6 +50,21 @@ namespace CavesOfOoo.Rendering
 
         private int reedDrift=-1;
 
+        // On load or sight recovery there may be no previously painted stand.
+        // The walker is disclosed by PaintStand. Recheck the living plant,
+        // including its native appearance, independently of that walker.
+        internal static Entity ReedUnderfoot(Zone zone, Cell cell)
+        {
+            Entity reed=null;
+            foreach (var owner in cell.Objects)
+            {
+                if (owner.BlueprintName!="Reeds" || !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out _)) continue;
+                if (reed!=null || !Native(zone,cell.X,cell.Y,owner) || WovenWall(zone,cell.X,cell.Y,owner)!=null) return null;
+                reed=owner;
+            }
+            return reed;
+        }
+
         internal Tile ReedTile(Zone zone, Entity plant, int x, int y)
         {
             int nursery=-1;

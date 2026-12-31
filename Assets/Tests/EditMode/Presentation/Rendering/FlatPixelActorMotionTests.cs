@@ -14,6 +14,80 @@ namespace CavesOfOoo.Tests
 {
     public sealed class FlatPixelActorMotionTests
     {
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SoddenBranchReviewDeckHit(bool attacked)
+            => DeckLoss("Overworld.18.2.0","HasCauseway",attacked ? "north" : "empty",attacked ? 10 : 7);
+
+        [TestCase("Overworld.18.2.0","HasCauseway","hidden",7)]
+        [TestCase("Overworld.18.2.0","HasCauseway","unseen",7)]
+        [TestCase("Overworld.18.2.0","HasCauseway","both",-1)]
+        [TestCase("Overworld.18.2.0","HasCauseway","below",7)]
+        [TestCase("Overworld.18.2.0","HasCauseway","behind",10)]
+        [TestCase("Overworld.18.2.0","HasCauseway","under",10)]
+        [TestCase("Overworld.18.2.0","HasCauseway","dark",10)]
+        [TestCase("Overworld.15.2.0","HasCopseWalk","north",10)]
+        [TestCase("Overworld.17.2.0","HasPeatRim","north",10)]
+        public void SoddenBranchReviewDeckProjection(string address,string flag,string occupants,int expectedRow)
+            => DeckLoss(address,flag,occupants,expectedRow);
+
+        private static void DeckLoss(string address,string flag,string occupants,int expectedRow)
+        {
+            using var f=new Fixture(map:address);
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(9,9,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(10,9,UpperSupport.Span));
+            Assert.True(plan.TryAddSurface(10,8,UpperSupport.Span));
+            Assert.True(plan.TryAddStair(8,9,9,9));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            typeof(Zone).GetProperty(flag).SetValue(f.Zone,true);
+            foreach (var c in f.Zone.UpperCells) c.Explored=c.IsVisible=true;
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Frame(); f.Tick(.45f);
+            var attacker=Actor("opponent","MarlbackScrabbler");
+            bool attacked=occupants is not ("empty" or "below");
+            bool visible=occupants is not ("hidden" or "unseen");
+            if (attacked) Assert.True(f.Zone.AddEntity(attacker,10,8,WalkLevel.Upper));
+            if (occupants is "both" or "below")
+                Assert.True(f.Zone.AddEntity(Actor("bystander","MarlbackScrabbler"),10,10));
+            if (occupants=="under")
+                Assert.True(f.Zone.AddEntity(Actor("wading","MarlbackScrabbler"),10,9));
+            if (occupants=="dark") f.Zone.GetCell(10,9).IsVisible=false;
+            if (occupants=="hidden") attacker.GetPart<RenderPart>().Visible=false;
+            if (occupants=="unseen") f.Zone.GetCell(10,8,WalkLevel.Upper).IsVisible=false;
+            if (occupants=="behind") f.Zone.GetCell(10,8).IsVisible=false;
+            f.Renderer.MarkDirty();f.Frame(); f.Tick(.45f); f.ClearReadouts();
+            Assert.True(AsciiFxBus.CanShowEventText(f.Zone,f.Actor));
+            if(attacked) Assert.AreEqual(visible,AsciiFxBus.CanShowEventText(f.Zone,attacker));
+            Assert.AreEqual(1,CombatSystem.ApplyDamageAndGetAmount(f.Actor,new Damage(1),attacked?attacker:null,f.Zone,"bog mire"));
+            Assert.AreEqual(19,f.Actor.GetStatValue("Hitpoints"));
+            f.Frame();
+            f.ReadoutFrame();
+            int count=expectedRow<0?0:1;
+            Assert.AreEqual(count,f.Readouts.ActiveNumberCount,"Visible readout, attacker north="+attacked);
+            Assert.AreEqual(count,f.GlyphPositions('1').Count,"Number drawn, attacker north="+attacked);
+            if (count==0) return;
+            Assert.AreEqual(new Vector2Int(10,expectedRow),f.GlyphPositions('1').Single());
+            var position=new Vector3Int(10,Zone.Height-1-expectedRow,0);
+            bool lifted=expectedRow==10 && occupants is not ("under" or "dark");
+            Assert.AreEqual(lifted ? 1.5f : 0f,f.FxTiles.GetTransformMatrix(position).m13,"Pointer stays near the raised feet when clear");
+            Assert.AreEqual(lifted,f.Readouts.HasReadoutAt(f.Zone,10,9));
+            if (occupants!="north" || flag!="HasCauseway") return;
+            AsciiFxBus.EmitFloatingNumber(f.Zone,f.Actor,4,"&R");
+            AsciiFxBus.EmitEventText(f.Zone,f.Actor,"Guard","&R");
+            f.ReadoutFrame();
+            Assert.AreEqual(2,f.Readouts.ActiveNumberCount);
+            var word=f.GlyphPositions('G').Single();
+            var label=new Vector3Int(word.x,Zone.Height-1-word.y,0);
+            Assert.AreEqual(1.5f,f.FxTiles.GetTransformMatrix(label).m13);
+            f.Readouts.Update(0,.72f);
+            Assert.Zero(f.Readouts.ActiveNumberCount);
+            Assert.AreEqual(word,f.GlyphPositions('G').Single());
+            Assert.AreEqual(1.5f,f.FxTiles.GetTransformMatrix(label).m13,"Status stays put after both numbers expire");
+        }
+
         const float Plant = .120f, Settle = .072f;
         const float StrideSeconds = Plant + Settle;
         const float BoundSeconds = .160f;

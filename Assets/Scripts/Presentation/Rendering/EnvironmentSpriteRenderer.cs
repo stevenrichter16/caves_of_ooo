@@ -1714,7 +1714,7 @@ namespace CavesOfOoo.Rendering
                 ResolveCell(zone, zx, zy, pos);
             }
             _reuseSurfaceLayers = false;
-            PaintUpperFloor(shifted ? null : _incrScratch);
+            PaintUpperFloor(_incrScratch);
             PresentElders();
             _activeFog?.Present(zone,_incrScratch);
         }

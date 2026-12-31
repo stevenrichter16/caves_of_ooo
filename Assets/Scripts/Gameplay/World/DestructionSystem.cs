@@ -122,11 +122,13 @@ namespace CavesOfOoo.Core
                     if (BuildingBlocks.Wear(part.HP,part.MaxHP)!=BuildingBlocks.Wear((long)part.HP+applied,part.MaxHP))
                         ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target),"Building block damage");
                 }
-                else if (target.BlueprintName=="Duckboard" && zone?.HasCauseway==true)
+                else if (target.BlueprintName=="Duckboard")
                 {
+                    // Both Causeway aprons and Peat Cuts stringers show wear.
+                    // The visible joins decide which frame uses the band.
                     if (DestructiblePart.DamageBand(part.HP,part.MaxHP)
                         !=DestructiblePart.DamageBand((long)part.HP+applied,part.MaxHP))
-                        ZoneRenderHooks.MarkCellDirty(zone.GetEntityCell(target),"Causeway apron damage");
+                        ZoneRenderHooks.MarkCellDirty(zone?.GetEntityCell(target),"Duckboard damage");
                 }
                 else if (target.BlueprintName is "Hedge" or "OverwritWaymarker" or "OverwritPilgrimBench")
                 {

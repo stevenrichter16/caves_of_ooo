@@ -453,21 +453,26 @@ namespace CavesOfOoo.Rendering
                 // A stair raises the hood into the next row before the level
                 // changes. Reserve that row for the body, including old
                 // receipts still following it. Keep the pointer on its owner.
-                text.Raised=ArchwayArt.FootHeight(cell)>0 &&
-                    (AsciiFxBus.FenDeck(_currentZone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone));
+                bool raisedTerrain=AsciiFxBus.FenDeck(_currentZone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone);
+                text.Raised=raisedTerrain && ArchwayArt.FootHeight(cell)>0;
                 text.RecipientX=cell.X;
                 // A held knockback receipt can have a new landing cell.
                 // Its original visibility gate still applies to every frame.
                 if (text.Held && cell != text.OriginCell && SkillReadoutBelow?.Invoke(text.Anchor, cell) == true)
                     text.BelowCell = cell;
-                // An attacker directly north blocks every row on that
-                // side. Keep this receipt on the clear side while the
-                // traveler stays put, with the pointer toward their feet.
-                if (cell.Y>0 && cell.Y+1<Zone.Height && cell!=text.BelowCell &&
-                    text.Anchor?.HasTag("Player")==true &&
-                    (AsciiFxBus.FenDeck(_currentZone) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(_currentZone)) &&
-                    HasDisclosedActorAt(cell.X,cell.Y-1,text.Anchor))
-                    text.BelowCell=cell;
+                // Check the same rows the label must clear, including a
+                // northern body projected two rows up on a span. Stay on
+                // the chosen side until the traveler moves.
+                if (raisedTerrain && cell.Y+1<Zone.Height && cell!=text.BelowCell &&
+                    text.Anchor?.HasTag("Player")==true)
+                {
+                    for (int row=Math.Max(0,FirstAbove(text)); row<cell.Y; row++)
+                    {
+                        if (!HasDisclosedActorAt(cell.X,row,text.Anchor)) continue;
+                        text.BelowCell=cell;
+                        break;
+                    }
+                }
                 text.Below = cell == text.BelowCell && cell.Y + 1 < Zone.Height ||
                     cell.Y > 0 && PeatWorksRelief.CoversLandmark(_currentZone,cell.X,cell.Y-1);
                 return;
@@ -478,6 +483,8 @@ namespace CavesOfOoo.Rendering
             text.BaseY = Math.Max(minimumRow, Math.Min(Zone.Height - 1, cell.Y - 1));
         }
 
+        private static int FirstAbove(in EventTextFxInstance text) => text.BaseY - (text.Raised ? 2 : 1);
+
         private int EventTextRow(EventTextFxInstance text)
         {
             // Reserve stable rows nearest the body first. At the top edge
@@ -485,7 +492,7 @@ namespace CavesOfOoo.Rendering
             if (CompactReadouts)
             {
                 if (text.Below) return text.BaseY+1+text.Lane;
-                return text.BaseY+(text.Lane<EventTextLanes ? (text.Raised?-2:-1)-text.Lane : 1+text.Lane-EventTextLanes);
+                return text.Lane<EventTextLanes ? FirstAbove(text)-text.Lane : text.BaseY+1+text.Lane-EventTextLanes;
             }
             return text.BaseY - text.Lane * EventTextLaneStride - (text.Remaining <= text.Duration * .5f ? 1 : 0);
         }
@@ -535,23 +542,57 @@ namespace CavesOfOoo.Rendering
                 text.Placed = true;
                 _eventTexts[i++] = text;
             }
-            if (CompactReadouts && _eventTexts.Count != 0 && StairReadoutOffset != null)
-                FollowStairNumbers();
+            if (CompactReadouts && _eventTexts.Count != 0)
+                FollowRaisedReadouts();
+        }
+
+        // The deck lifts the feet 26 native pixels. Bring the whole
+        // lower stack up one row only when every new pixel is clear.
+        // Keep the original reservations and the same pointers.
+        private bool ClearBelowDeck(Entity player)
+        {
+            if (!AsciiFxBus.FenDeck(_currentZone) ||
+                _currentZone.GetEntityCell(player)?.Level!=WalkLevel.Upper) return false;
+            for (int i=0;i<_eventTexts.Count;i++)
+            {
+                var t=_eventTexts[i];
+                if (!t.Placed || t.Anchor!=player) continue;
+                if (!t.Below || !t.Raised) return false;
+                int y=EventTextRow(t)-1;
+                for (int x=t.StartX; x<t.StartX+t.Width; x++)
+                    if (_currentZone.GetCell(x,y) is not { Explored:true, IsVisible:true } ||
+                        HasDisclosedActorAt(x,y,player) || PeatWorksRelief.CoversLandmark(_currentZone,x,y))
+                        return false;
+                for (int j=0;j<_eventTexts.Count;j++)
+                {
+                    var other=_eventTexts[j];
+                    if (other.Placed && other.Anchor!=player && y==EventTextRow(other) &&
+                        t.StartX<=other.StartX+other.Width && other.StartX<=t.StartX+t.Width) return false;
+                }
+            }
+            return true;
         }
 
         // Move the whole stack together, keeping the reserved rows intact.
-        // A word, second owner or obscured lane keeps the fixed layout.
-        private void FollowStairNumbers()
+        // On a stair only an unobstructed numeric stack follows the climb.
+        private void FollowRaisedReadouts()
         {
             Entity player = null;
             int x = 0, shift = 0;
             for (int i = 0; i < _eventTexts.Count; i++)
             {
                 var t = _eventTexts[i];
-                if (!t.Placed || !t.Raised || !t.Numeric || t.Anchor?.HasTag("Player") != true) continue;
+                // Status labels can outlive the numbers above them.
+                if (!t.Placed || !t.Raised || !(t.Numeric || t.Below) || t.Anchor?.HasTag("Player") != true) continue;
                 player = t.Anchor;
                 x = t.RecipientX;
-                shift = StairReadoutOffset(_currentZone, player);
+                shift = StairReadoutOffset?.Invoke(_currentZone, player) ?? 0;
+                if (t.Below)
+                {
+                    if (shift!=0 || !ClearBelowDeck(player)) return;
+                    ShiftStack(player,24);
+                    return;
+                }
                 break;
             }
             if (shift == 0) return;
@@ -569,6 +610,11 @@ namespace CavesOfOoo.Rendering
                         HasDisclosedActorAt(x,y,player)) return;
                 }
             }
+            ShiftStack(player,shift);
+        }
+
+        private void ShiftStack(Entity player,int shift)
+        {
             for (int i = 0; i < _eventTexts.Count; i++)
             {
                 var t = _eventTexts[i];

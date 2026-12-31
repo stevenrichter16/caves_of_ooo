@@ -184,7 +184,16 @@ namespace CavesOfOoo.Rendering
                 PutUpper(lowLeaves,pos,fuel,Color.white);
                 return;
             }
-            if (!stands.TryGetValue(key, out var old))
+            bool retained=stands.TryGetValue(key, out var old);
+            bool fenReed=visitor && !upper && PaintingFen && (!retained || old.Owner.BlueprintName=="Reeds");
+            if (fenReed)
+            {
+                var reed=PeatWorksRelief.ReedUnderfoot(foliageZone,cell);
+                if (reed==null && !retained) return;
+                old=reed==null ? default : new Stand(reed,_peatWorks.ReedTile(foliageZone,reed,cell.X,cell.Y),Color.white);
+                if (old.Tile) stands[key]=old;
+            }
+            else if (!retained)
             {
                 // A saved game can open with the traveller already in the orchard.
                 if (!visitor || upperZone != foliageZone || !foliageZone.HasHoneyBank) return;
@@ -205,7 +214,7 @@ namespace CavesOfOoo.Rendering
                 var tile = old.Tile;
                 if (plant.BlueprintName == "BerryBush" && (upper || foliageZone.HasHoneyBank) && upperZone == foliageZone)
                     tile = upperArt.Item(plant);
-                else if (plant.HasPart<ReedNurseryPart>() && _peatWorks != null)
+                else if (!fenReed && plant.HasPart<ReedNurseryPart>() && _peatWorks != null)
                     tile = _peatWorks.ReedTile(foliageZone, plant, cell.X, cell.Y);
                 if (tile)
                 {

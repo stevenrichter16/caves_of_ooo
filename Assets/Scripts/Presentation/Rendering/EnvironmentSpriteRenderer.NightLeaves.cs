@@ -90,8 +90,16 @@ namespace CavesOfOoo.Rendering
             plants.r = plants.g = plants.b = 0;
             revealHere=foregroundHere=false;
             ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand,out var brineAtFeet);
-            if (PaintingFen) shores.Record(pos.y*Zone.Width+x);
             PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
+            if (PaintingFen)
+            {
+                // A visitor owns the foreground. Only the final painted
+                // stand can still cast a reed shadow over the water.
+                int slot=pos.y*Zone.Width+x;
+                if (plants.g==Covered+Rush && shores.Stamp.g==0 && CoveredReed(zone,slot)!=null)
+                    shores.Stamp.g=16;
+                shores.Record(slot);
+            }
             // A short ring sits over disclosed wet feet on the existing
             // near-leaf layer. No change to the body or its animation.
             if((plants.b&WetFeet)!=0)

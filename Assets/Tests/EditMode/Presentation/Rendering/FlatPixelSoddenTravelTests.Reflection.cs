@@ -1196,5 +1196,188 @@ namespace CavesOfOoo.Tests
                 }
             }
         }
+        [Test]
+        public void SoddenBranchReviewPlank()
+        {
+            zone=Attach("Overworld.16.2.0");
+            Add("Grass",47,14); Add("Grass",47,15);
+            var board=Add("Duckboard",47,14); Add("Duckboard",47,15);
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var intact=paint.At(47,14); Assert.NotNull(intact);
+            Assert.AreEqual(DestroyVerdict.Damaged,DestructionSystem.Damage(board,1,null,zone));
+            paint.Step();
+            var damaged=paint.At(47,14);
+            paint.Renderer.MarkDirty(); paint.Step();
+            var forced=paint.At(47,14);
+            Assert.AreNotSame(intact,forced,"Distinct damaged art");
+            Assert.AreSame(forced,damaged,"First hit changes the visible board without forced repaint. Still intact="+(damaged==intact));
+        }
+
+        [TestCase("Overworld.16.2.0",false)]
+        [TestCase("Overworld.18.2.0",true)]
+        public void SoddenBranchReviewEveryBand(string address,bool causeway)
+        {
+            zone=Attach(address);
+            typeof(Zone).GetProperty(nameof(Zone.HasCauseway)).SetValue(zone,causeway);
+            Add("Grass",47,14); Add("Grass",47,15);
+            var timber=Add("Duckboard",47,14);
+            Add("Duckboard",47,15);
+            var part=timber.GetPart<DestructiblePart>();
+            part.HP=part.MaxHP=20;
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            int band=0;
+            for(int hp=19;hp>0;--hp)
+            {
+                var prior=paint.At(47,14);
+                var passes=EnvironmentSpriteRenderer.Perf.IncrementalPasses;
+                Assert.AreEqual(DestroyVerdict.Damaged,DestructionSystem.Damage(timber,1,null,zone));
+                Assert.AreEqual(hp,part.HP);
+                paint.Step();
+                int next=DestructiblePart.DamageBand(hp,20);
+                var shown=paint.At(47,14);
+                Assert.AreEqual(next!=band,shown!=prior,"Wear at "+hp);
+                Assert.AreEqual(passes+(next!=band?1:0),EnvironmentSpriteRenderer.Perf.IncrementalPasses);
+                paint.Renderer.MarkDirty();
+                paint.Step();
+                Assert.AreSame(shown,paint.At(47,14));
+                band=next;
+            }
+            Assert.AreEqual(5,band);
+        }
+
+        [Test]
+        public void SoddenBranchReviewReed() => ReedWithVisitor("Player");
+
+        [Test]
+        public void SoddenBranchReviewOtherVisitor() => ReedWithVisitor("Reedfrog");
+
+        void ReedWithVisitor(string visitor)
+        {
+            zone=Attach("Overworld.17.2.0");
+            Add("Grass"); Add("Grass",X,Y+1);
+            Add("MirePool",X,Y+1); var reed=Add("Reeds");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            byte Pen()=>((Color32[])Read(Read(env,"shores"),"cells"))[(Zone.Height-1-Y)*Zone.Width+X].g;
+            Assert.AreEqual(16,Pen(),"Initial marker");
+            var actor=Add(visitor);
+            paint.Dirty(X,Y); paint.Step();
+            int slot=(Zone.Height-1-Y)*Zone.Width+X;
+            Assert.AreSame(reed,((EnvironmentSpriteRenderer)env).CoveredReed(zone,slot),"Still the same visible plant");
+            Assert.NotNull(((Tilemap)Read(env,"undergrowth")).GetTile(new Vector3Int(X,Zone.Height-1-Y,0)),"Drawn underfoot");
+            Assert.AreEqual(16,Pen(),"Reed marker under visible actor");
+            var renderer=(EnvironmentSpriteRenderer)env;
+            void Repaint(bool covered)
+            {
+                paint.Dirty(X,Y);
+                paint.Step();
+                Assert.AreEqual(covered?16:0,Pen());
+                Assert.AreSame(covered ? reed:null,renderer.CoveredReed(zone,slot));
+                var layer=(Tilemap)Read(env,"undergrowth");
+                Assert.AreEqual(covered,layer.HasTile(new Vector3Int(X,Zone.Height-1-Y,0)));
+            }
+            zone.GetCell(X,Y).IsVisible=false;
+            Repaint(false);
+            zone.GetCell(X,Y).IsVisible=true;
+            Repaint(true);
+            Assert.True(zone.RemoveEntity(reed));
+            Repaint(false);
+            Assert.True(zone.RemoveEntity(actor));
+            Repaint(false);
+        }
+
+        [TestCase("Player",0)]
+        [TestCase("Reedfrog",2)]
+        public void SoddenBranchReviewDisclosedReedAtFirstPaint(string visitor,int form)
+        {
+            zone=Attach("Overworld.14.2.0");
+            Add("Grass"); Add("Grass",X,Y+1); Add("MirePool",X,Y+1);
+            var reed=Add("Reeds");
+            reed.SetIntProperty(SoddenCompositionPlan.ReedFormKey,form);
+            var actor=Add(visitor);
+            var ink=reed.GetPart<RenderPart>();
+            using var paint=new Paint(world,zone);
+            var pos=new Vector3Int(X,Zone.Height-1-Y,0);
+            int slot=pos.y*Zone.Width+pos.x;
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+
+            TileBase Check(bool seen)
+            {
+                paint.Step();
+                var mask=(Color32[])Read(Read(env,"shores"),"cells");
+                Assert.AreEqual(seen?16:0,mask[slot].g);
+                Assert.AreSame(seen ? reed : null,env.CoveredReed(zone,slot));
+                var layer=(Tilemap)Read(env,"undergrowth");
+                var tile=layer?.GetTile(pos);
+                Assert.AreEqual(seen,tile!=null);
+                return tile;
+            }
+
+            var first=Check(true);
+            ink.Visible=false;
+            paint.Dirty(X,Y); Check(false);
+            ink.Visible=true;
+            paint.Dirty(X,Y); Assert.AreSame(first,Check(true));
+            ink.RenderString="?";
+            paint.Dirty(X,Y); Check(false);
+            ink.RenderString="|";
+            paint.Renderer.MarkDirty();
+            Assert.AreSame(first,Check(true));
+            Assert.True(zone.RemoveEntity(actor));
+            paint.Dirty(X,Y); paint.Step();
+            Assert.AreSame(first,paint.At(X,Y));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SoddenBranchReviewBridgeTint(bool brine) => CheckDistantSpan(brine,6040);
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SoddenBranchReviewDawn(bool brine) => CheckDistantSpan(brine,11950);
+
+        private void CheckDistantSpan(bool brine,int start)
+        {
+            var prior=TurnManager.Active;
+            try
+            {
+                zone=Attach("Overworld.18.2.0");
+                var plan=new UpperLevelLayout();
+                Assert.True(plan.TryAddSurface(X+6,Y,UpperSupport.Solid));
+                Assert.True(plan.TryAddSurface(X+7,Y,UpperSupport.Span));
+                Assert.True(plan.TryAddStair(X+5,Y,X+6,Y));
+                Assert.True(zone.TryInstallUpperLevel(plan));
+                typeof(Zone).GetProperty(nameof(Zone.HasCauseway)).SetValue(zone,true);
+                foreach(var c in zone.UpperCells)c.IsVisible=c.Explored=true;
+                Add("Grass");
+                if(brine) Add("BrinePool");
+                var actor=Add("Player");
+                using var paint=new Paint(world,zone);
+                var clock=new TurnManager();
+                void TimeAt(int tick)=>typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock,tick);
+                TimeAt(start);
+                paint.Renderer.PlayerEntity=actor;
+                paint.Renderer.FovRadius=15;
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var layer=(Tilemap)Read(env,"masonry");
+                var pos=new Vector3Int(X+7,Zone.Height-1-Y,0);
+                Assert.True(layer.HasTile(pos),"Deck installed");
+                if(brine) Assert.AreEqual(3,((Color32[])Read(Read(env,"shores"),"cells"))[(Zone.Height-1-Y)*Zone.Width+X].r,"Visible brine");
+                var before=layer.GetColor(pos);
+                TimeAt(start+10);
+                Assert.AreNotEqual(PeatWorksRelief.LightStep(start),PeatWorksRelief.LightStep(start+10));
+                paint.Step();
+                var step=layer.GetColor(pos);
+                paint.Renderer.MarkDirty();paint.Step();
+                var forced=layer.GetColor(pos);
+                Assert.AreNotEqual(before,forced,"Control lighting changed");
+                Assert.AreEqual(forced,step,"Initial tint "+before+" after a wait in brine="+brine);
+            }
+            finally {typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior);}
+        }
     }
 }
