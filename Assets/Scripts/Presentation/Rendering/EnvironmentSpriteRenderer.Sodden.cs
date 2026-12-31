@@ -123,6 +123,8 @@ namespace CavesOfOoo.Rendering
             if (receipt.PlainWet && receipt.Owner==flat.Owner) receipt.BareWet=bare;
             ref var mark=ref shores.Stamp;
             if (flat.RepresentedMire && (plants.g==WaterSurface || plants.r==WaterSurface)) mark.r=1;
+            else if (flat.RepresentedBrine && (plants.g==WaterSurface || plants.r==WaterSurface)
+                && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x,y))) mark.r=3;
             else if (shores.Origin.z==1 && plants.r==WaterSurface && _peatWorks.Flood
                 && !flat.RepresentedAcid) mark.r=2;
             mark.b=bare ? (byte)1 : _peatWorks.FenTurf;

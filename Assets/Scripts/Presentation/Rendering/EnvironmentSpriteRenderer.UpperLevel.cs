@@ -207,6 +207,11 @@ namespace CavesOfOoo.Rendering
                 Color floorTint=(rim || night>0 && upperZone.IsCopseKnoll(x,y)) && visible
                     ? Color.Lerp(plan.TryStair(x,y,out _) ? timber : turf,light,.10f+night*.21f)
                     : tint;
+                // Only the front of the top cell contains wood. Its turf
+                // continues onto the landing without a yellow square at night.
+                if (rim && PaintingFen && visible && deck!=null && upperArt.Style==PlatformArtMode.Original &&
+                    plan.TryStair(x,y,out _))
+                    floorTint=Color.Lerp(Color.Lerp(turf,timber,.13f*night),light,.10f+night*.21f);
                 // Reflect open sky in the sand. Keep the small warm pool
                 // from the real light source and leave the standing actor
                 // entirely on its own light path.

@@ -68,6 +68,27 @@ namespace CavesOfOoo.Rendering
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
             bool wood=zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
             bool fen=(peat||copse) && Style==PlatformArtMode.Original && PeatWorksRelief.OpenFen(zone);
+            var rack=(x:-1,y:-1);
+            if(fen && peat)
+                foreach(var support in layout.Supports)
+                {
+                    var pos=support.Key;
+                    var grass=zone.GetCell(pos.x,pos.y).Objects;
+                    if(grass.Count==0 || grass[0].GetIntProperty(Zone.DryingMat)!=8) continue;
+                    rack=pos;
+                    break;
+                }
+            int copseRamp=-1;
+            if (fen && copse)
+                foreach (var support in layout.Supports)
+                {
+                    var (cx,cy)=support.Key;
+                    if (layout.TryStair(cx,cy,out var bottom) && bottom.y>cy)
+                    {
+                        copseRamp=cx;
+                        break;
+                    }
+                }
             bool brick=zone.HasPortico || zone.HasWaystation;
             Desert=Style==PlatformArtMode.Original && (zone.HasDunePass || zone.HasFirebreak || salt || brick)
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
@@ -126,7 +147,7 @@ namespace CavesOfOoo.Rendering
                 else if (fromTileset)
                 {
                     if (fen && entry.Value==UpperSupport.Solid)
-                        surface.MossShelf(layout,x,y,copse);
+                        surface.MossShelf(layout,x,y,copse,rack);
                     if (materials!=null && entry.Value==UpperSupport.Solid)
                         surface.DressBank(materials,bank,surfaces[(x,y)],layout,x,y);
                     if (peat)
@@ -167,7 +188,7 @@ namespace CavesOfOoo.Rendering
                 else if(copse)
                 {
                     if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
-                    else surface.CopseBoards(layout,x,y);
+                    else surface.CopseBoards(layout,x,y,copseRamp);
                 }
                 else if(peat)
                 {

@@ -122,6 +122,19 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
     }
     half3 c=lerp(shade,moss1,saturate(2*tone));
     c=lerp(c,moss2,saturate((tone-.5)*2));
+    // Look across the boundaries of a stand. A group has one damp skirt
+    // with torn margins, rather than a new dark rectangle at every root.
+    if (mark.g==16 || north.g==16 || south.g==16 || west.g==16 || east.g==16)
+    {
+        float edge=min(min(north.g==16?40:24-q.y,south.g==16?40:q.y),
+                       min(east.g==16?40:16-q.x,west.g==16?40:q.x));
+        float reach=min(min(north.g==16?24-q.y:40,south.g==16?q.y:40),
+                        min(east.g==16?16-q.x:40,west.g==16?q.x:40));
+        float field=(mark.g==16?edge:-reach)+10*(moss.a-.54)+4*(moss.g-.45);
+        float root=smoothstep(-6,8,field);
+        c=lerp(c,half3(.098,.186,.157)+.066*moss.b,root*.83);
+        if(field>0 && moss.a>.57 && moss.g>.54) c=lerp(c,half3(.36,.401,.163),.64);
+    }
     if (mark.g>=17) c*=.88;
     if (mark.g==18) c=lerp(c,half3(.458,.344,.212),.51);
     if (north.g>=17 && north.g<=18)
@@ -202,63 +215,85 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     float bevel=length(min(uv,float2(16,24)-uv));
     if (FenAt(cell+toCorner).r!=mark.r)
         fringe=min(fringe,bevel+3*(bed.a-.5)+2);
-    half3 steep=lerp(half3(.072,.115,.117),half3(.080,.223,.223),shallow);
-    steep=lerp(steep,half3(.042,.103,.139),night);
-    c=lerp(steep,c,smoothstep(1.3,19,fringe));
-    float wrinkle=Crease(global,_Seconds,rain);
-    if (shallow>0)
-        c=ReturnBough(c,cell,uv,floor(lift*2.2+stroke*3+.5),foot,n);
-    if (mark.a>0) c=lerp(c,half3(.038,.070,.094),.74);
-    if (n.a>0)
+    // Join only adjacent live brine. A shallow slate-blue brine pan has
+    // broken facets on a pale mineral rim, never a repeated rung.
+    if (mark.r==3)
     {
-        float r=(24-uv.y)+3*lift;
-        c*=.46+.54*smoothstep(-1,20,r);
-        if (n.a==2 && r<18 && abs(uv.x-(4+round(lift*1.46)))<2.74)
-            c=lerp(c,half3(.038,.057,.073),.86*(1-smoothstep(6,18,r)));
+        float cut=d-.95+floor(bed.a*4)-floor(bed.b*4)-pocket;
+        float salt=floor(4*(.48*bed.b+.22*bed.a+.3*bed.g))*.25;
+        half3 water=lerp(half3(.103,.219,.275),half3(.34,.573,.638),
+                            saturate(.17+.47*light+.51*salt+.18*stroke));
+        if (cut<-.5) water=half3(.102,.154,.156);
+        else if (cut<1.4 && salt>=.25)
+            water=lerp(half3(.34,.47,.503),half3(.769,.781,.635),saturate(salt*1.3));
+        else if (cut<2.8) water=half3(.11,.202,.232);
+        else if (cut<4 && bed.g>.46) water=half3(.288,.455,.452);
+        else if (streak>.70) water+=half3(.115,.122,.136);
+        water*=lerp(half3(1,1,1),half3(.51,.69,.85),night);
+        water+=half3(.25,.32,.295)*Wavelets(p,float2(39,11),3.4,rain);
+        water=lerp(water,half3(.812,.94,.94),saturate(foot*.72));
+        c=water;
     }
-    if (mark.g>=1 && mark.g<=12 && uv.y<7)
+    else
     {
-        float track=abs(uv.x-8+stroke*2);
-        if (uv.y<3 && track<7) c*=.60;
-        if (uv.y<1 && track<5 && track>1)
-            c=lerp(c,half3(.52,.77,.67),.58*(1-.5*night));
-    }
-    if (n.g==16 || n.g==17)
-        c*=.38+.62*smoothstep(3,18,24-uv.y+stroke*4+bed.a*4);
-    c+=half3(.45,.49,.44)*wrinkle*smoothstep(.5,10,fringe);
-    // Almost still, with an occasional paired stroke, darkest just behind
-    // the crest. The wake carries the hue of the sky across the cloud edge.
-    half wave=Wavelets(p,float2(46,17),4.8,rain)*(.55+.32*rain+.19*gust);
-    c+=half3(.25,.295,.30)*(wave+min(.082,stroke*.18))*smoothstep(.7,6,fringe);
-    c*=1-.30*(1-smoothstep(0,12,up+bed.a*3));
-    if (fringe<15)
-    {
-        // An exposed tea stain on live bog mire, cool sediment in permanent
-        // floodwater. Flecks of duckweed collect in the lee, away from open sky.
-        half3 stain=lerp(half3(.42,.254,.129),half3(.218,.436,.409),shallow);
-        float clot=bed.a+.49*bed.b+stroke*.11;
-        float skin=clot-.069*d+.12*pocket;
-        // Open water right up to a planted foot. A narrow floating
-        // necklace breaks in the troughs. Leave each toe on the wet side.
-        float tooth=bed.g+.16*roll;
-        if (shallow==0 && d<8 && tooth>.55 && d>2.5)
-            c+=half3(.083,.102,.097)*(1-smoothstep(3,8,d));
-        if (fringe<.55 && d<2) c=half3(.034,.058,.074);
-        else if (shallow>0 && fringe<3.4 && bed.g>.29)
-            c=stain*(.67+.30*bed.a)*(1-.53*night);
-        else if (shallow==0 && skin>.55 && d<5 && (tooth>.27 || d<1))
+        half3 steep=lerp(half3(.072,.115,.117),half3(.080,.223,.223),shallow);
+        steep=lerp(steep,half3(.042,.103,.139),night);
+        c=lerp(steep,c,smoothstep(1.3,19,fringe));
+        float wrinkle=Crease(global,_Seconds,rain);
+        if (shallow>0)
+            c=ReturnBough(c,cell,uv,floor(lift*2.2+stroke*3+.5),foot,n);
+        if (mark.a>0) c=lerp(c,half3(.038,.070,.094),.74);
+        if (n.a>0)
         {
-            // Rusted, torn edges of a soft clot. No straight line of gold
-            // that could be read as a plank or as the edge of a platform.
-            c=lerp(half3(.148,.073,.085),stain,step(.65,skin)*.95);
-            if (skin>.78 && bed.g>.57) c=half3(.765,.407,.213);
-            if (skin>1.11) c=half3(.18,.123,.090);
-            c*=1-.40*night;
+            float r=(24-uv.y)+3*lift;
+            c*=.46+.54*smoothstep(-1,20,r);
+            if (n.a==2 && r<18 && abs(uv.x-(4+round(lift*1.46)))<2.74)
+                c=lerp(c,half3(.038,.057,.073),.86*(1-smoothstep(6,18,r)));
         }
-        else if (shallow>0 && skin>.60 && bed.g>.38)
-            c=lerp(half3(.198,.286,.111),half3(.568,.622,.233),step(.83,skin))*(1-.45*night);
+        if (mark.g>=1 && mark.g<=12 && uv.y<7)
+        {
+            float track=abs(uv.x-8+stroke*2);
+            if (uv.y<3 && track<7) c*=.60;
+            if (uv.y<1 && track<5 && track>1)
+                c=lerp(c,half3(.52,.77,.67),.58*(1-.5*night));
+        }
+        if (n.g==16 || n.g==17)
+            c*=.38+.62*smoothstep(3,18,24-uv.y+stroke*4+bed.a*4);
+        c+=half3(.45,.49,.44)*wrinkle*smoothstep(.5,10,fringe);
+        // Almost still, with an occasional paired stroke, darkest just behind
+        // the crest. The wake carries the hue of the sky across the cloud edge.
+        half wave=Wavelets(p,float2(46,17),4.8,rain)*(.55+.32*rain+.19*gust);
+        c+=half3(.25,.295,.30)*(wave+min(.082,stroke*.18))*smoothstep(.7,6,fringe);
+        c*=1-.30*(1-smoothstep(0,12,up+bed.a*3));
+        if (fringe<15)
+        {
+            // An exposed tea stain on live bog mire, cool sediment in permanent
+            // floodwater. Flecks of duckweed collect in the lee, away from open sky.
+            half3 stain=lerp(half3(.42,.254,.129),half3(.218,.436,.409),shallow);
+            float clot=bed.a+.49*bed.b+stroke*.11;
+            float skin=clot-.069*d+.12*pocket;
+            // Open water right up to a planted foot. A narrow floating
+            // necklace breaks in the troughs. Leave each toe on the wet side.
+            float tooth=bed.g+.16*roll;
+            if (shallow==0 && d<8 && tooth>.55 && d>2.5)
+                c+=half3(.083,.102,.097)*(1-smoothstep(3,8,d));
+            if (fringe<.55 && d<2) c=half3(.034,.058,.074);
+            else if (shallow>0 && fringe<3.4 && bed.g>.29)
+                c=stain*(.67+.30*bed.a)*(1-.53*night);
+            else if (shallow==0 && skin>.55 && d<5 && (tooth>.27 || d<1))
+            {
+                // Rusted, torn edges of a soft clot. No straight line of gold
+                // that could be read as a plank or as the edge of a platform.
+                c=lerp(half3(.148,.073,.085),stain,step(.65,skin)*.95);
+                if (skin>.78 && bed.g>.57) c=half3(.765,.407,.213);
+                if (skin>1.11) c=half3(.18,.123,.090);
+                c*=1-.40*night;
+            }
+            else if (shallow>0 && skin>.60 && bed.g>.38)
+                c=lerp(half3(.198,.286,.111),half3(.568,.622,.233),step(.83,skin))*(1-.45*night);
+        }
+        c*=1+min(0,foot)*1.3;
+        c=lerp(c,half3(.86,.94,.875),saturate(foot*.81));
     }
-    c*=1+min(0,foot)*1.3;
-    c=lerp(c,half3(.86,.94,.875),saturate(foot*.81));
     return FenLit(i,c*c,1);
 }

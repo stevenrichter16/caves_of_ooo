@@ -61,30 +61,36 @@ namespace CavesOfOoo.Rendering
 
         internal static int Pixel(int column,int depth,bool night)
         {
-            // A forked root tears into the peat at unequal intervals.
-            // Some are truncated halfway by the cutting iron.
             int u=column%Period, group=u/47;
-            int axis=group*47+13+Scatter(group,8)%20;
+            int seed=Scatter(group+2,5);
             int color=Grain(u,depth,night);
-            if (depth<3 || group%4==1) return color;
-            int h=depth-3, length=group%3==2 ? 11 : 17+group%2;
+            if (depth<3 || seed%8<2) return color;
+            // Many cuts expose only a blind end. A longer, still-attached
+            // root bows to one side and turns under the overhanging turf.
+            int axis=group*47+11+Scatter(group,8)%23;
+            int h=depth-3, length=5+(seed/61)%14;
             if (h>length) return color;
-            int dir=(group&1)==0 ? -1 : 1;
-            int k=axis+dir*(Math.Min(h,6)/3-Math.Max(h-6,0)/2);
+            int dir=(seed&1)==0 ? -1 : 1;
+            int elbow=3+(seed/7)%6;
+            int t=Math.Max(h-elbow,0);
+            int k=axis+dir*((Math.Min(h,elbow)+1)/2-t/(seed%3+1));
             int d=(u-k)*dir;
-            int bark=night ? 0x392633 : 0x623424;
-            int vein=night ? 0x805444 : 0xc5733f;
-            int side=night ? 0x503739 : 0x995131;
-            if(h>6 && h<length-1)
+            int bark=night ? 0x241e29 : 0x341d1a;
+            int vein=night ? 0x6e4741 : 0xab5831;
+            int side=night ? 0x473039 : 0x743d28;
+            if(t>0 && length>=11 && h<length-1 && seed%5!=1)
             {
-                int arm=(u-axis)*dir-2-(h-6)*3/4;
-                if (arm==0) return h<11 ? vein : side;
-                if (arm==1 || (h<10 && arm==2)) return bark;
-                if (h>10 && arm==(h-10)/3+1) return bark;
+                int arm=(u-axis)*dir-(elbow+1)/2-(t+1)*2/3;
+                if (arm==0) return t<3 ? vein : side;
+                if (arm==1 && t<5 || arm==-1) return bark;
+                if (t>4 && t<9 && arm==t-4) return side;
             }
-            if(d==0) return h<10 ? vein : side;
-            if(d==1 || d==-1 && h<10) return bark;
-            if(h<6 && (d==-2 || d==2)) return side;
+            if (d==0 && h==length && length<11) return night ? 0x906965 : 0xd69652;
+            if (d==0) return h<elbow+1 ? vein : side;
+            if (d==1 || d==-1 && h<elbow+3) return bark;
+            if (h<4 && (d==-2 || d==2)) return side;
+            // Flat cap of a severed root with the darker curls behind it.
+            if (h==2 && d>=-3 && d<=3 && length<10) return bark;
             return color;
         }
     }

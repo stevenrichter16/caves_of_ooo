@@ -31,23 +31,34 @@ namespace CavesOfOoo.Rendering
             // then the two bent leaves that cross the foot.
             void ReedClump(int variant,bool tall)
             {
-                int anchor=variant%3==0 ? 6 : variant%3==1 ? 9 : 7;
-                int baseY=20+N(3);
+                // Unequal roots break the straight garden rows. Some clumps
+                // lean into their neighbour, others turn a few long blades
+                // down over the matted, waterlogged leaves at their base.
+                int anchor=variant switch {1 or 6=>4, 3 or 7=>11, 8 or 5=>9, _=>6};
+                int baseY=tall ? 19+N(4) : 16+N(7);
                 int wind=anchor<8 ? 1 : -1;
+                bool swept=variant==3 || variant==4 || variant==8;
                 int shade=dusk ? 0x0a1928 : 0x152224;
                 int edge=dusk ? 0x468979 : 0x92a950;
                 int mint=dusk ? 0x6f9b94 : 0xbec574;
                 int fold=dusk ? 0x0e3639 : 0x374d27;
                 int reed=dusk ? 0x206153 : 0x657d39;
                 Span(2,baseY-1,11,shade,109);
-                Span(0,baseY,16,shade,140);
+                Span(anchor-6,baseY,12,shade,140);
                 Span(3,baseY+1,11,shade,93);
                 Stroke(anchor-2,baseY,anchor-3,baseY-6,shade,5);
-                for(int leaf=0;leaf<5;leaf++)
+                int tawny=dusk ? 0x916954 : 0xc69d57;
+                int straw=dusk ? 0x574950 : 0x876035;
+                int leaves=swept ? 4 : variant==2 || variant==9 ? 7 : 5;
+                for(int leaf=0;leaf<leaves;leaf++)
                 {
-                    int tip=leaf switch {0=>1,1=>14,2=>4+N(2),3=>9+N(3),_=>anchor+wind*2};
-                    int length=(tall ? (leaf==2 ? 13 : 7) : (leaf==4 ? 7 : 4))+N(6);
-                    Blade(anchor+N(5)-3,baseY-1,tip,length,leaf==4 ? mint : leaf==1 ? reed : edge,shade);
+                    int tip=swept ? anchor+wind*(4+N(7)) :
+                        leaf switch {0=>N(4),1=>12+N(4),2=>4+N(2),3=>9+N(3),_=>anchor+wind*N(4)};
+                    int length=tall ? (leaf==2 ? 12 : 8)+N(6) : swept ? 7+N(4) :
+                        variant%3==2 ? 10+N(5) : (leaf==4 ? 7 : 4)+N(6);
+                    bool worn=variant==6 || variant==9 || swept && leaf==0;
+                    int ridge=worn ? (leaf==3 ? tawny : straw) : leaf==4 ? mint : leaf==1 ? reed : edge;
+                    Blade(anchor+N(5)-2,baseY-1,tip,length,ridge,shade);
                 }
                 if (tall)
                 {
@@ -56,7 +67,7 @@ namespace CavesOfOoo.Rendering
                     {
                         int lean=i==0 ? wind : -wind;
                         int x=anchor+lean*(2+N(2));
-                        int top=i==0 ? 1+N(3) : 6+N(3);
+                        int top=i==0 ? (swept ? 4+N(3) : 1+N(3)) : 5+N(4);
                         int length=i==0 ? 6+N(2) : 5;
                         int warm=dusk ? 0x87514b : 0xb45730;
                         int cap=dusk ? 0xbb8364 : 0xf19b4b;
@@ -90,8 +101,16 @@ namespace CavesOfOoo.Rendering
                     Stroke(anchor+1,baseY-2,reach+1,tip,dusk ? 0x2b716c : 0x699161);
                     Stroke(reach-wind,tip+3,reach,tip-1,dusk ? 0x68a797 : 0xaabc74);
                 }
-                Blade(anchor-1,baseY,anchor-wind*5,6+N(3),reed,fold);
-                Blade(anchor+1,baseY,anchor+wind*6,4+N(4),edge,shade);
+                if(!swept) Blade(anchor-1,baseY,anchor-wind*5,5+N(5),reed,fold);
+                Blade(anchor+1,baseY,anchor+wind*6,3+N(6),variant==6 ? tawny : edge,shade);
+                if(!tall && variant%2==0)
+                {
+                    int s=baseY-1, k=anchor+wind*4;
+                    Stroke(anchor,s,k,s-4,shade,3);
+                    Stroke(k,s-4,k+wind*4,s-1,shade,2);
+                    Stroke(anchor,s,k,s-5,straw);
+                    Stroke(k,s-5,k+wind*4,s-2,tawny);
+                }
                 Span(anchor-4,baseY,6,fold);
                 Span(anchor,baseY-1,3,reed);
                 Dot(anchor-2,baseY-1,mint);

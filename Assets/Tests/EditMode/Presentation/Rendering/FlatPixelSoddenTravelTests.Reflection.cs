@@ -66,6 +66,76 @@ namespace CavesOfOoo.Tests
             Assert.NotNull(paint.Mark);
         }
 
+        [TestCase("Overworld.17.2.0",40,8)]
+        [TestCase("Overworld.15.2.0",41,10)]
+        public void SoddenReflectionNoSecondContactOnTheStair(string address,int x,int y)
+        {
+            manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+            zone=manager.GetZone(address);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            var cell=zone.GetCell(x,y);
+            Assert.Greater(ArchwayArt.FootHeight(cell),0);
+            var player=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(player,x,y));
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var relief=(PeatWorksRelief)Read(env,"_peatWorks");
+            var tile=paint.DecorationAt(x,y);
+            Assert.False(relief.IsActorFooting(tile) || relief.IsLitFooting(tile));
+            Assert.True(MovementSystem.TryMove(player,zone,0,1));
+            paint.Dirty(x,y);
+            paint.Dirty(x,y+1);
+            paint.Step();
+            tile=paint.DecorationAt(x,y+1);
+            Assert.True(relief.IsActorFooting(tile) || relief.IsLitFooting(tile));
+        }
+
+        [TestCase("BrinePool",3)]
+        [TestCase("MirePool",1)]
+        public void SoddenReflectionJoinsOnlyTheDisclosedStock(string name,int water)
+        {
+            zone=Attach("Overworld.14.2.0");
+            Add("Grass");
+            Add("Grass",X,Y-1);
+            Add(name);
+            var second=Add(name,X,Y-1);
+            var liquid=second.GetPart<LiquidPoolPart>();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var surface=Read(env,"shores");
+            var cells=(Color32[])Read(surface,"cells");
+            byte Water(int y)=>cells[(Zone.Height-1-y)*Zone.Width+X].r;
+            void Check(int expected)
+            {
+                paint.Dirty(X,Y-1);
+                paint.Step();
+                Assert.AreEqual(water,Water(Y));
+                Assert.AreEqual(expected,Water(Y-1));
+            }
+            Check(water);
+            var c=zone.GetCell(X,Y-1);
+            c.IsVisible=false;
+            Check(0);
+            int stock=liquid.Volume;
+            liquid.Volume=0;
+            Check(0);
+            c.IsVisible=true;
+            Check(0);
+            liquid.Volume=stock;
+            Check(water);
+            second.GetPart<RenderPart>().VisualID="Special";
+            Check(0);
+            second.GetPart<RenderPart>().VisualID=null;
+            Check(water);
+            zone.TileState.WriteCoating(X,Y-1,"oil",3);
+            Check(0);
+            Assert.True(zone.RemoveEntity(second));
+            Check(0);
+        }
+
         [Test]
         public void SoddenReflectionRemovesAllSlicesWithTheTrunk()
         {

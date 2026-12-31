@@ -801,10 +801,18 @@ namespace CavesOfOoo.Rendering
                 nearest = distance;
                 opacity = source.strength;
             }
-            if (actor && nearest != 0) detail = At(PeatWorksPalette.Footing);
+            // The animated view carries its own contact shadow up the
+            // flight. A second oval on the lower canvas hangs in midair.
+            // Keep the real lamp spill, including its unshadowed center.
+            bool onStep=actor && marsh && zone.UpperLayout!=null &&
+                ArchwayArt.FootHeight(zone.GetCell(x,y))>0 && OpenFen(zone);
+            if (actor && nearest != 0)
+            {
+                if (!onStep) detail = At(PeatWorksPalette.Footing);
+            }
             else if (glow >= 0)
             {
-                detail = At(actor ? PeatWorksPalette.LitFooting : glow);
+                detail = At(actor && !onStep ? PeatWorksPalette.LitFooting : glow);
                 detailColor.a = opacity;
             }
         }
