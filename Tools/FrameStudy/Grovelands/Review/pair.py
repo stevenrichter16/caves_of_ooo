@@ -29,7 +29,8 @@ def read(folder, shot, frame):
     probe = (folder.parent/'probe.txt').read_text().strip()
     seed = int((folder/'seed.txt').read_text())
     with (folder/'marks.tsv').open() as doc:
-        mark, = [p for p in csv.DictReader(doc, delimiter='\t') if p["name"] == shot]
+        history = list(csv.DictReader(doc, delimiter='\t'))
+        mark, = [p for p in history if p["name"] == shot]
     trace = folder / (shot+".tsv")
     if frame == 'start':
         row = mark
@@ -42,10 +43,19 @@ def read(folder, shot, frame):
         path = folder / f"{shot}-{int(frame):04}.png"
     need(row['screen'] == '1920x1080' and row['camera'] == '14.3438',row)
     need(output(['magick','identify','-format','%wx%h',path]).strip() == b'1920x1080', path)
-    key = row["zone"] + '.tsv'
-    items = {}
-    for f in [folder / key] + ([trace] if trace.exists() else []):
-        items[f.name] = hashlib.sha256(f.read_bytes()).hexdigest()
+    # A previous visit can have moved a creature even on a matching
+    # camera path. Ground inventories only cover the *first* visit.
+    paths = {folder / (r["zone"]+".tsv") for r in history}
+    paths.add(folder/'marks.tsv')
+    for visit in history:
+        take = folder / (visit["name"]+".tsv")
+        if take.exists():
+            paths.add(take)
+    items = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in sorted(paths)}
+    log = (folder.parent / (folder.name+"-player.log")).read_text(errors="replace")
+    facts = [line for line in log.splitlines() if line.startswith(("[Walk] ", "[Near] "))]
+    need(facts or not trace.exists(),"No input and inventory log",path)
+    items["player"] = hashlib.sha256("\n".join(facts).encode()).hexdigest()
     return path, rev, dict(probe=probe, seed=seed, mark=mark, frame=row, files=items)
 
 
@@ -63,7 +73,10 @@ def main():
     args = parser.parse_args()
     p, a, first = read(args.before, args.shot, args.frame)
     q, b, last = read(args.after, args.shot, args.frame)
-    need(first==last, "Mismatch, decline pairing", first, last)
+    if first!=last:
+        files = first['files'].keys() | last['files'].keys()
+        raise ValueError(f"Reject {args.shot} after different visits or actions: "
+                         f"{[k for k in sorted(files) if first['files'].get(k) != last['files'].get(k)]}")
     need(a!=b, "Use distinct product builds")
     dest = args.destination
     need(not dest.exists(), "Existing image", dest)
