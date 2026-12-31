@@ -41,6 +41,6 @@ December 31 19:55 UTC. Removed 51 finished source videos and eight anonymous rev
 
 ### Reflection close approach
 
-After the water correction at 8a04936fd, use [mirror.tsv](../../../Tools/FrameStudy/Grovelands/mirror.tsv). Seed 65, 7.3 (31,15) at 3010, ordinary HUD and fog, default zoom and equipment, dry Height, 1920 × 1080, offset 8. Run `COO_RATE=60 COO_MOVIE=1 COO_MAPS=1 "$V/window" waterlight waterlight/pool "$S/mirror.tsv"`. Mux the glass take with the standard command above into `$O/Water/Return.mp4`.
+After the water correction at 2f0fb37c0, use [mirror.tsv](../../../Tools/FrameStudy/Grovelands/mirror.tsv). Seed 65, 7.3 (31,15) at 3010, ordinary HUD and fog, default zoom and equipment, dry Height, 1920 × 1080, offset 8. Run `COO_RATE=60 COO_MOVIE=1 COO_MAPS=1 "$V/window" willow willow/pool "$S/mirror.tsv"`. Mux the glass take with the standard command above into `$O/Water/Return.mp4`.
 
-Temporary exception for `waterlight/pool/glass.mkv` only while the requested short clip is being muxed and checked. Remove the source as soon as the visual, sound and duration checks on the MP4 finish. Protect the delivered link.
+Temporary exception for `willow/pool/glass.mkv` only while the requested short clip is being muxed and checked. Remove the source as soon as the visual, sound and duration checks on the MP4 finish. Protect the delivered link.
