@@ -139,6 +139,56 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveSecondWalkTheTwoLowOpeningsPassContinuouslyThroughMidnight()
+        {
+            float Rake(int tick)=>GroveImprint.LowSun(tick);
+            Assert.Greater(Rake(610),.95f);
+            Assert.Zero(Rake(3010));
+            Assert.Less(Rake(6010),-.8f);
+            Assert.Zero(Rake(9010));
+            Assert.AreEqual(Rake(0),Rake(WorldClock.DayLengthTicks),.0001f);
+            for (int t=0;t<WorldClock.DayLengthTicks;t+=10)
+                Assert.Less(Mathf.Abs(Rake(t+10)-Rake(t)),.02f,$"Light jumped on turn {t}");
+        }
+
+        [Test]
+        public void GroveSecondWalkFenLipsMeetAtDifferentHeightsAndSeparateAtTheSightLine()
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var grove=(PeatWorksRelief)Read(env,"_peatWorks");
+            var print=grove.FloorPrint;
+            const int y=14;
+            int last=0, peak=0;
+            for (int x=40;x<=44;x++)
+            {
+                int frame=print.ShelfProfile(x,y);
+                int joins=x==40 ? 6 : x==44 ? 8 : 10;
+                Assert.AreEqual(PeatWorksPalette.GillFrame(frame,joins),NativeIndex(paint.At(x,y)));
+                Assert.AreEqual(last,frame/3,"Two sides of a vertical seam");
+                last=frame%3;
+                peak=Mathf.Max(peak,last);
+            }
+            Assert.Zero(last);
+            Assert.Positive(peak,"The strand should not repeat a single corner from end to end");
+            void Check(bool visible)
+            {
+                zone.GetCell(42,y).IsVisible=visible;
+                paint.Dirty(42,y);
+                paint.Step();
+                Assert.AreEqual(PeatWorksPalette.GillFrame(print.ShelfProfile(41,y),visible ? 10 : 8),
+                    NativeIndex(paint.At(41,y)));
+                Assert.AreEqual(PeatWorksPalette.GillFrame(print.ShelfProfile(43,y),visible ? 10 : 2),
+                    NativeIndex(paint.At(43,y)));
+                SameAfterRepaint(paint,41,y);
+                SameAfterRepaint(paint,43,y);
+            }
+            Check(false);
+            Check(true);
+        }
+
+        [Test]
         public void GroveSecondWalkTheMirrorNeedsVisibleUnfrozenWaterAndKeepsItsBearing()
         {
             using var paint=SecondWalk("Overworld.7.3.0");
