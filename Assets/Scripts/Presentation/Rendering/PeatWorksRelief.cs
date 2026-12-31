@@ -179,7 +179,7 @@ namespace CavesOfOoo.Rendering
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
-            Fog.Begin(zone);
+            Fog.Begin(zone,markedGrove:FloorPrint?.Clearing.z>0);
         }
         public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
 

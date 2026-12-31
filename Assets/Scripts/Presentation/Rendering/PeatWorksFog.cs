@@ -31,7 +31,8 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
         private readonly BeatingRelief flats;
-        private SaltMemory saltMemory;
+        private MemoryGrades saltMemory, groveMemory;
+        private bool woodland;
         private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
 
@@ -58,7 +59,7 @@ namespace CavesOfOoo.Rendering
         internal bool Tracks(Zone zone)
             => surfaces!=null && ReferenceEquals(surfaces,zone?.LastSeenTerrain);
 
-        internal void Begin(Zone zone)
+        internal void Begin(Zone zone, bool markedGrove=false)
         {
             if (Tracks(zone)) return;
             district = zone.ZoneID;
@@ -68,7 +69,9 @@ namespace CavesOfOoo.Rendering
             summit = PeatWorksRelief.SummitOf(zone);
             verge = OverwritVerge.For(zone);
             legacy = zone.LastSeenTerrain == null;
-            if (flats?.OpenFlats==true) saltMemory ??= new SaltMemory();
+            if (flats?.OpenFlats==true) saltMemory ??= new MemoryGrades(false);
+            woodland = markedGrove && atlas!=null && flats==null;
+            if (woodland) groveMemory ??= new MemoryGrades(true);
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
             Array.Fill(drawn,-1);
@@ -333,6 +336,14 @@ namespace CavesOfOoo.Rendering
                 if ((delta & inputs) == 0) continue;
                 int lit=Pattern(mask,vertical,horizontal,Sight);
                 int dark=Pattern(mask,vertical,horizontal,Unknown);
+                if (woodland && dark==0)
+                {
+                    // The four inputs here are all sight or memory. At an
+                    // unexplored edge the original per-pixel blend still wins.
+                    if (state==Sight) groveMemory.Fringe(this,lit,start,firstX,firstY);
+                    else groveMemory.Paint(this,frame,lit,start,firstX,firstY);
+                    continue;
+                }
                 if (state==Memory && dark==0 && saltMemory!=null && flats.OpenFlats)
                 {
                     saltMemory.Paint(this,frame,lit,start,firstX,firstY);
@@ -375,42 +386,65 @@ namespace CavesOfOoo.Rendering
 
         // Away from unexplored ground, detail is exactly 1. Only the
         // remembered frame and a small integer veil contribute to the final
-        // opaque pixel. Cache those fixed grades for the open-country atlas.
-        // Named and underground sheets can use the same frame numbers.
-        private sealed class SaltMemory
+        // opaque pixel. The immutable daylight sheets have separate caches.
+        // Equal frame numbers can describe entirely different materials.
+        private sealed class MemoryGrades
         {
             const int Slots=512, Area=W*H, Clouds=12;
             readonly int[] keys=new int[Slots];
             readonly Color32[] grades=new Color32[Slots*Area];
             readonly byte[] haze=new byte[16*Area*Clouds];
 
-            internal SaltMemory()
+            internal MemoryGrades(bool woodland)
             {
                 for (int i=0;i<coverage.Length;i++)
                 for (int cloud=0;cloud<Clouds;cloud++)
-                    haze[i*Clouds+cloud]=(byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
+                {
+                    // Bit zero of the pattern is the center's own sight flag.
+                    // In a grove the unused odd entries can hold fringe alpha.
+                    haze[i*Clouds+cloud]=woodland && (i/Area&1)!=0
+                        ? (byte)Math.Min(198,(int)((1-coverage[i])*(292+cloud*13)))
+                        : (byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
+                }
             }
 
-            int Grade(BeatingRelief atlas,int frame)
+            int Grade(PeatWorksFog fog,int frame)
             {
                 int slot=frame&(Slots-1);
                 int offset=slot*Area;
                 if (keys[slot]==frame+2) return offset;
+                int red=fog.woodland ? 10 : 27, blue=fog.woodland ? 35 : 39;
                 for (int y=0;y<H;y++)
                 for (int x=0;x<W;x++)
                 {
-                    Color32 p=frame<0 ? new Color32(47,58,67,255) : atlas.MemoryPixel(frame,x,y);
+                    Color32 p=frame<0 ? new Color32(47,58,67,255)
+                        : fog.woodland ? fog.atlas.MemoryPixel(frame,x,y) : fog.flats.MemoryPixel(frame,x,y);
                     int grey=(p.r+2*p.g+p.b)/4;
-                    grades[offset+y*W+x]=new Color32((byte)(27+(2*p.r+grey)/12),
-                        (byte)(19+(2*p.g+grey)/10),(byte)(39+(2*p.b+grey)/10),255);
+                    grades[offset+y*W+x]=new Color32((byte)(red+(2*p.r+grey)/12),
+                        (byte)(19+(2*p.g+grey)/10),(byte)(blue+(2*p.b+grey)/10),255);
                 }
                 keys[slot]=frame+2;
                 return offset;
             }
 
+            internal void Fringe(PeatWorksFog fog,int lit,int start,int firstX,int firstY)
+            {
+                for (int y=firstY;y<firstY+H/2;y++)
+                {
+                    int at=start+y*Width+firstX;
+                    int i=lit+y*W+firstX;
+                    for (int x=0;x<W/2;x++,i++,at++)
+                    {
+                        int cloud=fog.billows[at];
+                        fog.pixels[at]=new Color32((byte)(10+cloud),(byte)(23+cloud*2),
+                            (byte)(36+cloud*2),haze[i*Clouds+cloud]);
+                    }
+                }
+            }
+
             internal void Paint(PeatWorksFog fog,int frame,int lit,int start,int firstX,int firstY)
             {
-                int offset=Grade(fog.flats,frame);
+                int offset=Grade(fog,frame);
                 for (int y=firstY;y<firstY+H/2;y++)
                 {
                     int at=start+y*Width+firstX;

@@ -12,6 +12,55 @@ namespace CavesOfOoo.Tests
     public class PeatWorksFogTests
     {
         [Test]
+        public void GroveSecondWalkMistMatchesEveryUncachedPixelAcrossAnUnmarkedVisit()
+        {
+            var parent = new GameObject("Woodland mist");
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var pixels = typeof(PeatWorksFog).GetField("pixels",flags);
+            var grades = typeof(PeatWorksFog).GetField("groveMemory",flags);
+            try
+            {
+                using var atlas = new PeatWorksPalette();
+                using var fog = new PeatWorksFog(parent.transform,atlas);
+                var surfaces = new[] { SeenTerrain.Grass, SeenTerrain.Unknown, SeenTerrain.StoneWall,
+                    SeenTerrain.StoneFloor, SeenTerrain.Track, SeenTerrain.Grass };
+                for (int visit=0; visit<3; visit++)
+                {
+                    var zone = new Zone(visit==2 ? "Overworld.7.3.0" : "Overworld.0.5.0");
+                    bool marked = visit!=1;
+                    fog.Begin(zone,markedGrove:marked);
+                    if (marked) Assert.NotNull(grades.GetValue(fog));
+                    Assert.AreEqual(marked,typeof(PeatWorksFog).GetField("woodland",flags).GetValue(fog));
+                    for (int step=0; step<6; step++)
+                    {
+                        foreach (var cell in zone.Cells)
+                        {
+                            int i = cell.Y*Zone.Width+cell.X;
+                            cell.Explored = step==5 || (step>0 && (i*23+cell.Y*7+visit)%5<step+1);
+                            cell.IsVisible = cell.Explored && (i+2*cell.Y+step)%4<2;
+                            if (cell.IsVisible)
+                                fog.Observe(cell.X,cell.Y,surfaces[(i+step+visit)%surfaces.Length]);
+                        }
+                        fog.Present(zone);
+                        using var reference = new PeatWorksFog(parent.transform,atlas);
+                        reference.Begin(zone);
+                        reference.Present(zone);
+                        var expected = (Color32[])pixels.GetValue(reference);
+                        var actual = (Color32[])pixels.GetValue(fog);
+                        for (int i=0; i<expected.Length; i++)
+                        {
+                            var a=actual[i];
+                            var e=expected[i];
+                            if (a.r!=e.r || a.g!=e.g || a.b!=e.b || a.a!=e.a)
+                                Assert.Fail($"Visit {visit}, step {step}, pixel {i} expected {e} and got {a}.");
+                        }
+                    }
+                }
+            }
+            finally { Object.DestroyImmediate(parent); }
+        }
+
+        [Test]
         public void CachedSaltHazeMatchesUncachedMaterialAtTheEdgeAndAcrossVisits()
         {
             var parent=new GameObject("Salt memory test");
