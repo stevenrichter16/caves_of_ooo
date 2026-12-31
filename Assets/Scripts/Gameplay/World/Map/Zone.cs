@@ -202,24 +202,44 @@ namespace CavesOfOoo.Core
             return false;
         }
 
-        private sealed class CellOrderComparer : IComparer<Entity>
+        private sealed class CellOrderComparer : IComparer<Entity>, IComparer<(Entity owner, Cell cell)>
         {
             private readonly Zone zone;
             internal CellOrderComparer(Zone zone) { this.zone = zone; }
             public int Compare(Entity a, Entity b)
             {
                 if (ReferenceEquals(a, b)) return 0;
-                var ac = zone.GetEntityCell(a); var bc = zone.GetEntityCell(b);
+                return Compare((a, zone.GetEntityCell(a)), (b, zone.GetEntityCell(b)));
+            }
+            public int Compare((Entity owner, Cell cell) left, (Entity owner, Cell cell) right)
+            {
+                var ac = left.cell; var bc = right.cell;
                 if (ac == null) return bc == null ? 0 : -1;
                 if (bc == null) return 1;
                 int order = ac.X.CompareTo(bc.X); if (order != 0) return order;
                 order = ac.Y.CompareTo(bc.Y); if (order != 0) return order;
-                return ac.Objects.IndexOf(a).CompareTo(bc.Objects.IndexOf(b));
+                return ac.Objects.IndexOf(left.owner).CompareTo(bc.Objects.IndexOf(right.owner));
             }
         }
         private CellOrderComparer _cellOrderComparer;
         internal void SortInCellOrder(List<Entity> owners)
-            => owners.Sort(_cellOrderComparer ?? (_cellOrderComparer = new CellOrderComparer(this)));
+        {
+            var comparer = _cellOrderComparer ??= new CellOrderComparer(this);
+            if (owners.Count < 32) { owners.Sort(comparer); return; }
+            // Large pools have hundreds of cooling subjects. Resolve each live
+            // anchor once during the sort. Callbacks start only after both
+            // material lists have been ordered. Never reuse it on a later turn.
+            using var lease = UnityEngine.Pool.ListPool<(Entity owner, Cell cell)>.Get(out var entries);
+            for (int i = 0; i < owners.Count; i++)
+            {
+                var cell = GetEntityCell(owners[i]);
+                // Preserve even the original tie order for coincident levels.
+                if (cell == null || cell.Level != WalkLevel.Ground) { owners.Sort(comparer); return; }
+                entries.Add((owners[i], cell));
+            }
+            entries.Sort(comparer);
+            for (int i = 0; i < owners.Count; i++) owners[i] = entries[i].owner;
+        }
         private ZoneSpatialIndex _spatial;
         private ZoneSpatialIndex Spatial => _spatial ?? (_spatial = new ZoneSpatialIndex(this));
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using CavesOfOoo.Core;
 
@@ -10,6 +11,38 @@ namespace CavesOfOoo.Tests
         public void Setup()
         {
             MessageLog.Clear();
+        }
+
+        [TestCase(12)]
+        [TestCase(32)]
+        [TestCase(251)]
+        public void MaterialOrderMatchesColumnScanAfterMovingAndReplacingOwners(int count)
+        {
+            var zone = new Zone("Overworld.16.14.0");
+            var owners = new List<Entity>();
+            for (int i = 0; i < count; i++)
+            {
+                var owner = new Entity { ID = "brine-" + i };
+                Assert.True(zone.AddEntity(owner, (i * 13) % 23, (i * 11) % 7));
+                owners.Add(owner);
+            }
+            void Compare()
+            {
+                var scan = new List<Entity>();
+                for (int x = 0; x < Zone.Width; x++)
+                    for (int y = 0; y < Zone.Height; y++)
+                        scan.AddRange(zone.GetCell(x, y).Objects);
+                owners.Reverse();
+                zone.SortInCellOrder(owners);
+                CollectionAssert.AreEqual(scan, owners);
+            }
+            Compare();
+            var moved = owners[0];
+            Assert.True(zone.MoveEntity(moved, 40, 16));
+            var replaced = owners[3];
+            zone.RemoveEntity(replaced);
+            Assert.True(zone.AddEntity(replaced, 40, 16));
+            Compare();
         }
 
         // ========================
