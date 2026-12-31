@@ -133,7 +133,7 @@ namespace CavesOfOoo.Rendering
             if (FerryBody(owner) is int prop) return prop;
             if (HasBeam(owner)) return PeatWorksPalette.Beam;
             if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner))
-                return IsCopse(zone.ZoneID) ? Wood(zone,x,y)+4 : Snag(x,y)+PeatWorksPalette.Root;
+                return IsCopse(zone.ZoneID) ? Wood(zone,x,y)+4 : Snag(x,y,TimberOffset(zone))+PeatWorksPalette.Root;
             if (owner.BlueprintName=="AcidPool" && AcidAt(zone,x,y)) return AcidFrame(zone,x,y);
             return CopseFrog(owner);
         }

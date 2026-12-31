@@ -29,13 +29,13 @@ namespace CavesOfOoo.Rendering
             // The middle third has two planes. An empty, disclosed pool
             // is itself a foreground tile. Keep the bole over that water.
             // Restore its original rear layer when a walker takes the cell.
-            void WetTrunk(int shape)
+            void WetTrunk(int shape,int tree,int rear,int merged)
             {
                 for(int col=0;col<3;col++)
                 {
-                    int back=page+RearWood+3*shape+col;
-                    int front=page+Snag+shape*TreeSlices+3+col;
-                    int dest=page+WetWood+3*shape+col;
+                    int back=page+rear+3*shape+col;
+                    int front=page+tree+shape*TreeSlices+3+col;
+                    int dest=page+merged+3*shape+col;
                     int Offset(int slot,int y)=>(slot/Columns*H+y)*Width+slot%Columns*W;
                     for(int y=0;y<H;y++)
                     for(int x=0;x<W;x++)

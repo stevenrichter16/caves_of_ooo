@@ -19,6 +19,14 @@ def at(units):
     return (units * 60 + 12) // 24
 
 
+def clock(time_base, points, count):
+    numerator, denominator = (int(n) for n in time_base.split('/'))
+    # Presentation order can differ from decode order with B frames.
+    require(len(points) == count and denominator > 0 and all(
+        60 * numerator * pts == i * denominator for i, pts in enumerate(sorted(points))
+    ), 'An encoded frame is missing, repeated or off the 60 Hz clock')
+
+
 def inspect(path, count):
     obj = json.loads(subprocess.check_output([
         'ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(path)
@@ -28,6 +36,11 @@ def inspect(path, count):
             ('h264', 1920, 1080, '60/1'), f'Video format changed at {path}')
     require(sound['codec_name'] == 'aac' and int(sound['channels']) == 2, f'Audio format changed at {path}')
     require(int(video['nb_frames']) == count, f'Frame loss at {path}')
+    packets = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+        'packet=pts', '-of', 'csv=p=0', str(path)
+    ], text=True)
+    clock(video['time_base'], [int(x) for x in packets.splitlines()], count)
     require(abs(float(video['duration']) - count / 60) < 0.0001, f'Video clock at {path}')
     require(abs(float(sound['duration']) - count / 60) < 0.022, f'Audio clock at {path}')
     decoded = subprocess.run(['ffmpeg', '-nostdin', '-v', 'info', '-xerror', '-i', str(path),

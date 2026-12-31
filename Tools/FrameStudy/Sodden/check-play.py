@@ -91,6 +91,20 @@ def footing(name):
     print(name, 'crossed both ways dry' if dry else 'soft at row 5, sank from the bank, wet on return')
 
 root=Path(sys.argv[1])
+if sys.argv[2:]==['--fell-only']:
+    work('fell','fell.tsv')
+    logs=take('fell','fell','fell.tsv')
+    contains(logs[0],'4490 45,14,Ground')
+    require(logs[0].endswith(',SalvagedTimber'),'Unexpected timber before chopping')
+    contains(find(logs,' E '),'4500 45,14,Ground','SalvagedTimber*3')
+    saved=find(logs,' [ ')
+    read=find(logs,' ] ')
+    contains(saved,'4510 44,14,Ground','SalvagedTimber*3')
+    contains(find(logs,' R '),'4520 45,14,Ground')
+    require(saved.split(' [ ')[1]==read.split(' ] ')[1],'Felled tree changed on reload')
+    contains(logs[-1],'4520 45,14,Ground','SalvagedTimber*3')
+    print('Took two timbers at (44,14), stood on the former foot, saved and reloaded there.')
+    sys.exit(0)
 if sys.argv[2:]==['--roots-only']:
     footing('rootway')
     footing('sinking')

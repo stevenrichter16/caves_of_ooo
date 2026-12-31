@@ -5,7 +5,7 @@ import subprocess
 import unittest
 
 from match import difference
-from film import at, compare
+from film import at, clock, compare
 
 
 class PixelCounts(unittest.TestCase):
@@ -32,6 +32,12 @@ class PixelCounts(unittest.TestCase):
 
 
 class Films(unittest.TestCase):
+    def test_presentation_order_and_an_unchanged_average(self):
+        clock('1/48000', [0, 1600, 800, 2400], 4)
+        for points in ([0, 800, 800, 2400], [0, 801, 1599, 2400], [0, 1600, 2400]):
+            with self.assertRaises(SystemExit):
+                clock('1/48000', points, 4)
+
     def test_half_intervals_use_the_recorder_clock(self):
         self.assertEqual([at(i) for i in (0, 1, 2, 7, 22, 29)], [0, 3, 5, 18, 55, 73])
 

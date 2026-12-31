@@ -189,6 +189,7 @@ namespace CavesOfOoo.Rendering
             }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
+            snagOffset=marsh && !copse ? TimberOffset(zone) : -1;
             reedDrift=marsh && zone.ZoneID!=QuietDoor && zone.ZoneID!=Spivenor &&
                 FormationSelector.For(BiomeType.Sodden,zone.ZoneID) is Formation.ReedMaze or Formation.PeatCuts
                 ? FormationSelector.StableIndex(zone.ZoneID,10) : -1;
@@ -364,8 +365,22 @@ namespace CavesOfOoo.Rendering
             return PeatWorksPalette.Mire + (phase % PeatWorksPalette.WaterPatterns) * 16 + mask;
         }
 
-        private static int Snag(int x, int y)
-            => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * PeatWorksPalette.TreeSlices;
+        // The peat cut and the reed bend can have a tree at the same
+        // local position. Keep a standing tree's shape across every
+        // slice, portrait, water crossing and reload.
+        int snagOffset;
+        static int TimberOffset(Zone zone)
+        {
+            const int count=PeatWorksPalette.TreeCount;
+            return OpenFen(zone) ? FormationSelector.StableIndex(zone.ZoneID,count*count)/count : -1;
+        }
+
+        static int TimberShape(int x,int y,int offset)
+            => (Pattern(x,y)+(offset<0 ? 0 : offset+y))%PeatWorksPalette.TreeCount;
+
+        static int Snag(int x,int y,int offset)
+            => (offset<0 ? PeatWorksPalette.Snag : PeatWorksPalette.MossSnag)
+                + TimberShape(x,y,offset)*PeatWorksPalette.TreeSlices;
 
         internal static int Pattern(int x, int y)
         {
@@ -692,7 +707,7 @@ namespace CavesOfOoo.Rendering
                         }
                         break;
                     case "DeadTree":
-                        front = At(copse ? Wood(zone,x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
+                        front = At(copse ? Wood(zone,x,y)+4 : Snag(x,y,snagOffset)+PeatWorksPalette.Root);
                         break;
                     case "Player" when PlainForm(flat.Owner, "@"): front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
@@ -743,13 +758,13 @@ namespace CavesOfOoo.Rendering
                     var kind=SourceAt(zone,tx,ty).kind;
                     if (kind==Source.Tree)
                     {
-                        ForegroundBranch=At((copse ? Wood(zone,tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
+                        ForegroundBranch=At((copse ? Wood(zone,tx,ty)+(1-row)*3 : Snag(tx,ty,snagOffset)+(2-row)*3)+1-dx);
                         if (!copse && row==1)
                         {
-                            int band=Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx;
+                            int band=TimberShape(tx,ty,snagOffset)*3+1-dx;
                             if (marsh && flat.Owner?.BlueprintName is "MirePool" or "PeatBog" or "BrinePool")
-                                ForegroundBranch=At(PeatWorksPalette.WetWood+band);
-                            else RearWood=At(PeatWorksPalette.RearWood+band);
+                                ForegroundBranch=At((snagOffset<0 ? PeatWorksPalette.WetWood : PeatWorksPalette.MossWet)+band);
+                            else RearWood=At((snagOffset<0 ? PeatWorksPalette.RearWood : PeatWorksPalette.MossBack)+band);
                         }
                     }
                     else if (kind==Source.Crown && row==1)

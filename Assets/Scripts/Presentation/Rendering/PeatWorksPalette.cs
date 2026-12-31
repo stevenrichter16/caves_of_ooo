@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((ReedGroundEnd + Columns - 1) / Columns) * Columns;
+        private const int Count = ((MossEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
         // Slot bounds for liquid in the unlocked front layer. The same
         // palette contains animals, with identical quad size and pivot.
@@ -451,7 +451,10 @@ namespace CavesOfOoo.Rendering
                 {
                     Start(Snag+i*TreeSlices,i,3,3);
                     Tree(i);
-                    WetTrunk(i);
+                    WetTrunk(i,Snag,RearWood,WetWood);
+                    Start(MossSnag+i*TreeSlices,i,3,3);
+                    FenTree(i);
+                    WetTrunk(i,MossSnag,MossBack,MossWet);
                 }
                 Start(TreeShade,0,3,2);
                 CanopyShadow();

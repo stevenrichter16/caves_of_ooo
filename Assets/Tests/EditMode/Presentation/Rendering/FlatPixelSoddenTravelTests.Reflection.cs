@@ -784,6 +784,46 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenReflectionVacantPoolAndTravelerUseTheSameMossyWood()
+        {
+            using var palette=new PeatWorksPalette();
+            var pixels=(Color32[])Read(palette,"endpoints");
+            int Start(int key)
+            {
+                var sprite=palette.Get(key).sprite;
+                return (int)sprite.rect.y*sprite.texture.width+(int)sprite.rect.x;
+            }
+            foreach(int light in new[]{0,PeatWorksRelief.DuskSteps})
+            {
+                palette.SetLight(light);
+                int stride=palette.Get(PeatWorksPalette.MossSnag).sprite.texture.width;
+                for(int i=0;i<PeatWorksPalette.TreeCount;i++)
+                {
+                    int wood=0,limbs=0;
+                    for(int col=0;col<3;col++)
+                    {
+                        int front=Start(PeatWorksPalette.MossSnag+i*9+3+col);
+                        int rear=Start(PeatWorksPalette.MossBack+i*3+col);
+                        int wet=Start(PeatWorksPalette.MossWet+i*3+col);
+                        for(int y=0;y<24;y++)
+                        for(int x=0;x<16;x++)
+                        {
+                            int k=y*stride+x;
+                            var near=pixels[front+k];
+                            var far=pixels[rear+k];
+                            if (near.a!=0) limbs++;
+                            if (far.a!=0) wood++;
+                            if (!(near.a==0 ? far : near).Equals(pixels[wet+k]))
+                                Assert.Fail($"Light {light}, shape {i}, column {col}, pixel {x},{y}");
+                        }
+                    }
+                    Assert.Greater(wood,limbs,"Let the actor stand in front of the bole");
+                    Assert.Positive(limbs);
+                }
+            }
+        }
+
+        [Test]
         public void SoddenReflectionRemovesAllSlicesWithTheTrunk()
         {
             zone=Attach("Overworld.14.2.0");
