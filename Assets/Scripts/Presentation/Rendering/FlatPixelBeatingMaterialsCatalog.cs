@@ -401,8 +401,38 @@ namespace CavesOfOoo.Rendering
                 && string.IsNullOrEmpty(render.Tile);
         }
 
+        // A brine lens can reassert over two hundred coatings each turn.
+        // Read the live factory layout once. Reject all extra, detached or
+        // reordered parts here and let the ordinary catalog handle those.
+        internal static bool PlainBrine(Entity owner, ZoneTileState.TileState state, out LiquidPoolPart liquid)
+        {
+            liquid=null;
+            if (owner?.BlueprintName!="BrinePool" || owner.Parts.Count!=7 || owner.Tags.Count!=1
+                || !owner.HasTag("Terrain") || owner.Parts[0] is not RenderPart { Visible:true } r
+                || owner.Parts[1] is not PhysicsPart { Solid:false, Takeable:false, InInventory:null, Equipped:null } physics
+                || owner.Parts[2] is not ExaminablePart || owner.Parts[3] is not MaterialPart material
+                || owner.Parts[4] is not LiquidPoolPart pool || owner.Parts[5] is not ThermalPart thermal
+                || owner.Parts[6] is not TileStateSourcePart source || r.ParentEntity!=owner || physics.ParentEntity!=owner
+                || material.ParentEntity!=owner || pool.ParentEntity!=owner || thermal.ParentEntity!=owner
+                || source.ParentEntity!=owner || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)
+                || !string.IsNullOrEmpty(r.GlyphVariants) || !BrineState(r,material,pool,thermal,source,state))
+                return false;
+            liquid=pool;
+            return true;
+        }
+
+        static bool BrineState(RenderPart render, MaterialPart material, LiquidPoolPart pool,
+            ThermalPart thermal, TileStateSourcePart source, ZoneTileState.TileState state)
+            => render.RenderString=="~" && render.RenderLayer==1 && material?.MaterialID=="Brine"
+                && NeutralThermal(thermal) && float.IsFinite(thermal.VaporTemperature)
+                && thermal.Temperature<thermal.VaporTemperature && pool?.LiquidId=="brine" && pool.Volume>=0
+                && source!=null && source.EffectiveCoating=="brine" && source.CoatingTurns>0
+                && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state);
+
         internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
+            if (owner?.BlueprintName=="BrinePool" && PlainBrine(owner,state,out var liquid))
+                return (liquid.Volume==0 ? 24 : 20)+VariantAt(x,y);
             if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner)) return -1;
             if (!string.IsNullOrEmpty(render.GlyphVariants)) return -1;
             switch (owner.BlueprintName)
@@ -427,13 +457,11 @@ namespace CavesOfOoo.Rendering
                         && Material(owner, "Stone") && NeutralThermal(owner) && !owner.HasPart<DestructiblePart>()
                         ? 18 + ((x + y) & 1) : -1;
                 case "BrinePool":
-                    var pool = Owned<LiquidPoolPart>(owner); var source = Owned<TileStateSourcePart>(owner);
-                    return render.RenderString == "~" && render.RenderLayer == 1 && owner.HasTag("Terrain")
-                        && !owner.HasTag("Wall") && !owner.HasTag("Vegetation") && !owner.HasTag("Solid") && !physics.Solid
-                        && Material(owner, "Brine") && NeutralThermal(owner) && BelowVapor(owner) && !owner.HasPart<DestructiblePart>()
-                        && pool != null && pool.LiquidId == "brine" && pool.Volume >= 0
-                        && source != null && source.EffectiveCoating == "brine" && source.CoatingTurns > 0
-                        && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)
+                    var pool = Owned<LiquidPoolPart>(owner);
+                    return owner.HasTag("Terrain") && !owner.HasTag("Wall") && !owner.HasTag("Vegetation")
+                        && !owner.HasTag("Solid") && !physics.Solid && !owner.HasPart<DestructiblePart>()
+                        && BrineState(render,Owned<MaterialPart>(owner),pool,Owned<ThermalPart>(owner),
+                            Owned<TileStateSourcePart>(owner),state)
                         ? (pool.Volume == 0 ? 24 : 20) + VariantAt(x, y) : -1;
                 case "TarSeep":
                     return TarFrame(owner, state);
@@ -526,9 +554,34 @@ namespace CavesOfOoo.Rendering
                 && state.Heat == 0 && state.Cold == 0 && state.Charge == 0;
         static bool IsGroundName(string name)
             => name == "Sand" || name == "SaltCrust" || name == "SandstoneFloor" || name == "RoadStone";
+        // The common floor from the live factory has one terrain tag and
+        // three parts in this order. Check the current lists directly. Edited,
+        // loaded or stacked floors still use the general checks below.
+        static bool PlainFloorParts(Entity owner,out RenderPart render)
+        {
+            render=null;
+            if (owner?.Parts.Count!=3 || owner.Parts[0] is not RenderPart { Visible:true } r
+                || owner.Parts[1] is not PhysicsPart { Solid:false, Takeable:false, InInventory:null, Equipped:null } p
+                || owner.Parts[2] is not ExaminablePart || r.ParentEntity!=owner || p.ParentEntity!=owner
+                || owner.Tags.Count!=1 || !owner.HasTag("Terrain")) return false;
+            render=r;
+            return true;
+        }
+
+        internal static Entity LoneFloor(Cell cell)
+        {
+            if (cell.Objects.Count!=1 || cell.SpatialOwners!=null || cell.SpatialAnchors!=null) return null;
+            var owner=cell.Objects[0];
+            return owner!=null && IsGroundName(owner.BlueprintName) && PlainFloorParts(owner,out _) ? owner : null;
+        }
+
         internal static bool OrdinaryGround(Entity owner)
         {
-            if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
+            if (PlainFloorParts(owner,out var render))
+            {
+                if (!string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant)) return false;
+            }
+            else if (!PlainOwner(owner,out render,out var physics) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasTag("Vegetation")
                 || physics.Solid || !NoMaterialState(owner)) return false;
             if (render.RenderLayer != 0) return false;
@@ -624,9 +677,9 @@ namespace CavesOfOoo.Rendering
         static bool Material(Entity owner, string id) => Owned<MaterialPart>(owner)?.MaterialID == id;
         static bool Intact(Entity owner)
         { var part = Owned<DestructiblePart>(owner); return part != null && !part.Gone && part.HP > 0; }
-        static bool NeutralThermal(Entity owner)
+        static bool NeutralThermal(Entity owner) => NeutralThermal(Owned<ThermalPart>(owner));
+        static bool NeutralThermal(ThermalPart part)
         {
-            var part = Owned<ThermalPart>(owner);
             return part != null && float.IsFinite(part.Temperature) && float.IsFinite(part.FreezeTemperature)
                 && float.IsFinite(part.FlameTemperature) && part.Temperature > part.FreezeTemperature
                 && part.Temperature < part.FlameTemperature;

@@ -1,0 +1,89 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+
+namespace CavesOfOoo.Tests
+{
+    public sealed partial class FlatPixelBeatingMaterialsTests
+    {
+        [TestCase("Sand")]
+        [TestCase("SaltCrust")]
+        [TestCase("SandstoneFloor")]
+        [TestCase("RoadStone")]
+        public void APlainFloorIsCheckedAgainAtTheSameAddress(string blueprint)
+        {
+            var floor=Add(blueprint);
+            var at=zone.GetCell(X,Y);
+            Assert.AreSame(floor,FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+            Assert.True(FlatPixelBeatingMaterialsCatalog.OrdinaryGround(floor));
+            var visitor=Add("Player");
+            Assert.IsNull(FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+            zone.RemoveEntity(visitor);
+            var r=floor.GetPart<RenderPart>();
+            r.Visible=false;
+            Assert.IsNull(FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+            Assert.False(FlatPixelBeatingMaterialsCatalog.OrdinaryGround(floor));
+            r.Visible=true;
+            floor.SetTag("Item");
+            Assert.IsNull(FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+            Assert.False(FlatPixelBeatingMaterialsCatalog.OrdinaryGround(floor));
+            floor.Tags.Remove("Item");
+            r.VisualVariant="custom";
+            Assert.False(FlatPixelBeatingMaterialsCatalog.OrdinaryGround(floor));
+            r.VisualVariant=null;
+            Assert.AreSame(floor,FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+            floor.AddPart(new LightSourcePart());
+            Assert.IsNull(FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+        }
+
+        [Test]
+        public void RenewedBrineRequiresTheSameStockTheSameVisibleSourceAndNoOtherCue()
+        {
+            Add("Sand");
+            var owner=Add("BrinePool");
+            var at=zone.GetCell(X,Y);
+            var state=zone.TileState.Get(X,Y);
+            var pool=owner.GetPart<LiquidPoolPart>();
+            var thermal=owner.GetPart<ThermalPart>();
+            var render=owner.GetPart<RenderPart>();
+            Assert.True(FlatPixelBeatingMaterialsCatalog.PlainBrine(owner,state,out var liquid));
+            Assert.AreSame(pool,liquid);
+            using var p=new Paint(world,zone);
+            p.Step();
+            var environment=(EnvironmentSpriteRenderer)Read(p.Renderer,"_envSpriteRenderer");
+            bool Reuse()=>environment.RetainsPool(zone,X,Y);
+            Assert.True(Reuse());
+            owner.GetPart<TileStateSourcePart>().Seed(zone,X,Y);
+            Assert.True(Reuse());
+            at.IsVisible=false;
+            Assert.False(Reuse());
+            at.IsVisible=true;
+            var actor=Add("Player");
+            Assert.False(Reuse());
+            zone.RemoveEntity(actor);
+            Assert.True(Reuse());
+            int volume=pool.Volume;
+            pool.Volume--;
+            Assert.False(Reuse());
+            pool.Volume=volume;
+            float degrees=thermal.Temperature;
+            thermal.Temperature=thermal.FreezeTemperature;
+            Assert.False(Reuse());
+            thermal.Temperature=thermal.VaporTemperature;
+            Assert.False(Reuse());
+            thermal.Temperature=degrees;
+            Assert.True(Reuse());
+            render.Visible=false;Assert.False(Reuse());
+            render.Visible=true;
+            render.VisualID="custom";Assert.False(Reuse());
+            render.VisualID=null;
+            state.Heat=1;Assert.False(Reuse());
+            state.Heat=0;Assert.True(Reuse());
+            state.Coatings[0].Turns=0;Assert.False(Reuse());
+            owner.GetPart<TileStateSourcePart>().Seed(zone,X,Y);
+            Assert.True(Reuse());
+            zone.TileState.WriteCoating(X,Y,"oil",2);
+            Assert.False(Reuse());
+        }
+    }
+}

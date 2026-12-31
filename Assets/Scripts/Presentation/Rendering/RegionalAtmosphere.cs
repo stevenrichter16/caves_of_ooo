@@ -199,7 +199,12 @@ namespace CavesOfOoo.Rendering
                     }
                     if (wood && deck == null) ObserveGroveDepth(key, slot);
                     var surface = deck ?? cell;
-                    var owner = reed ?? surface.GetTopVisibleObject();
+                    // No plant, active light, standing form or liquid can
+                    // belong to a single ordinary dry floor. Still compare
+                    // the real exposure and the remembered salt classification.
+                    bool plain = openDesert && deck==null && !vegetation.ShowsWater(current,slot)
+                        && FlatPixelBeatingMaterialsCatalog.LoneFloor(cell)!=null;
+                    var owner = plain ? null : reed ?? surface.GetTopVisibleObject();
                     // An exposed, visible flyer can cross the bright upper bank.
                     // Reuse the sky sample. A wingbeat never dirties this mask.
                     if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat")

@@ -63,6 +63,15 @@ patch(timing, 'rows[n,c++] = actors != null ? actors.ActiveViewCount : 0;',
 patch(timing, 'output.WriteLine(",lastGpuMs");','output.WriteLine(BeatingRun.Table != null ? ",lastGpuMs,level" : ",lastGpuMs");')
 patch(timing, 'output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture));',
       '''output.WriteLine(","+gpu[i].ToString("F4",CultureInfo.InvariantCulture)+(BeatingRun.Table!=null ? ","+heights[i] : ""));''')
+# Full keyboard commands for a turn that spends time while the actor
+# stays in one cell. The T mark is the right arrow into a real hostile.
+patch(timing, "Tap(GroveDepthFilm.Translate(action));",
+      """Tap(BeatingRun.Table == null ? GroveDepthFilm.Translate(action) : action switch
+                    {
+                        '.' => Key.Numpad5, 'C' => Key.C, 'E' => Key.Enter,
+                        'T' => Key.RightArrow, '_' => Key.None,
+                        _ => GroveDepthFilm.Translate(action)
+                    });""")
 # A block-in replaces visible ground only. No camera, actor, interaction,
 # simulation, lighting or visibility change. Never compiled into the game.
 patch(src / "Presentation/Rendering/EnvironmentSpriteRenderer.cs",
