@@ -93,3 +93,15 @@ Three separate AI specialists in pixel art, motion and art direction looked at a
 Other reads. B has sharp bright chips behind the sign. The blue center invites inspection, correctly, although it resembles a vessel. E has paired pale shapes crowding the stair. A/H look hardworking, with repeated loaves and one bundle resembling a body. C/F look like pens because of the uprights. D and G have attacks from indistinct purple shapes. Check visibility authority first. Worst movement failure at E, frames 87–91. The raised speaker at (38,16,1) covers the traveler at (38,15,0). The deck itself already cuts away correctly.
 
 Next action. Repeat the speaker overlap at a stop and from the other direction in daylight and dark. Also repeat the fork at the bridge under an actual foot. Revise the long cap, field and spring. Compare native marks, moving travelers and grayscale before tackling light. Verify real actions, old saves, other users of shared assets, pixel equality, the full tests and isolated timings.
+
+## Pass II · material and recognition
+
+### Speaker on the upper lip
+
+Reproduced on the untouched 3e81daab0 player. The turn from the west into (38,15) at frame 84 obscured the player for the entire hold, as did the turn from the east on 238. The upper occupant at (38,16,1) is a live ChoirTendril. On eb6b3db32 the same focus that follows the lower soles now applies a narrower cut through the upper occupant, with the lift accounted for. Its shoulders, antennae and contact remain. No order or gameplay change. The two figures briefly share a silhouette at complete overlap. [Day, then night, each before and after](Road/Cross.png), exact 2× game scale crops from frames 82, 86, 88, 118, 151, 239, 252, 305. [Traces](Road/Trace.json) are byte-identical, 28/28 moving turns in each 392-frame round trip. [Inputs](../../../Tools/FrameStudy/Grovelands/below.tsv).
+
+### Only water underfoot
+
+The first fork at 3e63b8fe4 seemed to touch the ground. In 3d496beb0, the high bit of each native pixel represents the wood. The other bits retain the sky behind it. Both banks have a ribbon of water, a foot presses the sky through the fork, and the far pool gets only a portion of a broken frond. [Earlier above revised, same input at 152](Pools/Second.png). The three wet walks and D/G reads match every recorded frame. Keep the softer base. The evenly spaced divisions through the trunk still need to lose their pattern and the faint shambler needs a legible shoulder. Revisit in the lighting pass. The first Metal build used a reserved shader keyword and was rejected before play.
+
+Initial guesses for stair walks from ground coordinates stayed at level zero. One mark inside an actual fruiting body was rejected by the player. Replaced guesses with shortest walks on the two disclosed strata in the isolated generation inventory. Check actual levels in the replay, including arrival and departure and a return through the low water.

@@ -1,0 +1,56 @@
+{
+  "files": 3,
+  "differences": [],
+  "takes": [
+    {
+      "name": "dark",
+      "frames": 392,
+      "turns": 28,
+      "moving": 28,
+      "first": [
+        0,
+        "-",
+        "Overworld.6.3.0",
+        27,
+        15,
+        0,
+        9010
+      ],
+      "last": [
+        391,
+        "-",
+        "Overworld.6.3.0",
+        27,
+        15,
+        0,
+        9290
+      ],
+      "transitions": []
+    },
+    {
+      "name": "low",
+      "frames": 392,
+      "turns": 28,
+      "moving": 28,
+      "first": [
+        0,
+        "-",
+        "Overworld.6.3.0",
+        27,
+        15,
+        0,
+        3010
+      ],
+      "last": [
+        391,
+        "-",
+        "Overworld.6.3.0",
+        27,
+        15,
+        0,
+        3290
+      ],
+      "transitions": []
+    }
+  ]
+}
