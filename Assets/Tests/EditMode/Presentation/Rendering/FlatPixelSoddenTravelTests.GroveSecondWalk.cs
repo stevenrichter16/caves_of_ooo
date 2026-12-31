@@ -360,13 +360,18 @@ namespace CavesOfOoo.Tests
             }
         }
 
-        [TestCase("Overworld.7.3.0",64,8,WalkLevel.Ground)]
-        [TestCase("Overworld.6.3.0",38,16,WalkLevel.Upper)]
-        public void GroveSecondWalkSpeakerGivesOnlyWhatItHolds(string id,int x,int y,WalkLevel level)
+        [TestCase(WalkLevel.Ground)]
+        [TestCase(WalkLevel.Upper)]
+        public void GroveSecondWalkSpeakerGivesOnlyWhatItHolds(WalkLevel level)
         {
-            using var paint=SecondWalk(id);
-            var seat=zone.GetCell(x,y,level);
-            var singer=seat.Objects.Single(e=>e.BlueprintName=="ChoirTendril");
+            // The detached seed-65 Mossreach guarantees both seats. The
+            // spring bank in the standalone game depends on population.
+            using var paint=SecondWalk("Overworld.7.3.0");
+            var singer=zone.GetReadOnlyEntities().Single(e=>e.BlueprintName=="ChoirTendril"
+                && zone.LevelOf(e)==level);
+            var seat=zone.GetEntityCell(singer);
+            int x=seat.X,y=seat.Y;
+            if (level==WalkLevel.Ground) Assert.True(zone.TileState.HasCoating(x,y,"water"));
             var pack=singer.GetPart<InventoryPart>();
             foreach (var old in pack.Objects.ToArray()) Assert.True(pack.RemoveObject(old));
             var ore=content.Factory.CreateEntity("ChoirIron");
