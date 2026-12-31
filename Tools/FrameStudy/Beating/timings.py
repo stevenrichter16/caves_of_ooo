@@ -23,10 +23,20 @@ def read_table(path):
 def expected(take):
     _, x, y, tick, route = take
     points=[(tick,x,y)]
+    targeting=False
     for step in route:
-        dx,dy=MOVES[step]
+        if step=="_": continue
+        if step=="C":
+            targeting=True
+            continue
+        if targeting:
+            if step not in MOVES: raise ValueError(f"Expected an interaction direction in {route}")
+            targeting=False
+            continue
+        dx,dy=(0,0) if step in ".ET" else MOVES[step]
         x,y,tick=x+dx,y+dy,tick+10
         points.append((tick,x,y))
+    if targeting: raise ValueError(f"Incomplete interaction in {route}")
     return points
 
 def verify(where, got, want):
@@ -72,9 +82,10 @@ def study(folder, table, compare):
                     spot=(int(row[columns['tick']]),int(row[columns['x']]),int(row[columns['y']]),int(row[columns['level']]))
                     if phase=="walk" and spot!=last:
                         history.append(spot)
-                        if last and last[1:]!=spot[1:]:
-                            series[name,"move"].append(dt)
-                            sections.append([name,*spot,dt,*[float(row[columns[k]]) for k in SECTIONS]])
+                        if last:
+                            kind="move" if last[1:]!=spot[1:] else "stationary"
+                            series[name,kind].append(dt)
+                            sections.append([name,*spot,dt,*[float(row[columns[k]]) for k in SECTIONS],kind])
                     last=spot
                     if phase=="entry" and count==0:
                         series[name,"cold"].append(dt)
@@ -91,7 +102,7 @@ def study(folder, table, compare):
         if any(int(n) or not int(m) or not int(c) for _,_,m,c,n in states):
             raise SystemExit(f"Paint discrepancy in {filename}")
         verify(filename,[(s,int(t)) for s,t,*_ in states],
-               [(s,t) for s,v in table.items() for t in range(1,len(v[-1])+1)])
+               [(s,t) for s,v in table.items() for t in range(1,len(expected(v)))])
         print(f"{folder.name}, {len(states)} forced comparisons, {sum(int(s[3]) for s in states):,} tilemap cells, zero mismatches.")
         masks=re.findall(r'\[CompareHaze\] ([\w-]+)-walk (\d+) bytes=(\d+) image=([a-f0-9]{32})',log)
         if masks:
@@ -110,7 +121,7 @@ def main():
     table=read_table(args.table)
     base=None
     results=[HEADER]
-    detail=[["build","trial","route","tick","x","y","level","frameMs",*SECTIONS]]
+    detail=[["build","trial","route","tick","x","y","level","frameMs",*SECTIONS,"phase"]]
     pooled=defaultdict(list)
     trials=Counter()
     for item in args.samples:
