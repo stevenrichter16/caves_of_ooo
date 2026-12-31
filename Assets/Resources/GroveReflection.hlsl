@@ -60,10 +60,10 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     // Reflection is split by small opposing wave fronts even in a lull.
     // Run the broken returns through the trunk, not just in the clear water.
     // Each wave has a broad quiet interval before its neighbour catches.
-    float line = (p.y + floor(.82*roll+1.8*wave))*.0833333;
-    float salt = frac(57.179*frac(floor(line)*.1392+_Wind.w*.021));
+    float waveRow = (p.y + floor(.82*roll+1.8*wave))*.0833333;
+    float salt = frac(57.179*frac(floor(waveRow)*.1392+_Wind.w*.021));
     float slip = abs(frac((p.x-5.4*_Seconds*_Wind.x)/115+salt+.019*wave)-.5);
-    half rip = (1-step(.049,abs(frac(line)-.375)))*(1-smoothstep(.15,.43,slip));
+    half rip = (1-step(.049,abs(frac(waveRow)-.375)))*(1-smoothstep(.15,.43,slip));
     slit += rip*(.52+.3*salt);
     half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
     half film = .80+.085*wave+.042*(stripe-.5);
