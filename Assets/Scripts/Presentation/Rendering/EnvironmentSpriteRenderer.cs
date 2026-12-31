@@ -335,11 +335,13 @@ namespace CavesOfOoo.Rendering
         private HashSet<int> _tintOnly;
         internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
 
-        // During a tracked walk most sand has no glyph. Do not reset the
+        private bool _groveStep;
+
+        // During a tracked walk most bare ground has no glyph. Do not reset the
         // flags, transform and tint on a tilemap slot already known empty.
         internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
             _tintOnly!=null && _collectWorks==zone && target==_mainTilemap &&
-            DrawingOpenFlats && !target.HasTile(pos);
+            (_groveStep || DrawingOpenFlats) && !target.HasTile(pos);
 
         internal readonly struct WorksPaintScope : IDisposable
         {
@@ -355,6 +357,7 @@ namespace CavesOfOoo.Rendering
             _worksPaint ??= new FlatPixelGreyboxCell[Zone.Width * Zone.Height];
             _collectWorks = zone;
             _tintOnly = tintOnly;
+            _groveStep = tintOnly!=null && TracksGrove(zone);
             // Only RenderZoneCore supplies the freshly cleared canvas. Every
             // flat cell will be claimed before this synchronous scope ends.
             _deferMain = IsInitialized && clearedMain != null && clearedMain == _mainTilemap && _claims.Count == 0;
@@ -375,7 +378,7 @@ namespace CavesOfOoo.Rendering
             if (target.GetTile(pos)==prior.Written)
             {
                 if (prior.MainTile==tile && prior.MainColor==color) return true;
-                if (_tintOnly!=null && DrawingOpenFlats && tile!=null)
+                if (_tintOnly!=null && (_groveStep || DrawingOpenFlats) && tile!=null)
                 {
                     // A narrow opening can disclose hundreds of cells at once.
                     // Advance the displaced snapshot in place. The synchronous
@@ -397,6 +400,7 @@ namespace CavesOfOoo.Rendering
             _deferMain = false;
             _collectWorks = null;
             _tintOnly = null;
+            _groveStep = false;
             _paintArt = default;
             Array.Clear(_worksPaint, 0, _worksPaint.Length);
         }
@@ -1619,15 +1623,15 @@ namespace CavesOfOoo.Rendering
             // same surface need not clear and republish identical tiles. A fresh
             // main or background paint always supersedes the old snapshot.
             _reuseSurfaceLayers = sameSurface && SurfaceReliefActive;
-            bool walkingFlats = _reuseSurfaceLayers && _tintOnly!=null &&
-                _collectWorks==zone && DrawingOpenFlats;
+            bool walking = _reuseSurfaceLayers && _tintOnly!=null &&
+                _collectWorks==zone && (_groveStep || DrawingOpenFlats);
             foreach (int key in _incrScratch)
             {
                 int zx = key % Zone.Width;
                 int zy = key / Zone.Width;
                 // Never skip the changed cell itself, a disclosure, an
                 // upper-level update or the edge of the fog sheet.
-                if (walkingFlats && !dirtyKeys.Contains(key) &&
+                if (walking && !dirtyKeys.Contains(key) &&
                     _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
                 if (_reuseSurfaceLayers)

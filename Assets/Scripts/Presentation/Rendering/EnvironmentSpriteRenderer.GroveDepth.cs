@@ -10,6 +10,11 @@ namespace CavesOfOoo.Rendering
     public partial class EnvironmentSpriteRenderer
     {
         internal GroveImprint GroveFloor => _peatWorks?.FloorPrint;
+        // Only a published, current forest canvas can carry poses and
+        // ground claims over a stair. Other levels keep their original path.
+        internal bool TracksGrove(Zone zone) =>
+            zone!=null && zone==foliageZone && _activeFog!=null &&
+            _activeFog==_peatWorks?.Fog && _activeFog.Tracks(zone) && GroveFloor?.Clearing.z>0;
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
         internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
 

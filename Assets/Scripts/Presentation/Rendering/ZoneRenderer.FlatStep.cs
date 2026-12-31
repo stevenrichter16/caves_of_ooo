@@ -74,7 +74,15 @@ namespace CavesOfOoo.Rendering
                 _walkOrigin.ParentZone != CurrentZone || _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps()) return false;
             var next = CurrentZone.GetEntityCell(PlayerEntity);
             bool flats=OpenDesertStep();
-            if (next == null || (!flats && next.Level != _walkOrigin.Level)) return false;
+            if (next == null) return false;
+            if (!flats && next.Level != _walkOrigin.Level)
+            {
+                // In an established grove each floor and its deck share
+                // the sight mask. Require an actual edge on this layout.
+                // Both ends still have to be in the turn's dirty set.
+                if (_walkLayout==null || !_walkLayout.TryStair(_walkOrigin.X,_walkOrigin.Y,out var landing)
+                    || landing!=(next.X,next.Y) || !_envSpriteRenderer.TracksGrove(CurrentZone)) return false;
+            }
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
             int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
