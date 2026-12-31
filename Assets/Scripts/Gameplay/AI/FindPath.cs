@@ -128,6 +128,7 @@ namespace CavesOfOoo.Core
             // the single-cell projection here, never across searches.
             bool fixedCosts = canContact == null && canEnter == null && canEnterCell == null;
             bool single = fixedCosts && actor != null && !actor.HasPart<SpatialFootprintPart>();
+            bool vegetation = single && contactTarget != null && BarrenGroundRules.IsVegetation(actor);
             // Overlapping 3x3 contact queries can otherwise revisit a
             // dry square nine times. No state survives this search and
             // searches with user callbacks never share observations.
@@ -218,7 +219,11 @@ namespace CavesOfOoo.Core
                     int doorCost = DoorStepCost(zone, neighborCell, actor, single);
                     if (doorCost < 0) continue;
                     bool wideActor = !single && actor?.HasPart<SpatialFootprintPart>() == true;
-                    if (wideActor || contactTarget != null)
+                    if (single && contactTarget != null)
+                    {
+                        if (!zone.CanPlanSingleFoot(neighborCell, actor, vegetation, ignoreCreatures)) continue;
+                    }
+                    else if (wideActor || contactTarget != null)
                     {
                         if (!zone.CanPlanFootprint(actor,nx,ny,nextLevel,ignoreCreatures,true)) continue;
                     }

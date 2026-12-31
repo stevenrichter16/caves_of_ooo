@@ -295,22 +295,34 @@ namespace CavesOfOoo.Core
             if (entity == null || !InBounds(x,y)) return false;
             var cells = GetOccupiedCells(entity, x, y,level ?? LevelOf(entity));
             if (cells.Count == 0) return false;
+            bool vegetation = BarrenGroundRules.IsVegetation(entity);
             foreach (var cell in cells)
+                if (!AllowsFoot(cell, entity, vegetation, ignoreCreatures, ignoring, allowOperableDoors, observedOnly)) return false;
+            return true;
+        }
+
+        // For one synchronous A* search without user predicates, the
+        // body's shape and vegetation status cannot change between nodes.
+        // Placement and navigation still run the same per-cell rules.
+        internal bool CanPlanSingleFoot(Cell cell, Entity actor, bool vegetation, bool ignoreCreatures)
+            => AllowsFoot(cell, actor, vegetation, ignoreCreatures, null, true, false);
+
+        private bool AllowsFoot(Cell cell, Entity entity, bool vegetation, bool ignoreCreatures,
+            Entity ignoring, bool allowOperableDoors, bool observedOnly)
+        {
+            if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
+            if (surfaceAccess!=null && (!observedOnly || cell.IsVisible) && !KeepsSurfaceAccess(cell,entity)) return false;
+            if (vegetation && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
+            var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
+            if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
+            foreach (var other in cell.Occupants)
             {
-                if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
-                if (surfaceAccess!=null && (!observedOnly || cell.IsVisible) && !KeepsSurfaceAccess(cell,entity)) return false;
-                if (BarrenGroundRules.IsVegetation(entity) && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
-                var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
-                if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
-                foreach (var other in cell.Occupants)
-                {
-                    if (other == null || other == entity || other == ignoring || (ignoreCreatures && other.HasTag("Creature"))) continue;
-                    if (observedOnly && !cell.ShowsOccupant(other)) continue;
-                    if (other.HasTag("Solid") || other.GetPart<PhysicsPart>()?.Solid == true
-                        || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return false;
-                    var door = other.GetPart<DoorPart>();
-                    if (door?.IsClosed == true && (!allowOperableDoors || !door.CanOperate(entity, this))) return false;
-                }
+                if (other == null || other == entity || other == ignoring || (ignoreCreatures && other.HasTag("Creature"))) continue;
+                if (observedOnly && !cell.ShowsOccupant(other)) continue;
+                if (other.HasTag("Solid") || other.GetPart<PhysicsPart>()?.Solid == true
+                    || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return false;
+                var door = other.GetPart<DoorPart>();
+                if (door?.IsClosed == true && (!allowOperableDoors || !door.CanOperate(entity, this))) return false;
             }
             return true;
         }

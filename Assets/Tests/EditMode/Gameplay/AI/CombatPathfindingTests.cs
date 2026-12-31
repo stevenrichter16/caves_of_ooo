@@ -18,6 +18,60 @@ namespace CavesOfOoo.Tests
             MessageLog.Clear();
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void PursuitMatchesFilteredSearchAcrossWetGroundAndAfterDoorChanges(bool vegetation)
+        {
+            using var liquids=new ShippedLiquidScope();
+            var zone=new Zone("Pursuit");
+            var actor=CreateCreature(null);
+            var target=CreateCreature(null);
+            if (vegetation) actor.SetTag("Vegetation");
+            Assert.True(zone.AddEntity(actor,3,12));
+            Assert.True(zone.AddEntity(target,37,12));
+            var door=new DoorPart();
+            var gate=new Entity();
+            gate.AddPart(door);
+            Assert.True(zone.AddEntity(gate,21,12));
+            for (int y=0;y<Zone.Height;y++)
+                if (y!=4 && y!=12 && y!=19) PlaceWall(zone,21,y);
+
+            var rng=new Random(2903);
+            for (int y=2;y<23;y++)
+            for (int x=5;x<36;x++)
+            {
+                if (x==21) continue;
+                var tile=new Entity();
+                switch (rng.Next(12))
+                {
+                    case 0: tile.AddPart(new PhysicsPart { Solid=true }); break;
+                    case 1: tile.SetTag("Barren"); break;
+                    case 2: tile=CreateCreature(null); break;
+                    case 3: tile.AddPart(new LiquidPoolPart { LiquidId="bog-mire",Volume=90 }); break;
+                    case 4: tile.AddPart(new LiquidPoolPart { LiquidId="brine",Volume=90 }); break;
+                    default: continue;
+                }
+                Assert.True(zone.AddEntity(tile,x,y));
+            }
+            int successes=0;
+            foreach (bool open in new[]{false,true,false})
+            foreach (bool ignore in new[]{true,false})
+            foreach (bool safe in new[]{false,true})
+            foreach (int limit in new[]{30,2000})
+            {
+                door.IsOpen=open;
+                var actual=FindPath.Search(zone,3,12,37,12,limit,ignore,actor,target,safe);
+                // A caller's predicate keeps the full footprint and
+                // terrain checks live on every candidate.
+                var reference=FindPath.Search(zone,3,12,37,12,limit,ignore,actor,target,safe,
+                    canEnter:(_,_)=>true);
+                Assert.AreEqual(reference.Usable,actual.Usable);
+                CollectionAssert.AreEqual(reference.Steps,actual.Steps);
+                if (actual.Usable) successes++;
+            }
+            Assert.Greater(successes,0);
+        }
+
         // --- Helpers ---
 
         private Entity CreateCreature(string faction, int hp = 15)

@@ -128,8 +128,7 @@ namespace CavesOfOoo.Core
             {
                 var entity = occupants[i];
                 if (visibleOnly && !ShowsOccupant(entity)) continue;
-                if (entity.HasTag("Solid") || entity.GetPart<DoorPart>()?.IsClosed == true
-                    || entity.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true || sight && TallHedge(entity))
+                if (entity.HasTag("Solid") || ClosedBarrier(entity) || sight && TallHedge(entity))
                     return true;
             }
             return false;
