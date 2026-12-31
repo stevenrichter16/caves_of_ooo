@@ -29,6 +29,24 @@ change(run, '"Beating fog"', '"Peat Works fog"')
 change(run, '"Salt haze"', '"Mist over peat"')
 change(run, 'active desert fog', 'active fen fog')
 change(film,'BiomeType.Beating','BiomeType.Sodden')
+change(film,"'G'=>Key.G,", "'T'=>Key.Tab, 'G'=>Key.G,")
+# Capture at real gameplay speed even when the encoder is faster or slower.
+# These clocks address only the recorded presenters. Inputs, tick payment and
+# the ordinary (non-capturing) FrameStudy process remain on their own clocks.
+change(film,'Time.captureFramerate=rate;', 'Time.captureFramerate=rate; SoddenClock.Begin(rate);')
+change(film,'trace.WriteLine($"{i}', 'SoddenClock.Check(t.Name,i,length);\n            trace.WriteLine($"{i}')
+for name in ('ZoneRenderer','EnvironmentSpriteRenderer.Brush','AfflictionPose','FlatThreatCueLayer',
+             'AnimatedEntityRenderer','WorldAudioRuntime'):
+    path=src/'Presentation/Rendering'/(name+'.cs')
+    original=path.read_text()
+    clock=original.replace('Time.unscaledTimeAsDouble','global::SoddenClock.Seconds').replace(
+        'Time.unscaledTime','global::SoddenClock.Now').replace('Time.unscaledDeltaTime','global::SoddenClock.Delta')
+    if clock==original or '.global::' in clock:raise ValueError('Review the offline clock for '+name)
+    path.write_text(clock)
+change(src/'Presentation/Effects/HitStopController.cs', 'new WaitForSecondsRealtime(slice)', 'global::SoddenClock.Wait(slice)')
+change(film,'if(Option("MAPS")=="1") InventoryOf(zone);',
+       'if(Option("MAPS")=="1") InventoryOf(zone); PrepareSoddenWalk(zone,t);')
+change(film,'if(key==\'G\')', 'if(actions && (i==0 || due || i==length-1)) ObserveWalk(t,i,key,zone,c);\n            if(key==\'G\')')
 change(film, 'BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ? BeatingCompositionPlan',
        'zone.GeneratedMireHabitat && !SoddenDistrictPlan.IsSupportedZone(zone.ZoneID) && SoddenCompositionPlan.IsWildernessZone(zone.ZoneID) ? SoddenCompositionPlan')
 change(film,'e.GetIntProperty(BeatingPassageBuilder.Surface)','e.GetIntProperty(SoddenCompositionPlan.ReedFormKey)')

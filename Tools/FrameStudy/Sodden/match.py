@@ -4,7 +4,7 @@
 An opening and all requested poses are compared as decoded RGB values at 1:1.
 The live map excludes only the fixed right-hand panel and bottom hotbar.
 """
-import argparse, csv, filecmp, re, subprocess
+import argparse, csv, filecmp, subprocess
 from pathlib import Path
 
 def rows(path):
