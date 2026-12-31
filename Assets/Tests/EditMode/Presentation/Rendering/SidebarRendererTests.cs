@@ -1,5 +1,6 @@
 using System.Reflection;
 using CavesOfOoo.Core;
+using CavesOfOoo.Diagnostics;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
 using UnityEngine;
@@ -154,6 +155,52 @@ namespace CavesOfOoo.Tests
             Assert.IsTrue(renderer.IsVisible);
             Assert.IsTrue(zone.SidebarBgTilemap.HasTile(corner));
             Assert.IsTrue(zone.SidebarTilemap.HasTile(corner));
+        }
+
+        [Test]
+        public void IncrementalSidebarMatchesRebuildForShortenedVitalsThoughtsLogAndFlash()
+        {
+            Camera camera = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer zone);
+            var renderer = GetSidebarRenderer(zone);
+            var map = zone.SidebarTilemap;
+            var metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, 34);
+            var rect = new BoundsInt(metrics.StartCharX, metrics.BottomTextY - 1, 0, 34, metrics.VisibleRowCount + 2, 1);
+            var log = new[] { new SidebarLogEntry("Brine lens", 150, 2), new SidebarLogEntry("Salt", 120, 1) };
+            var full = new SidebarSnapshot(new[] { "HP 123", "ST 45" }, "Rain", null, log);
+            var shortRow = new SidebarSnapshot(new[] { "HP 1" }, "-", null, null);
+            var thoughts = new SidebarSnapshot(null, "-", null, null,
+                new[] { new SidebarThoughtEntry("Traveler", "Walk along the bank") });
+            renderer.Render(full, camera, 34, false, 0);
+            void Compare(SidebarSnapshot content, bool flash)
+            {
+                // External tile edits must not outlive a content invalidation.
+                map.SetTile(rect.min, null);
+                map.SetColor(rect.min + Vector3Int.up, Color.red);
+                renderer.InvalidateContent();
+                PerformanceDiagnostics.BeginFrame(1, false, true);
+                renderer.Render(content, camera, 34, flash, .8f);
+                PerformanceDiagnostics.EndFrame(0);
+                Assert.Zero(PerformanceDiagnostics.LastCompletedFrameSnapshot.TilemapClearCount);
+                var cells = new System.Collections.Generic.List<(Vector3Int, TileBase, Color, Matrix4x4, TileFlags)>();
+                foreach (var pos in rect.allPositionsWithin)
+                    cells.Add((pos, map.GetTile(pos), map.GetColor(pos), map.GetTransformMatrix(pos), map.GetTileFlags(pos)));
+                renderer.Invalidate();
+                renderer.Render(content, camera, 34, flash, .8f);
+                foreach (var (pos, tile, color, transform, flags) in cells)
+                {
+                    Assert.AreSame(map.GetTile(pos), tile, pos.ToString());
+                    if (tile == null) continue;
+                    Assert.AreEqual(map.GetColor(pos), color);
+                    Assert.AreEqual(map.GetTransformMatrix(pos), transform, $"{pos} {tile.name}");
+                    Assert.AreEqual(map.GetTileFlags(pos), flags);
+                }
+            }
+            Compare(shortRow, false);
+            Compare(thoughts, false);
+            Compare(full, true);
+            Compare(full, false);
+            Compare(null, false);
         }
 
         [Test]

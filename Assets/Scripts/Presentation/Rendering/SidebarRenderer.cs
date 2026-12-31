@@ -16,6 +16,10 @@ namespace CavesOfOoo.Rendering
         private readonly Tilemap _backgroundTilemap;
         private readonly Transform _gridTransform;
         private readonly float _referenceZoom;
+        private readonly List<(Vector3Int position, Tile tile, Color tint)> _glyphs = new(512);
+        private TileBase[] _displayed = System.Array.Empty<TileBase>();
+        private int[] _positions = System.Array.Empty<int>();
+        private RectInt _textBounds;
 
         private readonly List<SidebarTextFormatter.LogLine> _cachedLogLines = new List<SidebarTextFormatter.LogLine>();
         private readonly List<SidebarTextFormatter.LogLine> _visibleLogLines = new List<SidebarTextFormatter.LogLine>();
@@ -161,8 +165,7 @@ namespace CavesOfOoo.Rendering
                 if (textUnchanged)
                     return;
 
-                _tilemap.ClearAllTiles();
-                PerformanceDiagnostics.RecordTilemapClear();
+                _glyphs.Clear();
 
             int startX = metrics.StartCharX;
             int width = sidebarWidthChars;
@@ -250,6 +253,7 @@ namespace CavesOfOoo.Rendering
                     contentWidth, snapshot, flashActive);
             }
 
+                SubmitGlyphs(bounds, rebuild);
                 IsVisible = true;
                 _needsRedraw = false;
                 _lastSnapshotFingerprint = fingerprint;
@@ -616,9 +620,7 @@ namespace CavesOfOoo.Rendering
             for (int y = 0; y < rows; y++)
             {
                 Vector3Int pos = new Vector3Int(dividerX, bottomY + y, 0);
-                _tilemap.SetTile(pos, dividerTile);
-                _tilemap.SetTileFlags(pos, TileFlags.None);
-                _tilemap.SetColor(pos, QudColorParser.DarkGray);
+                _glyphs.Add((pos, dividerTile, QudColorParser.DarkGray));
             }
         }
 
@@ -656,10 +658,73 @@ namespace CavesOfOoo.Rendering
             if (tile == null)
                 return;
 
-            Vector3Int pos = new Vector3Int(x, y, 0);
-            _tilemap.SetTile(pos, tile);
-            _tilemap.SetTileFlags(pos, TileFlags.None);
-            _tilemap.SetColor(pos, color);
+            _glyphs.Add((new Vector3Int(x, y, 0), tile, color));
+        }
+
+        // Turning a corner invalidates the readout even if only one numeral
+        // changed. Resolve overlapping headers in draw order, then compare to
+        // the actual map so external clears and recolors are repaired too.
+        private void SubmitGlyphs(RectInt bounds, bool rebuild)
+        {
+            int count = bounds.width * bounds.height;
+            if (_positions.Length < count)
+            {
+                _positions = new int[count];
+                _displayed = new TileBase[count];
+            }
+            System.Array.Clear(_positions, 0, count);
+            bool inside = true;
+            for (int i = 0; i < _glyphs.Count; i++)
+            {
+                var p = _glyphs[i].position;
+                int x = p.x - bounds.x, y = p.y - bounds.y;
+                if ((uint)x >= bounds.width || (uint)y >= bounds.height) { inside = false; break; }
+                ref int slot = ref _positions[y * bounds.width + x];
+                slot = slot == 0 ? i + 1 : -1;
+            }
+            if (rebuild || !inside || _textBounds != bounds ||
+                _tilemap.GetTilesBlockNonAlloc(new BoundsInt(bounds.x, bounds.y, 0, bounds.width, bounds.height, 1),
+                    _displayed) != count)
+            {
+                _tilemap.ClearAllTiles();
+                PerformanceDiagnostics.RecordTilemapClear();
+                foreach (var glyph in _glyphs)
+                {
+                    _tilemap.SetTile(glyph.position, glyph.tile);
+                    _tilemap.SetTileFlags(glyph.position, TileFlags.None);
+                    _tilemap.SetColor(glyph.position, glyph.tint);
+                }
+                _textBounds = inside ? bounds : default;
+                return;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                if (_positions[i] <= 0)
+                {
+                    if (_displayed[i] != null)
+                        _tilemap.SetTile(new Vector3Int(bounds.x + i % bounds.width, bounds.y + i / bounds.width, 0), null);
+                    continue;
+                }
+                var (pos, tile, tint) = _glyphs[_positions[i] - 1];
+                if (_displayed[i] != tile || _tilemap.GetTileFlags(pos) != TileFlags.None ||
+                    _tilemap.GetTransformMatrix(pos) != tile.transform)
+                {
+                    if (_displayed[i] != null) _tilemap.SetTile(pos, null);
+                    _tilemap.SetTile(pos, tile);
+                    _tilemap.SetTileFlags(pos, TileFlags.None);
+                }
+                else if (_tilemap.GetColor(pos).Equals(tint)) continue;
+                _tilemap.SetColor(pos, tint);
+            }
+            // A header writes a rule, then its title over the rule. Unity can
+            // inherit the first glyph's transform. Replay the complete stack.
+            foreach (var (pos, tile, tint) in _glyphs)
+            {
+                if (_positions[(pos.y - bounds.y) * bounds.width + pos.x - bounds.x] >= 0) continue;
+                _tilemap.SetTile(pos, tile);
+                _tilemap.SetTileFlags(pos, TileFlags.None);
+                _tilemap.SetColor(pos, tint);
+            }
         }
     }
 }
