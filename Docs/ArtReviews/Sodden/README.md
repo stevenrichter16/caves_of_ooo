@@ -153,3 +153,11 @@ Next — confirm the wet-ground regressions against both revisions, continue pro
 * [Combat](../../../Tools/FrameStudy/Sodden/duel.tsv) is a disclosed fixture. There was no hostile on deck, so moved the existing Bandfrog from (8,21) to (54,8) upper in the disposable player before the life entered. Actual approach, pursuit, attacks, death and exit. Both were on the upper sheet, traveler (51,8), frog (52,8). Frog started at 9 HP, then 8, 3, gone. The first recording failed its clock check at frame 75. The kill began an intentional hit pause. The new recording clock counts zero scaled intervals while preserving the same slices. Replay ran through the east descent. [Automated checks](../../../Tools/FrameStudy/Sodden/check-play.py) passed all five 24 Hz state traces. Final films will be separate 60 Hz takes.
 
 Next — compare both test harness fixes with the original game code. Improve the cost of movement and check the hardest approach and all shared water boundaries again.
+
+### Pass 12 · verify the water fixtures
+
+* Refreshed two out-of-date EditMode fixtures only. The porter probe invoked a three-argument signature which now has an optional fourth argument. Call the same internal methods directly. Six FirmMire tests now reach their assertions.
+* Nine acid checks conflated raw catalog and submitted tiles. Keep the catalog assertions. At the renderer check the exact isolated, coordinate-selected sulfur tile from PeatWorksRelief. Removing a pool under the standing traveler restores a contact shadow. An item alone casts none in this fixture. Assert both and force a repaint to check the result. Depletion and hiding still have to evict the exact joined tile.
+* Fresh isolated run with only these two test files over the original 4f9c22964 production and asset tree, FirmMireTests, FlatPixelCausewayUpperTests, WoodlandAcid and FlatPixelSoddenTravelTests pool cases, 102 matched and passed. Same filter plus SoddenReflection on 8014b4d91 production, 109 matched and passed. 87 stayed green, the 15 faulty tests reached and passed on **both** builds, seven are new. Zero failures, inconclusive cases or skips. These repairs do not count as improvements in gameplay.
+
+Next — reduce remaining long frames, then replay the reference walks and input sequences on committed builds.
