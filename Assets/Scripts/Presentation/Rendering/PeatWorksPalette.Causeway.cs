@@ -19,10 +19,12 @@ namespace CavesOfOoo.Rendering
                 {
                     Start(Apron+damage*4+ends,ends+471);
                     bool east=(ends&1)!=0, west=(ends&2)!=0;
-                    int mid=dusk ? 0x63483e : 0x99603a;
-                    int light=dusk ? 0x976d50 : 0xcc9053;
+                    int mid=dusk ? 0x504537 : 0x9a653f;
+                    int light=dusk ? 0x827459 : 0xcd985e;
+                    int heart=dusk ? 0x675b44 : 0xb87f4d;
+                    int worn=dusk ? 0xa09476 : 0xe6b576;
                     int split=dusk ? 0xcc9556 : 0xffce75;
-                    int rim=dusk ? 0x382a29 : 0x603924;
+                    int rim=dusk ? 0x312829 : 0x603924;
                     Span(0,21,16,Ink,102);
                     Span(0,22,16,Ink,62);
                     Rect(0,3,16,3,rim);
@@ -30,14 +32,21 @@ namespace CavesOfOoo.Rendering
                     Span(0,19,16,Ink);
                     for(int i=0;i<16;i++)
                     {
+                        // Carry the rub towards the stair. Keep the two
+                        // central boards under their original fracture.
+                        int plank=i/4;
+                        int rub=8+(ends*5+plank*7)%4;
                         int loss=0;
                         if (i>=4 && i<8 && damage>=2) loss=(damage-1)*3+N(3);
                         if (i>=8 && i<12 && damage>=4) loss=(damage-3)*4+N(3);
                         for(int j=1;j<18;j++)
                         {
                             if (j>=18-loss && j<16) continue;
-                            int c=i%4==0 ? rim : i%4==1 ? light : mid;
+                            bool lane=System.Math.Abs(j-rub)<5;
+                            int c=i%4==0 ? rim : i%4==1 ? light : lane ? heart : mid;
+                            if (i%4==1 && lane && (plank+ends)%3!=2) c=worn;
                             if (i%4==3 && N(9)==0) c=rim;
+                            if (i%4==2 && j>=5 && j<=7 && ends==plank) c=light;
                             if (j==17-loss && loss!=0) c=split;
                             if (j==1 || j==17) c=Ink;
                             if ((i==0 && !west) || (i==15 && !east)) c=rim;

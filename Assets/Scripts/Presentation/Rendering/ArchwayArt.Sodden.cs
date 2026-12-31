@@ -303,8 +303,11 @@ namespace CavesOfOoo.Rendering
                 if(worn) return lane switch
                 {
                     1=>0x3e2927,2=>0x553731,
-                    3=>i+tread*2==10 ? 0x674235 : 0x815539,
-                    _=>0xbe945f
+                    3=>i+tread*2==10 ? 0x674235 : 0x9a704a,
+                    // A wet bevel catches light even after the moss and
+                    // the flats of the steps have sunk into shadow.
+                    _=>i==5+tread || i==11-tread ? 0xb98f66 :
+                       i>3 && i<12 ? 0xf3dcae : 0xd4b480
                 };
                 return lane switch
                 {

@@ -73,6 +73,12 @@ namespace CavesOfOoo.Rendering
                 if((v==4 || v==19) && off==2 && (front&&v==4 || rear&&v==19))return Adze;
                 if(off==1)
                 {
+                    // Raised fibres take the sky at the end of a step.
+                    // Stop and restart at a joint, with a shorter fleck
+                    // beside it. Keep the dark gaps above the supports.
+                    int shine = v - heart + (n % 5) - 1;
+                    if (n%7 >= 4 && shine >= 0 && shine < 3+n%4)
+                        return shine == 0 ? 0xceac80 : 0xf6dba9;
                     if (lane>=8 && n%5<3) return Flax;
                     return light ? (n%3==0 ? 0xd19b65 : Sap) : 0xae7349;
                 }
@@ -110,6 +116,10 @@ namespace CavesOfOoo.Rendering
                             : Slat(u,v,y,front,rear);
                         if (bay && v>19 && u%7<2) c=Sap;
                         if (!bay && !front && u%33<2 && v<7) c=0xce985a;
+                        // The high end of the real flight takes the hardest
+                        // wear. Two glints turn in opposite directions.
+                        if (landing && (left || right) && end==2 && (v>=5 && v<=9 || v>=12 && v<18))
+                            c=v==9 || v==16 ? 0xdcac75 : 0xf4ddb1;
                         if(!landing && end<2) c=end==0 ? TarWood : Flax;
                         Dot(i,j,c);
                     }
@@ -141,7 +151,10 @@ namespace CavesOfOoo.Rendering
                         Dot(i,a-2,u%39==2 ? TarWood : OldOak);
                     }
                     Dot(i,a, u%19<2 ? Adze : BarkLip);
-                    Dot(i,a+1,(u/5)%4==3 ? 0xc1834d : 0xdaa663);
+                    int flake=Fleck(u/47,y)%25;
+                    int nick=u%47-flake;
+                    Dot(i,a+1,nick>=0 && nick<9 && nick!=5 ? 0xf2d7ab :
+                        (u/5)%4==3 ? 0xc1834d : 0xdaa663);
                     if (u%22==0) Dot(i,a+2,BarkLip);
                 }
                 if (rear && (landing || left || right || x%3==0))
@@ -209,7 +222,12 @@ namespace CavesOfOoo.Rendering
                         Dot(x,lip+4,Adze); Dot(x,lip+19,Adze);
                         Fill(x,lip+7+step,1,6,0xe3b577);
                     }
-                    if(run==3) Dot(x,lip+1,Sap);
+                    if(run==3)
+                    {
+                        Dot(x,lip+1,Sap);
+                        Fill(x,lip+5+step,1,5,0xffe5b8);
+                        Fill(x,lip+13-step,1,4,0xf8dfae);
+                    }
                 }
             }
 

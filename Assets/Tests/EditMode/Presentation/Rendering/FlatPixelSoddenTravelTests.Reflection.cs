@@ -181,6 +181,111 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenReflectionKeepsWornApproachBoardsDistinctFromBreaks()
+        {
+            using var palette = new PeatWorksPalette();
+            var native = (Color32[])Read(palette, "endpoints");
+            foreach (int mask in new[] { 0, 2, 8, 10 })
+            {
+                int[] cover = new int[6];
+                foreach (int step in new[] { 0, PeatWorksRelief.DuskSteps })
+                {
+                    palette.SetLight(step);
+                    var prior = new Color32[16 * 24];
+                    for (int damage = 0; damage < cover.Length; damage++)
+                    {
+                        var sprite = palette.Get(PeatWorksPalette.ApronFrame(mask, damage)).sprite;
+                        var region = sprite.rect;
+                        int different = 0, occupied = 0;
+                        for (int y = 0; y < 24; y++)
+                        for (int x = 0; x < 16; x++)
+                        {
+                            int i = ((int)region.y + y) * sprite.texture.width + (int)region.x + x;
+                            var pixel = native[i];
+                            if (pixel.a == 255) occupied++;
+                            int slot = y * 16 + x;
+                            if (!prior[slot].Equals(pixel)) different++;
+                            prior[slot] = pixel;
+                        }
+                        if (step == 0) cover[damage] = occupied;
+                        else Assert.AreEqual(cover[damage], occupied, $"Damaged footprint {mask}/{damage}");
+                        Assert.Greater(different, 5, $"Adjacent damage bands {mask}/{damage}");
+                        if (damage >= 3) Assert.Less(occupied, cover[0], "The broken end exposes the bed.");
+                    }
+                }
+            }
+        }
+
+        [TestCase("Overworld.18.2.0",50,8)]
+        [TestCase("Overworld.15.2.0",41,6)]
+        public void SoddenReflectionKeepsWetTimberVisibleAndOutOfMemoryLight(string id,int x,int y)
+        {
+            var setting=ArchwayArt.PlatformSetting;
+            var prior=TurnManager.Active;
+            try
+            {
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+                zone=manager.GetZone(id);
+                manager.SetActiveZone(zone);
+                Reveal(zone);
+                foreach (var c in zone.UpperCells) c.IsVisible=c.Explored=true;
+                var top=zone.GetCell(x,y,WalkLevel.Upper);
+                var baseCell=zone.GetCell(x,y);
+                Assert.NotNull(top);
+                using var paint=new Paint(world,zone);
+                var clock=new TurnManager();
+                var ticks=typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock,4310);
+                Assert.AreEqual(4310,WorldClock.CurrentTick);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var floor=(Tilemap)Read(env,"masonry");
+                var at=new Vector3Int(x,Zone.Height-1-y,0);
+                var wood=floor.GetTile(at);
+                Assert.NotNull(wood);
+                var day=floor.GetColor(at);
+
+                ticks.SetValue(clock,9690);
+                paint.Dirty(x,y);
+                paint.Step();
+                var night=floor.GetColor(at);
+                Assert.AreEqual(day.a,night.a);
+                Assert.Greater(night.b,night.r);
+                Assert.Greater(day.r,night.r);
+                Assert.AreSame(wood,floor.GetTile(at));
+
+                // A lit patch underneath cannot glint off a hidden deck.
+                // Compare the same submitted timber, camera and clock.
+                top.IsVisible=false;
+                paint.Dirty(x,y);
+                paint.Step();
+                var under=floor.GetColor(at);
+                Assert.Greater(night.r,under.r);
+                Assert.Greater(night.b,under.b);
+                Assert.AreEqual(night.a,under.a);
+                baseCell.IsVisible=false;
+                paint.Dirty(x,y);
+                paint.Step();
+                var memory=floor.GetColor(at);
+                Assert.AreNotEqual(memory,night);
+                ticks.SetValue(clock,4310);
+                paint.Dirty(x,y);
+                paint.Step();
+                Assert.AreEqual(memory,floor.GetColor(at));
+                top.IsVisible=baseCell.IsVisible=true;
+                paint.Dirty(x,y);
+                paint.Step();
+                Assert.AreEqual(day,floor.GetColor(at));
+            }
+            finally
+            {
+                ArchwayArt.PlatformSetting=setting;
+                typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior);
+            }
+        }
+
+        [Test]
         public void SoddenReflectionBridgeChecksBothLevelsAndKeepsTheUpperPlayerAboveIt()
         {
             var previous=ArchwayArt.PlatformSetting;

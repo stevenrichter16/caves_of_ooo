@@ -341,3 +341,13 @@ Next — compare the live weather and renewal changes. Revisit the last light on
 * Same uncapped six-walk diagnostic. At the rainy reach the median cost of the paid input fell from 2.92 to 2.78 ms, rain from 0.71 to 0.60, atmosphere from 0.74 to 0.67. At the fork paid input 2.68 to 2.63. Overall movement median 8.037 and p95 11.331 ms. The two outliers are the first step at the bend, tick 4360, 34.925 ms, and a death above the bluff, tick 4460, 17.762 ms. No new frame cap, pacing change or artificial warmup.
 
 Next — trace first-use stalls, compare against actual display sync and test the flight from the other bank.
+
+### Pass 25 · moonlight on a wet tread
+
+First look in the dark put the bank and the lip on top of each other. The raised stair was readable on one side but hard to find in shadow from the other. Against a bright patch of sky the old orange approach looked detached from the landing.
+
+* Seed 65, 32 matched marks in pairs at dawn and night, in sun and rain. Kept the same feet, camera bounds, one-block height and clear space beneath. Three trials at the far end, front flight and saw landing. The second made the lower and upper wood look like different materials. The third carries a few worn fibres over the join, with directional highlights stopping at seams and leaving the actual holes open. The brightest tenth of the stair rises from luma 62 to 90, its median stays 23. Both sides of the stair still break the long horizontal at night.
+* Captures reed24, glint25 and willow25 (37ca36d01) and original prime at 4f9c22964. Same 32 poses in all four. 0 differing HUD pixels. See Passes/Nightfall-25.png, views 47,8 in 18.2.0 tick 9690, north stretch of the channel above the flight. Recorder fog disabled. Self-review in play and at 1×. No approval.
+* Bevel25 327/329. The test harness installs its own active clock as it constructs the renderer. Installed the fixed test time afterwards. Rail25 329/329, plus upper25 4/4 with an explicit check that a visible lower path leaves the hidden top free of the glint. The damaged approach test compares all four end masks and six damage bands at the two real light endpoints. Alternate platform styles, local clearance and remembered cells stay on their own light paths.
+
+Next — measure whether first encounters are still costly after leaving the first chunk, and compare repeated paid steps with the display synchronized.

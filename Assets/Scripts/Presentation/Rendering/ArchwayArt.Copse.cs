@@ -44,6 +44,7 @@ namespace CavesOfOoo.Rendering
                 if(streak%11==0 || n%141==0) col=rub ? 0xa76f4a : 0x6e4232;
                 if(off==0) col=rub && streak%5>1 ? 0x965934 : 0x4a3029;
                 if(off==1 && n%7!=0) col=rub ? 0xe1b471 : 0xbb854e;
+                if(off==1 && rub && (plank&1)!=0 && end>11 && end<49 && (run+plank%7)%15<7) col=0xf7d49d;
                 if(end==0) col=off==1 ? BarkLip : 0x513426;
                 if((end==2 || end==60) && off==2) col=0x352526;
                 if(distance<4 && off!=1) col=distance==2 ? Adze : 0x654437;

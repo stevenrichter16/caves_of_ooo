@@ -187,6 +187,8 @@ namespace CavesOfOoo.Rendering
             // rebuilding the sheet or washing out the people standing on it.
             bool rim=upperZone.HasPeatRim && night>0;
             bool groveNight=night>0 && _peatWorks?.PaintingGrove==true;
+            bool fenNight=night>0 && PaintingFen && upperArt.Style==PlatformArtMode.Original &&
+                (upperZone.HasCauseway || upperZone.HasCopseWalk || upperZone.HasPeatRim);
             var turf=Color.Lerp(Color.white,new Color(.20f,.62f,1f),night);
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
             bool changed=cutaway!=open;
@@ -225,6 +227,17 @@ namespace CavesOfOoo.Rendering
                 if (rim && PaintingFen && visible && deck!=null && upperArt.Style==PlatformArtMode.Original &&
                     plan.TryStair(x,y,out _))
                     floorTint=Color.Lerp(Color.Lerp(turf,timber,.13f*night),light,.10f+night*.21f);
+                // A little cool light along the raised walk. Keep the
+                // dark peat crown, remembered floors and local cutaway.
+                if (fenNight && visible && (deck==null || deck.IsVisible && deck.Explored) &&
+                    (upperZone.HasCauseway || upperZone.HasCopseWalk && !upperZone.IsCopseKnoll(x,y) ||
+                        deck==null && plan.TryStair(x,y,out _)))
+                {
+                    bool foot = deck==null;
+                    floorTint.r=Mathf.Min(1,floorTint.r*(1+night*(foot ? .30f : .18f)));
+                    floorTint.g=Mathf.Min(1,floorTint.g*(1+night*(foot ? .28f : .16f)));
+                    floorTint.b=Mathf.Min(1,floorTint.b*(1+night*(foot ? .35f : .25f)));
+                }
                 // Reflect open sky in the sand. Keep the small warm pool
                 // from the real light source and leave the standing actor
                 // entirely on its own light path.
