@@ -533,8 +533,21 @@ namespace CavesOfOoo.Rendering
         {
             ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
             if (r.ClearPoolVolume is not int volume || r.Zone!=zone || _activeFog==null ||
-                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y) ||
-                r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
+                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y)) return false;
+            // The factory pair is ordered floor first, water last. A
+            // visitor, stale anchor, other layer or changed state falls
+            // back to full foreground selection. Keep every notification.
+            if (DrawingFlats && r.Owner?.BlueprintName=="BrinePool" &&
+                r.Cell is { IsVisible:true, Explored:true, SpatialOwners:null, SpatialAnchors:null } cell &&
+                cell.ParentZone==zone && cell.X==x && cell.Y==y && cell.Objects.Count==2 &&
+                cell.Objects[1]==r.Owner && cell.Objects[0]?.Parts.Count>0 &&
+                cell.Objects[0].Parts[0] is RenderPart { RenderLayer:<=1 } &&
+                r.Owner.SpatialZone==zone && zone.GetEntityCell(r.Owner)==cell &&
+                zone.TileState.Get(x,y) is { Heat:0, Cold:0, Charge:0 } state &&
+                string.IsNullOrEmpty(state.Cloud) && state.Residues.Count==0 &&
+                FlatPixelBeatingMaterialsCatalog.PlainBrine(r.Owner,state,out var liquid))
+                return r.Render==r.Owner.Parts[0] && volume==liquid.Volume;
+            if (r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
                 r.Render!=r.Owner.GetPart<RenderPart>() || volume!=ClearPool(zone,x,y,r.Owner)) return false;
             if (r.Owner.BlueprintName=="MirePool")
                 return _activeFog==_peatWorks?.Fog &&
