@@ -221,3 +221,12 @@ Next — try the real hood in the moving water. It needs to leave the boot at th
 * 28/28 Unity cases passed with zero skips, including loss and return of the exact tree, loss of receiving water, the bank falloff and adjacent weather and spans. Video Fork-17.mp4, 620 frames, 1920×1080, 60 fps, game audio. Development visibility override throughout.
 
 Next — measure remaining work on a light-only change and replay ordinary sight, wet landings, hidden supports and the busiest banks.
+
+### Pass 18a · light across the reed bed
+
+* Nested diagnostic counters, ten walks. Before the trial there were 10.9 reacquisitions of ordinary reeds on each recorded light change, 28.8 on the bend. Trial 5d08987c0 averaged 1.0, including 3.2 on the bend. It missed the very first paint due to effect setup order. Moved the admission test to the point of reuse in bbbfd184f. 2,059 of 2,131 remaining grass and all 709 pool updates in that profile involved an upper floor. Leave these columns alone.
+* Only two simple objects, native unlit foreground and substrate, visible cell, same reed type, plant form and renderer. Keep the existing marks and moving light checks. Reject a working nursery, a hidden cell, a moving or flickering light that affects ground pigment, a changing coating, an extra listener on either object and every independently dirtied cell.
+* 41 matched, 41 passed, zero skipped with FlatStep, SoddenReflection, ReedNurseryTests and ReedMazeTests. Two new cases with moving light over dry and flooded stands. Rechecked ten marks, 244 commands, 1,784 frame records in three players. Unchanged 35a883079, optimized bbbfd184f, and the latter with a full paint at each command. Compared 266 complete images twice. Zero pixels differed in game or HUD. Informed self-review found a bright turquoise trail under a moving bandfrog in **all three** versions, despite this exact agreement. Investigate separately.
+* Matched uncapped cost check across those ten walks. Per movement, median affected cells went 97 → 85 and environment writes 109.5 → 87. Median paint 0.938 → 0.717 ms, median frame 10.088 → 9.524 and p95 13.258 → 12.564. Both had 3/244 steps over 16.67 and 1/244 over 33.33. Keep the narrower path for its measured saving. No 60 Hz claim from these diagnostics.
+
+Next — track the misplaced patch of original water art through the mask, material and actor paths at the exact moment the frog leaves.

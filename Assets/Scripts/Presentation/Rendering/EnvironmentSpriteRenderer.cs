@@ -483,10 +483,10 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
-            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet;
+            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds;
             internal Tile PoolBase;
             internal Color PoolColor;
-            internal int SandWear;
+            internal int SurfacePattern;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
@@ -557,32 +557,54 @@ namespace CavesOfOoo.Rendering
                 receipt.ClearPoolVolume is int volume && _activeFog!=null && _activeFog.Tracks(receipt.Zone) &&
                 SimpleFenPool(in receipt,receipt.Zone,cell.X,cell.Y,volume))
                 return RelightPool(cell, in receipt);
-            if (!receipt.AuthoredBed || receipt.Cell != cell || receipt.Owner != owner ||
+            if ((!receipt.AuthoredBed && !receipt.SimpleReeds) || receipt.Cell != cell || receipt.Owner != owner ||
                 (upperZone == receipt.Zone && upperArt.Floor.ContainsKey((cell.X, cell.Y))) ||
-                cell.Objects.Count != 1 || cell.Objects[0] != owner || cell.SpatialOwners != null ||
-                cell.SpatialAnchors != null ||
+                cell.SpatialOwners != null || cell.SpatialAnchors != null ||
                 owner.SpatialZone != receipt.Zone || receipt.Zone.GetEntityCell(owner) != cell ||
-                receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible) return false;
-            if (owner.BlueprintName == "Grass")
+                receipt.Render == null || receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible)
+                return false;
+            if (receipt.SimpleReeds)
+            {
+                // Only a light-only change can get this far. Any change of
+                // stock, nursery, substrate or silhouette takes the full path.
+                if (!PaintingFen || _activeFog != _peatWorks?.Fog || _activeFog?.Tracks(receipt.Zone) != true ||
+                    !cell.IsVisible || !cell.Explored || cell.ParentZone != receipt.Zone ||
+                    cell.Objects.Count != 2 || cell.Objects[1] != owner || owner.BlueprintName != "Reeds" ||
+                    owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey) != receipt.SurfacePattern ||
+                    FlatPixelSoddenTravelCatalog.ForegroundFrame(owner, null, cell.X, cell.Y) < 0) return false;
+                var grass = cell.Objects[0];
+                if (grass.BlueprintName != "Grass" || grass.SpatialZone != receipt.Zone ||
+                    receipt.Zone.GetEntityCell(grass) != cell || grass.IntProperties.Count != 0 ||
+                    !PlainBedParts(grass) || !FlatPixelSoddenTravelCatalog.OrdinaryFloor(grass, true))
+                    return false;
+            }
+            else if (cell.Objects.Count != 1 || cell.Objects[0] != owner) return false;
+            else if (owner.BlueprintName == "Grass")
             {
                 if (owner.IntProperties.Count != 0) return false;
             }
             else if (!DrawingFlats || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(owner) ||
-                     owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SandWear ||
+                     owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SurfacePattern ||
                      owner.GetIntProperty(BeatingPassageBuilder.Trace) != 0 || receipt.WaterBed) return false;
-            // Extra parts, including subclasses, can subscribe to Render.
-            foreach (var part in owner.Parts)
-            {
-                var type = part.GetType();
-                if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart))
-                    return false;
-            }
+            if (!PlainBedParts(owner)) return false;
             var state = receipt.Zone.TileState.Get(cell.X, cell.Y);
             if (!receipt.WaterBed) return state == null || state.IsEmpty;
             return state != null && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 &&
                 state.Residues.Count == 0 && string.IsNullOrEmpty(state.Cloud) && state.Coatings.Count == 1 &&
                 state.Coatings[0] is { Id: "water", Turns: ZoneTileState.Permanent } water &&
                 string.IsNullOrEmpty(water.ProjectionOwnerId);
+        }
+
+        // Extra parts, including subclasses, can subscribe to Render.
+        static bool PlainBedParts(Entity owner)
+        {
+            foreach (var part in owner.Parts)
+            {
+                var type = part.GetType();
+                if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart))
+                    return false;
+            }
+            return true;
         }
 
         internal bool DesertLightChanged(Zone zone, int step) =>
@@ -614,6 +636,9 @@ namespace CavesOfOoo.Rendering
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             bool sand=result.Owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone"
                 && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID);
+            bool reeds = result.Owner?.BlueprintName == "Reeds" &&
+                result.LocalGround && result.NativeForeground && !result.Remembered &&
+                !result.PreserveRenderColorCue && !result.GroundDecorationTile && PlainBedParts(result.Owner);
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
                 PoolBase = mire && !result.LocalGround && !result.AmbientBackdrop ? result.GroundTile : null,
@@ -621,7 +646,9 @@ namespace CavesOfOoo.Rendering
                 PlainWet = mire &&
                     !result.PreserveRenderColorCue && !result.GroundDecorationTile,
                 NeutralDry = sand && result.GroundColor.Equals(Color.white),
-                SandWear = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) : 0,
+                SimpleReeds = reeds,
+                SurfacePattern = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) :
+                    reeds ? result.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey) : 0,
                 AuthoredBed = result.LocalGround && !result.Remembered && (sand || result.Owner?.BlueprintName == "Grass")
                     && !result.ForegroundTile && !result.GroundDecorationTile,
                 WaterBed = result.GroundKind == FlatPixelGreyboxGround.Water,

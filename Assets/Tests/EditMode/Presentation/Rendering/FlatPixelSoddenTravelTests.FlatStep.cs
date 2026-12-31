@@ -139,6 +139,71 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(stepped, Sample());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepLeavesOrdinaryReedsInPlaceButFollowsTheirLivingState(bool wet)
+        {
+            zone = Attach("Overworld.14.2.0");
+            var player = Add("Player");
+            var light = player.GetPart<LightSourcePart>();
+            light.Radius = 8;
+            light.Enabled = true;
+            const int x = X + 5;
+            var grass = Add("Grass", x);
+            var rush = Add("Reeds", x);
+            if (wet) zone.TileState.WriteCoating(x,Y,"water",ZoneTileState.Permanent);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var bed = zone.GetCell(x,Y);
+            bool Quiet() => env.RetainsBed(bed,rush,Y*Zone.Width+x);
+            var pos = new Vector3Int(x,Zone.Height-1-Y,0);
+            object Sample() => (paint.GroundAt(x,Y), paint.At(x,Y), paint.MarkAt(x,Y),
+                paint.Renderer.BgTilemap.GetColor(pos), paint.DecorationAt(x,Y));
+            Assert.True(Quiet(), "ordinary reed bed");
+            var first = Sample();
+            Assert.True(MovementSystem.TryMove(player, zone, 1,0));
+            paint.Step();
+            Assert.AreEqual(first,Sample());
+
+            var listener = new PaintCountPart();
+            grass.AddPart(listener);
+            Assert.False(Quiet());
+            grass.RemovePart(listener);
+            rush.AddPart(listener);
+            Assert.False(Quiet());
+            Assert.True(MovementSystem.TryMove(player, zone, -1,0));
+            paint.Step();
+            Assert.AreEqual(1,listener.Count);
+            rush.RemovePart(listener);
+            paint.Dirty(x,Y);
+            paint.Step();
+            Assert.True(Quiet());
+            rush.SetIntProperty(SoddenCompositionPlan.ReedFormKey, 1);
+            Assert.False(Quiet(), "reed profile");
+            paint.Dirty(x,Y);
+            paint.Step();
+            Assert.True(Quiet());
+            var nursery = new ReedNurseryPart();
+            rush.AddPart(nursery);
+            Assert.False(Quiet(), "nursery");
+            rush.RemovePart(nursery);
+            bed.IsVisible=false;
+            Assert.False(Quiet());
+            bed.IsVisible=true;
+            zone.TileState.AddHeat(x,Y,25);
+            Assert.False(Quiet(), "hazard");
+            paint.Dirty(x,Y);
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            var after=Sample();
+            Assert.NotNull(paint.MarkAt(x,Y));
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(after,Sample());
+        }
+
         [Test]
         public void FlatStepMovingLightRepaintsStationaryOwnersBeyondTheStep()
         {

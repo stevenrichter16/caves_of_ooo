@@ -562,7 +562,7 @@ namespace CavesOfOoo.Rendering
                 default: return -1;
             }
         }
-        static bool OrdinaryFloor(Entity owner, bool isGrass)
+        internal static bool OrdinaryFloor(Entity owner, bool isGrass)
         {
             if (!PlainOwner(owner) || HasForeignMeaning(owner, false) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || Owned<PhysicsPart>(owner).Solid
