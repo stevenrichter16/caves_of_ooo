@@ -40,17 +40,25 @@ namespace CavesOfOoo.Rendering
                         // with a pale, short thread on the outer turn.
                         int reach=Math.Min(length/2-1,12+node%12);
                         if (x<=-reach || x>=reach-2) return;
-                        int rise=1+node%4;
-                        int bend=3+rise+(x+reach)/9-(x+4)*(x+4)/50;
+                        int rise=3+node%3;
+                        int bend=x<0 ? rise+1+(x+2)/4 : rise+1+x*x/44;
                         int r=d-bend;
-                        if (r==1 || r==2 && x<5) Glaze(ref p,0x172f23,5);
-                        if (r==0 || r==-1 && x<6) Glaze(ref p,0x79763b,6);
-                        if (r==0 && x>-9 && x<2 && grain%7!=0) Glaze(ref p,0xc6b26c,5);
-                        if (x>=0 && x<12 && node%3!=1)
+                        if (r is 1 or 2 && x<9) Glaze(ref p,0x112d20,6);
+                        if (r==0 || r==-1 && x<6) Glaze(ref p,0x806738,6);
+                        if (r==0 && x>-12 && x<4 && grain%7!=0) Glaze(ref p,0xc9ab60,6);
+                        // Split off toward the outside of the lip. Grow a
+                        // tiny, lighter pair of leaves inside the crook.
+                        if (x>=-4 && x<11)
                         {
-                            int splitRoot=d-(3+rise)+x/6;
-                            if (splitRoot==0) Glaze(ref p,0x999555,6);
-                            if (splitRoot==1 && x>7) Glaze(ref p,0x304020,5);
+                            int splitRoot=d-rise+(x+4)/3;
+                            if (splitRoot==0) Glaze(ref p,0xa58742,6);
+                            if (splitRoot==1 && x>0) Glaze(ref p,0x1b361f,5);
+                        }
+                        if (node%3!=1 && x is >=-9 and <=-3)
+                        {
+                            int k=Math.Abs(x+6);
+                            if(d==rise+2+k/2 && k>0) Glaze(ref p,0xa3b835,6);
+                            if(d==rise+3+k/2 && k<3) Glaze(ref p,0x566e21,7);
                         }
                         break;
                     }
@@ -65,6 +73,10 @@ namespace CavesOfOoo.Rendering
                             Glaze(ref p,facet==6 ? 0x163c32 : 0x426854,6);
                         if (k<10 && facet==4) Glaze(ref p,0x7a9e73,5);
                         if (k<6 && facet==8) Glaze(ref p,0x607f57,4);
+                        int crack=x+7-d/2;
+                        if (d>2 && d<8 && crack==0) Glaze(ref p,0x112b24,6);
+                        if (d>4 && d<7 && crack==1) Glaze(ref p,0x8ca98d,6);
+                        if (k<6 && facet==4 && x<1) Glaze(ref p,0xa5ba8c,6);
                         break;
                     }
                     case Bank.Shelf:

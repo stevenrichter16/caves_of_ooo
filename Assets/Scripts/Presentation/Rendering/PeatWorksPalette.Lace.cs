@@ -19,8 +19,39 @@ namespace CavesOfOoo.Rendering
                     }
                     Start(TendedPocket + mask, 13);
                     Course(mask, 15);
-                    LeatherPouch();
+                    TurnedPocket();
                 }
+            }
+
+            // Keep the buckled flap of the old pocket. Its strap has torn,
+            // the left edge sinks into the row. Leave soil below the clasp,
+            // even when the hood stands immediately south on the upper walk.
+            void TurnedPocket()
+            {
+                int calf=dusk ? 0x633043 : 0x984532;
+                int fold=dusk ? 0x923e48 : 0xc06539;
+                int lip=dusk ? 0xd77e51 : 0xf8a65c;
+                int brass=dusk ? 0xebb972 : 0xffdf87;
+                int welt=dusk ? 0x43263b : 0x572734;
+                // One end of the old loop remains. The other has folded.
+                Span(5,4,6,Ink);
+                Span(4,5,8,Ink); Span(5,5,5,fold);
+                Span(3,6,3,Ink); Dot(4,6,lip);
+                Span(9,6,4,Ink); Span(10,6,2,calf);
+                // Ink on both outward corners, even against deep night turf.
+                Rect(2,8,12,7,Ink);
+                Span(4,7,10,Ink); Span(3,15,9,Ink);
+                Rect(3,9,10,5,calf);
+                Span(8,8,5,lip); Span(3,9,5,lip);
+                Span(8,9,5,fold); Span(3,10,8,fold);
+                Span(4,11,6,fold); Span(5,12,3,welt);
+                Span(10,11,3,welt);
+                Span(8,11,2,brass); Span(8,12,2,lip); Span(8,13,2,welt);
+                Dot(4,12,lip); Dot(5,13,fold); Span(6,14,4,calf);
+                // A loose stitch in the same pale fiber as the sleeve.
+                Dot(11,10,brass);
+                Span(11,13,2,0x839694); Span(12,14,2,0x5c757b);
+                Dot(3,14,0x767943); Dot(4,15,0x898346);
             }
 
             void Course(int joins, int v)
