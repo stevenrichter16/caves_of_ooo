@@ -81,7 +81,7 @@ namespace CavesOfOoo.Rendering
 
         // Preserve the pool underneath a traveler. Reject hidden or ambiguous
         // sources, ice and mixtures before suppressing the ordinary coating mark.
-        private static int? FieldWaterBand(Zone zone,int x,int y)
+        private static int? FieldWaterBand(Zone zone,int x,int y,Entity drawingBrine=null)
         {
             var cell=zone.GetCell(x,y);
             if (cell==null || !cell.Explored || !cell.IsVisible) return null;
@@ -96,7 +96,7 @@ namespace CavesOfOoo.Rendering
                 else if (!e.HasTag("Player") && !e.HasTag("Creature")
                     && e.GetPart<PhysicsPart>()?.Takeable!=true) return null;
             }
-            return grass && pool!=null ? BankMaterial(zone,x,y,pool) : null;
+            return grass && pool!=null ? BankMaterial(zone,x,y,pool,drawingBrine) : null;
         }
 
         // A historic floor mark alone cannot represent a liquid. Require
@@ -193,22 +193,22 @@ namespace CavesOfOoo.Rendering
         // A walking body can cross a brine pan between two dry steps.
         // Keep the basin on the lower layer only while the same exposed
         // stock would have been drawn if the traveler stepped aside.
-        internal static int? CoveredMarshBrine(Zone zone,int x,int y,in FlatPixelGreyboxCell flat)
+        internal static int? CoveredMarshBrine(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,Entity drawingBrine)
         {
             if (flat.Remembered || !flat.LocalGround || flat.RepresentedBrine ||
                 flat.GroundKind!=FlatPixelGreyboxGround.Ground || flat.GroundDecorationTile ||
                 flat.Owner?.BlueprintName=="Grass" || !FlatPixelSoddenTravelCatalog.BoardCover(flat.Owner) ||
                 zone.TileState.Get(x,y) is { Cold:>0 } ||
                 !OpenFen(zone) || IsCopse(zone.ZoneID) || flat.Owner!=VisibleSource(zone,x,y) ||
-                FieldWaterBand(zone,x,y) is not int band ||
+                FieldWaterBand(zone,x,y,drawingBrine) is not int band ||
                 (uint)(band-PeatWorksPalette.Salt)>=64) return null;
-            return PeatWorksPalette.MineralBed+band-PeatWorksPalette.Salt+BasinEdges(zone,x,y,band);
+            return PeatWorksPalette.MineralBed+band-PeatWorksPalette.Salt+BasinEdges(zone,x,y,band,drawingBrine);
         }
 
-        static int BasinEdges(Zone zone,int x,int y,int band)
+        static int BasinEdges(Zone zone,int x,int y,int band,Entity drawingBrine=null)
         {
-            return (FieldWaterBand(zone,x,y-1)==band?1:0)+(FieldWaterBand(zone,x+1,y)==band?2:0)
-                +(FieldWaterBand(zone,x,y+1)==band?4:0)+(FieldWaterBand(zone,x-1,y)==band?8:0);
+            return (FieldWaterBand(zone,x,y-1,drawingBrine)==band?1:0)+(FieldWaterBand(zone,x+1,y,drawingBrine)==band?2:0)
+                +(FieldWaterBand(zone,x,y+1,drawingBrine)==band?4:0)+(FieldWaterBand(zone,x-1,y,drawingBrine)==band?8:0);
         }
 
         internal FlatPixelGreyboxCell WithFieldPool(in FlatPixelGreyboxCell flat,int frame)

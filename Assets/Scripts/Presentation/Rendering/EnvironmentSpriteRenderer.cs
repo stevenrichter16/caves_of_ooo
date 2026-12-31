@@ -447,7 +447,8 @@ namespace CavesOfOoo.Rendering
                 flat=_pools.WithBasin(flat,basin);
                 pool=basin.Id;
             }
-            else if (PeatWorksRelief.CoveredMarshBrine(zone,x,y,flat) is int underlying)
+            else if (PeatWorksRelief.CoveredMarshBrine(zone,x,y,flat,
+                _contact.Brine!=null ? DrawingBrine(zone,zone.GetCell(x,y)) : null) is int underlying)
             {
                 _peatWorks ??= new PeatWorksRelief();
                 flat=_peatWorks.WithFieldPool(flat,underlying);
@@ -501,6 +502,7 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
+            internal Entity CoveredBrine;
             internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds, RetainedMain;
             internal Tile PoolBase;
             internal Color BaseGroundColor;
@@ -553,7 +555,7 @@ namespace CavesOfOoo.Rendering
         internal bool RetainsPool(Zone zone,int x,int y)
         {
             ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
-            if (r.ClearPoolVolume is not int volume || r.Zone!=zone || _activeFog==null ||
+            if (r.ClearPoolVolume is not int volume || r.CoveredBrine!=null || r.Zone!=zone || _activeFog==null ||
                 !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y)) return false;
             if (PaintingFen && _activeFog==_peatWorks?.Fog && SimpleFenPool(in r,zone,x,y,volume)) return true;
             if (r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
@@ -653,6 +655,14 @@ namespace CavesOfOoo.Rendering
             bool brine=!result.Remembered && result.Owner?.BlueprintName=="BrinePool" &&
                 ((result.RepresentedBrine || pool=="brine") && BeatingRelief.Supports(zone) ||
                  bank && PlainSaltWater(zone,zone.GetCell(x,y),result.Owner));
+            // A visitor owns the foreground. Remember the actual basin
+            // drawn beneath it, without making the actor a reusable pool.
+            var cell=zone.GetCell(x,y);
+            Entity covered=null;
+            if (pool=="brine" && result.RepresentedBrine && !result.Remembered &&
+                Walker(result.Owner) && cell.Objects.Count==3 && cell.Objects[1].BlueprintName=="BrinePool" &&
+                PlainSaltWater(zone,cell,cell.Objects[1],result.Owner))
+                covered=cell.Objects[1];
             bool mire=result.RepresentedMire && !result.Remembered &&
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             bool sand=result.Owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone"
@@ -661,7 +671,7 @@ namespace CavesOfOoo.Rendering
                 result.LocalGround && result.NativeForeground && !result.Remembered &&
                 !result.PreserveRenderColorCue && !result.GroundDecorationTile && PlainBedParts(result.Owner);
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
-            { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
+            { Zone = zone, Cell = cell, Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
                 PoolBase = mire && !result.LocalGround && !result.AmbientBackdrop ? result.GroundTile : null,
                 BaseGroundColor = result.GroundColor,
                 PlainWet = mire &&
@@ -673,7 +683,8 @@ namespace CavesOfOoo.Rendering
                 AuthoredBed = result.LocalGround && !result.Remembered && (sand || result.Owner?.BlueprintName == "Grass")
                     && !result.ForegroundTile && !result.GroundDecorationTile,
                 WaterBed = result.GroundKind == FlatPixelGreyboxGround.Water,
-                Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
+                Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, CoveredBrine = covered,
+                ClearPoolVolume = brine || mire || covered!=null ? ClearPool(zone,x,y,covered ?? result.Owner) : null };
         }
 
         private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool replacedGlyph)
@@ -1807,6 +1818,7 @@ namespace CavesOfOoo.Rendering
                     Color canopyTint = Color.white;
                     int crown=0;
                     bool summitGrass=false;
+                    Entity drawingBrine=null;
                     bool bare = _activeFog!=null && !flat.Remembered && !flat.LocalGround && !flat.AmbientBackdrop
                         && ground==_flatPixelGreybox.PresentationBackgroundTile && PlainBackdrop(zone,cell,flat.Owner);
                     if (_activeRock!=null)
@@ -1831,8 +1843,8 @@ namespace CavesOfOoo.Rendering
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else
                         {
-                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint,
-                                _contact.Brine!=null ? DrawingBrine(zone,cell) : null);
+                            if (_contact.Brine!=null) drawingBrine=DrawingBrine(zone,cell);
+                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint, drawingBrine);
                             woodHere=_peatWorks.RearWood;
                             elderHere=_peatWorks.ElderHere;
                             branchHere=_peatWorks.ForegroundBranch;
@@ -1885,7 +1897,8 @@ namespace CavesOfOoo.Rendering
                         plants.b=(byte)(fan.Layer+(Walker(flat.Owner)?8:0));
                         _flatPaintReceipts[zoneY*Zone.Width+x].NeutralDry=false;
                     }
-                    if (outdoors && (ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
+                    bool dipping=drawingBrine!=null && cell==_contact.Cell;
+                    if (outdoors && ((dipping && _contact.Visitor!=null) || ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
                         && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY)))))
                         plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;
                     else if (outdoors && !detail && (summitGrass && flat.Owner?.BlueprintName == "TepuiStone"
@@ -1946,7 +1959,8 @@ namespace CavesOfOoo.Rendering
                                 plants.g = StandFire;
                             else if (flat.Owner?.BlueprintName == "GuestClothPole" && DrawingFlats && _beating.IsGuestPole(front))
                                 plants.g = GuestCloth;
-                            else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
+                            else plants.g = (dipping && drawingBrine==flat.Owner) || OpenPool(zone, cell, flat.Owner)
+                                ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);

@@ -6,16 +6,16 @@ namespace CavesOfOoo.Rendering
     {
         // The salt water and the peat's black water must not replace the
         // fallback signal for a mixture, ice, or a different pool material.
-        static int? BankBody(Zone zone,int x,int y,Entity owner)
+        static int? BankBody(Zone zone,int x,int y,Entity owner,Entity drawingBrine=null)
         {
             if (owner?.BlueprintName is not ("CopperPipe" or "BrinePool" or "PeatBog")
                 || zone.ZoneID==SumpholdCompositionPlan.ZoneID || IsCopse(zone.ZoneID)) return null;
-            return BankMaterial(zone,x,y,owner);
+            return BankMaterial(zone,x,y,owner,drawingBrine);
         }
 
         // The eligibility of a Sodden copse is regional. Only the material and
         // supply rules carry over to pools among the Spread's fields.
-        static int? BankMaterial(Zone zone,int x,int y,Entity owner)
+        static int? BankMaterial(Zone zone,int x,int y,Entity owner,Entity drawingBrine=null)
         {
             bool salt=owner.BlueprintName=="BrinePool";
             if (salt ? !FlatPixelKitchenBrineCatalog.HasBrineBody(owner)
@@ -32,6 +32,11 @@ namespace CavesOfOoo.Rendering
                           : state.Coatings.Count!=1 || state.Coatings[0].Id!="water" || state.Coatings[0].Turns<=0)
                 return null;
 
+            // Both the exposed surface and the ground under a walker use
+            // the same level for the reach, including all four joins. Only
+            // a full-to-low or low-to-spent transition arms a dip.
+            if (owner==drawingBrine) return PeatWorksPalette.Salt+(volume==0 ? 16 : 32);
+
             // A last flaskful, then exposed mud. Only the visible pool supply
             // controls the waterline. A lingering surface coating is separate.
             int band=volume==0 ? (state?.Coatings.Count>0 ? 3 : 0) : volume<=12 ? 1 : 2;
@@ -45,27 +50,19 @@ namespace CavesOfOoo.Rendering
 
         static int? JoinedBank(Zone zone,int x,int y,Entity owner,Entity drawingBrine=null)
         {
-            // Only a real change of band arms the dip. A last flask used
-            // to be full water. An empty hollow used to be a last flask.
-            int? ShownBand(int u,int v,Entity body)
-            {
-                var band=BankBody(zone,u,v,body);
-                if (band==null || body!=drawingBrine) return band;
-                return PeatWorksPalette.Salt+(body.GetPart<LiquidPoolPart>().Volume==0 ? 16 : 32);
-            }
-            if (ShownBand(x,y,owner) is not int first || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (BankBody(zone,x,y,owner,drawingBrine) is not int first || !ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
             // Two touching pools can have independent supplies. A dry half
             // needs its own shoreline, even with a wet neighbor.
             bool Joins(int u,int v)
             {
                 var neighbor=VisibleSource(zone,u,v);
-                if (neighbor?.BlueprintName==owner.BlueprintName) return ShownBand(u,v,neighbor)==first;
+                if (neighbor?.BlueprintName==owner.BlueprintName) return BankBody(zone,u,v,neighbor,drawingBrine)==first;
                 // A bank stays joined when the neighbor changes
                 // drawing layers. Leave frozen, hidden and competing
                 // sources and the separate district banks alone.
                 return owner.BlueprintName=="BrinePool" &&
                     FlatPixelSoddenTravelCatalog.BoardCover(neighbor) && OpenFen(zone) &&
-                    zone.TileState.Get(u,v) is not { Cold:>0 } && FieldWaterBand(zone,u,v)==first;
+                    zone.TileState.Get(u,v) is not { Cold:>0 } && FieldWaterBand(zone,u,v,drawingBrine)==first;
             }
             int edges=(Joins(x,y-1)?1:0)+(Joins(x+1,y)?2:0)+(Joins(x,y+1)?4:0)+(Joins(x-1,y)?8:0);
             if (owner.BlueprintName=="BrinePool" && OpenFen(zone))

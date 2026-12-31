@@ -112,6 +112,17 @@ namespace CavesOfOoo.Rendering
                 Dot(9,13,deep);
                 Span(3,15,3,pool);
                 Span(1,16,4,sky);
+                // The sleeves can hide both glints. Carry the fissure
+                // into a shallow lip below the coat on the same bed.
+                Span(2,17,5,pool);
+                Span(3,18,4,deep);
+                Span(3,19,3,pool);
+                Span(1,20,6,deep);
+                Span(1,21,7,pool);
+                Span(2,22,5,deep);
+                Span(1,21,4,sky);
+                Span(5,20,2,pool);
+                Dot(3,22,pool);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same

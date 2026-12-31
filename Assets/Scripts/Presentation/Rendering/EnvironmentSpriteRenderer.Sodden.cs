@@ -102,9 +102,10 @@ namespace CavesOfOoo.Rendering
         // moved. Retain only the uncovered native bank we could draw now.
         // Extra handlers, ice, a changed supply or a second liquid still
         // need the full mark and neighboring shoreline update.
-        static bool PlainSaltWater(Zone zone, Cell cell, Entity owner)
+        static bool PlainSaltWater(Zone zone, Cell cell, Entity owner, Entity visitor=null)
         {
-            if (cell.SpatialAnchors!=null || cell.SpatialOwners!=null || cell.Objects.Count!=2 ||
+            if (cell.SpatialAnchors!=null || cell.SpatialOwners!=null ||
+                (visitor==null ? cell.Objects.Count!=2 : cell.Objects.Count!=3 || cell.Objects[2]!=visitor) ||
                 cell.Objects[1]!=owner || owner.IntProperties.Count!=0 || owner.Tags.Count!=4 ||
                 !owner.HasTag("Water") || !owner.HasTag("Liquid") || !owner.HasTag("Conductor") ||
                 !FlatPixelSoddenTravelCatalog.PlainGrass(cell.Objects[0]) ||

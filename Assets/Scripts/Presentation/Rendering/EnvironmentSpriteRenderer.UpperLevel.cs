@@ -139,7 +139,8 @@ namespace CavesOfOoo.Rendering
             }
             var shade=Resources.Load<Sprite>("Sprites/Actors/actor_shadow");
             if(shade) upperShade=upperArt.Icon(shade);
-            upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder-(grove ? 1 : 0));
+            bool behindWalkers=grove || (PaintingFen && zone.HasPeatRim);
+            upperObjects=LeafLayer("Upper occupants",AnimatedEntityRenderer.BodySortingOrder-(behindWalkers ? 1 : 0));
             upperObjects.transform.localPosition=Vector3.up*(ArchwayArt.Lift/16f);
         }
 
@@ -421,9 +422,11 @@ namespace CavesOfOoo.Rendering
 
         private Entity Underfoot(Cell deck,Entity actor)
         {
-            if (deck.Occupants.Count<2 || _peatWorks?.PaintingGrove!=true ||
+            if (deck.Occupants.Count<2) return null;
+            bool drying=PaintingFen && upperZone.HasPeatRim;
+            if (!drying && (_peatWorks?.PaintingGrove!=true ||
                 !(upperZone.HasSpringwell || upperZone.HasMossreach || upperZone.HasLoamyard) ||
-                upperZone.HasSupplyYard) return null;
+                upperZone.HasSupplyYard)) return null;
             Entity low=null;
             int layer=int.MinValue;
             foreach (var e in deck.Occupants)
@@ -432,6 +435,11 @@ namespace CavesOfOoo.Rendering
                     render.RenderLayer<layer) continue;
                 low=e; layer=render.RenderLayer;
             }
+            // The step commits before the body crosses the drying mat.
+            // Draw the current basket behind the feet, even when emptied.
+            if (drying)
+                return low?.BlueprintName=="WovenBasket" && low.HasPart<ContainerPart>() &&
+                    WorldResourceActions.Ground(low,upperZone) ? low : null;
             if (low?.BlueprintName is not ("CompostRow" or "CompostCache" or "GroveRedGrowth")) return null;
             return FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(low,upperZone,deck,deck.X,deck.Y)>=0
                 ? low : null;

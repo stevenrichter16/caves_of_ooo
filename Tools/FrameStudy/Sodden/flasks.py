@@ -18,6 +18,7 @@ def replace(old, new):
 
 # Reuse the recorder's existing vessel action, changing the target species
 # and selecting a fresh empty flask before each real inventory command.
+# The pool stays fixed when the traveler steps into it.
 replace('''            if(!bag.Objects.Exists(e=>e.BlueprintName=="LiquidFlask") && !bag.AddObject(input.EntityFactory.CreateEntity("LiquidFlask")))
                 throw new InvalidOperationException("Clean flask unavailable");''','''            for(int i=0;i<8;i++)
                 if(!bag.AddObject(input.EntityFactory.CreateEntity("LiquidFlask")))
@@ -25,7 +26,8 @@ replace('''            if(!bag.Objects.Exists(e=>e.BlueprintName=="LiquidFlask")
 replace('''Objects.First(e=>e.BlueprintName=="LiquidFlask");''',
 '''Objects.First(e=>e.BlueprintName=="LiquidFlask" && e.GetPart<LiquidVesselPart>().Volume==0);''')
 replace('''zone.GetCell(c.X,c.Y-1).Objects.Single(e=>e.BlueprintName=="WaterPuddle");''',
-        '''zone.GetCell(c.X,c.Y-1).Objects.Single(e=>e.BlueprintName=="BrinePool");''')
+        '''zone.GetCell(site.x,site.y-1).Objects.Single(e=>e.BlueprintName=="BrinePool");''')
+replace('[Fill] {c.X}.{c.Y-1}', '[Fill] {site.x}.{site.y-1}')
 hook='            SoddenClock.Check(t.Name,i,length);'
 replace(hook,hook+'''
             if ((due || i==0 || i==length-1) && t.Keys.Contains('v'))

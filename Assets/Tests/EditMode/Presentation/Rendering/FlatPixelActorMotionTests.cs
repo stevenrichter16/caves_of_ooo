@@ -14,6 +14,131 @@ namespace CavesOfOoo.Tests
 {
     public sealed class FlatPixelActorMotionTests
     {
+        [TestCase("take")]
+        [TestCase("hide")]
+        [TestCase("leave")]
+        public void SoddenBasketStaysBehindTheMovingFeet(string action)
+        {
+            using var f=new Fixture(map:"Overworld.17.2.0");
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(9,9,UpperSupport.Solid));
+            Assert.True(plan.TryAddSurface(10,9,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,9,9));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            typeof(Zone).GetProperty("HasPeatRim").SetValue(f.Zone,true);
+            foreach (var c in f.Zone.UpperCells) c.Explored=c.IsVisible=true;
+            var deck=f.Zone.GetCell(10,9,WalkLevel.Upper);
+            var basket=f.CreateActual("WovenBasket");
+            Assert.True(f.Zone.AddEntity(basket,10,9,WalkLevel.Upper));
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Renderer.MarkDirty(); f.Frame(); f.Tick(.45f);
+            var env=(EnvironmentSpriteRenderer)typeof(ZoneRenderer).GetField("_envSpriteRenderer",I).GetValue(f.Renderer);
+            var layer=(Tilemap)typeof(EnvironmentSpriteRenderer).GetField("upperObjects",I).GetValue(env);
+            var pos=new Vector3Int(10,Zone.Height-1-9,0);
+            var empty=layer.GetTile(pos);
+            Assert.NotNull(empty);
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,1,0));
+            f.Frame();
+            Assert.AreSame(empty,layer.GetTile(pos),"First moving frame");
+            Assert.Less(layer.GetComponent<TilemapRenderer>().sortingOrder,f.Body.sortingOrder);
+            f.Tick(.4f); f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(empty,layer.GetTile(pos),"Resting on the mat");
+            var peat=f.CreateActual("DriedPeatBrick");
+            var container=basket.GetPart<ContainerPart>();
+            Assert.True(container.AddItem(peat));
+            f.Renderer.MarkCellDirty(deck,"fill"); f.Frame();
+            Assert.NotNull(layer.GetTile(pos));
+            Assert.AreNotSame(empty,layer.GetTile(pos),"Currently filled");
+            Assert.True(container.RemoveItem(peat));
+            f.Renderer.MarkCellDirty(deck,"empty"); f.Frame();
+            Assert.AreSame(empty,layer.GetTile(pos));
+            if (action=="take") Assert.True(f.Zone.RemoveEntity(basket));
+            if (action=="hide") deck.IsVisible=false;
+            if (action=="leave") Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,-1,0));
+            f.Renderer.MarkCellDirty(deck,"basket"); f.Frame();
+            Assert.AreSame(action=="leave" ? empty : null,layer.GetTile(pos));
+        }
+
+        [TestCase(6)]
+        [TestCase(18)]
+        public void SoddenUnderfootJoin(int volume)
+        {
+            using var liquids=new ShippedLiquidScope();
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            for(int x=8;x<=9;x++)
+            {
+                f.AddActual("Grass",x,8);
+                var source=f.AddActual("BrinePool",x,8);
+                source.GetPart<TileStateSourcePart>().Seed(f.Zone,x,8);
+                source.GetPart<LiquidPoolPart>().Volume=volume;
+            }
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,0,-1));
+            f.Frame();f.Tick(.5f);
+            f.Renderer.MarkDirty(); f.Frame();
+            var held=f.Foreground(9,8);
+            var joined=f.Background(8,8);
+            var cell=f.Zone.GetCell(9,8);
+            var pool=cell.Objects.Single(e=>e.BlueprintName=="BrinePool");
+            pool.GetPart<LiquidPoolPart>().Volume=System.Math.Max(0,volume-12);
+            EntityVisualHooks.EmitTool(f.Actor,f.Zone,cell,ToolGesture.FillFlask,"brine");
+            f.Renderer.MarkCellDirty(cell,"FillLiquid");
+            f.Frame(); f.Tick(.04f); f.Frame();
+            Assert.AreSame(held,f.Foreground(9,8),"Exposed target");
+            var covered=f.Background(8,8);
+            f.Tick(.24f);f.Frame();
+            Assert.AreNotSame(joined,f.Background(8,8),"Seam changed at contact");
+            Assert.AreSame(joined,covered,"Seam lost under visitor before dip");
+        }
+
+        [TestCase(true,6)]
+        [TestCase(false,6)]
+        [TestCase(true,18)]
+        [TestCase(false,18)]
+        public void SoddenUnderfootTest(bool underfoot,int volume)
+        {
+            using var liquids=new ShippedLiquidScope();
+            using var f=new Fixture(map:"Overworld.14.2.0");
+            f.AddActual("Grass",8,8);
+            var basin=f.AddActual("BrinePool",8,8);
+            var water=basin.GetPart<LiquidPoolPart>();
+            var source=f.Zone.GetEntityCell(basin);
+            basin.GetPart<TileStateSourcePart>().Seed(f.Zone,8,8);
+            water.Volume=volume;
+            var pack = new InventoryPart();
+            f.Actor.AddPart(pack);
+            var vessel=f.AddActual("LiquidFlask",10,10);
+            Assert.True(f.Zone.RemoveEntity(vessel));
+            Assert.True(pack.AddObject(vessel));
+            if(underfoot)
+            {
+                Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,0,-1));
+                f.Frame(); f.Tick(.5f);
+            }
+            f.Renderer.MarkDirty(); f.Frame();
+            TileBase Surface()=>underfoot?f.Background(8,8):f.Foreground(8,8);
+            var before=Surface();Assert.NotNull(before);
+            var menu=new InventoryActionList();
+            LiquidVesselService.AddActions(f.Actor,vessel,f.Zone,menu);
+            var action=menu.Actions.Single(a=>a.Name=="FillLiquid");
+            if(underfoot) StringAssert.Contains("underfoot",action.Display);
+            Assert.True(LiquidVesselService.TryAct(f.Actor,vessel,f.Zone,action.Command));
+            f.Renderer.MarkCellDirty(source,"draw");
+            f.Frame(); f.Tick(.13f); f.Frame();
+            var mid=Surface();
+            var env=(EnvironmentSpriteRenderer)typeof(ZoneRenderer).GetField("_envSpriteRenderer",I).GetValue(f.Renderer);
+            Assert.True(env.ReflectsRain(f.Zone,8,8),"Drops still land in the visible water during the reach");
+            f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(before,Surface(),"Repaint before the dip");
+            Assert.AreEqual(System.Math.Max(0,volume-12),water.Volume);
+            f.Tick(.15f); f.Frame();
+            var end=Surface();
+            Assert.AreEqual(water.Volume>0,env.ReflectsRain(f.Zone,8,8),"Rain follows the last water at contact");
+            f.Renderer.MarkDirty(); f.Frame();
+            Assert.AreSame(end,Surface(),"Repaint after the dip");
+            Assert.AreNotSame(before,end,"Surface should eventually show draw");
+            Assert.AreSame(before,mid,$"{action.Display} before dip at 130ms. Same as final={mid==end}. Final={end}");
+        }
+
 
         [TestCase(18,6,ToolGesture.FillFlask)]
         [TestCase(6,0,ToolGesture.FillFlask)]
@@ -2446,8 +2571,9 @@ namespace CavesOfOoo.Tests
             public Tile Foreground(int x,int y)=>overlay.GetTile<Tile>(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
             public TileBase Background(int x,int y)=>bg.GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
             public TileBase Hazard(int x,int y)=>((Tilemap)Field("_tileStateTilemap").GetValue(Renderer)).GetTile(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));
+            public Entity CreateActual(string blueprint) => content.Factory.CreateEntity(blueprint);
             public Entity AddActual(string blueprint,int x,int y)
-            {Assert.NotNull(content);var owner=content.Factory.CreateEntity(blueprint);Assert.NotNull(owner);Assert.True(Zone.AddEntity(owner,x,y));return owner;}
+            {Assert.NotNull(content);var owner=CreateActual(blueprint);Assert.NotNull(owner);Assert.True(Zone.AddEntity(owner,x,y));return owner;}
             public Bounds CellBounds(int x,int y)
             {
                 var low=bg.CellToWorld(new Vector3Int(x,CavesOfOoo.Core.Zone.Height-1-y,0));

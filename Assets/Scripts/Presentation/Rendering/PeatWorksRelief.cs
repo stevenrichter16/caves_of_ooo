@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Crown, Elder, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
+        private enum Source : byte { Unknown, None, Tree, Crown, Elder, Reeds, LitReeds, Lamp, Wall, Post, Notice, Fire, Mooring }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -857,18 +857,19 @@ namespace CavesOfOoo.Rendering
                     wearDistance = distance;
                 }
                 if (distance >= nearest) continue;
-                if (source.kind == Source.Lamp || source.kind==Source.Fire && source.strength>0)
-                    glow = PeatWorksPalette.Lamp + slice;
-                else if (source.kind == Source.Reeds && surface == SeenTerrain.Grass
-                    && (!front || flat.Owner?.BlueprintName == "Reeds"))
+                bool skirt=source.kind is Source.Reeds or Source.LitReeds && surface==SeenTerrain.Grass
+                    && (!front || flat.Owner?.BlueprintName=="Reeds");
+                if (skirt)
                     glow = reedDrift>=0 && distance==0 && flat.Owner?.BlueprintName=="Reeds" &&
                         !flat.Owner.HasPart<ReedNurseryPart>()
                         ? PeatWorksPalette.ReedMat(flat.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey),
                             ReedPattern(reedDrift,x,y))
                         : PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
+                else if (source.kind is Source.Lamp or Source.LitReeds || source.kind==Source.Fire && source.strength>0)
+                    glow = PeatWorksPalette.Lamp + slice;
                 else continue;
                 nearest = distance;
-                opacity = source.strength;
+                opacity = skirt ? 1f : source.strength;
             }
             // The animated view carries its own contact shadow up the
             // flight. A second oval on the lower canvas hangs in midair.
@@ -973,8 +974,17 @@ namespace CavesOfOoo.Rendering
                 if (wornLanes!=null && (owner.BlueprintName=="SoddenRouteNotice" || owner.BlueprintName=="SoddenPassagePost")
                     && Landmark(owner,zone) is int icon)
                     return entry = (icon==PeatWorksPalette.Post ? Source.Post : Source.Notice, 1f);
-                if (Evening && WarmLamp(zone,owner,out float strength))
-                    return entry = (Source.Lamp, strength);
+                float strength=0;
+                bool lit=Evening && WarmLamp(zone,owner,out strength);
+                // A walking body takes the foreground, but PaintStand still
+                // draws the live reeds. Resolve their dry skirts from this
+                // pass, independent of which neighbor is painted first.
+                if (marsh && (owner.HasTag("Player") || owner.HasTag("Creature")) &&
+                    !owner.HasTag("Corpse") && !owner.HasTag("Item") &&
+                    zone.GetCell(x,y) is { IsInterior:false } cell && OpenFen(zone) && ReedUnderfoot(zone,cell)!=null &&
+                    WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell))
+                    return entry = lit ? (Source.LitReeds,strength) : (Source.Reeds,1f);
+                if (lit) return entry=(Source.Lamp,strength);
             }
             return entry = (Source.None, 0f);
         }

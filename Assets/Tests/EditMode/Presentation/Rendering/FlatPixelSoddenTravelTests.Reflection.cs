@@ -9,6 +9,42 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase("Player",4310)]
+        [TestCase("Reedfrog",4310)]
+        [TestCase("Player",9690)]
+        [TestCase("Reedfrog",9690)]
+        public void SoddenReedShoulderCheck(string visitor,int tick)
+        {
+            var prior=TurnManager.Active;
+            try
+            {
+                zone=Attach("Overworld.17.2.0");
+                Add("Grass"); Add("Grass",X,Y+1); Add("Grass",X-1,Y); Add("Grass",X+1,Y);
+                Add("MirePool",X,Y+1); var reed=Add("Reeds");
+                using var paint=new Paint(world,zone);
+                var clock=new TurnManager();
+                typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount)).SetValue(clock,tick);
+                Assert.AreEqual(tick,WorldClock.CurrentTick);
+                paint.Step();
+                var env=Read(paint.Renderer,"_envSpriteRenderer");
+                Tile[] Edges()=>new[]{paint.DecorationAt(X-1,Y),paint.DecorationAt(X+1,Y)};
+                var open=Edges(); Assert.That(open.All(e=>e!=null),"Both banks in view");
+                var actor=Add(visitor);
+                paint.Dirty(X,Y); paint.Step();
+                int slot=(Zone.Height-1-Y)*Zone.Width+X;
+                Assert.AreSame(reed,((EnvironmentSpriteRenderer)env).CoveredReed(zone,slot),"Still the same visible plant");
+                var occupied=Edges();
+                Assert.True(zone.RemoveEntity(actor));
+                paint.Dirty(X,Y); paint.Step();
+                CollectionAssert.AreEqual(open,Edges(),"Fans should survive departure");
+                CollectionAssert.AreEqual(open,occupied,"Lost dry flanks when player or frog present");
+                Assert.True(zone.RemoveEntity(reed));
+                paint.Dirty(X,Y); paint.Step();
+                Assert.True(Edges().All(e=>e==null),"Removing the reed clears both flanks");
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
+        }
+
         [Test]
         public void SoddenReflectionRainAndAirReadTheActualOpenPool()
         {
