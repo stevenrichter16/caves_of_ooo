@@ -231,7 +231,10 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     // horizontal pixels do more to suggest a surface than white noise.
     float streak=SoddenPlate(float2(global.x*.48,global.y*2)+floor(drift*.26)).g;
     if (streak>.74) displacement+=float2(0,floor(10*streak+6*sin(roll)));
-    half light=SoddenPlate(global+displacement).r;
+    // The day values and the darker gaps behind them occupy one byte.
+    // Decode the original levels so the new night leaves noon unchanged.
+    float rank=floor(round(255*SoddenPlate(global+displacement).r)/16);
+    half light=round((3*rank+step(6.5,rank))*6.375)/255;
     if (streak>.78 && light>.48) light*=.49;
     light=saturate((light-.124)*1.13);
     half shallow=mark.r==2;
@@ -276,6 +279,17 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     }
     else
     {
+        // The cloud front travels. The distant sky behind it stays still.
+        // A wave can divide a point into a couple of horizontal fragments,
+        // then restore it. Dissolve at any bank, footfall, deep cloud or rain.
+        float clear=smoothstep(.67,1,night)*(1-rain)*(1-smoothstep(.12,.39,light));
+        if (clear>0 && fringe>6)
+        {
+            float2 refract=floor(float2(1.7*lift+1.54*stroke,foot*4)+.5);
+            float star=fmod(round(255*SoddenPlate(global+refract).r),16)/15;
+            half3 silver=lerp(half3(.33,.511,.771),half3(.843,.971,.951),smoothstep(.21,.88,star));
+            c+=silver*star*clear*smoothstep(6,18,fringe)*(1-.93*saturate(foot));
+        }
         float glass=4*(1-night)*night*(1-rain);
         if (glass>0 && fringe>5 && light>.08)
         {

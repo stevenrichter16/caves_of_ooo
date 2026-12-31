@@ -4,6 +4,7 @@ Coordinates rise from the bottom left, as in the map mesh. No artist image input
 """
 import argparse
 from sward import sward
+from night import stars
 from ink import ART, Path, np, proof, png, color, palette
 
 W,H=1536,768
@@ -122,9 +123,16 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('output',type=Path);p.add_argument('--write',action='store_true')
     a=p.parse_args();a.output.mkdir(exist_ok=True)
     sketches(a.output)
-    atlas=np.rint(Weather().paint()).astype(np.uint8)[::-1]
+    sky=Weather()
+    atlas=np.rint(sky.paint()).astype(np.uint8)[::-1]
+    # Fourteen distinct cloud values occupy the high nibble. Preserve
+    # their original display bytes exactly, even the half-way cases.
+    clouds=atlas[:,:,0].copy()
+    rank=np.rint(clouds*(13./255.)).astype(np.uint8)
+    assert np.array_equal(clouds,np.rint((3*rank+(rank>6))*(255./40.)).astype(np.uint8))
+    atlas[:,:,0]=16*rank+stars(sky,a.output)[::-1]
     roots=np.rint(atlas[:,:,3]* (31./255.)).astype(np.uint8)
     atlas[:,:,3]=roots*8+sward(W,H,a.output)[::-1]
     if a.write:png(ART/'SoddenWeather.png',atlas)
-    png(a.output/'Sky.png',color(atlas[:,:,0]/255.,SUNSET))
+    png(a.output/'Sky.png',color(clouds/255.,SUNSET))
     png(a.output/'Field.png',color(atlas[200:670,400:1190,2]/255.,MOSS))
