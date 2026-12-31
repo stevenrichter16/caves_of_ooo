@@ -1,5 +1,7 @@
 # The Beating · art review
 
+**Standing recording rule · [cleanup and shot reproduction](Recordings/README.md).** Check the task’s own scratch, verification and export folders on every resume, after each capture batch, comparison or export, at least every 30 minutes while working, and before any pause, handoff or finish. Measure with `df -k /System/Volumes/Data` before and after. Confirm real paths and provenance. Delete individual unused gameplay videos immediately, including unique, failed, superseded and intermediate takes. Protect active writes and encodes, current deliveries, user links, required evidence, tracked files, user and other agents’ material and uncertain items. Never delete folders, source, builds or saves under this rule. Note the shot recipe and the exact use and release event of any temporary exception. Recheck at release. No background job.
+
 [Next direction · A hand-sewn sky](Direction/README.md) · [Illustrated guide](Direction/The-Beating.pdf) · [Evidence and performance](Direction/Evidence/README.md) · [Restore the exact pause](Direction/Recovery.md)
 
 Started 2026-12-30 14:15 UTC on `feature/beating-visual-overhaul`. Fresh `origin/main` and worktree HEAD both resolved to `18d3de5428c3b2b78ee8ede46b863b4025aad5f4`. A sparse checkout and disposable clone keep the live project, wildlife work and personal saves separate. All changes are candidates for the player's review.
@@ -542,3 +544,7 @@ The hood, threats, next traversable cell and true cut must still read first. [A 
 The first visual proof would leave the red sail, reach the small indigo awning and cross a wide gap in the one existing salt impression. Keep the quiet pan as a control, then test the moonlit shore against a changed wet cell. Prioritize the actual disclosed threat at the dune lip, the back row of the red sail and the one-frame mint line at the bank. Preserve the later wet contact on the boots. Keep ground and platform tops free of decorative ridges.
 
 **Next action after the pause is lifted.** Resolve the reuse failure and remeasure the original eight routes, paid actions, cold entries and transitions at full quality before adding rendering cost. Use `COO_DESIGN=1` from boot for development and tests, verify both levels and keep the override out of production. Announce any dedicated ordinary-sight check in advance. The project owner retains final artistic approval.
+
+### 2026-12-31 19:54 UTC · B46 · Resumed performance work
+
+Reused `feature/beating-visual-overhaul` at `240d63f67`. The nine paused files still matched `ecee28e29`. [Recording inventory and policy](Recordings/README.md) · [inputs, camera and conditions](Recordings/Shots.tsv). The 19:59 cleanup removed 735 individual video files. All shared links remain intact. No temporary video exceptions. Continue with brine reuse and matched full-visibility trials. At normal zoom the gold hood, dry route, pursuer, water contact and changing shore must remain readable on both levels throughout a step.
