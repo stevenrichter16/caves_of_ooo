@@ -30,17 +30,22 @@ namespace CavesOfOoo.Rendering
                 Figure(pose switch { 0 or 7 => Hush, 2 or 3 or 4 => Chorus, _ => Answer });
                 if (pose is 3 or 4)
                 {
-                    Dot(5,6,LivingInk('g'));
-                    Dot(6,6,LivingInk('p'));
-                    Dot(7,6,LivingInk('r'));
-                    if (pose==4) Dot(8,7,LivingInk('e'));
+                    // A single soft vowel, without turning the face
+                    // into the kind of open jaw the lash might have.
+                    Dot(5,9,LivingInk('a'));
+                    Dot(6,9,LivingInk('a'));
+                    Dot(7,3,LivingInk('g'));
+                    if (pose==4) Dot(8,3,LivingInk('p'));
                 }
                 if (pose is 5 or 6)
                 {
-                    Dot(12,1,LivingInk('t'));
+                    Dot(11,1,LivingInk('t'));
                     Dot(13,2,LivingInk('p'));
-                    Dot(14,3,LivingInk('i'));
-                    if (pose==5) Dot(14,2,LivingInk('e'));
+                    if (pose==5)
+                    {
+                        Dot(4,7,LivingInk('q'));
+                        Dot(7,7,LivingInk('p'));
+                    }
                 }
                 if (holding)
                 {
@@ -88,6 +93,7 @@ namespace CavesOfOoo.Rendering
                 'v' => dusk ? 0x975c84 : 0xae627f,
                 'w' => dusk ? 0xda8ba5 : 0xec98a0,
                 'x' => dusk ? 0xffbdb1 : 0xffc4a8,
+                'y' => 0xffeeab,
                 'E' => 0xf9ff65,
                 'z' => dusk ? 0x204664 : 0x245551,
                 'k' => dusk ? 0x347178 : 0x36856b,
@@ -125,28 +131,28 @@ namespace CavesOfOoo.Rendering
                 "..#.#...........";
 
             const string StrawBody=
-                ".....wi#........"+
-                "...ixxaax#......"+
-                "..xv#..#x#......"+
-                ".iwa....v#......"+
-                "#w#.....#......."+
-                "ix#.......#rf#.."+
-                "#w#......#grrf#."+
-                ".va....#t#cccef#"+
-                ".x#..#tpca#i#a#."+
-                ".#wc#ptcc#aab#.."+
-                "..avvcba#.##vb.."+
-                "....#eva...#hu#."+
-                "....#ta#...#au#."+
-                "....#ea#...#vh#."+
-                "....cucb#..#ua#."+
-                "...#bc#ua#.#bav#"+
-                "...#ua.#ca.#a.#a"+
-                "...au#.#ab#.#.#."+
-                "..#ca...#u#...#."+
-                "..#v#..#au#....."+
-                "..#b#..#b#......"+
-                ".#ua...#ucb#...."+
+                "....#..........."+
+                "..#iix#........."+
+                ".#xvc#x#........"+
+                ".xc#..v#..#gi#.."+
+                "ix#......#ggrr#."+
+                "wa.......irprrf#"+
+                "u#.......#bccf#."+
+                ".x......#t##ca#."+
+                ".v#....#c##i#p#."+
+                ".#wx#tppeb#pc#.."+
+                "..#aiguvb#bva#.."+
+                "...#vgtb#.cbh#.."+
+                "....#ppa#..#uv#."+
+                "....#eb#...#uc#."+
+                "....eghb#..#ec#."+
+                "...#pu#va#.#bav#"+
+                "...#cu.#ec.#a.#a"+
+                "...av#.#cu#.#.#."+
+                "..#ev...#h#...#."+
+                "..#v#..#av#....."+
+                "..#v#..#c#......"+
+                ".#ev...#ecb#...."+
                 ".#aab#..###....."+
                 "..###...........";
 
@@ -165,11 +171,11 @@ namespace CavesOfOoo.Rendering
                 "..##......##....";
 
             const string Held=
-                "..##.."+
-                ".#gr#."+
-                "q#fr#q"+
-                ".jppi#"+
-                "..#zkj";
+                "..###."+
+                ".#ig#."+
+                "qirf#p"+
+                "qpppij"+
+                ".#zkkk";
 
             const string Resting=
                 "......"+
@@ -182,46 +188,46 @@ namespace CavesOfOoo.Rendering
                 "....##";
 
             const string Hush=
-                "................"+
-                "............#..."+
-                "......###..pi#.."+
-                ".....#iip#.#ep#."+
-                "....#pgceqip.t#."+
-                "...#iheraqj#p#e."+
-                "...#geherpqpkte."+
-                "....#ercbbepjz#."+
-                "....#pgrcbaezz#."+
-                ".....#pptebcjk#."+
-                "......###iqpjz#."+
-                "........#qojkz#.";
+                "..........#ip..."+
+                ".....####.##e#.."+
+                "....#ipgepi.ep#."+
+                "...#pcegppq#..e."+
+                "..#gcchrrpjppke."+
+                "..ippppppiqqjke."+
+                "..#qqiippecqkj#."+
+                "..qp#qq#pecpkz#."+
+                "..ip#qp#pbbpkz#."+
+                "...ipqppgaqpkj#."+
+                "....#ip##iqpjz#."+
+                ".....##.#qojkz#.";
 
             const string Answer=
-                "................"+
-                ".....###...pi..."+
-                "....#iip#..#ep.."+
-                "...#pgceq#p..t#."+
-                "..#iheraqj#t.#t."+
-                ".#pebgerqk##p#e."+
-                ".#rccecrpqqjkte."+
-                "..#grrrcbbepjz#."+
-                "...#egrrcbaejz#."+
-                "...#ppgptebcjk#."+
-                "....##.##iqpjz#."+
-                "........#qojkz#.";
+                ".....####..#pi.."+
+                "....#ipgp#pi#e#."+
+                "...#prggpep#.t#."+
+                "..#pcehregpqqke."+
+                ".#ggprrrcpgpjte."+
+                ".#ppippppegqkje."+
+                "..#qiippgecrkz#."+
+                "..qp#qq#pecpkz#."+
+                "..ip#qp#pbbpjz#."+
+                "...ipcpggaqpkj#."+
+                "....#ip##iqpjz#."+
+                ".....##.#qojkz#.";
 
             const string Chorus=
-                "....####...ip#.."+
-                "...#ippi#..#pt.."+
-                "..#pevehp#p..e#."+
-                ".#ihrceaqj#p.#t."+
-                "#pebchcrpj##ptc."+
-                "#gechcrcgqpjkze."+
-                "#prrccrcberpkz#."+
-                ".#egggrcccbekz#."+
-                "...#pereebaepk#."+
-                "...#ippppteckj#."+
-                "....##..#iqpjz#."+
-                "........#qojkz#.";
+                "....#ipp#...#i#."+
+                "...#pgrrip#.qpe#"+
+                "..#pgcegrpip#.p#"+
+                ".#pgrchhrgrjp#e#"+
+                ".igpgcccepgpjjke"+
+                ".#piipppiepgjkp#"+
+                "..#qiippieccqjz#"+
+                "..qp#qq#gecrkjz#"+
+                "..ip#qp#pebpkz#."+
+                "...ipcbpeaqqkj#."+
+                "....#ip##iqpjz#."+
+                ".....##.#qojkz#.";
         }
     }
 }
