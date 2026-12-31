@@ -12,9 +12,11 @@ namespace CavesOfOoo.Rendering
         sealed class GroveSurface
         {
             internal readonly int Variant, WorkRow, Ground, Fringe;
+            internal readonly bool Regional;
 
-            GroveSurface(Bank bank, int variant, int workRow)
+            GroveSurface(Bank bank, int variant, int workRow, bool regional)
             {
+                Regional = regional;
                 Variant = variant;
                 WorkRow = workRow;
                 Ground = Mark(bank, variant).Ground;
@@ -30,6 +32,7 @@ namespace CavesOfOoo.Rendering
             internal static Dictionary<(int x,int y), GroveSurface> Map(Zone zone, Bank bank)
             {
                 var layout = zone.UpperLayout;
+                bool regional = GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID) && GroveSite.Read(zone).Current;
                 var pending = new SortedSet<(int x,int y)>();
                 foreach (var pair in layout.Supports)
                     if (pair.Value == UpperSupport.Solid) pending.Add(pair.Key);
@@ -51,7 +54,7 @@ namespace CavesOfOoo.Rendering
                         if (bank == Bank.Loam && layout.TryStair(x,y,out var foot) && foot.y==y)
                             workRow = y-1;
                     }
-                    var floor = new GroveSurface(bank, variant, workRow);
+                    var floor = new GroveSurface(bank, variant, workRow, regional);
                     foreach (var cell in cells) result.Add(cell, floor);
                     variant = (variant+1)%4;
                 }

@@ -61,6 +61,9 @@ patch(film, '-preset ultrafast -crf 0', '-preset veryfast -crf 12')
 patch(film, 'if(Option("RADIANCE")=="1")', '''if(Option("SOURCE")=="1")
         {
             ForestWalk.Art(output);
+            ForestWalk.BankSheet(input,output,false);
+            ForestWalk.BankSheet(input,output,true);
+            File.WriteAllText(FileAt("marks.tsv"),"Painter and bank fixture, no player trace.");
             BeatingRun.Finish(output);
             yield break;
         }
@@ -115,3 +118,6 @@ if spring.exists() and 'void Upwelling(int phase)' in spring.read_text():
                         return;
                 }
                 if (phase==0)''')
+
+patch(render/"ArchwayArt.cs", "sheet.SetPixels32(pixels);",
+      "global::ForestWalk.BankPixels(pixels); sheet.SetPixels32(pixels);")
