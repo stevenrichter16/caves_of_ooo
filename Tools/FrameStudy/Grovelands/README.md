@@ -17,17 +17,23 @@ For the motion study alone, set `COO_STUDIES=1` at build time. Launch with `COO_
 
 Use `COO_MAPS=1 COO_OBSERVE=1` here. The clock always captures 60 new frames per second. Leave the original 24-unit hold and spacing fields intact. Their conversion is tested independently on every frame. Use `COO_READ=1` only for the recognition walk in blind.tsv, which suppresses the free decorative particles in RegionalAtmosphere.Air. Preserve weather, foot contact, cloud hazards, sight and overlays.
 
-For each hour, pass just the four lines of hours.tsv ending in that suffix in column one. Run each on a separate fresh launch in both builds. Keep every visit to the same site in its own intended order. The controls include a return and deliberately end at the fight. The earlier struggle.tsv is a rejected pairing which can leave a following movement input unaccepted. `COO_HATCHET=1` supplies a standard hatchet to the starting bag for the work site, destruction and pocket walks. `COO_OFFSET=18` for crosslight.tsv holds the moving light in the field of view during the pause. The default is eight seconds.
+For each hour, pass just the four lines of hours.tsv ending in that suffix in column one. Run each on a separate fresh launch in both builds. Keep every visit to the same site in its own intended order. The controls revisit the rain in the Sodden after leaving the forest. Use the wet boardwalk on the return. The earlier struggle.tsv can leave a following input unaccepted. The duel.tsv fight can change hit points even at an identical tick and position. Inspect combat separately. `COO_HATCHET=1` supplies a standard hatchet to the starting bag for the work site, destruction and pocket walks. `COO_OFFSET=18` for crosslight.tsv holds the moving light in the field of view during the pause. The default is eight seconds.
 
 The following checks are offline and do not enter the Unity player. Run inside this directory. The optional format `take-folder:table` selects a named input when the take folder has a different name. Filenames without extensions in these commands refer to the tab-separated input lists.
 
 ```sh
 python3 -B Review/walks.py "$old" "$new" Visits.tsv dawn high dusk dark rain new-growth unpick
-python3 -B Review/walks.py "$old" "$new" Crossings.tsv steady:controls
-python3 -B Review/control.py "$old/steady" "$new/steady" > ControlPixels.tsv
+python3 -B Review/walks.py "$old" "$new" Crossings.tsv plank:controls
+python3 -B Review/control.py "$old/plank" "$new/plank" > ControlPixels.tsv
+python3 -B Review/repeat.py "$old" "$new" plank tide > TwoRepetitions.tsv
 swiftc Review/Header.swift -o "$scratch/heading"
 python3 -B Review/pair.py "$old/high" "$new/high" pool-high 157 Fen.png "Tendril Fen" Day --header "$scratch/heading"
 python3 -B Review/film.py Return.mp4 --take "$new/pool" --table mirror
 ```
 
 The control pixel report reads PNGs with Pillow and numpy. The paired stills use ImageMagick and macOS AppKit. The caption lives outside the full, pixel-verified screenshots. For a tight view supply e.g. `--crop 980x612+368+267` and label it as such. The film check runs ffmpeg and ffprobe on the final MP4. It checks all presentation timestamps, the command grid, native camera and resolution, decoded stereo, adjacent frame checksums and any near-black transition. The optional `--frames` mode checks an edit without claiming it is a continuous take. Capture, export and image comparison must run outside frame-cost trials.
+
+
+For the two repetitions use a new process on each of four visits. Start from the same fresh game. Keep frames 35,71,85,110,131,161,211 as well as the automatic first, middle and last camera records. The report includes the count of visibly changing pixels under each build, both cross-build comparisons without any exclusions, and a separate exact test of pixels that agreed between runs in both builds.
+
+The living cast uses bole.tsv (low branch), hulk.tsv (seed 234 at the bells), march.tsv and shallow.tsv (water and combat), listen.tsv and choir.tsv (approach both levels), palm.tsv (hold for two cycles), offering.tsv and cup.tsv (ask about the contents, give, leave, save, walk and restore), decline.tsv (leave with the original pack). Keep the original F5/F6 saves private. Verify the actual HP and inventory from the walk log. The earlier input to end the conversation with Down/Enter returned to the first question instead. Escape closes the conversation.
