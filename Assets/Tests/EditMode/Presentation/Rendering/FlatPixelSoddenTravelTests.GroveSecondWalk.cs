@@ -1,0 +1,313 @@
+using CavesOfOoo.Core;
+using CavesOfOoo.Rendering;
+using NUnit.Framework;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Tests
+{
+    // Reuse the submitted-grid fixture, including the real dirty queue,
+    // foreground branches and the two levels. No reveal in production.
+    public sealed partial class FlatPixelSoddenTravelTests
+    {
+        Paint SecondWalk(string id)
+        {
+            zone=manager.GetZone(id);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            if (zone.UpperLayout!=null)
+                foreach (var c in zone.UpperCells) c.Explored=c.IsVisible=true;
+            Assert.True(GroveSite.Read(zone).Current);
+            return new Paint(world,zone);
+        }
+
+        static int NativeIndex(Tile tile)
+        {
+            Assert.True(tile && tile.sprite);
+            Assert.AreEqual(new Vector2(16,24),tile.sprite.rect.size);
+            Assert.AreEqual(new Vector2(8,12),tile.sprite.pivot);
+            Assert.AreEqual(FilterMode.Point,tile.sprite.texture.filterMode);
+            return PeatWorksPalette.LocalFrame(tile.sprite.rect);
+        }
+
+        static void SameAfterRepaint(Paint paint,int x,int y)
+        {
+            var body=paint.At(x,y);
+            var ground=paint.GroundAt(x,y);
+            var shoulder=paint.BranchAt(x,y-1);
+            paint.Renderer.MarkDirty("Compare disclosed grove draws");
+            paint.Step();
+            Assert.AreSame(body,paint.At(x,y),"Owner");
+            Assert.AreSame(ground,paint.GroundAt(x,y),"Bed");
+            Assert.AreSame(shoulder,paint.BranchAt(x,y-1),"Projection");
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GroveSecondWalkNeitherHalfOfThePipeCanLightTheOther(bool lower)
+        {
+            using var paint=SecondWalk("Overworld.0.5.0");
+            int y=lower ? 17 : 16, other=33-y;
+            var seat=zone.GetCell(44,y);
+            var post=seat.Objects.Single(e=>e.BlueprintName=="MycelialColumn");
+            var light=post.GetPart<LightSourcePart>();
+            var hp=post.GetPart<DestructiblePart>();
+            paint.Step();
+            Tile Joined() => paint.At(44,other);
+            var start=Joined();
+            Assert.That(NativeIndex(start),Is.InRange(PeatWorksPalette.Pipe,PeatWorksPalette.PipeEnd-1));
+            Assert.AreEqual(8,((SeasonalStandTile)start).breeze.Distinct().Count());
+            void Redraw() { paint.Dirty(44,y); paint.Step(); }
+            long full=EnvironmentSpriteRenderer.Perf.FullPasses;
+            light.Enabled=false;
+            Redraw();
+            var single=Joined();
+            Assert.AreNotSame(start,single);
+            Assert.That(NativeIndex(single),Is.InRange(PeatWorksPalette.Pillar,PeatWorksPalette.ColdPillar-1));
+            light.Enabled=true;
+            Redraw();
+            Assert.AreSame(start,Joined());
+            int before=hp.HP;
+            hp.HP=1;
+            Redraw();
+            Assert.AreSame(single,Joined());
+            hp.HP=before;
+            Redraw();
+            Assert.AreSame(start,Joined());
+            seat.IsVisible=false;
+            Redraw();
+            Assert.AreSame(single,Joined());
+            seat.IsVisible=true;
+            Redraw();
+            Assert.AreSame(start,Joined());
+            Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
+            Assert.True(zone.RemoveEntity(post));
+            Redraw();
+            Assert.AreSame(single,Joined());
+            SameAfterRepaint(paint,44,other);
+        }
+
+        [Test]
+        public void GroveSecondWalkLipFollowsTheSurvivingSocketsAndTheirOwnSky()
+        {
+            using var paint=SecondWalk("Overworld.3.9.0");
+            var seat=zone.GetCell(45,17);
+            var growth=seat.Objects.Single(e=>e.BlueprintName=="FruitingBody");
+            var hp=growth.GetPart<DestructiblePart>();
+            paint.Step();
+            int Frame(int x,bool upper) => NativeIndex(upper ? paint.BranchAt(x,16) : paint.At(x,17));
+            void CheckEdges(bool cut)
+            {
+                foreach(bool high in new[]{false,true})
+                {
+                    Assert.AreEqual(PeatWorksPalette.CorbelFrame(6,1,high,cut?2:0),Frame(44,high));
+                    Assert.AreEqual(PeatWorksPalette.CorbelFrame(6,3,high,cut?1:0),Frame(46,high));
+                }
+            }
+            CheckEdges(false);
+            long full=EnvironmentSpriteRenderer.Perf.FullPasses;
+            void Redraw(int y=17) { paint.Dirty(45,y); paint.Step(); }
+            int before=hp.HP;
+            hp.HP=1;
+            Redraw();
+            Assert.False(paint.BranchAt(45,16));
+            CheckEdges(true);
+            hp.HP=before;
+            Redraw();
+            CheckEdges(false);
+            seat.IsVisible=false;
+            Redraw();
+            Assert.False(paint.BranchAt(45,16));
+            CheckEdges(true);
+            seat.IsVisible=true;
+            Redraw();
+            CheckEdges(false);
+            zone.GetCell(45,16).IsVisible=false;
+            Redraw(16);
+            Assert.False(paint.BranchAt(45,16));
+            zone.GetCell(45,16).IsVisible=true;
+            Redraw(16);
+            Assert.AreEqual(PeatWorksPalette.CorbelFrame(6,2,true,0),Frame(45,true));
+            Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
+            Assert.True(zone.RemoveEntity(growth));
+            Redraw();
+            CheckEdges(true);
+            Assert.False(paint.BranchAt(45,16));
+            SameAfterRepaint(paint,44,17);
+            SameAfterRepaint(paint,46,17);
+        }
+
+        [Test]
+        public void GroveSecondWalkSpentWaterStopsWithoutReplacingTheMoss()
+        {
+            using var paint=SecondWalk("Overworld.0.5.0");
+            var source=zone.GetCell(52,12).Objects.Single(e=>e.BlueprintName=="GroveSeep");
+            var pool=source.GetPart<LiquidPoolPart>();
+            paint.Step();
+            var wet=paint.At(52,12);
+            var soil=paint.GroundAt(52,12);
+            Assert.AreEqual(PeatWorksPalette.RisingWater,NativeIndex(wet));
+            Assert.AreEqual(6,((SeasonalStandTile)wet).breeze.Distinct().Count());
+            Assert.AreEqual(PeatWorksPalette.SourceBed,NativeIndex(soil));
+            Assert.IsInstanceOf<ForestFloorTile>(soil);
+            pool.Volume=0;
+            paint.Dirty(52,12);
+            paint.Step();
+            var spent=paint.At(52,12);
+            Assert.AreSame(soil,paint.GroundAt(52,12));
+            Assert.AreEqual(PeatWorksPalette.StillWater,NativeIndex(spent));
+            Assert.IsNotInstanceOf<SeasonalStandTile>(spent);
+            Assert.AreEqual(ZoneTileState.Permanent,zone.TileState.CoatingTurns(52,12,"water"));
+            SameAfterRepaint(paint,52,12);
+            zone.TileState.WriteCoating(52,12,"oil",3);
+            paint.Dirty(52,12);
+            paint.Step();
+            Assert.AreNotSame(soil,paint.GroundAt(52,12));
+            Assert.AreNotSame(spent,paint.At(52,12));
+        }
+
+        [Test]
+        public void GroveSecondWalkSleeveTraversesThreeRealRowsAndThePurseCanLeave()
+        {
+            using var paint=SecondWalk("Overworld.1.1.0");
+            paint.Step();
+            var purse=zone.GetCell(24,8).Objects.Single(e=>e.BlueprintName=="CompostCache");
+            Assert.AreEqual(PeatWorksPalette.TendedPocket+3,NativeIndex(paint.At(24,8)));
+            Assert.True(zone.RemoveEntity(purse));
+            paint.Dirty(24,8);
+            paint.Step();
+            Assert.That(NativeIndex(paint.At(24,8)),Is.InRange(PeatWorksPalette.TendedBed+48,PeatWorksPalette.TendedPocket-1));
+            var pieces=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName=="CompostRow")
+                .Select(e=>zone.GetEntityCell(e)).Where(c=>c.Level==WalkLevel.Ground && paint.At(c.X,c.Y))
+                .Where(c=>NativeIndex(paint.At(c.X,c.Y))-PeatWorksPalette.TendedBed-48 is >=8 and <=10)
+                .OrderBy(c=>c.X).ToArray();
+            Assert.AreEqual(3,pieces.Length);
+            for(int i=0;i<3;i++)
+            {
+                Assert.AreEqual(pieces[0].X+i,pieces[i].X);
+                Assert.AreEqual(pieces[0].Y,pieces[i].Y);
+                Assert.AreEqual(PeatWorksPalette.TendedBed+56+i,NativeIndex(paint.At(pieces[i].X,pieces[i].Y)));
+            }
+            int x=pieces[1].X, y=pieces[1].Y;
+            pieces[1].IsVisible=false;
+            paint.Dirty(x,y);
+            paint.Step();
+            Assert.AreEqual(PeatWorksPalette.TendedBed+16+8,NativeIndex(paint.At(x-1,y)));
+            Assert.AreEqual(PeatWorksPalette.TendedBed+32+10,NativeIndex(paint.At(x+1,y)));
+            SameAfterRepaint(paint,x-1,y);
+        }
+
+        [Test]
+        public void GroveSecondWalkNativeJointsStayOpaqueAndTimingsShareBothPages()
+        {
+            using var palette=new PeatWorksPalette();
+            var pixels=(Color32[])Read(palette,"endpoints");
+            int pitch=palette.BladeHeights.width;
+            int count=pixels.Length/(2*16*24);
+            Color32 Texel(int id,int x,int y)
+                => pixels[(id/32*24+23-y)*pitch+id%32*16+x];
+            foreach(int page in new[]{0,count})
+            {
+                palette.SetLight(page==0 ? 0 : PeatWorksRelief.DuskSteps);
+                for(int f=0;f<3;f++)
+                {
+                    int north=PeatWorksPalette.PipeFrame(f,false);
+                    int south=PeatWorksPalette.PipeFrame(f,true);
+                    var a=(SeasonalStandTile)palette.Get(north);
+                    var b=(SeasonalStandTile)palette.Get(south);
+                    Assert.AreEqual(a.speed,b.speed);
+                    Assert.AreEqual(8,a.breeze.Length);
+                    Assert.AreEqual(8,b.breeze.Length);
+                    for(int t=0;t<a.breeze.Length;t++)
+                    {
+                        int links=0;
+                        for(int x=0;x<16;x++)
+                            if(Texel(page+north+t,x,23).a==255 && Texel(page+south+t,x,0).a==255) ++links;
+                        Assert.GreaterOrEqual(links,2,$"Join {f} phase {t}");
+                    }
+                }
+                for(int y=12;y<=21;y++)
+                {
+                    int baseId=page+PeatWorksPalette.TendedBed;
+                    Color32 seam=Texel(page+PeatWorksPalette.TendedPocket+3,15,y);
+                    Assert.AreEqual(255,seam.a);
+                    for(int v=0;v<16;v++)
+                    {
+                        // The three pieces of cloth show a different material
+                        // above the furrow. The underside still goes through.
+                        if (v>=8 && v<=10 && y<19) continue;
+                        Assert.AreEqual(seam,Texel(baseId+32+v,15,y),$"right {v} row {y}");
+                        Assert.AreEqual(seam,Texel(baseId+16+v,0,y),$"left {v} row {y}");
+                        Assert.Zero(Texel(baseId+v,0,y).a);
+                        Assert.Zero(Texel(baseId+v,15,y).a);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void GroveSecondWalkShamblerKeepsItsFootEyeLidsAndNativeSilhouette()
+        {
+            var src=Resources.Load<Texture2D>(FlatPixelGrovelandsActorsCatalog.ShamblerResourcePath);
+            Assert.True(src.isReadable);
+            var p=src.GetPixels32();
+            var original=(Color32[])p.Clone();
+            PeatWorksRelief.ShoulderLight(p);
+            CollectionAssert.AreEqual(original.Select(c=>c.a),p.Select(c=>c.a));
+            Assert.AreEqual(original[16*(23-7)+10],p[16*(23-7)+10],"The eye is a blink anchor");
+            Assert.AreNotEqual(original,p);
+            using var paint=SecondWalk("Overworld.7.3.0");
+            paint.Step();
+            var relief=(PeatWorksRelief)Read(Read(paint.Renderer,"_envSpriteRenderer"),"_peatWorks");
+            var actor=content.Factory.CreateEntity("Shambler");
+            var tile=ScriptableObject.CreateInstance<Tile>();
+            tile.sprite=Sprite.Create(src,new Rect(0,0,16,24),new Vector2(.5f,.5f),16);
+            try
+            {
+                var raised=relief.GroveShoulder(zone,actor,tile);
+                Assert.AreNotSame(tile,raised);
+                Assert.AreSame(raised,relief.GroveShoulder(zone,actor,tile));
+                Assert.AreSame(tile,relief.GroveShoulder(new Zone(Crossing),actor,tile));
+                using var lids=new FlatBlinkAtlas(false);
+                int a=lids.Identify(tile.sprite), b=lids.Identify(raised.sprite);
+                Assert.GreaterOrEqual(a,0);
+                Assert.AreEqual(a,b);
+                foreach (bool shut in new[]{false,true}) Assert.AreSame(lids.Pose(a,shut),lids.Pose(b,shut));
+                Assert.AreEqual(tile.sprite.pivot,raised.sprite.pivot);
+                Assert.AreEqual(FilterMode.Point,raised.sprite.texture.filterMode);
+            }
+            finally
+            {
+                Object.DestroyImmediate(tile.sprite);
+                Object.DestroyImmediate(tile);
+            }
+        }
+
+        [TestCase("Overworld.0.5.0",1)]
+        [TestCase("Overworld.7.3.0",2)]
+        [TestCase("Overworld.3.9.0",3)]
+        [TestCase("Overworld.1.1.0",4)]
+        public void GroveSecondWalkUsesOnlyTheRecordedFloor(string id,int formation)
+        {
+            using var imprint=new GroveImprint();
+            var first=manager.GetZone(id);
+            var plan=GrovelandsCompositionPlan.ForFloor(first,65);
+            Assert.True(plan.Site.Current);
+            imprint.Prepare(plan,-1);
+            Assert.AreEqual(formation,imprint.Clearing.z);
+            var score=imprint.Clearing;
+            var bytes=imprint.Roof ? imprint.Roof.GetRawTextureData<byte>().ToArray() : null;
+            var legacy=GrovelandsCompositionPlan.ForFloor(new Zone(id),65);
+            Assert.False(legacy.Site.Current);
+            imprint.Prepare(legacy,-1);
+            Assert.AreEqual(Vector4.zero,imprint.Clearing);
+            Assert.IsNull(imprint.Roof);
+            imprint.Prepare(null,0);
+            Assert.AreEqual(Vector4.zero,imprint.Clearing);
+            imprint.Prepare(plan,-1);
+            Assert.AreEqual(score,imprint.Clearing);
+            if (bytes!=null) CollectionAssert.AreEqual(bytes,imprint.Roof.GetRawTextureData<byte>().ToArray());
+        }
+    }
+}
