@@ -3,6 +3,7 @@ gameplay marker, world object, sound or implied spawn. Author in reflection
 coordinates (a lifted wing points down). No sprite or image inputs."""
 from math import cos, sin, tau, floor
 from random import Random
+from strand import strand
 from ink import ART, np, png, proof, palette, Path
 import argparse
 
@@ -117,7 +118,9 @@ def sheet(output,write):
         np.hstack([frames[t,j] for j in range(3)]) for t in range(0,48,4)])[::-1]),2)
     # Positive y is up on the playable board. Store from the foot of the texture.
     v=frames.reshape(6,8,3,H,W).transpose(0,3,1,4,2).reshape(H*6,W*8,3)
-    if write:png(ART/'SoddenFlight.png',v[::-1])
+    # Keep the independent stationary bank strips in the fourth channel.
+    sheet=np.dstack([v,strand(output)])
+    if write:png(ART/'SoddenFlight.png',sheet[::-1])
 
 if __name__=='__main__':
     arg=argparse.ArgumentParser()

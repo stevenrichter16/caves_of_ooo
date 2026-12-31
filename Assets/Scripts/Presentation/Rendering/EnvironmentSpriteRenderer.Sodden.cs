@@ -132,9 +132,11 @@ namespace CavesOfOoo.Rendering
             shores ??= new FenSurface();
             PaintingFen=shores.Weather!=null;
             var (x,y,_)=WorldMap.FromZoneID(zone.ZoneID);
-            // Keep UVs small. Adjacent world cells meet at the same pixel.
+            // Take the west edge as origin. The sky repeats at 1536 pixels,
+            // the bank strips at 1152. Let each sampler wrap independently
+            // so neither jumps where the other starts a new repeat.
             var formation=FormationSelector.For(BiomeType.Sodden,zone.ZoneID);
-            shores.Origin=new Vector4(x*1280%1536,(2-y)*600%768,formation switch
+            shores.Origin=new Vector4((x-12)*1280,(2-y)*600,formation switch
             {
                 Formation.DrownedCopse=>1, Formation.Causeway=>2, Formation.OpenMire=>3,
                 Formation.ReedMaze=>4, Formation.PeatCuts=>5, _=>6

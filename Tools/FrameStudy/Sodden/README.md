@@ -46,3 +46,11 @@ For a positive control, run `python3 -B Tools/FrameStudy/Sodden/test_match.py` f
 Use portraits.tsv for 43 fixed openings, including alternate routes. Use neighbors.tsv for 36 controls. A weather suffix samples the same clock in each place. Check the recorded weather column before describing a storm. The climates can differ.
 
 In a timing player with COO_COMPARE=1 add `--grid` to validate.py. On each step the probe requires a submitted tile on the actual receiving layer and a level transform at every disclosed water mark, before the forced redraw. This catches repeated errors invisible to frame equality, including a vacated pool keeping the last crouch of a moving animal. Continue to check the motion between commands in a film.
+
+## Compare the same residents
+
+For a published side-by-side comparison of inhabited controls, keep the **same residents**. PeatWorksFigures.Households uses their saved IDs for appearance. Two seed-65 worlds can legitimately differ on the people. Create two input tables with `bash Tools/FrameStudy/Sodden/hold-places.sh ABSOLUTE_FRESH_DIRECTORY`. Set COO_CONTACTS=1 and COO_ACTIONS=1 for the following recordings, along with the usual full visibility and sync. Use fresh isolated save roots.
+
+1. Run settle.tsv in the original build. It visits the twelve places, then records a quick save in the Works. The last take has the standard name stave so it can use the existing isolated quick-slot importer. No plank is broken here.
+2. Set COO_OLD_RUN to this completed recording directory and use return.tsv in the original build, then in the new build. Each player copies the old checkpoint to its own private directory. F6 loads it before the first neighbor. The recorder must capture the same arrival pose, the live inventory and the exact same sequence of places.
+3. Run match.py --pixels on the latter two results. This includes the loading mark, all 36 views and the actual F6 trace. Keep the two fresh-world checks separately. Never copy from the user's saves.

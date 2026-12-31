@@ -169,6 +169,61 @@ half Crease(float2 p,float time,float wind)
     return f*(v==0 ? .67 : (v==-1 ? -.33 : (v==2 && abs(arc+.35)<.37 ? .28 : 0)));
 }
 
+// Only the joint between two disclosed materials can carry the torn
+// edge. Neither an unknown square nor a deck is a patch of bank.
+bool FenJoin(float4 side,bool wet)
+{
+    if (wet) return side.r==0 && side.b==1 && side.g<17 && side.a==0;
+    return side.r==1 || side.r==2;
+}
+
+// Both sides sample the same contact, in native pixels. Depth goes
+// from dry (-8) to submerged (7). The next square continues the same
+// long strip where this one ends, including across adjacent chunks.
+float Shore(float2 p,float2 q,float4 n,float4 e,float4 s,float4 w,float4 diagonal,bool wet)
+{
+    float2 span=min(q,float2(16,24)-q);
+    bool across=FenJoin(q.x<8 ? w : e,wet);
+    bool along=FenJoin(q.y<12 ? s : n,wet);
+    if (!across && !along)
+        return length(span)<3.8 && FenJoin(diagonal,wet) ? 2 : 0;
+    bool flat=along && (!across || span.y<span.x);
+    float dist=flat ? span.y : span.x;
+    if (across && along) dist-=.54*max(0,11-span.x-span.y);
+    float depth=floor(wet ? dist : -dist);
+    if (depth<-8 || depth>=8) return 0;
+    float2 origin=p-floor(q);
+    float row=flat ? origin.y/24 + step(12,q.y) : origin.x/16 + step(8,q.x);
+    float aspect=flat ? ((q.y>=12)==wet ? 0 : 1) : ((q.x<8)==wet ? 2 : 3);
+    float lane=row-6*floor(row/6);
+    float x=flat ? p.x : p.y;
+    float2 coord=float2(x+row*79,(aspect*6+lane)*16+8+depth);
+    // The stationary strips share only the unused alpha channel with
+    // the moving flock. RGB and the lookup into the sky remain independent.
+    return round(255*SAMPLE_TEXTURE2D(_FenFlight,sampler_FenFlight,(coord+.5)/float2(1152,384)).a);
+}
+
+// Pigment, not a new layer. The undercut is usually dark. Fibres hang
+// into the far bank's reflection, while short tufts break the near one.
+half3 BankInk(half3 original,float pen,half shallow)
+{
+    if (pen<=2) return pen==1 ? half3(.034,.065,.063) : half3(.066,.105,.119);
+    if (pen<=7)
+    {
+        half clay=pen==7 ? .38 : (pen-3)*.33;
+        half3 peat=lerp(half3(.106,.079,.062),half3(.585,.317,.148),clay);
+        return lerp(peat,half3(.081,.134,.113)+half3(.234,.267,.153)*clay,shallow);
+    }
+    if (pen<=14)
+    {
+        half green=pen<12 ? (pen-8)*.30 : (pen-12)*.27+.26;
+        half3 root=lerp(half3(.103,.132,.071),half3(.473,.535,.183),green);
+        return pen==14 ? half3(.625,.572,.246) : root;
+    }
+    if (pen<=16) return lerp(original,half3(.423,.573,.512),pen==15 ? .86 : .34);
+    return pen==17 ? half3(.294,.304,.123) : half3(.115,.185,.154);
+}
+
 half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
 {
     float2 p=floor(i.pixel)+_FenOrigin.xy;
@@ -237,7 +292,15 @@ half4 SoddenGrass(Varyings i,float2 cell,float2 local,float4 mark)
     if (mark.g==18) c=lerp(c,half3(.458,.344,.212),.51);
     if (north.g>=17 && north.g<=18)
         c*=.65+.35*smoothstep(.5,11,24-q.y+moss.g*2);
-    if (fringe<6)
+    float pen=0;
+    if (_FenOrigin.z!=5 && mark.b==1 && mark.g<17 && mark.a==0 &&
+        (d<8 || all(min(q,float2(16,24)-q)<4)))
+    {
+        float2 corner=float2(q.x<8 ? -1 : 1,q.y<12 ? -1 : 1);
+        pen=Shore(p,q,north,east,south,west,FenAt(cell+corner),false);
+    }
+    if (pen>0) c=BankInk(c,pen,_FenOrigin.z==1);
+    else if (fringe<6)
     {
         if (fringe<.93) c=half3(.098,.115,.086);
         else if (fringe<2.9) c=lerp(half3(.155,.143,.102),half3(.237,.256,.134),moss.b);
@@ -321,7 +384,8 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
     // corner. Follow the four disclosed diagonals as well as the banks.
     float2 toCorner=float2(uv.x<8 ? -1 : 1,uv.y<12 ? -1 : 1);
     float bevel=length(min(uv,float2(16,24)-uv));
-    if (FenAt(cell+toCorner).r!=mark.r)
+    float4 diagonal=FenAt(cell+toCorner);
+    if (diagonal.r!=mark.r)
         fringe=min(fringe,bevel+3*(bed.a-.5)+2);
     // Join only adjacent live brine. A shallow slate-blue brine pan has
     // broken facets on a pale mineral rim, never a repeated rung.
@@ -404,7 +468,15 @@ half4 SoddenWater(Varyings i,float2 cell,float2 local,float4 mark)
             float tooth=bed.g+.16*roll;
             if (shallow==0 && d<8 && tooth>.55 && d>2.5)
                 c+=half3(.083,.102,.097)*(1-smoothstep(3,8,d));
-            if (fringe<.55 && d<2) c=half3(.034,.058,.074);
+            float pen=0;
+            if (_FenOrigin.z!=5 && mark.a==0 && mark.g==0)
+                pen=Shore(global,uv,n,e,s,w,diagonal,true);
+            if (pen>0)
+            {
+                half overcast=(1-.52*night)*(1-.14*rain);
+                c=BankInk(c,pen,shallow)*overcast;
+            }
+            else if (fringe<.55 && d<2) c=half3(.034,.058,.074);
             else if (shallow>0 && fringe<3.4 && bed.g>.29)
                 c=stain*(.67+.30*bed.a)*(1-.53*night);
             else if (shallow==0 && skin>.55 && d<5 && (tooth>.27 || d<1))

@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
         const int FenEnd=WetWood+TreeCount*3;
 
         internal static bool NarrowWalk(string id) =>
-            SoddenCompositionPlan.IsWildernessZone(id) &&
+            PeatWorksRelief.IsMarsh(id) &&
             FormationSelector.For(BiomeType.Sodden,id)==Formation.PeatCuts;
 
         // One loading end on this working cut has a small inset strap.
