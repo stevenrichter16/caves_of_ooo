@@ -126,6 +126,9 @@ namespace CavesOfOoo.Core
         /// Never iterate across callbacks that mutate the zone or its parts.
         /// Direct save hydration must finish with RebuildEntityCellsFromCells.</summary>
         public IReadOnlyList<Entity> GetReadOnlyEntitiesWithPart<T>() where T : Part
+            => OwnersWithPart<T>().Owners;
+
+        private PartOwners OwnersWithPart<T>() where T : Part
         {
             var type = typeof(T);
             if (!_partOwners.TryGetValue(type, out var bucket))
@@ -137,14 +140,15 @@ namespace CavesOfOoo.Core
                     if (owner.HasPart<T>()) bucket.Set(owner, true);
                 _partOwners.Add(type, bucket);
             }
-            return bucket.Owners;
+            return bucket;
         }
 
-        internal int GetPartMembershipVersion<T>() where T : Part
-        {
-            GetReadOnlyEntitiesWithPart<T>();
-            return _partOwners[typeof(T)].Version;
-        }
+        internal int GetPartMembershipVersion<T>() where T : Part => OwnersWithPart<T>().Version;
+
+        // Buckets stay attached for this zone's lifetime, including a spatial
+        // rebuild. A callback loop can observe writes to this counter directly
+        // without resolving the same type in the index after every owner.
+        internal ref readonly int WatchPartMembership<T>() where T : Part => ref OwnersWithPart<T>().Version;
 
         // Preserve the exact order of the old full-owner snapshot. Dictionary
         // slots can be reused after removals, so insertion ordinals are not an

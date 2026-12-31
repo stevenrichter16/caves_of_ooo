@@ -55,6 +55,31 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RemovingCurrentSourceAndRebuildingDuringRefreshResumesAtItsOriginalRank()
+        {
+            var zone = new Zone();
+            Owner(zone, 1, true);
+            var current = Owner(zone, 2, true);
+            var later = Owner(zone, 3, false);
+            Owner(zone, 4, true);
+            var visited = new List<int>();
+            zone.TileState.OnCellChanged = (x, y) =>
+            {
+                visited.Add(x);
+                if (x != 2) return;
+                zone.RemoveEntity(current);
+                zone.RebuildEntityCellsFromCells();
+                later.AddPart(new TileStateSourcePart { Coating = "oil", CoatingTurns = 3 });
+                Owner(zone, 5, true);
+            };
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, visited);
+            visited.Clear();
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            CollectionAssert.AreEqual(new[] { 1, 3, 4, 5 }, visited);
+        }
+
+        [Test]
         public void CallbackRemovedOwnerDoesNotSeedAfterRemoval()
         {
             var zone = new Zone(); Owner(zone, 1, true); var removed = Owner(zone, 2, true);
