@@ -60,14 +60,20 @@ namespace CavesOfOoo.Core
         private readonly struct PlayerSight : ISight
         {
             private readonly Zone zone;
-            internal PlayerSight(Zone zone) => this.zone = zone;
+            private readonly bool hasTileState;
+            internal PlayerSight(Zone zone)
+            {
+                this.zone = zone;
+                // One synchronous cast. Recheck for new clouds on the next cast.
+                hasTileState = zone.TileState.WrittenCount != 0;
+            }
 
             public bool Visit(int x, int y, bool inRange)
             {
-                var cell = zone.GetCell(x, y);
+                var cell = zone.Cells[x, y]; // CastLight has already checked both coordinates.
                 if (cell == null) return false;
                 if (inRange) cell.IsVisible = cell.Explored = true;
-                return cell.BlocksSight() || zone.TileState.ObscuresSight(x, y);
+                return cell.BlocksSight() || hasTileState && zone.TileState.ObscuresSight(x, y);
             }
         }
 
@@ -126,9 +132,15 @@ namespace CavesOfOoo.Core
                 ? (dxy > 0 ? cx : Zone.Width - 1 - cx)
                 : (dyy > 0 ? cy : Zone.Height - 1 - cy);
             int lastRow = System.Math.Min(radius, edge);
+            // The other axis starts at -j and approaches zero. Skip just
+            // the leading samples which would fail the map bounds check.
+            // Keep the original slopes, octant overlap and off-map origins.
+            int span = dxx != 0
+                ? (dxx > 0 ? cx : Zone.Width - 1 - cx)
+                : (dyx > 0 ? cy : Zone.Height - 1 - cy);
             for (int j = row; j <= lastRow; j++)
             {
-                int dx = -j - 1;
+                int dx = -(span >= 0 && span < j ? span : j) - 1;
                 int dy = -j;
                 bool blocked = false;
 

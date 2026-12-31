@@ -188,12 +188,19 @@ namespace CavesOfOoo.Core
         private bool Barrier(bool sight)
         {
             if (MorrowfastSceneRuntime.BlockingOwner(this, opaqueOnly: true) != null) return true;
+            // The open desert mostly has one floor per cell. Only a
+            // projected footprint can change that cell's occupant sequence.
+            if (SpatialOwners == null && SpatialAnchors == null && Objects.Count == 1)
+                return Barrier(Objects[0], sight);
             foreach (var o in Occupants)
             {
-                if (o.HasTag("Wall") || ClosedBarrier(o) || sight && TallHedge(o)) return true;
+                if (Barrier(o, sight)) return true;
             }
             return false;
         }
+
+        private static bool Barrier(Entity owner, bool sight)
+            => owner.HasTag("Wall") || ClosedBarrier(owner) || sight && TallHedge(owner);
 
         // The clear-terrain case dominates both shadow casting and lamplight.
         // Probe the two barrier types in a single pass. Keep the first part
