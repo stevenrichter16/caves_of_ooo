@@ -7,6 +7,29 @@ namespace CavesOfOoo.Tests
 {
     public sealed class UpperLevelLayoutTests
     {
+        [Test] public void SparseDeckLookupsPreserveOrderAndRejectWrappedCoordinates()
+        {
+            var zone = new Zone();
+            var layout = new UpperLevelLayout();
+            var spans = new[] { (Zone.Width - 1, 0), (0, 1), (Zone.Width - 1, Zone.Height - 1), (0, 0), (18, 8) };
+            foreach (var (x, y) in spans) Assert.True(layout.TryAddSurface(x, y, UpperSupport.Span));
+            Assert.True(zone.TryInstallUpperLevel(layout));
+            CollectionAssert.AreEqual(spans, zone.UpperCells.Select(c => (c.X, c.Y)).ToArray());
+            foreach (var cell in zone.UpperCells)
+            {
+                Assert.AreSame(cell, zone.GetCell(cell.X, cell.Y, Upper));
+                Assert.AreNotSame(cell, zone.GetCell(cell.X, cell.Y, Ground));
+                Assert.Null(zone.GetCell(cell.X, cell.Y, (WalkLevel)255));
+            }
+            Assert.Null(zone.GetCell(-1, 1, Upper));
+            Assert.Null(zone.GetCell(Zone.Width, 0, Upper));
+            Assert.Null(zone.GetCell(Zone.Width, -1, Upper));
+            Assert.Null(zone.GetCell(-1, Zone.Height, Upper));
+            Assert.Null(zone.GetCell(0, int.MinValue, Upper));
+            Assert.Null(zone.GetCell(int.MaxValue, int.MaxValue, Upper));
+            Assert.Null(zone.GetCell(18, 9, Upper));
+        }
+
         [Test] public void SouthernLaneRetainsAllPavingAndBothLandings()
         {
             using var scope=new DensityLootTestScope();

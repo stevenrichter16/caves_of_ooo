@@ -7,8 +7,11 @@ namespace CavesOfOoo.Core
         // The same entity index, tag buckets, part owners and turn list serve
         // both floors. Ordinary zones never allocate a second grid.
         public UpperLevelLayout UpperLayout { get; private set; }
-        private Dictionary<(int x,int y),Cell> upper;
-        internal Dictionary<(int x,int y),Cell>.ValueCollection UpperCells => upper.Values;
+        // Exposure and light query every column, including empty ones. Use
+        // the same bounded, row-major keys as the ground dirty set. Keep
+        // the sparse collection in the layout's installation order.
+        private Dictionary<int,Cell> upper;
+        internal Dictionary<int,Cell>.ValueCollection UpperCells => upper.Values;
 
         public WalkLevel LevelOf(Entity entity)
             => upper!=null && entity!=null && _entityCells.TryGetValue(entity,out var cell)
@@ -17,7 +20,8 @@ namespace CavesOfOoo.Core
         public Cell GetCell(int x,int y,WalkLevel level)
         {
             if (level==WalkLevel.Ground) return GetCell(x,y);
-            return level==WalkLevel.Upper && upper!=null && upper.TryGetValue((x,y),out var cell) ? cell : null;
+            return level==WalkLevel.Upper && upper!=null && (uint)x<Width && (uint)y<Height &&
+                upper.TryGetValue(y*Width+x,out var cell) ? cell : null;
         }
 
         // Installation is atomic. An existing floor cannot be replaced from
@@ -35,11 +39,11 @@ namespace CavesOfOoo.Core
                 foreach (var item in ground.Occupants)
                     if (item==null || item.BlueprintName!="Grass" && lifting?.Contains(item)!=true) return false;
             }
-            var cells=new Dictionary<(int,int),Cell>(layout.Count);
+            var cells=new Dictionary<int,Cell>(layout.Count);
             foreach (var pair in layout.Supports)
             {
                 var (x,y)=pair.Key;
-                cells.Add(pair.Key,new Cell(x,y,this,WalkLevel.Upper));
+                cells.Add(y*Width+x,new Cell(x,y,this,WalkLevel.Upper));
                 if (pair.Value==UpperSupport.Solid) Cells[x,y].IsFoundation=true;
             }
             layout.Freeze();
