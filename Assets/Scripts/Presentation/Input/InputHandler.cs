@@ -3861,14 +3861,15 @@ namespace CavesOfOoo.Rendering
                 || PreparationActions.IsCommand(action.Command)
                 || SecondExplorationActions.IsCommand(action.Command))
             {
-                var localRoot=action.Command=="Harvest" && TracksActionCells()
-                    && target?.GetPart<HarvestablePart>()?.MarksPlantRemoval(CurrentZone)==true ? CurrentZone : null;
+                var localHarvest = action.Command == "Harvest" && TracksActionCells()
+                    && (target?.GetPart<HarvestablePart>()?.MarksPlantRemoval(CurrentZone) == true
+                        || ZoneRenderer.TracksSaltRemoval(target)) ? CurrentZone : null;
                 var harvest = InventorySystem.ExecuteCommand(
                     new PerformInventoryActionCommand(target, action.Command), PlayerEntity, CurrentZone);
                 if (harvest.Success)
                 {
                     EndTurnAndProcess();
-                    if (localRoot==null || CurrentZone!=localRoot || target.SpatialZone!=null || !TracksActionCells())
+                    if (localHarvest == null || CurrentZone != localHarvest || target.SpatialZone != null || !TracksActionCells())
                         RequestZoneRedraw("World.Harvest");
                 }
                 _inputState = _worldActionMenuReturnState;

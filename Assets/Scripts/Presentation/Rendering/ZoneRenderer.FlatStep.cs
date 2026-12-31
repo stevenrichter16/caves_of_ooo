@@ -69,6 +69,29 @@ namespace CavesOfOoo.Rendering
             BeatingCompositionPlan.IsWildernessZone(CurrentZone?.ZoneID) &&
             FlatPixelBeatingMaterialsCatalog.IsSupportedZone(CurrentZone);
 
+        // HarvestablePart marks the original column after commit, including
+        // any overflow there. The ordinary vein occupies one cell, casts no
+        // light and neither blocks sight nor supports the working surface.
+        // Keep the full pass for altered deposits, other biomes and old layouts.
+        internal bool TracksSaltRemoval(Entity vein)
+        {
+            if (vein?.BlueprintName != "PaleSaltVein" || CurrentZone == null ||
+                vein.SpatialZone != CurrentZone || !OpenDesertStep() ||
+                CurrentZone.GetEntityCell(vein) is not { IsVisible: true, Explored: true } cell ||
+                !cell.Objects.Contains(vein) || cell.BlocksSight() ||
+                cell.Level == WalkLevel.Upper && !CurrentZone.WasSaltDeposit(cell.X, cell.Y) ||
+                FlatPixelBeatingMaterialsCatalog.ForegroundFrame(vein, null, cell.X, cell.Y) < 0)
+                return false;
+            if (vein.Parts.Count != 4) return false;
+            foreach (var part in vein.Parts)
+            {
+                var type = part.GetType();
+                if (part.ParentEntity != vein || type != typeof(HarvestablePart) && type != typeof(RenderPart)
+                    && type != typeof(PhysicsPart) && type != typeof(ExaminablePart)) return false;
+            }
+            return true;
+        }
+
         private bool TryPrepareFlatStep()
         {
             if (_walkOrigin == null || _nativeGeometryFullDirty || _groundResetRequired ||

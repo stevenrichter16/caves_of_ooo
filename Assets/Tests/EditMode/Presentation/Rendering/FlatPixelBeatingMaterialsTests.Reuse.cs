@@ -1,11 +1,62 @@
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
+using System.Linq;
 
 namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [TestCase("Overworld.18.14.0", 67, 15, 68, 15, 30)]
+        [TestCase("Overworld.16.14.0", 28, 16, 28, 15, 0)]
+        public void CommittedSaltRemovalMarksItsActualSocketAndOverflow(string address, int x, int y,
+            int workX, int workY, int capacity)
+        {
+            var site = manager.GetZone(address);
+            manager.SetActiveZone(site);
+            var at = site.GetCell(x, y, WalkLevel.Upper);
+            var vein = at.Objects.Single(e => e.BlueprintName == "PaleSaltVein");
+            var actor = content.Factory.CreateEntity("Player");
+            actor.GetPart<InventoryPart>().MaxWeight = capacity;
+            Assert.True(site.AddEntity(actor, workX, workY, WalkLevel.Upper));
+            using var p = new Paint(world, site);
+            at.IsVisible = at.Explored = true;
+            Assert.True(p.Renderer.TracksSaltRemoval(vein));
+            at.IsVisible = false;
+            Assert.False(p.Renderer.TracksSaltRemoval(vein));
+            at.IsVisible = true;
+            var harvest = vein.GetPart<HarvestablePart>();
+            harvest.YieldBlueprint = "Bone";
+            Assert.False(p.Renderer.TracksSaltRemoval(vein));
+            harvest.YieldBlueprint = "PaleSalt";
+            Assert.True(p.Renderer.TracksSaltRemoval(vein));
+
+            var marked = false;
+            var sink = ZoneRenderHooks.CellDirtyCallback;
+            ZoneRenderHooks.CellDirtyCallback = (u,v,reason) =>
+            {
+                if (u == x && v == y && reason == "Harvested") marked = true;
+                sink(u,v,reason);
+            };
+            var action = GameEvent.New("InventoryAction");
+            try
+            {
+                action.SetParameter("Command", "Harvest");
+                action.SetParameter("Actor", actor);
+                action.SetParameter("Zone", site);
+                action.SetParameter("Random", new System.Random(65));
+                vein.FireEvent(action);
+                Assert.True(action.Handled);
+            }
+            finally { action.Release(); ZoneRenderHooks.CellDirtyCallback = sink; }
+            Assert.True(marked);
+            Assert.True(harvest.Harvested);
+            Assert.IsNull(site.GetEntityCell(vein));
+            Assert.False(p.Renderer.TracksSaltRemoval(vein));
+            Assert.AreEqual(capacity == 0, at.Objects.Any(e => e.BlueprintName == "PaleSalt"));
+            Assert.False(site.GetCell(x, y).Objects.Any(e => e.BlueprintName == "PaleSalt"));
+        }
+
         [TestCase("Sand")]
         [TestCase("SaltCrust")]
         [TestCase("SandstoneFloor")]
