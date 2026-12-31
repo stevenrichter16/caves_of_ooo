@@ -71,6 +71,7 @@ namespace CavesOfOoo.Rendering
                 {
                     CanopyLight(plan);
                     DrawRoof(plan);
+                    ShapeWall(plan);
                 }
             }
             else DrawMouth(site);
@@ -84,6 +85,7 @@ namespace CavesOfOoo.Rendering
             PeatWorksPalette.Release(roof);
             roof=null;
             branches=null;
+            shelves=null;
             Clearing=Vector4.zero;
             plate=null;
             ink=null;

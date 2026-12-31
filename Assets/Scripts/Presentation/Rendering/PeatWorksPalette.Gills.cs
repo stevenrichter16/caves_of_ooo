@@ -1,0 +1,118 @@
+using static System.Math;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class PeatWorksPalette
+    {
+        // Horizontal joints have three heights. Nine transitions include
+        // constant, climbing and descending spans. Four true contact bits.
+        internal const int Gill = PipeEnd, GillEnd = Gill + 9 * 16;
+        internal static int Shelf(int profile, int joins) => Gill + 16 * profile + joins;
+
+        private sealed partial class Painter
+        {
+            void DrawGills()
+            {
+                for (int profile = 0; profile < 9; ++profile)
+                for (int joins = 0; joins < 16; ++joins)
+                {
+                    Start(Shelf(profile,joins), 491 + profile);
+                    FlutedBracket(profile/3, profile%3, joins);
+                }
+            }
+
+            // A blunt broken end reveals the gills inside. The long edge
+            // rolls outward before turning back into the next pleat. Keep the
+            // value change from fruit to underside much larger than growth rings.
+            void FlutedBracket(int a, int b, int joins)
+            {
+                int line = dusk ? 0x130f23 : 0x221326, deep = dusk ? 0x271c37 : 0x331f36;
+                int fold = dusk ? 0x493054 : 0x614056, rib = dusk ? 0x815472 : 0x966070;
+                int rind = dusk ? 0x70385d : 0x8e4161, cap = dusk ? 0x894f7e : 0xb25a78;
+                int rose = dusk ? 0xad6785 : 0xda7a86, ivory = dusk ? 0xe8b67c : 0xffe1a4;
+                int butter = dusk ? 0xbd7646 : 0xf2a44c, rust = dusk ? 0x844338 : 0xb46337;
+                bool top = (joins&1)!=0, east = (joins&2)!=0;
+                bool foot = (joins&4)!=0, west = (joins&8)!=0;
+                bool cross = east || west;
+                if (!foot) Shadow();
+
+                // Anchor both north and south flutes before turning the cap.
+                for (int y = 0; y < H; ++y)
+                {
+                    if (!top && y < 12 || !foot && y > 20) continue;
+                    int x = y < 4 || y > 19 ? 3 : y < 10 ? 4 : 2;
+                    Span(x,y,10,line);
+                    Span(x+1,y,8,deep);
+                    Span(x+1,y,2,rib);
+                    Dot(x+4,y,fold);
+                    Span(x+6,y,2,fold);
+                }
+
+                // Height at each joint is agreed by both original sockets.
+                // If its other half is gone, close the exposed lip locally.
+                int lo = west ? 0 : 1, hi = east ? 15 : 14;
+                int left = 11-5*a, right = 11-5*b;
+                int outer = !cross ? 3 : 1;
+                for (int x = lo; x <= hi; x++)
+                {
+                    int z = x*15-x*x;
+                    int rise = Min(left,right)==1 ? 1 : 3;
+                    int crest = (left*(15-x) + right*x + 7) / 15 - (rise*z+28)/56;
+                    if (!cross) crest = 10 - z / 10;
+                    if (west && east && a == 0 && b == 0) crest -= z / 28;
+                    int end = Min(west ? 24 : x - lo, east ? 24 : hi - x);
+                    int cut = Max(0,3-end);
+                    int outerY = Max(0,crest + cut);
+                    int lip = crest + 5 + (z >= 29 ? 1 : 0) + (z >= 50 ? 1 : 0);
+                    int inset = Max(0,4-end);
+                    int toe = 20 - inset;
+                    int dist = a-b;
+                    if (a == b && cross) toe -= (x < 4 ? 4-x : x > 12 ? x-12 : 0)/2;
+                    for (int y = lip; y <= toe; ++y)
+                    {
+                        // The outward pleats all narrow toward the same root.
+                        float f = (y-lip)/(float)Max(1,toe-lip);
+                        float shift = (dist*5 + (a==b ? (x-7)*.44f : 0))*f;
+                        int grain = (int)Floor(x + shift + .9f*f*f + 32);
+                        int c = (grain&3) switch { 0 => fold, 1 => rib, 2 => deep, _ => line };
+                        if (f > .84f && c == rib) c = fold;
+                        if (y==toe || end==0 || y==lip) c = line;
+                        Dot(x,y,c);
+                    }
+                    int lipY = lip - (cut > 1 ? 1 : 0);
+                    for (int y = outerY; y < lipY; ++y)
+                    {
+                        int band = y-outerY;
+                        int pigment = band == 0 || end == 0 ? line : band == 1 ? rose
+                            : band == 2 && N(5) != 0 ? cap : rind;
+                        if (x > 1 && x < 14 && band == 3 && N(8) < 5) pigment = cap;
+                        Dot(x,y,pigment);
+                    }
+                    if (end == 0) continue;
+                    Dot(x,lipY-2,rust);
+                    Dot(x,lipY-1,butter);
+                    Dot(x,lipY,(x+outer)%11 < 6 ? ivory : butter);
+                    if (cut > 0) Dot(x,lipY+1,rust);
+                }
+
+                // Sister buds grow on one side of an upright face. Their
+                // gills do not lead into the next tile across an open gap.
+                if (!cross || (a == 0 && !west) || (b == 0 && !east))
+                {
+                    int pos = !west ? 4 : 11;
+                    int y = !cross ? 14 : 15;
+                    for (int k = -4; k <= 4; ++k)
+                    {
+                        int x = pos+k, t = y + (k*k)/7;
+                        Stroke(x,t,x-k/2,y+6,line);
+                        if (Abs(k) == 4) continue;
+                        Dot(x,t+1,k<0 ? rose : cap);
+                        Dot(x,t+2,rind);
+                        Dot(x,t+3,k<0 ? ivory : butter);
+                        if ((k&1) == 0) Dot(x,t+4,fold);
+                    }
+                }
+            }
+        }
+    }
+}

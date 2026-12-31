@@ -346,6 +346,10 @@ namespace CavesOfOoo.Rendering
                     int joins=(LiveShelf(zone,x,y-1)?1:0) | (LiveShelf(zone,x+1,y)?2:0)
                         | (LiveShelf(zone,x,y+1)?4:0) | (LiveShelf(zone,x-1,y)?8:0);
                     if(shelf.HP<=shelf.MaxHP/2) return PeatWorksPalette.CutShelf+joins;
+                    if (forestBed.Clearing.z == 3)
+                        return PeatWorksPalette.Shelf(forestBed.ShelfProfile(x,y), joins);
+                    if (forestBed.Clearing.z == 2 && joins != 0)
+                        return PeatWorksPalette.Shelf(0, joins);
                     if(joins==0) return PeatWorksPalette.Fan+v;
                     int cap=joins==heavyTurn ? 3 : Pattern(x,y)%3;
                     if (leadingFan is {} fan && !PeatWorksPalette.PolishedGrove)

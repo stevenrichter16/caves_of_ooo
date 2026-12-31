@@ -67,6 +67,17 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         openness = saturate(.18 + .37*reach + .22*fringe - .34*cover);
         shaft *= .19*reach;
     }
+    else if (_GroveRoom.z == 3)
+    {
+        // A wide side light in a broken court, a low oblique one under
+        // the big overhanging lip. These are fixed gaps in the roof.
+        float2 d = map - _GroveRoom.xy;
+        bool family = _GroveRoom.w == 1;
+        float lip = d.y - 28 + d.x*(family ? -.54 : .13) + 55*(crown-.5);
+        half wash = 1-smoothstep(13,family ? 152 : 97,abs(lip + (fringe-.5)*36));
+        openness = saturate(.12 + wash*(.41+.43*fringe) + .17*band - .27*cover);
+        shaft = (.31 + .36*shaft)*wash*(1-.79*cloud);
+    }
     return openness;
 }
 #endif
