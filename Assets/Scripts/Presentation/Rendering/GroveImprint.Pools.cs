@@ -53,7 +53,9 @@ namespace CavesOfOoo.Rendering
                 int scale = mirror ? 121 : 68;
                 int shift = reach ? width / 6 : width / 15;
                 WaterLight(cx - side * shift, cy, width * scale / 100, depth, side);
-                if (rank == 1) InvertedTree(cx, cy, width, depth, reach);
+                if (rank == 1 && !folded && !reach)
+                    HangingCrowns(cx,cy,width,depth,p.LongSide);
+                else if (rank == 1) InvertedTree(cx, cy, width, depth, reach);
                 else if (mirror || rank == 2 && !reach)
                     HangingGarden(cx, cy, width, depth, side, tip);
                 rank++;
@@ -132,6 +134,39 @@ namespace CavesOfOoo.Rendering
             Blade(P(9,15),P(17,-13),new Vector2(1,1),2,3,0,255);
         }
 
+        // In the tall inlets put the canopy to one side. A few pendent
+        // fronds recall the immense hand over the spring. Only their ends
+        // enter the water, leaving a broad, uninterrupted return of the sky.
+        void HangingCrowns(int cx, int cy, int width, int depth, int side)
+        {
+            float sx=Min(340,width)*.01f*side, sy=Min(depth,215)*.01f;
+            Vector2 P(float x,float y) => new Vector2(cx+x*sx,cy+y*sy);
+            for (int i=0;i<3;i++)
+            {
+                var a=P(16+i*10,-62);
+                var b=i==0 ? P(-21-N(7),3+N(8)) : i==1 ? P(3,34) : P(27,13);
+                var curve=new Vector2((i==2 ? 5 : -5)*sx,7*sy);
+                Vector2 At(float f)=>Vector2.LerpUnclamped(a,b,f)+curve*(4*f*(1-f));
+                Blade(a,b,curve,i==0 ? 12 : 8,5,1,255);
+                int n=i==1 ? 11 : 8;
+                for(int j=1;j<n;j++)
+                for(int sign=-1;sign<=1;sign+=2)
+                {
+                    if (N(8)==0) continue;
+                    float t=(j+(sign>0 ? .32f : 0))/n;
+                    var u=At(t);
+                    var axis=(At(t+.05f)-u).normalized;
+                    var across=new Vector2(-axis.y,axis.x)*sign;
+                    float r=(24+N(19))*(1-.65f*t*t);
+                    var v=u+across*r+axis*(r*(t+.34f));
+                    Blade(u,v,axis*(-.16f*r),1.4f,2.7f+N(3),0,255);
+                    if ((j+i)%3==0)
+                        Blade((u+v)*.5f,v+axis*8,across*3,1,1.7f,0,255);
+                }
+                Blade(At(.94f),b+(b-At(.92f))*.85f,curve*.07f,2,3,0,255);
+            }
+        }
+
         // Draw the fork, then the thin branch that answers it, then the
         // hanging ends in open air. No replicated trees or implied footing.
         void InvertedTree(int cx, int cy, int width, int depth, bool reach)
@@ -139,25 +174,25 @@ namespace CavesOfOoo.Rendering
             int height = Min(depth, 186);
             // North is the far bank. Invert the crown into the open
             // water and let the highest leaves hang towards the traveler.
-            float sx = Min(width, 384) * .01f, sy = -height * .01f;
+            float sx = Min(width, 384) * (reach ? .0092f : .0085f), sy = -height * .01f;
             Vector2 P(float x, float y) => new Vector2(cx + x * sx, cy + y * sy);
-            float size = reach ? .78f : .93f;
+            float size = reach ? .65f : .78f;
             void Fork(Vector2 a, Vector2 b, float start, float end, float dx, float dy)
             {
                 Blade(a, b, new Vector2(dx*sx, dy*sy), start * size, (start*.58f + end*.42f) * size,
                     end * size, 255);
             }
             var basePoint = P(reach ? 43 : -12, 66);
-            var heart = P(reach ? 18 : 1, 5);
-            var elbow = P(reach ? -5 : -14, reach ? -5 : 1);
+            var heart = P(reach ? 18 : 1, reach ? 5 : -2);
+            var elbow = P(reach ? -5 : -14, reach ? -5 : -12);
             var split = P(-21, -19);
             if (reach)
                 Fork(basePoint,heart,16,9,3,-5);
             else
             {
                 var knee=P(-7,21);
-                Fork(basePoint,knee,18,13,2,0);
-                Fork(knee,heart,14,9,-1,-3);
+                Fork(basePoint,knee,15,11,2,0);
+                Fork(knee,heart,11,8,-1,-3);
                 Fork(knee,P(-19,8),5,2,0,-2);
                 Fork(P(-19,8),P(-34,14),2.5f,.2f,1,-3);
             }

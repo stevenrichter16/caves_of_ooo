@@ -56,9 +56,18 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     slit += seam * saturate((jitter-.26)*1.8) * (.9-.9*opening);
     slit += .25*(1-step(1.25,abs(offsetY+2)))*opening*crease;
     half fallout = saturate(2.14*max(0,foot));
-    half edge = smoothstep(.58,.99,depth);
+    half edge = smoothstep(.68,.99,depth);
+    // Reflection is split by small opposing wave fronts even in a lull.
+    // Run the broken returns through the trunk, not just in the clear water.
+    // Each wave has a broad quiet interval before its neighbour catches.
+    float line = (p.y + floor(.82*roll+1.8*wave))*.0833333;
+    float salt = frac(57.179*frac(floor(line)*.1392+_Wind.w*.021));
+    float slip = abs(frac((p.x-5.4*_Seconds*_Wind.x)/115+salt+.019*wave)-.5);
+    half rip = (1-step(.049,abs(frac(line)-.375)))*(1-smoothstep(.15,.43,slip));
+    slit += rip*(.52+.3*salt);
     half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
-    pool = lerp(pool,dark,limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower));
+    half film = .80+.085*wave+.042*(stripe-.5);
+    pool = lerp(pool,dark,film*limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower));
     // Only a planted foot catches this thin return. The old dark trough
     // and the dimmer echo continue beyond it in the shared water shader.
     half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));
