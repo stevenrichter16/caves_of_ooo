@@ -460,7 +460,7 @@ namespace CavesOfOoo.Rendering
                 map.SetTile(pos,tile);
                 Perf.TilemapWrites++;
             }
-            if (tile && map.GetColor(pos)!=tint)
+            if (tile && !map.GetColor(pos).Equals(tint))
             {
                 map.SetColor(pos,tint);
                 Perf.TilemapWrites++;

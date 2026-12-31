@@ -162,7 +162,7 @@ namespace CavesOfOoo.Rendering
                 !_mainTilemap.HasTile(pos) && !_overlayTilemap.HasTile(pos) &&
                 (!_flatGroundDecorationTilemap || !_flatGroundDecorationTilemap.HasTile(pos)) &&
                 (!_flatGroundShadowTilemap || !_flatGroundShadowTilemap.HasTile(pos)) &&
-                _bgTilemap.GetColor(pos)==_flatStateOwner.ResolveFlatGroundColor(r.BaseGroundColor,x,y,true,false) &&
+                _bgTilemap.GetColor(pos).Equals(_flatStateOwner.ResolveFlatGroundColor(r.BaseGroundColor,x,y,true,false)) &&
                 _bgTilemap.GetTransformMatrix(pos)==Matrix4x4.identity;
         }
 

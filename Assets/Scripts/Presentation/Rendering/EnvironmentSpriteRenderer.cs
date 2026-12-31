@@ -384,7 +384,9 @@ namespace CavesOfOoo.Rendering
                 return false;
             if (target.GetTile(pos)==prior.Written)
             {
-                if (prior.MainTile==tile && prior.MainColor==color) return true;
+                // Color.operator == tolerates a small difference. A claim
+                // must restore the exact tint requested by the base pass.
+                if (prior.MainTile==tile && prior.MainColor.Equals(color)) return true;
                 if (_tintOnly!=null && (PaintingFen || DrawingOpenFlats) && tile!=null)
                 {
                     // A narrow opening can disclose hundreds of cells at once.
@@ -2214,7 +2216,7 @@ namespace CavesOfOoo.Rendering
                 // Both incremental updates and same-zone steps may still own
                 // this layer. The base pass has already compared its own tile.
                 if (_reuseSurfaceLayers && existingBg.Written == mt
-                    && _bgTilemap.GetColor(pos) == tint
+                    && _bgTilemap.GetColor(pos).Equals(tint)
                     && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)
                 {
                     Perf.ReusedSurfaceTiles++;
@@ -2380,7 +2382,7 @@ namespace CavesOfOoo.Rendering
             // Keeping the tile also preserves the phase of a water ripple.
             if (_reuseSurfaceLayers && layer.GetTile(pos) == tile)
             {
-                if (layer.GetColor(pos) == tint)
+                if (layer.GetColor(pos).Equals(tint))
                 {
                     Perf.ReusedSurfaceTiles++;
                     return;

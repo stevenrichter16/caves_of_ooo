@@ -138,6 +138,21 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void Compute_FaintTintChangeAloneMatchesAFreshLightMap()
+        {
+            var zone = MakeZone("Overworld.14.2.0", 0.4f);
+            zone.AmbientTint = new Color(0, 0.027063055f, 0);
+            var map = new LightMap();
+            map.Compute(zone);
+            zone.AmbientTint = new Color(0, 0.0270535145f, 0);
+            map.Compute(zone);
+
+            var fresh = new LightMap();
+            fresh.Compute(zone);
+            Assert.AreEqual(fresh.GetTint(79, 9).g, map.GetTint(79, 9).g);
+        }
+
+        [Test]
         public void Compute_TintChangedAlone_Repaints()
         {
             var zone = MakeZone("Overworld.5.6.0", 0.4f);

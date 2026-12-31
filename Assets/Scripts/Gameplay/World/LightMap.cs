@@ -96,7 +96,7 @@ namespace CavesOfOoo.Core
                 && placeConditionVersion == _lastPlaceConditionVersion
                 && placeLightMembership == _lastPlaceLightMembership
                 && zone.AmbientLevel == _lastAmbientLevel
-                && zone.AmbientTint == _lastAmbientTint)
+                && zone.AmbientTint.Equals(_lastAmbientTint))
                 return;
             _lastZone = zone;
             _lastEntityVersion = zone.EntityVersion;

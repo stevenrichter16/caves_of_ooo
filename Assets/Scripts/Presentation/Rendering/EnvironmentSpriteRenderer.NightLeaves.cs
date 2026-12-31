@@ -192,7 +192,7 @@ namespace CavesOfOoo.Rendering
             {
                 // Lamp light and an affliction can change without a change of sprite.
                 var tint=_overlayTilemap.GetColor(pos);
-                if (lidLayer.GetColor(pos)!=tint)
+                if (!lidLayer.GetColor(pos).Equals(tint))
                 {
                     lidLayer.SetColor(pos,tint);
                     Perf.TilemapWrites++;
