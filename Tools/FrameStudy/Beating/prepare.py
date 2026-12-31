@@ -1,5 +1,7 @@
 """Add the desert study to an already instrumented, disposable FrameStudy project."""
 from pathlib import Path
+import os
+import re
 import shutil
 import sys
 
@@ -21,6 +23,11 @@ for file in here.glob("*.cs"):
 # The forest probe deliberately zooms for its walk. Each desert run uses
 # automatic framing throughout, except for the separate final atlas view.
 film = src / "GroveDepthFilm.cs"
+wait = 'yield return new WaitForSecondsRealtime(1);'
+original = film.read_text()
+if original.count(wait) != 2:
+    raise ValueError("Check the launch and world-entry waits in GroveDepthFilm")
+film.write_text(original.replace(wait, "if (MatchStills) yield return BeforeStill(); else " + wait))
 patch(film, 'string visits = Environment.GetEnvironmentVariable("COO_GROVE_VIEWS");',
       '''if (BeatingRun.Table != null)
         {
@@ -124,3 +131,28 @@ patch(comparison, "var actual = Capture(renderer);",
       "var mist = BeatingRun.CaptureHaze(renderer);\n            var actual = Capture(renderer);")
 patch(comparison, "var reference = Capture(renderer);",
       "var reference = Capture(renderer);\n            BeatingRun.CompareHaze(renderer,phase,step,mist);")
+
+# Time.captureFramerate drives scaled time only. A ten-second walk in the
+# off-line still probe can otherwise advance the sky by less than one second.
+# This optional build is for screenshot comparisons only. All timed players,
+# live recordings and ordinary play retain their original clocks.
+if os.environ.get("COO_STILL_CLOCK_BUILD") == "1":
+    patch(src/"BeatingFilm.cs", "static bool HasStillClock => false;",
+          "static bool HasStillClock => true;")
+    # A fresh System.Random for each unsupplied vein roll makes the same
+    # save differ by a unit of salt. Pair only that stream in these stills.
+    patch(src/"Gameplay/Items/HarvestablePart.cs",
+          "var rng = suppliedRandom ?? new Random();",
+          """var rng = suppliedRandom ?? (source.BlueprintName == "PaleSaltVein"
+                    ? global::GroveDepthFilm.StillSaltRandom : null) ?? new Random();""")
+    times = {"Time.unscaledTimeAsDouble": "Time.timeAsDouble",
+             "Time.unscaledTime": "Time.time", "Time.unscaledDeltaTime": "Time.deltaTime"}
+    pattern = re.compile(r"\bTime\.unscaled(?:TimeAsDouble|Time|DeltaTime)\b")
+    for name in ("AfflictionPose", "AnimatedEntityRenderer", "EnvironmentSpriteRenderer.Brush",
+                 "FlatThreatCueLayer", "ZoneRenderer", "../UI/QuestLogUI.Learn"):
+        file = render/(name+".cs")
+        text, n = pattern.subn(lambda m: "(global::GroveDepthFilm.MatchStills ? "
+                               + times[m[0]] + " : " + m[0] + ")", file.read_text())
+        if not n:
+            raise ValueError(f"Check the unscaled clock in {name}")
+        file.write_text(text)

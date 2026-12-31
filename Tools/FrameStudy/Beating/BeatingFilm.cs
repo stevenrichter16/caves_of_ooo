@@ -16,6 +16,55 @@ public sealed partial class GroveDepthFilm
 {
     static string Option(string key) => Environment.GetEnvironmentVariable("COO_"+key);
     static string FileAt(string name) => Path.Combine(output,name);
+    // For stills, begin the ordinary capture clock at launch. Two wall-time
+    // waits otherwise leave the sky, rain and walking animation out of phase.
+    internal static readonly bool MatchStills = Option("MATCH_STILLS")=="1" && BeatingRun.Table!=null &&
+        Option("GROVE_FILM")!=null && Option("MOVIE")!="1";
+    static bool HasStillClock => false;
+    internal static System.Random StillSaltRandom { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    static void StartStillClock()
+    {
+        if(MatchStills && HasStillClock) Time.captureFramerate=Fps;
+    }
+
+    static IEnumerator BeforeStill()
+    {
+        for(int i=0;i<Fps;i++) yield return null;
+    }
+
+    // Even with the same map seed, starter inventory and traders can consume
+    // different numbers of IDs. Flickering light uses the actual owner's ID.
+    // Load a single unplayed save on both arms, before the first camera mark.
+    void LoadStillFixture(List<BeatingRun.Take> takes)
+    {
+        const string slot="BeatingCamera";
+        string root=SaveGameService.SaveRootOverride;
+        if(string.IsNullOrWhiteSpace(root) || Path.GetFullPath(Path.GetDirectoryName(root))!=Path.GetFullPath(output))
+            throw new InvalidOperationException("Expected a new isolated capture save directory");
+        string prior=Option("STILL_FROM");
+        if(string.IsNullOrEmpty(prior))
+        {
+            var world=(OverworldZoneManager)input.ZoneManager;
+            foreach(var take in takes) world.GetZone("Overworld."+take.Address);
+            if(!SaveGameService.SaveSlot(slot)) throw new InvalidOperationException("Could not save the camera route");
+        }
+        else
+        {
+            if(!File.Exists(Path.Combine(prior,"done")) || !File.Exists(Path.Combine(prior,"clock.tsv")) ||
+                !File.Exists(Path.Combine(prior,"design.txt")))
+                throw new InvalidOperationException("Source must be a completed still-clock walk");
+            var quick=Directory.GetFiles(root,"Quick.sav.gz",SearchOption.AllDirectories).Single();
+            File.Copy(StillSave(prior),Path.Combine(Path.GetDirectoryName(quick),slot+".sav.gz"));
+        }
+        if(!SaveGameService.LoadSlot(slot) || input.ZoneManager is not OverworldZoneManager loaded ||
+            loaded.WorldSeed!=ViewSeed || takes.Any(t=>!loaded.CachedZones.ContainsKey("Overworld."+t.Address)))
+            throw new InvalidOperationException("Saved world does not contain every marked area");
+    }
+
+    static string StillSave(string folder) => Directory.GetFiles(folder,"BeatingCamera.sav.gz",
+        SearchOption.AllDirectories).Single();
 
     // Runs before the traveler has entered the zone, without changing sight.
     void InventoryOf(Zone zone)
@@ -67,12 +116,22 @@ public sealed partial class GroveDepthFilm
         var image=ScreenCapture.CaptureScreenshotAsTexture();
         File.WriteAllBytes(FileAt(path+".png"),image.EncodeToPNG());
         Destroy(image);
+        if(MatchStills)
+        {
+            var bag=input.PlayerEntity.GetPart<InventoryPart>();
+            var items=bag.Objects.Select(item=>item.BlueprintName+"="+(item.GetPart<StackerPart>()?.StackCount??1));
+            File.AppendAllText(FileAt("inventory.tsv"),
+                $"{path}\t{bag.GetCarriedWeight()}\t{string.Join(",",items)}\n");
+        }
     }
 
     IEnumerator BeatingFilm()
     {
         var end=new WaitForEndOfFrame();
         var takes=BeatingRun.Takes().ToList();
+        if(MatchStills && (!HasStillClock || !BeatingRun.Design || BeatingRun.Block || BeatingRun.Reading || Option("SYNC")!="1" ||
+            input.ZoneManager is not OverworldZoneManager world || world.WorldSeed!=ViewSeed))
+            throw new InvalidOperationException("Use the still-clock player and the full-color, full-visibility seed.");
         bool atlas=Option("ATLAS")=="1", film=Option("MOVIE")=="1";
         // Full visibility for art development at the ordinary gameplay zoom.
         // This probe is compiled only into the isolated FrameStudy player.
@@ -82,6 +141,21 @@ public sealed partial class GroveDepthFilm
         int rate=film && Option("RATE")=="60" ? 60 : Fps;
         Time.captureFramerate=rate;
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
+        if(MatchStills)
+        {
+            try { LoadStillFixture(takes); }
+            catch(Exception error)
+            {
+                Debug.LogException(error);
+                Application.Quit(3);
+                yield break;
+            }
+            File.WriteAllText(FileAt("clock.tsv"),"name\tframe\tseconds\trate\n");
+            int roll=int.Parse(Option("STILL_ROLL")??"0");
+            StillSaltRandom=new System.Random(roll);
+            File.WriteAllText(FileAt("salt-seed.txt"),roll.ToString());
+            File.WriteAllText(FileAt("inventory.tsv"),"name\tweight\titems\n");
+        }
         if(Option("RADIANCE")=="1")
         {
             CheckRadiance();
@@ -129,6 +203,8 @@ public sealed partial class GroveDepthFilm
                     WorldClock.CurrentTick!=t.Tick || z.ZoneID!="Overworld."+t.Address)
                     throw new InvalidOperationException("Camera mismatch "+t.Name);
                 string title=t.Name+(all?"-survey":"");
+                if(MatchStills) File.AppendAllText(FileAt("clock.tsv"),
+                    FormattableString.Invariant($"{title}\t{Time.frameCount}\t{Time.timeAsDouble:R}\t{rate}\n"));
                 marks.WriteLine($"{title}\t{BeatingRun.CameraMark(input)}\t{seen}");
                 Photograph(title);
                 if(Option("LAYERS") is string area && area.Length>0)
