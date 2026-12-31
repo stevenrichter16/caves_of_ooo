@@ -6,6 +6,8 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
         _Sight ("Disclosed receivers", 2D) = "black" {}
         _Grain ("Foliage grain", 2D) = "white" {}
         _Exposure ("Disclosed lamps", 2D) = "black" {}
+        _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
+        _GroveRoof ("Roof silhouette", 2D) = "black" {}
         _GroveDepth ("Canopy", 2D) = "black" {}
         _Tint ("Wood light", Color) = (1,1,1,1)
         _Focus ("Traveler", Vector) = (-100,-100,0,0)
@@ -22,7 +24,7 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Sight, _Grain, _Exposure, _GroveDepth;
-            float4 _GroveLight, _GroveDrift, _Wind;
+            float4 _GroveLight, _GroveDrift, _Wind, _GroveRoom;
             float _Seed;
             #include "GroveCanopy.cginc"
             float4 _MainTex_TexelSize, _Sight_TexelSize, _Focus;
@@ -71,8 +73,9 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
                 // little reflected light, never the lamp stem, mist or spores.
                 float2 north = float2(p.x,_Sight_TexelSize.w*24-p.y)+_Seed;
                 half shaft, cloud;
+                half2 roof;
                 half cover = tex2D(_GroveDepth,uv).r;
-                half gap = GroveOpening(north,_GroveDrift.xyz,cover,shaft,cloud);
+                half gap = GroveOpening(north,north-_Seed,_GroveDrift.xyz,cover,shaft,cloud,roof);
                 half sun = gap*shaft*(1-.8*_Wind.z)*(1-_GroveLight.x);
                 half lamp = tex2D(_Exposure,uv).r;
                 half shade = .84+.14*gap-.08*cloud-.09*cover;

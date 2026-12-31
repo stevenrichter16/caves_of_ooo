@@ -36,6 +36,7 @@ namespace CavesOfOoo.Rendering
             mouth=site>=0;
             active=wild || mouth;
             Canopy=null;
+            Clearing=Vector4.zero;
             RayFilter=0;
             if (!active) return;
             if (!plate)
@@ -66,7 +67,11 @@ namespace CavesOfOoo.Rendering
                 else if(plan.Formation==Formation.TendrilFen) DrawFen(plan);
                 else if(plan.Formation==Formation.FruitingWall) DrawWall(plan);
                 else if(plan.Formation==Formation.CompostingField) DrawField(plan);
-                if (plan.Site.Current) CanopyLight(plan);
+                if (plan.Site.Current)
+                {
+                    CanopyLight(plan);
+                    DrawRoof(plan);
+                }
             }
             else DrawMouth(site);
             plate.SetPixels32(ink);
@@ -76,6 +81,10 @@ namespace CavesOfOoo.Rendering
         public void Dispose()
         {
             PeatWorksPalette.Release(plate);
+            PeatWorksPalette.Release(roof);
+            roof=null;
+            branches=null;
+            Clearing=Vector4.zero;
             plate=null;
             ink=null;
             Canopy=null;

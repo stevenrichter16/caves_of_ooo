@@ -9,6 +9,7 @@ namespace CavesOfOoo.Rendering
 
     public partial class EnvironmentSpriteRenderer
     {
+        internal GroveImprint GroveFloor => _peatWorks?.FloorPrint;
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
         internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
 

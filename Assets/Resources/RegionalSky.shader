@@ -7,6 +7,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _Air ("Sky, daylight, heat, phase", Vector) = (0,1,0,0)
         _DesertSun ("Low light, side, rain, phase", Vector) = (0,1,0,0)
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
+        _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
+        _GroveRoof ("Roof silhouette", 2D) = "black" {}
         _GroveDepth ("Canopy, shadow, damp ground and bark", 2D) = "black" {}
         _GroveDrift ("Continuous wind travel", Vector) = (0,0,0,0)
         _FenLight ("Nightfall, setting sun, mist travel XY", Vector) = (0,0,0,0)
@@ -25,9 +27,9 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Grain, _GroveDepth;
-            float4 _GroveDrift;
-            #include "GroveCanopy.cginc"
+            float4 _GroveDrift, _GroveRoom;
             float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
+            #include "GroveCanopy.cginc"
             float _Seconds;
             #include "BeatingSky.cginc"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
@@ -73,7 +75,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 drift = _GroveDrift.xy;
                 half4 forest = tex2D(_GroveDepth,uv);
                 half shaft, cloud;
-                half opening = GroveOpening(p,_GroveDrift.xyz,forest.r,shaft,cloud);
+                half2 roof;
+                half opening = GroveOpening(p,p-_Air.w,_GroveDrift.xyz,forest.r,shaft,cloud,roof);
                 half leaf = tex2D(_Grain,(p*float2(.15,.24)-drift*.19)/64).a;
                 half lace = smoothstep(.30,.80,leaf);
                 half bark = smoothstep(.12,.91,forest.a);
@@ -95,6 +98,21 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                            + .14*forest.r + .38*shadow*(.34+.66*clear);
                 shade = min(.72,shade)*(1-.36*bark);
                 half3 cool = lerp(half3(.001,.010,.019),half3(.012,.004,.029),twilight);
+                UNITY_BRANCH
+                if (_GroveRoom.z == 1)
+                {
+                    half cut = roof.x;
+                    half lip = roof.y;
+                    half shine = (.014*opening + .097*beam + .146*lip*(.66+.34*lace)) * clear;
+                    light = min(.229,shine*(1-.86*shadow)*(1-.96*cut));
+                    shade = (.48+.085*cloud-.48*opening+.27*cut+.16*forest.r+.32*shadow)
+                        * (1-.43*bark);
+                    shade = clamp(shade,0,.79)*(1-.29*night);
+                    cool = lerp(half3(.001,.014,.023),half3(.003,.012,.031),night);
+                    ray = lerp(half3(.94,.77,.28),horizon,twilight);
+                    ray = lerp(ray,half3(.10,.26,.55),smoothstep(.50,.90,night));
+                    ray = lerp(ray,half3(.16,.36,.46),wet*.8);
+                }
                 // Narrow bands drift just above wet soil. Displace them around
                 // the roots, then cut the densest part out of the timber.
                 float2 low = (p-drift*1.35)*float2(.019,.094);

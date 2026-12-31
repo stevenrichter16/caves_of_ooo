@@ -4,6 +4,8 @@ Shader "Hidden/CavesOfOoo/GroveBody"
     {
         [PerRendererData] _MainTex ("Body", 2D) = "white" {}
         _Exposure ("Open air and lamp phase", 2D) = "black" {}
+        _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
+        _GroveRoof ("Roof silhouette", 2D) = "black" {}
         _GroveDepth ("Canopy and shade", 2D) = "black" {}
         _Grain ("Cloud grain", 2D) = "white" {}
         _Wind ("Wind and cloud cover", Vector) = (0,0,0,0)
@@ -41,7 +43,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float4 _Wind, _GroveLight, _GroveDrift, _Exposure_TexelSize;
+                float4 _Wind, _GroveLight, _GroveDrift, _Exposure_TexelSize, _GroveRoom;
                 float4x4 _WorldToMap;
                 float _Seed, _Seconds;
             CBUFFER_END
@@ -91,7 +93,8 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 float2 p = float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y)+_Seed;
                 half2 depth = tex2D(_GroveDepth,uv).rg;
                 half shaft, cloud;
-                half gap = GroveOpening(p,_GroveDrift.xyz,depth.r,shaft,cloud);
+                half2 roof;
+                half gap = GroveOpening(p,p-_Seed,_GroveDrift.xyz,depth.r,shaft,cloud,roof);
                 half night = _GroveLight.x;
                 half sun = gap*(1-depth.g)*(1-.76*_Wind.z)*(1-night);
                 half3 gold = lerp(half3(1,.67,.20),half3(1,.36,.09),4*night*(1-night)*_GroveLight.z);

@@ -10,11 +10,22 @@ namespace CavesOfOoo.Rendering
         Material groveBody;
         static readonly int GroveDrift = Shader.PropertyToID("_GroveDrift");
 
+        static readonly int GroveRoof = Shader.PropertyToID("_GroveRoof");
+        static readonly int GroveRoom = Shader.PropertyToID("_GroveRoom");
+
+        void BindRoof(Material receiver)
+        {
+            var floor = vegetation ? vegetation.GroveFloor : null;
+            receiver.SetTexture(GroveRoof, floor?.Roof);
+            receiver.SetVector(GroveRoom, floor?.Clearing ?? Vector4.zero);
+        }
+
         void BindGroveBodies()
         {
             if (!GroveActors || GroveActors.CurrentZone != current) return;
             groveBody = GroveActors.SetGroveBodyLight(true);
             if (!groveBody) return;
+            BindRoof(groveBody);
             groveBody.SetTexture("_Exposure", mask);
             groveBody.SetTexture("_Grain", noise);
             groveBody.SetTexture("_GroveDepth", groveDepth);

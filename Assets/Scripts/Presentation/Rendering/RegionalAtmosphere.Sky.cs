@@ -212,9 +212,11 @@ namespace CavesOfOoo.Rendering
             bool lit = mode is Sky.Shafts or Sky.Fen;
             if (mode == Sky.Shafts)
             {
+                BindRoof(skyMaterial);
                 skyMaterial.SetTexture("_GroveDepth", groveDepth);
                 if (vegetation && vegetation.TrunkLight is Material wood)
                 {
+                    BindRoof(wood);
                     wood.SetTexture("_Grain", noise);
                     wood.SetTexture("_Exposure", mask);
                     wood.SetTexture("_GroveDepth", groveDepth);

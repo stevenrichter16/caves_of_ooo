@@ -1,0 +1,165 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using static System.Math;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class GroveImprint
+    {
+        // A drawing of the canopy far overhead. No query of the occupants or
+        // terrain below. It can move in the wind without moving the soil print.
+        // R8: zero is air, 1..127 holes, 128..255 leaf. One upload on entry.
+        Texture2D roof;
+        byte[] branches;
+        internal Texture2D Roof => Clearing.z == 1 ? roof : null;
+        internal Vector4 Clearing { get; private set; }
+
+        void DrawRoof(GrovelandsCompositionPlan p)
+        {
+            if (p.Formation != Formation.Grove) return;
+            uint previous = seed;
+            seed ^= 0x5481b6f1u;
+            if (!roof)
+            {
+                roof = new Texture2D(Width, Height, TextureFormat.R8, false, true)
+                {
+                    name = "Grove roof", hideFlags = HideFlags.HideAndDontSave,
+                    filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp
+                };
+                branches = new byte[Width * Height];
+            }
+            else Array.Clear(branches, 0, branches.Length);
+
+            int x = p.FocalX * W + W / 2, y = p.FocalY * H + H / 2;
+            int side = p.LongSide;
+            bool nave = p.Site.Layout == GroveLayout.Cathedral;
+            bool still = p.Site.Prominence == GroveProminence.Quiet;
+            Clearing = new Vector4(x, y, 1, side * (nave ? 1 : still ? 2 : 3));
+            if (nave)
+            {
+                // One hand, almost the length of the aisle. A second, more
+                // distant finger cuts into the far rank. Leave the spring open.
+                Frond(x + side * 552, y + 221, x + side * 34, y + 12, -70, 123, 13, 252);
+                Frond(x + side * 496, y - 203, x + side * 102, y - 109, 42, 90, 10, 218);
+                Frond(x - side * 555, y + 144, x - side * 214, y + 62, 26, 97, 9, 227);
+                Sunbreak(x - side * 119, y, 143, 82);
+                Sunbreak(x - side * 178, y + 156, 57, 59);
+            }
+            else if (still)
+            {
+                // Look down the length of the shade. The opening itself carries
+                // this quieter route and the farther bank stays in plain moss.
+                Frond(x - side * 374, -63, x - side * 22, y - 37, 63, 153, 11, 233);
+                Frond(x + side * 365, 612, x + side * 146, y + 44, -22, 86, 8, 205);
+            }
+            else
+            {
+                int dir = p.Facing, k = 35 + N(62);
+                Frond(x + side * (505 - N(72)), y - dir * 210,
+                    x + side * k, y + dir * N(72), -39 * dir, 72 + N(53), 10, 224);
+                if (p.Emphasis > 1)
+                    Frond(x - side * 402, y + dir * 287, x - side * 99,
+                        y + dir * 94, -47 * dir, 103, 9, 208);
+                Sunbreak(x - side * 85, y - dir * 37, 44 + p.Emphasis * 12, 70);
+            }
+            roof.SetPixelData(branches, 0);
+            roof.Apply(false, false);
+            seed = previous;
+        }
+
+        // Native north-down coordinates. Paired, torn leaflets rise from the
+        // same arched stem. Break the pairing and shorten the leaves at its tip.
+        void Frond(int x, int y, int u, int v, int bow, int size, int count, byte value)
+        {
+            var start = new Vector2(x, y);
+            var span = new Vector2(u - x, v - y);
+            var along = span.normalized;
+            var across = new Vector2(-along.y, along.x);
+            Vector2 Stem(float t) => start + span * t + Vector2.up * (4 * t * (1 - t) * bow);
+            for (int i = 0; i < count; i++)
+            {
+                float t = (i + .2f) / count;
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    float f = t + N(15) * .001f;
+                    var root = Stem(f);
+                    var dir = (Stem(f + .05f) - root).normalized;
+                    var normal = new Vector2(-dir.y, dir.x) * sign;
+                    float h = size * (1 - .87f * f * f) * (.67f + N(39) * .01f);
+                    if (N(13) == 0) h *= .46f;
+                    float width = size * (.11f + .001f * N(50)) * (1 - f * .54f);
+                    var end = root + dir * (h * (.43f + f * .36f)) + normal * h;
+                    var bend = dir * (-.13f * h) + normal * (.09f * h);
+                    byte leaf = (byte)(value - N(22));
+                    Blade(root, end, bend, 4, width, .25f, leaf);
+                    if (h > 34 && N(3) != 0)
+                    {
+                        float q = .45f + .01f * N(31);
+                        var mid = Vector2.Lerp(root, end, q) + bend * (4 * q * (1 - q));
+                        Blade(mid + dir * (width + 3), mid + normal * 5 - dir * (width * .21f),
+                            normal * 2, 3, 1, 0, 0);
+                    }
+                }
+            }
+            Blade(start, start + span, new Vector2(0, bow), size * .135f, size * .038f, 0, value);
+            Blade(Stem(.89f), Stem(1.05f), across * 3, 2, size * .068f, .3f, value);
+        }
+
+        void Sunbreak(int x, int y, int span, int count)
+        {
+            // A loose family of angular scraps in two unequal rifts. Some
+            // small paired holes at the ragged edge, no repeated spot texture.
+            for (int i = 0; i < count; ++i)
+            {
+                int dy = N(span * 2) - span, dx = N(53) - N(53) + (N(4) == 0 ? 56 : 0);
+                int len = 7 + N(22), w = 2 + N(6);
+                var a = new Vector2(x + dx + .43f * dy, y + dy);
+                var b = a + new Vector2(.43f * len + N(6), len);
+                Blade(a, b, new Vector2(N(4) - 2, 0), 1, w, 0, (byte)(48 + N(78)));
+                if (N(3) == 0)
+                    Blade(a + Vector2.right * (w + 5), b + Vector2.right * 7, Vector2.zero, 0, 2, 0, 96);
+            }
+        }
+
+        // Scan only the width of a quadratic ribbon. Linear widths before
+        // and after the shoulder give flat facets and a fine, pointed end.
+        void Blade(Vector2 a, Vector2 b, Vector2 bend, float root, float shoulder, float tip, byte mark)
+        {
+            const int n = 8;
+            Span<Vector2> poly = stackalloc Vector2[2 * (n + 1)];
+            float top = Height, bottom = 0;
+            for (int i = 0; i <= n; i++)
+            {
+                float t = i / (float)n;
+                Vector2 d = b - a + bend * (4 - 8 * t);
+                Vector2 p = Vector2.Lerp(a, b, t) + bend * (4 * t * (1 - t));
+                float w = t < .375f ? Mathf.Lerp(root, shoulder, t / .375f)
+                    : Mathf.Lerp(shoulder, tip, (t - .375f) / .625f);
+                Vector2 edge = new Vector2(-d.y, d.x).normalized * w;
+                poly[i] = p - edge;
+                poly[poly.Length - 1 - i] = p + edge;
+                top = Min(top, p.y - Abs(edge.y));
+                bottom = Max(bottom, p.y + Abs(edge.y));
+            }
+            for (int j = Max(0, Mathf.CeilToInt(top)); j <= Min(Height - 1, bottom); ++j)
+            {
+                float left = Width, right = -1;
+                Vector2 prev = poly[poly.Length - 1];
+                for (int i = 0; i < poly.Length; ++i)
+                {
+                    Vector2 p = poly[i];
+                    if ((prev.y > j) != (p.y > j))
+                    {
+                        float x = prev.x + (p.x - prev.x) * (j - prev.y) / (p.y - prev.y);
+                        left = Min(left, x);
+                        right = Max(right, x);
+                    }
+                    prev = p;
+                }
+                int l = Max(0, Mathf.CeilToInt(left)), r = Min(Width - 1, Mathf.FloorToInt(right));
+                if (l <= r) Array.Fill(branches, mark, j * Width + l, r - l + 1);
+            }
+        }
+    }
+}

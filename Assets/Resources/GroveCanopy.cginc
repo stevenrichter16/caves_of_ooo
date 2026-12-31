@@ -1,9 +1,12 @@
 #ifndef COO_GROVE_CANOPY
 #define COO_GROVE_CANOPY
+sampler2D _GroveRoof;
+
 // Native, north-down coordinates shared by the ground and character shaders.
 // Trunks anchor the canopy. Passing banks of cloud travel much faster than
 // individual leaves and can extinguish an entire patch of sunlight.
-half GroveOpening(float2 p, float3 motion, half cover, out half shaft, out half cloud)
+half GroveOpening(float2 p, float2 map, float3 motion, half cover,
+                  out half shaft, out half cloud, out half2 roof)
 {
     float2 drift = motion.xy;
     float2 q = float2(p.x - .43*p.y, p.y);
@@ -18,6 +21,43 @@ half GroveOpening(float2 p, float3 motion, half cover, out half shaft, out half 
     shaft *= 1 - motion.z * (.67 - .67*smoothstep(.44,.82,slit));
     half weather = tex2D(_Grain,((p-drift*5.5)*float2(.005,.009))/64).a;
     cloud = smoothstep(.47,.80,weather*.84+fringe*.16);
+    roof = 0;
+    UNITY_BRANCH
+    if (_GroveRoom.z == 1)
+    {
+        float2 d = map - _GroveRoom.xy;
+        float style = abs(_GroveRoom.w);
+        float phase = _GroveLight.w * .18;
+        float2 air = float2(sin(phase + map.y*.023),sin(phase*.63 + map.x*.017));
+        // A heavy bough, almost still. Looser leaves shift farther. Only the
+        // floating drawing moves, always by whole native pixels.
+        float2 shift = floor(.5 + air*float2(1.7,1.1) + (fringe-.5)*2.4);
+        half code = tex2D(_GroveRoof,(map-shift)/float2(1280,600)).r;
+        half frond = saturate((code-.503)*2.05);
+        half window = code < .5 ? code*2 : 0;
+        float track = d.x-.43*d.y;
+        float side = sign(_GroveRoom.w);
+        float rift = -side*(style == 1 ? 118 : 79);
+        float sweep = sin(phase*.61-.74);
+        float offset = track-rift-sweep*67;
+        half key = 1-smoothstep(22,121,abs(offset + 31*(fringe-.5)));
+        half aisle = 1-smoothstep(87,219,abs(d.y-94*sweep));
+        half hush = smoothstep(17,62,length(d*float2(1,1.28)));
+        half bright = key*aisle*hush;
+        half canopy = smoothstep(.27,.79,crown*.48+fringe*.32+band*.2);
+        if (style == 2)
+        {
+            // Two low banks keep a long, oblique stretch of moss between them.
+            bright = .35*(1-smoothstep(26,107,abs(d.y+.26*d.x)))*canopy;
+            window = 0;
+        }
+        half gaps = saturate(.76*window+.30*smoothstep(.61,.77,fringe)*shaft);
+        half sun = bright*(.53+.42*canopy+.23*gaps)*(1-cloud*.51);
+        half open = saturate(.12+.25*canopy+.74*sun-.21*cover);
+        roof = half2(frond, gaps * bright);
+        shaft = (.12*shaft+.54*sun+.37*gaps*bright)*(1-.95*frond);
+        return open*(1-.96*frond);
+    }
     // Cluster the beams in clearings instead of stippling the whole map.
     return smoothstep(.33,.68,crown*.57 + fringe*.22 + band*.21 - cover*.30) * (1-.84*cloud);
 }
