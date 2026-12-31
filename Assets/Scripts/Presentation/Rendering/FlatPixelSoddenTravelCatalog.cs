@@ -533,6 +533,27 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // A plain unobstructed mire with liquid above freezing always
+        // takes rain as water and can bubble. Reread the live parts proven
+        // by StillFenOwner on each observation. A different order, cover,
+        // footprint, actor or effect falls through to each system's full
+        // rules (in particular ice can still take rain).
+        internal static bool OpenWater(Zone zone, Cell cell)
+        {
+            if (cell.Objects.Count!=2 || cell.Level!=WalkLevel.Ground || !WeatherPixels.Exposed(zone,cell,false) ||
+                !StillFenOwner(cell,out var owner) || owner!=cell.Objects[1] ||
+                string.IsNullOrEmpty(owner.ID) || owner.SpatialZone!=zone || zone.GetEntityCell(owner)!=cell ||
+                !FlatPixelFallbackCatalog.CurrentCell(zone,cell)) return false;
+            var parts=owner.Parts;
+            var water=(LiquidPoolPart)parts[4];
+            var thermal=(ThermalPart)parts[5];
+            var body=(PhysicsPart)parts[1];
+            return parts[0].ParentEntity==owner && body.ParentEntity==owner && body.InInventory==null &&
+                body.Equipped==null && water.ParentEntity==owner && water.LiquidId=="bog-mire" && water.Volume>0 &&
+                parts[7] is DestructiblePart { Gone:false, HP:>0 } && !thermal.IsAflame &&
+                thermal.Temperature>thermal.FreezeTemperature;
+        }
+
         // A plain wild pool is evaluated for its own body, for four
         // shoreline joins and every time the source renews. Read the exact
         // current parts once. Anything else (including an old save with a

@@ -10,6 +10,80 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [Test]
+        public void SoddenReflectionRainAndAirReadTheActualOpenPool()
+        {
+            zone=Attach("Overworld.19.2.0");
+            var cell=zone.GetCell(X,Y);
+            Add("Grass");
+            var owner=Add("MirePool");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var grid=paint.Renderer.transform.parent;
+            using var rain=new RegionalRain(grid) { Vegetation=env };
+            using var air=new RegionalAtmosphere(grid,env);
+            int tick=RegionalWeather.NextRainWindow(manager.WorldSeed,BiomeType.Sodden,0)*RegionalWeather.WindowTicks;
+            int time=0;
+            var listener=new PaintCountPart();
+
+            (string kind,object[] motion) Observe()
+            {
+                air.Present(zone,tick,++time,true);
+                rain.Present(zone,tick,time,true);
+                string kind=((System.Array)Read(rain,"surfaces")).GetValue(Y*Zone.Width+X).ToString();
+                var values=(System.Collections.IEnumerable)Read(air,"sources");
+                return (kind,values.Cast<object>().ToArray());
+            }
+            void Same(bool clear,int count,string kind)
+            {
+                Assert.AreEqual(clear,FlatPixelSoddenTravelCatalog.OpenWater(zone,cell));
+                // An extra, inert part forces the general rain and sky
+                // checks on precisely the same cell in the same light.
+                var first=Observe();
+                owner.AddPart(listener);
+                Assert.False(FlatPixelSoddenTravelCatalog.OpenWater(zone,cell));
+                var second=Observe();
+                Assert.True(owner.RemovePart(listener));
+                Assert.AreEqual(kind,first.kind);
+                Assert.AreEqual(count,first.motion.Length);
+                Assert.AreEqual(first.kind,second.kind);
+                CollectionAssert.AreEqual(first.motion,second.motion);
+            }
+
+            var body=owner.GetPart<DestructiblePart>();
+            var water=owner.GetPart<LiquidPoolPart>();
+            var heat=owner.GetPart<ThermalPart>();
+            int stock=water.Volume;
+            string id=water.LiquidId;
+            float temp=heat.Temperature;
+            Same(true,1,"Reflected");
+            heat.Temperature=heat.FreezeTemperature;
+            Same(false,0,"Reflected");
+            heat.Temperature=heat.FlameTemperature;
+            Same(false,0,"Reflected");
+            heat.Temperature=temp;
+            water.Volume=0;
+            Same(false,0,"Ground");
+            water.Volume=stock;
+            water.LiquidId="water";
+            Same(false,0,"Reflected");
+            water.LiquidId=id;
+            body.Gone=true;
+            Same(false,0,"Reflected");
+            body.Gone=false;
+            cell.IsInterior=true;
+            Same(false,0,"Hidden");
+            cell.IsInterior=false;
+            cell.IsVisible=false;
+            Same(false,0,"Hidden");
+            cell.IsVisible=true;
+            var player=Add("Player");
+            Same(false,0,"Reflected");
+            Assert.True(zone.RemoveEntity(player));
+            Same(true,1,"Reflected");
+        }
+
+        [Test]
         public void SoddenReflectionPeatFaceKeepsAllJoinsInLightAndMemory()
         {
             using var palette=new PeatWorksPalette();

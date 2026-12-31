@@ -164,6 +164,7 @@ namespace CavesOfOoo.Rendering
             bool fen = region == BiomeType.Sodden;
             bool summit = mountain == StumpBand.Summit;
             bool surfaces = fen && vegetation;
+            bool marsh = surfaces && vegetation.PaintingFen;
             bool wood = grove && vegetation;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
@@ -202,7 +203,9 @@ namespace CavesOfOoo.Rendering
                     // Grass cannot contribute a source. Water and covered
                     // reeds were sampled above, so a lone floor can stop
                     // here without hiding the light behind another object.
-                    var owner = reed ?? (fen && surface.SpatialOwners == null &&
+                    bool water = marsh && deck == null && reed == null &&
+                        FlatPixelSoddenTravelCatalog.OpenWater(current, cell);
+                    var owner = reed ?? (water || fen && surface.SpatialOwners == null &&
                         surface.SpatialAnchors == null && surface.Objects.Count == 1 &&
                         surface.Objects[0].BlueprintName == "Grass" ? null : surface.GetTopVisibleObject());
                     // An exposed, visible flyer can cross the bright upper bank.
@@ -212,7 +215,8 @@ namespace CavesOfOoo.Rendering
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
                     if(openDesert) ExposedDesert(surface,owner,slot,ref next);
-                    if (owner != null) ObserveSource(surface, owner, key, ref next);
+                    if (water) CollectSource(surface, Mix(salt ^ (uint)key), Detail.Bubbles, Flora.None);
+                    else if (owner != null) ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
                 sample = next;
@@ -244,12 +248,6 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<FuelPart>() is { IsExhausted: false } => Detail.Sparks,
                 _ => Detail.None
             };
-            // A deck is painted 18 native pixels higher than its plan.
-            // A bubble on the next strip of water would burst on the dry
-            // boards. Test only a disclosed raised footprint to its south.
-            if (kind==Detail.Bubbles && vegetation && vegetation.PaintingFen &&
-                current.UpperLayout!=null && cell.Y+1<Zone.Height &&
-                current.GetCell(cell.X,cell.Y+1,WalkLevel.Upper) is { IsVisible:true,Explored:true }) return;
             bool snag = region == BiomeType.Sodden && owner.BlueprintName == "DeadTree";
             // Finite cooking fires can give off light below the permanent
             // campfire's flame threshold. Use the hearth's own fuel/heat rule.
@@ -263,12 +261,23 @@ namespace CavesOfOoo.Rendering
                 && PeatWorksRelief.WarmLamp(current, owner, out float strength))
                 sample.b = (byte)R(255 * strength);
             if (snag || hearth) return;
-            // Static items on a deck do not have the actors' foot inset.
-            int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
             uint seed = Mix(salt ^ (uint)key);
-            sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, seed, kind, plant));
+            CollectSource(cell, seed, kind, plant);
             if (region == BiomeType.Grovelands && plant == Flora.Column)
                 columns.Add((cell, owner.GetPart<LightSourcePart>(), seed));
+        }
+
+        void CollectSource(Cell cell, uint seed, Detail kind, Flora plant)
+        {
+            // A deck is painted 18 native pixels higher than its plan.
+            // A bubble on the next strip of water would burst on the dry
+            // boards. Test only a disclosed raised footprint to its south.
+            if (kind==Detail.Bubbles && vegetation && vegetation.PaintingFen &&
+                current.UpperLayout!=null && cell.Y+1<Zone.Height &&
+                current.GetCell(cell.X,cell.Y+1,WalkLevel.Upper) is { IsVisible:true,Explored:true }) return;
+            // Static items on a deck do not have the actors' foot inset.
+            int lift = cell.Level == WalkLevel.Upper ? ArchwayArt.Lift : 0;
+            sources.Add(new Source(cell.X * W + 8, cell.Y * H + 12 - lift, seed, kind, plant));
         }
 
         internal static bool Flowing(Entity owner, string liquid)

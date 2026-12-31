@@ -96,7 +96,9 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
-                var kind = shelter[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), false);
+                var cell=current.GetCell(x,y);
+                var kind = shelter[i]!=0 ? Surface.Hidden :
+                    reflecting && FlatPixelSoddenTravelCatalog.OpenWater(current,cell) ? Surface.Water : Classify(current,cell,false);
                 // Vacant water paints in front of the wet-ground sheet.
                 // Under an actor the same pool moves to the back. Keep rain
                 // impacts in both cases and let the water take one wash.

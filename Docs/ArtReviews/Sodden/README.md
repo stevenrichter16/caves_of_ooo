@@ -410,3 +410,11 @@ Next — the lone dead timber at the basket reads as a live orchard tree. Study 
 * The first export lost one third of a millisecond from the final frame's declared duration. Set [MP4 movie clock](../../../Tools/FrameStudy/Sodden/export.sh) to the 48 kHz sample clock. Rechecked all decoded screen times in presentation order. Four offline tests passed including repeated and uneven timestamps.
 
 Next — isolate the cost of atmospheric source selection in the wettest routes. Keep only improvements verified against full paint and the general rules.
+
+### Pass 33 · an open patch in the rain
+
+* In rain the player should see drops meet the same patch of water when a moving body covers it. Bubbles must stop if the pool freezes or runs dry. The newly shared check only accepts exposed grass with a single unobstructed, warm, stocked mire above it. It reads live parts on each observation, retains nothing and leaves ordering of the collection untouched. Different parts, effects, ice, equipment or another occupant still use the individual weather rules.
+* Timed da82ad993 and trial 6de92f9b3 on six routes, twice each, ABBA at default sync. 330 paid movements each. On the 82 rainy steps at 14,3, median combined atmosphere and rain 2.291 to 1.634 ms. 19,2 in dry weather 1.173 to 0.989. Whole step frames in ms, median / p95 / p99 / worst then misses over 16.67 / 33.33. Before 24.788 / 29.170 / 41.539 / 56.108 and 316 / 7. After 24.722 / 25.546 / 33.586 / 55.855 and 227 / 5. No clear improvement in total input plus zone costs, so retain on the local rain saving and measure the complete player separately.
+* Consolidated the owner check beside StillFenOwner in 3d04a9bb5. Unity EditMode 98/98 including direct comparison to the normal rules on changed states of the same pool. Normal zoom against da82ad993, 50 stills and 40 moving captures including rain, 404 frames of telemetry, 34 commands, zero changed game or panel pixels. Independent repaint across ten routes, 244 movements, 8,512,000 tile entries, 244 masks, 56 replayed flashes and 141,169 observed water cells, all matched. These are full-disclosure passes.
+
+Next — break down the cost of the most frequently repainted surfaces by actual owner on the six routes.
