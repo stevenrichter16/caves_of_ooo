@@ -77,6 +77,10 @@ public sealed partial class GroveDepthFilm
         // Full visibility for art development at the ordinary gameplay zoom.
         // This probe is compiled only into the isolated FrameStudy player.
         bool design=BeatingRun.Design;
+        // Keep the time line of the original 24 Hz input sheets. The
+        // optional 60 Hz mode records 60 actual presentations per second.
+        int rate=film && Option("RATE")=="60" ? 60 : Fps;
+        Time.captureFramerate=rate;
         File.WriteAllText(FileAt("seed.txt"),ViewSeed.ToString());
         if(Option("RADIANCE")=="1")
         {
@@ -114,7 +118,7 @@ public sealed partial class GroveDepthFilm
             foreach(var t in takes)
             {
                 Stage(t);
-                for(int k=0;k<24;k++) yield return null;
+                for(int k=0;k<rate;k++) yield return null;
                 yield return end;
                 var z=input.CurrentZone;
                 var c=z.GetEntityCell(input.PlayerEntity);
@@ -138,7 +142,7 @@ public sealed partial class GroveDepthFilm
                     if(film || all || takes.Count!=1) throw new InvalidOperationException("Use a single movement table for a trek");
                     yield return Trek(t);
                 }
-                else if(t.Keys.Length>0 || film) yield return Follow(t,film);
+                else if(t.Keys.Length>0 || film) yield return Follow(t,film,rate);
             }
         }
         Survey=design;
@@ -221,20 +225,21 @@ public sealed partial class GroveDepthFilm
         ZoneRenderHooks.MarkFullDirty("Controlled state comparison");
     }
 
-    IEnumerator Follow(BeatingRun.Take t, bool movie)
+    IEnumerator Follow(BeatingRun.Take t, bool movie,int rate)
     {
         using var trace=new StreamWriter(FileAt(t.Name+".tsv")){AutoFlush=true};
         trace.WriteLine("frame\tcommand\tzone\tx\ty\tlevel\ttick\tseason\train\tcamera\txWorld\tyWorld\tscreen\tshade\toverhead");
         using var brush=t.Keys.Contains('F') ? new FireWalk(FileAt(t.Name+"-fire.tsv")) : null;
         var end=new WaitForEndOfFrame();
-        int length=2*t.Hold+t.Keys.Length*t.Spacing;
-        using var encoder=movie ? new Recording(FileAt(t.Name),Fps) : null;
+        int At(int key) => ((t.Hold+key*t.Spacing)*rate+Fps/2)/Fps;
+        int length=((2*t.Hold+t.Keys.Length*t.Spacing)*rate+Fps/2)/Fps;
+        int next=0;
+        using var encoder=movie ? new Recording(FileAt(t.Name),rate) : null;
         using var contacts=Option("CONTACTS")=="1"?new BeatingContact(FileAt(t.Name+"-contact.tsv")):null;
         for(int i=0;i<length;i++)
         {
-            int k=(i-t.Hold)/t.Spacing;
-            bool due=i>=t.Hold && k<t.Keys.Length && (i-t.Hold)%t.Spacing==0;
-            char key=due ? t.Keys[k] : '-';
+            bool due=next<t.Keys.Length && i==At(next);
+            char key=due ? t.Keys[next++] : '-';
             if(contacts!=null) contacts.Frame=i;
             if(due) Operate(key);
             Press(key=='F' ? FireWalk.Cast(input.PlayerEntity) : Command(key));
@@ -256,9 +261,10 @@ public sealed partial class GroveDepthFilm
                     .Select(e=>e.BlueprintName+(e.GetPart<WaterskinPart>() is WaterskinPart s ? "("+s.Charges+")" : ""))));
             brush?.Sample(i,input);
             contacts?.Trace(zone);
-            if(movie) encoder.Frame();
-            if(i==length-1 || i==length/2 || Option("STEPS")=="1" && due)
-                Photograph(t.Name+"-"+i.ToString("D4"));
+            bool keep=i==length-1 || i==length/2 || due && Option("STEPS")=="1";
+            string still=keep ? t.Name+"-"+i.ToString("D4") : null;
+            if(movie) encoder.Frame(still);
+            if(keep && (!movie || Option("CHECK_CAPTURE")=="1")) Photograph(still+(movie?"-gpu":""));
         }
         Press(Key.None);
     }
@@ -272,14 +278,24 @@ public sealed partial class GroveDepthFilm
         readonly int channels;
         readonly bool listening;
         readonly string path;
+        readonly Texture2D pixels;
+        readonly Rect viewport;
+        readonly byte[] rgba;
+        readonly List<(string name,byte[] data)> stills=new();
+        readonly System.Diagnostics.Stopwatch watch=new();
+        int frames;
         internal Recording(string path,int fps)
         {
             this.path=path;
+            int width=Screen.width, height=Screen.height;
+            viewport=new Rect(0,0,width,height);
+            pixels=new Texture2D(width,height,TextureFormat.RGBA32,false);
+            rgba=new byte[width*height*4];
             channels=(int)AudioSettings.speakerMode;
             if(channels<1 || channels>2) channels=2;
             var info=new System.Diagnostics.ProcessStartInfo{
                 FileName=Option("FFMPEG")??"/opt/homebrew/bin/ffmpeg",
-                Arguments=$"-hide_banner -loglevel error -n -f image2pipe -framerate {fps} -vcodec png -i - -an -c:v libx264rgb -preset ultrafast -crf 0 \"{path}.mkv\"",
+                Arguments=$"-hide_banner -loglevel error -n -f rawvideo -pix_fmt rgba -video_size {width}x{height} -framerate {fps} -i - -vf vflip,format=rgb24 -an -c:v libx264rgb -threads 4 -preset ultrafast -crf 0 \"{path}.mkv\"",
                 UseShellExecute=false, RedirectStandardInput=true, CreateNoWindow=true
             };
             pipe=Process.Start(info);
@@ -288,8 +304,9 @@ public sealed partial class GroveDepthFilm
             if(listening) sound=File.Create(path+".f32");
         }
 
-        internal void Frame()
+        internal void Frame(string still)
         {
+            if(frames++==0)watch.Start();
             if(listening)
             {
                 using var buf=new NativeArray<float>(AudioRenderer.GetSampleCountForCaptureFrame()*channels,Allocator.Temp);
@@ -297,20 +314,40 @@ public sealed partial class GroveDepthFilm
                 byte[] samples=buf.Reinterpret<byte>(sizeof(float)).ToArray();
                 sound.Write(samples,0,samples.Length);
             }
-            var shot=ScreenCapture.CaptureScreenshotAsTexture();
-            var png=shot.EncodeToPNG();
-            Destroy(shot);
-            pipe.StandardInput.BaseStream.Write(png,0,png.Length);
+            if(Screen.width!=pixels.width || Screen.height!=pixels.height)
+                throw new InvalidOperationException("Capture size changed at "+path);
+            // At end-of-frame the backbuffer contains the actual HUD and
+            // final color. Read into a stable CPU buffer. Never upload it
+            // back to the GPU or PNG-compress every frame on the main thread.
+            pixels.ReadPixels(viewport,0,0,false);
+            pixels.GetRawTextureData<byte>().CopyTo(rgba);
+            pipe.StandardInput.BaseStream.Write(rgba,0,rgba.Length);
+            if(still==null) return;
+            // Keep memory bounded when a diagnostic walk requests many stills.
+            if(stills.Count<2) stills.Add((still,(byte[])rgba.Clone()));
+            else File.WriteAllBytes(FileAt(still+".png"),pixels.EncodeToPNG());
         }
 
         public void Dispose()
         {
+            watch.Stop();
+            Debug.Log(FormattableString.Invariant($"[Recording] frames={frames} wall={watch.Elapsed.TotalSeconds:F3}s (offline, excluded from timing)"));
             if(listening) AudioRenderer.Stop();
             sound?.Dispose();
             pipe.StandardInput.Close();
             pipe.WaitForExit();
-            if(pipe.ExitCode!=0) throw new InvalidOperationException("Video encoding failed for "+path);
+            int result=pipe.ExitCode;
             pipe.Dispose();
+            try
+            {
+                if(result!=0) throw new InvalidOperationException("Video encoding failed for "+path);
+                foreach(var mark in stills)
+                {
+                    pixels.LoadRawTextureData(mark.data);
+                    File.WriteAllBytes(FileAt(mark.name+".png"),pixels.EncodeToPNG());
+                }
+            }
+            finally { Destroy(pixels); }
         }
     }
 }
