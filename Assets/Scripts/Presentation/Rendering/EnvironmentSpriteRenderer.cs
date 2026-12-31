@@ -1643,6 +1643,8 @@ namespace CavesOfOoo.Rendering
                 if (walking && !dirtyKeys.Contains(key) &&
                     _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
+                if (walking && _groveStep && !dirtyKeys.Contains(key) &&
+                    KeepsOpenMoss(zone,key,pos,zone.GetCell(zx,zy))) continue;
                 if (_reuseSurfaceLayers)
                 {
                     _staticAfflictionBodies.Remove(pos);

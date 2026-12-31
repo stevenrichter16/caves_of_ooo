@@ -520,6 +520,63 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveSecondWalkOpenMossStillTakesANewBranchAndItsRemoval()
+        {
+            using var paint=SecondWalk("Overworld.0.5.0");
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            Assert.True(env.TracksGrove(zone));
+            bool Empty(int x,int y)
+            {
+                var cell=zone.GetCell(x,y);
+                return cell is { IsFoundation:false, IsInterior:false } && cell.Objects.Count==1 &&
+                    cell.Objects[0].BlueprintName=="Grass" && cell.Objects[0].IntProperties.Count==0 &&
+                    paint.GroundAt(x,y) is ForestFloorTile && !paint.At(x,y) && !paint.BranchAt(x,y) &&
+                    zone.UpperLayout?.TryStair(x,y,out _)!=true;
+            }
+            bool Open(int x,int y)
+            {
+                if (x<3 || y<3 || x>=Zone.Width-3 || y>=Zone.Height-3) return false;
+                for (int i=x-2;i<=x+2;i++)
+                for (int j=y-1;j<=y+1;j++)
+                    if (!Empty(i,j)) return false;
+                return true;
+            }
+            var site=zone.Cells.Cast<Cell>().First(c=>Open(c.X,c.Y));
+            int x=site.X,y=site.Y;
+            var pos=new Vector3Int(x,Zone.Height-y,0);
+            var map=paint.Renderer.BgTilemap;
+            var tint=map.GetColor(pos);
+            var dirty=new System.Collections.Generic.HashSet<int>{y*Zone.Width+x};
+            long Draw()
+            {
+                var before=EnvironmentSpriteRenderer.Perf.CellsResolved;
+                using (env.ShareWorksPaint(zone,tintOnly:new System.Collections.Generic.HashSet<int>()))
+                {
+                    Assert.True(env.TryResolveFlatPresentation(paint.Renderer,zone,x,y,out _,out _));
+                    env.PostRender(zone,Zone.Width,Zone.Height,dirty);
+                }
+                return EnvironmentSpriteRenderer.Perf.CellsResolved-before;
+            }
+            long still=Draw();
+            Assert.That(still,Is.InRange(1L,8L),"Retain a checked neighbor off the dirty square");
+            var near=tint;
+            near.g-=.00000226f;
+            map.SetColor(pos,near);
+            Assert.Greater(Draw(),still);
+            Assert.True(map.GetColor(pos).Equals(tint));
+            var tree=Add("Tree",x,y);
+            Draw();
+            Assert.NotNull(paint.BranchAt(x,y-1),"New crown");
+            Assert.Greater(Draw(),still,"Living crown");
+            zone.RemoveEntity(tree);
+            Draw();
+            Assert.IsNull(paint.BranchAt(x,y-1),"Lost crown");
+            Assert.AreEqual(still,Draw());
+            SameAfterRepaint(paint,x,y);
+        }
+
+        [Test]
         public void GroveSecondWalkPreservesSubbyteColorStepsOnALiveBackground()
         {
             using var paint=SecondWalk("Overworld.3.9.0");
