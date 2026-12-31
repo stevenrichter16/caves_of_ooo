@@ -148,6 +148,7 @@ public sealed partial class FrameStudy
     IEnumerator BeatingTimings()
     {
         if(BeatingRun.Block) throw new InvalidOperationException("Do not benchmark the block-in.");
+        File.WriteAllText(Path.Combine(destination,"seed.txt"),BeatingRun.Seed.ToString(CultureInfo.InvariantCulture));
         if(BeatingRun.Design)File.WriteAllText(Path.Combine(destination,"design.txt"),BeatingRun.DesignMark);
         using var trace = new StreamWriter(Path.Combine(destination,"marks.tsv")) { AutoFlush=true };
         foreach(var t in BeatingRun.Takes())

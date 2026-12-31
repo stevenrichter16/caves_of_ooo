@@ -40,7 +40,28 @@ def stats(times):
     return [len(times), *(f"{t:.3f}" for t in (median(ordered),pct(.95),pct(.99),ordered[-1])),
             sum(t>16.67 for t in ordered), sum(t>33.33 for t in ordered)]
 
-def study(folder, table, compare):
+def verify_fog(filename, log, states, require_change=False):
+    # Tilemap matches alone do not exercise the separate last-seen sprite.
+    # Fail closed on absent, partial, duplicate, malformed or reordered rows.
+    records=[line for line in log.splitlines() if "[CompareHaze]" in line]
+    pattern=r"\[CompareHaze\] ([\w-]+)-walk (\d+) bytes=(\d+) image=([a-f0-9]{32})\s*$"
+    samples=[re.search(pattern,line) for line in records]
+    if not samples or any(m is None for m in samples):
+        raise SystemExit(f"Missing or malformed fog evidence in {filename}")
+    masks=[m.groups() for m in samples]
+    verify(filename,[(s,t,int(n)) for s,t,n,_ in masks],
+           [(s,t,1280*600*4) for s,t,*_ in states])
+    distinct=len({h for *_,h in masks})
+    if require_change:
+        per_route=defaultdict(set)
+        for route,_,_,digest in masks:
+            per_route[route].add(digest)
+        for route,images in per_route.items():
+            if len(images)<2:
+                raise SystemExit(f"No change in remembered terrain during {route} in {filename}")
+    return len(masks),sum(int(n) for _,_,n,_ in masks),distinct
+
+def study(folder, table, compare, require_change=False):
     if (folder/"done").read_text().strip()!="ok": raise SystemExit(f"Incomplete study in {folder}")
     system=(folder/"system.txt").read_text().strip()
     if f"compare={compare}" not in system or "mode=Flat16x24" not in system:
@@ -48,6 +69,12 @@ def study(folder, table, compare):
     # Never compare a full-visibility trial to ordinary play. Legacy
     # records predate the reveal option and all use ordinary sight.
     system+=" sight="+("full" if (folder/"design.txt").is_file() else "ordinary")
+    if require_change and (folder/"design.txt").is_file():
+        raise SystemExit(f"Changing fog requires ordinary sight in {folder}")
+    seed_path=folder/"seed.txt"
+    if require_change and not seed_path.is_file():
+        raise SystemExit(f"Missing world seed in {folder}")
+    system+=" seed="+(str(int(seed_path.read_text())) if seed_path.is_file() else "unrecorded")
     marks=(folder/"marks.tsv").read_text().splitlines()
     verify(folder,[m.split("\t")[0] for m in marks],list(table))
     series=defaultdict(list)
@@ -93,20 +120,20 @@ def study(folder, table, compare):
         verify(filename,[(s,int(t)) for s,t,*_ in states],
                [(s,t) for s,v in table.items() for t in range(1,len(v[-1])+1)])
         print(f"{folder.name}, {len(states)} forced comparisons, {sum(int(s[3]) for s in states):,} tilemap cells, zero mismatches.")
-        masks=re.findall(r'\[CompareHaze\] ([\w-]+)-walk (\d+) bytes=(\d+) image=([a-f0-9]{32})',log)
-        if masks:
-            verify(filename,[(s,t,int(n)) for s,t,n,_ in masks],
-                   [(s,t,1280*600*4) for s,t,*_ in states])
-            print(f"{len(masks)} fog textures, {sum(int(n) for _,_,n,_ in masks):,} matching bytes.")
+        count,size,distinct=verify_fog(filename,log,states,require_change)
+        print(f"{count} fog textures, {size:,} matching bytes, {distinct} distinct masks.")
     return (system,marks,traces), series, sections
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--table",type=Path,default=Path(__file__).with_name("timing.tsv"))
     ap.add_argument("--compare",action="store_true")
+    ap.add_argument("--changing-fog",action="store_true",
+                    help="require ordinary sight, recorded seed and a changing fog mask on each route")
     ap.add_argument("--out",type=Path)
     ap.add_argument("samples",nargs="+",help="build=path, repeated for trials")
     args=ap.parse_args()
+    if args.changing_fog and not args.compare: ap.error("--changing-fog requires --compare")
     table=read_table(args.table)
     base=None
     results=[HEADER]
@@ -116,7 +143,7 @@ def main():
     for item in args.samples:
         build,directory=item.split("=",1)
         folder=Path(directory)
-        verified,data,sections=study(folder,table,args.compare)
+        verified,data,sections=study(folder,table,args.compare,args.changing_fog)
         if base is None:
             base=verified
             print(base[0])
