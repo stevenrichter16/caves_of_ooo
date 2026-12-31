@@ -40,10 +40,10 @@ namespace CavesOfOoo.Rendering
             {
                 // One hand, almost the length of the aisle. A second, more
                 // distant finger cuts into the far rank. Leave the spring open.
-                Frond(x + side * 552, y + 221, x + side * 34, y + 12, -70, 123, 13, 252);
-                Frond(x + side * 496, y - 203, x + side * 102, y - 109, 42, 90, 10, 218);
-                Frond(x - side * 555, y + 144, x - side * 214, y + 62, 26, 97, 9, 227);
-                Sunbreak(x - side * 119, y, 143, 82);
+                Frond(x + side * 552, y + 244, x + side * 61, y + 37, -102, 128, 15, 252);
+                Frond(x + side * 496, y - 203, x + side * 134, y - 73, 41, 91, 12, 218);
+                Frond(x - side * 555, y + 144, x - side * 213, y + 79, 26, 97, 10, 227);
+                Sunbreak(x - side * 106, y, 193, 126);
                 Sunbreak(x - side * 178, y + 156, 57, 59);
             }
             else if (still)
@@ -82,18 +82,32 @@ namespace CavesOfOoo.Rendering
                 float t = (i + .2f) / count;
                 for (int sign = -1; sign <= 1; sign += 2)
                 {
-                    float f = t + N(15) * .001f;
+                    float f = t + (sign > 0 ? 0 : .39f / count) + N(15) * .001f;
                     var root = Stem(f);
                     var dir = (Stem(f + .05f) - root).normalized;
                     var normal = new Vector2(-dir.y, dir.x) * sign;
                     float h = size * (1 - .87f * f * f) * (.67f + N(39) * .01f);
                     if (N(13) == 0) h *= .46f;
-                    float width = size * (.11f + .001f * N(50)) * (1 - f * .54f);
-                    var end = root + dir * (h * (.43f + f * .36f)) + normal * h;
-                    var bend = dir * (-.13f * h) + normal * (.09f * h);
+                    float width = size * (.115f + .001f * N(53)) * (1 - f * .54f);
+                    var end = root + dir * (h * (.26f + f * .57f + N(19)*.01f)) + normal * h;
+                    var bend = dir * (-.054f * h) + normal * (.09f * h);
                     byte leaf = (byte)(value - N(22));
                     Blade(root, end, bend, 4, width, .25f, leaf);
-                    if (h > 34 && N(3) != 0)
+                    if (h > 42)
+                    {
+                        // Side teeth and missing bites. The overlapping
+                        // secondary cuts keep a long frond out of fishbone
+                        // symmetry even at the far edge of the camera.
+                        for (int k = 1; k <= 4; ++k)
+                        {
+                            float t0 = k * .145f;
+                            var from = Vector2.Lerp(root, end, t0) + bend * (4 * t0 * (1 - t0));
+                            var acrossLeaf = dir * (k % 2 == 0 ? 1 : -1);
+                            var to = from + acrossLeaf * (width * (1.06f + N(80)*.01f)) + normal * (h * .23f);
+                            Blade(from, to, -normal * 2, width * .44f, width * .49f, 0, leaf);
+                        }
+                    }
+                    if (h > 30 && N(4) != 0)
                     {
                         float q = .45f + .01f * N(31);
                         var mid = Vector2.Lerp(root, end, q) + bend * (4 * q * (1 - q));

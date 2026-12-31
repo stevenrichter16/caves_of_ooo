@@ -14,6 +14,7 @@ namespace CavesOfOoo.Rendering
         private int[] duff;
         private GrovelandsCompositionPlan.Bed[] groveBeds;
         private bool youngGrove;
+        private List<(int x, int y)> naveColumns;
         private int heavyTurn;
         private (int x,int y)? leadingFan;
         private readonly Tile[] forestFrames = new Tile[4];
@@ -35,6 +36,7 @@ namespace CavesOfOoo.Rendering
             {
                 glade = null;
                 youngGrove = false;
+                naveColumns = null;
                 heavyTurn = 0;
                 leadingFan = null;
                 groveBeds = null;
@@ -74,6 +76,7 @@ namespace CavesOfOoo.Rendering
             // its formation. Leave the den and nest free of borrowed field marks.
             if (LairStacks.IsCommittedSurface(manager, zone, BiomeType.Grovelands)) plan=null;
             youngGrove=plan?.Character=="young fringe";
+            naveColumns = plan?.Site.Layout == GroveLayout.Cathedral ? plan.Spring?.Columns : null;
             heavyTurn=plan==null ? 0 : (mx+my)%2==0 ? 3 : 9;
             leadingFan=plan?.Site.Current==true && plan.Wall?.Shelves.Count>0
                 ? plan.Wall.LeadingFan() : null;
@@ -286,6 +289,26 @@ namespace CavesOfOoo.Rendering
             return PeatWorksPalette.RaisedBed+8*links+remnant;
         }
 
+        // Only a matched pair in a living nave. Check the same foreground
+        // admission as LiveShelf. If one end is damaged, dark or no longer
+        // in sight, each survivor reverts to its own free-standing drawing.
+        private int? PairedColumn(Zone zone, int x, int y)
+        {
+            if (naveColumns == null || !naveColumns.Contains((x, y))) return null;
+            int other = naveColumns.Contains((x, y + 1)) ? y + 1 : y - 1;
+            if (!naveColumns.Contains((x, other))) return null;
+            int north = Mathf.Min(y, other);
+            var post = VisibleSource(zone, x, other, "MycelialColumn");
+            if (post?.BlueprintName != "MycelialColumn"
+                || post.GetPart<DestructiblePart>() is not { } health || health.HP <= health.MaxHP / 3
+                || post.GetPart<LightSourcePart>() is not { Enabled: true, Radius: > 0, Intensity: > 0 } glow
+                || !float.IsFinite(glow.Intensity)
+                || FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(post,zone,zone.GetCell(x,other),x,other)<0)
+                return null;
+            int form = Pattern(x, north) % 3;
+            return PeatWorksPalette.PipeFrame(form, y != north);
+        }
+
         private int? GrovePlant(Zone zone,int x,int y,Entity owner,bool inWater)
         {
             if(owner.BlueprintName=="SinkholeLip" && CairnSite(zone) is int site && site>=0 &&
@@ -352,7 +375,7 @@ namespace CavesOfOoo.Rendering
                     if(structure==null || live==null)return null;
                     if(structure.HP<=structure.MaxHP/3) return PeatWorksPalette.SplitPillar+form;
                     return live.Enabled && live.Radius>0 && live.Intensity>0 && float.IsFinite(live.Intensity)
-                        ? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
+                        ? PairedColumn(zone,x,y) ?? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
                         : PeatWorksPalette.ColdPillar+form;
                 case "GroveSeep":
                     if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;

@@ -103,13 +103,13 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 {
                     half cut = roof.x;
                     half lip = roof.y;
-                    half shine = (.014*opening + .097*beam + .146*lip*(.66+.34*lace)) * clear;
-                    light = min(.229,shine*(1-.86*shadow)*(1-.96*cut));
+                    half shine = (.023*opening + .144*beam + .324*lip*(.76+.24*lace)) * clear;
+                    light = min(.39,shine*(1-.86*shadow)*(1-.96*cut));
                     shade = (.48+.085*cloud-.48*opening+.27*cut+.16*forest.r+.32*shadow)
                         * (1-.43*bark);
                     shade = clamp(shade,0,.79)*(1-.29*night);
                     cool = lerp(half3(.001,.014,.023),half3(.003,.012,.031),night);
-                    ray = lerp(half3(.94,.77,.28),horizon,twilight);
+                    ray = lerp(half3(1,.80,.27),horizon,twilight);
                     ray = lerp(ray,half3(.10,.26,.55),smoothstep(.50,.90,night));
                     ray = lerp(ray,half3(.16,.36,.46),wet*.8);
                 }
