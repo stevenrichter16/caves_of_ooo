@@ -498,6 +498,47 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [TestCase("Overworld.6.2.0")]
+        [TestCase("Overworld.7.3.0")]
+        public void GroveSecondWalkTracksTheTwoStairEndsInBothDirections(string id)
+        {
+            using var paint=SecondWalk(id);
+            Assert.NotNull(zone.UpperLayout);
+            var foot=zone.Cells.Cast<Cell>().First(c=>!c.IsFoundation && !c.BlocksMovement()
+                && zone.UpperLayout.TryStair(c.X,c.Y,out var there)
+                && !zone.GetCell(there.x,there.y,WalkLevel.Upper).BlocksMovement());
+            zone.UpperLayout.TryStair(foot.X,foot.Y,out var at);
+            var top=zone.GetCell(at.x,at.y,WalkLevel.Upper);
+            var player=Add("Player",foot.X,foot.Y);
+            paint.Renderer.PlayerEntity=player;
+            paint.Renderer.FovRadius=7;
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            Assert.True(env.TracksGrove(zone));
+            var objects=(Tilemap)Read(env,"upperObjects");
+            var pos=new Vector3Int(top.X,Zone.Height-1-top.Y,0);
+            object View() => (paint.At(foot.X,foot.Y),paint.GroundAt(foot.X,foot.Y),
+                paint.At(top.X,top.Y),paint.GroundAt(top.X,top.Y),
+                objects.GetSprite(pos),objects.GetColor(pos),objects.GetTransformMatrix(pos));
+
+            foreach (var target in new[]{top,foot})
+            {
+                long count=EnvironmentSpriteRenderer.Perf.FullPasses;
+                long steps=EnvironmentSpriteRenderer.Perf.IncrementalPasses;
+                var here=zone.GetEntityCell(player);
+                Assert.True(MovementSystem.TryMove(player,zone,target.X-here.X,target.Y-here.Y));
+                Assert.AreSame(target,zone.GetEntityCell(player));
+                paint.Step();
+                Assert.AreEqual(count,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.AreEqual(steps+1,EnvironmentSpriteRenderer.Perf.IncrementalPasses);
+                var prior=View();
+                paint.Renderer.MarkDirty("Compare the two stair landings");
+                paint.Step();
+                Assert.AreEqual(count+1,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.AreEqual(prior,View());
+            }
+        }
+
         [TestCase("Overworld.0.5.0",1)]
         [TestCase("Overworld.7.3.0",2)]
         [TestCase("Overworld.3.9.0",3)]
