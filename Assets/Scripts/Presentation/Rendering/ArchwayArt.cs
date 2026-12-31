@@ -154,7 +154,11 @@ namespace CavesOfOoo.Rendering
                     {
                         var grass=zone.GetCell(x,y).Objects;
                         int mat=grass.Count>0 ? grass[0].GetIntProperty(Zone.DryingMat) : 0;
-                        if (mat>0) surface.DryingReeds(mat);
+                        if (mat>0)
+                        {
+                            if (fen) surface.DryingPlace(mat);
+                            else surface.DryingReeds(mat);
+                        }
                     }
                 }
                 else if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
@@ -361,7 +365,9 @@ namespace CavesOfOoo.Rendering
                 rushBaskets=new Tile[2];
                 for(int i=0;i<2;i++)
                 {
-                    new Painter(pixels,tiles.Count,frameHeight).RushBasket(i==1);
+                    var carrier=new Painter(pixels,tiles.Count,frameHeight);
+                    carrier.RushBasket(i==1);
+                    if (fen && peat) carrier.MatBasket(i==1);
                     rushBaskets[i]=Frame();
                 }
             }

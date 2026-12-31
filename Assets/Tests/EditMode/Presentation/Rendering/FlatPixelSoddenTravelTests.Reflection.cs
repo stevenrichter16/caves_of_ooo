@@ -10,6 +10,61 @@ namespace CavesOfOoo.Tests
     public sealed partial class FlatPixelSoddenTravelTests
     {
         [Test]
+        public void SoddenReflectionDryingMatKeepsTheRealBasketAndHidesItsStockInFog()
+        {
+            var previous=ArchwayArt.PlatformSetting;
+            try
+            {
+                const int x=45,y=6;
+                ArchwayArt.PlatformSetting=PlatformArtMode.Original;
+                manager=OverworldZoneManager.CreateDetached(content.Factory,65,true);
+                zone=manager.GetZone("Overworld.17.2.0");
+                manager.SetActiveZone(zone);
+                Assert.True(zone.HasPeatRim && PeatWorksRelief.OpenFen(zone));
+                Reveal(zone);
+                foreach(var c in zone.UpperCells) c.IsVisible=c.Explored=true;
+                var deck=zone.GetCell(x,y,WalkLevel.Upper);
+                var basket=deck.Objects.Single(o=>o.BlueprintName=="WovenBasket");
+                var box=basket.GetPart<ContainerPart>();
+                var brick=box.Contents.Single();
+                Assert.AreEqual("DriedPeatBrick",brick.BlueprintName);
+                var pos=new Vector3Int(x,Zone.Height-1-y,0);
+                using var paint=new Paint(world,zone);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var art=(ArchwayArt)Read(env,"upperArt");
+                var items=(Tilemap)Read(env,"upperObjects");
+                var floor=(Tilemap)Read(env,"masonry");
+                var woven=art.Floor[(x,y)];
+                Tile Refresh()
+                {
+                    paint.Dirty(x,y);
+                    paint.Step();
+                    Assert.AreSame(woven,floor.GetTile(pos));
+                    return items.GetTile<Tile>(pos);
+                }
+                var full=Refresh();
+                Assert.NotNull(full);
+                Assert.AreSame(art.Item(basket),full);
+                Assert.True(box.RemoveItem(brick));
+                var empty=Refresh();
+                Assert.NotNull(empty);
+                Assert.AreSame(art.Item(basket),empty);
+                Assert.AreNotSame(full,empty);
+                deck.IsVisible=false;
+                Assert.IsNull(Refresh());
+                Assert.True(box.AddItem(brick));
+                Assert.IsNull(Refresh());
+                deck.IsVisible=true;
+                Assert.AreSame(full,Refresh());
+                Assert.True(zone.RemoveEntity(basket));
+                Assert.IsNull(Refresh());
+                Assert.AreEqual(8,zone.GetCell(x,y).Objects[0].GetIntProperty(Zone.DryingMat));
+            }
+            finally { ArchwayArt.PlatformSetting=previous; }
+        }
+
+        [Test]
         public void SoddenReflectionEachCopseCrownHasItsOwnSpaceAndKeepsTheRootInOneCell()
         {
             const int count=PeatWorksPalette.BoleCount;

@@ -77,6 +77,7 @@ public sealed partial class GroveDepthFilm
             "Overworld.16.7.0"=>$"toll={At(40,8)}",
             "Overworld.17.7.0"=>$"locker={At(61,6)} salvage={At(27,16)}",
             "Overworld.17.2.0"=>$"mat={At(45,6,WalkLevel.Upper)}",
+            "Overworld.16.2.0" when t.Name=="cutting"=>$"load={At(46,14)} bank={At(45,15)} plank={At(47,15)}",
             _=>""
         };
         if(t.Name=="duel")

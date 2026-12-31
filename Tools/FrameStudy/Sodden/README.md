@@ -29,6 +29,8 @@ Use one clean launch per row, with COO_ACTIONS=1, COO_SYNC=1, COO_DESIGN=1, COO_
 | old | old.tsv | Set COO_OLD_RUN to the absolute path of a completed original-revision work take. The probe copies only that isolated quick slot to the currently active disposable root. F6 loads the private copy. |
 | retail | district.tsv | Takes the real hatchet before salvage. Moves between district sites in one life. |
 | bypass | bypass.tsv | New life without permission, south of the passage. |
+| drying | drying.tsv | Climb, empty the upper peat basket, save, move, load and leave by the lateral stair. |
+| cutting | cutting.tsv | Equip the real hatchet, empty the loading basket, cut through the bank and save in the gap. Load, cross the flooded cut and return over the intact boards. |
 | duel | duel.tsv | Set COO_SPARRING=1. The probe moves the existing Bandfrog to the upper deck before starting the real walk. No damage or hit is injected. |
 
 Run `python3 -B Tools/FrameStudy/Sodden/check-play.py ROOT` on the parent directory. For a final GPU comparison use timing.tsv as the input to the film probe with COO_STEPS=1 and no movie flag. Repeat with COO_FULL=1. Run `python3 -B Tools/FrameStudy/Sodden/match.py --steps --pixels NORMAL FORCED` on those two fresh directories. The script needs ImageMagick only when file contents differ. Omit --pixels when comparing different revisions. For the old stair camera snap, --settled reports different in-motion camera frames and still checks every action, world state and settled camera. Never pair a changed camera mark as a matched screenshot.

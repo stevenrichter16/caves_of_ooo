@@ -41,7 +41,36 @@ def work(folder,table):
     contains(stock[-1],'41,10,Ground')
     return stock
 
+def peat():
+    mat=take('drying','drying','drying.tsv')
+    contains(mat[0],'40,8,Ground','mat=WovenBasket[DriedPeatBrick]')
+    find(mat,' T ','4380 44,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
+    saved=find(mat,' [ ')
+    read=find(mat,' ] ')
+    contains(saved,'4400 46,6,Upper','mat=WovenBasket[]',',DriedPeatBrick')
+    contains(find(mat,' L '),'4410 45,6,Upper')
+    require(saved.split(' [ ')[1]==read.split(' ] ')[1],'Drying mat save and load disagree')
+    contains(mat[-1],'4540 58,8,Ground','mat=WovenBasket[]',',DriedPeatBrick')
+    print('Took the one brick, saved and loaded the empty basket on the mat. Returned to ground at the side stair.')
+    work('cutting','cutting.tsv')
+    cut=take('cutting','cutting','cutting.tsv')
+    contains(cut[0],'4490 45,14,Ground','load=Grass,WovenBasket[SalvagedTimber] bank=Grass,PeatBank(10)')
+    find(cut,' T ','4500 45,14,Ground','load=Grass,WovenBasket[]','SalvagedTimber*2')
+    strikes=[row for row in cut if ' E ' in row and ',PeatBank(10)' not in row]
+    require(len(strikes)==2,'Unexpected number of peat strikes')
+    contains(strikes[0],'4510 45,14,Ground','bank=Grass,PeatBank(3)')
+    contains(strikes[1],'4520 45,14,Ground','bank=Grass plank=')
+    for row in cut:contains(row,'plank=Grass,Duckboard(8)')
+    for key in (' [ ',' ] '):
+        contains(find(cut,key),'4530 45,15,Ground','load=Grass,WovenBasket[] bank=Grass plank=','hp=40','SalvagedTimber*2')
+    for i in range(5):find(cut,f'{4540+10*i} 45,{16+i},Ground')
+    for i in range(7):find(cut,f'{4600+10*i} 47,{20-i},Ground')
+    contains(cut[-1],'4660 47,14,Ground','load=Grass,WovenBasket[] bank=Grass plank=','hp=27','SalvagedTimber*2')
+    print('Emptied the timber basket. Opened and reloaded a breach. Waded across and returned over the intact boards.')
+
 root=Path(sys.argv[1])
+peat()
+if sys.argv[2:]==['--peat-only']:sys.exit(0)
 work('work','work-actions.tsv')
 sack=take('sack','work','work-actions.tsv')
 contains(sack[0],'deck=Sack[Mushroom,SpeedTonic]')

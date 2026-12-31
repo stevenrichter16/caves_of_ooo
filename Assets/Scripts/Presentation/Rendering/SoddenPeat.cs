@@ -3,8 +3,8 @@ using System;
 namespace CavesOfOoo.Rendering
 {
     // A connected elevation in native pixels. A root is drawn once over
-    // the cut, not re-grown at every seam. Both the lifted rim and a ground
-    // PeatBank take their face from this strip. The top is a separate surface.
+    // the cut. The natural bluff and working bank have distinct profiles.
+    // Each profile continues through the joins between neighboring tiles.
     internal static class SoddenPeat
     {
         internal const int Runs=47;
@@ -14,6 +14,66 @@ namespace CavesOfOoo.Rendering
             uint v=unchecked((uint)(x*78331+y*5569+17119));
             v=unchecked((v^(v>>9))*0x7feb352du);
             return (int)((v^(v>>14))&0x7fff);
+        }
+
+        // The raised rim broke away unevenly. A thin band of ferric
+        // stain follows the buried wood through the naturally torn face.
+        // Reserve the rectangular spade cuts for the destructible bank.
+        internal static int Bluff(int u,int depth,int fold)
+        {
+            int crust=4+fold+Scatter(u/6,10)%2;
+            int grain=Scatter(u,depth+19);
+            int lay=Scatter(u/4,depth/2);
+            int under=depth-crust;
+            if (under==0) return 0x221c15;
+            if (under<0)
+            {
+                if(under==-1) return grain%5==1 ? 0x71782b : 0x3d491d;
+                if(under==-2 && lay%5<3) return 0x626221;
+                if(depth<2) return grain%4==0 ? 0x73732c : 0xa89838;
+                return grain%6==2 ? 0xa39636 : 0x77752c;
+            }
+            // A patch of roots hanging over the undercut, hairlines
+            // depending on the same tuft as the straw across the top.
+            int fringe=Scatter(u/3,9);
+            if (under<1+fringe%6 && grain%9!=0 && fold>0 && fringe%3!=1)
+            {
+                if ((u%3==1 || under==1) && under<4) return 0x4e5622;
+                if (u%3==2) return 0x2d371b;
+                if (fringe%7<3 && under<4) return 0x79702d;
+            }
+            int curve=Scatter(u/21,5)%3+Scatter(u/11,6)%2;
+            int sun=Scatter(u/38,2)%5;
+            int seam=depth-(11+curve+fold/2);
+            int color;
+            if(under<=2)color=0x2c1e1e;
+            else if(depth>=20)color=depth==20 && (u+12)%59<19 ? 0x41322d : 0x19181a;
+            else if (depth>17)color=lay%6==0 ? 0x4e2d28 : 0x351e21;
+            else if(seam<0)color=lay%7==0 ? 0x402222 : 0x562d24;
+            else if(seam==0)color=sun==2 ? 0x543125 : grain%8==2 ? 0x65331d : 0x964924;
+            else if(seam<=2)color=sun<2 && lay%4>0 ? 0xae5d2b : 0x794026;
+            else color=lay%6==2 ? 0x371d1e : 0x572b24;
+            if (depth>14 && (u+12)%47<20 && seam==3)color=0x301c1d;
+
+            // Two or three twists emerge from a common root ball. Let
+            // one broken end catch light. Clusters leave broad dark gaps.
+            int group=(u+22)/53;
+            int s=Scatter(group,28);
+            int n=(u+22)%53-11-s%29;
+            int dir=(s&1)==0 ? -1 : 1;
+            int t=depth-5;
+            if(t<0 || t>8+s%8 || s%6==0) return color;
+            int a=n*dir-t/3+(t>5 ? (t-5) : 0);
+            if(a>=-2 && a<=2 && t<5) return a==1 ? 0x9e4a25 : a==-1 ? 0x67301a : 0x361815;
+            if(a==0)return t==8+s%8 ? 0xc26a35 : 0x8f4624;
+            if(a==-1 || a==1 && t<10)return 0x311816;
+            if(t>=4 && t<10)
+            {
+                int b=n*dir-2-(t-4)*2/3;
+                if(b==0)return 0x693421;
+                if(b==1)return 0x281619;
+            }
+            return color;
         }
 
         // Depth is measured down from the uppermost moss at the cut.
