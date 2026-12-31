@@ -236,6 +236,18 @@ namespace CavesOfOoo.Tests
                         Assert.GreaterOrEqual(links,2,$"Join {f} phase {t}");
                     }
                 }
+                // The gold hood overlaps the next row on the upper bank.
+                // Leave soil below the clasp on both atlas pages, including
+                // when a harvest has just opened one side of the course.
+                for (int links=0; links<4; ++links)
+                {
+                    int bag=page+PeatWorksPalette.TendedPocket+links;
+                    int bed=page+PeatWorksPalette.TendedBed+PeatWorksPalette.CourseCount*links+15;
+                    Assert.AreNotEqual(Texel(bag,6,9),Texel(bed,6,9));
+                    for (int y=14; y<24; ++y)
+                    for (int x=0; x<16; ++x)
+                        Assert.AreEqual(Texel(bed,x,y),Texel(bag,x,y),$"Hood clearance at {x},{y}");
+                }
                 for(int y=12;y<=21;y++)
                 {
                     int baseId=page+PeatWorksPalette.TendedBed;
