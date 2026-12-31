@@ -150,6 +150,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Compare().Remembered);
         }
 
+        [TestCase("Overworld.14.2.0")]
+        [TestCase("Overworld.19.2.0")]
         [TestCase(Crossing)]
         [TestCase("Overworld.0.8.0")]
         public void GroundResolutionMatchesUnbatchedCatalogAsGrassChanges(string address)
@@ -158,7 +160,7 @@ namespace CavesOfOoo.Tests
             var grass = Add("Grass");
             var cell = zone.GetCell(X, Y);
             var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
-            Assert.True(address == Crossing ? art.SoddenTravel != null : art.GrovelandsMaterials != null);
+            Assert.True(address == "Overworld.0.8.0" ? art.GrovelandsMaterials != null : art.SoddenTravel != null);
 
             FlatPixelGreyboxCell Compare(string state)
             {
@@ -176,7 +178,24 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(plain.ForegroundTile);
             Assert.NotNull(plain.GroundTile);
 
-            foreach (var name in new[] { "Player", "Starapple", "Tree" })
+            var appearance = grass.GetPart<RenderPart>();
+            var original = appearance.ColorString;
+            appearance.ColorString = "&W";
+            Compare("tinted grass");
+            appearance.ColorString = original;
+            appearance.Visible = false;
+            Compare("hidden grass");
+            appearance.Visible = true;
+            var body = grass.GetPart<PhysicsPart>();
+            body.Solid = true;
+            Assert.True(Compare("obstacle").BlocksMovement);
+            body.Solid = false;
+            zone.TileState.WriteCoating(X, Y, "water", 5);
+            Compare("rain");
+            zone.TileState.Clear(X, Y);
+            Assert.AreEqual(plain, Compare("dried"));
+
+            foreach (var name in new[] { "Player", "Starapple", "Tree", "Reeds" })
             {
                 var cover = Add(name);
                 if (name == "Tree")

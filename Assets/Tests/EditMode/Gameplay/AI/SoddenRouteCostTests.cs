@@ -70,6 +70,47 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void SoddenRouteCostsRecheckTheTravelersCapacityAndTheWetSquare()
+        {
+            using var scope=new DensityLootTestScope();
+            var zone=new Zone("Overworld.19.2.0");
+            var actor=scope.Factory.CreateEntity("Player");
+            var pool=scope.Factory.CreateEntity("MirePool");
+            Assert.True(zone.AddEntity(actor,4,12));
+            Assert.True(zone.AddEntity(pool,8,12));
+            var strength=new Stat {Owner=actor, Name="Strength", Max=int.MaxValue};
+            var toughness=new Stat {Owner=actor, Name="Toughness", Max=int.MaxValue};
+            actor.Statistics[strength.Name]=strength;
+            actor.Statistics[toughness.Name]=toughness;
+            foreach(int capacity in new[]{0,10,int.MaxValue,0,1})
+            {
+                strength.BaseValue=capacity;
+                toughness.BaseValue=capacity;
+                bool dry=capacity==0;
+                Assert.AreEqual(dry,TerrainNavigationWeight.ForStep(zone,8,12,actor)==0);
+                Assert.AreEqual(dry,Check(zone,actor,8,12,2000,true,WalkLevel.Ground).Usable);
+                Check(zone,actor,19,12,2000,false,WalkLevel.Ground);
+            }
+            // A custom predicate can change the actor during the walk.
+            // The cost at the destination must include the new capacity.
+            strength.BaseValue=toughness.BaseValue=0;
+            bool touched=false;
+            var filtered=FindPath.Search(zone,4,12,8,12,actor:actor,avoidHazards:true,canEnterCell:cell=>
+            {
+                if (cell.X==8 && cell.Y==12)
+                {
+                    strength.BaseValue=1;
+                    touched=true;
+                }
+                return true;
+            });
+            Assert.True(touched);
+            Assert.False(filtered.Usable);
+            pool.GetPart<LiquidPoolPart>().Volume=0;
+            Assert.True(Check(zone,actor,8,12,2000,true,WalkLevel.Ground).Usable);
+        }
+
+        [Test]
         public void SoddenRouteCostsSeparateTheStairFromTheWetLaneBeneath()
         {
             using var scope=new DensityLootTestScope();
@@ -165,6 +206,28 @@ namespace CavesOfOoo.Tests
             Assert.True(Check(z,actor,34,14,2000,false,WalkLevel.Ground,target).Usable);
             Assert.True(z.MoveEntity(target,29,21));
             Assert.True(Check(z,actor,34,14,2000,false,WalkLevel.Ground,target).Usable);
+        }
+    }
+
+    public sealed class SoddenRouteCostHeatTests : HotSteamContactFixture
+    {
+        [Test]
+        public void RouteKeepsTheHotPerimeterAndLosesItWithFullResistanceOrCooling()
+        {
+            Assert.True(zone.MoveEntity(actor,5,8));
+            var edge=zone.GetCell(9,9);
+            foreach(var (heat,resistance) in new[]{(700f,99),(700f,100),(100f,0),(101f,0)})
+            {
+                source.GetPart<ThermalPart>().Temperature=heat;
+                actor.GetStat("HeatResistance").BaseValue=resistance;
+                bool safe=heat<=100f || resistance==100;
+                Assert.AreEqual(safe,SteamContact.ForCell(edge,actor)==0);
+                var normal=FindPath.Search(zone,5,8,9,9,actor:actor,avoidHazards:true);
+                var live=FindPath.Search(zone,5,8,9,9,actor:actor,avoidHazards:true,canEnterCell:_=>true);
+                Assert.AreEqual(safe,normal.Usable);
+                Assert.AreEqual(live.Usable,normal.Usable);
+                CollectionAssert.AreEqual(live.Steps,normal.Steps);
+            }
         }
     }
 }
