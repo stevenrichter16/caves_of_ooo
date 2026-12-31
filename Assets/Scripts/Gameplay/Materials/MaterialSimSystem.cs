@@ -45,14 +45,25 @@ namespace CavesOfOoo.Core
                 {
                     var obj = candidates[i];
                     if (obj.HasTag("Creature")) continue;
-                    var status = obj.GetPart<StatusEffectsPart>();
+                    // These three independent lookups used to traverse every
+                    // quiet pool several times. Inspect the live parts once,
+                    // keeping the first match of each type just as GetPart does.
+                    StatusEffectsPart status = null;
+                    ThermalPart thermal = null;
+                    bool transient = false;
+                    for (int j = obj.Parts.Count - 1; j >= 0; j--)
+                    {
+                        var part = obj.Parts[j];
+                        if (part is ThermalPart t) thermal = t;
+                        else if (part is StatusEffectsPart s) status = s;
+                        else if (part is LifespanPart) transient = true;
+                    }
                     if (status != null && (status.HasEffect<BurningEffect>() || status.HasEffect<SteamEffect>()))
                     { active.Add(obj); continue; }
                     if (status != null && (status.HasEffect<WetEffect>() || status.HasEffect<FrozenEffect>()
                         || status.HasEffect<AcidicEffect>() || status.HasEffect<ElectrifiedEffect>())
-                        || obj.GetPart<LifespanPart>() != null)
+                        || transient)
                     { passive.Add(obj); continue; }
-                    var thermal = obj.GetPart<ThermalPart>();
                     if (thermal != null && thermal.Temperature != thermal.AmbientTemperature)
                         passive.Add(obj);
                 }

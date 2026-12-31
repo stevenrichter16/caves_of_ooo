@@ -135,6 +135,7 @@ namespace CavesOfOoo.Core
             OpenSet.Push(startIdx, Pool[startIdx].F);
 
             int expanded = 0;
+            bool fixedCosts = canContact == null && canEnter == null && canEnterCell == null;
 
             while (OpenSet.Count > 0 && expanded < maxNodes)
             {
@@ -180,6 +181,16 @@ namespace CavesOfOoo.Core
                     int neighborIdx = CellIndex(nx,ny,nextLevel);
 
                     if (Pool[neighborIdx].InClosed) continue;
+
+                    // Another edge often reaches an already-open pool. The
+                    // charge for its door and terrain depends only on the
+                    // destination and this actor, not the incoming direction.
+                    // Reject a losing or tied price before querying the whole
+                    // body again. Still test every possible improvement and
+                    // every user filter, including the diagonal corner rule.
+                    if (fixedCosts && Pool[neighborIdx].InOpen &&
+                        Pool[currentIdx].G + Cost[dir] + Pool[neighborIdx].EntryCost >= Pool[neighborIdx].G)
+                        continue;
 
                     // Fetch the neighbor cell once — reused for the
                     // passability check and the terrain/gas hazard penalty.
@@ -236,6 +247,7 @@ namespace CavesOfOoo.Core
                         Pool[neighborIdx].X = nx;
                         Pool[neighborIdx].Y = ny;
                         Pool[neighborIdx].G = tentativeG;
+                        Pool[neighborIdx].EntryCost = doorCost + hazardWeight;
                         Pool[neighborIdx].H = GoalHeuristic(zone,actor,contactTarget,nx,ny,goalX,goalY,nextLevel);
                         Pool[neighborIdx].F = tentativeG + Pool[neighborIdx].H;
                         Pool[neighborIdx].ParentIndex = currentIdx;

@@ -66,6 +66,30 @@ change(src/'Presentation/Rendering/ZoneRenderer.cs',
             if (global::SoddenCell.CountDirty) global::SoddenCell.Dirty(source);''')
 change(src/'FrameStudy.cs','rows[n,c++] = WorldClock.CurrentTick;', '''rows[n,c++] = WorldClock.CurrentTick;
             if (SoddenCell.CountDirty && n>0) SoddenCell.Report(phase);''')
+# Compare the real uploads before a second paint with the reference arrays
+# after it. An optional independent player can instead use full paints only.
+render=src/'Presentation/Rendering'
+change(render/'ZoneRenderer.cs','bool walking = _fullDirty && TryPrepareFlatStep();',
+       '''if (_fullDirty && global::SoddenPaint.Full) { _nativeGeometryFullDirty=true; _groundResetRequired=true; }
+                bool walking = _fullDirty && TryPrepareFlatStep();''')
+change(src/'ComparePaint.cs','renderer.RenderZone();','SoddenPaint.Repaint(renderer,tag);')
+flash=src/'Gameplay/Entities/DamageFlashPart.cs'
+change(flash,'private int _flashFramesRemaining;', '''private int _flashFramesRemaining;
+        internal int SoddenCount {get=>_flashFramesRemaining;set=>_flashFramesRemaining=value;}''')
+change(render/'ZoneRenderer.FlatPixelPaint.cs','owner.FireEvent(renderEvent);',
+       '''if(global::SoddenPaint.Compare) global::SoddenPaint.Submit(owner,renderEvent);
+                else owner.FireEvent(renderEvent);''')
+fen=render/'EnvironmentSpriteRenderer.Sodden.cs'
+upload='if(bank) return null;'
+if fen.exists():
+    change(fen,'readonly Color32[] cells = new Color32','internal readonly Color32[] cells = new Color32')
+    upload='if(bank) return !PaintingFen ? null : real ? shores.Bank.GetPixels32() : shores.cells;'
+change(render/'EnvironmentSpriteRenderer.Wind.cs','Texture2D windMask;',f'''Texture2D windMask;
+        internal Color32[] SoddenPixels(bool real,bool bank)
+        {{
+            {upload}
+            return !windMask ? null : real ? windMask.GetPixels32() : windArt;
+        }}''')
 # Optional instrumented builds localize spikes. Leave the release comparison
 # with the standard timing scopes, not nested per-cell stopwatches.
 import os
@@ -103,4 +127,48 @@ if os.getenv('COO_COSTS')=='1':
     method(env,'internal bool RetainsPool(Zone zone,int x,int y)','Retain')
     method(render/'PeatWorksPalette.cs','internal void SetLight(int step)','SkySheet')
     method(render/'EnvironmentSpriteRenderer.Wind.cs','internal void ObserveWind(Zone zone, Vector2 direction, bool rain, uint seed, float time)','Breeze')
+    if 'internal void ShiftFenLight(' in (render/'PeatWorksPalette.cs').read_text():
+        method(render/'PeatWorksPalette.cs','internal void ShiftFenLight(int step)','MixSky')
+        method(render/'PeatWorksPalette.cs','internal void FlushLight()','UploadSky')
+    stepFile=render/'ZoneRenderer.FlatStep.cs'
+    change(stepFile,'_tintOnly.Clear();','''if(global::SoddenCell.CountDirty) foreach(int k in _dirtyCells)
+            {
+                var c=CurrentZone.GetCell(k%Zone.Width,k/Zone.Width);
+                global::SoddenCell.Dirty("init"+FlatPixelGreyboxCatalog.VisibleOwner(CurrentZone,c)?.BlueprintName);
+            }
+            _tintOnly.Clear();''')
+    change(stepFile,'if (!prior.SameSurface(current)) _dirtyCells.Add(key);','''if (!prior.SameSurface(current))
+                {
+                    _dirtyCells.Add(key);
+                    if(global::SoddenCell.CountDirty) global::SoddenCell.Dirty("owner");
+                }''')
+    change(stepFile,'// A flickering lamp paints','''if(global::SoddenCell.CountDirty) global::SoddenCell.Dirty("tint"+FlatPixelGreyboxCatalog.VisibleOwner(CurrentZone,cell)?.BlueprintName);
+                    // A flickering lamp paints''')
+    method(game/'AI/FindPath.cs','Func<Cell,bool> canContact,Func<int,int,bool> canEnter,WalkLevel goalLevel,Func<Cell,bool> canEnterCell)','Path')
+    method(game/'AI/BrainPart.cs','private bool HandleTakeTurn()','Brain')
+    method(render/'RegionalAtmosphere.cs','void Observe()','Weather')
+    change(env,'bool mire=result.RepresentedMire','''if(global::SoddenCell.CountDirty && (x*25+y)%15==0)
+                global::SoddenCell.Dirty("resolved"+result.Owner?.BlueprintName+(result.LocalGround?"L":"-")+(result.AmbientBackdrop?"A":"-")+(result.NativeForeground?"N":"-")+(result.GroundDecorationTile?"D":"-")+(result.PreserveRenderColorCue?"C":"-"));
+            bool mire=result.RepresentedMire''')
     change(src/'FrameStudy.cs','Swing, BodyRead, Count','Swing, BodyRead, '+', '.join(sections)+', Count')
+# Real open stretches can expose the whole 80x25 zone at FovRadius=999.
+# The separate occlusion fixture uses installed walls, the real FOV and
+# unmodified inputs. Never enabled in a recording or a benchmark.
+change(src/'FrameStudy.cs','''        if (!zone.AddEntity(input.PlayerEntity,x,y)) throw new InvalidOperationException("Spawn failed");''',
+'''        if (System.Environment.GetEnvironmentVariable("COO_OCCLUSION")=="1")
+        {
+            if (global::GroveDepthFilm.Survey || !compare) throw new InvalidOperationException("Occlusion requires ordinary sight comparison");
+            var (wx,wy)=id switch { "17.0.0"=>(34,11), "17.1.0"=>(26,4), "18.2.0"=>(46,12), _=>(-1,-1) };
+            for(int i=0;i<2;i++)
+            {
+                var c=zone.GetCell(wx+i,wy);
+                // The second lane in the same save reuses the first pair.
+                if (c!=null && c.Objects.Count==2 && c.Objects[1].HasTag("SoddenStudyWall") && c.BlocksSight()) continue;
+                if(c==null || c.Objects.Count!=1 || c.Objects[0].BlueprintName!="Grass" || c.IsFoundation ||
+                    !zone.AddEntity(input.EntityFactory.CreateEntity("StoneWall"),wx+i,wy) || !c.BlocksSight())
+                    throw new InvalidOperationException($"Bad occlusion mark {id} ({wx+i},{wy})");
+                c.Objects[1].SetTag("SoddenStudyWall");
+            }
+            Debug.Log($"[SightFixture] {id} temporary walls at {wx},{wy} and {wx+1},{wy}");
+        }
+        if (!zone.AddEntity(input.PlayerEntity,x,y)) throw new InvalidOperationException("Spawn failed");''')

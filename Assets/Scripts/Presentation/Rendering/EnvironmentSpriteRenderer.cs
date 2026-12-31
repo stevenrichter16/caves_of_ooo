@@ -483,7 +483,9 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
-            internal bool AuthoredBed, WaterBed, NeutralDry;
+            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet;
+            internal Tile PoolBase;
+            internal Color PoolColor;
             internal int SandWear;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
@@ -534,8 +536,9 @@ namespace CavesOfOoo.Rendering
         {
             ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
             if (r.ClearPoolVolume is not int volume || r.Zone!=zone || _activeFog==null ||
-                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y) ||
-                r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
+                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y)) return false;
+            if (PaintingFen && _activeFog==_peatWorks?.Fog && SimpleFenPool(in r,zone,x,y,volume)) return true;
+            if (r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
                 r.Render!=r.Owner.GetPart<RenderPart>() || volume!=ClearPool(zone,x,y,r.Owner)) return false;
             if (r.Owner.BlueprintName=="MirePool")
                 return _activeFog==_peatWorks?.Fog &&
@@ -550,6 +553,10 @@ namespace CavesOfOoo.Rendering
         internal bool RetainsBed(Cell cell, Entity owner, int key)
         {
             ref readonly var receipt = ref _flatPaintReceipts[key];
+            if (PaintingFen && receipt.PlainWet && receipt.Cell==cell && receipt.Owner==owner &&
+                receipt.ClearPoolVolume is int volume && _activeFog!=null && _activeFog.Tracks(receipt.Zone) &&
+                SimpleFenPool(in receipt,receipt.Zone,cell.X,cell.Y,volume))
+                return RelightPool(cell, in receipt);
             if (!receipt.AuthoredBed || receipt.Cell != cell || receipt.Owner != owner ||
                 (upperZone == receipt.Zone && upperArt.Floor.ContainsKey((cell.X, cell.Y))) ||
                 cell.Objects.Count != 1 || cell.Objects[0] != owner || cell.SpatialOwners != null ||
@@ -609,6 +616,10 @@ namespace CavesOfOoo.Rendering
                 && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID);
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
             { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
+                PoolBase = mire && !result.LocalGround && !result.AmbientBackdrop ? result.GroundTile : null,
+                PoolColor = result.GroundColor,
+                PlainWet = mire &&
+                    !result.PreserveRenderColorCue && !result.GroundDecorationTile,
                 NeutralDry = sand && result.GroundColor.Equals(Color.white),
                 SandWear = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) : 0,
                 AuthoredBed = result.LocalGround && !result.Remembered && (sand || result.Owner?.BlueprintName == "Grass")
@@ -1507,6 +1518,7 @@ namespace CavesOfOoo.Rendering
                     if (body.Watch != null && !PresentAt(body.Owner, body.Cell))
                         body.Watch.Break();
             BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
+            bool shifted=false;
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
@@ -1515,6 +1527,11 @@ namespace CavesOfOoo.Rendering
             {
                 _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
+                if (sameSurface && PaintingFen && _peatWorks.MovingTwilight(PeatWorksRelief.LightStep(WorldClock.CurrentTick)))
+                {
+                    _peatWorks.ShiftFenLight(PeatWorksRelief.LightStep(WorldClock.CurrentTick));
+                    shifted=true;
+                }
                 if (elders && elders.color != _peatWorks.ElderLight) elders.color = _peatWorks.ElderLight;
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent,_flatStateOwner?.PlayerEntity);
                 _activeFog = _peatWorks.Fog;
@@ -1536,12 +1553,12 @@ namespace CavesOfOoo.Rendering
 
             // Both paint paths sample newly tracked gestures immediately.
             // Publish each affected dusk texture once, after the final cell.
-            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface); }
-            finally { fieldArt?.FinishStep(); }
+            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface, shifted); }
+            finally { fieldArt?.FinishStep(); _peatWorks?.EndPass(); }
             Perf.Accumulate(t0);
         }
 
-        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface)
+        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface, bool shifted)
         {
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
@@ -1646,7 +1663,7 @@ namespace CavesOfOoo.Rendering
                 ResolveCell(zone, zx, zy, pos);
             }
             _reuseSurfaceLayers = false;
-            PaintUpperFloor(_incrScratch);
+            PaintUpperFloor(shifted ? null : _incrScratch);
             PresentElders();
             _activeFog?.Present(zone,_incrScratch);
         }

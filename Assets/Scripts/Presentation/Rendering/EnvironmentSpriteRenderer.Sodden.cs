@@ -51,6 +51,51 @@ namespace CavesOfOoo.Rendering
         FenSurface shores;
         internal bool PaintingFen { get; private set; }
 
+        // Compare the live stock and the exact same source, even when a
+        // permanent coating was renewed. Do not consume another dirty reason.
+        // Only two plain objects, in drawing order, can take this shortcut.
+        static bool SimpleFenPool(in FlatPaintReceipt r,Zone zone,int x,int y,int volume)
+        {
+            var c=r.Cell;
+            if (!c.IsVisible || !c.Explored || c.ParentZone!=zone || c.X!=x || c.Y!=y ||
+                c.SpatialAnchors!=null || c.SpatialOwners!=null || c.Objects.Count!=2 ||
+                c.Objects[1]!=r.Owner || r.Owner.SpatialZone!=zone || zone.GetEntityCell(r.Owner)!=c)
+                return false;
+            var state=zone.TileState.Get(x,y);
+            if (!FlatPixelSoddenTravelCatalog.PlainMire(r.Owner,state,out var render,out int current) ||
+                render!=r.Render || volume!=current || state.Heat!=0 || state.Cold!=0 ||
+                state.Charge!=0 || state.Residues.Count>0 || !string.IsNullOrEmpty(state.Cloud)) return false;
+            var grass=c.Objects[0];
+            return grass?.BlueprintName=="Grass" && grass.GetPart<RenderPart>() is { } floor
+                && floor.RenderLayer<=render.RenderLayer;
+        }
+
+        // The live water is drawn in front. Its displaced backdrop may use
+        // the moving light. Keep both the release snapshot and the visible
+        // layer exact, without resolving the pool and its four joins again.
+        bool RelightPool(Cell cell,in FlatPaintReceipt receipt)
+        {
+            if (!receipt.PoolBase) return true;
+            if (!_bgTilemap || !_flatStateOwner || _flatStateOwner.CurrentZone!=receipt.Zone) return false;
+            var pos=new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
+            if (!_bgClaims.TryGetValue(pos,out var claim) || claim.MainTile!=receipt.PoolBase ||
+                !claim.Written || _bgTilemap.GetTile(pos)!=claim.Written ||
+                (!receipt.BareWet && claim.Written!=receipt.PoolBase)) return false;
+            claim.MainColor=_flatStateOwner.ApplyFlatLighting(receipt.PoolColor,cell.X,cell.Y);
+            _bgClaims[pos]=claim;
+            if (!receipt.BareWet)
+            {
+                _bgTilemap.SetColor(pos,claim.MainColor);
+                Perf.TilemapWrites++;
+            }
+            return true;
+        }
+
+        internal bool CanShiftFenLight(Zone zone) => PaintingFen && foliageZone==zone &&
+            _activeFog!=null && _peatWorks?.Fog==_activeFog && _activeFog.Tracks(zone) &&
+            _peatWorks.MovingTwilight(PeatWorksRelief.LightStep(WorldClock.CurrentTick)) &&
+            PeatWorksRelief.OpenFen(zone);
+
         void OpenFen(Zone zone)
         {
             bool open=zone!=null && PeatWorksRelief.OpenFen(zone);
@@ -74,6 +119,8 @@ namespace CavesOfOoo.Rendering
 
         void RecordFen(Zone zone,in FlatPixelGreyboxCell flat,Color32 plants,int x,int y,bool trunk,bool bare)
         {
+            ref var receipt=ref _flatPaintReceipts[y*Zone.Width+x];
+            if (receipt.PlainWet && receipt.Owner==flat.Owner) receipt.BareWet=bare;
             ref var mark=ref shores.Stamp;
             if (flat.RepresentedMire && (plants.g==WaterSurface || plants.r==WaterSurface)) mark.r=1;
             else if (shores.Origin.z==1 && plants.r==WaterSurface && _peatWorks.Flood

@@ -848,8 +848,9 @@ namespace CavesOfOoo.Rendering
                 // Never downgrade a pending structural or bulk invalidation.
                 // On the open flats a change in sun angle is a color
                 // update. A failed or untracked step still gets a full pass.
-                bool flatSky = source == "Beating.Light" && _walkOrigin != null &&
-                    _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
+                bool flatSky = _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone &&
+                    (source == "Beating.Light" && OpenDesertStep() ||
+                     source == "PeatWorks.Light" && _envSpriteRenderer && _envSpriteRenderer.CanShiftFenLight(CurrentZone));
                 if (source != "Move.Player" && !trackedDoor && !flatSky)
                 {
                     _nativeGeometryFullDirty = true;

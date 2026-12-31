@@ -35,6 +35,13 @@ namespace CavesOfOoo.Rendering
         private readonly Color32[] endpoints = new Color32[Width * Height];
         private readonly Color32[] mixed = new Color32[Width * Height / 2];
         private int page;
+        // The blended page contains thousands of frames for other places.
+        // Keep a bounded index of the frames actually materialized on this
+        // page. Include all frames of animated tiles, not just the rest pose.
+        readonly int[] blendedFrames=new int[Count];
+        int blendCount,fenStep;
+        bool uploadBlend;
+        internal bool Selective => fenStep>0;
 
         internal PeatWorksPalette()
         {
@@ -64,6 +71,8 @@ namespace CavesOfOoo.Rendering
 
         internal void SetLight(int step)
         {
+            fenStep=0;
+            uploadBlend=false;
             const int end = PeatWorksRelief.DuskSteps;
             if (step == 0 || step == end)
             {
@@ -71,8 +80,16 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             page = 2 * Count;
+            Mix(0,mixed.Length,step);
+            twilight.SetPixels32(mixed);
+            twilight.Apply(false,false);
+        }
+
+        void Mix(int start,int limit,int step)
+        {
+            const int end = PeatWorksRelief.DuskSteps;
             int day = end-step;
-            for (int i=0;i<mixed.Length;i++)
+            for (int i=start;i<limit;i++)
             {
                 var a = endpoints[i];
                 var b = endpoints[i+mixed.Length];
@@ -82,8 +99,27 @@ namespace CavesOfOoo.Rendering
                     (byte)((a.g*day+b.g*step)/end), (byte)((a.b*day+b.b*step)/end),
                     (byte)((a.a*day+b.a*step)/end));
             }
-            twilight.SetPixels32(mixed);
+        }
+
+        void MixFrame(int index)
+        {
+            int start=index/Columns*H*Width+index%Columns*W;
+            for (int y=0;y<H;y++,start+=Width) Mix(start,start+W,fenStep);
+            uploadBlend=true;
+        }
+
+        internal void ShiftFenLight(int step)
+        {
+            fenStep=step;
+            for(int i=0;i<blendCount;i++) MixFrame(blendedFrames[i]);
+        }
+
+        internal void FlushLight()
+        {
+            if (!uploadBlend) return;
+            twilight.SetPixelData(mixed,0);
             twilight.Apply(false,false);
+            uploadBlend=false;
         }
 
         internal static int LocalFrame(Rect rect)
@@ -94,6 +130,11 @@ namespace CavesOfOoo.Rendering
             if (sprites[slot]) return sprites[slot];
             bool blending = slot >= Count * 2;
             int cell = blending ? slot - Count * 2 : slot;
+            if (blending && ReferenceEquals(sprites[slot],null))
+            {
+                blendedFrames[blendCount++]=cell;
+                if (Selective) MixFrame(cell);
+            }
             var rect = new Rect(cell % Columns * W, cell / Columns * H, W, H);
             var sprite = Sprite.Create(blending ? twilight : sheet, rect, new Vector2(.5f,.5f), W, 0, SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;

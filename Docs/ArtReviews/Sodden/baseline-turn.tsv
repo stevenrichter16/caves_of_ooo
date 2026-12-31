@@ -1,0 +1,2 @@
+Failed	CavesOfOoo.Tests.RainClaySeamTests.TheOptionalSeamLeavesBothCatchFramesAndTheSeedStandInPlace(True)	Expected: equivalent to < (CampAwning, (60, 8), True), (CampAwning, (64, 8), True), (LateKnotflaxStand, (60, 7), False) > But was: < (CampAwning, (60, 8), True)
+Failed	CavesOfOoo.Tests.RainClaySeamTests.TheOptionalSeamLeavesBothCatchFramesAndTheSeedStandInPlace(False)	Expected: equivalent to < (CampAwning, (60, 8), True), (CampAwning, (64, 8), True), (LateKnotflaxStand, (60, 7), False) > But was: < (CampAwning, (60, 8), True)

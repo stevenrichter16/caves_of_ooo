@@ -74,13 +74,16 @@ namespace CavesOfOoo.Rendering
                 _walkOrigin.ParentZone != CurrentZone || _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps()) return false;
             var next = CurrentZone.GetEntityCell(PlayerEntity);
             bool flats=OpenDesertStep();
-            if (next == null || (!flats && next.Level != _walkOrigin.Level)) return false;
+            bool fen=_envSpriteRenderer.PaintingFen && PeatWorksRelief.OpenFen(CurrentZone);
+            if (next == null || (!flats && !fen && next.Level != _walkOrigin.Level)) return false;
+            bool fenLight=fen && _envSpriteRenderer.CanShiftFenLight(CurrentZone);
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
             int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged && !sky) return false;
+                if (!doorsChanged && !sky && !fenLight) return false;
+                if (fenLight) _dirtyCells.Add(EncodeCellKey(next.X,next.Y));
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;

@@ -79,10 +79,23 @@ namespace CavesOfOoo.Rendering
             bellTree = null;
             mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
-            if (step == Step) return;
+            if (step == Step && !atlas.Selective) return;
             Step = step;
             atlas.SetLight(step);
         }
+
+        // Both endpoints have separate pages. Cross either endpoint, or
+        // change the graph or the day band, through the normal full pass.
+        internal bool MovingTwilight(int next) =>
+            Step is >0 and <DuskSteps && next is >0 and <DuskSteps && next!=Step;
+
+        internal void ShiftFenLight(int next)
+        {
+            atlas.ShiftFenLight(next);
+            Step=next;
+        }
+
+        internal void EndPass() => atlas.FlushLight();
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
         private bool grove;
