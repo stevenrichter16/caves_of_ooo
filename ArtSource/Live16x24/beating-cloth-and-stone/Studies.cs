@@ -176,6 +176,7 @@ namespace CavesOfOoo.Rendering
             Kindling(args[0]);
             OxideTrials(args[0]);
             SunTrials(args[0]);
+            WaysideRest(args[0]);
         }
     }
 }
