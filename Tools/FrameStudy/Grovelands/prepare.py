@@ -143,3 +143,6 @@ patch(render/"ArchwayArt.cs", "sheet.SetPixels32(pixels);",
 if os.getenv("COO_STUDIES") == "1":
     import motion
     motion.install(project, patch)
+
+patch(film, 'if(movie) encoder.Frame(still);', '''if(movie) encoder.Frame(still);
+            if(!movie && keep) ForestWalk.Read(input,output,t.Name,i);''')
