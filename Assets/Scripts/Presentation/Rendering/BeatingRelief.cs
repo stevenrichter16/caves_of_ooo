@@ -37,7 +37,9 @@ namespace CavesOfOoo.Rendering
         // Keep the numbered originals and alternate atlas unchanged.
         const int WildDoor=Count+ExtraSlots, GuestScreen=WildDoor+4, OtherPanels=GuestScreen+32,
             CoolFloor=OtherPanels+24, GuestPole=CoolFloor+10, GuestKeeper=GuestPole+1,
-            GuestWell=GuestKeeper+1, Draws=GuestWell+1, Arms=Draws+4, SpreadRoll=Arms+4, WallLee=SpreadRoll+1, WildEnd=WallLee+5;
+            GuestWell=GuestKeeper+1, Draws=GuestWell+1, Arms=Draws+4, SpreadRoll=Arms+4, WallLee=SpreadRoll+1,
+            SeedBed=WallLee+5, WildCrop=SeedBed+2, Corbel=WildCrop+7, Weathered=Corbel+4,
+            Drift=Weathered+64, Skirt=Drift+8*16, EarthenRoad=Skirt+8*4, WildEnd=EarthenRoad+8;
         static int WildSlot(int id) => Indigo+id-WildDoor;
         Tile[] tiles;
         Color32[] pixels;
@@ -194,11 +196,12 @@ namespace CavesOfOoo.Rendering
             if (Polished && PolishedFrame(id) && LoadPolish()) return PolishedTile(id);
             if (tiles[id]) return tiles[id];
             Tile t;
-            if (openFlats && (id < Pool || id is >=Track and <Crest))
+            if (openFlats && (id < Pool || id is >=Track and <Crest || id>=EarthenRoad))
             {
                 var dry=ScriptableObject.CreateInstance<BeatingFloorTile>();
                 dry.Profile=id switch
                 {
+                    >=EarthenRoad => BeatingFloorTile.Road,
                     >=Court => BeatingFloorTile.Court,
                     >=Road => BeatingFloorTile.Road,
                     >=ChalkBed => BeatingFloorTile.Salt,
@@ -443,6 +446,15 @@ namespace CavesOfOoo.Rendering
         {
             // Examine can run between a world mutation and the next repaint.
             Array.Clear(edges,0,edges.Length);
+            Array.Clear(floors,0,floors.Length);
+            if (flat.Owner?.HasTag("Crop")==true && Disclosed(zone,x,y,flat.Owner))
+            {
+                var body=flat.ForegroundTile;
+                var detail=flat.GroundDecorationTile;
+                var ink=Color.white;
+                if (CropBed(zone,zone.GetCell(x,y),flat,ref body,ref detail,ref ink) && body!=flat.ForegroundTile)
+                    return body;
+            }
             return Body(zone,x,y,flat);
         }
 
@@ -523,7 +535,9 @@ namespace CavesOfOoo.Rendering
                             return Get(LowTuft);
                         return Get(Grass+(openFlats ? imprint.BrushAt(x,y) : v%12));
                     case "PaleSaltVein" when Base(flat.ForegroundTile)==28:return Get(Seam+v%4);
-                    case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:return Get(Shape(zone,x,y,Wall));
+                    case "SandstoneWall" when Base(flat.ForegroundTile) is 16 or 17:
+                        int masonry=Shape(zone,x,y,Wall);
+                        return Get(WaysideWall(zone,x,y,masonry));
                     case "StoneWall" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:
                         return Get(Shape(zone,x,y,Stone));
                     case "Pillar" when r.RenderString=="I":return Get(Pillar);
@@ -572,7 +586,8 @@ namespace CavesOfOoo.Rendering
                         FlatPixelLimestoneCavesCatalog.OrdinaryRubble(e) => Get(LooseStone+v%4),
                     BeatingTrace.Cairn=>Get(Cairn+(openFlats ? imprint.RockAt(x,y)%4 : v%4)),BeatingTrace.Hearth=>Get(FireRing+v%4),
                     BeatingTrace.Peg=>Get(Peg+v%4),BeatingTrace.SortingBed=>Get(Sorting+v%4),
-                    BeatingTrace.WindScreen=>Get(Screen+v%4*4+(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
+                    BeatingTrace.WindScreen=>Get(Screen+4*(openFlats && !outlying && !Polished ? imprint.ScreenAt(y) : v%4)
+                        +(Meets(zone,x-1,y,Screen)?1:0)+(Meets(zone,x+1,y,Screen)?2:0)),
                     BeatingTrace.Jar=>Sherds(zone,e,v),BeatingTrace.Footing=>Get(Footing+(Shape(zone,x,y,Footing)-Footing)%16),
                     _=>null
                 };
@@ -646,10 +661,11 @@ namespace CavesOfOoo.Rendering
                 int floorStyle=kind==SeenTerrain.SaltPlate ? Plate : Floor(zone,x,y);
                 if (floorStyle>=Track && floorStyle<=Court)
                 {
-                    // Whole-route wear supplies the shoulder on a real
-                    // caravan road. A second per-cell rim fights its curve.
-                    ground=Get(floorStyle==Road && openFlats && imprint.OnRoad(x,y)
-                        ? Road+15 : GroundShape(zone,x,y,floorStyle));
+                    // The whole route supplies the shoulder. On the old
+                    // approach the road takes the local color of blown sand.
+                    if(floorStyle==Road && openFlats && imprint.OnRoad(x,y) && (imprint.Palette==40 || !Polished))
+                        ground=Get(imprint.Palette==32 ? EarthenRoad+(Style(x,y)&7) : Road+15);
+                    else ground=Get(GroundShape(zone,x,y,floorStyle));
                     // A clay or chalk sheet spans more frames than a path.
                     // Save material identity independently of the sprite layout.
                     kind=floorStyle switch
@@ -662,7 +678,7 @@ namespace CavesOfOoo.Rendering
                 else ground=Get(floorStyle==Plate ? GroundShape(zone,x,y,Plate) : SandAt(x,y));
                 // A shadow cannot confer shelter. Use the same interior
                 // bit as the glare rule, and only replace plain dry sand.
-                bool mat=false;
+                bool mat=false, lee=false;
                 if(openFlats && !Polished && floorStyle is 1 or Track or Clay or Gravel or ChalkBed
                     && zone.GetCell(x,y) is { IsInterior:true,Explored:true,IsVisible:true }
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
@@ -672,10 +688,12 @@ namespace CavesOfOoo.Rendering
                     int profile=floorStyle switch {Track=>1,Clay=>2,Gravel=>3,ChalkBed=>4,_=>0};
                     // The two wings of a wayside cistern flank a dry gap.
                     // Only an actual interior under disclosed masonry qualifies.
-                    ground=Get(!mat && Meets(zone,x,y-1,Wall) ? WallLee+profile
+                    lee=!mat && Meets(zone,x,y-1,Wall);
+                    ground=Get(lee ? WallLee+profile
                         : CoolFloor+2*profile+(mat?1:0));
                 }
                 var sun=mat ? Color.Lerp(Color.white,standingLight,.71f)
+                    : lee ? mineralLight
                     : ground is BeatingFloorTile bed ? DryLight(bed) : light;
                 tint=bare || (outlying && flat.AmbientBackdrop) ? sun : tint*sun;
             }

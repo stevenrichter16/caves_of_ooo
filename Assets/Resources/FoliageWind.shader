@@ -376,10 +376,37 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                         half3 rock = half3(.60h,.392h,.372h) + half3(.50h,.59h,.383h)*bed.g;
                         i.color.rgb *= lerp(bed,rock,.86h) / max(bed,.006h);
                     }
-                    else if (palette == 2) i.color.rgb *= half3(.91h,.92h,1.17h);
-                    else if (palette == 3) i.color.rgb *= half3(.94h,1.04h,1.27h);
+                    else if (palette == 2)
+                    {
+                        i.color.rgb *= half3(.91h,.92h,1.17h);
+                        // A passing veil changes only the visibility of the
+                        // fixed impression, on loose sand, shingle or clay.
+                        if (surface == 7 && (material == 0 || material == 5 || material == 6))
+                        {
+                            float w=.0049*dot(i.pixel,_Wind.xy)+_Wind.w*.185;
+                            half reveal=smoothstep(.42,.97,sin(.161*_Seconds-w));
+                            weight*=lerp(.51h,1.12h,reveal)*(1-.43h*_SaltToSand.w);
+                            surface=0;
+                        }
+                    }
+                    else if (palette == 3)
+                    {
+                        i.color.rgb *= half3(.94h,1.04h,1.27h);
+                        // The ancient red stain is continuous across actual
+                        // flakes. Elsewhere restore the underlying wind marks.
+                        // A live coating has already suppressed both.
+                        if (surface==5 && weight>0)
+                        {
+                            half deposit=material==4 ? smoothstep(.31h,.52h,bed.g) : 0;
+                            pigment=lerp(pigment,half3(.88h,.62h,.555h),deposit*weight);
+                            weight=1;
+                            surface=0;
+                        }
+                    }
                     else if (palette == 4)
-                        i.color.rgb *= material == 2 ? half3(.91h,.92h,1.18h) : half3(.95h,.91h,1.08h);
+                        // Where packed approaches cross the wind-scoured
+                        // street, let the polished grain carry the join.
+                        i.color.rgb *= material==1 ? half3(.92h,.85h,1.03h) : half3(.95h,.91h,1.08h);
                     // At night a dark wheel line can be only two values
                     // away from its bed. Keep the short scuffs pale and the
                     // shoulder continuous where the two ruts diverge.

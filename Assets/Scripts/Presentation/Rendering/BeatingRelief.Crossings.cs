@@ -29,7 +29,9 @@ namespace CavesOfOoo.Rendering
             {
                 if (e.BlueprintName is not ("Sand" or "RoadStone" or "SandstoneFloor" or "SaltCrust")
                     || !FlatPixelFallbackCatalog.CurrentOwner(z,c,e,out _)) continue;
-                if (value>0 || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e))return value=-1;
+                if (value>0 || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e) &&
+                    !(openFlats && !Polished && !outlying && FlatPixelBeatingMaterialsCatalog.PreparedSand(z,c,e)))
+                    return value=-1;
                 if (e.BlueprintName=="SaltCrust")return value=-1;
                 value=e.BlueprintName switch
                 {
@@ -83,7 +85,9 @@ namespace CavesOfOoo.Rendering
             for(int m=0;m<16;m++)
             {
                 Start(Footing+m);Foundation(m);
-                Start(Screen+m);Cloth(m/4,m%4);
+                Start(Screen+m);
+                if(openFlats && m>=4) BrokenCord(m/4,m%4);
+                else Cloth(m/4,m%4);
             }
             if(openFlats)
             {
@@ -125,6 +129,38 @@ namespace CavesOfOoo.Rendering
                 {
                     Start(WildSlot(WallLee+k));
                     Forms.WaysideLee(k);Stamp();
+                }
+                for(int k=0;k<2;k++)
+                {
+                    Start(WildSlot(SeedBed+k));
+                    SeedPocket(k!=0);
+                }
+                for(int k=0;k<7;k++)
+                {
+                    Start(WildSlot(WildCrop+k));
+                    Forms.FieldCrop(k);Stamp();
+                }
+                for(int k=0;k<4;k++)
+                {
+                    Start(WildSlot(Corbel+k));
+                    Forms.WaysideCap((k&1)*2+(k&2)*4);Stamp();
+                }
+                for(int k=0;k<Skirt-Weathered;k++)
+                {
+                    Start(WildSlot(Weathered+k));
+                    if(k<64)Forms.ExposedWall(k%16,k/16,BeatingForms.WallWear.Salt);
+                    else Forms.ExposedWall(k%16,(k-64)/16,BeatingForms.WallWear.Scoured);
+                    Stamp();
+                }
+                for(int k=0;k<EarthenRoad-Skirt;k++)
+                {
+                    Start(WildSlot(Skirt+k));
+                    SandFoot(k%8,(k/8&1)*2+(k/8&2)*4);
+                }
+                for(int k=EarthenRoad;k<WildEnd;k++)
+                {
+                    Start(WildSlot(k));
+                    SlipSand();
                 }
             }
         }
@@ -351,6 +387,64 @@ namespace CavesOfOoo.Rendering
                 Box(x,1,3,20,Ink);Box(x+1,2,1,16,0xbb7048);
                 Bar(x-1,4,5,Aqua);Bar(x-1,5,5,Deep);
                 Bar(x-1,19,5,Umber);Bar(x,18,3,Straw);
+            }
+        }
+
+        // These are exposed scraps on a cord. Leave air between rags
+        // and no pool of blue under the line. Only intact supports can
+        // carry the much larger red and indigo shelters.
+        void BrokenCord(int wear,int joins)
+        {
+            bool left=(joins&1)!=0,right=(joins&2)!=0;
+            int line=wear==1 ? 13 : wear==2 ? 15 : 9;
+            // Salt-stiffened cloth has split at one fastening. On the
+            // lower line the lee spar has snapped almost at the ground.
+            int head=wear==2?7:3,tail=wear==2?15:wear==1?9:5;
+            int lo=left?0:2,hi=right?15:13;
+            for(int x=lo;x<=hi;x++)
+            {
+                int y=line;
+                if(!left)y-=Math.Max(0,13-x)*(line-head)/11;
+                if(!right)y-=Math.Max(0,x-2)*(line-tail)/11;
+                // The exposed spans have only a thread and a few leavings.
+                int length=0;
+                if(!left && x<12) length=wear==2 ? (x<8?9:5)-(x+1)%3 :
+                    wear==1 ? (x<7?9:4)-(x+2)%3 : 8-x/3;
+                if(!right && x>7) length=wear==2 ? (x==9?4:2) : wear==1 ? x-6 : 6-(x*3)%4;
+                if(left&&right)
+                {
+                    if(x>=3 && x<=11) y+=wear==3 ? 2:1;
+                    length=wear switch
+                    {
+                        1 => x>=9 && x<=13 ? (x==10?6:3) : x==2?3:0,
+                        2 => x>=4 && x<=7 ? (x==6?4:2) : 0,
+                        _ => x>=2 && x<=10 ? (x<7?7:5)-(x*3)%4 : 0
+                    };
+                }
+                length=Math.Min(length,20-y);
+                if(length>1)
+                {
+                    Box(x,y,1,length,Ink);
+                    Box(x,y+1,1,length-2,wear==1 ? 0xa45941 : wear==2 ? 0xa66148 : 0xb5553a);
+                    if(length>=5) Dot(x,y+2,wear==1 ? 0xe6ad74 : 0xff9650);
+                    if(length>=7 && x%3==1) Dot(x,y+length-2,Straw);
+                }
+                Dot(x,y,Ink);Dot(x,y-1,wear==2 ? 0xc98e5e : 0xeeb877);
+            }
+            for(int k=0;k<2;k++)
+            {
+                if(k==0 ? left : right)continue;
+                int x=k==0 ? lo : hi;
+                int y=k==0 ? head : tail;
+                int height=Math.Max(1,y-2);
+                Box(x-1,height,3,21-height,Ink);
+                Box(x,height+1,1,19-height,0xab6244);
+                Bar(x-1,height,2,0xc88754);Dot(x-1,height,Straw);
+                Bar(x-2,y,5,k==0?Aqua:Straw);
+                Bar(x-2,y+1,5,k==0?Deep:Umber);
+                Bar(x-2,20,6,Umber,171);Bar(x-1,21,5,Umber,74);
+                if(wear==2 || k==1)Bar(x-2,19,4,0xd99758);
+                if(wear==2 && k==1) { Dot(x-1,height-1,Ink); Dot(x+1,height-2,Umber); }
             }
         }
 

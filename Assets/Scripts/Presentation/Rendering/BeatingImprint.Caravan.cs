@@ -5,10 +5,10 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class BeatingImprint
     {
-        // Only the authored freight bed has a continuous shoulder. Loose road
-        // stone, newly placed flags and remembered ground keep local joins.
+        // Only the authored freight bed and old approaches have continuous
+        // shoulders. Replacement paving elsewhere keeps its local joins.
         readonly bool[] road = new bool[Zone.Width*Zone.Height];
-        internal bool OnRoad(int x,int y) => Palette==40 && road[y*Zone.Width+x];
+        internal bool OnRoad(int x,int y) => Palette is 32 or 40 && road[y*Zone.Width+x];
 
         internal enum PassingPlace { Halt, Apron, Blown }
 
@@ -100,13 +100,28 @@ namespace CavesOfOoo.Rendering
                             Wheel(across,s,pull-side*gauge,inside,true);
                             Wheel(across,s,pull+side*gauge,outside,true);
                         }
+                        // A loaded cart has scrubbed sideways before
+                        // straightening out. Keep the two through lines
+                        // intact over the older, broken arcs.
+                        if(place!=PassingPlace.Blown && bay>.12)
+                        {
+                            double angle=turn+.22;
+                            int shoulder=(int)Round(hub+side*(gauge+4+cross*(.45-angle*.29)));
+                            int wear=(int)(bay*19);
+                            if(Abs(angle)<.63 && (s+start)%41>5)
+                            {
+                                Mark(across,s,shoulder,0x705c61,wear);
+                                Mark(across,s,shoulder+side,0x75626b,wear/2);
+                                Mark(across,s,shoulder-2*side,0x989691,wear);
+                            }
+                        }
                     }
                     for(int i=-1;i<=1;i+=2)
                     {
                         double turnIn=place==PassingPlace.Blown ?
                             Feather(Abs(turn+.17+.08*i*side)*1.86) : 0;
                         double scrape=Sin(.088*s+start*i)*.24+Sin(.193*s+4*i)*.12;
-                        int pressure=(int)((21+N(6))*(.87+scrape)*(1-.34*turnIn));
+                        int pressure=(int)((22+N(6))*(.91+.13*bay+scrape)*(1-.34*turnIn));
                         Wheel(across,s,hub+i*gauge,pressure,false);
                     }
                 }
@@ -174,8 +189,8 @@ namespace CavesOfOoo.Rendering
                 if (d>=width-1 && N(5)<2 || parked && N(6)==0) continue;
                 int hue=i switch
                 {
-                    -1 => 0x746979, 0 => 0x6c6473, 1 => 0x796963,
-                    2 => 0x917e70, _ => i<0?Red:0x888688
+                    -1 => 0x796e76, 0 => 0x665b6a, 1 => 0x786a66,
+                    2 => 0x988d83, _ => i<0?Red:0x888688
                 };
                 int force=d>2?wear/2:wear;
                 if(i!=0 && N(4)==0) force/=2;

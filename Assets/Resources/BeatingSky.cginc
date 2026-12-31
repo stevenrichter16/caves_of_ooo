@@ -76,12 +76,12 @@ half4 brineLight(float2 center,float2 p,float2 local)
     float4 bed=_BrineReflection;
     float along=(p.x-bed.x)*bed.z;
     float across=p.y-bed.y-along*bed.w;
-    half opening=1-smoothstep(10,166,abs(across+52*along-21+6*slope+3*chop));
+    half opening=1-smoothstep(7,152,abs(across+64*along-26+6*slope+3*chop));
     half film=step(.0001,bed.z)*(1-night)*(1-.56*wet)*opening
-             *(.24+.11*saturate(along))*(.96+.04*chop);
+             *(.36+.17*saturate(along))*(.96+.04*chop);
     half streak=min(.92,glint+wash);
     half weight=film*(1-streak);
-    half3 tint=lerp(half3(.07,.19,.28),half3(.23,.26,.34),saturate(along));
+    half3 tint=lerp(half3(.085,.218,.262),half3(.236,.25,.32),saturate(along));
     return half4((silver*streak+tint*weight)/max(.0001,streak+weight),streak+weight);
 }
 
@@ -148,11 +148,27 @@ half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
     shade=max(shade,castDesert(left,local+float2(facing*16,0),lean,reach));
     if(up.a>.5 && left.a>.5)
         shade=max(shade,castDesert(across,local+float2(facing*16,24),lean,reach));
+    // The foot of a north-south wall runs through a cell. Casting only
+    // from its southern pixel leaves a detached triangle per block. Sweep
+    // the side from the first visible cap to the last visible toe, using
+    // the same four disclosed samples. Stop at a break or a doorway.
+    bool sideWall=round(left.g*255)==4;
+    bool aboveWall=up.a>.5 && left.a>.5 && round(across.g*255)==4;
+    if(sideWall || aboveWall)
+    {
+        float lateralDistance=facing>0 ? local.x : 16-local.x;
+        float along=lateralDistance/max(.001,abs(lean));
+        float nearEnd=sideWall ? 0 : local.y+1;
+        float farEnd=aboveWall && sideWall ? reach : local.y+(aboveWall ? 14 : -10);
+        float travel=max(nearEnd,along);
+        if(travel<=min(reach,farEnd))
+            shade=max(shade,.86h*(.98h-.33h*travel/reach));
+    }
     // A continuous ridge has one shadow at the toe. The surface behind
     // it must not receive the same cast again on every interior row.
     int surfaceId=(int)round(255*here.g);
     if(surfaceId==4 || surfaceId==7 || surfaceId==8) shade=0;
-    shade*=.35*(1+.49*rake)*(1-.61*wet)*(1-.48*night);
+    shade*=.35*(1+.49*rake+.37*rake*(1-night))*(1-.61*wet)*(1-.48*night);
     // Cool air runs over the lee, with long gaps of raw sun. The band
     // drifts past the floor instead of breathing in the actor's spotlight.
     float2 wind=_Wind.xy;
@@ -172,6 +188,16 @@ half4 desertGround(float2 center,float2 p,float2 size,half4 here,float2 local)
     half dust=_DesertSun.z>.5 ? 0 : openAir*(1-wet)*(.014+.19*gust)
         *smoothstep(.48,.89,stream*.7+grain*.3)*(1-.81*night);
     half heat=(1-rake)*(1-night)*(1-wet)*openAir*.075*gust*smoothstep(.69,.97,grain);
+    // Linear blending can lift a dark pincer to the same value as sand.
+    // Feather only the airborne veil across a disclosed creature. Keep
+    // the top and base of its tile continuous with the passing stream.
+    if ((here.r>.05 && here.r<.15) || (here.r>.43 && here.r<.5))
+    {
+        float2 q=(local-float2(8,13))*float2(.104,.078);
+        half behind=.085+.915*smoothstep(.63,1.45,dot(q,q));
+        dust*=behind;
+        heat*=behind;
+    }
     half slip=step(.27,here.r)*step(here.r,.48);
     half skyGlow=night*(.011+.013*slip)*(.42+.58*stream);
     half edge=slip*night*.015;

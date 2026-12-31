@@ -8,7 +8,7 @@ namespace CavesOfOoo.Rendering
         // Reuse the point-sampled sky mask. Never manufacture a shoreline
         // from fog or remembered terrain. The player may cover a real pool.
         bool openDesert;
-        const byte Brine=255, WetGround=210, Raised=160, Mineral=96;
+        const byte Brine=255, WetGround=210, FrontSteps=172, Raised=160, Mineral=96, CreatureInAir=24;
         Vector2 skyOrigin;
         static readonly int BrineReflection=Shader.PropertyToID("_BrineReflection");
         static readonly int DesertSun=Shader.PropertyToID("_DesertSun");
@@ -60,8 +60,12 @@ namespace CavesOfOoo.Rendering
             {
                 mark.r=Raised;
                 var layout=current.UpperLayout;
-                if(layout.TrySupport(cell.X,cell.Y,out var support) && support==UpperSupport.Solid
-                    && !layout.TryStair(cell.X,cell.Y,out _)) mark.g=8;
+                if(layout.TrySupport(cell.X,cell.Y,out var support) && support==UpperSupport.Solid)
+                {
+                    if(!layout.TryStair(cell.X,cell.Y,out var foot)) mark.g=8;
+                    else if (foot.y>cell.Y && (current.HasDunePass || current.HasSaltShelf || current.HasFirebreak))
+                        mark.r=FrontSteps;
+                }
                 return;
             }
             if(vegetation.ShowsWater(current,slot))
@@ -78,7 +82,16 @@ namespace CavesOfOoo.Rendering
             }
             if(current.LastSeenTerrain[cell.Y*Zone.Width+cell.X] is SeenTerrain.SaltPlate or SeenTerrain.SaltFlat)
                 mark.r=Mineral;
-            if(owner==null || owner.HasTag("Creature") || owner.HasTag("Player")) return;
+            if(owner==null || owner.HasTag("Player")) return;
+            if(owner.HasTag("Creature"))
+            {
+                // A lit outline must survive the passing veil. The two
+                // dry material bands have space for one occupancy bit.
+                // Never mark the hidden occupant of a pool or cover.
+                if (FlatPixelFallbackCatalog.CurrentOwner(current,cell,owner,out _))
+                    mark.r+=CreatureInAir;
+                return;
+            }
             byte form=owner.BlueprintName switch
             {
                 "Rock"=>1, "DryBrush" or "Saltbriar"=>2, "BrokenColumn" or "Pillar"=>3,

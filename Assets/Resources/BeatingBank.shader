@@ -151,6 +151,14 @@ Shader "Hidden/CavesOfOoo/BeatingBank"
                         float2 surface=float2(p.x,_OpenAir_TexelSize.w*24-p.y+18);
                         half3 light=openLight(surface,_OpenLight,_DesertSun.x,_DesertSun.y,0,1);
                         bank.rgb*=light;
+                        // Only the four worn noses catch moonlight. The
+                        // ground above a cut shares its neighbors' value.
+                        if(air.r>.65 && h>=-12 && h<=7)
+                        {
+                            half nose=1-step(2,fmod(h+12,6));
+                            half middle=1-smoothstep(4,8,abs(fmod(p.x,16)-8));
+                            bank.rgb*=1+half3(1.02,.83,.52)*_OpenLight.w*nose*middle;
+                        }
                     }
                 }
                 if(_SliceHeight>48 && bank.a>.1h)

@@ -140,15 +140,20 @@ namespace CavesOfOoo.Rendering
         // thin aprons keep their heights on short, long and internal runs.
         void Scarp(int mask,int v)
         {
+            if ((mask&10)==0) { WindCut(mask,v);return; }
             for (int x=0;x<W;x++)
             {
                 double a=(v*W+x)*Math.PI*2/(DuneSpan*W);
                 int lift=Math.Clamp((int)(50+135*Math.Sin(2*a)+50*Math.Cos(3*a)),0,100);
                 int lee=(int)(1.8*Math.Sin(a*3)+.7*Math.Cos(9*a));
                 int side=Math.Min((mask&8)==0?x:32,(mask&2)==0?15-x:32);
+                // A worn end exposes a small wedge of the substrate. Keep
+                // joined lips level. An isolated stump still has a crown,
+                // a cut face and a contact edge wide enough to read as solid.
+                int taper=Math.Max(0,4-side);
                 for (int y=0;y<H;y++)
                 {
-                    int up=(mask&4)!=0?32:12-y;
+                    int up=(mask&4)!=0?32:12-y+taper/2;
                     int north=(mask&1)!=0?32:y;
                     const int rim=0xfddfa1, lip=0xfdce8d;
                     int c=0xf2b47b;
@@ -164,10 +169,58 @@ namespace CavesOfOoo.Rendering
                     else if (up<=3) c=lip;
                     else if (up<=5) c=Mix(c,lip,40);
                     if (north<9) c=Mix(c,Peach,(9-north)*10);
-                    if (side<5) c=Mix(c,x<6?0xd67f5b:0xaf5d54,(5-side)*13);
-                    if (side<2) c=Mix(c,Peach,30);
-                    Dot(x,y,Tone(c,N(5)-2));
+                    if (side<5) c=Mix(c,x<6?0xd67f5b:0xaf5d54,(5-side)*12);
+                    if (side<2) c=Mix(c,Peach,25);
+                    if ((mask&4)==0)
+                    {
+                        int toe=21-y-taper/2;
+                        if (toe==1 && lee>=0) c=0x954c49;
+                        if (toe<=0) c=Mix(Loam,Peach,Math.Min(98,51-24*toe));
+                        if (toe<=1 && v%5==2 && x>=8 && x<11) c=toe<0?0xdea071:0xc07857;
+                    }
+                    int corner=Math.Min(north,(mask&4)==0?24-y:32);
+                    int alpha=Math.Clamp(255-52*Math.Max(0,2*taper-corner-side),0,255);
+                    Dot(x,y,Tone(c,N(5)-2),alpha);
                 }
+            }
+        }
+
+        // A narrow remnant has lost its level top. Expose a windward
+        // shoulder and a longer, broken slope on the lee. Keep its foot
+        // on the same row as the rest of the bank.
+        void WindCut(int mask,int v)
+        {
+            bool n=(mask&1)!=0,s=(mask&4)!=0;
+            for(int y=0;y<H;y++)
+            for(int x=0;x<W;x++)
+            {
+                int back=n ? 32 : y;
+                int rise=back-(x<9 ? 11-x : x-7);
+                int run=s ? 32 : 21-y;
+                int cheek=Math.Min(x*2,15-x);
+                int depth=Math.Min(cheek,Math.Min(rise,run));
+                if(depth<0 || x+run<4 || run+2*(15-x)<5)continue;
+                // The upper and lower halves of a column meet on the
+                // same facet. A narrowing shoulder can lean into it.
+                int seam=6+(v%3)+(n ? 0 : Math.Max(0,17-y)/4)-(s ? 0 : y/6);
+                int face=x-seam;
+                int edge=run-6+Math.Clamp((x-5)/3,-1,2);
+                int color=face>0 ? 0xca7852 : 0xe7a463;
+                if(face>0)color=Mix(0xca7852,0xad5750,Math.Min(82,face*12));
+                if(face==0 || face==-1)color=0xf6be7c;
+                if(face<=-3)color=Mix(color,Peach,32);
+                if(edge<0)color=edge<=-4 ? 0xa45249:0xbc6850;
+                if(edge==0 && face<2)color=0xf9cc85;
+                if(edge==-2 && x>=5 && x<=11)color=0xb5554d;
+                if(rise<=4)color=Mix(color,Peach,(5-rise)*14);
+                if(cheek<=3)color=Mix(color,Peach,(4-cheek)*13);
+                if(run<=1)color=Mix(color,Peach,run==0?61:25);
+                Dot(x,y,Tone(color,N(5)-2),Math.Min(255,78+depth*91));
+            }
+            if(!s)
+            {
+                Bar(3,20,6,0xaa604b);Bar(6,21,7,0xb66d55,170);
+                Bar(10,19,4,0xd59262);Bar(2,21,3,0xebac72);
             }
         }
     }

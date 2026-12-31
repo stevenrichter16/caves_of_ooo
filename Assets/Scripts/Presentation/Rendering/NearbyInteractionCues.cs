@@ -220,6 +220,7 @@ namespace CavesOfOoo.Rendering
             }
             // A plant on the upper floor must not draw over the player's face.
             int order=shape==Shape.Underfoot ? 2 : shape==Shape.Roots ? EnvironmentSpriteRenderer.TrunkOrder+1
+                : shape==Shape.Bank && ArchwayArt.BehindBank(origin) ? AnimatedEntityRenderer.LowBankOrder-1
                 : ArchwayArt.BehindBank(cell) ? AnimatedEntityRenderer.LowBankOrder
                 : actor ? AnimatedEntityRenderer.BodySortingOrder+1 : AnimatedEntityRenderer.BodySortingOrder-1;
             if(cue.sortingOrder!=order) cue.sortingOrder=order;

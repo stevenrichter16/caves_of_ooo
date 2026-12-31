@@ -159,6 +159,24 @@ namespace CavesOfOoo.Tests
                             above.sprite.texture.name,e.BlueprintName+" at "+id);
                         Assert.False(DryArt(paint.At(x,y)),"duplicate upper work at "+id);
                     }
+                    else if(e.BlueprintName=="DuneCrest" && zone.HasDunePass &&
+                        ArchwayArt.PlatformSetting==PlatformArtMode.Original &&
+                        zone.UpperLayout is { } layout && layout.TrySupport(x,y,out var support) &&
+                        support==UpperSupport.Solid &&
+                        (layout.TryStair(x,y,out var foot) && foot.y>y ||
+                         layout.TryStair(x,y+1,out var next) && next.y>y+1))
+                    {
+                        // The stair or its projected landing must cover the
+                        // crest. Check the actual dune slice, not bare sand
+                        // from the same sheet, and reject a second front.
+                        var page=(BeatingRelief)Read(Read(paint.Renderer,"_envSpriteRenderer"),"_beating");
+                        var tile=paint.GroundAt(x,y);
+                        var slot=System.Array.IndexOf((Tile[])Read(page,"tiles"),tile);
+                        Assert.True(DryArt(tile),$"missing underlay {x},{y}");
+                        Assert.That(slot-page.MemoryFrame(SeenTerrain.Dune,x,y,0),Is.InRange(0,15));
+                        Assert.AreEqual(SeenTerrain.Dune,zone.LastSeenTerrain[y*Zone.Width+x]);
+                        Assert.False(DryArt(paint.At(x,y)),$"crest over flight {x},{y}");
+                    }
                     else if (!DryArt(paint.At(x,y))) missing.Add(e.BlueprintName+" "+trace);
                 }
                 if (!PaintedBed(x,y)) missing.Add("under "+e.BlueprintName);

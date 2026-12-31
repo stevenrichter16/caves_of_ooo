@@ -13,12 +13,23 @@ namespace CavesOfOoo.Rendering
             if(!BeatingCompositionPlan.IsWildernessZone(plan.ZoneID))return;
             int layout=DepositAt(x,y,plan.Seed);
             if(plan.Formation==Formation.BrineLens) OldShore(plan,layout);
-            if(plan.Formation==Formation.RuinField) BuriedStreet(plan,layout);
+            if(plan.Formation==Formation.RuinField)
+            {
+                int street=ExposedStreet(x,y);
+                if(street>=0)BuriedStreet(plan,street);
+            }
             bool pan=plan.Formation==Formation.SaltPan;
             Edge(x-1,y,x,y,false,false);
             Edge(x+1,y,x+1,y,false,true);
             Edge(x,y-1,x,y,true,false);
             Edge(x,y+1,x,y+1,true,true);
+            // Pack the dry color only after the incoming salt from all
+            // four boundaries. Otherwise a stain would erase that wash
+            // at the edge of its bounds, even on plain sand.
+            if(plan.Formation==Formation.BrineLens)
+                for(int i=0;i<3;i++) BankStain(plan,i,(i-layout+3)%3);
+            if(plan.Formation==Formation.WindBarrens && (x,y)==(3,17))
+                LostCourt();
 
             void Edge(int nx,int ny,int edgeX,int edgeY,bool across,bool far)
             {
@@ -135,8 +146,76 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // Lead into a different surviving court. Expose one broken run of
-        // flat two-color inlay, then let the paving disappear into drift.
+        // The dry iron stain comes down over the two backwaters in
+        // different directions. On the deep side the bleached lip
+        // opens into a low fan of windblown gypsum.
+        void BankStain(BeatingCompositionPlan plan,int index,int rank)
+        {
+            var pool=plan.Basin(index);
+            int cx=pool.x*16+8,cy=pool.y*24+12;
+            int rx=(int)pool.rx*16+58,ry=(int)pool.ry*24+51;
+            int side=rank==1 ? -wind:wind;
+            int down=pool.y<12 ? -1:1;
+            int phase=N(113),cut=0;
+            for(int d=-rx;d<=rx;d++)
+            {
+                int x=cx+d*side;
+                if((uint)x>=W) continue;
+                if(d%5==0) cut=Clamp(cut+N(5)-2,-5,5);
+                // Long angular breaks, changing course twice over a pool.
+                int facet=Abs((d+rx+phase)%197-98)/4;
+                int edge=rank==0 ? ry-49-Abs(d-rx/5)/3 : rank==1 ? -d/2-49 : d/2+11;
+                edge+=cut+facet;
+                int width=Min(29,(rx-Abs(d))/2);
+                int top=Max(0,cy-ry),end=Min(H,cy+ry);
+                for(int y=top;y<end;y++)
+                {
+                    int j=(y-cy)*down;
+                    int k=(H-1-y)*W+x;
+                    int u=j-edge;
+                    var prior=ink[k];
+                    if(prior.a>=32 && prior.a/32!=Salt)continue;
+                    int amount=Min(width,ry-Abs(j));
+                    if(rank==0)
+                    {
+                        // Preserve a wide, quiet bank on the inward side.
+                        // A chipped shelf recedes in three unequal planes.
+                        int toe=u+Abs((d+rx+phase)%71-35)/4;
+                        if(toe<0 || d<-rx*2/3)continue;
+                        amount=Min(amount,Min(d+rx*2/3,ry-j));
+                        int hue=toe<4 ? 0x7b7476 : toe<14 ? 0x9ea9b4 :
+                            toe<36 ? 0x99a1a6 : toe<40 ? 0x868389 : 0x93a1ac;
+                        Sediment(k,hue,Min(amount,Max(0,32-(toe-28)/3)));
+                    }
+                    else
+                    {
+                        // Oxide interrupts the brilliant ring only on real
+                        // mineral. Dry sand and exposed liquid keep their art.
+                        int fill=rank==1 ? 20+u/4 : 13+u/3;
+                        amount=Min(amount,Max(rank==1?13:4,fill));
+                        if(prior.a/32==Salt) amount+=prior.g>128 ? -3 : 2;
+                        if(amount<=0)continue;
+                        if(u is >=0 and <6)amount/=2;
+                        // The same flake can span crust and chalk. Let the
+                        // submitted tile decide. Save the underlying wind
+                        // strokes in RGB and the iron density in the low
+                        // alpha bits, so dry sand retains its own drawing.
+                        int a=prior.a<32?prior.a:0;
+                        int r=128+(prior.r-128)*a/31,g=128+(prior.g-128)*a/31,b=128+(prior.b-128)*a/31;
+                        ink[k]=Pigment(r<<16|g<<8|b,Max(1,amount),Oxide);
+                    }
+                }
+            }
+        }
+
+        // Two distant places where the older work has come through. Keep
+        // the address stable while the actual room and the road follow the
+        // world seed. A broken run fits entirely under the packed road.
+        internal static int ExposedStreet(int x,int y) => (x,y) switch
+        {
+            (19,12)=>0,(6,18)=>2,_=>-1
+        };
+
         void BuriedStreet(BeatingCompositionPlan plan,int index)
         {
             var room=plan.GetRuin(index);
@@ -148,24 +227,39 @@ namespace CavesOfOoo.Rendering
             for(int i=18;i<length;i++)
             {
                 int x=x0+dx*i/length, y=y0+dy*i/length;
-                int lift=Min(28,Min((i-18)/2,(length-i)/3));
+                int offset=i-length*3/5;
+                int lift=Clamp((93-Abs(offset))/2,0,27);
                 if(lift<=0)continue;
-                for(int j=-37;j<=37;j++)
+                int ripple=(int)(4*Sin(i*.038)+3*Sin(i*.093));
+                for(int j=-28;j<=28;j++)
                 {
                     int u=east?x:x+j,v=east?y+j:y;
                     int worn=Abs(j);
                     int k=(H-1-v)*W+u;
-                    if((uint)u>=W || (uint)v>=H || ink[k].a/32==Flags)continue;
+                    if((uint)u>=W || (uint)v>=H || !plan.IsRoad(u/16,v/24) || ink[k].a/32==Flags)continue;
                     // A handful of long, chipped stone inserts, aligned
                     // with the street. Sand obscures each shoulder separately.
-                    int course=i+(j>0?67:0);
-                    int gap=Abs(course%137-69)+N(7);
-                    if(gap<14+worn/3 || N(19)==0)continue;
-                    bool joint=(course/2)%13==0;
-                    int color=worn>31?0x816e6c:worn>28?0xa39e95:
-                        worn==27 || worn==18 || (worn>18 && joint)?0x605866:
-                        worn>18?0x777384:worn==16?Bone:0x8b8081;
-                    ink[k]=Pigment(color,worn>=16?lift*3/4:lift/3,Paving);
+                    // Broken edges cluster in chips, where the fitted
+                    // material gives way to the rutted earth over it.
+                    uint chip=WeatherPixels.Mix((uint)(i/3+991*((j+28)/3)));
+                    int cover=Min(26-worn+ripple,81-Abs(offset+j*wind+ripple));
+                    int tongue=offset-j/2+23;
+                    cover=Min(cover,Abs(tongue)+ripple-5);
+                    if(index==2)cover=Min(cover,Abs(offset+2*j/3-36)-4);
+                    else if(j>0)cover=Min(cover,Abs(offset+j-62)+11-j);
+                    int a=Min(lift,3*(cover+(int)(chip%5)-2)+N(6)-3);
+                    if(a<=0)continue;
+                    int course=(i+(j>0?19:0)+(index==2 && j<0 && offset>0?3:0))%43;
+                    int notch=Abs(course-23)<4?3:0;
+                    int joint=worn+notch;
+                    int crack=offset-17+j*2/3-(worn/4%2)*2;
+                    if(Abs(crack)<=1 && j<9){course=crack==0 ? 0:1;a/=2;}
+                    int color=worn==0 || joint==18 || course==0 ? 0x57525a :
+                        worn==1 || joint==19 || course==1 ? 0x89867e :
+                        joint>18 ? 0x616172 : course>33 && j>0 ? 0x776e70 : 0x706974;
+                    if((chip>>24)<17 || (course==1 || joint==19) && (chip&4)==0)a/=3;
+                    if(a<1)continue;
+                    ink[k]=Pigment(color,a,Paving);
                 }
             }
         }

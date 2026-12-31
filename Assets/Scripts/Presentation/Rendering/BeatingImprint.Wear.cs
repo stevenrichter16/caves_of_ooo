@@ -62,31 +62,59 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        // The old street has longer flags than the courtyards. Surviving
-        // joints come in runs. A single large drift submerges the rest.
+        // The roads are packed earth over stone. Follow the existing
+        // three approaches, but vary how heavily each one has been used.
+        // Only the courts should have dressed flooring throughout.
         void Street(BeatingCompositionPlan p)
         {
-            int origin=16*p.FocalX, row=24*p.FocalY;
-            bool axial=p.WestY<p.EastY;
-            for (int y=10;y<H;y+=22)
+            var address=WorldMap.FromZoneID(p.ZoneID);
+            int worn=DepositAt(address.x,address.y,p.Seed);
+            LayCourses(p);
+            for(int y=0;y<Zone.Height;y++)
+            for(int x=0;x<Zone.Width;x++)road[y*Zone.Width+x]=p.IsRoad(x,y);
+            for(int i=0;i<p.RuinCount;i++)
+                EarthPath(p,i,(i+3-worn)%3);
+        }
+
+        void EarthPath(BeatingCompositionPlan p,int index,int use)
+        {
+            var room=p.GetRuin(index);
+            int cx=p.FocalX*16+8,cy=p.FocalY*24+12;
+            int dx=(room.X+room.Width/2)*16+8-cx,dy=(room.Y+room.Height/2)*24+12-cy;
+            int length=Max(Abs(dx),Abs(dy));
+            if(length==0)return;
+            bool east=Abs(dx)>Abs(dy);
+            int phase=N(41),width=use==0?15:use==1?10:6;
+            for(int s=0;s<=length;s++)
             {
-                for (int x=-N(47);x<W;x+=48)
+                int px=cx+dx*s/length,py=cy+dy*s/length;
+                double bend=Sin(.026*s+phase)+.45*Sin(.065*s+phase);
+                int axis=(int)(5*bend*Min(1,s*.023));
+                int half=width+(int)(2*Sin(.062*s)+2*Sin(.018*s+phase));
+                double pressure=(use==0?1:use==1?.89:.63)*(.88+.24*Sin(.025*s+phase));
+                int rut=5+(int)(1.5*Sin(.043*s+phase));
+                for(int v=-half-6;v<=half+6;v++)
                 {
-                    if (N(8)==0) continue;
-                    int v=N(12)+10;
-                    int gap=N(7);
-                    Stroke(x,y,48-gap,Shadow,v,Paving);
-                    Stroke(x+gap,y+1,47-gap,Glaze,v-2,Paving);
-                    Line(x,y+1,x,y+21-gap,Shadow,11,Paving);
-                    Line(x+1,y+1,x+1,y+21-gap,Glaze,9,Paving);
-                    if (N(4)==0) Line(x+35,y,x+47,y+8,Shadow,9,Paving);
+                    int x=px+(east?0:axis+v),y=py+(east?axis+v:0);
+                    if((uint)x>=W || (uint)y>=H || !road[y/24*Zone.Width+x/16])continue;
+                    int slot=(H-1-y)*W+x;
+                    if(ink[slot].a/32==Flags)continue;
+                    int edge=half-Abs(v)+N(4);
+                    int density=Clamp((int)((edge+4)*2*pressure),0,25);
+                    if(density==0)continue;
+                    int hue=0x6d6668;
+                    if(edge>4 && N(47)==0)hue=0x8c9192;
+                    else if(edge>1 && (s+phase+wind*v*5)%79<55 &&
+                        (use==0 ? Abs(Abs(v)-rut)<2 : Abs(v-3*wind)<2))
+                    {
+                        hue=0x5c5360;
+                        density=Clamp(density+6-N(8),1,26);
+                    }
+                    // At the meeting of two traces keep the worn center.
+                    if(ink[slot].a/32==Paving && (ink[slot].a&31)>density)continue;
+                    ink[slot]=Pigment(hue,density,Paving);
                 }
             }
-            // Keep the wall and flag geometry independent of lighting.
-            // A broad wash crosses the street before stone emerges.
-            Drift(origin-54,row+18,512,88,axial?-.33:.26,42,Red,Glaze,18);
-            Drift(origin+110,row-68,374,32,axial?-.33:.26,67,Red,Honey,14);
-            LayCourses(p);
         }
 
         BeatingForms court;

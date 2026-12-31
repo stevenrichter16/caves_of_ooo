@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class BeatingImprint : IDisposable
     {
         const int W=Zone.Width*16, H=Zone.Height*24;
-        const int Any=0, Track=1, Paving=2, Flags=3, Salt=4;
+        const int Any=0, Track=1, Paving=2, Flags=3, Salt=4, Oxide=5, UnderSand=7;
         // 0x808080 is neutral in FoliageWind. Keep headroom for real cues.
         const int Honey=0x89948f, Glaze=0x919ca4, Red=0x797078, Wine=0x66596a,
             Cool=0x71798b, Shadow=0x61617d, Bone=0x8995a1;
@@ -28,6 +28,7 @@ namespace CavesOfOoo.Rendering
         Texture2D plate;
         internal Texture2D Texture { get; private set; }
         internal byte Palette { get; private set; }
+        internal BeatingForms.WallWear Masonry { get; private set; }
         uint seed;
         int firstMember;
 
@@ -74,6 +75,11 @@ namespace CavesOfOoo.Rendering
         internal int RockAt(int x,int y) => variants[y*Zone.Width+x]&15;
         internal int BrushAt(int x,int y) => variants[y*Zone.Width+x]>>4;
 
+        // All fragments hanging from the same row agree about the way
+        // the cord fell, even if its middle has disappeared into fog.
+        int screen;
+        internal int ScreenAt(int y) => (screen+y/7)&3;
+
         // Use a matched pair of grain directions in the immutable style
         // field. A missing companion or unseen neighbor never changes the
         // drawing. A single rock can carry either face of the broken seam.
@@ -117,6 +123,7 @@ namespace CavesOfOoo.Rendering
         {
             Texture=null;
             Palette=0;
+            Masonry=BeatingForms.WallWear.Plain;
             Reflection=default;
             splitStrata=false;
             if (!FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone)) return;
@@ -137,7 +144,16 @@ namespace CavesOfOoo.Rendering
                 Formation.RuinField => 32, Formation.CaravanRoad => 40, _ => 0
             };
             var p=WorldMap.FromZoneID(plan.ZoneID);
+            // No stamp identity or inferred room contents. An exposed wall
+            // records the same local process as the ground around it.
+            Masonry=plan.Formation switch
+            {
+                Formation.SaltPan or Formation.BrineLens => BeatingForms.WallWear.Salt,
+                Formation.WindBarrens or Formation.DuneBelt => BeatingForms.WallWear.Scoured,
+                _ => BeatingForms.WallWear.Plain
+            };
             seed=Address(p.x,p.y,plan.Seed);
+            screen=(Palette>>3)+(int)((seed>>5)&3);
             firstMember=(int)((seed>>7)&7);
             splitStrata=plan.Formation==Formation.WindBarrens && BrokenStrata(p.x,p.y,plan.Seed);
             Distribute(seed);

@@ -179,16 +179,16 @@ namespace CavesOfOoo.Rendering
                 bool stair=layout.TryStair(x,y,out var foot);
                 if(Desert && entry.Value==UpperSupport.Solid)
                     surface.DesertFloor(zone,x,y);
-                if(!fromTileset && stair && foot.y>y)
-                    surface.FrontSteps(wood,brick,pale,0,CanCut(x-1,y),CanCut(x+1,y));
+                if((lip || !fromTileset) && stair && foot.y>y)
+                    surface.FrontSteps(wood,brick,pale,0,CanCut(x-1,y),CanCut(x+1,y),lip ? cutRock : -1);
                 Floor.Add((x,y),Frame());
                 if(CanCut(x,y))
                 {
                     int side=Front(x-1,y) ? 1 : -1;
                     var cut=new Painter(pixels,tiles.Count,frameHeight);
                     cut.CopyFace(surface);
-                    if (!fromTileset || !cut.TryPaintCutCheekFromTileset(atlas,side))
-                        cut.FrontSteps(wood,brick,pale,side,true,true);
+                    if (lip || !fromTileset || !cut.TryPaintCutCheekFromTileset(atlas,side))
+                        cut.FrontSteps(wood,brick,pale,side,true,true,lip ? cutRock : -1);
                     Cuts.Add((x,y),(x-side,Frame()));
                 }
                 if(stair && foot.y>y)

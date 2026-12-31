@@ -1734,10 +1734,17 @@ namespace CavesOfOoo.Rendering
                         if (_activeFog==_caveFog) _activeFog.ObserveCave(x,zoneY,flat);
                         else if (DrawingFlats)
                         {
+                            if ((!flat.LocalGround || cell.Objects.Count>=3 || flat.Owner?.HasTag("Crop")==true)
+                                && _beating.CropBed(zone,cell,flat,ref front,ref detail,ref canopyTint))
+                                bare=true;
                             _beating.Paint(zone,x,zoneY,flat,ref ground,ref front,ref baseTint,bare);
                             _beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
                             if (!detail && !flat.Remembered && cell.Objects.Count>=3 && Walker(flat.Owner))
                                 _beating.BeddingAtFeet(zone,cell,flat.Owner,ref detail,ref canopyTint);
+                            if (!detail && !flat.Remembered && ground is BeatingFloorTile &&
+                                (flat.Owner?.BlueprintName=="Sand" || Walker(flat.Owner)) &&
+                                _beating.SandAtFeet(zone,cell,ref detail,ref canopyTint))
+                                _flatPaintReceipts[zoneY*Zone.Width+x].NeutralDry=false;
                         }
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else

@@ -548,8 +548,18 @@ namespace CavesOfOoo.Rendering
         static bool IsGroundName(string name)
             => name == "Sand" || name == "SaltCrust" || name == "SandstoneFloor" || name == "RoadStone";
         internal static bool OrdinaryGround(Entity owner)
+            => PlainGround(owner,null);
+
+        // A prepared sand bed still has its original mineral substrate.
+        // Only the relief pass paints that substrate under the live soil.
+        internal static bool PreparedSand(Zone zone,Cell cell,Entity owner)
+            => owner.BlueprintName=="Sand" && owner.HasTag("Plantable") &&
+                CultivatedSoilPart.ExactBed(zone,cell) is { } bed &&
+                bed.ParentEntity==owner && PlainGround(owner,bed);
+
+        static bool PlainGround(Entity owner,CultivatedSoilPart bed)
         {
-            if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner) || !owner.HasTag("Terrain")
+            if (!PlainOwner(owner,out var render,out var physics) || HasForeignMeaning(owner,bed:bed) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || owner.HasTag("Vegetation")
                 || physics.Solid || !NoMaterialState(owner)) return false;
             if (render.RenderLayer != 0) return false;
@@ -600,7 +610,7 @@ namespace CavesOfOoo.Rendering
             }
             return true;
         }
-        static bool HasForeignMeaning(Entity owner,bool oilSlick=false)
+        static bool HasForeignMeaning(Entity owner,bool oilSlick=false,CultivatedSoilPart bed=null)
         {
             if (owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") ||
                 owner.HasTag("LanternGroundMarker")) return true;
@@ -622,6 +632,7 @@ namespace CavesOfOoo.Rendering
                         { Harvested:false, YieldBlueprint:"BrushKindling", YieldMin:1, YieldMax:1, YieldChance:100 })
                         return true;
                 }
+                else if (part is CultivatedSoilPart soil && soil==bed) continue;
                 else if (part is CropPart or FieldHarvestPart or CultivatedSoilPart or RepairablePart or DoorPart
                     or CampfirePart or TorchLightPart or AlchemyStillPart or SoddenPreparationPart
                     or ContainerPart or TriggerOnStepPart or GasPoolPart or FiniteLiquidFilmPart or BurnOffGasPart

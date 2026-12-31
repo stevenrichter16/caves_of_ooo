@@ -47,6 +47,14 @@ Shader "Hidden/CavesOfOoo/BeatingDaylight"
                 half salt=step(.27,here.r)*step(here.r,.48);
                 // Exposed sand and its adjoining solid share the rain grade.
                 half3 light=openLight(p,_OpenLight,_DesertSun.x,_DesertSun.y,salt,kind==7 ? 1.12 : kind==4 ? .58 : 0);
+                if(kind==4 || kind==3)
+                {
+                    // Catch a thin strip of the exposed cap, keeping the
+                    // face out of the direct beam at low angles.
+                    half top=1-smoothstep(3,9,fmod(p.y,24));
+                    half beam=top*_DesertSun.x*(1-_OpenLight.w)*(1-.78*_OpenLight.z);
+                    light+=half3(.172,.114,.038)*beam;
+                }
                 // Split off the neutral component so values above unity
                 // also work on eight-bit render targets.
                 half neutral=min(1,min(light.r,min(light.g,light.b)));

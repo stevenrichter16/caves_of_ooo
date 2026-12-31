@@ -74,6 +74,42 @@ public sealed partial class GroveDepthFilm
                    (s>0)==cutSouth || (se>0)==(cutEast || cutSouth)))
                     throw new InvalidDataException("Unexpected light in mask test "+state);
             }
+            // A long north-south return is one caster. A missing member
+            // must not leave the join, even if its previous art is cached.
+            using var casts=new StreamWriter(FileAt("wall-casts.tsv")) { AutoFlush=true };
+            casts.WriteLine("side\tstate\tcoveredRows\tlastFourRows\twrongSide");
+            foreach(int side in new[]{-1,1})
+            foreach(string state in new[]{"course","removed","hidden wall","hidden receiver","restored"})
+            {
+                // Suppress the airborne veil. Its lee is wind-driven and
+                // correctly changes on the side opposite the sun, too.
+                mat.SetVector("_DesertSun",new Vector4(1,side,1,63));
+                Array.Fill(cells,new Color32(0,0,0,255));
+                if(state=="hidden wall")cells[Address(2,2)].a=0;
+                if(state=="hidden receiver")cells[Address(2+side,2)].a=0;
+                var empty=Read(0);
+                for(int y=1;y<=3;y++)
+                    if(y!=2 || state!="removed")cells[Address(2,y)].g=4;
+                var built=Read(0);
+                bool Differs(int s,int y)
+                {
+                    int i=(height-1-y)*width+(s>0?52:27);
+                    return !built[i].Equals(empty[i]);
+                }
+                int rowsHit=0,gap=0,other=0;
+                for(int y=48;y<72;y++)
+                {
+                    if(Differs(-side,y))other++;
+                    if(!Differs(side,y))continue;
+                    rowsHit++;
+                    if(y>=68)gap++;
+                }
+                casts.WriteLine($"{side}\t{state}\t{rowsHit}\t{gap}\t{other}");
+                bool intact=state is "course" or "restored";
+                if(other!=0 || (intact ? rowsHit!=24 : gap!=0) ||
+                    state=="hidden receiver" && rowsHit!=0)
+                    throw new InvalidDataException("Unexpected wall shadow in "+state);
+            }
         }
         finally
         {

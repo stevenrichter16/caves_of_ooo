@@ -32,6 +32,12 @@ namespace CavesOfOoo.Tests
             Assert.AreNotEqual(0,BeatingForms.CutStone(8,18,material));
             Assert.AreNotEqual(0,BeatingForms.CutStone(14,26,material));
             Assert.Zero(BeatingForms.CutStone(14,32,material));
+            for(int x=4;x<=9;x+=5)
+            for(int y=6+6*(x/5);y<=16+6*(x/5);y++)
+                Assert.AreEqual(BeatingForms.StepInk(material,0),BeatingForms.CutStone(x,y,material),
+                    $"Missing joint at {x},{y}");
+            for(int x=5;x<=14;x++)
+                Assert.Less((BeatingForms.CutStone(x,23,material)>>8)&255,100,"Lost under the bank");
         }
 
         [TestCase("Overworld.19.14.0",42,21,41)]

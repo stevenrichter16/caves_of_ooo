@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
                     System.Array.Copy(pixels,original.start+j*Stride,pixels,start+j*Stride,W);
             }
 
-            internal void FrontSteps(bool timber,bool red,bool pale,int offset,bool left,bool right)
+            internal void FrontSteps(bool timber,bool red,bool pale,int offset,bool left,bool right,int ore=-1)
             {
                 int dark=timber ? 0x321e18 : red ? 0x58281c : pale ? 0x604425 : 0x69301f;
                 int joint=timber ? 0x583421 : red ? 0x7c3c28 : pale ? 0x826337 : 0x964925;
@@ -28,10 +28,25 @@ namespace CavesOfOoo.Rendering
                 int top=timber ? 0xbb8750 : red ? 0xd88050 : pale ? 0xd6b47b : 0xe6964d;
                 int light=timber ? 0xd6a663 : red ? 0xe69b63 : pale ? 0xe4ca93 : 0xf4af64;
                 int edge=timber ? 0xf2c980 : red ? 0xffc98a : pale ? 0xfde3a9 : 0xffdc86;
+                if(ore>=0)
+                {
+                    // The front flight and the side cut are the same
+                    // material. Keep a bright worn nose and a deep return.
+                    dark=BeatingForms.StepInk(ore,0);
+                    joint=BeatingForms.StepInk(ore,1);
+                    face=BeatingForms.StepInk(ore,3);
+                    top=BeatingForms.StepInk(ore,5);
+                    light=BeatingForms.StepInk(ore,7);
+                    edge=BeatingForms.StepInk(ore,9);
+                }
                 // The opening narrows into the cut. Shadow on the inside
                 // edges separates the treads from the shelf around them.
                 if(offset==0)
                 {
+                    // A desert top may already include an imported flight.
+                    // Clear its whole projection, including the rear tread.
+                    if(ore>=0)
+                        for(int j=0;j<27;j++)System.Array.Clear(pixels,start+j*Stride,W);
                     Fill(0,0,W,2,0x140f0e,73);
                     Fill(0,2,W,2,0x140f0e,142);
                 }
@@ -57,6 +72,7 @@ namespace CavesOfOoo.Rendering
                         }
                         else if(i==(step%2==0 ? -3 : 3) || step==0 && i==5)
                             c=j<=1 ? joint : j==2 ? light : face;
+                        if(ore>=0 && j==3 && side>1 && Abs(i+step%3-1)<4) c=edge;
                         if(side<0)
                         {
                             if(j>=4) continue;

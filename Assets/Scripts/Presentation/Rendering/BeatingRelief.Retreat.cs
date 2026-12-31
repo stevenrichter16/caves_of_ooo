@@ -115,7 +115,11 @@ namespace CavesOfOoo.Rendering
                 case "PaleSaltVein" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)==28:return Get(Seam+v%4);
                 case "Saltbriar" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(e,null,x,y)>=0:return Get(Briar+v%6);
                 case "Pillar" when r.RenderString=="I":return Get(Pillar);
-                case "Cactus" when r.RenderString=="t" && e.GetPart<PhysicsPart>().Solid:return Get(Cactus+v%6);
+                case "Cactus" when r is { RenderString:"t", RenderLayer:1, ColorString:"&g" } &&
+                    string.IsNullOrEmpty(r.Tile) && e.HasTag("Vegetation") && e.HasTag("Solid") &&
+                    e.GetPart<PhysicsPart>() is { Solid:true, Takeable:false } &&
+                    !e.HasPart<HarvestablePart>() && !e.HasPart<CropPart>() &&
+                    Disclosed(z,x,y,e):return Get(Cactus+v%6);
                 case "FrontierClothScreen" when r.RenderString=="#" && e.HasPart<ReclaimClothPart>():return Get(Rag);
                 case "CounterStoreChest" when r.RenderString=="=" && e.HasPart<LockPart>()
                     && e.GetPart<ContainerPart>() is ContainerPart chest:return Get(Strongbox+(chest.IsLocked?1:0));
@@ -154,37 +158,7 @@ namespace CavesOfOoo.Rendering
             for(int k=0;k<6;k++)
             {
                 Start(Cactus+k);Foot();
-                int x=6+k%3,t=k switch { 2=>10,3=>6,4=>8,5=>1,_=>2+k };
-                if(k is 2 or 4)
-                {
-                    Box(x-5,t+5,11,5,0x3c382c); Box(x-4,t+3,9,10,0x35392b);
-                    for(int j=-3;j<=3;j+=2)
-                    {
-                        int y=t+2+System.Math.Abs(j);
-                        Box(x+j,y,2,20-y,j<0?0x9b9a47:0x657139);
-                        Box(x+j+1,y+1,1,19-y,0x414b2f);
-                        Dot(x+j,y-1,0xe6cf75); Dot(x+j+1,y+2,0xb28d45);
-                    }
-                    Bar(x-2,t+1,4,0xc34d2e);Bar(x-2,t,2,0xffad57);
-                    Bar(x-3,20,8,Umber);
-                    continue;
-                }
-                Box(x-2,t+1,5,20-t,0x38352e);Bar(x-1,t,3,0x494029);
-                Box(x-1,t+1,3,18-t,0x536535);Box(x-1,t+1,1,16-t,0xa7aa50);
-                for(int i=0;i<2;i++)
-                {
-                    if(k%3==i)continue;
-                    int side=i==0?-1:1, tip=x+5*side;
-                    int elbow=12+(i*3+k)%5,baseY=elbow-4-(k+i)%3;
-                    Box(tip-1,baseY,3,elbow-baseY+2,0x38352e);
-                    Box(i==0?tip:x+1,elbow-1,5,3,0x38352e);
-                    Box(tip-1,baseY+1,2,elbow-baseY,0x79833e);
-                    Bar(i==0?tip:x+1,elbow-1,5,0x737735);Dot(tip-1,baseY,0xc7bf68);
-                    Dot(tip+side,baseY+2,Straw);
-                }
-                for(int j=t+2;j<18;j+=4){Dot(x+1,j,0xbda45b);Dot(x-2,j+2,Straw);}
-                if(k is 1 or 4){Bar(x-2,t-1,4,0xa83e2b);Bar(x-1,t-2,2,0xff9460);}
-                Bar(x-3,20,4,Umber);Dot(x+2,20,Terra);Dot(x-2,19,Honey);
+                Forms.SpineField(k);Stamp();
             }
             for(int k=0;k<4;k++)
             {

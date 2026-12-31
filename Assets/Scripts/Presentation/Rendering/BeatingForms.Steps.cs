@@ -14,6 +14,8 @@ namespace CavesOfOoo.Rendering
             { 0x391b30,0x562432,0x802a3c,0xa63737,0xc7593c,0xe67e4b,0xf69256,0xffbe7a,0xffdb93,0xffebbd }
         };
 
+        internal static int StepInk(int ore,int index) => Riser[ore,index];
+
         internal static int CutStone(int x,int y,int ore)
         {
             int step=Math.Min(2,x/5), u=x-5*step;
@@ -36,17 +38,23 @@ namespace CavesOfOoo.Rendering
             {
                 // Unbroken nose, recessed riser, a pale inset from long use.
                 // One rear corner is always caught by the next cut.
-                c=v switch { 0=>9,1=>8,2=>8,11=>8,12=>9,13=>1,_=>7 };
+                c=v switch { 0=>9,1=>9,2=>8,11=>7,12=>8,13=>0,_=>6 };
                 if(v is >=1 and <=11)
                 {
                     if(u==0)c=v==1 ? 8 : 9;
-                    if(u==1 && v>=6)c=8;
-                    if(u==4 && step!=2)c=v>=5 ? 2 : 4;
+                    if(u==1 && v>=6)c=7;
+                    if(u==4 && step!=2)c=v>=5 ? 1 : 3;
                     if(u==3 && v==clasp+5)c=6;
                 }
-                if(step>0 && u==0 && v>6)c=v==13 ? 0 : 1;
                 if(u==clasp && v==12)c=6;
             }
+            // At a side cut the upper bank hides the back of the stairs.
+            // Separate all three runs inside the *lower* 24 pixels. The
+            // vertical joints continue through the shaded part of each riser.
+            if((u==4 && step<2) || x==15) c=0;
+            else if(y==23 && step>0) c=1;
+            else if(y==22 && step>0) c=7;
+            else if(u==0 && v>=1 && v<=10) c=8;
             return Riser[ore,c];
         }
     }

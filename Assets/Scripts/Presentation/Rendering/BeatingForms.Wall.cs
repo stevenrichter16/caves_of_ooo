@@ -6,6 +6,128 @@ namespace CavesOfOoo.Rendering
             DustFace=0x934440, Pressed=0x753643, JointLight=0xf2b77d,
             CutFace=0xae6151, EdgeShade=0x5a2f41;
 
+        internal enum WallWear { Plain, Salt, Scoured }
+
+        // The dry line of old salt runs up the joints. Inland a drift
+        // rests against the foot. Never change the silhouette of the wall.
+        internal void ExposedWall(int mask,int v,WallWear wear)
+        {
+            Ashlar(mask,v&3,false);
+            bool side=(mask&4)!=0;
+            int start=(mask&8)!=0?0:2, end=(mask&2)!=0?16:14;
+            if(wear==WallWear.Salt)
+            {
+                for(int i=0;i<Pixels.Length;i++)
+                    Pixels[i]=Pixels[i] switch
+                    {
+                        Render=>0xe9c096, Adobe=>0xd6a483, JointLight=>0xf5d3a6,
+                        Bleach=>0xffebc4, DryFace=>0xaf786a, DustFace=>0x955f58,
+                        CutFace=>0xb18275, _=>Pixels[i]
+                    };
+                if(side)
+                {
+                    int seam=6+4*v;
+                    Row(2,seam+1,11,0xffedc6);
+                    if(v>=2)return;
+                    Row(3,seam+2,6,0xf9dbb7);
+                    Rect(2,seam-1,2,3,0xf9dbb7);
+                    P(4,seam-2,0xffedc6);P(12,seam-1,0xe2bbb3);
+                    return;
+                }
+                for(int x=start;x<end;x++)
+                {
+                    int u=v*16+x;
+                    int height=u<29 ? (u+4)/9 : (67-u)/10;
+                    if(height==0 || u is 38 or 39)continue;
+                    Rect(x,20-height,1,height,0xc9917c);
+                    P(x,20-height,u<17 || u>42 ? 0xd5aa91 : 0xf4dbb4);
+                }
+                if(v==1)
+                {
+                    Row(3,17,6,0xe9cfad);Rect(5,16,2,3,0xf7d7b2);
+                    P(6,15,0xe2bbb3);P(8,19,0xd69982);
+                }
+            }
+            else if(wear==WallWear.Scoured)
+            {
+                // A few undercut edges on the windward cap. Keep the
+                // returns in large pieces and the mortar readable.
+                if(side)
+                {
+                    int seam=6+4*(v&3);
+                    Row(2,seam,4,0xb47355);
+                    Row(3,seam+1,4,0xe2a16d);
+                    if((v&3)==1)
+                    {
+                        Row(3,seam+2,3,JointLight);P(6,seam+2,Bleach);
+                        P(2,seam+3,JointLight);P(10,seam-1,0xb47355);
+                    }
+                    return;
+                }
+                if((v&3)==1)
+                {
+                    Row(4,9,3,CutFace);P(5,8,Baked);
+                    Row(6,8,2,JointLight);P(9,7,JointLight);
+                }
+                Row(start,21,end-start,0x823f3c);
+                if((mask&10)==0)return; // Keep the full end of a door jamb.
+                for(int x=0;x<16;x++)
+                {
+                    int u=v*16+x;
+                    int h=DriftHeight(u,mask);
+                    if(h==0)continue;
+                    int top=24-h;
+                    P(x,top-1,0x693b39);
+                    for(int y=top;y<24;y++)P(x,y,DriftInk(u,y-top));
+                    if(u is 6 or 12 or 25 or 26 or 48 or 59 or 85 or 96 or 111)
+                        P(x,top-2,0xd89768);
+                }
+            }
+        }
+
+        // One irregular slip face, with a shorter pocket at the other end
+        // of the course. The wind flattens the long tail. End the drawing
+        // inside each disclosed return, even if a single block survives.
+        internal static int DriftHeight(int u,int mask)
+        {
+            int h=u switch
+            {
+                <3=>0, <7=>1, <10=>2, <12=>3, <14=>4, <16=>6,
+                <19=>8, <24=>9, <29=>8, <32=>7, <39=>6, <44=>5,
+                <48=>4, <55=>3, <60=>2, <66=>1, <82=>0,
+                <87=>1, <95=>2, <99=>3, <103=>4, <109=>3,
+                <114=>2, <123=>1, _=>0
+            };
+            int x=u&15;
+            if((mask&8)==0)h=System.Math.Min(h,Falloff(x));
+            if((mask&2)==0)h=System.Math.Min(h,Falloff(15-x));
+            return h;
+
+            static int Falloff(int distance)=>distance switch
+            {
+                0=>0,<4=>1,<6=>2,<8=>3,8=>4,9=>5,<12=>6,12=>7,13=>8,_=>9
+            };
+        }
+
+        // The light rolls off across the crest. A short, steeper slip
+        // face turned away from the light meets the flatter blown tongue.
+        internal static int DriftInk(int u,int depth)
+        {
+            if(depth==0 && (u is >=16 and <=23 or 26 or 32 or 33 or 99 or 100))
+                return 0xffda9c;
+            if(depth<=1 && u is >=13 and <=42 or >=95 and <=105)return 0xf5bd7f;
+            if(u>=66)return depth>2 && u>100 ? 0xbe714f : u<89 ? 0xc97e52 : 0xdf985c;
+            if(depth==0 && u is 10 or 11 or 12 or 46 or 47 or 48 or 49 or 55)return 0xefb372;
+            if(u<20+depth && u<36)
+            {
+                if(u is >=14 and <=17 && depth==4)return 0xd08051;
+                return u<13+depth ? 0xb2684c : 0xd78a55;
+            }
+            if(u+depth is >=37 and <=41 && depth is 3 or 4)return 0xf4b979;
+            if(u>=48)return u+depth>56 ? 0xc57e58 : 0xdf995c;
+            return depth<5 ? 0xe9a36a : 0xde9562;
+        }
+
         // Original wall footprint, with the top running into the next
         // disclosed member. The broad return is an exposed bed of stone,
         // never a run of fronts (which reads as stairs from the south).

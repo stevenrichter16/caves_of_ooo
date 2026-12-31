@@ -19,8 +19,8 @@ half3 openLight(float2 p,float4 sky,float rake,float side,half salt,half relief)
     half night=sky.w;
     half day=1-night;
     half east=smoothstep(-.6,.55,side);
-    half3 noon=half3(.21,.235,.24);
-    half3 dawn=lerp(half3(.43,.044,-.122),half3(.406,.20,-.01),east);
+    half3 noon=half3(.22,.24,.24);
+    half3 dawn=lerp(half3(.52,.13,-.084),half3(.428,.23,.017),east);
     half3 hot=lerp(noon,dawn,rake);
     half3 cool=lerp(half3(.224,.20,.036),half3(.255,.225,.115),wet);
     // Edges of thin cloud pass over wind-packed mineral shelves. Keep
@@ -32,8 +32,16 @@ half3 openLight(float2 p,float4 sky,float rake,float side,half salt,half relief)
     // Low sun reaches a few exposed facets first. The shaded bed
     // reflects cool sky in the east and rose clay at the western end.
     half first=rake*day*(1-.65*wet);
-    half3 horizon=lerp(half3(.083,-.175,.028),half3(-.292,-.128,.151),east);
-    half3 low=first*(horizon+gap*half3(.139,.044,-.038));
+    half3 horizon=lerp(half3(-.16,-.194,.136),half3(-.56,-.24,.216),east);
+    // A cool morning opens in comparatively narrow slits. The returning
+    // light spreads farther across the lee at sunset. Keep the high salt
+    // and a real stair distinct through both extremes.
+    half opening=smoothstep(.485h,.64h,field+.087h*fringe);
+    half3 rakeLight=lerp(half3(.348,-.047,-.16)*gap,
+                         half3(.398,.204,.002)*opening,east);
+    half3 low=first*(horizon+rakeLight)*(.99-.47*salt);
+    low+=first*relief*(.27+.38*opening)*half3(.233,.113,-.05);
+    sun*=1-.22*first*east;
     half3 skyBlue=moon*half3(.06,.25,.32);
     half3 twilight=night*(.09+.14*overcast)*half3(.95,.82,.53);
     return clamp(1+low+hot*sun+skyBlue-cool*cloud-wetStone*half3(1,.95,.63)-twilight,.35,1.64);

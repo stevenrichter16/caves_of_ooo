@@ -188,6 +188,14 @@ namespace CavesOfOoo.Rendering
                             if(t==14 || t==0) c=ink;
                             if(t==13 || t==2) c=0xf3ac58;
                             if(t==12 || t==1) c=water ? 0xe0502e : 0x4d9c91;
+                            // The doubled linen edge holds the sail against
+                            // the dark opening. Leave actual tears open.
+                            if(pose>=0 && water)
+                            {
+                                if(t==2) c=0xffe9aa;
+                                if(t==1) c=x%6==3 ? 0xffce83 : 0xc5684a;
+                                if(t==13 && (x<13 || x>33)) c=0xffdb8a;
+                            }
                             if(t>3 && t<11 && Math.Abs((x+1)%8-4)+Math.Abs(t-7)==3) c=0xffdc85;
                             if(wear>0 && x==19 && t<=8) c=0x652627;
                         }
