@@ -1,0 +1,49 @@
+take	scene	frame	command	tick	x	y	level	health	before	after
+fog	north	0	-	4310	47	8	Ground	40	numbers=0	numbers=0
+fog	north	146	a	4410	56	9	Upper	33	numbers=0	numbers=2
+fog	ties	0	-	4310	47	13	Ground	33	hp=8 tile=Peat Works 6978	hp=8 tile=Peat Works 6978
+fog	ties	34	b	4310	47	13	Ground	33	hp=7 tile=Peat Works 6978	hp=7 tile=Peat Works 6982
+fog	ties	74	f	4310	47	13	Ground	33	hp=7 tile=Peat Works 6982	hp=7 tile=Peat Works 6982
+fog	ties	106	b	4310	47	13	Ground	33	hp=6 tile=Peat Works 6982	hp=6 tile=Peat Works 6986
+fog	ties	146	f	4310	47	13	Ground	33	hp=6 tile=Peat Works 6986	hp=6 tile=Peat Works 6986
+fog	brined	0	-	6040	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+fog	brined	42	.	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+fog	brined	69	f	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+fog	rising	0	-	11950	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+fog	rising	42	.	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+fog	rising	69	f	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+fog	rush	0	-	4310	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1
+fog	rush	42	D	4320	24	14	Ground	33	shade=0 covered=True water=1	shade=16 covered=True water=1
+fog	rush	96	U	4330	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1
+scene	north	0	-	4310	47	8	Ground	40	numbers=0	numbers=0
+scene	north	146	a	4410	56	9	Upper	33	numbers=0	numbers=2
+scene	ties	0	-	4310	47	13	Ground	33	hp=8 tile=Peat Works 6978	hp=8 tile=Peat Works 6978
+scene	ties	34	b	4310	47	13	Ground	33	hp=7 tile=Peat Works 6978	hp=7 tile=Peat Works 6982
+scene	ties	74	f	4310	47	13	Ground	33	hp=7 tile=Peat Works 6982	hp=7 tile=Peat Works 6982
+scene	ties	106	b	4310	47	13	Ground	33	hp=6 tile=Peat Works 6982	hp=6 tile=Peat Works 6986
+scene	ties	146	f	4310	47	13	Ground	33	hp=6 tile=Peat Works 6986	hp=6 tile=Peat Works 6986
+scene	brined	0	-	6040	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+scene	brined	42	.	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+scene	brined	69	f	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+scene	rising	0	-	11950	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+scene	rising	42	.	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+scene	rising	69	f	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+scene	rush	0	-	4310	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1
+scene	rush	42	D	4320	24	14	Ground	33	shade=0 covered=True water=1	shade=16 covered=True water=1
+scene	rush	96	U	4330	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1
+movie	north	0	-	4310	47	8	Ground	40	numbers=0	numbers=0
+movie	north	365	a	4410	56	9	Upper	33	numbers=0	numbers=2
+movie	ties	0	-	4310	47	13	Ground	33	hp=8 tile=Peat Works 6978	hp=8 tile=Peat Works 6978
+movie	ties	85	b	4310	47	13	Ground	33	hp=7 tile=Peat Works 6978	hp=7 tile=Peat Works 6982
+movie	ties	185	f	4310	47	13	Ground	33	hp=7 tile=Peat Works 6982	hp=7 tile=Peat Works 6982
+movie	ties	265	b	4310	47	13	Ground	33	hp=6 tile=Peat Works 6982	hp=6 tile=Peat Works 6986
+movie	ties	365	f	4310	47	13	Ground	33	hp=6 tile=Peat Works 6986	hp=6 tile=Peat Works 6986
+movie	brined	0	-	6040	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+movie	brined	105	.	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+movie	brined	173	f	6050	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+movie	rising	0	-	11950	48	10	Ground	33	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=11 deck=RGBA(0.655, 0.704, 0.799, 1.000)
+movie	rising	105	.	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.655, 0.704, 0.799, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+movie	rising	173	f	11960	48	10	Ground	33	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)	liquid=3 light=10 deck=RGBA(0.680, 0.724, 0.812, 1.000)
+movie	rush	0	-	4310	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1
+movie	rush	105	D	4320	24	14	Ground	33	shade=0 covered=True water=1	shade=16 covered=True water=1
+movie	rush	240	U	4330	24	13	Ground	33	shade=16 covered=False water=1	shade=16 covered=False water=1

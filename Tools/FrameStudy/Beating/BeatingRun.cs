@@ -150,20 +150,37 @@ public sealed partial class FrameStudy
         if(BeatingRun.Block) throw new InvalidOperationException("Do not benchmark the block-in.");
         File.WriteAllText(Path.Combine(destination,"seed.txt"),BeatingRun.Seed.ToString(CultureInfo.InvariantCulture));
         if(BeatingRun.Design)File.WriteAllText(Path.Combine(destination,"design.txt"),BeatingRun.DesignMark);
+        File.AppendAllText(Path.Combine(destination,"system.txt"),"cacheTrace=1\nentryClock=isolated\n");
         using var trace = new StreamWriter(Path.Combine(destination,"marks.tsv")) { AutoFlush=true };
+        using var entries = new StreamWriter(Path.Combine(destination,"entries.tsv")) { AutoFlush=true };
+        entries.WriteLine("route\tzone\tcache");
+        var zones=(OverworldZoneManager)input.ZoneManager;
         foreach(var t in BeatingRun.Takes())
         {
             if(t.Keys.Length==0) throw new ArgumentException("Timing needs movement");
-            // Record from the Update before GetZone until the two following
-            // Update samples. The first row includes cold generation and paint.
+            // The two Update samples start before GetZone. Earlier takes or
+            // another zone can have populated this cache in the same world.
+            string address="Overworld."+t.Address;
+            // Study exports its CSV synchronously. Let Update consume that
+            // interval with the sampler disarmed, even on the first route.
+            // Resetting just the clock here would measure a partial frame.
+            long ready = System.Diagnostics.Stopwatch.GetTimestamp();
+            yield return null;
+            if (previous <= ready || phase != null)
+                throw new InvalidOperationException("Entry must start on a fresh Update");
             n=0;
             phase=t.Name+"-entry";
+            bool cached=zones.CachedZones.TryGetValue(address,out var prior);
             Enter(t.Address,t.X,t.Y,t.Tick);
             BeatingRun.Synchronize(input);
             yield return null;
             yield return null;
             phase=null;
             WriteStudy(t.Name+"-entry");
+            if (!zones.CachedZones.TryGetValue(address,out var entered) ||
+                !ReferenceEquals(entered,input.CurrentZone) || (cached && !ReferenceEquals(prior,entered)))
+                throw new InvalidOperationException("Unconfirmed zone cache state for "+t.Name);
+            entries.WriteLine(t.Name+"\t"+address+"\t"+(cached?"hit":"miss"));
             if(BeatingRun.Design)GroveDepthFilm.VerifyArtView(input.CurrentZone,t.Name);
             trace.WriteLine(t.Name+"\t"+BeatingRun.CameraMark(input));
             yield return Study(t.Name+"-idle",3);

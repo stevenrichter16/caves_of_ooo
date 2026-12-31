@@ -235,7 +235,7 @@ namespace CavesOfOoo.Core
             label = char.ToUpperInvariant(label[0]) + label.Substring(1);
             AsciiFxBus.EmitStatusText(zone ?? owner.SpatialZone, owner, label,
                 effect.IsOfType(Effect.TYPE_NEGATIVE) ? "&R" : "&C",
-                effect is WetEffect or LiquidCoveredEffect { LiquidId: "brine" or "water" });
+                effect is WetEffect or LiquidCoveredEffect { LiquidId: "brine" or "water" or "bog-mire" });
         }
 
         /// <summary>

@@ -15,12 +15,122 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(Salt+16*band+mask,mask);
                         Basin(mask,band,true);
+                        int floor=MineralBed+16*band+mask;
+                        int turf=mask%MeadowCount;
+                        Start(floor,turf);
+                        Grass(turf);
+                        Start(floor,mask);
+                        if (band==2) Basin(mask,band,true);
+                        else
+                        {
+                            groundMask=1;
+                            FenSaltHollow(mask,band);
+                            groundMask=0;
+                            int exposed=band==0 ? DrySalt : band==1 ? LastBrine : DampSalt;
+                            Start(exposed+mask,mask);
+                            FenSaltHollow(mask,band);
+                        }
                         Start(Bog+16*band+mask,mask);
                         Basin(mask,band,false);
                     }
                     Start(Elbow+mask,mask);
                     Copper(mask);
                 }
+            }
+
+            // A cracked clay patch, open to the turf on two sides. A last
+            // flask settles in the hollow. Surface film alone leaves just
+            // a few damp grains. Both layers use the exact same contour.
+            void FenSaltHollow(int mask,int band)
+            {
+                bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
+                int mud=dusk ? 0x302e41 : 0x503f43;
+                int clay=dusk ? 0x464157 : 0x695556;
+                int damp=dusk ? 0x1f2e38 : 0x2a3734;
+                int gray=dusk ? 0x60647a : 0x85836b;
+                int flake=dusk ? 0x9398aa : 0xd9ce9f;
+                int crack=dusk ? 0x181a29 : 0x2b2229;
+                for(int y=0;y<H;y++)
+                {
+                    int end=System.Math.Min(n?24:y-2,s?24:21-y);
+                    if (end<0) continue;
+                    int hollow=end==0?4:end==1?2:end==2?1:0;
+                    int left=2+hollow+(y>=5 && y<=8 ? -1 : y>=13 && y<=16 ? 1 : 0);
+                    int right=13-hollow-(y>=7 && y<=11 ? 2 : y>=14 && y<=18 ? -1 : 0);
+                    for(int x=0;x<W;x++)
+                    {
+                        int depth=System.Math.Min(end,System.Math.Min(x-left,right-x));
+                        int mouth=System.Math.Min(y-7,16-y);
+                        if (w) depth=System.Math.Max(depth,System.Math.Min(8-x,mouth));
+                        if (e) depth=System.Math.Max(depth,System.Math.Min(x-8,mouth));
+                        if (depth<0) continue;
+                        Dot(x,y,depth==0 ? damp : depth==1 || N(7)==0 ? clay : mud);
+                    }
+                }
+
+                // Fan a few angular scales out from the old high line.
+                if (!w)
+                {
+                    Span(2,5,3,gray); Span(2,6,2,flake); Dot(1,8,gray);
+                    Span(3,14,2,gray); Dot(2,15,flake); Dot(4,18,gray);
+                }
+                if (!e)
+                {
+                    Span(11,9,2,gray); Dot(11,10,flake);
+                    Span(12,16,3,gray); Span(11,17,3,flake); Dot(13,18,gray);
+                }
+                Stroke(6,5,8,8,crack); Stroke(8,8,6,13,crack);
+                Stroke(8,8,10,7,crack); Stroke(6,13,4,12,crack);
+                Stroke(6,13,9,16,crack); Stroke(9,16,7,19,crack);
+                Dot(7,10,clay); Span(9,15,2,clay);
+
+                if (band==3)
+                {
+                    int film=dusk ? 0x406289 : 0x4c7a8a;
+                    Span(4,8,2,film); Dot(7,15,film); Span(9,11,2,film);
+                    Dot(10,11,dusk?0x7598ad:0x8eb9bc);
+                }
+                if (band!=1) return;
+                int deep=dusk ? 0x132d47 : 0x233f59;
+                int pool=dusk ? 0x316d91 : 0x437e9c;
+                int sky=dusk ? 0x8fc9dc : 0xb7dedd;
+                // The last water settles into an oblique fissure. Leave a
+                // broken horizontal glint by either boot and a pixel of
+                // grass between unconnected beds.
+                Span(8,9,4,deep);
+                Span(7,10,6,pool);
+                Span(5,11,9,pool);
+                Span(4,12,11,deep);
+                Span(3,13,10,pool);
+                Span(2,14,8,pool);
+                Span(1,15,8,deep);
+                Span(1,16,6,pool);
+                Span(2,17,3,deep);
+                Span(11,11,4,sky);
+                Span(8,12,3,pool);
+                Span(5,13,4,sky);
+                Dot(9,13,deep);
+                Span(3,15,3,pool);
+                Span(1,16,4,sky);
+                // The sleeves can hide both glints. Carry the fissure
+                // into a shallow lip below the coat on the same bed.
+                Span(2,17,5,pool);
+                Span(3,18,4,deep);
+                Span(3,19,3,pool);
+                Span(1,20,6,deep);
+                Span(1,21,7,pool);
+                Span(2,22,5,deep);
+                Span(1,21,4,sky);
+                Span(5,20,2,pool);
+                Dot(3,22,pool);
+                // The dipping flask covers that lip. Let a narrower
+                // run of the same crack catch light by the other heel.
+                Span(7,20,3,deep);
+                Span(9,19,4,deep);
+                Span(10,20,4,pool);
+                Span(11,21,3,deep);
+                Span(12,20,3,sky);
+                Dot(13,19,pool);
             }
 
             // Mineral traces distinguish the brine and peat. Keep the same

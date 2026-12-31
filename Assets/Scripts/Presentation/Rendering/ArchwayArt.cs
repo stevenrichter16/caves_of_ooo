@@ -67,6 +67,28 @@ namespace CavesOfOoo.Rendering
             bool forest=zone.HasSkycup && FormationSelector.ForStump(StumpBand.Summit,zone.ZoneID)==Formation.RimForest;
             bool buttress=zone.HasHeartwood && FormationSelector.ForStump(StumpBand.Slopes,zone.ZoneID)==Formation.ButtressRidge;
             bool wood=zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill || zone.HasGreenfold || farm || crossing || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard;
+            bool fen=(peat||copse) && Style==PlatformArtMode.Original && PeatWorksRelief.OpenFen(zone);
+            var rack=(x:-1,y:-1);
+            if(fen && peat)
+                foreach(var support in layout.Supports)
+                {
+                    var pos=support.Key;
+                    var grass=zone.GetCell(pos.x,pos.y).Objects;
+                    if(grass.Count==0 || grass[0].GetIntProperty(Zone.DryingMat)!=8) continue;
+                    rack=pos;
+                    break;
+                }
+            int copseRamp=-1;
+            if (fen && copse)
+                foreach (var support in layout.Supports)
+                {
+                    var (cx,cy)=support.Key;
+                    if (layout.TryStair(cx,cy,out var bottom) && bottom.y>cy)
+                    {
+                        copseRamp=cx;
+                        break;
+                    }
+                }
             bool brick=zone.HasPortico || zone.HasWaystation;
             Desert=Style==PlatformArtMode.Original && (zone.HasDunePass || zone.HasFirebreak || salt || brick)
                 && FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone);
@@ -124,13 +146,19 @@ namespace CavesOfOoo.Rendering
                 else if(style!=0) surface.DrawHolloway(layout,x,y,style);
                 else if (fromTileset)
                 {
+                    if (fen && entry.Value==UpperSupport.Solid)
+                        surface.MossShelf(layout,x,y,copse,rack);
                     if (materials!=null && entry.Value==UpperSupport.Solid)
                         surface.DressBank(materials,bank,surfaces[(x,y)],layout,x,y);
                     if (peat)
                     {
                         var grass=zone.GetCell(x,y).Objects;
                         int mat=grass.Count>0 ? grass[0].GetIntProperty(Zone.DryingMat) : 0;
-                        if (mat>0) surface.DryingReeds(mat);
+                        if (mat>0)
+                        {
+                            if (fen) surface.DryingPlace(mat);
+                            else surface.DryingReeds(mat);
+                        }
                     }
                 }
                 else if(zone.HasMossreach && entry.Value==UpperSupport.Span) surface.CopseBoards(layout,x,y);
@@ -164,7 +192,7 @@ namespace CavesOfOoo.Rendering
                 else if(copse)
                 {
                     if(zone.IsCopseKnoll(x,y)) surface.DrawPeatRim(layout,x,y,true);
-                    else surface.CopseBoards(layout,x,y);
+                    else surface.CopseBoards(layout,x,y,copseRamp);
                 }
                 else if(peat)
                 {
@@ -189,6 +217,7 @@ namespace CavesOfOoo.Rendering
                     cut.CopyFace(surface);
                     if (lip || !fromTileset || !cut.TryPaintCutCheekFromTileset(atlas,side))
                         cut.FrontSteps(wood,brick,pale,side,true,true,lip ? cutRock : -1);
+                    else if (fen) cut.BogCheek(side);
                     Cuts.Add((x,y),(x-side,Frame()));
                 }
                 if(stair && foot.y>y)
@@ -204,6 +233,7 @@ namespace CavesOfOoo.Rendering
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
                     if(lip && foot.y==y) steps.CutFlight(foot.x<x,false,cutRock);
+                    else if(fen && foot.y==y) steps.FenFlight(foot.x<x);
                     else if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
                     else if(zone.HasStoneYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
@@ -212,7 +242,7 @@ namespace CavesOfOoo.Rendering
                     else if(salt || zone.HasSuncut || zone.HasSprayfall || zone.HasHeartwood || zone.HasSkycup) steps.SaltSteps(foot.y==y,foot.x<x);
                     else if((zone.HasGreenfold || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard) && foot.y==y) steps.TimberFlight(foot.x<x);
                     else if(zone.HasGreenfold || farm || peat || copse || zone.HasMossreach || zone.HasSporewalk || zone.HasSpringwell || zone.HasHeadgate || zone.HasMeadowBank || zone.HasFallowBank || zone.HasRushPier || zone.HasWillowbank || zone.HasLoamyard) steps.FieldSteps(foot.y==y);
-                    else if(crossing) steps.TimberFlight(foot.x<x);
+                    else if(crossing) steps.FenFlight(foot.x<x);
                     else steps.Steps();
                     Floor.Add(foot,Frame());
                 }
@@ -335,7 +365,9 @@ namespace CavesOfOoo.Rendering
                 rushBaskets=new Tile[2];
                 for(int i=0;i<2;i++)
                 {
-                    new Painter(pixels,tiles.Count,frameHeight).RushBasket(i==1);
+                    var carrier=new Painter(pixels,tiles.Count,frameHeight);
+                    carrier.RushBasket(i==1);
+                    if (fen && peat) carrier.MatBasket(i==1);
                     rushBaskets[i]=Frame();
                 }
             }

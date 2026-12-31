@@ -459,6 +459,23 @@ namespace CavesOfOoo.Rendering
                 || BoardCover(selected.Owner) && Placed(zone, cell, selected.Owner) && VisiblePhysicalOwner(selected.Owner));
         }
 
+        // In the wild the common two-owner cell has just one visible
+        // backdrop, selected by the ordinary glyph resolver, and a native
+        // pool. The pool rules out a second ground material. Join it to
+        // the current four disclosed neighbours just like the full path.
+        internal bool TryPaintPool(Zone zone,int x,int y,Entity owner,out Tile tile)
+        {
+            tile=null;
+            if (fenGround==null || !ReadyCell(zone,x,y,out var cell) ||
+                cell.SpatialOwners!=null || cell.SpatialAnchors!=null ||
+                cell.Objects.Count!=2 || cell.Objects[1]!=owner ||
+                !PlainMire(owner,zone.TileState.Get(x,y),out _,out _)) return false;
+            var grass=cell.Objects[0];
+            if (!PlainGrass(grass) || !Placed(zone,cell,grass)) return false;
+            tile=MireTile(zone,x,y,owner);
+            return tile!=null;
+        }
+
         static bool MireAt(Zone zone, int x, int y)
         {
             var cell = zone.GetCell(x, y);
@@ -483,8 +500,103 @@ namespace CavesOfOoo.Rendering
             => (owner?.BlueprintName == "Duckboard" || owner?.BlueprintName == "Reeds" || owner?.BlueprintName == "PeatBank")
                 && ForegroundFrame(owner, null, x, y) >= 0;
 
+        // Most of a visible fen is one standing floor with or without
+        // a second pool. Read the current owners even if neither square
+        // was dirtied. A tie goes to the last object, as in VisibleOwner.
+        // None of these part types has a changing tint in NeedsRender.
+        internal static bool StillFenOwner(Cell cell,out Entity result)
+        {
+            result=null;
+            var objects=cell.Objects;
+            if (cell.SpatialOwners!=null || cell.SpatialAnchors!=null || objects.Count is not (1 or 2))
+                return false;
+            var grass=objects[0];
+            var floor=grass.Parts;
+            if (grass.BlueprintName!="Grass" || floor.Count!=3 ||
+                floor[0] is not RenderPart { Visible:true } a ||
+                floor[1] is not PhysicsPart { Takeable:false } || floor[2] is not ExaminablePart ||
+                grass.HasTag("Item") || grass.HasTag("Corpse")) return false;
+            if (objects.Count==2)
+            {
+                var pool=objects[1];
+                var body=pool.Parts;
+                if (pool.BlueprintName!="MirePool" || body.Count!=9 ||
+                    body[0] is not RenderPart { Visible:true } b ||
+                    body[1] is not PhysicsPart { Takeable:false } ||
+                    body[2] is not ExaminablePart || body[3] is not MaterialPart ||
+                    body[4] is not LiquidPoolPart || body[5] is not ThermalPart ||
+                    body[6] is not TileStateSourcePart || body[7] is not DestructiblePart ||
+                    body[8] is not BurnOffGasPart || pool.HasTag("Item") || pool.HasTag("Corpse")) return false;
+                if (b.RenderLayer>=a.RenderLayer) { result=pool; return true; }
+            }
+            result=grass;
+            return true;
+        }
+
+        // A plain unobstructed mire with liquid above freezing always
+        // takes rain as water and can bubble. Reread the live parts proven
+        // by StillFenOwner on each observation. A different order, cover,
+        // footprint, actor or effect falls through to each system's full
+        // rules (in particular ice can still take rain).
+        internal static bool OpenWater(Zone zone, Cell cell)
+        {
+            if (cell.Objects.Count!=2 || cell.Level!=WalkLevel.Ground || !WeatherPixels.Exposed(zone,cell,false) ||
+                !StillFenOwner(cell,out var owner) || owner!=cell.Objects[1] ||
+                string.IsNullOrEmpty(owner.ID) || owner.SpatialZone!=zone || zone.GetEntityCell(owner)!=cell ||
+                !FlatPixelFallbackCatalog.CurrentCell(zone,cell)) return false;
+            var parts=owner.Parts;
+            var water=(LiquidPoolPart)parts[4];
+            var thermal=(ThermalPart)parts[5];
+            var body=(PhysicsPart)parts[1];
+            return parts[0].ParentEntity==owner && body.ParentEntity==owner && body.InInventory==null &&
+                body.Equipped==null && water.ParentEntity==owner && water.LiquidId=="bog-mire" && water.Volume>0 &&
+                parts[7] is DestructiblePart { Gone:false, HP:>0 } && !thermal.IsAflame &&
+                thermal.Temperature>thermal.FreezeTemperature;
+        }
+
+        // A plain wild pool is evaluated for its own body, for four
+        // shoreline joins and every time the source renews. Read the exact
+        // current parts once. Anything else (including an old save with a
+        // different order, an extra handler or a duplicate) goes through
+        // the full admission and competing-owner checks below.
+        internal static bool PlainMire(Entity owner, ZoneTileState.TileState state,
+            out RenderPart render, out int volume)
+        {
+            render=null;
+            volume=-1;
+            if (owner?.BlueprintName!="MirePool" || owner.Tags.Count!=4 || !owner.HasTag("Terrain") ||
+                !owner.HasTag("Liquid") || !owner.HasTag("Water") || !owner.HasTag("Organic")) return false;
+            var p=owner.Parts;
+            if (p.Count!=9 || p[0] is not RenderPart r || p[1] is not PhysicsPart ph ||
+                p[2] is not ExaminablePart || p[3] is not MaterialPart material ||
+                p[4] is not LiquidPoolPart pool || p[5] is not ThermalPart thermal ||
+                p[6] is not TileStateSourcePart source || p[7] is not DestructiblePart body ||
+                p[8] is not BurnOffGasPart) return false;
+            for (int i=0;i<p.Count;i++)
+                if (p[i].ParentEntity!=owner) return false;
+            // Only these concrete types have the known set of render handlers.
+            if (r.GetType()!=typeof(RenderPart) || ph.GetType()!=typeof(PhysicsPart) ||
+                p[2].GetType()!=typeof(ExaminablePart) || material.GetType()!=typeof(MaterialPart) ||
+                pool.GetType()!=typeof(LiquidPoolPart) || thermal.GetType()!=typeof(ThermalPart) ||
+                source.GetType()!=typeof(TileStateSourcePart) || body.GetType()!=typeof(DestructiblePart) ||
+                p[8].GetType()!=typeof(BurnOffGasPart)) return false;
+            if (!r.Visible || !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant)
+                || ph.Takeable || ph.InInventory!=null || ph.Equipped!=null || source.CoatingTurns<=0 ||
+                !MireBody(r,ph,material,body,thermal,pool,source) || !IsSoleLiveMire(state)) return false;
+            render=r;
+            volume=pool.Volume;
+            return true;
+        }
+
+        static bool MireBody(RenderPart render,PhysicsPart physics,MaterialPart material,DestructiblePart body,
+            ThermalPart thermal,LiquidPoolPart pool,TileStateSourcePart source)
+            => EmptyVariants(render) && render.RenderString=="~" && !physics.Solid
+                && material?.MaterialID=="Peat" && body is { Gone:false, HP:>0 } && Neutral(thermal)
+                && pool is { LiquidId:"bog-mire", Volume:>=0 } && source?.EffectiveCoating=="bog-mire";
+
         internal static int ForegroundFrame(Entity owner, ZoneTileState.TileState state, int x, int y)
         {
+            if (PlainMire(owner,state,out _,out int stock)) return MireFrameAt(x,y,stock==0);
             if (!PlainOwner(owner) || HasForeignMeaning(owner, owner.BlueprintName == "MirePool")) return -1;
             var render = Owned<RenderPart>(owner); var physics = Owned<PhysicsPart>(owner);
             switch (owner.BlueprintName)
@@ -495,11 +607,9 @@ namespace CavesOfOoo.Rendering
                         && Material(owner, "Wood") && Intact(owner) && NeutralThermal(owner) ? 0 : -1;
                 case "MirePool":
                     var pool = Owned<LiquidPoolPart>(owner); var source = Owned<TileStateSourcePart>(owner);
-                    return EmptyVariants(render) && render.RenderString == "~" && owner.HasTag("Terrain")
-                        && !owner.HasTag("Wall") && !owner.HasTag("Vegetation") && !owner.HasTag("Solid") && !physics.Solid
-                        && Material(owner, "Peat") && Intact(owner) && NeutralThermal(owner)
-                        && pool != null && pool.LiquidId == "bog-mire" && pool.Volume >= 0
-                        && source != null && source.EffectiveCoating == "bog-mire" && Owned<BurnOffGasPart>(owner)!=null
+                    return owner.HasTag("Terrain") && !owner.HasTag("Wall") && !owner.HasTag("Vegetation") && !owner.HasTag("Solid")
+                        && MireBody(render,physics,Owned<MaterialPart>(owner),Owned<DestructiblePart>(owner),
+                            Owned<ThermalPart>(owner),pool,source) && Owned<BurnOffGasPart>(owner)!=null
                         && (source.CoatingTurns>0 && IsSoleLiveMire(state) || source.CoatingTurns==0
                             && owner.HasPart<PeatShelfPart>() && PeatShelfPart.At(owner.SpatialZone,x,y)!=PeatShelfPart.Face.None)
                         ? MireFrameAt(x, y, pool.Volume == 0) : -1;
@@ -523,8 +633,27 @@ namespace CavesOfOoo.Rendering
                 default: return -1;
             }
         }
-        static bool OrdinaryFloor(Entity owner, bool isGrass)
+        // A bare fen floor also lies beneath most adjacent joins. Prove
+        // all three standard parts in one read. Extra handlers and tags,
+        // changed render properties and old layouts use the general rules.
+        internal static bool PlainGrass(Entity grass)
         {
+            if (grass?.BlueprintName != "Grass" || grass.Tags.Count != 3 ||
+                !grass.HasTag("Terrain") || !grass.HasTag("Vegetation") || !grass.HasTag("Plantable"))
+                return false;
+            var p = grass.Parts;
+            return p.Count == 3 && p[0] is RenderPart r && p[1] is PhysicsPart body &&
+                r.GetType() == typeof(RenderPart) && body.GetType() == typeof(PhysicsPart) &&
+                p[2].GetType() == typeof(ExaminablePart) &&
+                r.ParentEntity == grass && body.ParentEntity == grass && p[2].ParentEntity == grass &&
+                !body.Solid && !body.Takeable && body.InInventory == null && body.Equipped == null &&
+                r.Visible && r.RenderString == "." && r.GlyphVariants == "...,.'`" &&
+                string.IsNullOrEmpty(r.VisualID) && string.IsNullOrEmpty(r.VisualVariant);
+        }
+
+        internal static bool OrdinaryFloor(Entity owner, bool isGrass)
+        {
+            if (isGrass && PlainGrass(owner)) return true;
             if (!PlainOwner(owner) || HasForeignMeaning(owner, false) || !owner.HasTag("Terrain")
                 || owner.HasTag("Barren") || owner.HasTag("Wall") || owner.HasTag("Solid") || Owned<PhysicsPart>(owner).Solid
                 || owner.HasPart<MaterialPart>() || owner.HasPart<ThermalPart>() || owner.HasPart<DestructiblePart>()) return false;
@@ -569,9 +698,9 @@ namespace CavesOfOoo.Rendering
         static bool Material(Entity owner, string id) => Owned<MaterialPart>(owner)?.MaterialID == id;
         static bool Intact(Entity owner)
         { var structure = Owned<DestructiblePart>(owner); return structure != null && !structure.Gone && structure.HP > 0; }
-        static bool NeutralThermal(Entity owner)
+        static bool NeutralThermal(Entity owner) => Neutral(Owned<ThermalPart>(owner));
+        static bool Neutral(ThermalPart thermal)
         {
-            var thermal = Owned<ThermalPart>(owner);
             return thermal != null && float.IsFinite(thermal.Temperature) && float.IsFinite(thermal.FreezeTemperature)
                 && float.IsFinite(thermal.FlameTemperature) && thermal.Temperature > thermal.FreezeTemperature
                 && thermal.Temperature < thermal.FlameTemperature;

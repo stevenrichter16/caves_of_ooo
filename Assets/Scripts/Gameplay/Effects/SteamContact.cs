@@ -55,7 +55,7 @@ namespace CavesOfOoo.Core
             && IsLivingCreature(actor) && zone?.GetEntityCell(actor) != null
             && SpatialQuery.Distance(zone, source, actor) <= 1;
 
-        internal static int ForCell(Cell cell, Entity actor)
+        internal static int ForCell(Cell cell, Entity actor, Span<byte> noSteam = default)
         {
             if (cell?.ParentZone == null || !IsLivingCreature(actor)
                 || actor.GetStatValue("HeatResistance") >= 100) return 0;
@@ -67,14 +67,23 @@ namespace CavesOfOoo.Core
                 {
                     var nearby = zone.GetCell(cell.X + dx, cell.Y + dy);
                     if (nearby == null) continue;
+                    int index = nearby.Y * Zone.Width + nearby.X;
+                    if (!noSteam.IsEmpty && noSteam[index] != 0) continue;
+                    bool clear = true;
                     foreach (var source in nearby.Occupants)
                     {
                         if (source == actor || source == null) continue;
                         var steam = source.GetEffect<SteamEffect>();
+                        if (steam == null) continue;
+                        clear = false;
                         if (RejectionReason(source, steam, zone) == null
                             && SpatialQuery.DistanceToCell(zone, source, cell.X, cell.Y) <= 1)
                             return NavigationPenalty;
                     }
+                    // Remember only a completely clear source square. A live
+                    // or stale emitter still takes the full owner, footprint
+                    // and distance checks at each prospective destination.
+                    if (clear && !noSteam.IsEmpty) noSteam[index] = 1;
                 }
             return 0;
         }

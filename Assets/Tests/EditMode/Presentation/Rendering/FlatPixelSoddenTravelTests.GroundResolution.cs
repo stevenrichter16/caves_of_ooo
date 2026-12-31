@@ -6,6 +6,111 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test]
+        public void GroundResolutionSeparatesTheLiveMireFromDryingStockAndOtherOwners()
+        {
+            zone = Attach("Overworld.19.2.0");
+            Add("Grass");
+            var owner = Add("MirePool");
+            var cell = zone.GetCell(X,Y);
+            var pool = owner.GetPart<LiquidPoolPart>();
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
+            Assert.True(art.SoddenTravel.TryPaintPool(zone,X,Y,owner,out _));
+            FlatPixelGreyboxCell Compare(string state)
+            {
+                bool drawn = world.TryResolvePresentation(zone,X,Y,out var entire);
+                Assert.AreEqual(drawn,world.TryResolvePaint(zone,X,Y,art,out var quick),state);
+                Assert.AreEqual(entire,quick,state);
+                return quick;
+            }
+            var banks = new[] {zone.GetCell(X,Y-1),zone.GetCell(X+1,Y),
+                zone.GetCell(X,Y+1),zone.GetCell(X-1,Y)};
+            foreach (var bank in banks)
+            {
+                Add("Grass",bank.X,bank.Y);
+                Add("MirePool",bank.X,bank.Y);
+            }
+            foreach (int stock in new[]{10,0})
+            {
+                pool.Volume=stock;
+                for (int mask=0;mask<16;mask++)
+                {
+                    for (int i=0;i<banks.Length;i++) banks[i].IsVisible=(mask&(1<<i))!=0;
+                    var a=Compare($"stock {stock}, mask {mask}");
+                    Assert.True(a.RepresentedMire);
+                    Assert.AreSame(owner,a.Owner);
+                }
+            }
+            var actor = Add("Reedfrog");
+            Assert.False(art.SoddenTravel.TryPaintPool(zone,X,Y,owner,out _));
+            Assert.AreSame(actor,Compare("covered").Owner);
+            Assert.True(zone.RemoveEntity(actor));
+            Assert.AreSame(owner,Compare("uncovered").Owner);
+            cell.IsVisible=false;
+            Assert.True(Compare("memory").Remembered);
+            cell.IsVisible=true;
+            zone.TileState.WriteCoating(X,Y,"oil",3);
+            Assert.False(Compare("mixture").RepresentedMire);
+            Assert.False(art.SoddenTravel.TryPaintPool(zone,X,Y,owner,out _));
+            Assert.True(zone.RemoveEntity(owner));
+            Compare("removed");
+        }
+
+        [TestCase("VineWall")]
+        [TestCase("Reeds")]
+        [TestCase("PeatBank")]
+        [TestCase("MirePool")]
+        public void GroundResolutionKeepsTheWildFloorAndCoverIndependent(string name)
+        {
+            zone = Attach("Overworld.19.2.0");
+            var grass = Add("Grass");
+            var cover = Add(name);
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
+            var cell = zone.GetCell(X, Y);
+            Assert.True(FlatPixelSoddenTravelCatalog.PlainGrass(grass));
+            Assert.AreEqual(zone.ZoneID, art.MarshAddress);
+            FlatPixelGreyboxCell Compare(string state)
+            {
+                bool shown = world.TryResolvePresentation(zone, X, Y, out var expected);
+                Assert.AreEqual(shown, world.TryResolvePaint(zone, X, Y, art, out var painted), state);
+                Assert.AreEqual(expected, painted, state);
+                return painted;
+            }
+
+            var first = Compare("opened");
+            Assert.AreSame(cover, first.Owner);
+            Assert.True(first.NativeForeground);
+            var render = grass.GetPart<RenderPart>();
+            render.Visible = false;
+            Assert.False(FlatPixelSoddenTravelCatalog.PlainGrass(grass));
+            Compare("undisclosed floor");
+            render.Visible = true;
+            render.VisualVariant = "foreign";
+            Assert.False(FlatPixelSoddenTravelCatalog.PlainGrass(grass));
+            Compare("foreign art");
+            render.VisualVariant = "";
+            cover.GetPart<RenderPart>().Visible = false;
+            Compare("undisclosed cover");
+            cover.GetPart<RenderPart>().Visible = true;
+            if (cover.GetPart<DestructiblePart>() is { } body)
+            {
+                int hp = body.HP;
+                body.HP = 0;
+                Compare("broken in place");
+                body.HP = hp;
+            }
+            Add(name, X, Y - 1);
+            Compare("joined edge");
+            cell.IsVisible = false;
+            Compare("remembered");
+            cell.IsVisible = true;
+            grass.AddPart(new WalkingFootingPart { ExtraStepEnergy = 10 });
+            Assert.False(FlatPixelSoddenTravelCatalog.PlainGrass(grass));
+            Compare("penalty");
+            Assert.True(zone.RemoveEntity(cover));
+            Compare("removed");
+        }
+
         [TestCase("Overworld.17.8.0")]
         [TestCase("Overworld.16.5.0")]
         public void GroundResolutionPreservesEveryFloodBankWhileVisibilityAndCoverChange(string address)
@@ -45,6 +150,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Compare().Remembered);
         }
 
+        [TestCase("Overworld.14.2.0")]
+        [TestCase("Overworld.19.2.0")]
         [TestCase(Crossing)]
         [TestCase("Overworld.0.8.0")]
         public void GroundResolutionMatchesUnbatchedCatalogAsGrassChanges(string address)
@@ -53,7 +160,7 @@ namespace CavesOfOoo.Tests
             var grass = Add("Grass");
             var cell = zone.GetCell(X, Y);
             var art = new FlatPixelGreyboxCatalog.PaintArt(world, zone);
-            Assert.True(address == Crossing ? art.SoddenTravel != null : art.GrovelandsMaterials != null);
+            Assert.True(address == "Overworld.0.8.0" ? art.GrovelandsMaterials != null : art.SoddenTravel != null);
 
             FlatPixelGreyboxCell Compare(string state)
             {
@@ -71,7 +178,24 @@ namespace CavesOfOoo.Tests
             Assert.IsNull(plain.ForegroundTile);
             Assert.NotNull(plain.GroundTile);
 
-            foreach (var name in new[] { "Player", "Starapple", "Tree" })
+            var appearance = grass.GetPart<RenderPart>();
+            var original = appearance.ColorString;
+            appearance.ColorString = "&W";
+            Compare("tinted grass");
+            appearance.ColorString = original;
+            appearance.Visible = false;
+            Compare("hidden grass");
+            appearance.Visible = true;
+            var body = grass.GetPart<PhysicsPart>();
+            body.Solid = true;
+            Assert.True(Compare("obstacle").BlocksMovement);
+            body.Solid = false;
+            zone.TileState.WriteCoating(X, Y, "water", 5);
+            Compare("rain");
+            zone.TileState.Clear(X, Y);
+            Assert.AreEqual(plain, Compare("dried"));
+
+            foreach (var name in new[] { "Player", "Starapple", "Tree", "Reeds" })
             {
                 var cover = Add(name);
                 if (name == "Tree")

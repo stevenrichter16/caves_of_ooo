@@ -205,12 +205,21 @@ namespace CavesOfOoo.Rendering
                 || !ReferenceEquals(owner.SpatialZone, zone)) return false;
             Cell anchor = zone.GetEntityCell(owner);
             if (!CurrentCell(zone, anchor) || !anchor.Objects.Contains(owner)) return false;
-            var physics = owner.GetPart<PhysicsPart>();
+            // A disclosed stretch of water can present hundreds of owners.
+            // Keep GetPart's first match, including subtypes and duplicates.
+            PhysicsPart physics = null;
+            StackerPart stack = null;
+            SpatialFootprintPart footprint = null;
+            for (int i = owner.Parts.Count - 1; i >= 0; i--)
+            {
+                var part = owner.Parts[i];
+                if (part is PhysicsPart p) physics = p;
+                else if (part is StackerPart s) stack = s;
+                else if (part is SpatialFootprintPart f) footprint = f;
+            }
             if (physics != null && (!ReferenceEquals(physics.ParentEntity, owner)
                 || physics.InInventory != null || physics.Equipped != null)) return false;
-            var stack = owner.GetPart<StackerPart>();
             if (stack != null && (!ReferenceEquals(stack.ParentEntity, owner) || stack.StackCount <= 0)) return false;
-            var footprint = owner.GetPart<SpatialFootprintPart>();
             return footprint == null ? ReferenceEquals(anchor, cell)
                 : ReferenceEquals(footprint.ParentEntity, owner) && zone.IsFootprintCurrent(owner)
                     && SpatialQuery.DistanceToCell(zone, owner, cell.X, cell.Y) == 0;

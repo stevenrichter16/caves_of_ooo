@@ -7,6 +7,13 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _NormalMap ("Normal map", 2D) = "bump" {}
         _Plants ("Wind surfaces by layer", 2D) = "black" {}
         _Blades ("Painted grass tips", 2D) = "black" {}
+        [HideInInspector] _FenFlight ("Wings in reflection", 2D) = "black" {}
+        [HideInInspector] _FenBank ("Disclosed shores", 2D) = "black" {}
+        [HideInInspector] _FenWeather ("Inverted sky", 2D) = "black" {}
+        [HideInInspector] _FenWalker ("Traveling reflection", 2D) = "black" {}
+        [HideInInspector] _FenSnags ("Drowned timber", 2D) = "black" {}
+        [HideInInspector] _FenOrigin ("Ground, formation, rain", Vector) = (0,0,0,0)
+        [HideInInspector] _FenSky ("Night, evening, drift", Vector) = (0,0,0,0)
         _Brush ("Foliage contacts", 2D) = "black" {}
         _ForestBed ("Exposed soil", 2D) = "black" {}
         [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
@@ -43,6 +50,15 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             };
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Lit2DCommon.hlsl"
 
+            TEXTURE2D(_FenFlight);
+            SAMPLER(sampler_FenFlight);
+            TEXTURE2D(_FenBank);
+            SAMPLER(sampler_FenBank);
+            TEXTURE2D(_FenWalker);
+            TEXTURE2D(_FenSnags);
+            SAMPLER(sampler_FenSnags);
+            TEXTURE2D(_FenWeather);
+            SAMPLER(sampler_FenWeather);
             TEXTURE2D(_Plants);
             SAMPLER(sampler_Plants);
             TEXTURE2D(_Blades);
@@ -55,6 +71,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4 _SaltToSand, _WaterToSalt;
+                float4 _FenOrigin, _FenSky, _FenWetPage, _FenSaltFrames;
+                float4 _FenPlane, _FenRect, _FenAcross, _FenUp;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple;
@@ -235,6 +253,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 return pose;
             }
+
+            #include "SoddenWater.cginc"
 
             half4 Frag(Varyings i) : SV_Target
             {
@@ -530,6 +550,22 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 }
                 if (kind == 10)
                 {
+                    if (_FenOrigin.z>0)
+                    {
+                        float4 mark=FenAt(cell);
+                        if (mark.r>0)
+                        {
+                            // The last flask sits in a cracked native bed.
+                            // Keep that puddle small on either drawing layer.
+                            if (mark.r==4)
+                            {
+                                if (_Channel.r>0 && mark.b==1) return SoddenGrass(i,cell,local,mark);
+                                return CommonLitFragment(i,i.color);
+                            }
+                            if (_Channel.g>0 && !FenReceiver(i.uv,mark.r)) return CommonLitFragment(i,i.color);
+                            return SoddenWater(i,cell,local,mark);
+                        }
+                    }
                     // A disclosed oasis joins its real underlying sand.
                     // The warm outside of the shore shares the lee pigment
                     // with dry neighbours. Fronds and actors stay separate.
@@ -657,6 +693,19 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                             i.uv = restUV;
                         i.color.rgb *= 1 + (.16*abs(shift) + .60*pressure)*tip;
                     }
+                }
+                // Only the front branch layer receives the traveler's
+                // disclosed moving feet. Keep the roots beside the body
+                // and the rear trunk at full opacity. No cutout over NPCs.
+                if (_Channel.b>0 && _Feet.x>=0)
+                {
+                    float2 d=(floor(i.pixel)+.5-_Feet.xy-float2(0,11.5))/float2(8,14);
+                    i.color.a*=lerp(.14,1,smoothstep(.77,1.72,dot(d,d)));
+                }
+                if (_FenOrigin.z>0 && _Channel.r>0 && kind<=1)
+                {
+                    float4 mark=FenAt(cell);
+                    if (mark.b>0 && (mark.r==0 || mark.r==4)) return SoddenGrass(i,cell,local,mark);
                 }
                 return CommonLitFragment(i, i.color);
             }

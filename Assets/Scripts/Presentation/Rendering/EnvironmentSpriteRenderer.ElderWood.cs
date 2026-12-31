@@ -23,7 +23,8 @@ namespace CavesOfOoo.Rendering
             bool tree=elderWood!=null && elderWood.Visible;
             bool bank=groveBank && upperZone==zone;
             bool fronds=DrawingFlats && _beating.AtOasis;
-            if (!tree && !bank && !fronds) return;
+            bool fen=PaintingFen;
+            if (!tree && !bank && !fronds && !fen && !fenBridge) return;
             var at = player == null ? null : zone.GetEntityCell(player);
             Vector2 away=new(-100,-100);
             Vector2 soles=away;
@@ -33,6 +34,21 @@ namespace CavesOfOoo.Rendering
                 soles = actors && actors.TryGetWalkingAnchor(zone, player, out var feet)
                     ? (Vector2)_overlayTilemap.transform.parent.InverseTransformPoint(feet) * 16
                     : new Vector2(at.X*16+8, (Zone.Height-1-at.Y)*24 + ArchwayArt.FootHeight(at));
+            }
+            if (fen)
+            {
+                bool lowWater=seen && at.Level==WalkLevel.Ground && ArchwayArt.FootHeight(at)==0;
+                if (branches) branchWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
+                ReflectTraveler(zone,player,actors,soles,lowWater);
+            }
+            if (fenBridge)
+            {
+                Vector2 low = seen && at.Level==WalkLevel.Ground && ArchwayArt.FootHeight(at)==0 ? soles : away;
+                if (bridgeFocus!=low)
+                {
+                    bridgeFocus=low;
+                    fenBridge.SetVector(BankFeet,new Vector4(low.x,low.y,0,0));
+                }
             }
             if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
             if (fronds) vergeWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);

@@ -24,8 +24,24 @@ namespace CavesOfOoo.Core
         internal IEnumerable<KeyValuePair<(int x,int y),UpperSupport>> Supports => supports;
         internal int Count => supports.Count;
         internal int StairCount => stairEnds.Count/2;
-        internal bool Frozen { get; private set; }
-        internal void Freeze() => Frozen=true;
+        // Once installed, the shape is immutable. During a pursuit the
+        // eight exits of every visited square repeat the same dictionary
+        // queries for this floor, its neighbours and their corners. Keep
+        // one byte per column on installed layouts only.
+        private const byte Solid = 1, Span = 2, Stair = 4;
+        private byte[] floors;
+        internal bool Frozen => floors != null;
+        internal void Freeze()
+        {
+            floors = new byte[Zone.Width * Zone.Height];
+            foreach (var support in supports)
+                floors[Key(support.Key.Item1,support.Key.Item2)] =
+                    support.Value == UpperSupport.Solid ? Solid : Span;
+            foreach (var end in stairEnds.Keys)
+                floors[Key(end.Item1,end.Item2)] |= Stair;
+        }
+
+        private static int Key(int x,int y) => y*Zone.Width+x;
 
         public bool TrySupport(int x,int y,out UpperSupport support)
             => supports.TryGetValue((x,y),out support);
@@ -62,6 +78,12 @@ namespace CavesOfOoo.Core
         public bool Exists(int x,int y,WalkLevel level)
         {
             if (!Inside(x,y)) return false;
+            if (floors != null)
+            {
+                int supportBits = floors[Key(x,y)] & (Solid | Span);
+                return level == WalkLevel.Ground ? supportBits != Solid
+                    : level == WalkLevel.Upper && supportBits != 0;
+            }
             bool above=supports.TryGetValue((x,y),out var support);
             if (level==WalkLevel.Upper) return above;
             return level==WalkLevel.Ground && (!above || support==UpperSupport.Span);
@@ -75,7 +97,8 @@ namespace CavesOfOoo.Core
                 !Exists(from.x,from.y,from.level)) return false;
             int x=from.x+dx, y=from.y+dy;
             var level=from.level;
-            if (stairEnds.TryGetValue((from.x,from.y),out var end) && end==(x,y))
+            if ((floors == null || (floors[Key(from.x,from.y)] & Stair) != 0) &&
+                stairEnds.TryGetValue((from.x,from.y),out var end) && end==(x,y))
                 level=level==WalkLevel.Ground ? WalkLevel.Upper : WalkLevel.Ground;
             // A corner contact between two decks cannot support a crossing.
             if (dx!=0 && dy!=0 && (!Exists(from.x,y,level) || !Exists(x,from.y,level))) return false;

@@ -116,6 +116,60 @@ namespace CavesOfOoo.Tests
             Assert.Greater(color.r, 0.04f);
         }
 
+        [TestCase(1)]
+        [TestCase(3)]
+        [TestCase(34)]
+        public void Sidebar_ChangedTextAndDamageMatchFreshInkAtEveryCell(int width)
+        {
+            var camera = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer zone);
+            var renderer = GetSidebarRenderer(zone);
+            var map = zone.SidebarTilemap;
+            var first = new SidebarSnapshot(new[] { "HP 100", "Stolen timber" }, "-",
+                null, new[] { new SidebarLogEntry("At the cut", 1, 7) });
+            var shortLog = new SidebarSnapshot(new[] { "HP 9" }, "-",
+                null, new[] { new SidebarLogEntry("At", 2, 8) });
+            var thoughts = new SidebarSnapshot(null, "-", null, null,
+                new[] { new SidebarThoughtEntry("Reedfrog", "Waits") });
+
+            renderer.Render(first, camera, width, false, 0);
+            if (width == 34)
+            {
+                var view = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, width);
+                var title = new Vector3Int(view.StartCharX + 2, view.TopTextY, 0);
+                Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(title), "A letter over a rule uses its scale.");
+                Assert.AreEqual(HudPixelFont.GetTile('H').transform, map.GetTransformMatrix(title + Vector3Int.down));
+            }
+            foreach (var state in new[] { shortLog, thoughts, first, null })
+            {
+                bool flash = state == shortLog;
+                var metrics = GameplayViewportLayout.MeasureSidebarCamera(camera, zone.MessageReferenceZoom, width);
+                var corner = new Vector3Int(metrics.StartCharX, metrics.BottomTextY - 1, 0);
+                map.SetColor(corner, Color.magenta);
+                map.SetTile(corner + Vector3Int.up, null);
+                zone.MarkDirty("Move.Player");
+                renderer.Render(state, camera, width, flash, .5f);
+                var region = new BoundsInt(corner.x, corner.y - 1, 0, Mathf.Max(3, width),
+                    metrics.VisibleRowCount + 3, 1);
+                var before = new System.Collections.Generic.Dictionary<Vector3Int, (TileBase, Color, Matrix4x4)>();
+                foreach (var p in region.allPositionsWithin)
+                    if (map.HasTile(p)) before.Add(p, (map.GetTile(p), map.GetColor(p), map.GetTransformMatrix(p)));
+                Assert.IsNotEmpty(before);
+                renderer.Invalidate();
+                renderer.Render(state, camera, width, flash, .5f);
+                foreach (var p in region.allPositionsWithin)
+                {
+                    if (!map.HasTile(p)) continue;
+                    Assert.True(before.TryGetValue(p, out var item), p.ToString());
+                    Assert.AreSame(item.Item1, map.GetTile(p), p.ToString());
+                    Assert.AreEqual(item.Item2, map.GetColor(p), p.ToString());
+                    Assert.AreEqual(item.Item3, map.GetTransformMatrix(p), p.ToString());
+                    before.Remove(p);
+                }
+                Assert.IsEmpty(before, "A discarded glyph survived the change of panel.");
+            }
+        }
+
         [Test]
         public void Sidebar_WorldUpdatesRetainBackground_ExplicitInvalidationRestoresIt()
         {

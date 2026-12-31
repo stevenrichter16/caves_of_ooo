@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
             (source == "Door.State" || source == "Door.LockState") &&
             _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone;
         private WalkPaint[] _walkPaint;
+        private readonly System.Collections.Generic.HashSet<int> _footsteps = new();
 
         private readonly struct WalkPaint
         {
@@ -24,13 +25,18 @@ namespace CavesOfOoo.Rendering
             private readonly Color tint;
             private readonly Entity owner;
 
-            internal WalkPaint(Cell cell, LightMap light)
+            internal WalkPaint(Cell cell, LightMap light, bool fen=false)
             {
                 int x = cell.X, y = cell.Y;
                 visible = cell.IsVisible;
                 explored = cell.Explored;
-                owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
-                dynamicTint = NeedsRender(owner);
+                owner=null;
+                dynamicTint=false;
+                if (visible && explored && (!fen || !FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out owner)))
+                {
+                    owner=FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone,cell);
+                    dynamicTint=NeedsRender(owner);
+                }
                 brightness = light.GetBrightness(x, y);
                 tint = light.GetTint(x, y);
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
@@ -74,13 +80,16 @@ namespace CavesOfOoo.Rendering
                 _walkOrigin.ParentZone != CurrentZone || _walkLayout != CurrentZone.UpperLayout || !CanTrackFlatSteps()) return false;
             var next = CurrentZone.GetEntityCell(PlayerEntity);
             bool flats=OpenDesertStep();
-            if (next == null || (!flats && next.Level != _walkOrigin.Level)) return false;
+            bool fen=_envSpriteRenderer.PaintingFen && PeatWorksRelief.OpenFen(CurrentZone);
+            if (next == null || (!flats && !fen && next.Level != _walkOrigin.Level)) return false;
+            bool fenLight=fen && _envSpriteRenderer.CanShiftFenLight(CurrentZone);
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
             int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged && !sky) return false;
+                if (!doorsChanged && !sky && !fenLight) return false;
+                if (fenLight) _dirtyCells.Add(EncodeCellKey(next.X,next.Y));
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
@@ -98,13 +107,19 @@ namespace CavesOfOoo.Rendering
 
             _tintOnly.Clear();
             RefreshSightAndLight();
+            // Still submit both feet, with their actual body and ground.
+            // A plain lane cannot change a neighbor's shoreline or shadows.
+            if (fen && !fenLight && !doorsChanged)
+                foreach (int key in _footsteps)
+                    if (_envSpriteRenderer.StepStaysLocal(CurrentZone,key))
+                        _tintOnly.Add(key);
             if (sky) _envSpriteRenderer.SetDesertLight(lightStep);
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
                 int key = EncodeCellKey(x, y);
                 var cell = CurrentZone.GetCell(x, y);
-                var current = new WalkPaint(cell, _lightMap);
+                var current = new WalkPaint(cell, _lightMap, fen);
                 ref readonly var prior = ref _walkPaint[key];
                 if (!prior.SameSurface(current)) _dirtyCells.Add(key);
                 else if ((!prior.SameTint(current) || sky && cell.IsVisible && cell.Explored) &&

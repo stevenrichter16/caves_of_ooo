@@ -1,0 +1,11 @@
+suite	baseline	baseline file	base matched	base pass	base fail	base inconclusive	base skip	candidate	candidate file	matched	pass	fail	inconclusive	skip	unchanged	improvements	restored	new passes	blocking changes
+Independent review	901e4fc1a	EditMode.xml	8	4	4	0	0	901e4fc1a	review40.xml	8	4	4	0	0	8	0	0	0	0
+Independent review	901e4fc1a	EditMode.xml	8	4	4	0	0	267e8a812	gate54.xml	8	8	0	0	0	4	4	0	0	0
+Region	4f9c22964	base.xml	3200	3172	24	4	0	267e8a812	region54.xml	3327	3314	9	4	0	3185	15	0	127	0
+Neighbors	4f9c22964	related-base.xml	1233	1226	6	0	1	267e8a812	related-gate54.xml	1266	1259	6	0	1	1233	0	0	33	0
+Turn and routes	4f9c22964	turn-base.xml	1251	1249	2	0	0	267e8a812	turn-gate54.xml	1306	1304	2	0	0	1251	0	0	55	0
+Water and light	4f9c22964	water-base.xml	667	667	0	0	0	267e8a812	water-gate54.xml	669	669	0	0	0	667	0	0	2	0
+Actors	4f9c22964	body-base.xml	526	526	0	0	0	267e8a812	body-gate54.xml	526	526	0	0	0	526	0	0	0	0
+Presentation	4f9c22964	view-base-b.xml	400	390	10	0	0	267e8a812	view-gate54.xml	405	405	0	0	0	390	10	0	5	0
+Legacy presentation fixture	4f9c22964 and revised fixture	view-legacy-b.xml	403	403	0	0	0	267e8a812	view-gate54.xml	405	405	0	0	0	403	0	0	2	0
+Art and lighting controls								267e8a812	bank54.xml	160	160	0	0	0	n/a	n/a	n/a	n/a	n/a

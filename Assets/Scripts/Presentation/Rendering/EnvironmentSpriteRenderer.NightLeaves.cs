@@ -41,6 +41,7 @@ namespace CavesOfOoo.Rendering
                     leafSeed=FormationSelector.StableIndex(zone.ZoneID,65521);
                 }
             }
+            OpenFen(zone);
             afterDark=zone!=null && WorldClock.GetBand(WorldClock.CurrentTick)==DayBand.Dark;
         }
 
@@ -84,11 +85,21 @@ namespace CavesOfOoo.Rendering
             branchAlpha=1;
             eyeHere=lidHere=-1;
             ref var plants = ref windArt[pos.y * Zone.Width + x];
+            if (PaintingFen) shores.Stamp=default;
             var before = plants;
             plants.r = plants.g = plants.b = 0;
             revealHere=foregroundHere=false;
             ResolveMaterial(zone,x,zoneY,pos,ref plants,out var paintedStand,out var brineAtFeet);
             PaintStand(pos, zone.GetCell(x,zoneY), paintedStand, before.g, ref plants.g, false);
+            if (PaintingFen)
+            {
+                // A visitor owns the foreground. Only the final painted
+                // stand can still cast a reed shadow over the water.
+                int slot=pos.y*Zone.Width+x;
+                if (plants.g==Covered+Rush && shores.Stamp.g==0 && CoveredReed(zone,slot)!=null)
+                    shores.Stamp.g=16;
+                shores.Record(slot);
+            }
             // A short ring sits over disclosed wet feet on the existing
             // near-leaf layer. No change to the body or its animation.
             if((plants.b&WetFeet)!=0)
@@ -181,7 +192,7 @@ namespace CavesOfOoo.Rendering
             {
                 // Lamp light and an affliction can change without a change of sprite.
                 var tint=_overlayTilemap.GetColor(pos);
-                if (lidLayer.GetColor(pos)!=tint)
+                if (!lidLayer.GetColor(pos).Equals(tint))
                 {
                     lidLayer.SetColor(pos,tint);
                     Perf.TilemapWrites++;

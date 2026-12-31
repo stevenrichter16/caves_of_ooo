@@ -25,11 +25,14 @@ namespace CavesOfOoo.Core
             foreach (var cell in zone.GetOccupiedCells(actor,x,y,level))
             {
                 if (cell == null) continue;
-                max = Math.Max(max, GasNavigationWeight.ForCell(cell, actor));
-                max = Math.Max(max, ForCell(cell, actor, cell == proposedGrit));
+                max = Math.Max(max, OnCell(cell, actor, cell == proposedGrit));
             }
             return max;
         }
+
+        internal static int OnCell(Cell cell, Entity actor, bool proposedGrit = false, Span<byte> noSteam = default)
+            => Math.Max(GasNavigationWeight.ForCell(cell, actor), ForCell(cell, actor, proposedGrit, noSteam));
+
         /// <summary>Actual nonempty pools can coat creatures; floor coatings
         /// independently cause slips. Full relevant resistance removes damage
         /// cost but not action blocking or harmful stat changes. Incoming negative
@@ -37,10 +40,10 @@ namespace CavesOfOoo.Core
         public static int ForCell(Cell cell, Entity actor)
             => ForCell(cell, actor, false);
 
-        private static int ForCell(Cell cell, Entity actor, bool proposedGrit)
+        private static int ForCell(Cell cell, Entity actor, bool proposedGrit, Span<byte> noSteam = default)
         {
             if (cell == null || actor == null || !actor.HasTag("Creature")) return 0;
-            int max = SteamContact.ForCell(cell, actor);
+            int max = SteamContact.ForCell(cell, actor, noSteam);
             if (!LiquidRegistry.IsInitialized) return max;
             var state = cell.Level==WalkLevel.Ground ? cell.ParentZone?.TileState.Get(cell.X, cell.Y) : null;
             if (state != null && !proposedGrit && !LiquidSlipSystem.HasGrit(cell.ParentZone, cell.X, cell.Y))

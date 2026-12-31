@@ -24,8 +24,19 @@ namespace CavesOfOoo.Rendering
         internal const int RearWood = CutEnd;
         private const int Apron = RearWood + TreeCount*3;
         internal const int ChoirLog = Apron + 24;
-        private const int Count = ((LandmarkEnd + Columns - 1) / Columns) * Columns;
+        // Retain the four supply states on opaque turf when a visitor
+        // needs the foreground. Leave the original frame numbers intact.
+        internal const int MineralBed = MossEnd, LastBrine = MineralBed+64;
+        internal const int DrySalt = LastBrine+16, DampSalt = DrySalt+16;
+        private const int Count = ((DampSalt + 16 + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
+        // Slot bounds for liquid in the unlocked front layer. The same
+        // palette contains animals, with identical quad size and pivot.
+        internal static Vector4 WetPage => new(Columns,Count/Columns,Mire,Footing);
+        // The copse keeps the shared brine sheet. Its four wet variants
+        // start at frame 20 in FlatPixelBeatingMaterialsCatalog.
+        internal static Vector4 SaltFrames => new(Salt,Bog,FlatPixelBeatingMaterialsCatalog.FrameCount,20);
+
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
         private readonly Texture2D sheet, twilight;
@@ -34,7 +45,33 @@ namespace CavesOfOoo.Rendering
         private readonly Sprite[] sprites = new Sprite[Count * 3];
         private readonly Color32[] endpoints = new Color32[Width * Height];
         private readonly Color32[] mixed = new Color32[Width * Height / 2];
+        // The endpoints are already retained for twilight. A fall can borrow
+        // the native frame from those same bytes instead of stalling Metal
+        // to read it back. The changeable twilight page stays on its own path.
+        static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Texture2D,PeatWorksPalette> sheets=new();
+        readonly uint sheetRevision;
+
+        internal static bool CopyBody(Texture2D atlas, Rect rect, int width, int height, Color32[] into)
+        {
+            if (width!=W || height!=H || rect.width!=W || rect.height!=H ||
+                !sheets.TryGetValue(atlas,out var palette) || atlas.updateCount!=palette.sheetRevision)
+                return false;
+            int x=(int)rect.x,y=(int)rect.y;
+            if (x!=rect.x || y!=rect.y || x<0 || y<0 || x%W!=0 || y%H!=0 ||
+                x>Width-W || y>Height-H) return false;
+            for (int row=0;row<H;row++)
+                Array.Copy(palette.endpoints,x+(y+row)*Width,into,row*W,W);
+            return true;
+        }
+
         private int page;
+        // The blended page contains thousands of frames for other places.
+        // Keep a bounded index of the frames actually materialized on this
+        // page. Include all frames of animated tiles, not just the rest pose.
+        readonly int[] blendedFrames=new int[Count];
+        int blendCount,fenStep;
+        bool uploadBlend;
+        internal bool Selective => fenStep>0;
 
         internal PeatWorksPalette()
         {
@@ -52,6 +89,8 @@ namespace CavesOfOoo.Rendering
             sheet = Sheet(Height);
             sheet.SetPixels32(endpoints);
             sheet.Apply(false, true);
+            sheetRevision=sheet.updateCount;
+            sheets.Add(sheet,this);
             twilight = Sheet(Height / 2);
         }
 
@@ -64,6 +103,8 @@ namespace CavesOfOoo.Rendering
 
         internal void SetLight(int step)
         {
+            fenStep=0;
+            uploadBlend=false;
             const int end = PeatWorksRelief.DuskSteps;
             if (step == 0 || step == end)
             {
@@ -71,8 +112,16 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             page = 2 * Count;
+            Mix(0,mixed.Length,step);
+            twilight.SetPixels32(mixed);
+            twilight.Apply(false,false);
+        }
+
+        void Mix(int start,int limit,int step)
+        {
+            const int end = PeatWorksRelief.DuskSteps;
             int day = end-step;
-            for (int i=0;i<mixed.Length;i++)
+            for (int i=start;i<limit;i++)
             {
                 var a = endpoints[i];
                 var b = endpoints[i+mixed.Length];
@@ -82,8 +131,27 @@ namespace CavesOfOoo.Rendering
                     (byte)((a.g*day+b.g*step)/end), (byte)((a.b*day+b.b*step)/end),
                     (byte)((a.a*day+b.a*step)/end));
             }
-            twilight.SetPixels32(mixed);
+        }
+
+        void MixFrame(int index)
+        {
+            int start=index/Columns*H*Width+index%Columns*W;
+            for (int y=0;y<H;y++,start+=Width) Mix(start,start+W,fenStep);
+            uploadBlend=true;
+        }
+
+        internal void ShiftFenLight(int step)
+        {
+            fenStep=step;
+            for(int i=0;i<blendCount;i++) MixFrame(blendedFrames[i]);
+        }
+
+        internal void FlushLight()
+        {
+            if (!uploadBlend) return;
+            twilight.SetPixelData(mixed,0);
             twilight.Apply(false,false);
+            uploadBlend=false;
         }
 
         internal static int LocalFrame(Rect rect)
@@ -94,6 +162,11 @@ namespace CavesOfOoo.Rendering
             if (sprites[slot]) return sprites[slot];
             bool blending = slot >= Count * 2;
             int cell = blending ? slot - Count * 2 : slot;
+            if (blending && ReferenceEquals(sprites[slot],null))
+            {
+                blendedFrames[blendCount++]=cell;
+                if (Selective) MixFrame(cell);
+            }
             var rect = new Rect(cell % Columns * W, cell / Columns * H, W, H);
             var sprite = Sprite.Create(blending ? twilight : sheet, rect, new Vector2(.5f,.5f), W, 0, SpriteMeshType.FullRect);
             sprite.hideFlags = HideFlags.HideAndDontSave;
@@ -283,6 +356,7 @@ namespace CavesOfOoo.Rendering
             foreach (var sprite in sprites) Release(sprite);
             Release(twilight);
             Release(BladeHeights);
+            sheets.Remove(sheet);
             Release(sheet);
         }
 
@@ -305,6 +379,9 @@ namespace CavesOfOoo.Rendering
 
             Unity.Collections.NativeArray<byte> heights;
             private int bladeRoot = -1;
+            // Zero is soil. One reserves a fixed mineral pixel below the
+            // first real blade height (85) on an occupied fen bed.
+            private byte groundMask;
 
             internal Painter(Color32[] buffer, bool evening, Unity.Collections.NativeArray<byte> heights = default)
             {
@@ -352,6 +429,7 @@ namespace CavesOfOoo.Rendering
                 DrawFootpaths();
                 DrawReedMaze();
                 DrawPeatCuts();
+                DrawCuttings();
                 DrawAprons();
                 for (int i=0;i<MeadowCount;i++) { Start(Meadow+i,i); Grass(i); }
                 for (int i=0;i<FloorCount;i++) { Start(Paving+i,i); Flagstones(i); }
@@ -380,6 +458,10 @@ namespace CavesOfOoo.Rendering
                 {
                     Start(Snag+i*TreeSlices,i,3,3);
                     Tree(i);
+                    WetTrunk(i,Snag,RearWood,WetWood);
+                    Start(MossSnag+i*TreeSlices,i,3,3);
+                    FenTree(i);
+                    WetTrunk(i,MossSnag,MossBack,MossWet);
                 }
                 Start(TreeShade,0,3,2);
                 CanopyShadow();
@@ -479,7 +561,7 @@ namespace CavesOfOoo.Rendering
                 int index = (slot / Columns * H + H-1-y) * Width + slot % Columns * W+x;
                 pixels[index] = new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,alpha);
                 // A later stroke (a worn path, for example) erases the tag.
-                if (!dusk) heights[index] = bladeRoot > y ? (byte)Math.Min(255,(bladeRoot-y)*85) : (byte)0;
+                if (!dusk) heights[index] = bladeRoot > y ? (byte)Math.Min(255,(bladeRoot-y)*85) : groundMask;
             }
             private void Span(int x,int y,int width,int rgb,byte alpha=255)
             {

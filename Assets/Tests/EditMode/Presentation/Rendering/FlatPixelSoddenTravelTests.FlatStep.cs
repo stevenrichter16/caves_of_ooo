@@ -9,6 +9,107 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void FlatStepKeepsRenewingMireBehindFogUntilSightReturns(bool remembered,bool queriedSight)
+        {
+            zone=Attach("Overworld.19.2.0");
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            var player=Add("Player");
+            const int radius=4, x=X+radius+1, key=Y*Zone.Width+x;
+            Add("Grass",x,Y);
+            var pool=Add("MirePool",x,Y);
+            var shore=zone.GetCell(x,Y);
+            shore.Explored=remembered;
+            pool.GetPart<TileStateSourcePart>().Seed(zone,x,Y);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=radius;
+            paint.Step();
+            Assert.False(shore.IsVisible);
+            Assert.AreEqual(remembered,shore.Explored);
+            var dirty=(System.Collections.Generic.HashSet<int>)Read(renderer,"_dirtyCells");
+            var first=(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y));
+            zone.TileState.Tick();
+            pool.GetPart<TileStateSourcePart>().Seed(zone,x,Y);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.False(dirty.Contains(key),"A renewal under unchanged fog has no pixels to submit");
+            Assert.True(FlatPixelSoddenTravelCatalog.IsSoleLiveMire(zone.TileState.Get(x,Y)));
+            paint.Step();
+            Assert.AreEqual(first,(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y)));
+            paint.Dirty(x,Y);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.True(dirty.Contains(key),"An independent edit must survive a renewal");
+            paint.Step();
+            zone.TileState.AddCharge(x,Y,15);
+            renderer.MarkCellDirty(x,Y,"TileState");
+            Assert.True(dirty.Contains(key),"A reaction is not plain water");
+            paint.Step();
+            Assert.IsNull(paint.MarkAt(x,Y));
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            if (queriedSight) FieldOfView.Compute(zone,X+1,Y,radius);
+            paint.Step();
+            Assert.True(shore.IsVisible);
+            Assert.NotNull(paint.MarkAt(x,Y),"Live charge on first disclosure");
+            var after=(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y));
+            renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(after,(paint.At(x,Y),paint.GroundAt(x,Y),paint.MarkAt(x,Y)));
+        }
+
+        [Test]
+        public void FlatStepChecksActualFenLayersEvenOnAQuietSquare()
+        {
+            zone=Attach("Overworld.19.2.0");
+            var g=Add("Grass");
+            var cell=zone.GetCell(X,Y);
+            void Check(Entity expected)
+            {
+                Assert.True(FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out var current));
+                Assert.AreSame(expected,current);
+                Assert.AreSame(FlatPixelGreyboxCatalog.VisibleOwner(zone,cell),current);
+            }
+            void Reject()=>Assert.False(FlatPixelSoddenTravelCatalog.StillFenOwner(cell,out _));
+            Check(g);
+            var pool=Add("MirePool");
+            var front=pool.GetPart<RenderPart>();
+            var floor=g.GetPart<RenderPart>();
+            Check(pool);
+            floor.RenderLayer=front.RenderLayer;
+            Check(pool);
+            floor.RenderLayer++;
+            Check(g);
+            floor.RenderLayer--;
+            var observer=new PaintCountPart();
+            pool.AddPart(observer);
+            Reject();
+            pool.RemovePart(observer);
+            Check(pool);
+            pool.SetTag("Corpse");
+            Reject();
+            pool.Tags.Remove("Corpse");
+            var body=pool.GetPart<PhysicsPart>();
+            body.Takeable=true;
+            Reject();
+            body.Takeable=false;
+            front.Visible=false;
+            Reject();
+            front.Visible=true;
+            Check(pool);
+            g.SetTag("Item");
+            Reject();
+            g.Tags.Remove("Item");
+            g.AddPart(observer);
+            Reject();
+            g.RemovePart(observer);
+            Check(pool);
+            Add("Reedfrog");
+            Reject();
+        }
+
         [TestCase(false)]
         [TestCase(true)]
         public void FlatStepMatchesFullPaintAcrossBothSightEdgesAndKeepsQueuedHazard(bool queriedSight)
@@ -52,6 +153,163 @@ namespace CavesOfOoo.Tests
             paint.Step();
             Assert.AreEqual(full + 1, Perf.FullPasses);
             CollectionAssert.AreEqual(stepped, Snapshot());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepFenSightKeepsSoftFogBesideAPlainFloor(bool queriedSight)
+        {
+            zone=Attach("Overworld.15.2.0");
+            const int radius=4, left=X-radius, right=X+radius+1;
+            for (int y=Y-radius-1;y<=Y+radius+1;y++)
+            for (int x=left-1;x<=right+1;x++) Add("Grass",x,y);
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            var player=Add("Player");
+            Add("Reeds",right-1,Y);
+            var water=Add("MirePool",left+1,Y);
+            water.GetPart<TileStateSourcePart>().Seed(zone,left+1,Y);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=radius;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            byte[] Fog()=>((PeatWorksFog)Read(env,"_activeFog")).Veil.GetRawTextureData();
+            object Sample(int x)=>(paint.GroundAt(x,Y),paint.At(x,Y),paint.MarkAt(x,Y),
+                paint.BranchAt(x,Y),paint.DecorationAt(x,Y));
+            object[] Snapshot()=>new[]{Sample(left),Sample(left+1),Sample(right-1),Sample(right)};
+            foreach (int dx in new[]{1,-1})
+            {
+                long full=Perf.FullPasses;
+                byte[] prior=Fog();
+                Assert.True(MovementSystem.TryMove(player,zone,dx,0));
+                if (queriedSight) FieldOfView.Compute(zone,zone.GetEntityCell(player).X,Y,radius);
+                paint.Step();
+                Assert.AreEqual(full,Perf.FullPasses);
+                var walked=Snapshot();
+                byte[] fog=Fog();
+                Assert.AreEqual(dx>0,zone.GetCell(right,Y).IsVisible);
+                Assert.AreEqual(dx<0,zone.GetCell(left,Y).IsVisible);
+                Assert.False(System.Linq.Enumerable.SequenceEqual(prior,fog));
+                renderer.MarkDirty();
+                paint.Step();
+                CollectionAssert.AreEqual(walked,Snapshot());
+                Assert.True(System.Linq.Enumerable.SequenceEqual(fog,Fog()),"All nine samples of the sight edge");
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepFenFootfallDistinguishesALoneBodyAndAnIndependentChange(bool flooded)
+        {
+            zone=Attach("Overworld.15.2.0");
+            for (int x=X-1;x<=X+6;x++)
+            {
+                Add("Grass",x);
+                if (flooded) zone.TileState.WriteCoating(x,Y,"water",ZoneTileState.Permanent);
+            }
+            var player=Add("Player");
+            var frog=Add("Reedfrog",X+3);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=10;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            int Key(int dx)=>Y*Zone.Width+X+dx;
+            bool Stays(int dx)=>env.StepStaysLocal(zone,Key(dx));
+            Assert.False(Stays(0),"The traveler carries a light");
+            Assert.True(Stays(3),"One frog and no other source");
+            Assert.True(Stays(4),"Unoccupied grass");
+
+            var landing=zone.GetCell(X+4,Y);
+            landing.IsVisible=false;
+            Assert.False(Stays(4));
+            landing.IsVisible=true;
+            var extra=Add("Dagger",X+4);
+            Assert.False(Stays(4));
+            Assert.True(zone.RemoveEntity(extra));
+            var torch=new LightSourcePart();
+            frog.AddPart(torch);
+            Assert.False(Stays(3));
+            frog.RemovePart(torch);
+            Assert.True(Stays(3));
+
+            Assert.True(MovementSystem.TryMove(frog,zone,1,0));
+            Assert.True(Stays(3),"The same bed after departure");
+            Assert.True(Stays(4),"Only the visitor changed");
+            var keys=(System.Collections.Generic.HashSet<int>)Read(renderer,"_footsteps");
+            CollectionAssert.IsSupersetOf(keys,new[]{Key(3),Key(4)});
+            paint.Dirty(X+4,Y);
+            Assert.False(keys.Contains(Key(4)),"Never swallow the second dirty reason");
+            paint.Dirty(X+5,Y);
+            renderer.MarkCellDirty(X+5,Y,"Move.New");
+            Assert.False(keys.Contains(Key(5)),"Never swallow the first dirty reason");
+            zone.TileState.AddHeat(X+5,Y,20);
+            Assert.False(Stays(5));
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            Assert.AreEqual(0,keys.Count);
+            Assert.NotNull(paint.MarkAt(X+5,Y));
+            object Sample(int dx)=>(paint.GroundAt(X+dx,Y),paint.At(X+dx,Y),paint.MarkAt(X+dx,Y),
+                paint.BranchAt(X+dx,Y),paint.DecorationAt(X+dx,Y));
+            object[] Snapshot()=>new[]{Sample(2),Sample(3),Sample(4),Sample(5)};
+            var stepped=Snapshot();
+            renderer.MarkDirty();
+            paint.Step();
+            CollectionAssert.AreEqual(stepped,Snapshot());
+        }
+
+        [TestCase("Grass")]
+        [TestCase("MirePool")]
+        [TestCase("Duckboard")]
+        public void FlatStepFenReleaseMatchesFullForegroundAndBackingAfterAChange(string surface)
+        {
+            zone=Attach("Overworld.19.2.0");
+            foreach (var cell in zone.Cells) cell.IsVisible=cell.Explored=false;
+            for(int x=X-4;x<=X+5;x++)
+            {
+                Add("Grass",x);
+                if (surface!="Grass" && x!=X) Add(surface,x);
+            }
+            var player=Add("Player");
+            var frog=Add("Reedfrog",X-2);
+            var removed=Add("Dagger",X-4);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=4;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            Assert.True(env.PaintingFen);
+            var main=(Tilemap)Read(renderer,"_tilemap");
+            var bg=renderer.BgTilemap;
+            var passes=Perf.IncrementalPasses;
+            Assert.True(zone.RemoveEntity(removed));
+            Assert.True(zone.MoveEntity(frog,X-3,Y));
+            paint.Dirty(X-4,Y);
+            paint.Dirty(X-3,Y);
+            paint.Dirty(X-2,Y);
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            Assert.AreEqual(passes+1,Perf.IncrementalPasses);
+            Assert.False(zone.GetCell(X-4,Y).IsVisible);
+            Assert.True(zone.GetCell(X+5,Y).IsVisible);
+            object[] Release()
+            {
+                env.ReleaseAllClaims();
+                var values=new object[10];
+                for(int i=0;i<10;i++)
+                {
+                    var p=new Vector3Int(X-4+i,Zone.Height-1-Y,0);
+                    values[i]=(main.GetTile(p),main.GetColor(p),bg.GetTile(p),bg.GetColor(p));
+                }
+                return values;
+            }
+            var stepped=Release();
+            renderer.MarkDirty();
+            paint.Step();
+            CollectionAssert.AreEqual(Release(),stepped);
         }
 
         [Test]
@@ -137,6 +395,71 @@ namespace CavesOfOoo.Tests
             paint.Renderer.MarkDirty();
             paint.Step();
             Assert.AreEqual(stepped, Sample());
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepLeavesOrdinaryReedsInPlaceButFollowsTheirLivingState(bool wet)
+        {
+            zone = Attach("Overworld.14.2.0");
+            var player = Add("Player");
+            var light = player.GetPart<LightSourcePart>();
+            light.Radius = 8;
+            light.Enabled = true;
+            const int x = X + 5;
+            var grass = Add("Grass", x);
+            var rush = Add("Reeds", x);
+            if (wet) zone.TileState.WriteCoating(x,Y,"water",ZoneTileState.Permanent);
+            using var paint = new Paint(world, zone);
+            paint.Renderer.PlayerEntity = player;
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var bed = zone.GetCell(x,Y);
+            bool Quiet() => env.RetainsBed(bed,rush,Y*Zone.Width+x);
+            var pos = new Vector3Int(x,Zone.Height-1-Y,0);
+            object Sample() => (paint.GroundAt(x,Y), paint.At(x,Y), paint.MarkAt(x,Y),
+                paint.Renderer.BgTilemap.GetColor(pos), paint.DecorationAt(x,Y));
+            Assert.True(Quiet(), "ordinary reed bed");
+            var first = Sample();
+            Assert.True(MovementSystem.TryMove(player, zone, 1,0));
+            paint.Step();
+            Assert.AreEqual(first,Sample());
+
+            var listener = new PaintCountPart();
+            grass.AddPart(listener);
+            Assert.False(Quiet());
+            grass.RemovePart(listener);
+            rush.AddPart(listener);
+            Assert.False(Quiet());
+            Assert.True(MovementSystem.TryMove(player, zone, -1,0));
+            paint.Step();
+            Assert.AreEqual(1,listener.Count);
+            rush.RemovePart(listener);
+            paint.Dirty(x,Y);
+            paint.Step();
+            Assert.True(Quiet());
+            rush.SetIntProperty(SoddenCompositionPlan.ReedFormKey, 1);
+            Assert.False(Quiet(), "reed profile");
+            paint.Dirty(x,Y);
+            paint.Step();
+            Assert.True(Quiet());
+            var nursery = new ReedNurseryPart();
+            rush.AddPart(nursery);
+            Assert.False(Quiet(), "nursery");
+            rush.RemovePart(nursery);
+            bed.IsVisible=false;
+            Assert.False(Quiet());
+            bed.IsVisible=true;
+            zone.TileState.AddHeat(x,Y,25);
+            Assert.False(Quiet(), "hazard");
+            paint.Dirty(x,Y);
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            var after=Sample();
+            Assert.NotNull(paint.MarkAt(x,Y));
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.AreEqual(after,Sample());
         }
 
         [Test]

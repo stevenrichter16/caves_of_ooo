@@ -1,0 +1,9 @@
+EditMode test	independent	901e4fc1a rerun	267e8a812
+CavesOfOoo.Tests.FlatPixelActorMotionTests.SoddenBranchReviewDeckHit(False)	Passed	Passed	Passed
+CavesOfOoo.Tests.FlatPixelActorMotionTests.SoddenBranchReviewDeckHit(True)	Failed	Failed	Passed
+CavesOfOoo.Tests.FlatPixelActorMotionTests.SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss(0,-1)	Passed	Passed	Passed
+CavesOfOoo.Tests.FlatPixelActorMotionTests.SoddenCoatingWithoutGroundContextKeepsTheClimbAndShowsTheActualLoss(1,0)	Passed	Passed	Passed
+CavesOfOoo.Tests.FlatPixelSoddenTravelTests.SoddenBranchReviewBridgeTint(False)	Passed	Passed	Passed
+CavesOfOoo.Tests.FlatPixelSoddenTravelTests.SoddenBranchReviewBridgeTint(True)	Failed	Failed	Passed
+CavesOfOoo.Tests.FlatPixelSoddenTravelTests.SoddenBranchReviewPlank	Failed	Failed	Passed
+CavesOfOoo.Tests.FlatPixelSoddenTravelTests.SoddenBranchReviewReed	Failed	Failed	Passed

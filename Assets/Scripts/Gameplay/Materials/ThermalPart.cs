@@ -250,9 +250,20 @@ namespace CavesOfOoo.Core
         private bool HandleEndTurn(GameEvent e)
         {
             float previous = Temperature;
-            // Only opted-in workspots have a temperature-selected finite model.
+            // A flooded reach decays hundreds of non-burning sources at
+            // once. Look up both optional parts together, before decay.
             var cookingOwner = ParentEntity;
-            var cookingStation = cookingOwner?.GetPart<CampfirePart>();
+            CampfirePart cookingStation = null;
+            StatusEffectsPart effects = null;
+            if (cookingOwner != null)
+            {
+                for (int i = cookingOwner.Parts.Count - 1; i >= 0; i--)
+                {
+                    var part = cookingOwner.Parts[i];
+                    if (part is CampfirePart station) cookingStation = station;
+                    else if (part is StatusEffectsPart status) effects = status;
+                }
+            }
             var cookingZone = cookingStation?.FiniteCooking == true ? e.GetParameter<Zone>("Zone") : null;
             var cookingCell = CurrentFiniteCookingCell(cookingOwner, cookingStation, cookingZone);
 
@@ -268,9 +279,8 @@ namespace CavesOfOoo.Core
             }
 
             // Check if fire has gone out — remove the BurningEffect directly
-            if (ParentEntity != null
-                && Temperature < GetEffectiveFlameTemperature()
-                && ParentEntity.HasEffect<BurningEffect>())
+            if (effects != null && effects.HasEffect<BurningEffect>()
+                && Temperature < GetEffectiveFlameTemperature())
             {
                 ParentEntity.RemoveEffect<BurningEffect>();
                 ParentEntity.FireEvent("Extinguished");

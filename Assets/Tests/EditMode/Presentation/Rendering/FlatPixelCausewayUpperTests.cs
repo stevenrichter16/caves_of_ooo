@@ -46,7 +46,7 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.GroundResourcePath),v.GroundTile.sprite.texture);
             Assert.False(v.RepresentedBrine);Assert.False(v.RepresentedMire);Assert.AreEqual(FlatPixelGreyboxGround.Ground,v.GroundKind);
             string state=zone.TileState.ToSaveString();int version=zone.EntityVersion;
-            using(var paint=new Paint(world,zone)){paint.Step();Assert.True(Native(paint.At(X,Y)));Assert.IsNull(paint.Mark);}
+            using(var paint=new Paint(world,zone)){paint.Step();Assert.AreSame(paint.SingleAcid,paint.At(X,Y));Assert.IsNull(paint.Mark);}
             for(int i=0;i<10;i++){Body();Assert.True(Subject(e));}
             Assert.AreEqual(state,zone.TileState.ToSaveString());Assert.AreEqual(version,zone.EntityVersion);Assert.AreEqual(60,e.GetPart<LiquidPoolPart>().Volume);
         }
@@ -55,8 +55,18 @@ namespace CavesOfOoo.Tests
         {
             var e=Pool();Body();var body=View().ForegroundTile;var actor=Add(cover);actor.GetPart<RenderPart>().RenderLayer=100;
             Assert.AreSame(actor,View().Owner);Assert.AreSame(body,View().GroundDecorationTile);Assert.True(Subject(e));
-            using(var paint=new Paint(world,zone)){paint.Step();Assert.AreSame(body,paint.Decoration);Assert.IsNull(paint.Mark);
-                zone.RemoveEntity(e);paint.Dirty(X,Y);paint.Step();Assert.IsNull(paint.Decoration);Assert.False(Subject(e));
+            using(var paint=new Paint(world,zone)){paint.Step();Assert.AreSame(paint.SingleAcid,paint.Decoration);Assert.IsNull(paint.Mark);
+                zone.RemoveEntity(e);paint.Dirty(X,Y);paint.Step();
+                Assert.IsNull(View().GroundDecorationTile);
+                Assert.False(Subject(e));
+                // With the water gone only the standing player has a shadow.
+                var restored=paint.Decoration;
+                if (cover=="Player")
+                    Assert.True(paint.Relief.IsActorFooting(restored) || paint.Relief.IsLitFooting(restored),
+                        $"Expected the player's contact shadow, found {restored}");
+                else Assert.IsNull(restored);
+                paint.Renderer.MarkDirty("removed acid parity");paint.Step();
+                Assert.AreSame(restored,paint.Decoration);
                 zone.TileState.WriteCoating(X,Y,"acid",ZoneTileState.Permanent);paint.Dirty(X,Y);paint.Step();Assert.NotNull(paint.Mark);}
         }
         [TestCase("heat",'^')][TestCase("cold",'^')][TestCase("charge",'*')][TestCase("embers",'"')][TestCase("veil-mist",'\'')]
@@ -65,8 +75,8 @@ namespace CavesOfOoo.Tests
             Pool();Body();if(hazard=="heat")zone.TileState.AddHeat(X,Y,1);if(hazard=="cold")zone.TileState.AddCold(X,Y,1);
             if(hazard=="charge")zone.TileState.AddCharge(X,Y,1);if(hazard=="embers")zone.TileState.WriteResidue(X,Y,"embers",3);
             if(hazard=="veil-mist")zone.TileState.WriteCloud(X,Y,"veil-mist",3);
-            using(var paint=new Paint(world,zone)){paint.Step();Assert.True(Native(paint.At(X,Y)));Assert.AreSame(CP437TilesetGenerator.GetTile(expected),paint.Mark);
-                zone.GetCell(X,Y).IsVisible=false;paint.Dirty(X,Y);paint.Step();Assert.IsNull(paint.Mark);Assert.False(Native(paint.At(X,Y)));}
+            using(var paint=new Paint(world,zone)){paint.Step();Assert.AreSame(paint.SingleAcid,paint.At(X,Y));Assert.AreSame(CP437TilesetGenerator.GetTile(expected),paint.Mark);
+                zone.GetCell(X,Y).IsVisible=false;paint.Dirty(X,Y);paint.Step();Assert.IsNull(paint.Mark);Assert.AreNotSame(paint.SingleAcid,paint.At(X,Y));Assert.False(Native(paint.At(X,Y)));}
         }
         [TestCase("mixed")][TestCase("empty")][TestCase("finite")][TestCase("projected")][TestCase("missing")]
         [TestCase("wrong-liquid")][TestCase("negative-stock")][TestCase("frozen")][TestCase("vapor")][TestCase("nan")]
@@ -117,9 +127,9 @@ namespace CavesOfOoo.Tests
         }
         [Test] public void AcidDepletionIncrementalPaintRestoresHazardAndFallback()
         {
-            var e=Pool();using(var paint=new Paint(world,zone)){paint.Step();Assert.True(Native(paint.At(X,Y)));Assert.IsNull(paint.Mark);
+            var e=Pool();using(var paint=new Paint(world,zone)){paint.Step();Assert.AreSame(paint.SingleAcid,paint.At(X,Y));Assert.IsNull(paint.Mark);
                 e.GetPart<LiquidPoolPart>().Volume=0;paint.Dirty(X,Y);Assert.False(paint.FullDirty);paint.Step();
-                Assert.False(Native(paint.At(X,Y)));Assert.NotNull(paint.Mark);Assert.False(Subject(e));
+                Assert.AreNotSame(paint.SingleAcid,paint.At(X,Y));Assert.False(Native(paint.At(X,Y)));Assert.NotNull(paint.Mark);Assert.False(Subject(e));
                 var mark=paint.Mark;var body=paint.At(X,Y);paint.Renderer.MarkDirty("full parity");paint.Step();Assert.AreSame(mark,paint.Mark);Assert.AreSame(body,paint.At(X,Y));}
         }
         sealed class Paint : IDisposable
@@ -156,6 +166,22 @@ namespace CavesOfOoo.Tests
             public bool FullDirty => (bool)Read(Renderer, "_fullDirty");
             public Tile At(int x, int y) => overlay.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
             public Tile GroundAt(int x, int y) => ground.GetTile<Tile>(new Vector3Int(x, Zone.Height - 1 - y, 0));
+            public PeatWorksRelief Relief =>
+                (PeatWorksRelief)Read(saved.Root.GetComponent<EnvironmentSpriteRenderer>(),"_peatWorks");
+
+            // The reader and the raw catalog above must still use acid_pond.
+            // On screen the relief painter replaces that source with the exact
+            // world-keyed sulfur frame. All four neighbours here are empty.
+            public Tile SingleAcid
+            {
+                get
+                {
+                    var palette=(PeatWorksPalette)Read(Relief,"atlas");
+                    var tile=palette.Get(PeatWorksPalette.Sulfur+16*(PeatWorksRelief.Pattern(X,Y)%3));
+                    Assert.NotNull(tile?.sprite);
+                    return tile;
+                }
+            }
             public Tile Decoration => decoration.GetTile<Tile>(new Vector3Int(X, Zone.Height - 1 - Y, 0));
             public TileBase Mark => marks.GetTile(new Vector3Int(X, Zone.Height - 1 - Y, 0));
             public TileBase MarkAt(int x, int y) => marks.GetTile(new Vector3Int(x, Zone.Height - 1 - y, 0));

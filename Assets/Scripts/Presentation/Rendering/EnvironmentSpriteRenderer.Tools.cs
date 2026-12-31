@@ -12,6 +12,8 @@ namespace CavesOfOoo.Rendering
         private struct WorkContact
         {
             public Cell Cell;
+            public Entity Brine, Visitor;
+            public int Remaining;
             public Tile Ground, Object, Detail;
             public Color GroundTint, ObjectTint, DetailTint;
             public Vector3Int Position;
@@ -96,6 +98,20 @@ namespace CavesOfOoo.Rendering
             if (receipt.Cell != cell || receipt.Zone != cell.ParentZone || receipt.Owner == null) return aim;
             var pos = new Vector3Int(cell.X, Zone.Height - 1 - cell.Y, 0);
             var front = _overlayTilemap.GetTile<Tile>(pos);
+            // Inventory has already changed. Keep only the last visible
+            // water level until the lip dips, even at the drinker's feet.
+            if (material=="brine" && gesture is (ToolGesture.FillFlask or ToolGesture.FillClayFlask or ToolGesture.FillTonicFlask)
+                && PaintingFen && receipt.ClearPoolVolume is int before && before>0)
+            {
+                var pool=receipt.CoveredBrine ?? receipt.Owner;
+                var visitor=receipt.CoveredBrine==null ? null : receipt.Owner;
+                if (pool.BlueprintName=="BrinePool" && (visitor!=null || front) &&
+                    ClearPool(receipt.Zone,cell.X,cell.Y,pool) is int remaining &&
+                    ((before>12 && remaining is >0 and <=12) || (before<=12 && remaining==0)) &&
+                    PlainSaltWater(receipt.Zone,cell,pool,visitor))
+                    _contact=new WorkContact { Cell=cell, Gesture=gesture, Brine=pool, Visitor=visitor, Remaining=remaining };
+                return aim;
+            }
             if (gesture is ToolGesture.Chop or ToolGesture.Scrape or ToolGesture.CondenseSteam)
             {
                 if (front && front.sprite) aim = ObjectContact(front.sprite, aim);
@@ -207,9 +223,25 @@ namespace CavesOfOoo.Rendering
             _furrow = null;
         }
 
+        // Keep the changing palette, masks and live joins. Never restore a
+        // captured foreground over a body, concealed cell or new hazard.
+        Entity DrawingBrine(Zone zone,Cell cell)
+        {
+            var source=_contact.Cell;
+            if (source.ParentZone!=zone || Mathf.Abs(cell.X-source.X)+Mathf.Abs(cell.Y-source.Y)>1) return null;
+            var pool=_contact.Brine;
+            var visitor=_contact.Visitor;
+            if (PeatWorksRelief.VisibleSource(zone,source.X,source.Y)==(visitor ?? pool) &&
+                PlainSaltWater(zone,source,pool,visitor) && FlatPixelFallbackCatalog.CurrentOwner(zone,source,pool,out _) &&
+                ClearPool(zone,source.X,source.Y,pool)==_contact.Remaining)
+                return pool;
+            _contact=default;
+            return null;
+        }
+
         private bool PaintUntilContact(Cell cell, Vector3Int pos, Entity current, Tile ground, Color tint)
         {
-            if (_contact.Cell != cell || _contact.Placing || _contact.FillingGround || !cell.IsVisible
+            if (_contact.Cell != cell || _contact.Brine!=null || _contact.Placing || _contact.FillingGround || !cell.IsVisible
                 || current?.HasTag("Creature") == true || current?.HasTag("Player") == true) return false;
             if (_contact.Object) ClaimCell(pos,_contact.Object,_contact.ObjectTint);
             else ClaimMainCellWithoutOverlay(pos);

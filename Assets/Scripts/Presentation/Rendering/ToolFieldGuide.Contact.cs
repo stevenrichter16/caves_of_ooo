@@ -9,6 +9,7 @@ namespace CavesOfOoo.Rendering
             internal float lean;
             internal string source;
             internal int waterEdge;
+            internal bool dipAtBoot;
             private Vector2 shoulder;
             private static readonly Vector2 Feet = new(76,44);
 
@@ -174,14 +175,16 @@ namespace CavesOfOoo.Rendering
                 front.Dot(R(flake.x),R(flake.y)+size,White);
             }
 
+            internal const float DipContact = 1.88f;
+
             private void DipAt(Vector2 spot)
             {
                 // Locate the mouth at the near edge of the selected pool. The
                 // neck rotates down first. The bag swells and comes up dripping.
                 Vector2 axis=(spot-(Feet+Vector2.up*10)).normalized;
                 spot+=axis;
-                float dip=S(.89f,1.88f)*S(3.96f,2.76f);
-                float fill=S(1.88f,2.87f);
+                float dip=S(.89f,DipContact)*S(3.96f,2.76f);
+                float fill=S(DipContact,2.87f);
                 Reach(spot,dip);
                 var carry=shoulder+new Vector2(6,-4+S(.7f,1.3f)*4-5*S(3.93f,4.52f));
                 var mouth=Vector2.Lerp(carry+new Vector2(2,4),spot,dip);
@@ -221,7 +224,7 @@ namespace CavesOfOoo.Rendering
             {
                 int px=R(spot.x),py=R(spot.y);
                 int liquid=tool is Tool.LiquidFlask or Tool.ClayFlask or Tool.TonicFlask ? LiquidColor : Water;
-                if(dip>.96f)
+                if(dip>.96f && (!dipAtBoot || t>=DipContact))
                 {
                     front.Line(px-2,py,px+2,py,Foam);
                     front.Line(px-1,py+1,px+1,py+1,liquid);
@@ -234,6 +237,7 @@ namespace CavesOfOoo.Rendering
                     for(int dx=-width;dx<=width;dx++)
                     {
                         if(px+dx<waterEdge || (tool!=Tool.Waterskin && Mathf.Abs(dx)>7))continue;
+                        if(dipAtBoot && (px+dx>=Feet.x+8 || t<DipContact))continue;
                         int dy=R(.33f*Mathf.Sqrt(width*width-dx*dx));
                         int alpha=R(230*(1-u));
                         front.Dot(px+dx,py-dy,Foam,alpha);

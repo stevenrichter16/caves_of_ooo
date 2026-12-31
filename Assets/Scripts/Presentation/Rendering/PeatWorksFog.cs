@@ -31,7 +31,8 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
         private readonly BeatingRelief flats;
-        private SaltMemory saltMemory;
+        private MemoryGrades grades;
+        private bool fen;
         private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
 
@@ -68,7 +69,8 @@ namespace CavesOfOoo.Rendering
             summit = PeatWorksRelief.SummitOf(zone);
             verge = OverwritVerge.For(zone);
             legacy = zone.LastSeenTerrain == null;
-            if (flats?.OpenFlats==true) saltMemory ??= new SaltMemory();
+            fen=atlas!=null && PeatWorksRelief.IsMarsh(district);
+            if (flats?.OpenFlats==true || fen) grades ??= new MemoryGrades();
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
             Array.Fill(drawn,-1);
@@ -333,9 +335,9 @@ namespace CavesOfOoo.Rendering
                 if ((delta & inputs) == 0) continue;
                 int lit=Pattern(mask,vertical,horizontal,Sight);
                 int dark=Pattern(mask,vertical,horizontal,Unknown);
-                if (state==Memory && dark==0 && saltMemory!=null && flats.OpenFlats)
+                if (state==Memory && dark==0 && grades!=null && (fen || flats?.OpenFlats==true))
                 {
-                    saltMemory.Paint(this,frame,lit,start,firstX,firstY);
+                    grades.Paint(this,frame,lit,start,firstX,firstY);
                     continue;
                 }
                 for(int row=firstY; row<firstY+H/2; row++)
@@ -375,34 +377,37 @@ namespace CavesOfOoo.Rendering
 
         // Away from unexplored ground, detail is exactly 1. Only the
         // remembered frame and a small integer veil contribute to the final
-        // opaque pixel. Cache those fixed grades for the open-country atlas.
-        // Named and underground sheets can use the same frame numbers.
-        private sealed class SaltMemory
+        // opaque pixel. Each fog sheet owns one immutable daylight atlas.
+        // Frame numbers on another sheet must never reuse these grades.
+        private sealed class MemoryGrades
         {
             const int Slots=512, Area=W*H, Clouds=12;
             readonly int[] keys=new int[Slots];
             readonly Color32[] grades=new Color32[Slots*Area];
             readonly byte[] haze=new byte[16*Area*Clouds];
 
-            internal SaltMemory()
+            internal MemoryGrades()
             {
                 for (int i=0;i<coverage.Length;i++)
                 for (int cloud=0;cloud<Clouds;cloud++)
                     haze[i*Clouds+cloud]=(byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
             }
 
-            int Grade(BeatingRelief atlas,int frame)
+            int Grade(PeatWorksFog fog,int frame)
             {
                 int slot=frame&(Slots-1);
                 int offset=slot*Area;
                 if (keys[slot]==frame+2) return offset;
+                int red=fog.flats!=null ? 27 : 10;
+                int blue=fog.flats!=null ? 39 : 35;
                 for (int y=0;y<H;y++)
                 for (int x=0;x<W;x++)
                 {
-                    Color32 p=frame<0 ? new Color32(47,58,67,255) : atlas.MemoryPixel(frame,x,y);
+                    Color32 p=frame<0 ? new Color32(47,58,67,255)
+                        : fog.flats!=null ? fog.flats.MemoryPixel(frame,x,y) : fog.atlas.MemoryPixel(frame,x,y);
                     int grey=(p.r+2*p.g+p.b)/4;
-                    grades[offset+y*W+x]=new Color32((byte)(27+(2*p.r+grey)/12),
-                        (byte)(19+(2*p.g+grey)/10),(byte)(39+(2*p.b+grey)/10),255);
+                    grades[offset+y*W+x]=new Color32((byte)(red+(2*p.r+grey)/12),
+                        (byte)(19+(2*p.g+grey)/10),(byte)(blue+(2*p.b+grey)/10),255);
                 }
                 keys[slot]=frame+2;
                 return offset;
@@ -410,7 +415,7 @@ namespace CavesOfOoo.Rendering
 
             internal void Paint(PeatWorksFog fog,int frame,int lit,int start,int firstX,int firstY)
             {
-                int offset=Grade(fog.flats,frame);
+                int offset=Grade(fog,frame);
                 for (int y=firstY;y<firstY+H/2;y++)
                 {
                     int at=start+y*Width+firstX;

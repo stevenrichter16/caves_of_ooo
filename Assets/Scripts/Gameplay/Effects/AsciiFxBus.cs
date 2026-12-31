@@ -455,10 +455,29 @@ namespace CavesOfOoo.Core
             return IsReadoutOriginVisible(zone, cell) && cell.Objects.Contains(anchor);
         }
 
+        // An installed fen deck is a separately disclosed cell. Never
+        // substitute the visibility of the water or worker underneath it.
+        internal static bool FenDeck(Zone zone) =>
+            zone != null && (zone.HasCauseway || zone.HasCopseWalk || zone.HasPeatRim)
+            && SoddenCompositionPlan.IsWildernessZone(zone.ZoneID)
+            && !SoddenDistrictPlan.IsSupportedZone(zone.ZoneID);
+
+        // A periodic turn can have no ground context while the player is
+        // above the water. Resolve just the visual recipient, never a zone
+        // for the simulation or a replacement for a stale supplied zone.
+        internal static Zone LossDisplay(Zone zone, Entity target, string periodicCause)
+        {
+            if (zone != null || periodicCause == null || target?.HasTag("Player") != true) return zone;
+            var actual = target.SpatialZone;
+            return FenDeck(actual) && actual.GetEntityCell(target)?.Level == WalkLevel.Upper
+                && CanShowEventText(actual, target) ? actual : null;
+        }
+
         internal static bool IsReadoutOriginVisible(Zone zone, Cell origin)
         {
             if (zone == null || origin == null || origin.ParentZone != zone
-                || !ReferenceEquals(zone.GetCell(origin.X, origin.Y), origin)
+                || (origin.Level!=WalkLevel.Ground && !FenDeck(zone))
+                || !ReferenceEquals(zone.GetCell(origin.X, origin.Y, origin.Level), origin)
                 || !origin.Explored || !origin.IsVisible) return false;
             var manager = WorldLocationContext.For(zone);
             return manager == null || zone.ZoneID != null && manager.CachedZones != null
@@ -506,11 +525,15 @@ namespace CavesOfOoo.Core
         /// the disclosed cell, before HandleDeath removes it.</summary>
         public static void EmitFloatingNumber(Zone zone, Entity anchor, int number,
             string colorString, bool allowOriginOnly = false, float delay = 0f)
+            => EmitLossNumber(zone, anchor, number, colorString, allowOriginOnly, false, delay);
+
+        internal static void EmitLossNumber(Zone zone, Entity anchor, int number,
+            string colorString, bool allowOriginOnly, bool liquidContact, float delay = 0f)
         {
             if (number <= 0 || !CanShowEventText(zone, anchor)) return;
             var hp = anchor.GetStat("Hitpoints");
             QueueFloatingNumber(zone, anchor, zone.GetEntityCell(anchor), number, colorString,
-                allowOriginOnly && hp != null && hp.BaseValue <= 0, delay);
+                allowOriginOnly && hp != null && hp.BaseValue <= 0, delay, liquidContact);
         }
 
         /// <summary>Compatibility for standalone coordinate callers. Still one
@@ -524,7 +547,7 @@ namespace CavesOfOoo.Core
         }
 
         private static void QueueFloatingNumber(Zone zone, Entity anchor, Cell origin,
-            int number, string colorString, bool allowOriginOnly, float delay)
+            int number, string colorString, bool allowOriginOnly, float delay, bool liquidContact = false)
         {
             int count = 0;
             foreach (var pending in PendingRequests)
@@ -543,6 +566,7 @@ namespace CavesOfOoo.Core
             req.Text = number.ToString(System.Globalization.CultureInfo.InvariantCulture);
             req.ColorString = colorString;
             req.AllowOriginOnly = allowOriginOnly;
+            req.LiquidContact = liquidContact;
             req.Lifetime = .6f;
             req.Delay = float.IsNaN(delay) || float.IsInfinity(delay) ? 0f : System.Math.Max(0f, delay);
             PendingRequests.Enqueue(req);

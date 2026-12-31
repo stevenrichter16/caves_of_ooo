@@ -1,4 +1,4 @@
-"""Analyze the desert FrameStudy player. Positional changes are counted per
+"""Analyze the Beating and Sodden FrameStudy players. Positional changes are counted per
 frame including a stair transition. Entry is recorded before the idle delay.
 Reject different hardware, camera marks, levels, ticks or route lengths.
 """
@@ -6,19 +6,75 @@ import argparse
 from collections import Counter, defaultdict
 import csv
 from difflib import unified_diff
-from math import ceil
+from hashlib import sha256
+from math import ceil, isfinite
 from pathlib import Path
 import re
 from statistics import median
 
+EXCLUDED = Path(__file__).resolve().parents[1]/"excluded.tsv"
 MOVES = dict(zip("LRUD1379", ((-1,0),(1,0),(0,-1),(0,1),(-1,1),(1,1),(-1,-1),(1,-1))))
 SECTIONS = ("InputMs", "TurnsMs", "ZoneMs", "PaintMs", "FovMs", "LightMs", "BaseCellsMs",
             "EnvironmentMs", "AirMs", "ActorsMs", "CellMs", "UpperMs", "threadBytes", "cells", "envWrites")
 HEADER = ["build", "trial", "route", "phase", "frames", "median", "p95", "p99", "worst", "over16.67", "over33.33"]
 
 def read_table(path):
+    table={}
     with path.open() as source:
-        return {t[0]: (t[1], int(t[2]), int(t[3]), int(t[4]), t[5]) for t in csv.reader(source, delimiter="\t") if t}
+        for line in source:
+            if not line.strip() or line.startswith(("#","name\t")):
+                continue
+            t=line.rstrip("\r\n").split("\t")
+            if len(t)<6 or not t[0] or any(c in t[0] for c in "./\\") or t[0] in table:
+                raise SystemExit(f"Invalid or duplicate route in {path}: {line}")
+            if not t[5] or set(t[5])-MOVES.keys():
+                raise SystemExit(f"Invalid movement in {path}: {line}")
+            table[t[0]]=(t[1], int(t[2]), int(t[3]), int(t[4]), t[5])
+    if not table:
+        raise SystemExit(f"Empty timing table in {path}")
+    return table
+
+def entry_kinds(folder, table, required):
+    filename=folder/"entries.tsv"
+    rows=[]
+    if filename.is_file():
+        with filename.open() as source:
+            reader=csv.reader(source, delimiter="\t")
+            header=next(reader,[])
+            rows=list(reader)
+        verify(filename,header,["route","zone","cache"])
+        verify(filename,[r[:2] for r in rows],[[key,"Overworld."+t[0]] for key,t in table.items()])
+        if any(len(r)!=3 or r[2] not in ("hit","miss") for r in rows):
+            raise SystemExit(f"Invalid cache state in {filename}")
+    elif required:
+        raise SystemExit(f"Missing cache trace in {folder}")
+    seen=set()
+    kinds={}
+    for i,(name,take) in enumerate(table.items()):
+        address=take[0]
+        again=address in seen
+        if not rows:
+            kind="unverified-revisit" if again else "unverified"
+        elif rows[i][2]=="hit":
+            kind="revisit" if again else "cached"
+        else:
+            kind="reloaded" if again else "cold"
+        seen.add(address)
+        kinds[name]=kind
+    return kinds
+
+def check_sample(folder, table):
+    # Match archived, renamed or copied runs by their first two entry rows.
+    marker=folder/"EXCLUDED.txt"
+    if marker.exists():
+        raise SystemExit(f"Excluded {folder}: {marker.read_text().strip()}")
+    first=folder/(next(iter(table))+"-entry.csv")
+    digest=sha256(first.read_bytes()).hexdigest()
+    with EXCLUDED.open() as f:
+        for fingerprint, reason in csv.reader(f, delimiter="\t"):
+            if fingerprint==digest:
+                raise SystemExit(f"Excluded {folder}: {reason}")
+    return digest
 
 def expected(take):
     _, x, y, tick, route = take
@@ -61,9 +117,21 @@ def verify_fog(filename, log, states, require_change=False):
                 raise SystemExit(f"No change in remembered terrain during {route} in {filename}")
     return len(masks),sum(int(n) for _,_,n,_ in masks),distinct
 
-def study(folder, table, compare, require_change=False):
+def study(folder, table, compare, require_change=False, samples=None):
     if (folder/"done").read_text().strip()!="ok": raise SystemExit(f"Incomplete study in {folder}")
+    digest=check_sample(folder,table)
+    if samples is not None:
+        if digest in samples:
+            raise SystemExit(f"Duplicate trial in {folder}")
+        samples.add(digest)
     system=(folder/"system.txt").read_text().strip()
+    isolated="entryClock=isolated" in system.split()
+    kinds=entry_kinds(folder,table,isolated or "cacheTrace=1" in system.split())
+    # Previously the last walk export ran in the first measured entry
+    # interval. Keep old walk data usable without calling that a load time.
+    if not isolated and (folder/"entries.tsv").is_file():
+        kinds={route:"unisolated-"+kind for route,kind in kinds.items()}
+    system+=" entries="+",".join(f"{route}:{kind}" for route,kind in kinds.items())
     if f"compare={compare}" not in system or "mode=Flat16x24" not in system:
         raise SystemExit(f"Wrong mode in {folder}: {system}")
     # Never compare a full-visibility trial to ordinary play. Legacy
@@ -96,16 +164,21 @@ def study(folder, table, compare, require_change=False):
                 count=0
                 for row in rows:
                     dt=float(row[columns['frameMs']])
+                    if not isfinite(dt) or dt<=0:
+                        raise SystemExit(f"Invalid frame time in {filename} at row {count+2}")
                     spot=(int(row[columns['tick']]),int(row[columns['x']]),int(row[columns['y']]),int(row[columns['level']]))
+                    if phase!="walk" or count==0:
+                        verify(filename,spot,(take[3],take[1],take[2],0))
                     if phase=="walk" and spot!=last:
                         history.append(spot)
                         if last and last[1:]!=spot[1:]:
                             series[name,"move"].append(dt)
                             sections.append([name,*spot,dt,*[float(row[columns[k]]) for k in SECTIONS]])
                     last=spot
-                    if phase=="entry" and count==0:
-                        series[name,"cold"].append(dt)
-                    series[name,phase].append(dt)
+                    if phase=="entry":
+                        series[name,kinds[name]+("-next" if count else "")].append(dt)
+                    else:
+                        series[name,phase].append(dt)
                     count+=1
                 if count==0 or count>=12000 or phase=="entry" and count!=2:
                     raise SystemExit(f"Invalid length {count} for {filename}")
@@ -140,10 +213,11 @@ def main():
     detail=[["build","trial","route","tick","x","y","level","frameMs",*SECTIONS]]
     pooled=defaultdict(list)
     trials=Counter()
+    samples=set()
     for item in args.samples:
         build,directory=item.split("=",1)
         folder=Path(directory)
-        verified,data,sections=study(folder,table,args.compare,args.changing_fog)
+        verified,data,sections=study(folder,table,args.compare,args.changing_fog,samples)
         if base is None:
             base=verified
             print(base[0])

@@ -8,9 +8,12 @@ namespace CavesOfOoo.Rendering
     {
         bool copse,marsh;
 
+        internal static bool OpenFen(Zone zone)
+            => FlatPixelSoddenTravelCatalog.IsSupportedZone(zone) && IsMarsh(zone.ZoneID);
+
         // All ordinary surfaces share water, grass, people and fog. The
         // travel catalog still owns actual zone and lair admission.
-        static bool IsMarsh(string id)
+        internal static bool IsMarsh(string id)
             => id!=OilCut && SoddenCompositionPlan.IsWildernessZone(id) && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id) is Formation.DrownedCopse or Formation.ReedMaze
                     or Formation.OpenMire or Formation.PeatCuts or Formation.BogFace or Formation.Causeway;
@@ -22,8 +25,22 @@ namespace CavesOfOoo.Rendering
             => id!=null && id!=OilCut && id!=Spivenor && !SoddenDistrictPlan.IsSupportedZone(id)
                 && FormationSelector.For(BiomeType.Sodden,id)==Formation.DrownedCopse;
 
-        static int Wood(int x,int y)
-            => PeatWorksPalette.Bole + Pattern(x,y)%PeatWorksPalette.BoleCount*6;
+        // Scatter leaves two cells clear around each trunk. Run four
+        // plots of 3x3 across by three down, slipping one column west
+        // per band. Start a fresh band at the additional low lane (y=10).
+        // Use the next digit of the zone hash after the formation roll.
+        // Neither a neighboring felling nor a sight change rerolls a tree.
+        internal static int BoleShape(string zoneID,int x,int y)
+        {
+            const int count=PeatWorksPalette.BoleCount;
+            int offset=FormationSelector.StableIndex(zoneID,count*count)/count;
+            int band=(y+2)/3;
+            int plot=(x+band)/3+4*band;
+            return (5*plot+offset)%count;
+        }
+
+        static int Wood(Zone zone,int x,int y)
+            => PeatWorksPalette.Bole + BoleShape(zone.ZoneID,x,y)*6;
 
         bool ForestWater(Zone zone,int x,int y,ref Tile ground)
         {
@@ -116,7 +133,7 @@ namespace CavesOfOoo.Rendering
             if (FerryBody(owner) is int prop) return prop;
             if (HasBeam(owner)) return PeatWorksPalette.Beam;
             if (owner.BlueprintName=="DeadTree" && Native(zone,x,y,owner))
-                return IsCopse(zone.ZoneID) ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root;
+                return IsCopse(zone.ZoneID) ? Wood(zone,x,y)+4 : Snag(x,y,TimberOffset(zone))+PeatWorksPalette.Root;
             if (owner.BlueprintName=="AcidPool" && AcidAt(zone,x,y)) return AcidFrame(zone,x,y);
             return CopseFrog(owner);
         }

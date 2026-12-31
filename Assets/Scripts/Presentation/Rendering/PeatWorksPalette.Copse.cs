@@ -38,10 +38,11 @@ namespace CavesOfOoo.Rendering
                     Start(Reflection+v,v+7);
                     StillWater(0,v,true);
                 }
+                var deadwood=UnityEngine.Resources.Load<UnityEngine.Texture2D>("SoddenSnags").GetPixels32();
                 for(int i=0;i<BoleCount;i++)
                 {
                     Start(PeatWorksPalette.Bole+i*6,i+11,3,2);
-                    DrownedTree(i);
+                    DrownedTree(i,deadwood);
                 }
 
                 Field(Beam,
@@ -390,123 +391,24 @@ namespace CavesOfOoo.Rendering
 
             // One 48 x 48 painting. The lower trunk and root flare never
             // leave the center square. Only fine boughs cross into open sky.
-            void DrownedTree(int v)
+            // Tools/Sodden/spars.py paints the editable crown and buttress.
+            // The water reads this same image, without a second set of poses.
+            void DrownedTree(int v, UnityEngine.Color32[] deadwood)
             {
-                int bark=dusk?0x493343:0x553637, core=dusk?0x6e4b4a:0x824d3b;
-                int woodLight=dusk?0xbc8059:0xd28a55, bone=dusk?0xedc88c:0xffdb8b;
-                int rind=dusk?0x30615c:0x59733e, tuft=dusk?0x75a373:0xa0ad52;
-                int black=dusk?0x101726:0x11222a;
-                // Bleached bark on the exposed spars, with deep hollows.
-                if (v==2 || v==6 || v==9)
+                for(int y=0;y<48;++y)
+                for(int x=0;x<48;++x)
                 {
-                    bark=dusk?0x3d4552:0x455054; core=dusk?0x66707b:0x798174;
-                    woodLight=dusk?0xb5b4a0:0xd4ce99;
-                }
-                int root=22+N(5);
-                void Limb(int x,int y,int u,int w,int size)
-                {
-                    Stroke(x-1,y,u-1,w,black,size+2);
-                    Stroke(x,y,u,w,size>1?bark:core,size);
-                    Stroke(x,y,u,w,size>2?core:woodLight);
-                    if(size>2) Stroke(x+1,y,u+1,w,core);
-                }
-                void Fringe(int x,int y,int n)
-                {
-                    for(int j=0;j<n;j++)
+                    var c=deadwood[((47-y)*BoleCount+v)*48+x];
+                    if (c.a==0) continue;
+                    int r=c.r,g=c.g,b=c.b;
+                    if (dusk)
                     {
-                        int l=1+N(3)+(j%3==0?3:0);
-                        Rect(x+j,y,1,l,black);
-                        Rect(x+j,y,1,l-1,rind);
-                        Dot(x+j,y-1,tuft);
+                        r=r*68/100;
+                        g=g*79/100+6;
+                        b=b*93/100+19;
                     }
+                    Dot(x,y,r<<16|g<<8|b);
                 }
-                void Arm(int x,int y,int u,int w,int end,int top,bool drape)
-                {
-                    int side=end>u?1:-1;
-                    Limb(x,y,u,w,2);
-                    Limb(u,w,end,top,1);
-                    Limb(u,w,u+side,w-5,1);
-                    Dot(u+side,w-5,bone);
-                    if(drape) Fringe(u+(side>0?-4:1),w+1,4);
-                }
-
-                Span(root-5,44,11,black,150);Span(17,45,14,black,95);
-                int bend=root-2+N(5);
-                int height=v==0?30:v==7?26:18+N(6);
-                Limb(root-2,42,bend-2,31,5);
-                Limb(bend-2,31,23,height,4);
-                Limb(19,43,root-1,36,2);
-                Limb(28,43,root+1,37,2);
-                Stroke(root-2,41,bend-2,33,woodLight);
-                Stroke(bend-2,32,23,height+1,woodLight);
-                Span(root-4,44,5,black);Span(root+1,44,4,black);
-                Span(17,44,3,dusk?0x4e7182:0x719593);Span(26,45,5,dusk?0x406987:0x4e827f);
-                Dot(24,46,0x40787a);
-
-                // Separate profiles, from low lightning scars to long
-                // antler-like crowns and snapped lateral limbs.
-                switch(v)
-                {
-                    case 0:
-                        Limb(bend+1,35,29,27,1);Fringe(21,30,4);
-                        break;
-                    case 1:
-                        Arm(24,23,15,14,7,11,true);
-                        Limb(24,21,27,5,2);Limb(27,9,33,3,1);
-                        break;
-                    case 2:
-                        Arm(24,22,34,19,39,10,true);
-                        Arm(24,21,21,12,13,4,false);
-                        break;
-                    case 3:
-                        Arm(24,21,32,13,41,13,true);
-                        Limb(24,22,18,8,2);Limb(19,10,21,4,1);
-                        break;
-                    case 4:
-                        Arm(24,23,15,20,10,15,false);
-                        Arm(24,21,29,9,37,4,false);
-                        Limb(24,19,23,3,1);
-                        break;
-                    case 5:
-                        Arm(24,22,19,18,13,7,true);
-                        Limb(23,22,30,17,2);
-                        break;
-                    case 6:
-                        Limb(24,21,29,12,3);Arm(29,12,19,10,14,4,true);
-                        break;
-                    case 7:
-                        Limb(25,31,29,22,2);Limb(29,22,34,18,1);
-                        Fringe(24,24,5);
-                        break;
-                    case 8:
-                        Arm(24,23,13,14,5,15,true);
-                        Arm(25,21,33,17,36,9,false);
-                        break;
-                    case 9:
-                        Limb(24,23,20,7,2);Arm(21,13,13,10,7,4,false);
-                        break;
-                    case 10:
-                        Arm(24,23,36,16,39,7,true);Limb(24,22,25,13,2);
-                        break;
-                    default:
-                        Arm(24,22,19,14,9,12,true);Limb(23,21,16,4,1);
-                        Arm(24,21,35,13,38,3,true);
-                        break;
-                }
-                if(v%3==0 || v==7)
-                {
-                    Span(23,height,4,woodLight);Span(23,height-1,2,bone);Dot(26,height-2,woodLight);
-                }
-                if(v%3==1)
-                {
-                    Rect(bend,30,2,4,black);Dot(bend,34,woodLight);Dot(bend+1,34,core);
-                }
-                else if(v%3==2)
-                {
-                    Span(bend-4,33,4,black);Span(bend-4,32,4,woodLight);Dot(bend-3,32,bone);
-                    Span(bend-2,29,3,core);Span(bend-2,28,3,woodLight);
-                }
-                if(v%2==0) Fringe(bend-2,36,3);
             }
         }
     }

@@ -140,10 +140,15 @@ namespace CavesOfOoo.Core
             return bucket.Owners;
         }
 
-        internal int GetPartMembershipVersion<T>() where T : Part
+        internal int GetPartMembershipVersion<T>() where T : Part => WatchPartMembership<T>();
+
+        // A receiving callback can change the next source in this very
+        // pass. Follow its bucket's version without looking the same type
+        // up twice for every pool. A rebuild clears the bucket in place.
+        internal ref readonly int WatchPartMembership<T>() where T : Part
         {
             GetReadOnlyEntitiesWithPart<T>();
-            return _partOwners[typeof(T)].Version;
+            return ref _partOwners[typeof(T)].Version;
         }
 
         // Preserve the exact order of the old full-owner snapshot. Dictionary
@@ -219,7 +224,42 @@ namespace CavesOfOoo.Core
         }
         private CellOrderComparer _cellOrderComparer;
         internal void SortInCellOrder(List<Entity> owners)
-            => owners.Sort(_cellOrderComparer ?? (_cellOrderComparer = new CellOrderComparer(this)));
+        {
+            // A long stretch of water can have 800 displaced thermal owners.
+            // With one per coordinate, a fixed-size scatter gives precisely
+            // the existing X/Y order with just one location lookup per owner.
+            // On any tie (including different elevations) leave the input
+            // untouched and use the original object-order comparer.
+            if (owners.Count >= 64 && owners.Count <= Width * Height && TryOrderDistinctCells(owners))
+                return;
+            owners.Sort(_cellOrderComparer ?? (_cellOrderComparer = new CellOrderComparer(this)));
+        }
+
+        private bool TryOrderDistinctCells(List<Entity> owners)
+        {
+            const int slots = Width * Height;
+            var cells = System.Buffers.ArrayPool<Entity>.Shared.Rent(slots);
+            try
+            {
+                System.Array.Clear(cells, 0, slots);
+                for (int i = 0; i < owners.Count; i++)
+                {
+                    var owner = owners[i];
+                    var cell = GetEntityCell(owner);
+                    if (cell == null || (uint)cell.X >= Width || (uint)cell.Y >= Height)
+                        return false;
+                    int at = cell.X * Height + cell.Y;
+                    if (cells[at] != null) return false;
+                    cells[at] = owner;
+                }
+                int next = 0;
+                for (int i = 0; i < slots; i++)
+                    if (cells[i] != null) owners[next++] = cells[i];
+                return true;
+            }
+            finally { System.Buffers.ArrayPool<Entity>.Shared.Return(cells, clearArray: true); }
+        }
+
         private ZoneSpatialIndex _spatial;
         private ZoneSpatialIndex Spatial => _spatial ?? (_spatial = new ZoneSpatialIndex(this));
 
@@ -255,22 +295,34 @@ namespace CavesOfOoo.Core
             if (entity == null || !InBounds(x,y)) return false;
             var cells = GetOccupiedCells(entity, x, y,level ?? LevelOf(entity));
             if (cells.Count == 0) return false;
+            bool vegetation = BarrenGroundRules.IsVegetation(entity);
             foreach (var cell in cells)
+                if (!AllowsFoot(cell, entity, vegetation, ignoreCreatures, ignoring, allowOperableDoors, observedOnly)) return false;
+            return true;
+        }
+
+        // For one synchronous A* search without user predicates, the
+        // body's shape and vegetation status cannot change between nodes.
+        // Placement and navigation still run the same per-cell rules.
+        internal bool CanPlanSingleFoot(Cell cell, Entity actor, bool vegetation, bool ignoreCreatures)
+            => AllowsFoot(cell, actor, vegetation, ignoreCreatures, null, true, false);
+
+        private bool AllowsFoot(Cell cell, Entity entity, bool vegetation, bool ignoreCreatures,
+            Entity ignoring, bool allowOperableDoors, bool observedOnly)
+        {
+            if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
+            if (surfaceAccess!=null && (!observedOnly || cell.IsVisible) && !KeepsSurfaceAccess(cell,entity)) return false;
+            if (vegetation && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
+            var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
+            if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
+            foreach (var other in cell.Occupants)
             {
-                if (cell == null || (cell.IsFoundation && (!observedOnly || cell.IsVisible))) return false;
-                if (surfaceAccess!=null && (!observedOnly || cell.IsVisible) && !KeepsSurfaceAccess(cell,entity)) return false;
-                if (BarrenGroundRules.IsVegetation(entity) && (BarrenGroundRules.IsBarren(cell) || entity.HasTag("Barren"))) return false;
-                var authored = MorrowfastSceneRuntime.BlockingOwner(cell, entity);
-                if (authored != null && authored != ignoring && (!observedOnly || cell.ShowsOccupant(authored))) return false;
-                foreach (var other in cell.Occupants)
-                {
-                    if (other == null || other == entity || other == ignoring || (ignoreCreatures && other.HasTag("Creature"))) continue;
-                    if (observedOnly && !cell.ShowsOccupant(other)) continue;
-                    if (other.HasTag("Solid") || other.GetPart<PhysicsPart>()?.Solid == true
-                        || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return false;
-                    var door = other.GetPart<DoorPart>();
-                    if (door?.IsClosed == true && (!allowOperableDoors || !door.CanOperate(entity, this))) return false;
-                }
+                if (other == null || other == entity || other == ignoring || (ignoreCreatures && other.HasTag("Creature"))) continue;
+                if (observedOnly && !cell.ShowsOccupant(other)) continue;
+                if (other.HasTag("Solid") || other.GetPart<PhysicsPart>()?.Solid == true
+                    || other.GetPart<SealedLibraryBarrierPart>()?.IsClosed == true) return false;
+                var door = other.GetPart<DoorPart>();
+                if (door?.IsClosed == true && (!allowOperableDoors || !door.CanOperate(entity, this))) return false;
             }
             return true;
         }

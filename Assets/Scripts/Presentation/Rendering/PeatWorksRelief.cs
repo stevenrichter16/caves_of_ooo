@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
         // response for this pass, never an entity or a remembered light.
-        private enum Source : byte { Unknown, None, Tree, Crown, Elder, Reeds, Lamp, Wall, Post, Notice, Fire, Mooring }
+        private enum Source : byte { Unknown, None, Tree, Crown, Elder, Reeds, LitReeds, Lamp, Wall, Post, Notice, Fire, Mooring }
         private readonly (Source kind, float strength)[] sources = new (Source, float)[Zone.Width * Zone.Height];
 
         internal const int DuskSteps = 20;
@@ -48,6 +48,23 @@ namespace CavesOfOoo.Rendering
             ReedNurseryPart.Emerged+=Splash;
         }
 
+        private int reedDrift=-1;
+
+        // On load or sight recovery there may be no previously painted stand.
+        // The walker is disclosed by PaintStand. Recheck the living plant,
+        // including its native appearance, independently of that walker.
+        internal static Entity ReedUnderfoot(Zone zone, Cell cell)
+        {
+            Entity reed=null;
+            foreach (var owner in cell.Objects)
+            {
+                if (owner.BlueprintName!="Reeds" || !FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out _)) continue;
+                if (reed!=null || !Native(zone,cell.X,cell.Y,owner) || WovenWall(zone,cell.X,cell.Y,owner)!=null) return null;
+                reed=owner;
+            }
+            return reed;
+        }
+
         internal Tile ReedTile(Zone zone, Entity plant, int x, int y)
         {
             int nursery=-1;
@@ -60,8 +77,20 @@ namespace CavesOfOoo.Rendering
                 if(first)splashed=null;
                 if(second)otherSplash=null;
             }
-            return At(nursery>=0 ? nursery : PeatWorksPalette.ReedFrame(
-                plant.GetIntProperty(SoddenCompositionPlan.ReedFormKey),Pattern(x,y)));
+            if (nursery>=0) return At(nursery);
+            int form=plant.GetIntProperty(SoddenCompositionPlan.ReedFormKey);
+            int pattern=form is 1 or 2 && reedDrift>=0
+                ? ReedPattern(reedDrift,x,y) : Pattern(x,y);
+            return At(PeatWorksPalette.ReedFrame(form,pattern));
+        }
+
+        // Offset successive sweeps of wind. One silhouette spans five
+        // units. Even after varying a tip by two, neighbours (including
+        // diagonals) are separated by at least five. No reads across fog.
+        internal static int ReedPattern(int drift,int x,int y)
+        {
+            int tip=Pattern(x+drift,y)%3;
+            return ((x*7+y*19+drift+tip)/5+drift)%10;
         }
 
         private void Splash(Entity reeds)
@@ -79,10 +108,23 @@ namespace CavesOfOoo.Rendering
             bellTree = null;
             mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
-            if (step == Step) return;
+            if (step == Step && !atlas.Selective) return;
             Step = step;
             atlas.SetLight(step);
         }
+
+        // Both endpoints have separate pages. Cross either endpoint, or
+        // change the graph or the day band, through the normal full pass.
+        internal bool MovingTwilight(int next) =>
+            Step is >0 and <DuskSteps && next is >0 and <DuskSteps && next!=Step;
+
+        internal void ShiftFenLight(int next)
+        {
+            atlas.ShiftFenLight(next);
+            Step=next;
+        }
+
+        internal void EndPass() => atlas.FlushLight();
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
         private bool grove;
@@ -162,6 +204,10 @@ namespace CavesOfOoo.Rendering
             }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
+            snagOffset=marsh && !copse ? TimberOffset(zone) : -1;
+            reedDrift=marsh && zone.ZoneID!=QuietDoor && zone.ZoneID!=Spivenor &&
+                FormationSelector.For(BiomeType.Sodden,zone.ZoneID) is Formation.ReedMaze or Formation.PeatCuts
+                ? FormationSelector.StableIndex(zone.ZoneID,10) : -1;
             if (zone.ZoneID == Ledger)
             {
                 wornLanes=null;
@@ -273,7 +319,8 @@ namespace CavesOfOoo.Rendering
 
         private Tile Plank(Zone zone,int x,int y,int mask)
         {
-            if (zone.HasCauseway)
+            bool cut=(mask&10)==0 && PeatWorksPalette.NarrowWalk(zone.ZoneID);
+            if (zone.HasCauseway || cut)
             {
                 var cell=zone.GetCell(x,y);
                 int damage=0;
@@ -284,7 +331,8 @@ namespace CavesOfOoo.Rendering
                             damage=DestructiblePart.DamageBand(part.HP,part.MaxHP);
                             break;
                         }
-                return At(PeatWorksPalette.ApronFrame(mask,damage));
+                return At(cut ? PeatWorksPalette.Stringer(zone.ZoneID,x,y,mask,damage,true)
+                    : PeatWorksPalette.ApronFrame(mask,damage));
             }
             // A three-wide walk may look like a narrow crosswalk when the
             // last row alone is visible. Only the known material affects
@@ -332,8 +380,22 @@ namespace CavesOfOoo.Rendering
             return PeatWorksPalette.Mire + (phase % PeatWorksPalette.WaterPatterns) * 16 + mask;
         }
 
-        private static int Snag(int x, int y)
-            => PeatWorksPalette.Snag + (Pattern(x,y) % PeatWorksPalette.TreeCount) * PeatWorksPalette.TreeSlices;
+        // The peat cut and the reed bend can have a tree at the same
+        // local position. Keep a standing tree's shape across every
+        // slice, portrait, water crossing and reload.
+        int snagOffset;
+        static int TimberOffset(Zone zone)
+        {
+            const int count=PeatWorksPalette.TreeCount;
+            return OpenFen(zone) ? FormationSelector.StableIndex(zone.ZoneID,count*count)/count : -1;
+        }
+
+        static int TimberShape(int x,int y,int offset)
+            => (Pattern(x,y)+(offset<0 ? 0 : offset+y))%PeatWorksPalette.TreeCount;
+
+        static int Snag(int x,int y,int offset)
+            => (offset<0 ? PeatWorksPalette.Snag : PeatWorksPalette.MossSnag)
+                + TimberShape(x,y,offset)*PeatWorksPalette.TreeSlices;
 
         internal static int Pattern(int x, int y)
         {
@@ -369,15 +431,22 @@ namespace CavesOfOoo.Rendering
         internal Tile ForegroundBranch { get; private set; }
         internal int BranchRow { get; private set; }
         internal bool SummitGrass { get; private set; }
+        // The turf can be under still actors, fires and detail layers that
+        // deliberately opt out of wind. Record what was actually submitted.
+        internal byte FenTurf { get; private set; }
+        internal bool FenBoard { get; private set; }
+        internal bool LowBrine { get; private set; }
+        internal bool Flood { get; private set; }
         internal float BranchAlpha { get; private set; }
         internal int WatchRow { get; private set; }
 
         internal void Paint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, ref Tile ground,
-            ref Tile front, ref Tile detail, out Color detailColor)
+            ref Tile front, ref Tile detail, out Color detailColor, Entity drawingBrine=null)
         {
             ElderHere=RearWood=ForegroundBranch=null;
             BranchRow=0;
-            SummitGrass=false;
+            SummitGrass=Flood=FenBoard=LowBrine=false;
+            FenTurf=0;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
             if (zone.ZoneID==LampwellMouth)
@@ -530,6 +599,18 @@ namespace CavesOfOoo.Rendering
             var variant = Pattern(x, y);
             var surface = SeenTerrain.Unknown;
             bool grass = false;
+            // Keep mineral supply out of remembered terrain. Only a
+            // submitted nearly dry bed should interrupt the reflection.
+            if (marsh && flat.RepresentedBrine && flat.LocalGround &&
+                FlatPixelSoddenTravelCatalog.BoardCover(flat.Owner) && ground && ground.sprite)
+            {
+                surface=SeenTerrain.Grass;
+                int bed=PeatWorksPalette.LocalFrame(ground.sprite.rect)-PeatWorksPalette.MineralBed;
+                LowBrine=(uint)(bed-16)<16;
+                // The same grass surrounds the last flask and the spent
+                // bed when a traveler takes the front layer.
+                if ((uint)bed<64 && bed/16!=2) FenTurf=1;
+            }
             bool quiet=zone.ZoneID==QuietDoor;
             bool flood = (copse || quiet) && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water
                 && ForestWater(zone,x,y,ref ground);
@@ -600,8 +681,11 @@ namespace CavesOfOoo.Rendering
             }
             else if (front && zone.ZoneID==Spivenor && SpireBody(zone,x,y,flat.Owner) is int spire)
                 front=At(spire);
-            else if (JoinedBank(zone,x,y,flat.Owner) is int bank)
+            else if (JoinedBank(zone,x,y,flat.Owner,drawingBrine) is int bank)
+            {
                 front=At(bank);
+                LowBrine=(uint)(bank-PeatWorksPalette.LastBrine)<16;
+            }
             else if (front && quiet && QuayProp(zone,flat.Owner) is int fixture)
                 front=At(fixture);
             else if (front && (marsh || flat.Owner?.BlueprintName=="CreatureCorpse")
@@ -654,7 +738,7 @@ namespace CavesOfOoo.Rendering
                         }
                         break;
                     case "DeadTree":
-                        front = At(copse ? Wood(x,y)+4 : Snag(x,y)+PeatWorksPalette.Root);
+                        front = At(copse ? Wood(zone,x,y)+4 : Snag(x,y,snagOffset)+PeatWorksPalette.Root);
                         break;
                     case "Player" when PlainForm(flat.Owner, "@"): front = At(PeatWorksPalette.Traveler); break;
                     case "MawToad": front = At(PeatWorksPalette.Toad); break;
@@ -682,6 +766,13 @@ namespace CavesOfOoo.Rendering
                 surface = SeenTerrain.Duckboard;
                 detail = Plank(zone,x,y,covered);
             }
+            if (marsh)
+            {
+                if (grass && (surface==SeenTerrain.Grass || surface==SeenTerrain.Duckboard))
+                    FenTurf=1;
+                FenBoard=surface==SeenTerrain.Duckboard;
+                Flood=flood;
+            }
             Fog?.Observe(x,y,surface);
             if (flat.Owner?.BlueprintName=="DeadTree" || zone.ZoneID==Spivenor && flat.Owner?.BlueprintName=="Tree")
                 WatchRow=-1;
@@ -698,9 +789,14 @@ namespace CavesOfOoo.Rendering
                     var kind=SourceAt(zone,tx,ty).kind;
                     if (kind==Source.Tree)
                     {
+                        ForegroundBranch=At((copse ? Wood(zone,tx,ty)+(1-row)*3 : Snag(tx,ty,snagOffset)+(2-row)*3)+1-dx);
                         if (!copse && row==1)
-                            RearWood=At(PeatWorksPalette.RearWood+Pattern(tx,ty)%PeatWorksPalette.TreeCount*3+1-dx);
-                        ForegroundBranch=At((copse ? Wood(tx,ty)+(1-row)*3 : Snag(tx,ty)+(2-row)*3)+1-dx);
+                        {
+                            int band=TimberShape(tx,ty,snagOffset)*3+1-dx;
+                            if (marsh && flat.Owner?.BlueprintName is "MirePool" or "PeatBog" or "BrinePool")
+                                ForegroundBranch=At((snagOffset<0 ? PeatWorksPalette.WetWood : PeatWorksPalette.MossWet)+band);
+                            else RearWood=At((snagOffset<0 ? PeatWorksPalette.RearWood : PeatWorksPalette.MossBack)+band);
+                        }
                     }
                     else if (kind==Source.Crown && row==1)
                         ForegroundBranch=At(SpireTree(tx,ty)+1-dx);
@@ -710,7 +806,7 @@ namespace CavesOfOoo.Rendering
                     {
                         // Two of the drowned silhouettes end below the
                         // waterline cell's upper edge. Leave those bare.
-                        if (!copse || Pattern(tx,ty)%PeatWorksPalette.BoleCount is not (0 or 7))
+                        if (!copse || BoleShape(zone.ZoneID,tx,ty) is not (0 or 7))
                             WatchRow=1;
                     }
                     break;
@@ -757,22 +853,36 @@ namespace CavesOfOoo.Rendering
                 {
                     int first = source.kind==Source.Fire ? PeatWorksPalette.AshRing : PeatWorksPalette.Mooring;
                     ground = At(first+slice-3);
+                    if (marsh) FenTurf=(byte)slice;
                     wearDistance = distance;
                 }
                 if (distance >= nearest) continue;
-                if (source.kind == Source.Lamp || source.kind==Source.Fire && source.strength>0)
+                bool skirt=source.kind is Source.Reeds or Source.LitReeds && surface==SeenTerrain.Grass
+                    && (!front || flat.Owner?.BlueprintName=="Reeds");
+                if (skirt)
+                    glow = reedDrift>=0 && distance==0 && flat.Owner?.BlueprintName=="Reeds" &&
+                        !flat.Owner.HasPart<ReedNurseryPart>()
+                        ? PeatWorksPalette.ReedMat(flat.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey),
+                            ReedPattern(reedDrift,x,y))
+                        : PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
+                else if (source.kind is Source.Lamp or Source.LitReeds || source.kind==Source.Fire && source.strength>0)
                     glow = PeatWorksPalette.Lamp + slice;
-                else if (source.kind == Source.Reeds && surface == SeenTerrain.Grass
-                    && (!front || flat.Owner?.BlueprintName == "Reeds"))
-                    glow = PeatWorksPalette.Glimmer + (Pattern(tx,ty)%PeatWorksPalette.ReedSkirts)*9 + slice;
                 else continue;
                 nearest = distance;
-                opacity = source.strength;
+                opacity = skirt ? 1f : source.strength;
             }
-            if (actor && nearest != 0) detail = At(PeatWorksPalette.Footing);
+            // The animated view carries its own contact shadow up the
+            // flight. A second oval on the lower canvas hangs in midair.
+            // Keep the real lamp spill, including its unshadowed center.
+            bool onStep=actor && marsh && zone.UpperLayout!=null &&
+                ArchwayArt.FootHeight(zone.GetCell(x,y))>0 && OpenFen(zone);
+            if (actor && nearest != 0)
+            {
+                if (!onStep) detail = At(PeatWorksPalette.Footing);
+            }
             else if (glow >= 0)
             {
-                detail = At(actor ? PeatWorksPalette.LitFooting : glow);
+                detail = At(actor && !onStep ? PeatWorksPalette.LitFooting : glow);
                 detailColor.a = opacity;
             }
         }
@@ -801,6 +911,17 @@ namespace CavesOfOoo.Rendering
                     break;
             }
             return null;
+        }
+
+        // Only a bare grass receiver can use this. Check the same
+        // disclosed sources as Paint and CastShade, including the far
+        // row of the taller snags. The cache lasts one paint pass.
+        internal bool OpenTurf(Zone zone,int x,int y)
+        {
+            for (int row=-1; row<=(copse ? 1 : 2); row++)
+            for (int dx=-1; dx<=1; dx++)
+                if (SourceAt(zone,x+dx,y+row).kind!=Source.None) return false;
+            return true;
         }
 
         private (Source kind, float strength) SourceAt(Zone zone, int x, int y)
@@ -853,8 +974,17 @@ namespace CavesOfOoo.Rendering
                 if (wornLanes!=null && (owner.BlueprintName=="SoddenRouteNotice" || owner.BlueprintName=="SoddenPassagePost")
                     && Landmark(owner,zone) is int icon)
                     return entry = (icon==PeatWorksPalette.Post ? Source.Post : Source.Notice, 1f);
-                if (Evening && WarmLamp(zone,owner,out float strength))
-                    return entry = (Source.Lamp, strength);
+                float strength=0;
+                bool lit=Evening && WarmLamp(zone,owner,out strength);
+                // A walking body takes the foreground, but PaintStand still
+                // draws the live reeds. Resolve their dry skirts from this
+                // pass, independent of which neighbor is painted first.
+                if (marsh && (owner.HasTag("Player") || owner.HasTag("Creature")) &&
+                    !owner.HasTag("Corpse") && !owner.HasTag("Item") &&
+                    zone.GetCell(x,y) is { IsInterior:false } cell && OpenFen(zone) && ReedUnderfoot(zone,cell)!=null &&
+                    WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell))
+                    return entry = lit ? (Source.LitReeds,strength) : (Source.Reeds,1f);
+                if (lit) return entry=(Source.Lamp,strength);
             }
             return entry = (Source.None, 0f);
         }

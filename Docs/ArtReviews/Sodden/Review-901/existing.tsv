@@ -1,0 +1,23 @@
+suite	revision	outcome	test case	count	baseline count
+Region	267e8a812	Failed	CavesOfOoo.Tests.DensityLairRewardBudgetTests.BoundedWholeStackRetainsReviewedTierBiomeDistribution(Sodden,2,80,125,0.8d)	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.MissingCornerArtKeepsGlyphFallbackIndependentOfNativeGroundAndHazards(""Overworld.3.4.0"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.2.5.0"",""CopperPipe"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.2.5.0"",""PeatBog"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.2.5.0"",""SteamVent"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.3.4.0"",""CopperPipe"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.3.4.0"",""PeatBog"")"	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelRegionalFixtureTests.RegionalFixtureUnderlayPreservesSubmittedHazardsAndResidualFallback(""Overworld.3.4.0"",""SteamVent"")"	1	1
+Region	267e8a812	Inconclusive	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.15.7.0"")"	1	1
+Region	267e8a812	Inconclusive	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.16.7.0"")"	1	1
+Region	267e8a812	Inconclusive	"CavesOfOoo.Tests.FlatPixelSoddenTravelTests.WarmRegionalAuthorityLookupDoesNotAllocateAndStillReadsCurrentMap(""Overworld.17.7.0"")"	1	1
+Region	267e8a812	Inconclusive	CavesOfOoo.Tests.FlatPixelWorldMapTests(Sodden).WarmGroundResolutionDoesNotAllocate	1	1
+Region	267e8a812	Failed	"CavesOfOoo.Tests.SoddenDistrictArtTests.GeneratedDistrictRetainsAModelForEveryActualVisibleOwner(""Overworld.17.7.0"")"	1	1
+Neighbors	267e8a812	Skipped	CavesOfOoo.Tests.FlatPixelActorMotionTests.WarmMovingBodyReadoutQueriesAllocateNothingWhenTheRuntimeCounterWorks	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""heat"",'^')"	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""none"",'\0')"	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(0,""veil-mist"",'\'')"	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""charge"",'*')"	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""embers"",'""')"	1	1
+Neighbors	267e8a812	Failed	"CavesOfOoo.Tests.FlatPixelBeatingMaterialsTests.StumpBrineSubmittedMarksRemainAuthoritative(90,""none"",'\0')"	1	1
+Turn and routes	267e8a812	Failed	CavesOfOoo.Tests.RainClaySeamTests.TheOptionalSeamLeavesBothCatchFramesAndTheSeedStandInPlace(False)	1	1
+Turn and routes	267e8a812	Failed	CavesOfOoo.Tests.RainClaySeamTests.TheOptionalSeamLeavesBothCatchFramesAndTheSeedStandInPlace(True)	1	1

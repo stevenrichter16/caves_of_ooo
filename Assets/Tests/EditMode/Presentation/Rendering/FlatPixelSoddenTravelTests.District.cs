@@ -8,6 +8,28 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        [Test]
+        public void SoddenWorksKeepsItsCrossBoardsOnThePeatCutsAddress()
+        {
+            string address=SoddenDistrictPlan.WorksZoneID;
+            zone=Attach(address);
+            Assert.AreEqual(Formation.PeatCuts,FormationSelector.For(BiomeType.Sodden,address));
+            const int x=34, y=12;
+            for(int j=y-1;j<=y+1;j++)
+            {
+                Add("Grass",x,j);
+                Add("Duckboard",x,j);
+            }
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            int original=PeatWorksPalette.Planks+(y%PeatWorksPalette.WalkPatterns)*16+5;
+            Assert.AreEqual(original,MarshFrame(paint.At(x,y)));
+            // Fog calls BoardFrame directly, without the live renderer.
+            Assert.AreEqual(original,PeatWorksPalette.BoardFrame(address,x,y,5));
+            Assert.AreEqual(PeatWorksPalette.Planks,PeatWorksPalette.BoardFrame(address,x,y,0));
+            Assert.AreNotEqual(original,PeatWorksPalette.BoardFrame("Overworld.16.2.0",x,y,5));
+        }
+
         [Test] public void CutbankRibbonTurnsWithTheWatchedBoardsAndStopsBeforeBothApproaches()
         {
             var plan=SoddenDistrictPlan.Create(Crossing,65);

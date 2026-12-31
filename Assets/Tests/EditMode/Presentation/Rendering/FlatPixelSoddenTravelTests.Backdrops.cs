@@ -154,6 +154,61 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(blue,ground.GetColor(pos));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void BackdropsMatchFaintChangesOnClaimedTiles(bool foreground)
+        {
+            zone=Attach("Overworld.14.2.0");
+            Add("Grass");
+            Add("Reeds");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var layer=foreground ? (Tilemap)Read(env,"_overlayTilemap") : paint.Renderer.BgTilemap;
+            var pos=new Vector3Int(X,Zone.Height-1-Y,0);
+            Assert.True(layer.HasTile(pos));
+            var target=layer.GetColor(pos);
+            var stale=target;
+            stale.g+=target.g>.5f ? -0.00000954f : 0.00000954f;
+            Assert.True(stale==target && !stale.Equals(target));
+            layer.SetColor(pos,stale);
+            Assert.True(layer.GetColor(pos).Equals(stale));
+            long before=EnvironmentSpriteRenderer.Perf.IncrementalPasses;
+            var dirty=new HashSet<int> {Y*Zone.Width+X};
+            using (env.ShareWorksPaint(zone,null,new HashSet<int>()))
+                env.PostRender(zone,Zone.Width,Zone.Height,dirty);
+            Assert.AreEqual(before+1,EnvironmentSpriteRenderer.Perf.IncrementalPasses);
+            var incremental=layer.GetColor(pos);
+            Assert.True(incremental.Equals(target),$"Incremental {incremental.g:R}, initial {target.g:R}");
+            paint.Renderer.RenderZone();
+            Assert.True(incremental.Equals(layer.GetColor(pos)));
+        }
+
+        [Test] public void BackdropsReleaseEvenAFaintChangeToTheDisplacedBase()
+        {
+            zone=Attach("Overworld.14.2.0");
+            Add("Grass");
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var layer=paint.Renderer.BgTilemap;
+            var pos=new Vector3Int(X,Zone.Height-1-Y,0);
+            var tile=paint.GroundAt(X,Y);
+            Assert.NotNull(tile);
+            // The pair observed on the remembered shore at (79,9) on step 17.
+            var first=new Color(0,0.027063055f,0,1);
+            var next=new Color(0,0.0270535145f,0,1);
+            Assert.True(first==next && !first.Equals(next));
+            using (env.ShareWorksPaint(zone,null,new HashSet<int>()))
+            {
+                Assert.True(env.RetainGround(zone,layer,pos,tile,first));
+                Assert.True(env.RetainGround(zone,layer,pos,tile,next));
+            }
+            env.ReleaseAllClaims();
+            Assert.AreSame(tile,layer.GetTile(pos));
+            Assert.True(layer.GetColor(pos).Equals(next),$"Restored {layer.GetColor(pos).g:R}");
+        }
+
         [Test] public void BackdropsPreserveMireMarksBehindTheRim()
         {
             zone=Attach(SpireSite);

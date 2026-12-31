@@ -36,9 +36,18 @@ namespace CavesOfOoo.Rendering
         {
             if (zone == _zone && _presentationVisible && isActiveAndEnabled && _meleeActor?.Entity == player &&
                 _skillOffset != Vector3.zero) return _skillOffset;
-            return zone == _zone && _presentationVisible && isActiveAndEnabled
-                && _views.TryGetValue(player, out var view) && view.IsMoving && view.Stride.Active
-                ? view.RootTransform.position - view.MoveEnd : Vector3.zero;
+            if (zone != _zone || !_presentationVisible || !isActiveAndEnabled ||
+                !_views.TryGetValue(player, out var view) || !view.IsMoving) return Vector3.zero;
+            return WalkOffset(view);
+        }
+
+        static Vector3 WalkOffset(EntityView view)
+        {
+            if (view.Stride.Active) return view.RootTransform.position - view.MoveEnd;
+            // The logical camera ends at the cell center, not the lifted
+            // soles. Ease over the run, leaving the rise to the body.
+            if (view.StairCamera == Vector3.zero || view.StateDuration <= 0) return Vector3.zero;
+            return view.StairCamera * Mathf.SmoothStep(1, 0, view.StateTime / view.StateDuration);
         }
         private const int MaxPooledViews = 96;
         private const float DeathDuration = 0.28f;
@@ -67,6 +76,7 @@ namespace CavesOfOoo.Rendering
             public bool CloseFootDropsTorso;
             public bool OnFlight;
             public bool SideFlight;
+            public Vector3 StairCamera;
             public bool FaceStairs;
             public bool ApproachSide;
             public float WalkingHurtUntil;
@@ -739,9 +749,12 @@ namespace CavesOfOoo.Rendering
                 }
                 if (amount > 0 && TryFlatEventView(target, zone, lethal, out var flatView))
                 {
-                    if (!lethal && EntityVisualHooks.PeriodicCause == "poison" &&
-                        flatView.IsMoving && !flatView.ForcedIdle &&
-                        BeatingCompositionPlan.IsWildernessZone(zone.ZoneID))
+                    // Mire on the clothes ticks after the movement callback,
+                    // even on a dry stair. A direct blow still interrupts.
+                    if (!lethal && flatView.IsMoving && !flatView.ForcedIdle &&
+                        (EntityVisualHooks.PeriodicCause == "poison" &&
+                             BeatingCompositionPlan.IsWildernessZone(zone.ZoneID) ||
+                         EntityVisualHooks.PeriodicCause == "bog mire" && PeatWorksRelief.OpenFen(zone)))
                         HurtDuringStep(flatView);
                     else
                         RequestFlatReaction(flatView, EntityVisualState.Hurt);
@@ -852,6 +865,7 @@ namespace CavesOfOoo.Rendering
             view.OnFlight = false;
             view.ApproachSide = false;
             view.SideFlight = false;
+            view.StairCamera = Vector3.zero;
             view.FaceStairs = false;
             view.WalkingHurtUntil = 0f;
             view.StateDuration = duration;

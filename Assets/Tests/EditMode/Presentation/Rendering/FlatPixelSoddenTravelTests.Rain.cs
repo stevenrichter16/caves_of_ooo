@@ -132,6 +132,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RegionalShowerRechecksTheLiveFloorBeforeEveryImpact()
+        {
+            zone = Attach("Overworld.14.3.0");
+            var cell = zone.GetCell(X, Y);
+            var grass = Add("Grass");
+            var check = typeof(RegionalRain).GetMethod("SurfaceAt", Static);
+            string Kind() => check.Invoke(null, new object[] { zone, cell }).ToString();
+            Assert.AreEqual("Ground", Kind());
+            zone.TileState.WriteCoating(X, Y, "water", 3);
+            Assert.AreEqual("Water", Kind());
+            cell.IsVisible = false;
+            Assert.AreEqual("Hidden", Kind());
+            zone.TileState.Clear(X, Y);
+            cell.IsVisible = true;
+            Assert.AreEqual("Ground", Kind());
+            var board = Add("Duckboard");
+            Assert.AreEqual("Hard", Kind());
+            Assert.True(zone.RemoveEntity(board));
+            var timber = new MaterialPart { MaterialID = "Wood" };
+            grass.AddPart(timber);
+            Assert.AreEqual("Hard", Kind());
+            Assert.True(grass.RemovePart(timber));
+            Assert.AreEqual("Ground", Kind());
+        }
+
+        [Test]
         public void RegionalShowerOnlySplashesOnExposedVisibleSurfaces()
         {
             var type = typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.RegionalRain");

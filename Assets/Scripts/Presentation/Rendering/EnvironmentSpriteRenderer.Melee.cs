@@ -173,7 +173,7 @@ namespace CavesOfOoo.Rendering
                 var ink = Color.Lerp(_struck.Before, new Color(1f, .32f, .22f), _struck.Flash);
                 if (submitted != _meleeBody.Tile)
                     PaintSurfaceLayer(_overlayTilemap, pos, _meleeBody.Tile, ink);
-                else if (_overlayTilemap.GetColor(pos) != ink) _overlayTilemap.SetColor(pos, ink);
+                else if (!_overlayTilemap.GetColor(pos).Equals(ink)) _overlayTilemap.SetColor(pos, ink);
                 if (_overlayTilemap.GetTransformMatrix(pos) != _struck.Basis)
                     _overlayTilemap.SetTransformMatrix(pos, _struck.Basis);
                 return;
@@ -189,7 +189,7 @@ namespace CavesOfOoo.Rendering
             shift.m11 = 1f - give * .08f - _struck.Fall * .38f;
             shift.m13 -= _struck.Fall * .23f;
             var tint = Color.Lerp(_struck.Before, new Color(1,.27f,.15f), _struck.Flash);
-            if (_overlayTilemap.GetColor(pos) != tint) _overlayTilemap.SetColor(pos,tint);
+            if (!_overlayTilemap.GetColor(pos).Equals(tint)) _overlayTilemap.SetColor(pos,tint);
             if (_overlayTilemap.GetTransformMatrix(pos) != shift * _struck.Basis)
                 _overlayTilemap.SetTransformMatrix(pos,shift * _struck.Basis);
         }

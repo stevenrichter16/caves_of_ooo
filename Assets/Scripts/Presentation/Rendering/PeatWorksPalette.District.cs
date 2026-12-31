@@ -68,6 +68,7 @@ namespace CavesOfOoo.Rendering
             if (id==PeatWorksRelief.Spivenor ||
                 SoddenCompositionPlan.IsWildernessZone(id) && FormationSelector.For(BiomeType.Sodden,id)==Formation.Causeway)
                 return Deck+16*(x%DeckVariants)+mask;
+            if ((mask&10)==0 && NarrowWalk(id)) return Stringer(id,x,y,mask,0,false);
             // A detached board has no run direction. Use its original
             // single cap on either side of a break, also under a traveler.
             if(mask==0) return Planks;
@@ -76,7 +77,8 @@ namespace CavesOfOoo.Rendering
             return Planks+(strip%WalkPatterns)*16+mask;
         }
         internal static int BankFrame(string id,int x,int y)
-            => id==SoddenDistrictPlan.CrossingZoneID ? Spine+(y&7) : Bank+x%BankPatterns;
+            => id==SoddenDistrictPlan.CrossingZoneID ? Spine+(y&7) :
+                PeatWorksRelief.IsMarsh(id) ? Slices+(x+13*y)%SoddenPeat.Runs : Bank+x%BankPatterns;
 
         internal static int WallFace(string id,int x,int y,int mask)
         {

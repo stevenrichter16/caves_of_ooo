@@ -433,6 +433,7 @@ namespace CavesOfOoo.Rendering
                 if (_flatCamera) _flatCamera.Actors = _entityVisualRenderer;
                 _asciiFxRenderer.MovingBodyOverlapsCell = _entityVisualRenderer.HasDisclosedMovingBodyAt;
                 _asciiFxRenderer.StairReadoutOffset = _entityVisualRenderer.StairReadoutOffset;
+                _asciiFxRenderer.WaterReadoutOffset = _entityVisualRenderer.WaterReadoutOffset;
                 _asciiFxRenderer.AlertStride = _envSpriteRenderer.AlertStride;
                 _asciiFxRenderer.WaitingForContact = (actor,cell) =>
                     _entityVisualRenderer.WaitingForVisibleContact(actor,cell) ||
@@ -708,6 +709,7 @@ namespace CavesOfOoo.Rendering
             _nativeGeometryFullDirty = true;
             _groundResetRequired = true;
             _dirtyCells.Clear();
+            _footsteps.Clear();
             RefreshWaterCache();
 
             // Clear the fine-water tilemap so stale sub-tiles from the
@@ -848,8 +850,9 @@ namespace CavesOfOoo.Rendering
                 // Never downgrade a pending structural or bulk invalidation.
                 // On the open flats a change in sun angle is a color
                 // update. A failed or untracked step still gets a full pass.
-                bool flatSky = source == "Beating.Light" && _walkOrigin != null &&
-                    _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
+                bool flatSky = _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone &&
+                    (source == "Beating.Light" && OpenDesertStep() ||
+                     source == "PeatWorks.Light" && _envSpriteRenderer && _envSpriteRenderer.CanShiftFenLight(CurrentZone));
                 if (source != "Move.Player" && !trackedDoor && !flatSky)
                 {
                     _nativeGeometryFullDirty = true;
@@ -892,11 +895,18 @@ namespace CavesOfOoo.Rendering
                 // cell anyway. Keep the original path for all other zones.
                 if (source=="TileState" && FlatPixelModeActive && _envSpriteRenderer!=null
                     && (!_fullDirty || _walkOrigin?.ParentZone==CurrentZone && !_nativeGeometryFullDirty
-                        && BeatingCompositionPlan.IsWildernessZone(CurrentZone.ZoneID))
+                        && (_envSpriteRenderer.PaintingFen || BeatingCompositionPlan.IsWildernessZone(CurrentZone.ZoneID)))
                     && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
                     && _envSpriteRenderer.RetainsPool(CurrentZone,x,y)) return;
                 int key = EncodeCellKey(x, y);
-                _dirtyCells.Add(key);
+                // A move can share a square with a harvest, a light
+                // change or a new coating. Keep all independent causes.
+                bool step = (source is "Move.Old" or "Move.New") && _envSpriteRenderer?.PaintingFen == true;
+                if (_dirtyCells.Add(key))
+                {
+                    if (step) _footsteps.Add(key);
+                }
+                else if (!step) _footsteps.Remove(key);
                 _tintOnly.Remove(key);
             }
         }
@@ -1303,6 +1313,7 @@ namespace CavesOfOoo.Rendering
                         RenderZoneCore(useTrackedGeometry: true);
                         _fullDirty = false;
                         _dirtyCells.Clear();
+                        _footsteps.Clear();
                     }
                     else if (_dirtyCells.Count > 0)
                     {
@@ -1338,6 +1349,7 @@ namespace CavesOfOoo.Rendering
                             else _entityVisualRenderer?.SyncZone(CurrentZone);
                         }
                         _dirtyCells.Clear();
+                        _footsteps.Clear();
                     }
                 }
 
@@ -1347,6 +1359,7 @@ namespace CavesOfOoo.Rendering
                     _atmosphere ??= new RegionalAtmosphere(_tilemap.transform, _envSpriteRenderer)
                         { GroveActors = _entityVisualRenderer };
                     double seconds = Time.unscaledTimeAsDouble;
+                    _rain.Vegetation = _envSpriteRenderer;
                     _rain.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                     _atmosphere.Present(CurrentZone, WorldClock.CurrentTick, seconds, worldPainted);
                     _envSpriteRenderer?.FocusGrove(CurrentZone, PlayerEntity, _entityVisualRenderer);

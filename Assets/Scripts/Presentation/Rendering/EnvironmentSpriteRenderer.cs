@@ -335,11 +335,21 @@ namespace CavesOfOoo.Rendering
         private HashSet<int> _tintOnly;
         internal bool DefersMain(Zone zone) => _deferMain && _collectWorks == zone;
 
-        // During a tracked walk most sand has no glyph. Do not reset the
-        // flags, transform and tint on a tilemap slot already known empty.
-        internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
-            _tintOnly!=null && _collectWorks==zone && target==_mainTilemap &&
-            DrawingOpenFlats && !target.HasTile(pos);
+        // Keep the exact displaced foreground while the overlay owns
+        // this empty slot. Otherwise a native pool, body or reed is written
+        // and removed again in the same synchronous render. A different
+        // writer, fallback glyph or full repaint still takes precedence.
+        internal bool RetainMain(Zone zone, Tilemap target, Vector3Int pos, Tile tile, Color color)
+        {
+            if (_tintOnly==null || _collectWorks!=zone || target!=_mainTilemap) return false;
+            if (!PaintingFen) return !tile && DrawingOpenFlats && !target.HasTile(pos);
+            if (!_claims.TryGetValue(pos,out var claim) || target.HasTile(pos)) return false;
+            claim.MainTile=tile;
+            claim.MainColor=tile ? color : Color.white;
+            _claims[pos]=claim;
+            _flatPaintReceipts[(Zone.Height-1-pos.y)*Zone.Width+pos.x].RetainedMain=true;
+            return true;
+        }
 
         internal readonly struct WorksPaintScope : IDisposable
         {
@@ -374,8 +384,10 @@ namespace CavesOfOoo.Rendering
                 return false;
             if (target.GetTile(pos)==prior.Written)
             {
-                if (prior.MainTile==tile && prior.MainColor==color) return true;
-                if (_tintOnly!=null && DrawingOpenFlats && tile!=null)
+                // Color.operator == tolerates a small difference. A claim
+                // must restore the exact tint requested by the base pass.
+                if (prior.MainTile==tile && prior.MainColor.Equals(color)) return true;
+                if (_tintOnly!=null && (PaintingFen || DrawingOpenFlats) && tile!=null)
                 {
                     // A narrow opening can disclose hundreds of cells at once.
                     // Advance the displaced snapshot in place. The synchronous
@@ -435,6 +447,13 @@ namespace CavesOfOoo.Rendering
                 flat=_pools.WithBasin(flat,basin);
                 pool=basin.Id;
             }
+            else if (PeatWorksRelief.CoveredMarshBrine(zone,x,y,flat,
+                _contact.Brine!=null ? DrawingBrine(zone,zone.GetCell(x,y)) : null) is int underlying)
+            {
+                _peatWorks ??= new PeatWorksRelief();
+                flat=_peatWorks.WithFieldPool(flat,underlying);
+                pool="brine";
+            }
             // A visible grove brine pool already has a single-cell body.
             // Join its banks just as we do when a walker covers that body.
             else if (!flat.Remembered
@@ -483,8 +502,12 @@ namespace CavesOfOoo.Rendering
             internal Zone Zone; internal Cell Cell; internal Entity Owner; internal RenderPart Render;
             internal Color Tint, NativeColorCue, MainColor;
             internal int? ClearPoolVolume;
-            internal bool AuthoredBed, WaterBed, NeutralDry;
-            internal int SandWear;
+            internal Entity CoveredBrine;
+            internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds, RetainedMain;
+            internal Tile PoolBase;
+            internal Entity StepBed;
+            internal Color BaseGroundColor;
+            internal int SurfacePattern;
         }
         private readonly FlatPaintReceipt[] _flatPaintReceipts = new FlatPaintReceipt[Zone.Width * Zone.Height];
 
@@ -532,14 +555,31 @@ namespace CavesOfOoo.Rendering
 
         internal bool RetainsPool(Zone zone,int x,int y)
         {
-            ref var r=ref _flatPaintReceipts[y*Zone.Width+x];
-            if (r.ClearPoolVolume is not int volume || r.Zone!=zone || _activeFog==null ||
-                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y) ||
-                r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
+            int key=y*Zone.Width+x;
+            // A source renews its coating even on the far side of a
+            // sight break. Both the submitted fog and the live cell must
+            // still hide it. A reveal dirties the square independently
+            // in TryPrepareFlatStep, even after a pre-paint sight query.
+            if (PaintingFen && foliageZone==zone && _activeFog!=null && _activeFog==_peatWorks?.Fog &&
+                _activeFog.Tracks(zone) && _activeFog.StayedHidden(key,zone.GetCell(x,y)))
+            {
+                var state=zone.TileState.Get(x,y);
+                if (state!=null && state.Heat==0 && state.Cold==0 && state.Charge==0 &&
+                    state.Residues.Count==0 && string.IsNullOrEmpty(state.Cloud) &&
+                    (FlatPixelSoddenTravelCatalog.IsSoleLiveMire(state) ||
+                     FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state))) return true;
+            }
+            ref var r=ref _flatPaintReceipts[key];
+            if (r.ClearPoolVolume is not int volume || r.CoveredBrine!=null || r.Zone!=zone || _activeFog==null ||
+                !_activeFog.Tracks(zone) || r.Cell!=zone.GetCell(x,y)) return false;
+            if (PaintingFen && _activeFog==_peatWorks?.Fog && SimpleFenPool(in r,zone,x,y,volume)) return true;
+            if (r.Owner!=PeatWorksRelief.VisibleSource(zone,x,y) ||
                 r.Render!=r.Owner.GetPart<RenderPart>() || volume!=ClearPool(zone,x,y,r.Owner)) return false;
             if (r.Owner.BlueprintName=="MirePool")
                 return _activeFog==_peatWorks?.Fog &&
                     FlatPixelSoddenTravelCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y)>=0;
+            if (PaintingFen && _activeFog==_peatWorks?.Fog)
+                return PlainSaltWater(zone,r.Cell,r.Owner);
             return DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.ForegroundFrame(r.Owner,zone.TileState.Get(x,y),x,y) is >=20 and <28;
         }
@@ -550,32 +590,62 @@ namespace CavesOfOoo.Rendering
         internal bool RetainsBed(Cell cell, Entity owner, int key)
         {
             ref readonly var receipt = ref _flatPaintReceipts[key];
-            if (!receipt.AuthoredBed || receipt.Cell != cell || receipt.Owner != owner ||
+            if (PaintingFen && receipt.PlainWet && receipt.Cell==cell && receipt.Owner==owner &&
+                receipt.ClearPoolVolume is int volume && _activeFog!=null && _activeFog.Tracks(receipt.Zone) &&
+                SimpleFenPool(in receipt,receipt.Zone,cell.X,cell.Y,volume))
+                return RelightPool(cell, in receipt);
+            if ((!receipt.AuthoredBed && !receipt.SimpleReeds) || receipt.Cell != cell || receipt.Owner != owner ||
                 (upperZone == receipt.Zone && upperArt.Floor.ContainsKey((cell.X, cell.Y))) ||
-                cell.Objects.Count != 1 || cell.Objects[0] != owner || cell.SpatialOwners != null ||
-                cell.SpatialAnchors != null ||
+                cell.SpatialOwners != null || cell.SpatialAnchors != null ||
                 owner.SpatialZone != receipt.Zone || receipt.Zone.GetEntityCell(owner) != cell ||
-                receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible) return false;
-            if (owner.BlueprintName == "Grass")
+                receipt.Render == null || receipt.Render != owner.GetPart<RenderPart>() || !receipt.Render.Visible)
+                return false;
+            if (receipt.SimpleReeds)
+            {
+                // Only a light-only change can get this far. Any change of
+                // stock, nursery, substrate or silhouette takes the full path.
+                if (!PaintingFen || _activeFog != _peatWorks?.Fog || _activeFog?.Tracks(receipt.Zone) != true ||
+                    !cell.IsVisible || !cell.Explored || cell.ParentZone != receipt.Zone ||
+                    cell.Objects.Count != 2 || cell.Objects[1] != owner || owner.BlueprintName != "Reeds" ||
+                    owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey) != receipt.SurfacePattern ||
+                    FlatPixelSoddenTravelCatalog.ForegroundFrame(owner, null, cell.X, cell.Y) < 0) return false;
+                var grass = cell.Objects[0];
+                if (grass.BlueprintName != "Grass" || grass.SpatialZone != receipt.Zone ||
+                    receipt.Zone.GetEntityCell(grass) != cell || grass.IntProperties.Count != 0 ||
+                    !PlainBedParts(grass) || !FlatPixelSoddenTravelCatalog.OrdinaryFloor(grass, true))
+                    return false;
+            }
+            else if (cell.Objects.Count != 1 || cell.Objects[0] != owner) return false;
+            else if (owner.BlueprintName == "Grass")
             {
                 if (owner.IntProperties.Count != 0) return false;
             }
             else if (!DrawingFlats || !FlatPixelBeatingMaterialsCatalog.OrdinaryGround(owner) ||
-                     owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SandWear ||
+                     owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SurfacePattern ||
                      owner.GetIntProperty(BeatingPassageBuilder.Trace) != 0 || receipt.WaterBed) return false;
-            // Extra parts, including subclasses, can subscribe to Render.
+            if (!PlainBedParts(owner)) return false;
+            return UnchangedBed(receipt.Zone.TileState.Get(cell.X, cell.Y), receipt.WaterBed);
+        }
+
+        private static bool UnchangedBed(ZoneTileState.TileState state, bool flooded)
+        {
+            if (!flooded) return state == null || state.IsEmpty;
+            return state != null && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 &&
+                state.Residues.Count == 0 && string.IsNullOrEmpty(state.Cloud) && state.Coatings.Count == 1 &&
+                state.Coatings[0] is { Id: "water", Turns: ZoneTileState.Permanent } water &&
+                string.IsNullOrEmpty(water.ProjectionOwnerId);
+        }
+
+        // Extra parts, including subclasses, can subscribe to Render.
+        static bool PlainBedParts(Entity owner)
+        {
             foreach (var part in owner.Parts)
             {
                 var type = part.GetType();
                 if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart))
                     return false;
             }
-            var state = receipt.Zone.TileState.Get(cell.X, cell.Y);
-            if (!receipt.WaterBed) return state == null || state.IsEmpty;
-            return state != null && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 &&
-                state.Residues.Count == 0 && string.IsNullOrEmpty(state.Cloud) && state.Coatings.Count == 1 &&
-                state.Coatings[0] is { Id: "water", Turns: ZoneTileState.Permanent } water &&
-                string.IsNullOrEmpty(water.ProjectionOwnerId);
+            return true;
         }
 
         internal bool DesertLightChanged(Zone zone, int step) =>
@@ -598,23 +668,42 @@ namespace CavesOfOoo.Rendering
         }
 
         internal void RecordFlatPaint(Zone zone, int x, int y, in FlatPixelGreyboxCell result,
-            Color tint, Color nativeColorCue, Color mainColor, string pool)
+            Color tint, Color nativeColorCue, Color mainColor, string pool, bool bank)
         {
             if (_collectWorks == zone) _worksPaint[y * Zone.Width + x] = result;
-            bool brine=(result.RepresentedBrine || pool=="brine") && !result.Remembered
-                && result.Owner?.BlueprintName=="BrinePool" && BeatingRelief.Supports(zone);
+            bool brine=!result.Remembered && result.Owner?.BlueprintName=="BrinePool" &&
+                ((result.RepresentedBrine || pool=="brine") && BeatingRelief.Supports(zone) ||
+                 bank && PlainSaltWater(zone,zone.GetCell(x,y),result.Owner));
+            // A visitor owns the foreground. Remember the actual basin
+            // drawn beneath it, without making the actor a reusable pool.
+            var cell=zone.GetCell(x,y);
+            Entity covered=null;
+            if (pool=="brine" && result.RepresentedBrine && !result.Remembered &&
+                Walker(result.Owner) && cell.Objects.Count==3 && cell.Objects[1].BlueprintName=="BrinePool" &&
+                PlainSaltWater(zone,cell,cell.Objects[1],result.Owner))
+                covered=cell.Objects[1];
             bool mire=result.RepresentedMire && !result.Remembered &&
                 result.Owner?.BlueprintName=="MirePool" && result.NativeForeground;
             bool sand=result.Owner?.BlueprintName is "Sand" or "SaltCrust" or "SandstoneFloor" or "RoadStone"
                 && BeatingCompositionPlan.IsWildernessZone(zone.ZoneID);
+            bool reeds = result.Owner?.BlueprintName == "Reeds" &&
+                result.LocalGround && result.NativeForeground && !result.Remembered &&
+                !result.PreserveRenderColorCue && !result.GroundDecorationTile && PlainBedParts(result.Owner);
             _flatPaintReceipts[y * Zone.Width + x] = new FlatPaintReceipt
-            { Zone = zone, Cell = zone.GetCell(x, y), Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
+            { Zone = zone, Cell = cell, Owner = result.Owner, Render = result.Owner?.GetPart<RenderPart>(),
+                PoolBase = mire && !result.LocalGround && !result.AmbientBackdrop ? result.GroundTile : null,
+                BaseGroundColor = result.GroundColor,
+                PlainWet = mire &&
+                    !result.PreserveRenderColorCue && !result.GroundDecorationTile,
                 NeutralDry = sand && result.GroundColor.Equals(Color.white),
-                SandWear = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) : 0,
+                SimpleReeds = reeds,
+                SurfacePattern = sand ? result.Owner.GetIntProperty(BeatingPassageBuilder.Surface) :
+                    reeds ? result.Owner.GetIntProperty(SoddenCompositionPlan.ReedFormKey) : 0,
                 AuthoredBed = result.LocalGround && !result.Remembered && (sand || result.Owner?.BlueprintName == "Grass")
                     && !result.ForegroundTile && !result.GroundDecorationTile,
                 WaterBed = result.GroundKind == FlatPixelGreyboxGround.Water,
-                Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, ClearPoolVolume = brine || mire ? ClearPool(zone,x,y,result.Owner) : null };
+                Tint = tint, NativeColorCue = nativeColorCue, MainColor = mainColor, CoveredBrine = covered,
+                ClearPoolVolume = brine || mire || covered!=null ? ClearPool(zone,x,y,covered ?? result.Owner) : null };
         }
 
         private Color FlatForegroundTint(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool replacedGlyph)
@@ -1507,6 +1596,7 @@ namespace CavesOfOoo.Rendering
                     if (body.Watch != null && !PresentAt(body.Owner, body.Cell))
                         body.Watch.Break();
             BeginUpperFloor(RenderingEnabled && FlatPixelGreyboxEnabled ? zone : null);
+            bool shifted=false;
             var previousFog = _activeFog;
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
@@ -1515,6 +1605,11 @@ namespace CavesOfOoo.Rendering
             {
                 _peatWorks ??= new PeatWorksRelief();
                 _peatWorks.BeginPass(dirtyKeys == null);
+                if (sameSurface && PaintingFen && _peatWorks.MovingTwilight(PeatWorksRelief.LightStep(WorldClock.CurrentTick)))
+                {
+                    _peatWorks.ShiftFenLight(PeatWorksRelief.LightStep(WorldClock.CurrentTick));
+                    shifted=true;
+                }
                 if (elders && elders.color != _peatWorks.ElderLight) elders.color = _peatWorks.ElderLight;
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent,_flatStateOwner?.PlayerEntity);
                 _activeFog = _peatWorks.Fog;
@@ -1536,12 +1631,12 @@ namespace CavesOfOoo.Rendering
 
             // Both paint paths sample newly tracked gestures immediately.
             // Publish each affected dusk texture once, after the final cell.
-            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface); }
-            finally { fieldArt?.FinishStep(); }
+            try { ResolveSurfaceCells(zone, width, height, dirtyKeys, sameSurface, shifted); }
+            finally { fieldArt?.FinishStep(); _peatWorks?.EndPass(); }
             Perf.Accumulate(t0);
         }
 
-        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface)
+        private void ResolveSurfaceCells(Zone zone, int width, int height, HashSet<int> dirtyKeys, bool sameSurface, bool shifted)
         {
             if (!RenderingEnabled || zone == null || dirtyKeys == null)
             {
@@ -1575,9 +1670,9 @@ namespace CavesOfOoo.Rendering
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
             {
-                // A light or actor tint by itself cannot change neighboring
-                // joins or fog. Real edits and sight changes still expand,
-                // even if another cause also touched the same cell.
+                // A light or actor tint, or a footfall alone on a proven
+                // open bed, cannot change neighboring joins or fog. Real
+                // edits and sight changes still expand.
                 if (sameSurface && _tintOnly != null && _tintOnly.Contains(key))
                 {
                     _incrScratch.Add(key);
@@ -1617,24 +1712,29 @@ namespace CavesOfOoo.Rendering
             _reuseSurfaceLayers = sameSurface && SurfaceReliefActive;
             bool walkingFlats = _reuseSurfaceLayers && _tintOnly!=null &&
                 _collectWorks==zone && DrawingOpenFlats;
+            bool walkingFen = _reuseSurfaceLayers && _tintOnly!=null && !shifted && PaintingFen &&
+                _activeFog==_peatWorks?.Fog && _collectWorks==zone && foliageZone==zone &&
+                _flatStateOwner && _flatStateOwner.CurrentZone==zone;
             foreach (int key in _incrScratch)
             {
                 int zx = key % Zone.Width;
                 int zy = key / Zone.Width;
                 // Never skip the changed cell itself, a disclosure, an
                 // upper-level update or the edge of the fog sheet.
-                if (walkingFlats && !dirtyKeys.Contains(key) &&
+                if ((walkingFlats || walkingFen) && !dirtyKeys.Contains(key) &&
                     _activeFog.StayedHidden(key,zone.GetCell(zx,zy))) continue;
                 var pos = new Vector3Int(zx, height - 1 - zy, 0);
+                if (walkingFen && !dirtyKeys.Contains(key) && KeepFenTurf(zone,key,zx,zy,pos)) continue;
                 if (_reuseSurfaceLayers)
                 {
                     _staticAfflictionBodies.Remove(pos);
                     ClearFlatWallShadow(pos);
-                    // A paired base cell supersedes its old snapshot even when
-                    // a newly hidden or vacated cell submitted an empty tile.
-                    // Expanded neighbors retain their original displaced glyph.
-                    if ((_collectWorks == zone && dirtyKeys.Contains(key)) || _mainTilemap.HasTile(pos))
-                        _claims.Remove(pos);
+                    // An actual base write supersedes the old snapshot,
+                    // including a newly hidden cell. A retained foreground
+                    // already recorded the latest glyph and Render tint.
+                    if ((_collectWorks==zone && dirtyKeys.Contains(key) && !_flatPaintReceipts[key].RetainedMain)
+                        || _mainTilemap.HasTile(pos)) _claims.Remove(pos);
+                    _flatPaintReceipts[key].RetainedMain=false;
                     if (_bgTilemap != null && _bgClaims.TryGetValue(pos, out var previous)
                         && _bgTilemap.GetTile(pos) != previous.Written) _bgClaims.Remove(pos);
                 }
@@ -1712,6 +1812,18 @@ namespace CavesOfOoo.Rendering
                 if (_flatPixelGreybox == null) _flatPixelGreybox = new FlatPixelGreyboxCatalog();
                 if (ResolvePaint(zone, x, zoneY, out var flat))
                 {
+                    // A neighbor becoming visible changes the board or pool
+                    // join without repainting this base cell. On release keep
+                    // the latest disclosed mask and the original Render tint.
+                    // Never replace an unrelated or rediscovered owner.
+                    if (_reuseSurfaceLayers && PaintingFen && !flat.Remembered && flat.NativeForeground &&
+                        flat.Owner?.BlueprintName is "MirePool" or "Duckboard" &&
+                        _flatPaintReceipts[zoneY*Zone.Width+x].Owner==flat.Owner &&
+                        _claims.TryGetValue(pos,out var displaced) && displaced.MainTile!=flat.ForegroundTile)
+                    {
+                        displaced.MainTile=flat.ForegroundTile;
+                        _claims[pos]=displaced;
+                    }
                     if (leafBiome==BiomeType.Grovelands && _peatWorks?.HasElderSite==true && !flat.Remembered)
                     {
                         revealHere = flat.Kind is FlatPixelGreyboxKind.Actor or FlatPixelGreyboxKind.LooseItem
@@ -1725,6 +1837,7 @@ namespace CavesOfOoo.Rendering
                     Color canopyTint = Color.white;
                     int crown=0;
                     bool summitGrass=false;
+                    Entity drawingBrine=null;
                     bool bare = _activeFog!=null && !flat.Remembered && !flat.LocalGround && !flat.AmbientBackdrop
                         && ground==_flatPixelGreybox.PresentationBackgroundTile && PlainBackdrop(zone,cell,flat.Owner);
                     if (_activeRock!=null)
@@ -1749,7 +1862,8 @@ namespace CavesOfOoo.Rendering
                         else if (flat.Remembered) _activeFog.ImportLegacy(x,zoneY,flat);
                         else
                         {
-                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint);
+                            if (_contact.Brine!=null) drawingBrine=DrawingBrine(zone,cell);
+                            _peatWorks.Paint(zone, x, zoneY, flat, ref ground, ref front, ref detail, out canopyTint, drawingBrine);
                             woodHere=_peatWorks.RearWood;
                             elderHere=_peatWorks.ElderHere;
                             branchHere=_peatWorks.ForegroundBranch;
@@ -1802,7 +1916,8 @@ namespace CavesOfOoo.Rendering
                         plants.b=(byte)(fan.Layer+(Walker(flat.Owner)?8:0));
                         _flatPaintReceipts[zoneY*Zone.Width+x].NeutralDry=false;
                     }
-                    if (outdoors && (ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
+                    bool dipping=drawingBrine!=null && cell==_contact.Cell;
+                    if (outdoors && ((dipping && _contact.Visitor!=null) || ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
                         && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY)))))
                         plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;
                     else if (outdoors && !detail && (summitGrass && flat.Owner?.BlueprintName == "TepuiStone"
@@ -1811,6 +1926,7 @@ namespace CavesOfOoo.Rendering
                         && (flat.LocalGround || ground != flat.GroundTile)))
                         plants.r = Grass;
                     else if (outdoors && flat.GroundKind == FlatPixelGreyboxGround.Ground
+                        && !(PaintingFen && flat.RepresentedBrine)
                         && (flat.LocalGround || ground != flat.GroundTile) && CoveredGrass(cell, flat.Owner))
                         plants.r = Grass;
                     if (outdoors && plants.r==WaterSurface && ground is OasisWaterTile)
@@ -1862,7 +1978,8 @@ namespace CavesOfOoo.Rendering
                                 plants.g = StandFire;
                             else if (flat.Owner?.BlueprintName == "GuestClothPole" && DrawingFlats && _beating.IsGuestPole(front))
                                 plants.g = GuestCloth;
-                            else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
+                            else plants.g = (dipping && drawingBrine==flat.Owner) || OpenPool(zone, cell, flat.Owner)
+                                ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
@@ -1886,6 +2003,8 @@ namespace CavesOfOoo.Rendering
                         if (_struck.Cell == cell && flat.Owner == _struck.Owner && !flat.Remembered) ApplyMeleeTile();
                     }
                     else ClaimMainCellWithoutOverlay(pos);
+                    if (PaintingFen && outdoors)
+                        RecordFen(zone,flat,plants,x,zoneY,front && flat.Owner!=null,bare);
                     // Keep the shore lit independently of who owns the water.
                     if (outdoors && (plants.g==WaterSurface && front is BrineEdgeTile { Joins:<15 } ||
                         plants.r==WaterSurface && ground is BrineEdgeTile { Joins:<15 }))
@@ -2130,7 +2249,7 @@ namespace CavesOfOoo.Rendering
                 // Both incremental updates and same-zone steps may still own
                 // this layer. The base pass has already compared its own tile.
                 if (_reuseSurfaceLayers && existingBg.Written == mt
-                    && _bgTilemap.GetColor(pos) == tint
+                    && _bgTilemap.GetColor(pos).Equals(tint)
                     && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)
                 {
                     Perf.ReusedSurfaceTiles++;
@@ -2296,7 +2415,7 @@ namespace CavesOfOoo.Rendering
             // Keeping the tile also preserves the phase of a water ripple.
             if (_reuseSurfaceLayers && layer.GetTile(pos) == tile)
             {
-                if (layer.GetColor(pos) == tint)
+                if (layer.GetColor(pos).Equals(tint))
                 {
                     Perf.ReusedSurfaceTiles++;
                     return;
@@ -2309,6 +2428,14 @@ namespace CavesOfOoo.Rendering
             layer.SetTileFlags(pos, TileFlags.None);
             layer.SetColor(pos, tint);
             Perf.TilemapWrites += 3;
+            // A tile swap can keep the departing actor's transform. Even
+            // a slight crouch knocks a water quad off the reflection grid.
+            // Restore the incoming sprite's own basis on replacement only.
+            if (PaintingFen && layer == _overlayTilemap && layer.GetTransformMatrix(pos) != tile.transform)
+            {
+                layer.SetTransformMatrix(pos, tile.transform);
+                Perf.TilemapWrites++;
+            }
         }
 
         private void ClaimMainCellWithoutOverlay(Vector3Int pos)

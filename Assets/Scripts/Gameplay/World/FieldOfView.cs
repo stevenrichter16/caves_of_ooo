@@ -126,9 +126,15 @@ namespace CavesOfOoo.Core
                 ? (dxy > 0 ? cx : Zone.Width - 1 - cx)
                 : (dyy > 0 ? cy : Zone.Height - 1 - cy);
             int lastRow = System.Math.Min(radius, edge);
+            // Rows toward the long ends of the map start well outside
+            // the short edge. Skip only the out-of-bounds prefix. Keep
+            // the bounds check for observers outside the map.
+            int side = dxx != 0
+                ? (dxx > 0 ? cx : Zone.Width - 1 - cx)
+                : (dyx > 0 ? cy : Zone.Height - 1 - cy);
             for (int j = row; j <= lastRow; j++)
             {
-                int dx = -j - 1;
+                int dx = -System.Math.Min(j, side) - 1;
                 int dy = -j;
                 bool blocked = false;
 

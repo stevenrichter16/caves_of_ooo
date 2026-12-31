@@ -125,16 +125,15 @@ namespace CavesOfOoo.Tests
         {
             Reach();
             using var flat=new FlatPixelGreyboxCatalog();
-            var type=typeof(ZoneRenderer).Assembly.GetType("CavesOfOoo.Rendering.PeatWorksRelief");
-            using var relief=(System.IDisposable)System.Activator.CreateInstance(type,true);
-            var paint=type.GetMethod("Paint", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            using var relief=new PeatWorksRelief();
             Tile Face(int x=X)
             {
                 if(!flat.TryResolvePresentation(Zone,x,Y,out var view) || view.Remembered)return null;
-                var ground=view.GroundTile;var front=view.ForegroundTile;var detail=view.GroundDecorationTile;
-                var args=new object[]{ Zone,x,Y,view,ground,front,detail,null };
-                paint.Invoke(relief,args);
-                return (Tile)args[5];
+                var ground=view.GroundTile;
+                var front=view.ForegroundTile;
+                var detail=view.GroundDecorationTile;
+                relief.Paint(Zone,x,Y,view,ref ground,ref front,ref detail,out _);
+                return front;
             }
             var early=Face();var plain=Face(X+1);
             At(Start-Window);var dry=Face();Assert.AreNotSame(early,dry);
