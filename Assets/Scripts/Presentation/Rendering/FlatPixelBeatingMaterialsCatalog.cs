@@ -194,6 +194,12 @@ namespace CavesOfOoo.Rendering
             if (rootRocksOnly && !RootRock(owner, zone?.TileState.Get(x, y))) return false;
             if (brineOnly && owner?.BlueprintName != "BrinePool") return false;
             if (!Selected(zone, x, y, owner)) return false;
+            return SelectedForeground(zone, x, y, owner, out tile);
+        }
+
+        bool SelectedForeground(Zone zone, int x, int y, Entity owner, out Tile tile)
+        {
+            tile = null;
             int frame = ForegroundFrame(owner, zone.TileState.Get(x, y), x, y);
             if (frame < 0) return false;
             if (owner.BlueprintName == "DryBrush") tile = vegetation == null ? null : vegetation[3];
@@ -308,6 +314,37 @@ namespace CavesOfOoo.Rendering
                 ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
             result = new FlatPixelGreyboxCell(dry, null, Color.white, FlatPixelFallbackCatalog.ForegroundColor(render),
                 owner, FlatPixelGreyboxKind.Ground, kind, false, cell.BlocksMovement(), localGround: true);
+            return true;
+        }
+
+        // The glyph selector has already resolved the live occupant. An intact
+        // dry overlay and its one ordinary bed only use these two native
+        // images. Recompute both on every read, including the disclosed lip.
+        internal bool TryDryPair(Zone zone, int x, int y, FlatPixelFallbackCatalog glyphs,
+            in FlatPixelGreyboxCell fallback, out FlatPixelGreyboxCell result)
+        {
+            result = default;
+            var owner = fallback.Owner;
+            if (owner?.BlueprintName is not ("DuneCrest" or "DryBrush" or "StoneWall" or "SandstoneWall") ||
+                brineOnly || rootRocksOnly || glyphs != selector || fallback.Remembered ||
+                !ReadyCell(zone,x,y,out var cell) || cell.Level != WalkLevel.Ground ||
+                cell.SpatialOwners != null || cell.SpatialAnchors != null ||
+                cell.Objects.Count != 2 || cell.Objects[1] != owner || owner.SpatialZone != zone ||
+                zone.GetEntityCell(owner) != cell || zone.TileState.Get(x,y) is { IsEmpty: false } ||
+                !BeatingCompositionPlan.IsWildernessZone(zone.ZoneID)) return false;
+            var floor = cell.Objects[0];
+            foreach (var part in owner.Parts)
+                if (part.ParentEntity != owner || part is not (RenderPart or PhysicsPart or ExaminablePart
+                    or MaterialPart or ThermalPart or DestructiblePart or HarvestablePart)) return false;
+            if (!IsGroundName(floor?.BlueprintName) || !PlainFloorParts(floor, out _) ||
+                floor.SpatialZone != zone || zone.GetEntityCell(floor) != cell || !OrdinaryGround(floor) ||
+                !SelectedForeground(zone, x, y, owner, out var top)) return false;
+            var bed = FloorTile(floor, x, y);
+            if (!bed) return false;
+            var kind = floor.BlueprintName == "SandstoneFloor"
+                ? FlatPixelGreyboxGround.StoneFloor : FlatPixelGreyboxGround.Ground;
+            result = new FlatPixelGreyboxCell(bed, top, Color.white, Color.white, owner,
+                fallback.Kind, kind, false, fallback.BlocksMovement, nativeForeground: true, localGround: true);
             return true;
         }
 

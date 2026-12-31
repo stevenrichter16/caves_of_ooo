@@ -846,7 +846,10 @@ namespace CavesOfOoo.Rendering
                 // update. A failed or untracked step still gets a full pass.
                 bool flatSky = source == "Beating.Light" && _walkOrigin != null &&
                     _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
-                if (source != "Move.Player" && !trackedDoor && !flatSky)
+                bool salt = source == "Beating.SaltRemoval" && _walkOrigin != null &&
+                    _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
+                if (salt) _minedSalt = true;
+                if (source != "Move.Player" && !trackedDoor && !flatSky && !salt)
                 {
                     _nativeGeometryFullDirty = true;
                     // A paid world action can change visibility and geometry.
@@ -1281,6 +1284,7 @@ namespace CavesOfOoo.Rendering
                     MarkDirty("Wall.Layout");
 
                 bool walking = _fullDirty && TryPrepareFlatStep();
+                _minedSalt = false;
                 if (walking) _fullDirty = false;
                 if (!_fullDirty) RefreshFishMarks(fullRedraw: false);
                 RefreshLoadingVergeMark();
@@ -1399,6 +1403,7 @@ namespace CavesOfOoo.Rendering
 
                 RefreshSightAndLight();
                 RefreshFishMarks(fullRedraw: true);
+                _minedSalt = false;
                 _walkOrigin = CanTrackFlatSteps() ? CurrentZone.GetEntityCell(PlayerEntity) : null;
                 _walkLayout = _walkOrigin != null ? CurrentZone.UpperLayout : null;
                 _paintedDoorVersion = CurrentZone.DoorOcclusionVersion;

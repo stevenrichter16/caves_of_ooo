@@ -7,6 +7,46 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelBeatingMaterialsTests
     {
+        [Test]
+        public void AStationaryMineRefreshesTheDistantCampfireWithoutClearingTheFloor()
+        {
+            var site = manager.GetZone("Overworld.18.14.0");
+            manager.SetActiveZone(site);
+            Reveal(site);
+            foreach (var deck in site.UpperCells) deck.IsVisible = deck.Explored = true;
+            var actor = content.Factory.CreateEntity("Player");
+            Assert.True(site.AddEntity(actor, 68, 15, WalkLevel.Upper));
+            var at = site.GetCell(67, 15, WalkLevel.Upper);
+            var vein = at.Objects.Single(e => e.BlueprintName == "PaleSaltVein");
+            // The authored hearth is behind the south wall with ordinary
+            // sight. Add a second fire in the open for this regression.
+            var fire = content.Factory.CreateEntity("Campfire");
+            Assert.True(site.AddEntity(fire, 73, 15));
+            var light = fire.GetPart<LightSourcePart>();
+            Assert.NotNull(fire.GetPart<LightSourceFlickerPart>());
+            using var paint = new Paint(world, site);
+            paint.Renderer.PlayerEntity = actor;
+            paint.Step();
+            Assert.False(site.GetCell(69, 11).IsVisible);
+            Assert.True(site.GetCell(73, 15).IsVisible);
+            Assert.True(paint.Renderer.TracksSaltRemoval(vein));
+            long passes = EnvironmentSpriteRenderer.Perf.FullPasses;
+            Assert.True(site.RemoveEntity(vein));
+            // The first paint captured the lamp's base intensity. A new
+            // Render event at its own cell will restore the live flicker.
+            light.Intensity = 12f;
+            paint.Renderer.MarkCellDirty(at, "Harvested");
+            paint.Renderer.MarkDirty("Beating.SaltRemoval");
+            paint.Step();
+            Assert.AreNotEqual(12f, light.Intensity);
+            Assert.False(site.GetCell(69, 11).IsVisible);
+            Assert.AreEqual(passes, EnvironmentSpriteRenderer.Perf.FullPasses);
+            paint.Renderer.MarkDirty("Move.Player");
+            paint.Step();
+            Assert.Greater(EnvironmentSpriteRenderer.Perf.FullPasses, passes,
+                "A later blocked move cannot reuse the harvest request.");
+        }
+
         [TestCase("Overworld.18.14.0", 67, 15, 68, 15, 30)]
         [TestCase("Overworld.16.14.0", 28, 16, 28, 15, 0)]
         public void CommittedSaltRemovalMarksItsActualSocketAndOverflow(string address, int x, int y,
@@ -85,6 +125,66 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(floor,FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
             floor.AddPart(new LightSourcePart());
             Assert.IsNull(FlatPixelBeatingMaterialsCatalog.LoneFloor(at));
+        }
+
+        [TestCase("DuneCrest")]
+        [TestCase("DryBrush")]
+        [TestCase("SandstoneWall")]
+        [TestCase("StoneWall")]
+        public void DryPairUsesTheLiveSelectedOwnerAndItsActualFloor(string blueprint)
+        {
+            var bed = Add("Sand");
+            var overlay = Add(blueprint);
+            var art = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
+            void Check(bool pair)
+            {
+                var full = View();
+                Assert.True(world.TryResolveFallback(zone,X,Y,out var fallback));
+                Assert.True(world.TryResolvePaint(zone,X,Y,art,out var result,out bool dry));
+                Assert.AreEqual(pair,dry);
+                Assert.AreEqual(full,result);
+                var selector = (FlatPixelFallbackCatalog)Read(world,"_glyphFallback");
+                Assert.AreEqual(pair,art.BeatingMaterials.TryDryPair(zone,X,Y,selector,fallback,out var fast));
+                if (pair) Assert.AreEqual(full,fast);
+            }
+            Check(true);
+            var render = overlay.GetPart<RenderPart>();
+            render.Visible = false;
+            Check(false);
+            render.Visible = true;
+            render.VisualVariant = "worn";
+            Check(false);
+            render.VisualVariant = "";
+            bed.GetPart<RenderPart>().VisualID = "different";
+            Check(false);
+            bed.GetPart<RenderPart>().VisualID = "";
+            var guest = Add("Player");
+            Check(false);
+            zone.RemoveEntity(guest);
+            Check(true);
+            if (overlay.GetPart<DestructiblePart>() is { } structure)
+            {
+                structure.HP = 0;
+                Check(false);
+            }
+        }
+
+        [Test]
+        public void PairedWalkMatchesTheUnbatchedReaderAcrossAllSixFormations()
+        {
+            foreach (var (x,y) in new[] { (19,12), (19,13), (19,14), (18,14), (17,14), (16,14) })
+            {
+                var site = manager.GetZone(WorldMap.ToZoneID(x,y,0));
+                Reveal(site);
+                var art = new FlatPixelGreyboxCatalog.PaintArt(world,site);
+                foreach (Cell at in site.Cells)
+                {
+                    Assert.AreEqual(world.TryResolvePresentation(site,at.X,at.Y,out var reference),
+                        world.TryResolvePaint(site,at.X,at.Y,art,out var paint));
+                    if (!reference.Equals(paint))
+                        Assert.AreEqual(reference,paint,$"{site.ZoneID} {at.X},{at.Y} {reference.Owner?.BlueprintName}");
+                }
+            }
         }
 
         [Test]

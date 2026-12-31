@@ -3861,9 +3861,10 @@ namespace CavesOfOoo.Rendering
                 || PreparationActions.IsCommand(action.Command)
                 || SecondExplorationActions.IsCommand(action.Command))
             {
-                var localHarvest = action.Command == "Harvest" && TracksActionCells()
-                    && (target?.GetPart<HarvestablePart>()?.MarksPlantRemoval(CurrentZone) == true
-                        || ZoneRenderer.TracksSaltRemoval(target)) ? CurrentZone : null;
+                bool tracked = action.Command == "Harvest" && TracksActionCells();
+                bool salt = tracked && ZoneRenderer.TracksSaltRemoval(target);
+                var localHarvest = tracked && (salt ||
+                    target?.GetPart<HarvestablePart>()?.MarksPlantRemoval(CurrentZone) == true) ? CurrentZone : null;
                 var harvest = InventorySystem.ExecuteCommand(
                     new PerformInventoryActionCommand(target, action.Command), PlayerEntity, CurrentZone);
                 if (harvest.Success)
@@ -3871,6 +3872,8 @@ namespace CavesOfOoo.Rendering
                     EndTurnAndProcess();
                     if (localHarvest == null || CurrentZone != localHarvest || target.SpatialZone != null || !TracksActionCells())
                         RequestZoneRedraw("World.Harvest");
+                    else if (salt)
+                        RequestZoneRedraw("Beating.SaltRemoval");
                 }
                 _inputState = _worldActionMenuReturnState;
                 return;

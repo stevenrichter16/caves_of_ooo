@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
         private Cell _walkOrigin;
         private UpperLevelLayout _walkLayout;
         private int _paintedDoorVersion;
+        private bool _minedSalt;
         private readonly System.Collections.Generic.HashSet<int> _tintOnly = new System.Collections.Generic.HashSet<int>();
 
         private bool TrackedDoorChange(string source) =>
@@ -104,7 +105,9 @@ namespace CavesOfOoo.Rendering
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged && !sky) return false;
+                // A paid harvest advances every lamp and render effect in
+                // the scene even when the player stays on the same square.
+                if (!doorsChanged && !sky && !(flats && _minedSalt)) return false;
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;

@@ -425,8 +425,9 @@ namespace CavesOfOoo.Rendering
             if (zone != null && _collectWorks == zone && _paintArt.Zone == null &&
                 zone.GetCell(x, y) is { IsVisible: true, Explored: true })
                 _paintArt = new FlatPixelGreyboxCatalog.PaintArt(_flatPixelGreybox, zone);
-            if (!_flatPixelGreybox.TryResolvePaint(zone, x, y, _paintArt, out flat, out bool openBed)) return false;
-            if (openBed) return true;
+            if (!_flatPixelGreybox.TryResolvePaint(zone, x, y, _paintArt, out flat, out bool dry)) return false;
+            // The confirmed dry cases have no coating, pool, spill or visitor.
+            if (dry) return true;
             if (!flat.Remembered && ZoneRenderer.PouredAt(zone.GetCell(x,y),flat.Owner) is { } poured)
                 pool=poured.LiquidId;
             else if (SandstoneRelief.TryBasin(zone,x,y,flat,out var basin))

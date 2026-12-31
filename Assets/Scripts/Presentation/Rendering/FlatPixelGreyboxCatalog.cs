@@ -1178,18 +1178,23 @@ namespace CavesOfOoo.Rendering
             => TryResolvePaint(zone,x,y,catalogs,out result,out _);
 
         internal bool TryResolvePaint(Zone zone, int x, int y, in PaintArt catalogs,
-            out FlatPixelGreyboxCell result, out bool openBed)
+            out FlatPixelGreyboxCell result, out bool confirmedDry)
         {
             bool paired = zone != null && catalogs.Zone == zone;
             result = default;
             bool desert = paired && !_disposed && catalogs.BeatingMaterials != null
                 && catalogs.BeatingMaterials == _beatingMaterialsArt && !IsAdmitted(zone);
-            openBed = desert && catalogs.BeatingMaterials.TryOpenBed(zone,x,y,_glyphFallback,out result);
-            if (openBed) return true;
+            confirmedDry = desert && catalogs.BeatingMaterials.TryOpenBed(zone,x,y,_glyphFallback,out result);
+            if (confirmedDry) return true;
             if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
             var owner = fallback.Owner;
             if (desert && owner?.BlueprintName == "BrinePool" &&
                 catalogs.BeatingMaterials.TryOpenBrine(zone,x,y,fallback,out result)) return true;
+            if (desert && catalogs.BeatingMaterials.TryDryPair(zone,x,y,_glyphFallback,fallback,out result))
+            {
+                confirmedDry = true;
+                return true;
+            }
             bool local = !desert && IsAdmitted(zone);
             var cell = zone.GetCell(x, y);
             // A narrow gap in a court can move a whole street in and out of
