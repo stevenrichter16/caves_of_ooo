@@ -29,3 +29,16 @@ Shared owners include PeatWorksRelief, PeatWorksPalette, EnvironmentSpriteRender
 ## Next check
 
 Replay the original sites on the fetched revision. The earlier [field study](../../Verification/FrameStudy/Forest/Region/README.md) suggests repetitive diagonal shafts, disconnected short spires, and similar light at quite different sites. These are hypotheses until the new walks. Compare the largest gap first, then materials, then light and motion. Do a first pass on all four before returning for polish. Recognition and gameplay are separate reviews. Record each rejection, matched replay, outstanding risk and revision here.
+
+## First eight camera marks
+
+Unity 6000.3.4f1, Metal, seed 65, 1920 × 1080, default zoom 14.3438, tick 3010, dry Height. [Ordinary sight crops](Study/FirstLook.jpg) read across then down. [Full camera records](Study/Baseline.tsv) include the controls. Baseline product built with no errors and four warnings. The temporary player has its own product ID and writes saves in disposable take folders.
+
+1. At 7.3, the near shore and fog are almost the same value. The brightest beam cuts across both walkable ground and water without bending. I would first protect the narrow strip just below the bridge and the dry approach beside the basket.
+2. At 3.9, long lengths of fruiting body resemble tied fence rails. At 7.4 the middle register is empty while the wall reads as a row of props. Keep the playable gap and attach a shared underside to the real joints. The adjacent fen needs the short form of the same growth.
+3. At 0.5 the far rank resembles small figures facing one way. Two spires sitting vertically one cell apart look like pairs of tokens. Use the two actual living sockets as a continuous flute when both are visible. Protect the broad aisle, its solitary spring, the low sign, and the straight flight on the left. Contrast the compressed throat just south of the lit banks at 6.3.
+4. At 1.1 the film of soil under the working rows disappears at distance, and an ordinary row has almost no silhouette against grass. The basket is already strong. Change the rhythm of the bed ends and leave the basket and low cue dominant. At 6.2 keep the large fallow gap off center.
+
+First plan revision dropped a new grove landmark in favor of a cast canopy. Second revision dropped tall crowns on every shelf because the fen shares some of those owners and single-cell walls can stand beside a stair. Build on the existing disclosed connection masks. A third check against the daily light cycle, generation and costs keeps those priorities. The first [composition prompt](Study/FirstLook.txt) uses crops of the four actual sites as its input. Concepts are references only.
+
+[ImageGen A, concept only](Study/Concept.jpg). Take the enormous shadow on the left, the inverted wood interrupted by the near shore, the deep pleated negative forms under the caps and the line dissolving into lace. Reject the loss of paired sockets, free-floating boot, yellow crop, liquid extending over a bank and giant caps that invade the path. The live signs, true bridge, occupied cells, violet flesh, registered water, shelter and mint bases still decide the design.
