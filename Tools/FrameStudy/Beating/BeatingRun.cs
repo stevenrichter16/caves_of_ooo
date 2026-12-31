@@ -150,7 +150,7 @@ public sealed partial class FrameStudy
         if(BeatingRun.Block) throw new InvalidOperationException("Do not benchmark the block-in.");
         File.WriteAllText(Path.Combine(destination,"seed.txt"),BeatingRun.Seed.ToString(CultureInfo.InvariantCulture));
         if(BeatingRun.Design)File.WriteAllText(Path.Combine(destination,"design.txt"),BeatingRun.DesignMark);
-        File.AppendAllText(Path.Combine(destination,"system.txt"),"cacheTrace=1\n");
+        File.AppendAllText(Path.Combine(destination,"system.txt"),"cacheTrace=1\nentryClock=isolated\n");
         using var trace = new StreamWriter(Path.Combine(destination,"marks.tsv")) { AutoFlush=true };
         using var entries = new StreamWriter(Path.Combine(destination,"entries.tsv")) { AutoFlush=true };
         entries.WriteLine("route\tzone\tcache");
@@ -161,6 +161,13 @@ public sealed partial class FrameStudy
             // The two Update samples start before GetZone. Earlier takes or
             // another zone can have populated this cache in the same world.
             string address="Overworld."+t.Address;
+            // Study exports its CSV synchronously. Let Update consume that
+            // interval with the sampler disarmed, even on the first route.
+            // Resetting just the clock here would measure a partial frame.
+            long ready = System.Diagnostics.Stopwatch.GetTimestamp();
+            yield return null;
+            if (previous <= ready || phase != null)
+                throw new InvalidOperationException("Entry must start on a fresh Update");
             n=0;
             phase=t.Name+"-entry";
             bool cached=zones.CachedZones.TryGetValue(address,out var prior);

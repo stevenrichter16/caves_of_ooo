@@ -23,7 +23,7 @@ class EntryTests(unittest.TestCase):
         self.entries = root/"entries.tsv"
         self.entries.write_text(self.header+self.first+self.later)
         (root/"done").write_text("ok")
-        (root/"system.txt").write_text("mode=Flat16x24 compare=False")
+        (root/"system.txt").write_text("mode=Flat16x24 compare=False\ncacheTrace=1\nentryClock=isolated\n")
         marks = []
         for route, (address, x, y, tick, key) in self.table.items():
             marks.append(f"{route}\tOverworld.{address}\t{x}\t{y}\t0\t{tick}\tsun\tFalse\t14.3438\t0\t0\t1920x1080\n")
@@ -57,9 +57,21 @@ class EntryTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             verify(self.root, identity, base)
 
+    def test_exports_cannot_be_pooled_with_isolated_entries(self):
+        base, data, _ = self.load()
+        (self.root/"system.txt").write_text("mode=Flat16x24 compare=False\ncacheTrace=1\n")
+        old, frames, _ = self.load()
+        self.assertEqual(data["twins","move"], frames["twins","move"])
+        self.assertEqual([5], frames["twins","unisolated-cold"])
+        self.assertEqual([5], frames["under","unisolated-revisit"])
+        self.assertNotIn(("twins","cold"), frames)
+        with self.assertRaises(SystemExit):
+            verify(self.root, old, base)
+
     def test_legacy_file_makes_no_cold_claim(self):
         base = self.load()[0]
         self.entries.unlink()
+        (self.root/"system.txt").write_text("mode=Flat16x24 compare=False")
         identity, frames, _ = self.load()
         self.assertEqual([5], frames["twins","unverified"])
         self.assertEqual([5], frames["under","unverified-revisit"])

@@ -162,3 +162,9 @@ continue to use 65. With a single row, set `COO_GROVE_LOOK=x,y` to take
 two extra pictures with the Look cursor on a visible object. The neutral
 image always comes first. See the [landmark study](../../Docs/Verification/FrameStudy/Forest/Region/Anchors/README.md)
 for the exact player positions and Look coordinates.
+
+## Entry timing on the Beating and Sodden walks
+
+The player leaves the sampler disarmed for one Update after preparing each mark, including the previous walk's synchronous CSV export. It checks the new Update timestamp before entering the zone. A completed run records `entryClock=isolated` in system.txt. Each entry still has two full intervals, beginning with the cache lookup and transition frame. This measures entering a zone in the running player, including its first paint and presentation.
+
+Use the same current probe on both commits. The reporter retains older walks for diagnostics, prefixes older cache-labeled entries with `unisolated-` and rejects pairing them with isolated runs. Their export cost cannot reliably be subtracted from an archived interval.

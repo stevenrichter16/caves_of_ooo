@@ -125,7 +125,12 @@ def study(folder, table, compare, require_change=False, samples=None):
             raise SystemExit(f"Duplicate trial in {folder}")
         samples.add(digest)
     system=(folder/"system.txt").read_text().strip()
-    kinds=entry_kinds(folder,table,"cacheTrace=1" in system.split())
+    isolated="entryClock=isolated" in system.split()
+    kinds=entry_kinds(folder,table,isolated or "cacheTrace=1" in system.split())
+    # Previously the last walk export ran in the first measured entry
+    # interval. Keep old walk data usable without calling that a load time.
+    if not isolated and (folder/"entries.tsv").is_file():
+        kinds={route:"unisolated-"+kind for route,kind in kinds.items()}
     system+=" entries="+",".join(f"{route}:{kind}" for route,kind in kinds.items())
     if f"compare={compare}" not in system or "mode=Flat16x24" not in system:
         raise SystemExit(f"Wrong mode in {folder}: {system}")
