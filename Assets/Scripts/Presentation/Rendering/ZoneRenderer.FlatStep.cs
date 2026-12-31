@@ -16,6 +16,7 @@ namespace CavesOfOoo.Rendering
             (source == "Door.State" || source == "Door.LockState") &&
             _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone;
         private WalkPaint[] _walkPaint;
+        private readonly System.Collections.Generic.HashSet<int> _footsteps = new();
 
         private readonly struct WalkPaint
         {
@@ -106,6 +107,12 @@ namespace CavesOfOoo.Rendering
 
             _tintOnly.Clear();
             RefreshSightAndLight();
+            // Still submit both feet, with their actual body and ground.
+            // A plain lane cannot change a neighbor's shoreline or shadows.
+            if (fen && !fenLight && !doorsChanged)
+                foreach (int key in _footsteps)
+                    if (_envSpriteRenderer.StepStaysLocal(CurrentZone,key))
+                        _tintOnly.Add(key);
             if (sky) _envSpriteRenderer.SetDesertLight(lightStep);
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)

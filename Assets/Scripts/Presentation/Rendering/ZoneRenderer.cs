@@ -709,6 +709,7 @@ namespace CavesOfOoo.Rendering
             _nativeGeometryFullDirty = true;
             _groundResetRequired = true;
             _dirtyCells.Clear();
+            _footsteps.Clear();
             RefreshWaterCache();
 
             // Clear the fine-water tilemap so stale sub-tiles from the
@@ -898,7 +899,14 @@ namespace CavesOfOoo.Rendering
                     && !(_worldCursorState is { Active:true } cursor && cursor.X==x && cursor.Y==y)
                     && _envSpriteRenderer.RetainsPool(CurrentZone,x,y)) return;
                 int key = EncodeCellKey(x, y);
-                _dirtyCells.Add(key);
+                // A move can share a square with a harvest, a light
+                // change or a new coating. Keep all independent causes.
+                bool step = (source is "Move.Old" or "Move.New") && _envSpriteRenderer?.PaintingFen == true;
+                if (_dirtyCells.Add(key))
+                {
+                    if (step) _footsteps.Add(key);
+                }
+                else if (!step) _footsteps.Remove(key);
                 _tintOnly.Remove(key);
             }
         }
@@ -1305,6 +1313,7 @@ namespace CavesOfOoo.Rendering
                         RenderZoneCore(useTrackedGeometry: true);
                         _fullDirty = false;
                         _dirtyCells.Clear();
+                        _footsteps.Clear();
                     }
                     else if (_dirtyCells.Count > 0)
                     {
@@ -1340,6 +1349,7 @@ namespace CavesOfOoo.Rendering
                             else _entityVisualRenderer?.SyncZone(CurrentZone);
                         }
                         _dirtyCells.Clear();
+                        _footsteps.Clear();
                     }
                 }
 

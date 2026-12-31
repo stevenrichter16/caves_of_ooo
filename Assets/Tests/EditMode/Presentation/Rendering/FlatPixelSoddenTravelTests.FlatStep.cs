@@ -155,6 +155,68 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEqual(stepped, Snapshot());
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void FlatStepFenFootfallDistinguishesALoneBodyAndAnIndependentChange(bool flooded)
+        {
+            zone=Attach("Overworld.15.2.0");
+            for (int x=X-1;x<=X+6;x++)
+            {
+                Add("Grass",x);
+                if (flooded) zone.TileState.WriteCoating(x,Y,"water",ZoneTileState.Permanent);
+            }
+            var player=Add("Player");
+            var frog=Add("Reedfrog",X+3);
+            using var paint=new Paint(world,zone);
+            var renderer=paint.Renderer;
+            renderer.PlayerEntity=player;
+            renderer.FovRadius=10;
+            paint.Step();
+            var env=renderer.GetComponent<EnvironmentSpriteRenderer>();
+            int Key(int dx)=>Y*Zone.Width+X+dx;
+            bool Stays(int dx)=>env.StepStaysLocal(zone,Key(dx));
+            Assert.False(Stays(0),"The traveler carries a light");
+            Assert.True(Stays(3),"One frog and no other source");
+            Assert.True(Stays(4),"Unoccupied grass");
+
+            var landing=zone.GetCell(X+4,Y);
+            landing.IsVisible=false;
+            Assert.False(Stays(4));
+            landing.IsVisible=true;
+            var extra=Add("Dagger",X+4);
+            Assert.False(Stays(4));
+            Assert.True(zone.RemoveEntity(extra));
+            var torch=new LightSourcePart();
+            frog.AddPart(torch);
+            Assert.False(Stays(3));
+            frog.RemovePart(torch);
+            Assert.True(Stays(3));
+
+            Assert.True(MovementSystem.TryMove(frog,zone,1,0));
+            Assert.True(Stays(3),"The same bed after departure");
+            Assert.True(Stays(4),"Only the visitor changed");
+            var keys=(System.Collections.Generic.HashSet<int>)Read(renderer,"_footsteps");
+            CollectionAssert.IsSupersetOf(keys,new[]{Key(3),Key(4)});
+            paint.Dirty(X+4,Y);
+            Assert.False(keys.Contains(Key(4)),"Never swallow the second dirty reason");
+            paint.Dirty(X+5,Y);
+            renderer.MarkCellDirty(X+5,Y,"Move.New");
+            Assert.False(keys.Contains(Key(5)),"Never swallow the first dirty reason");
+            zone.TileState.AddHeat(X+5,Y,20);
+            Assert.False(Stays(5));
+            Assert.True(MovementSystem.TryMove(player,zone,1,0));
+            paint.Step();
+            Assert.AreEqual(0,keys.Count);
+            Assert.NotNull(paint.MarkAt(X+5,Y));
+            object Sample(int dx)=>(paint.GroundAt(X+dx,Y),paint.At(X+dx,Y),paint.MarkAt(X+dx,Y),
+                paint.BranchAt(X+dx,Y),paint.DecorationAt(X+dx,Y));
+            object[] Snapshot()=>new[]{Sample(2),Sample(3),Sample(4),Sample(5)};
+            var stepped=Snapshot();
+            renderer.MarkDirty();
+            paint.Step();
+            CollectionAssert.AreEqual(stepped,Snapshot());
+        }
+
         [TestCase("Grass")]
         [TestCase("MirePool")]
         [TestCase("Duckboard")]

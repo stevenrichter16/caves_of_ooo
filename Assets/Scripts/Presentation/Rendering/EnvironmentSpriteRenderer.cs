@@ -505,6 +505,7 @@ namespace CavesOfOoo.Rendering
             internal Entity CoveredBrine;
             internal bool AuthoredBed, WaterBed, NeutralDry, PlainWet, BareWet, SimpleReeds, RetainedMain;
             internal Tile PoolBase;
+            internal Entity StepBed;
             internal Color BaseGroundColor;
             internal int SurfacePattern;
         }
@@ -623,8 +624,12 @@ namespace CavesOfOoo.Rendering
                      owner.GetIntProperty(BeatingPassageBuilder.Surface) != receipt.SurfacePattern ||
                      owner.GetIntProperty(BeatingPassageBuilder.Trace) != 0 || receipt.WaterBed) return false;
             if (!PlainBedParts(owner)) return false;
-            var state = receipt.Zone.TileState.Get(cell.X, cell.Y);
-            if (!receipt.WaterBed) return state == null || state.IsEmpty;
+            return UnchangedBed(receipt.Zone.TileState.Get(cell.X, cell.Y), receipt.WaterBed);
+        }
+
+        private static bool UnchangedBed(ZoneTileState.TileState state, bool flooded)
+        {
+            if (!flooded) return state == null || state.IsEmpty;
             return state != null && state.Heat == 0 && state.Cold == 0 && state.Charge == 0 &&
                 state.Residues.Count == 0 && string.IsNullOrEmpty(state.Cloud) && state.Coatings.Count == 1 &&
                 state.Coatings[0] is { Id: "water", Turns: ZoneTileState.Permanent } water &&
@@ -1665,9 +1670,9 @@ namespace CavesOfOoo.Rendering
             _incrScratch.Clear();
             foreach (int key in dirtyKeys)
             {
-                // A light or actor tint by itself cannot change neighboring
-                // joins or fog. Real edits and sight changes still expand,
-                // even if another cause also touched the same cell.
+                // A light or actor tint, or a footfall alone on a proven
+                // open bed, cannot change neighboring joins or fog. Real
+                // edits and sight changes still expand.
                 if (sameSurface && _tintOnly != null && _tintOnly.Contains(key))
                 {
                     _incrScratch.Add(key);

@@ -138,6 +138,41 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // A grounded creature crossing unbroken grass or permanent flood
+        // has no effect outside its own square. Check both submissions.
+        // A lamp, step, new source, footprint, or change of bed still has
+        // to reach the neighbors. The material under the body is live.
+        static Entity OpenStepBed(Zone zone,Cell cell,Entity owner,bool water)
+        {
+            if (cell==null || !cell.IsVisible || !cell.Explored || cell.ParentZone!=zone ||
+                cell.IsInterior || cell.IsFoundation || cell.Level!=WalkLevel.Ground ||
+                cell.SpatialOwners!=null || cell.SpatialAnchors!=null || cell.Objects.Count is not (1 or 2))
+                return null;
+            if (zone.UpperLayout!=null && (zone.GetCell(cell.X,cell.Y,WalkLevel.Upper)!=null ||
+                ArchwayArt.FootHeight(cell)>0)) return null;
+            var floor=cell.Objects[0];
+            if (cell.Objects.Count==2)
+            {
+                if (owner==null || cell.Objects[1]!=owner || !owner.HasTag("Creature") ||
+                    owner.HasTag("Wall") || owner.HasPart<LightSourcePart>() ||
+                    owner.HasPart<TileStateSourcePart>() || owner.HasPart<LiquidPoolPart>() ||
+                    owner.SpatialZone!=zone || zone.GetEntityCell(owner)!=cell) return null;
+            }
+            else if (owner!=floor) return null;
+            if (floor==null || floor.IntProperties.Count!=0 || floor.SpatialZone!=zone ||
+                zone.GetEntityCell(floor)!=cell || !FlatPixelSoddenTravelCatalog.PlainGrass(floor)) return null;
+            return UnchangedBed(zone.TileState.Get(cell.X,cell.Y),water) ? floor : null;
+        }
+
+        internal bool StepStaysLocal(Zone zone,int key)
+        {
+            ref readonly var r=ref _flatPaintReceipts[key];
+            if (r.StepBed==null || r.Zone!=zone || r.Cell!=zone.GetCell(key%Zone.Width,key/Zone.Width))
+                return false;
+            var top=PeatWorksRelief.VisibleSource(zone,r.Cell.X,r.Cell.Y);
+            return r.StepBed==OpenStepBed(zone,r.Cell,top,r.WaterBed);
+        }
+
         // A walking neighbor is included for joins, even on ground
         // that cannot join. Only retain a previously bare, still bare
         // receiver. Any former contact or current source gets repainted.
@@ -199,6 +234,8 @@ namespace CavesOfOoo.Rendering
         {
             ref var receipt=ref _flatPaintReceipts[y*Zone.Width+x];
             if (receipt.PlainWet && receipt.Owner==flat.Owner) receipt.BareWet=bare;
+            receipt.StepBed=receipt.Owner==flat.Owner && !flat.Remembered && flat.LocalGround
+                ? OpenStepBed(zone,receipt.Cell,flat.Owner,receipt.WaterBed) : null;
             ref var mark=ref shores.Stamp;
             if (flat.RepresentedMire && (plants.g==WaterSurface || plants.r==WaterSurface)) mark.r=1;
             else if (flat.RepresentedBrine && (plants.g==WaterSurface || plants.r==WaterSurface)
