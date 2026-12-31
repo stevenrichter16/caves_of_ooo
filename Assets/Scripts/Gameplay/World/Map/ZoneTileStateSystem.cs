@@ -70,7 +70,8 @@ namespace CavesOfOoo.Core
             var sources = zone.GetReadOnlyEntitiesWithPart<TileStateSourcePart>();
             if (sources.Count == 0) return;
             var order = zone.GetEntityOrderSnapshot();
-            int version = zone.GetPartMembershipVersion<TileStateSourcePart>();
+            ref readonly int version = ref zone.WatchPartMembership<TileStateSourcePart>();
+            int copiedVersion = version;
             var entities = UnityEngine.Pool.ListPool<Entity>.Get();
             try
             {
@@ -78,16 +79,16 @@ namespace CavesOfOoo.Core
                 for (int i = 0; i < entities.Count; i++)
                 {
                     Entity e = entities[i];
-                    int cursor = order.RankOf(e);
                     var source = e?.GetPart<TileStateSourcePart>();
                     if (source != null)
                         foreach (var cell in zone.GetOccupiedCells(e))
                             if (cell != null) source.Seed(zone, cell.X, cell.Y);
 
-                    int currentVersion = zone.GetPartMembershipVersion<TileStateSourcePart>();
-                    if (version == currentVersion) continue;
-                    version = currentVersion;
-                    CopyRemainingSources(sources, order, cursor, entities);
+                    if (copiedVersion == version) continue;
+                    copiedVersion = version;
+                    // The captured rank table survives removal of the source
+                    // that just fired. Only a changed list needs a cursor.
+                    CopyRemainingSources(sources, order, order.RankOf(e), entities);
                     i = -1;
                 }
             }

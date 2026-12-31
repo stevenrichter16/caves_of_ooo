@@ -199,7 +199,12 @@ namespace CavesOfOoo.Rendering
                     }
                     if (wood && deck == null) ObserveGroveDepth(key, slot);
                     var surface = deck ?? cell;
-                    var owner = reed ?? surface.GetTopVisibleObject();
+                    // Grass cannot contribute a source. Water and covered
+                    // reeds were sampled above, so a lone floor can stop
+                    // here without hiding the light behind another object.
+                    var owner = reed ?? (fen && surface.SpatialOwners == null &&
+                        surface.SpatialAnchors == null && surface.Objects.Count == 1 &&
+                        surface.Objects[0].BlueprintName == "Grass" ? null : surface.GetTopVisibleObject());
                     // An exposed, visible flyer can cross the bright upper bank.
                     // Reuse the sky sample. A wingbeat never dirties this mask.
                     if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat")
@@ -207,7 +212,7 @@ namespace CavesOfOoo.Rendering
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
                     if(openDesert) ExposedDesert(surface,owner,slot,ref next);
-                    ObserveSource(surface, owner, key, ref next);
+                    if (owner != null) ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;
                 sample = next;

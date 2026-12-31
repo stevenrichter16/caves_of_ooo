@@ -208,14 +208,20 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var owner = cell.Objects[i];
+                // The three standard floor parts cannot supply a hard
+                // material or a liquid. Keep reading other occupants and
+                // the tile coating, including freshly spilled water.
+                var parts = owner.Parts;
+                if (parts.Count == 3 && parts[0] is RenderPart && parts[1] is PhysicsPart &&
+                    parts[2] is ExaminablePart && owner.BlueprintName == "Grass") continue;
                 // Inspect the live surface once per occupant. A replacement,
                 // added effect or exhausted pool must change rain on this pass.
                 RenderPart render = null;
                 LiquidPoolPart pool = null;
                 MaterialPart material = null;
-                for (int j = owner.Parts.Count - 1; j >= 0; j--)
+                for (int j = parts.Count - 1; j >= 0; j--)
                 {
-                    var part = owner.Parts[j];
+                    var part = parts[j];
                     if (part is RenderPart r) render = r;
                     else if (part is LiquidPoolPart p) pool = p;
                     else if (part is MaterialPart m) material = m;

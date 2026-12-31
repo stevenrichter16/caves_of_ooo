@@ -333,3 +333,11 @@ Next — re-stage both matched players with the same probe before final measurem
 * One isolated uncapped diagnostic per revision, same 165 steps. Ground catalog median 1.30 to 0.99 ms, complete movement median 8.918 to 8.331, p95 12.386 to 11.022. Three over 16.67 and one over 33.33 remain in this run. Keep these separate from default sync.
 
 Next — compare the live weather and renewal changes. Revisit the last light on the front stair, beyond the player.
+
+### Pass 24b · a paid wet step
+
+* 26052424c. The weather still reads shelter, both layers of sight, accumulated water and secondary fixtures. Skip the atmosphere source query for a lone grass cell in the marsh and the search for rock or pool parts in the exact three-part grass stack. Rain still tests the coating at the end. For renewal read the live membership version by reference. Use the already immutable original rank table to resume after a callback changes membership.
+* Unity EditMode shower24 · 351/351, zero skipped. Includes a spilled floor, hiding, drying, adding and removing real hard material and replacing one of 817 sources mid-pass. The late attachment, lost source and new owner each follow the old tick and callback order. Matched 14 opening shots and both 122-frame samples across 114 commands against b2abedeae. No changed pixels.
+* Same uncapped six-walk diagnostic. At the rainy reach the median cost of the paid input fell from 2.92 to 2.78 ms, rain from 0.71 to 0.60, atmosphere from 0.74 to 0.67. At the fork paid input 2.68 to 2.63. Overall movement median 8.037 and p95 11.331 ms. The two outliers are the first step at the bend, tick 4360, 34.925 ms, and a death above the bluff, tick 4460, 17.762 ms. No new frame cap, pacing change or artificial warmup.
+
+Next — trace first-use stalls, compare against actual display sync and test the flight from the other bank.

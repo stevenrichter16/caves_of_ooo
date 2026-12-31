@@ -140,10 +140,15 @@ namespace CavesOfOoo.Core
             return bucket.Owners;
         }
 
-        internal int GetPartMembershipVersion<T>() where T : Part
+        internal int GetPartMembershipVersion<T>() where T : Part => WatchPartMembership<T>();
+
+        // A receiving callback can change the next source in this very
+        // pass. Follow its bucket's version without looking the same type
+        // up twice for every pool. A rebuild clears the bucket in place.
+        internal ref readonly int WatchPartMembership<T>() where T : Part
         {
             GetReadOnlyEntitiesWithPart<T>();
-            return _partOwners[typeof(T)].Version;
+            return ref _partOwners[typeof(T)].Version;
         }
 
         // Preserve the exact order of the old full-owner snapshot. Dictionary

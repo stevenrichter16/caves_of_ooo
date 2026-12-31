@@ -60,6 +60,47 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void MireRenewalKeepsTheOriginalOrderWhenAReceiverReplacesItself()
+        {
+            var zone = new Zone("mire-renewal");
+            var owners = new List<Entity>();
+            for (int i = 0; i < 817; ++i)
+            {
+                var owner = new Entity();
+                if (i != 812)
+                    owner.AddPart(new TileStateSourcePart { Coating = "bog-mire", CoatingTurns = 3 });
+                Assert.True(zone.AddEntity(owner, i % Zone.Width, i / Zone.Width));
+                owners.Add(owner);
+            }
+            var visited = new List<int>();
+            zone.TileState.OnCellChanged = (x, y) =>
+            {
+                int k = y * Zone.Width + x;
+                visited.Add(k);
+                if (k == 220)
+                {
+                    Assert.True(zone.RemoveEntity(owners[k]));
+                    owners[812].AddPart(new TileStateSourcePart { Coating = "water", CoatingTurns = 3 });
+                    var replacement = new Entity();
+                    replacement.AddPart(new TileStateSourcePart { Coating = "oil", CoatingTurns = 2 });
+                    Assert.True(zone.AddEntity(replacement, 0, 20));
+                }
+                else if (k == 780 && owners[811].HasPart<TileStateSourcePart>())
+                {
+                    Assert.True(owners[811].RemovePart(owners[811].GetPart<TileStateSourcePart>()));
+                }
+            };
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            CollectionAssert.AreEqual(Enumerable.Range(0, 817).Where(k => k != 811), visited);
+            Assert.False(zone.TileState.HasCoating(0, 20, "oil"));
+            Assert.True(zone.TileState.HasCoating(812 % Zone.Width, 812 / Zone.Width, "water"));
+            visited.Clear();
+            ZoneTileStateSystem.SeedTerrainSources(zone);
+            Assert.AreEqual(1, visited.Count(k => k == 20 * Zone.Width));
+            Assert.AreEqual(816, visited.Count);
+        }
+
+        [Test]
         public void RebuildRanksAfterCallbacksMoveAndUnseatSources()
         {
             var zone = new Zone("shifted-mire");
