@@ -11,6 +11,15 @@ public sealed partial class GroveDepthFilm
 {
     static bool actions;
     static bool copied, placed;
+    Zone previousActionZone;
+
+    internal static void PairWildlife(Entity actor,Cell pos,int key)
+    {
+        int roll=unchecked(key*2017+pos.X+80*pos.Y);
+        actor.GetPart<BrainPart>().Rng=new System.Random(roll);
+        if (actor.GetPart<CorpsePart>() is { } remains)
+            remains.TestRng=new System.Random(unchecked(roll*31+17));
+    }
 
     void PrepareSoddenWalk(Zone zone, BeatingRun.Take t)
     {
@@ -58,6 +67,19 @@ public sealed partial class GroveDepthFilm
     void ObserveWalk(BeatingRun.Take t, int frame, char key, Zone zone, Cell c)
     {
         var actor=input.PlayerEntity;
+        // F6 recreates the brains with new clock-seeded streams. Pair
+        // those new instances in a synchronized action take, leaving the
+        // real saved state, journey RNG and existing combat rolls alone.
+        if(key==']' && zone!=previousActionZone && Option("SYNC")=="1")
+        {
+            var address=WorldMap.FromZoneID(zone.ZoneID);
+            int seed=unchecked(BeatingRun.Seed*397+address.x*211+address.y*53);
+            foreach(var body in zone.GetReadOnlyEntitiesWithPart<BrainPart>())
+                if(zone.GetEntityCell(body) is {} pos && body.GetPart<JourneyPart>()?.Enrolled!=true)
+                    PairWildlife(body,pos,seed);
+            Debug.Log($"[SoddenPlay] Paired the restored brains in {zone.ZoneID} at frame {frame}.");
+        }
+        previousActionZone=zone;
         string At(int x,int y,WalkLevel level=WalkLevel.Ground)
         {
             var owners=zone.GetCell(x,y,level)?.Objects;

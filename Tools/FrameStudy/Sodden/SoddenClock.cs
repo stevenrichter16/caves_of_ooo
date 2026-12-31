@@ -30,6 +30,21 @@ internal static class SoddenClock
         return owner.ID ?? "";
     }
 
+    // Pair the starting phase only. Keep the usual idle and blink rates,
+    // stride, impacts and world identity. Remember the first key through
+    // a move or load of the same actor within one recording.
+    static System.Collections.Generic.Dictionary<string,string> phases;
+    internal static string IdleKey(CavesOfOoo.Core.Entity owner) => PoseKey(owner) ?? owner?.BlueprintName;
+    internal static string PoseKey(CavesOfOoo.Core.Entity owner)
+    {
+        string id=owner?.ID;
+        if (!pairLights || string.IsNullOrEmpty(id)) return id;
+        phases ??= new();
+        if (phases.TryGetValue(id,out var key)) return key;
+        if (owner.SpatialZone is not { } zone || zone.GetEntityCell(owner) is not { } cell) return id;
+        return phases[id]=FormattableString.Invariant($"{zone.ZoneID}/{cell.X},{cell.Y},{(int)cell.Level}/{owner.BlueprintName}");
+    }
+
     internal static void Begin(int rate)
     {
         pairLights=Environment.GetEnvironmentVariable("COO_SYNC")=="1";

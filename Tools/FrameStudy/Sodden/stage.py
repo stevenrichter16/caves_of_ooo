@@ -37,10 +37,7 @@ change(run, '        foreach (var actor in zone.GetReadOnlyEntitiesWithPart<Brai
         LootDropSystem.Rng=new System.Random(unchecked(key*29+13));
         foreach (var actor in zone.GetReadOnlyEntitiesWithPart<BrainPart>())''')
 change(run, 'actor.GetPart<BrainPart>().Rng=new System.Random(unchecked(key*2017+pos.X+80*pos.Y));',
-       '''int roll=unchecked(key*2017+pos.X+80*pos.Y);
-            actor.GetPart<BrainPart>().Rng=new System.Random(roll);
-            if (actor.GetPart<CorpsePart>() is { } remains)
-                remains.TestRng=new System.Random(unchecked(roll*31+17));''')
+       'GroveDepthFilm.PairWildlife(actor,pos,key);')
 change(film,'BiomeType.Beating','BiomeType.Sodden')
 change(film,"'G'=>Key.G,", "'T'=>Key.Tab, 'G'=>Key.G,")
 # Capture at real gameplay speed even when the encoder is faster or slower.
@@ -58,6 +55,10 @@ for name in ('ZoneRenderer','EnvironmentSpriteRenderer.Brush','AfflictionPose','
     path.write_text(clock)
 change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'UpdateIntensityAt(Time.time);', 'UpdateIntensityAt(global::SoddenClock.Scaled);')
 change(src/'Gameplay/Entities/LightSourceFlickerPart.cs', 'string id = ParentEntity.ID ?? "";', 'string id = global::SoddenClock.LampKey(ParentEntity);')
+change(src/'Presentation/Rendering/AnimatedEntityRenderer.cs','StablePhase(entity?.ID ?? entity?.BlueprintName);',
+       'StablePhase(global::SoddenClock.IdleKey(entity));')
+change(src/'Presentation/Rendering/WoundedPose.cs','owner.ID?.GetHashCode()',
+       'global::SoddenClock.PoseKey(owner)?.GetHashCode()')
 # A dead frog or viper has ten approved poison falls and a persistent
 # resting pose. Pair the existing shuffle only, never its outcome or damage.
 change(src/'Presentation/Rendering/AnimatedEntityRenderer.Death.cs',

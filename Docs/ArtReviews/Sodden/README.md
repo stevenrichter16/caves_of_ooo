@@ -317,3 +317,10 @@ Next — attack the cost of a real move on a synchronized display. Repeat the tw
 * One diagnostic per version at default sync on the six walks bend, saw, knoll, ridge, fork, reach. Median sidebar time per move 1.21 → 0.31 ms. Overall movement at b2abedeae · 165 frames, median 24.857, p95 26.427, p99 33.960, worst 64.575 ms. 128 over 16.67, three over 33.33. A real saving, still short of a steady 60.
 
 Next — isolate the remaining cost in common water cells and in the paid turn. Confirm full release traces.
+
+### Pass 23b · the frog after reload
+
+* Two launches of the same build disagreed in 20/48 drying frames. F6 creates brains with new random streams. The timing of a nearby frog's death changed what the camera and log could show. In the **synchronized action recorder alone** give those fresh brains and remains the same address-based seeds across launches. Leave enrolled journey owners alone. Keep real load, combat, death and messages. Pair initial cosmetic phases that use runtime IDs, including the breathing phase of a wounded creature. The first repair fixed the log but missed the breathing phase in 2/48. None of these hooks ship in the game.
+* Replay at 7c289f92f, then b2abedeae. Drying twice per build. All four identical. Compare the two actions across builds, with corrected sampling. 114 commands, 1,248 frame states, 122 image pairs. **Zero differences in the world and panel.** The load is at frame 278 in drying. Cutting still makes a real breach then returns over the intact crossing.
+
+Next — re-stage both matched players with the same probe before final measurements.
