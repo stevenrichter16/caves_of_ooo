@@ -139,6 +139,49 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveSecondWalkTheMirrorNeedsVisibleUnfrozenWaterAndKeepsItsBearing()
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            const int x=32, y=18;
+            var water=zone.TileState;
+            var cell=zone.GetCell(x,y);
+            Assert.AreEqual(ZoneTileState.Permanent,water.CoatingTurns(x,y,"water"));
+            paint.Step();
+            var env=Read(paint.Renderer,"_envSpriteRenderer");
+            var grove=(PeatWorksRelief)Read(env,"_peatWorks");
+            var sky=grove.FloorPrint.Roof;
+            var upload=sky.updateCount;
+            var wet=paint.GroundAt(x,y);
+            Assert.AreEqual(PeatWorksPalette.FenWater(0,x,y),NativeIndex(wet));
+            // This is the mask sampled by FoliageWind, in tilemap order.
+            byte Profile() => ((Color32[])Read(env,"windArt"))[(Zone.Height-1-y)*Zone.Width+x].r;
+            void Check(bool live)
+            {
+                paint.Dirty(x,y);
+                paint.Step();
+                Assert.AreEqual(live,(Profile()&15)==10);
+                if(live) Assert.AreSame(wet,paint.GroundAt(x,y));
+                Assert.AreSame(sky,grove.FloorPrint.Roof);
+                Assert.AreEqual(upload,sky.updateCount,"The overhead wood follows the site, not the pool.");
+            }
+            Check(true);
+            cell.IsVisible=false;
+            Check(false);
+            Assert.Zero(Profile());
+            Assert.True(water.RemoveCoating(x,y,"water"));
+            Check(false);
+            cell.IsVisible=true;
+            Check(false);
+            water.WriteCoating(x,y,"water",ZoneTileState.Permanent);
+            Check(true);
+            water.AddCold(x,y,5);
+            Check(false);
+            water.AddCold(x,y,-5);
+            Check(true);
+            SameAfterRepaint(paint,x,y);
+        }
+
+        [Test]
         public void GroveSecondWalkSpentWaterStopsWithoutReplacingTheMoss()
         {
             using var paint=SecondWalk("Overworld.0.5.0");
