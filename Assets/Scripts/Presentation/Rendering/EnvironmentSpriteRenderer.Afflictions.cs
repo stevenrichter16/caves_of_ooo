@@ -309,9 +309,16 @@ namespace CavesOfOoo.Rendering
         private void SubmitBodyFrame()
         {
             int frame = Time.frameCount;
-            if (_bodyFrame == frame) return;
-            _bodyFrame = frame;
             int step = AfflictionPose.ClockStep;
+            if (_bodyFrame == frame)
+            {
+                // Rain may have got here before the interaction rim. If a
+                // tile was invalidated or resubmitted at an earlier step,
+                // catch up its pose without charging movement a second time.
+                if (_lastAfflictionStep < step) AdvanceStaticAfflictions(step);
+                return;
+            }
+            _bodyFrame = frame;
             if (AdvanceWildlife(CellStride.FrameDelta)) _lastAfflictionStep = -1;
             if (desertStrikes.Count != 0 && AdvanceDesertStrikes(CellStride.FrameDelta)) _lastAfflictionStep = -1;
             bool refreshAll = _lastAfflictionStep != step;

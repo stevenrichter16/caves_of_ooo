@@ -20,13 +20,14 @@ namespace CavesOfOoo.Rendering
             Texture2D readable = null, int height = 24)
         {
             ulong a = 0, b = 0;
+            int offset = (24-height)/2;
             for (int x = 0; x < 16; ++x)
-            for (int y = height - 1; y >= 0; --y)
+            for (int y = height - 1; y >= 0 && y+offset >= 0; --y)
             {
                 bool ink = pixels != null ? pixels[(v+y)*stride+u+x].a >= 166
                     : readable.GetPixel(u+x,v+y).a >= .65f;
                 if (!ink) continue;
-                ulong h = (ulong)(y + 1 + (24-height)/2) << (8 * (x & 7));
+                ulong h = (ulong)(y + 1 + offset) << (8 * (x & 7));
                 if (x < 8) a |= h;
                 else b |= h;
                 break;
@@ -140,7 +141,9 @@ namespace CavesOfOoo.Rendering
         internal EnvironmentSpriteRenderer Scenery;
         internal AnimatedEntityRenderer Actors;
 
-        readonly Dictionary<Sprite,RainRim> rims = new(96);
+        // Native sprites retain their contours across palette changes. Wildlife
+        // reactions can rewrite the very same padded slice between gestures.
+        readonly Dictionary<Sprite,(RainRim Rim,Texture2D Mutable,uint Version)> rims = new(96);
         readonly Catch[] decks = new Catch[Count];
         internal bool Open(int key) => surfaces[key] != Surface.Hidden && surfaces[key] != Surface.Unknown;
         internal void Deck(int key, UpperSupport support)
@@ -159,19 +162,32 @@ namespace CavesOfOoo.Rendering
             return Uncovered(at);
         }
 
-        RainRim Edge(Sprite sprite, PeatWorksRelief land, PeatWorksFigures figures)
+        RainRim Edge(Sprite sprite, PeatWorksRelief land, PeatWorksFigures figures, bool tileBody = false)
         {
-            if (rims.TryGetValue(sprite,out var rim)) return rim;
+            if (rims.TryGetValue(sprite,out var old)
+                && (old.Mutable is null || old.Mutable.updateCount==old.Version)) return old.Rim;
             var rect = sprite.rect;
             var texture = sprite.texture;
-            if (texture && rect.width == W && (rect.height == H || rect.height == W)
-                && sprite.pixelsPerUnit == W && !sprite.packed)
+            RainRim rim = default;
+            bool native = texture && sprite.pixelsPerUnit == W && !sprite.packed;
+            if (native && rect.width == W && (rect.height == H || rect.height == W))
             {
                 rim = figures?.RainEdge(texture,rect) ?? land?.RainEdge(texture,rect) ?? default;
                 if (rim.Empty && texture.isReadable)
                     rim = RainRim.Read(null,0,(int)rect.x,(int)rect.y,texture,(int)rect.height);
             }
-            rims.Add(sprite,rim);
+            else if (tileBody && native && texture.isReadable && rect.width is 24 or 32 && rect.height is 24 or 32
+                && sprite.pivot == rect.size * .5f)
+            {
+                // Centered wildlife pages include travel, ground shadows and
+                // loose leaves outside the actor's cell. Keep its central 16
+                // columns and the rise above its head. Never squash the pose.
+                int u = (int)rect.x + ((int)rect.width-W)/2;
+                rim = RainRim.Read(null,0,u,(int)rect.y,texture,(int)rect.height);
+                rims[sprite] = (rim,texture,texture.updateCount);
+                return rim;
+            }
+            rims[sprite] = (rim,null,0);
             return rim;
         }
 
@@ -209,7 +225,7 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             Matrix4x4 transform = edge.Map.GetTransformMatrix(pos);
-            Register(Edge(sprite,edge.Land,null), pos.x*W+Mathf.RoundToInt(transform.m03*W),
+            Register(Edge(sprite,edge.Land,null,edge.Kind==Catch.Body), pos.x*W+Mathf.RoundToInt(transform.m03*W),
                 (Zone.Height-pos.y)*H-edge.Lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, edge.Kind);
         }
 
