@@ -1,4 +1,7 @@
 using System;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -33,13 +36,12 @@ namespace CavesOfOoo.Rendering
         private readonly Tile[] tiles = new Tile[Count * 3];
         private readonly Sprite[] sprites = new Sprite[Count * 3];
         private readonly Color32[] endpoints = new Color32[Width * Height];
-        private readonly Color32[] mixed = new Color32[Width * Height / 2];
         private int page;
 
         internal RainRim RainEdge(Texture2D texture, Rect rect)
         {
             if (texture!=sheet && texture!=twilight) return default;
-            return RainRim.Read(texture==sheet ? endpoints : mixed,Width,(int)rect.x,(int)rect.y);
+            return RainRim.Read(texture==sheet ? endpoints : null,Width,(int)rect.x,(int)rect.y,texture);
         }
 
         internal PeatWorksPalette()
@@ -57,7 +59,9 @@ namespace CavesOfOoo.Rendering
             new Painter(endpoints, true).Draw();
             sheet = Sheet(Height);
             sheet.SetPixels32(endpoints);
-            sheet.Apply(false, true);
+            // The atlas is also the immutable source for the twilight job.
+            // Use its native pixels instead of copying the sheet each step.
+            sheet.Apply(false, false);
             twilight = Sheet(Height / 2);
         }
 
@@ -77,19 +81,35 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             page = 2 * Count;
-            int day = end-step;
-            for (int i=0;i<mixed.Length;i++)
+            var pixels = twilight.GetPixelData<Color32>(0);
+            new BlendLight
             {
-                var a = endpoints[i];
-                var b = endpoints[i+mixed.Length];
-                if (a.a == 0) { b.a = (byte)(b.a*step/end); mixed[i] = b; }
-                else if (b.a == 0) { a.a = (byte)(a.a*day/end); mixed[i] = a; }
-                else mixed[i] = new Color32((byte)((a.r*day+b.r*step)/end),
+                Source = sheet.GetPixelData<Color32>(0), Target = pixels, Step = step
+            }.Schedule(pixels.Length, 8192).Complete();
+            twilight.Apply(false,false);
+        }
+
+        // The old integer blend is intentional, including the RGB of fully
+        // transparent pixels. Finish before submitting any dependent tile.
+        [BurstCompile]
+        private struct BlendLight : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<Color32> Source;
+            [WriteOnly] public NativeArray<Color32> Target;
+            public int Step;
+
+            public void Execute(int i)
+            {
+                const int end = PeatWorksRelief.DuskSteps;
+                int step = Step, day = end-step;
+                var a = Source[i];
+                var b = Source[i+Target.Length];
+                if (a.a == 0) { b.a = (byte)(b.a*step/end); Target[i] = b; }
+                else if (b.a == 0) { a.a = (byte)(a.a*day/end); Target[i] = a; }
+                else Target[i] = new Color32((byte)((a.r*day+b.r*step)/end),
                     (byte)((a.g*day+b.g*step)/end), (byte)((a.b*day+b.b*step)/end),
                     (byte)((a.a*day+b.a*step)/end));
             }
-            twilight.SetPixels32(mixed);
-            twilight.Apply(false,false);
         }
 
         internal static int LocalFrame(Rect rect)

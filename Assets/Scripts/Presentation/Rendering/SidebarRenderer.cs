@@ -41,6 +41,11 @@ namespace CavesOfOoo.Rendering
         private bool _lastShowedThoughts;
         private int _lastScrollOffset = -1;
 
+        // Compose first. Headers overwrite dividers and a shorter line has
+        // to erase its old tail. Keep these buffers across world updates.
+        private Dictionary<Vector3Int, (Tile tile, Color ink)> _shown = new();
+        private Dictionary<Vector3Int, (Tile tile, Color ink)> _pending = new();
+
         public GameplaySidebarRenderer(Tilemap tilemap, Tilemap backgroundTilemap, Transform gridTransform, float referenceZoom)
         {
             _tilemap = tilemap;
@@ -74,6 +79,8 @@ namespace CavesOfOoo.Rendering
         public void Clear()
         {
             IsVisible = false;
+            _shown.Clear();
+            _pending.Clear();
             _backgroundBounds = default;
             _needsRedraw = true;
             if (_tilemap != null)
@@ -161,8 +168,13 @@ namespace CavesOfOoo.Rendering
                 if (textUnchanged)
                     return;
 
-                _tilemap.ClearAllTiles();
-                PerformanceDiagnostics.RecordTilemapClear();
+                if (rebuild)
+                {
+                    _tilemap.ClearAllTiles();
+                    PerformanceDiagnostics.RecordTilemapClear();
+                    _shown.Clear();
+                }
+                _pending.Clear();
 
             int startX = metrics.StartCharX;
             int width = sidebarWidthChars;
@@ -250,6 +262,7 @@ namespace CavesOfOoo.Rendering
                     contentWidth, snapshot, flashActive);
             }
 
+                SubmitText();
                 IsVisible = true;
                 _needsRedraw = false;
                 _lastSnapshotFingerprint = fingerprint;
@@ -616,9 +629,7 @@ namespace CavesOfOoo.Rendering
             for (int y = 0; y < rows; y++)
             {
                 Vector3Int pos = new Vector3Int(dividerX, bottomY + y, 0);
-                _tilemap.SetTile(pos, dividerTile);
-                _tilemap.SetTileFlags(pos, TileFlags.None);
-                _tilemap.SetColor(pos, QudColorParser.DarkGray);
+                _pending[pos] = (dividerTile, QudColorParser.DarkGray);
             }
         }
 
@@ -657,9 +668,26 @@ namespace CavesOfOoo.Rendering
                 return;
 
             Vector3Int pos = new Vector3Int(x, y, 0);
-            _tilemap.SetTile(pos, tile);
-            _tilemap.SetTileFlags(pos, TileFlags.None);
-            _tilemap.SetColor(pos, color);
+            _pending[pos] = (tile, color);
+        }
+
+        private void SubmitText()
+        {
+            foreach (var pos in _shown.Keys)
+                if (!_pending.ContainsKey(pos)) _tilemap.SetTile(pos, null);
+            foreach (var pair in _pending)
+            {
+                var pos = pair.Key;
+                var glyph = pair.Value;
+                // Content invalidation must also repair holes left by another
+                // view, even when the requested text stayed exactly the same.
+                if (_shown.TryGetValue(pos, out var old) && old.ink.Equals(glyph.ink)
+                    && ReferenceEquals(old.tile, glyph.tile) && _tilemap.GetTile(pos) == glyph.tile) continue;
+                _tilemap.SetTile(pos, glyph.tile);
+                _tilemap.SetTileFlags(pos, TileFlags.None);
+                _tilemap.SetColor(pos, glyph.ink);
+            }
+            (_shown, _pending) = (_pending, _shown);
         }
     }
 }

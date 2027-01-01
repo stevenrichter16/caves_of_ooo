@@ -101,10 +101,27 @@ namespace CavesOfOoo.Rendering
             Tilemap map, Vector3Int pos, byte plant, int lift)
         {
             if (owner == null) return;
+            // Reject an empty floor before testing the more expensive tag,
+            // body and storage rules. Use live parts so an opened or moved
+            // object has no stale profile, even on the same simulation tick.
+            bool foliage = plant is Herb or Rush or Shrub or Tree or Crown or Stiff;
+            ContainerPart container = null;
+            PhysicsPart physics = null;
+            bool brain = false;
+            var parts = owner.Parts;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var part = parts[i];
+                if (part is ContainerPart lid) container ??= lid;
+                else if (part is PhysicsPart body) physics ??= body;
+                else if (part is BrainPart) brain = true;
+            }
+            if (!foliage && container == null && physics is not { Solid:true } &&
+                !brain && !owner.HasTag("Creature") && !owner.HasTag("Player")) return;
             // The lid that was drawn owns the contact, even on a walkable
             // basket. Contents, locks and the chest mimic's allegiance are
             // deliberately irrelevant to the appearance of the rain.
-            if (owner.GetPart<ContainerPart>()?.ParentEntity==owner
+            if (container?.ParentEntity==owner
                 && (FlatPixelSharedStorageCatalog.HasKnownRole(owner) || !Walker(owner)))
             {
                 if (cell.GetTopVisibleObject()==owner
@@ -114,7 +131,7 @@ namespace CavesOfOoo.Rendering
                     rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Lid);
                 return;
             }
-            if (plant is Herb or Rush or Shrub or Tree or Crown or Stiff)
+            if (foliage)
             {
                 rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Leaf);
                 return;
@@ -125,7 +142,7 @@ namespace CavesOfOoo.Rendering
                     rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Body);
                 return;
             }
-            if (owner.GetPart<PhysicsPart>() is not { Solid:true }
+            if (physics is not { Solid:true }
                 || owner.HasPart<LiquidPoolPart>() || cell.GetTopVisibleObject()!=owner
                 || !WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell)) return;
             // Fungal caps shed a bead like leaves. Rigid containers and

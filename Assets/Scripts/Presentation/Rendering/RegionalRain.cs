@@ -204,17 +204,30 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var owner = cell.Objects[i];
-                if (owner.GetPart<RenderPart>() is not { Visible: true } render || render.ParentEntity != owner)
+                // Read the live list once. Most of the thousands of ordinary
+                // ground owners have neither a pool nor a hard material.
+                RenderPart render = null;
+                LiquidPoolPart pool = null;
+                MaterialPart material = null;
+                var parts = owner.Parts;
+                for (int j = 0; j < parts.Count; j++)
+                {
+                    var part = parts[j];
+                    if (part is RenderPart image) render ??= image;
+                    else if (part is LiquidPoolPart liquid) pool ??= liquid;
+                    else if (part is MaterialPart substance) material ??= substance;
+                }
+                if (render is not { Visible: true } || render.ParentEntity != owner)
                     continue;
                 if (owner.BlueprintName == "WaterPuddle" && zone.ZoneID == MarketLandingSite.ZoneID
                     && owner.GetIntProperty(MarketLandingSite.GroundKey) > 0
                     && zone.TileState.HasCoating(cell.X, cell.Y, "water"))
                     return Surface.Inlet;
-                if (owner.GetPart<LiquidPoolPart>() is { Volume: > 0 } pool && pool.ParentEntity == owner
+                if (pool is { Volume: > 0 } && pool.ParentEntity == owner
                     && WorldResourceActions.DisclosedGroundOccupant(owner, zone, cell))
                     kind = Surface.Water;
-                else if (owner.BlueprintName == "Duckboard" || owner.HasTag("Terrain")
-                    && owner.GetPart<MaterialPart>()?.MaterialID is "Wood" or "Stone" or "Metal")
+                else if (owner.BlueprintName == "Duckboard" ||
+                    material?.MaterialID is ("Wood" or "Stone" or "Metal") && owner.HasTag("Terrain"))
                     return Surface.Hard;
                 else if (kind == Surface.Ground && owner.BlueprintName == "Sand") kind = Surface.Sand;
             }

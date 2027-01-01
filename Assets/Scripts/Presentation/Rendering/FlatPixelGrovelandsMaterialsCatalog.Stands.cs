@@ -6,6 +6,56 @@ namespace CavesOfOoo.Rendering
 {
     public sealed partial class FlatPixelGrovelandsMaterialsCatalog
     {
+        // Exact, live subset of OrdinaryGrass for a sight boundary that can
+        // cross several hundred cells at once. Reject extra tags, reordered
+        // or replaced parts, subclasses and occupancy changes. The general
+        // selector still handles all other plants and every covered floor.
+        internal static bool SimpleGrass(Entity owner)
+        {
+            if (owner?.BlueprintName != "Grass" || owner.Tags.Count != 3 || owner.Parts.Count != 3 ||
+                owner.Parts[0] is not RenderPart render || render.GetType() != typeof(RenderPart) ||
+                owner.Parts[1] is not PhysicsPart physics || physics.GetType() != typeof(PhysicsPart) ||
+                owner.Parts[2]?.GetType() != typeof(ExaminablePart)) return false;
+            return render.ParentEntity == owner && render.Visible && render.RenderLayer == 0 &&
+                render.RenderString == "." && render.GlyphVariants == "...,.'`" &&
+                string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant) &&
+                physics.ParentEntity == owner && !physics.Solid && !physics.Takeable &&
+                physics.InInventory == null && physics.Equipped == null &&
+                owner.HasTag("Terrain") && owner.HasTag("Vegetation") && owner.HasTag("Plantable");
+        }
+
+        // No competing owner or material. Keep the same fallback ink, sight,
+        // placement and floor rules, without looking up a glyph we discard.
+        internal bool TrySingleBed(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
+        {
+            result = default;
+            var cell = zone.GetCell(x, y);
+            if (cell is not { Explored:true, IsFoundation:false } || cell.Objects.Count != 1 ||
+                cell.SpatialOwners != null || cell.SpatialAnchors != null ||
+                cell.X != x || cell.Y != y || cell.ParentZone != zone || cell.Level != WalkLevel.Ground)
+                return false;
+            var grass = cell.Objects[0];
+            if (!SimpleGrass(grass) || grass.SpatialZone != zone || zone.GetEntityCell(grass) != cell ||
+                disposed || selector == null || !selector.Ready(zone) || !admits(zone) ||
+                IsBelowSurface(zone) || zone.ZoneID == MarketLandingSite.ZoneID) return false;
+            // Recalling a static floor never examines its current coating.
+            bool memory = !cell.IsVisible;
+            if (!memory && zone.TileState.Get(x, y) is { IsEmpty:false }) return false;
+            var bed = GrassAt(zone, x, y);
+            if (!bed) return false;
+            var ink = FlatPixelFallbackCatalog.ForegroundColor((RenderPart)grass.Parts[0]);
+            var tint = Color.white;
+            if (memory)
+            {
+                ink *= .35f;
+                ink.a = 1;
+                tint = new Color(.35f, .35f, .35f, 1);
+            }
+            result = new FlatPixelGreyboxCell(bed, null, tint, ink, grass,
+                FlatPixelGreyboxKind.Ground, FlatPixelGreyboxGround.Ground, memory, false, localGround:true);
+            return true;
+        }
+
         // A pass can resolve several hundred neighbors at a new sight edge.
         // A two-object plant over grass has no competing deposit or user
         // of the bed. Keep the real selector, current plant checks, actual

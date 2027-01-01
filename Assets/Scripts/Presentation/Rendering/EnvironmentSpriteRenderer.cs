@@ -596,6 +596,27 @@ namespace CavesOfOoo.Rendering
 
         internal void SetDesertLight(int step) => _beating.SetLight(step);
 
+        // All intermediate light levels use the same sprites, joins, lamp
+        // slices and animation clips. Keep their live scene and change the
+        // texture underneath them. Endpoints select different sprite pages.
+        internal bool ReusesTwilight(Zone zone, int step) =>
+            _peatWorks != null && _peatWorks.Step != step &&
+            _peatWorks.Step is > 0 and < PeatWorksRelief.DuskSteps &&
+            step is > 0 and < PeatWorksRelief.DuskSteps &&
+            _activeFog != null && _activeFog == _peatWorks.Fog && _activeFog.Tracks(zone) &&
+            zone == foliageZone && afterDark == (WorldClock.GetBand(WorldClock.CurrentTick) == DayBand.Dark) &&
+            (_peatWorks.PaintingGrove ? !PeatWorksPalette.PolishedGrove && TracksGrove(zone)
+                                       : SoddenCompositionPlan.IsWildernessZone(zone.ZoneID));
+
+        internal void RelightTwilight(int step, HashSet<int> dirty)
+        {
+            _peatWorks.SetLight(step);
+            // The elder's root has its own ink in addition to the trunk.
+            if (_peatWorks.HasElderSite && leaves != null)
+                for (int i = 0; i < leaves.Length; i++)
+                    if (!ReferenceEquals(leaves[i].Elder, null)) dirty.Add(i);
+        }
+
         // Relight only a confirmed, untouched native floor. Leave every
         // body, item, standing water, extra mark or changed claim to the
         // normal paint pass. PeatWorksFog still owns all remembered cells.
@@ -2147,10 +2168,14 @@ namespace CavesOfOoo.Rendering
                 // Both incremental updates and same-zone steps may still own
                 // this layer. The base pass has already compared its own tile.
                 if (_reuseSurfaceLayers && existingBg.Written == mt
-                    && SameSurfaceTint(_bgTilemap.GetColor(pos),tint)
                     && _bgTilemap.GetTransformMatrix(pos) == Matrix4x4.identity)
                 {
-                    Perf.ReusedSurfaceTiles++;
+                    if (SameSurfaceTint(_bgTilemap.GetColor(pos),tint)) Perf.ReusedSurfaceTiles++;
+                    else
+                    {
+                        _bgTilemap.SetColor(pos, tint);
+                        Perf.TilemapWrites++;
+                    }
                     return;
                 }
                 // Re-claim without release (defensive): KEEP the

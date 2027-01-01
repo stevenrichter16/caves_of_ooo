@@ -79,7 +79,11 @@ namespace CavesOfOoo.Rendering
             bellTree = null;
             listeners.Clear();
             mendleaf.Clear();
-            int step = LightStep(WorldClock.CurrentTick);
+            SetLight(LightStep(WorldClock.CurrentTick));
+        }
+
+        internal void SetLight(int step)
+        {
             if (step == Step) return;
             Step = step;
             atlas.SetLight(step);
@@ -116,11 +120,14 @@ namespace CavesOfOoo.Rendering
         // center that leads to it. A spire yields to a spreading neighbor.
         private int OverheadRoot(Zone zone,int x,int y)
         {
-            if((uint)x>=Zone.Width || y<1 || y>=Zone.Height || !GroveCrownSpace(zone,x,y)
+            if((uint)x>=Zone.Width || y<1 || y>=Zone.Height
                 || leafSlices[(y-1)*Zone.Width+x] is >0 and <=6) return -1;
+            // SourceAt already tested the center's headroom. Only a wing
+            // needs a second check, and only if a real tree can reach it.
             if(SourceAt(zone,x,y).kind==Source.Crown)return x;
             bool left=SourceAt(zone,x-1,y).kind==Source.Crown;
             bool right=SourceAt(zone,x+1,y).kind==Source.Crown;
+            if (!(left || right) || !GroveCrownSpace(zone,x,y)) return -1;
             if(left && right && PeatWorksPalette.GroveForm(x-1,y)==3)return x+1;
             return left ? x-1 : right ? x+1 : -1;
         }
@@ -999,10 +1006,16 @@ namespace CavesOfOoo.Rendering
             var cell = zone.GetCell(x, y);
             if (cell == null || !cell.IsVisible || !cell.Explored || cell.ParentZone != zone
                 || cell.X != x || cell.Y != y) return null;
-            // Only reject a sole occupant. For piles, a higher layer can hide
-            // a perfectly valid candidate. Resolve that case exactly as usual.
+            // An empty search for a tree is common at the sight boundary.
+            // A possible match still has to win against every higher layer.
             var occupants=cell.Occupants;
-            if (requireBlueprint!=null && occupants.Count==1 && occupants[0]?.BlueprintName!=requireBlueprint)
+            if (requireBlueprint!=null && cell.SpatialOwners == null && cell.SpatialAnchors == null)
+            {
+                int i = 0;
+                while (i < cell.Objects.Count && cell.Objects[i]?.BlueprintName != requireBlueprint) i++;
+                if (i == cell.Objects.Count) return null;
+            }
+            else if (requireBlueprint!=null && occupants.Count==1 && occupants[0]?.BlueprintName!=requireBlueprint)
                 return null;
             Entity top = null;
             int layer = int.MinValue;

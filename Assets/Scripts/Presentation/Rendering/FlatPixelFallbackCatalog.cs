@@ -97,7 +97,7 @@ namespace CavesOfOoo.Rendering
         public bool TryResolve(Zone zone, int x, int y, out FlatPixelGreyboxCell result)
         {
             result = default;
-            if (_disposed || _atlas == null || !IsCurrentGraph(zone)) return false;
+            if (!Ready(zone)) return false;
             Cell cell = zone.GetCell(x, y);
             if (!CurrentCell(zone, cell) || cell.X != x || cell.Y != y || !cell.Explored) return false;
 
@@ -194,23 +194,38 @@ namespace CavesOfOoo.Rendering
                 && manager.CachedZones != null && manager.CachedZones.TryGetValue(zone.ZoneID, out Zone current) && ReferenceEquals(current, zone);
         }
 
+        internal bool Ready(Zone zone) => !_disposed && _atlas != null && IsCurrentGraph(zone);
+
         internal static bool CurrentCell(Zone zone, Cell cell)
             => cell != null && ReferenceEquals(cell.ParentZone, zone)
                 && ReferenceEquals(zone.GetCell(cell.X,cell.Y,cell.Level),cell);
 
         internal static bool CurrentOwner(Zone zone, Cell cell, Entity owner, out RenderPart render)
         {
-            render = owner?.GetPart<RenderPart>();
+            // The same visible grass and walls are checked by the floor,
+            // shoreline and crown selectors. Read all four live authorities
+            // in one pass, preserving GetPart's first-match rule.
+            render = null;
+            if (owner == null) return false;
+            PhysicsPart physics = null;
+            StackerPart stack = null;
+            SpatialFootprintPart footprint = null;
+            var parts = owner.Parts;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                var part = parts[i];
+                if (part is RenderPart ink) render ??= ink;
+                else if (part is PhysicsPart body) physics ??= body;
+                else if (part is StackerPart pile) stack ??= pile;
+                else if (part is SpatialFootprintPart area) footprint ??= area;
+            }
             if (render == null || !render.Visible || !ReferenceEquals(render.ParentEntity, owner)
                 || !ReferenceEquals(owner.SpatialZone, zone)) return false;
             Cell anchor = zone.GetEntityCell(owner);
             if (!CurrentCell(zone, anchor) || !anchor.Objects.Contains(owner)) return false;
-            var physics = owner.GetPart<PhysicsPart>();
             if (physics != null && (!ReferenceEquals(physics.ParentEntity, owner)
                 || physics.InInventory != null || physics.Equipped != null)) return false;
-            var stack = owner.GetPart<StackerPart>();
             if (stack != null && (!ReferenceEquals(stack.ParentEntity, owner) || stack.StackCount <= 0)) return false;
-            var footprint = owner.GetPart<SpatialFootprintPart>();
             return footprint == null ? ReferenceEquals(anchor, cell)
                 : ReferenceEquals(footprint.ParentEntity, owner) && zone.IsFootprintCurrent(owner)
                     && SpatialQuery.DistanceToCell(zone, owner, cell.X, cell.Y) == 0;
@@ -263,7 +278,7 @@ namespace CavesOfOoo.Rendering
             return glyph;
         }
 
-        private static Color ForegroundColor(RenderPart render)
+        internal static Color ForegroundColor(RenderPart render)
             => QudColorParser.Parse(AsciiWorldRenderPolicy.GetColorOrFallback(render, out _));
 
         private void BuildAtlas(Color32[] source)

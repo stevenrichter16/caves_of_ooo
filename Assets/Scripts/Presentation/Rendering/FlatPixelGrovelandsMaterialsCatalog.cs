@@ -415,6 +415,7 @@ namespace CavesOfOoo.Rendering
                 && !owner.HasTag("Solid") && !Owned<PhysicsPart>(owner).Solid;
         static bool OrdinaryGrass(Entity owner)
         {
+            if (SimpleGrass(owner)) return true;
             if (!PlainOwner(owner) || HasForeignMeaning(owner) || !TerrainPlant(owner, false)
                 || !owner.HasTag("Plantable") || owner.HasTag("Barren") || !NoMaterialState(owner)) return false;
             var render = Owned<RenderPart>(owner);

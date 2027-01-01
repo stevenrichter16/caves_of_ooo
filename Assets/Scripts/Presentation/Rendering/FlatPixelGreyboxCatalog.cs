@@ -1182,6 +1182,8 @@ namespace CavesOfOoo.Rendering
         {
             bool paired = zone != null && catalogs.Zone == zone;
             result = default;
+            if (paired && catalogs.GroveStand && !_disposed && !IsAdmitted(zone) &&
+                catalogs.GrovelandsMaterials.TrySingleBed(zone,x,y,out result)) return true;
             if (!TryResolveFallback(zone, x, y, out var fallback)) return false;
             bool local = IsAdmitted(zone);
             var owner = fallback.Owner;

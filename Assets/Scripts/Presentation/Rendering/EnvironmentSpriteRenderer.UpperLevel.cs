@@ -155,6 +155,7 @@ namespace CavesOfOoo.Rendering
             upperZone=null;
         }
 
+        private int paintedUpperLight = -1;
         private void PaintUpperFloor(HashSet<int> dirty)
         {
             if (upperZone==null) return;
@@ -168,7 +169,11 @@ namespace CavesOfOoo.Rendering
             var player=_flatStateOwner?.PlayerEntity;
             if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
-            float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
+            int step = PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+            // Deck tint is per tile, independent of the shared ground page.
+            if (paintedUpperLight != step) dirty = null;
+            paintedUpperLight = step;
+            float night=step/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,upperArt.Desert ? BeatingRelief.Night : new Color(.40f,.51f,.65f),night);
             PaintCascade(sky);
             // Marsh night is cool teal. Match the lower turf without

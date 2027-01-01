@@ -520,6 +520,127 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveSecondWalkSingleBedChecksLiveCustodySightAndCoating()
+        {
+            using var paint = SecondWalk("Overworld.7.3.0");
+            var pass = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
+            var material = pass.GrovelandsMaterials;
+            var cell = zone.Cells.Cast<Cell>().First(c => material.TrySingleBed(zone,c.X,c.Y,out _));
+            int x = cell.X, y = cell.Y;
+            var grass = cell.Objects[0];
+            bool Accepted() => material.TrySingleBed(zone,x,y,out _);
+            void CheckBed()
+            {
+                Assert.True(material.TrySingleBed(zone,x,y,out var bed));
+                Assert.True(world.TryResolveFallback(zone,x,y,out var glyph));
+                Assert.True(world.TryResolvePresentation(zone,x,y,out var slow));
+                Assert.AreSame(glyph.Owner,bed.Owner);
+                Assert.AreEqual(glyph.Remembered,bed.Remembered);
+                Assert.AreEqual(glyph.ForegroundColor,bed.ForegroundColor);
+                Assert.AreEqual(glyph.BlocksMovement,bed.BlocksMovement);
+                Assert.AreSame(slow.GroundTile,bed.GroundTile);
+                Assert.AreEqual(slow.GroundColor,bed.GroundColor);
+                Assert.IsNull(bed.ForegroundTile);
+            }
+            CheckBed();
+            var item = Add("Dagger",x,y);
+            Assert.False(Accepted());
+            zone.RemoveEntity(item);
+            var original = grass.Parts[2];
+            grass.Parts[2] = new StackerPart();
+            Assert.False(Accepted(),"Same length, different parts");
+            grass.Parts[2] = original;
+            grass.SetTag("Item");
+            Assert.False(Accepted());
+            grass.Tags.Remove("Item");
+            CheckBed();
+            zone.TileState.AddHeat(x,y,25);
+            Assert.False(Accepted(),"Visible hazard");
+            cell.IsVisible = false;
+            CheckBed();
+            cell.Explored = false;
+            Assert.False(Accepted(),"Unknown");
+        }
+
+        [Test]
+        public void GroveSecondWalkTwilightIsByteExactOnTheSharedPage()
+        {
+            using var palette = new PeatWorksPalette();
+            var source = (Color32[])Read(palette,"endpoints");
+            var sheet = (Texture2D)Read(palette,"twilight");
+            const int end = PeatWorksRelief.DuskSteps;
+            for (int s = 1; s < end; ++s)
+            {
+                palette.SetLight(s);
+                var actual = sheet.GetPixelData<Color32>(0);
+                Assert.AreEqual(source.Length,2*actual.Length);
+                for (int i = 0; i < actual.Length; ++i)
+                {
+                    // All pixels at the extremes and midpoint. Rotate the
+                    // sample on other pages, including transparent fringes.
+                    if (s != 1 && s != end-1 && s != end/2 && (i+s)%23 != 0) continue;
+                    var a = source[i];
+                    var b = source[i+actual.Length];
+                    var p = actual[i];
+                    int day = end-s;
+                    if (a.a == 0) { a.r=b.r; a.g=b.g; a.b=b.b; }
+                    else if (b.a == 0) { b.r=a.r; b.g=a.g; b.b=a.b; }
+                    if (p.r != (a.r*day+b.r*s)/end || p.g != (a.g*day+b.g*s)/end ||
+                        p.b != (a.b*day+b.b*s)/end || p.a != (a.a*day+b.a*s)/end)
+                        Assert.Fail($"Twilight step {s} differs at pixel {i}");
+                }
+            }
+        }
+
+        [Test]
+        public void GroveSecondWalkStationaryTwilightRefreshesTheStairAndKeepsStructuralInvalidations()
+        {
+            var prior = TurnManager.Active;
+            try
+            {
+                using var paint = SecondWalk("Overworld.7.3.0");
+                var foot = zone.Cells.Cast<Cell>().First(c => !c.IsFoundation && !c.BlocksMovement()
+                    && zone.UpperLayout.TryStair(c.X,c.Y,out _));
+                var clock = new TurnManager();
+                var ticks = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                paint.Renderer.PlayerEntity = Add("Player",foot.X,foot.Y);
+                paint.Renderer.FovRadius = 8;
+                ticks.SetValue(clock,610);
+                paint.Step();
+                var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+                var land = (PeatWorksRelief)Read(env,"_peatWorks");
+                var deck = (Tilemap)Read(env,"masonry");
+                var at = zone.UpperCells.Where(c=>c.IsVisible)
+                    .Select(c=>new Vector3Int(c.X,Zone.Height-1-c.Y,0)).First(deck.HasTile);
+                var initial = deck.GetColor(at);
+                var full = EnvironmentSpriteRenderer.Perf.FullPasses;
+                var before = land.Step;
+                ticks.SetValue(clock,660);
+                paint.Step();
+                Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.AreNotEqual(before,land.Step);
+                Assert.AreEqual(PeatWorksRelief.LightStep(660),land.Step);
+                var color = deck.GetColor(at);
+                Assert.AreNotEqual(initial,color,"The disclosed upper surface must follow the sky.");
+                var ground = paint.GroundAt(foot.X,foot.Y);
+                paint.Renderer.MarkDirty("Force a fresh stair");
+                paint.Step();
+                Assert.AreEqual(color,deck.GetColor(at));
+                Assert.AreSame(ground,paint.GroundAt(foot.X,foot.Y));
+                ticks.SetValue(clock,760);
+                paint.Renderer.MarkDirty("Wall.Layout");
+                paint.Step();
+                Assert.AreEqual(full+2,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.AreEqual(PeatWorksRelief.LightStep(760),land.Step);
+                ticks.SetValue(clock,3010);
+                paint.Step();
+                Assert.AreEqual(full+3,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.Zero(land.Step);
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
+        }
+
+        [Test]
         public void GroveSecondWalkOpenMossTakesANewBranchAndItsRemoval()
         {
             using var paint=SecondWalk("Overworld.0.5.0");

@@ -29,8 +29,19 @@ namespace CavesOfOoo.Rendering
                 int x = cell.X, y = cell.Y;
                 visible = cell.IsVisible;
                 explored = cell.Explored;
-                owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
-                dynamicTint = NeedsRender(owner);
+                owner = null;
+                dynamicTint = false;
+                if (visible && explored)
+                {
+                    if (cell.Objects.Count == 1 && cell.SpatialOwners == null && cell.SpatialAnchors == null &&
+                        FlatPixelGrovelandsMaterialsCatalog.SimpleGrass(cell.Objects[0]))
+                        owner = cell.Objects[0];
+                    else
+                    {
+                        owner = FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell);
+                        dynamicTint = NeedsRender(owner);
+                    }
+                }
                 brightness = light.GetBrightness(x, y);
                 tint = light.GetTint(x, y);
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
@@ -84,11 +95,12 @@ namespace CavesOfOoo.Rendering
                     || landing!=(next.X,next.Y) || !_envSpriteRenderer.TracksGrove(CurrentZone)) return false;
             }
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
-            int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
+            int lightStep = PeatWorksRelief.LightStep(WorldClock.CurrentTick);
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
+            bool twilight = !flats && _envSpriteRenderer.ReusesTwilight(CurrentZone, lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged && !sky) return false;
+                if (!doorsChanged && !sky && !twilight) return false;
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
@@ -107,6 +119,12 @@ namespace CavesOfOoo.Rendering
             _tintOnly.Clear();
             RefreshSightAndLight();
             if (sky) _envSpriteRenderer.SetDesertLight(lightStep);
+            if (twilight)
+            {
+                _envSpriteRenderer.RelightTwilight(lightStep, _dirtyCells);
+                // Also publish deck and sky changes on a stationary clock advance.
+                _dirtyCells.Add(EncodeCellKey(next.X, next.Y));
+            }
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {

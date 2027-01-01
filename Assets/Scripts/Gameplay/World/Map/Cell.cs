@@ -188,12 +188,19 @@ namespace CavesOfOoo.Core
         private bool Barrier(bool sight)
         {
             if (MorrowfastSceneRuntime.BlockingOwner(this, opaqueOnly: true) != null) return true;
-            foreach (var o in Occupants)
+            if (SpatialOwners == null && SpatialAnchors == null)
             {
-                if (o.HasTag("Wall") || ClosedBarrier(o) || sight && TallHedge(o)) return true;
+                for (int i = 0; i < Objects.Count; i++)
+                    if (Blocks(Objects[i], sight)) return true;
+                return false;
             }
+            foreach (var o in Occupants)
+                if (Blocks(o, sight)) return true;
             return false;
         }
+
+        private static bool Blocks(Entity o, bool sight) =>
+            o.HasTag("Wall") || ClosedBarrier(o) || sight && TallHedge(o);
 
         // The clear-terrain case dominates both shadow casting and lamplight.
         // Probe the two barrier types in a single pass. Keep the first part
@@ -232,6 +239,11 @@ namespace CavesOfOoo.Core
         /// </summary>
         public Entity GetTopVisibleObject()
         {
+            if (Objects.Count == 1 && SpatialOwners == null && SpatialAnchors == null)
+            {
+                var sole = Objects[0];
+                return sole.GetPart<RenderPart>() is { Visible:true } ? sole : null;
+            }
             Entity best = null;
             int layer = int.MinValue;
             foreach (var entity in Occupants)
