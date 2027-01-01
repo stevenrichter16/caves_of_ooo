@@ -81,6 +81,25 @@ namespace CavesOfOoo.Tests
             Assert.True(EarfoldPlan.Present(map));
         }
 
+        [TestCase(4,true)]
+        [TestCase(65,false)]
+        public void RetiringOnePlotKeepsEveryOtherCropSpecies(int seed, bool planted)
+        {
+            using var scope = new DensityLootTestScope();
+            var old = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            old.WorldMap.SetPOI(7,5,null);
+            var fresh = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            var before = BiomeCropPlan.SurfaceSites(old);
+            var after = BiomeCropPlan.SurfaceSites(fresh);
+            Assert.AreEqual(planted,before.Any(p=>p.ZoneID==Site));
+            Assert.False(after.Any(p=>p.ZoneID==Site));
+            Assert.AreEqual(before.Count,after.Count);
+            foreach (var site in before.Where(p=>p.ZoneID!=Site))
+                Assert.True(after.Any(p=>p.Key==site.Key),site.Key);
+            Assert.True(BiomeCropPlan.IsOrdinaryCave(old,"Overworld.7.5.1"));
+            Assert.False(BiomeCropPlan.IsOrdinaryCave(fresh,"Overworld.7.5.1"));
+        }
+
         static bool Dry(Zone z, int x, int y) => z.GetCell(x,y) is Cell c &&
             !c.BlocksMovement() && !c.HasObjectWithPart<LiquidPoolPart>();
 

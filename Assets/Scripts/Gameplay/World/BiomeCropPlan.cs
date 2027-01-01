@@ -38,6 +38,21 @@ namespace CavesOfOoo.Core
                 }
                 candidates.Sort((a,b)=>Compare(manager.WorldSeed,a,b,"surface"));
                 int count=Math.Min(candidates.Count,biome==BiomeType.Overwrit||biome==BiomeType.Stump?5:10);
+                if (biome == BiomeType.Grovelands && count > 0 && EarfoldPlan.Present(manager.WorldMap))
+                {
+                    // Species depend on rank. If the old wall had a patch,
+                    // give its slot to the reserve instead of changing the
+                    // species of every subsequent patch in the forest.
+                    int position = 0;
+                    while (position < count && Compare(manager.WorldSeed,candidates[position],EarfoldPlan.ZoneID,"surface") < 0)
+                        position++;
+                    if (position < count - 1)
+                    {
+                        string reserve = candidates[count-1];
+                        candidates.RemoveAt(count-1);
+                        candidates.Insert(position,reserve);
+                    }
+                }
                 int rotate=(int)(Rank(manager.WorldSeed,biome.ToString(),"species")%5);
                 for(int i=0;i<count;i++)result.Add(new BiomeCropSite(candidates[i],biome,(i+rotate)%5,manager.WorldSeed));
             }
@@ -82,13 +97,14 @@ namespace CavesOfOoo.Core
         {
             if(depth<=0||manager?.WorldMap?.Tiles==null||manager.WorldMap.POIs==null)return false;
             return manager.WorldMap.GetPOI(x,y)==null && !LairStacks.HasSavedColumn(manager,surface) && !Protected(surface)
-                && !WorldMapAuthoring.PlaceAt(x,y).HasValue && !SinkholeSites.IsMouth(x,y);
+                && (EarfoldPlan.At(x,y) || !WorldMapAuthoring.PlaceAt(x,y).HasValue) && !SinkholeSites.IsMouth(x,y);
         }
 
         static bool EligibleSurface(OverworldZoneManager manager,string id,BiomeType biome)
         {
             var p=WorldMap.FromZoneID(id);
-            if(Protected(id)||LairStacks.HasSavedColumn(manager,id)||manager.WorldMap.GetPOI(p.x,p.y)!=null||WorldMapAuthoring.PlaceAt(p.x,p.y).HasValue
+            if(Protected(id)||LairStacks.HasSavedColumn(manager,id)||manager.WorldMap.GetPOI(p.x,p.y)!=null
+                || (!EarfoldPlan.At(p.x,p.y) && WorldMapAuthoring.PlaceAt(p.x,p.y).HasValue)
                 ||SinkholeSites.IsMouth(p.x,p.y)||WorldMapAuthoring.BiomeAt(p.x,p.y)!=biome)return false;
             if(id==manager.RareEncounters?.PairZoneID||id==manager.RareEncounters?.ViperZoneID||id==manager.Wayhouse?.ZoneID)return false;
             switch(biome)
