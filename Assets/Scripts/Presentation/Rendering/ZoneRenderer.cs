@@ -1344,6 +1344,8 @@ namespace CavesOfOoo.Rendering
                 if (_flatGraphCurrent)
                 {
                     _rain ??= new RegionalRain(_tilemap.transform);
+                    _rain.Scenery = _envSpriteRenderer;
+                    _rain.Actors = _entityVisualRenderer;
                     _atmosphere ??= new RegionalAtmosphere(_tilemap.transform, _envSpriteRenderer)
                         { GroveActors = _entityVisualRenderer };
                     double seconds = Time.unscaledTimeAsDouble;

@@ -1,0 +1,163 @@
+using System;
+using System.Collections.Generic;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    // One byte per native column. Zero is clear, otherwise store the
+    // height above the bottom of the cell. Ignore shadows and haze.
+    internal readonly struct RainRim
+    {
+        readonly ulong left, right;
+        RainRim(ulong left, ulong right) { this.left = left; this.right = right; }
+        internal int Height(int x) => (byte)((x < 8 ? left : right) >> (8 * (x & 7)));
+        internal bool Empty => (left | right) == 0;
+
+        internal static RainRim Read(Color32[] pixels, int stride, int u, int v,
+            Texture2D readable = null, int height = 24)
+        {
+            ulong a = 0, b = 0;
+            for (int x = 0; x < 16; ++x)
+            for (int y = height - 1; y >= 0; --y)
+            {
+                bool ink = pixels != null ? pixels[(v+y)*stride+u+x].a >= 166
+                    : readable.GetPixel(u+x,v+y).a >= .65f;
+                if (!ink) continue;
+                ulong h = (ulong)(y + 1 + (24-height)/2) << (8 * (x & 7));
+                if (x < 8) a |= h;
+                else b |= h;
+                break;
+            }
+            return new RainRim(a,b);
+        }
+    }
+
+    internal sealed partial class PeatWorksRelief
+    {
+        internal RainRim RainEdge(Texture2D texture, Rect rect) => atlas.RainEdge(texture,rect);
+    }
+
+    public sealed partial class AnimatedEntityRenderer
+    {
+        internal void CatchRain(Zone zone, RegionalRain shower)
+        {
+            if (_zone != zone || !FlatViewsCurrent) return;
+            foreach (var view in _views.Values)
+            {
+                if (!view.Flat || view.Dying || !view.Body || !view.Body.enabled || !view.Body.sprite
+                    || !view.Body.gameObject.activeInHierarchy || view.Body.color.a <= 0) continue;
+                var cell = zone.GetEntityCell(view.Entity);
+                if (!shower.ExposedBody(cell, view.Entity)) continue;
+                shower.Pose(view.Body, _peatFigures);
+            }
+        }
+    }
+
+    public partial class EnvironmentSpriteRenderer
+    {
+        // Read only the occupied layers of the submitted flat drawing. A
+        // plant behind an actor, a remembered owner and an empty upper tile
+        // cannot manufacture a contact. Static poses need no second renderer.
+        internal void CatchRain(Zone zone, RegionalRain rain)
+        {
+            if (zone != foliageZone || !RenderingEnabled || !FlatPixelGreyboxEnabled || !_overlayTilemap) return;
+            // Establish the overhead plane before considering anyone below it.
+            bool raised = zone == upperZone && upperObjects && zone.UpperLayout != null;
+            if (raised)
+                foreach (var top in zone.UpperCells)
+                    if (top is { IsVisible:true, Explored:true, IsInterior:false }
+                        && rain.Open(top.Y*Zone.Width+top.X)) rain.Deck(top.Y*Zone.Width+top.X);
+            for (int i = 0; i < _flatPaintReceipts.Length; ++i)
+            {
+                ref readonly var receipt = ref _flatPaintReceipts[i];
+                if (receipt.Zone != zone || receipt.Cell is not { IsVisible:true, Explored:true, IsInterior:false } cell
+                    || !rain.Open(i)) continue;
+                int x = cell.X, y = cell.Y;
+                var pos = new Vector3Int(x, Zone.Height-1-y, 0);
+                if (leaves != null && leaves[i].Branch is { } branch && leaves[i].Alpha >= .7f)
+                    rain.Plant(branch.sprite, x, y, 0, _peatWorks);
+                var art = windArt[pos.y*Zone.Width+x];
+                if (art.g is Herb or Rush or Shrub or Tree or Crown or Stiff)
+                    rain.Plant(_overlayTilemap.GetSprite(pos), x, y, 0, _peatWorks);
+                else if (Walker(receipt.Owner) && rain.ExposedBody(cell,receipt.Owner)
+                    && (!rain.Actors || !rain.Actors.NearbyBody(zone,receipt.Owner)))
+                    rain.Standing(_overlayTilemap, pos, 0, _peatWorks);
+            }
+            if (!raised) return;
+            foreach (var cell in zone.UpperCells)
+            {
+                int key = cell.Y*Zone.Width+cell.X;
+                if (cell is not { IsVisible:true, Explored:true, IsInterior:false } || !rain.Open(key)) continue;
+                var pos = new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
+                if (windArt[pos.y*Zone.Width+pos.x].a is Herb or Rush or Shrub or Tree or Stiff)
+                    rain.Plant(upperObjects.GetSprite(pos),cell.X,cell.Y,ArchwayArt.Lift,_peatWorks);
+                else if (cell.GetTopVisibleObject() is { } owner && Walker(owner) && rain.ExposedBody(cell,owner)
+                    && (!rain.Actors || !rain.Actors.NearbyBody(zone,owner)))
+                    rain.Standing(upperObjects, pos, ArchwayArt.Lift, _peatWorks);
+            }
+        }
+    }
+
+    internal sealed partial class RegionalRain
+    {
+        internal EnvironmentSpriteRenderer Scenery;
+        internal AnimatedEntityRenderer Actors;
+
+        readonly Dictionary<Sprite,RainRim> rims = new(96);
+        readonly bool[] decks = new bool[Count];
+        internal bool Open(int key) => surfaces[key] > Surface.Hidden;
+        internal void Deck(int key) => decks[key] = true;
+
+        internal bool ExposedBody(Cell at, Entity owner)
+        {
+            if (at is not { IsVisible:true, Explored:true, IsInterior:false } || at.ParentZone != current
+                || !Open(at.Y*Zone.Width+at.X) || at.GetTopVisibleObject() != owner
+                || owner.GetPart<RenderPart>() is not { Visible:true } render || render.ParentEntity != owner
+                || owner.HasTag("Corpse") || CombatSystem.IsDeathHandled(owner)
+                || owner.GetStat("Hitpoints")?.Value <= 0) return false;
+            // A person under the span stays dry even when we peel it back.
+            return at.Level == WalkLevel.Upper || !decks[at.Y*Zone.Width+at.X];
+        }
+
+        RainRim Edge(Sprite sprite, PeatWorksRelief land, PeatWorksFigures figures)
+        {
+            if (rims.TryGetValue(sprite,out var rim)) return rim;
+            var rect = sprite.rect;
+            var texture = sprite.texture;
+            if (texture && rect.width == W && (rect.height == H || rect.height == W)
+                && sprite.pixelsPerUnit == W && !sprite.packed)
+            {
+                rim = figures?.RainEdge(texture,rect) ?? land?.RainEdge(texture,rect) ?? default;
+                if (rim.Empty && texture.isReadable)
+                    rim = RainRim.Read(null,0,(int)rect.x,(int)rect.y,texture,(int)rect.height);
+            }
+            rims.Add(sprite,rim);
+            return rim;
+        }
+
+        internal void Plant(Sprite sprite, int x, int y, int lift, PeatWorksRelief land)
+        {
+            if (sprite) Register(Edge(sprite,land,null), x*W, (y+1)*H-lift, false, Catch.Leaf);
+        }
+
+        internal void Standing(Tilemap map, Vector3Int pos, int lift, PeatWorksRelief land)
+        {
+            var sprite = map.GetSprite(pos);
+            if (!sprite) return;
+            Matrix4x4 transform = map.GetTransformMatrix(pos);
+            Register(Edge(sprite,land,null), pos.x*W+Mathf.RoundToInt(transform.m03*W),
+                (Zone.Height-pos.y)*H-lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, Catch.Body);
+        }
+
+        internal void Pose(SpriteRenderer body, PeatWorksFigures figures)
+        {
+            // Native motion sprites are bottom centered. Include the actual
+            // walk bounce and stair rise, rather than snapping to the next cell.
+            Vector3 p = grid.InverseTransformPoint(body.transform.position);
+            Register(Edge(body.sprite,null,figures),Mathf.RoundToInt(p.x*W)-W/2,
+                Zone.Height*H-Mathf.RoundToInt(p.y*W),body.flipX,Catch.Body);
+        }
+    }
+}

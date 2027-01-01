@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
     /// animates a shower already in progress. No turn or random stream is
     /// consumed, and no animated frame goes through the terrain painter.
     /// </summary>
-    internal sealed class RegionalRain : IDisposable
+    internal sealed partial class RegionalRain : IDisposable
     {
         const int W = 16, H = 24, Count = Zone.Width * Zone.Height;
         enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet }
@@ -34,6 +34,7 @@ namespace CavesOfOoo.Rendering
         internal void Hide()
         {
             drops?.Hide();
+            ResetContacts();
             if (sheet && sheet.enabled) sheet.enabled = false;
             current = null;
             wet = false;
@@ -47,6 +48,7 @@ namespace CavesOfOoo.Rendering
             bool entering = zone != current || window != next;
             if (entering)
             {
+                ResetContacts();
                 wet = RegionalWeather.Current(zone, tick, RegionalWeather.PolicyVersion).Raining;
                 current = zone;
                 window = next;
@@ -58,21 +60,23 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if (!wet) return;
-            long frame = (long)(seconds * 30);
+            long frame = (long)(seconds * 60);
             if (!worldPainted && frame == lastFrame) return;
-            bool changed = worldPainted && RefreshSurfaces();
+            if (worldPainted) RefreshSurfaces();
             if (entering)
             {
                 var p = WorldMap.FromZoneID(current.ZoneID);
+                showerSeed = Mix((uint)(p.x + p.y * WorldMap.Width) ^ (uint)WorldLocationContext.For(zone).WorldSeed);
                 // The salt and oasis margins already paint their own wet contact
                 // within each cell. A second square band would outline the grid.
                 bool banks = FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
                 var offset = new Vector4(p.x * Zone.Width * W, -p.y * Zone.Height * H, banks ? 1 : 0, 0);
                 wetMaterial.SetVector("_Origin",offset);
             }
-            if (!entering && !changed && frame == lastFrame) return;
+            if (frame < lastFrame) ResetContacts();
             lastFrame = frame;
-            drops ??= new WeatherPixels(grid, "Regional rain");
+            drops ??= new WeatherPixels(grid, "Regional rain", 2);
+            PrepareContacts(worldPainted);
             drops.Begin();
             // Staggered, incommensurate periods keep waves of drops from
             // falling in lockstep. Each new impact moves within its cell.
@@ -80,11 +84,12 @@ namespace CavesOfOoo.Rendering
                 for (int i = firstDrop[row]; i < endDrop[row]; i++)
                     Drop(i, frame);
             drops.Submit();
+            splashes?.Submit();
         }
 
         // The mask has a single texel per tile. Only changes to disclosure,
         // shelter or material can upload it. Rain animation never touches it.
-        bool RefreshSurfaces()
+        void RefreshSurfaces()
         {
             if (!sheet) CreateSheet();
             bool changed = false;
@@ -114,7 +119,6 @@ namespace CavesOfOoo.Rendering
                 FindDropRows();
             }
             if (!sheet.enabled) sheet.enabled = true;
-            return changed;
         }
 
         // An impact needs a visible origin. A falling tail can enter sight
@@ -221,59 +225,6 @@ namespace CavesOfOoo.Rendering
             return surfaces[y / H * Zone.Width + x / W];
         }
 
-        void Drop(int cell, long frame)
-        {
-            uint seed = Mix((uint)cell + 121);
-            int period = 43 + (int)(seed % 54);
-            long local = frame + (seed >> 8) % period;
-            int age = (int)(local % period) - 10;
-            if (age >= 10) return;
-            uint r = Mix(seed ^ (uint)(local / period));
-            int x = cell % Zone.Width * W + (int)(r & 15);
-            int y = cell / Zone.Width * H + (int)((r >> 4) % H);
-            int strength = 96 + (int)((r >> 9) & 63);
-            if (age < 0)
-            {
-                // Two depths, with a brighter head and a tapered, windblown tail.
-                bool near = (r & 0x10000) != 0;
-                int speed = near ? 8 : 5;
-                int length = near ? 4 : 3;
-                int fall = -age * speed;
-                int head = x + fall / 5;
-                int alpha = near ? strength : strength * 2 / 3;
-                Mark(head, y - fall, 1, length, alpha);
-                Mark(head + 1, y - fall - length, 1, length, alpha * 2 / 3);
-                if (near) Mark(head + 2, y - fall - length * 2, 1, length, alpha / 3);
-                return;
-            }
-
-            Surface hit = At(x, y);
-            if (hit == Surface.Hidden) return;
-            if (age == 0) { Mark(x - 1, y, 3, 1, strength); return; }
-            if (hit is Surface.Water or Surface.Inlet)
-            {
-                int radius = 1 + age / 2, rise = 1 + age / 5;
-                int alpha = strength * (11 - age) / 12;
-                Mark(x - radius, y, 1, 1, alpha);
-                Mark(x + radius, y, 1, 1, alpha);
-                Mark(x - radius + 1, y - rise, radius * 2 - 1, 1, alpha);
-                Mark(x - radius + 1, y + rise, radius * 2 - 1, 1, alpha / 2);
-            }
-            else if (age <= 3 && (r & 0x10000) != 0)
-            {
-                int lift = age == 2 ? 2 : 1;
-                Mark(x - age, y - lift, 1, 1, strength / age);
-                Mark(x + age, y - 1, 1, 1, strength / age);
-            }
-        }
-
-        void Mark(int x, int y, int w, int h, int alpha)
-        {
-            // A short horizontal or vertical run touches at most two cells.
-            if (At(x,y) == Surface.Hidden || At(x+w-1,y+h-1) == Surface.Hidden) return;
-            drops.Rect(x, y, w, h, new Color32(167, 218, 243, (byte)alpha));
-        }
-
         public void Dispose()
         {
             if (sheet) Release(sheet.gameObject);
@@ -282,6 +233,7 @@ namespace CavesOfOoo.Rendering
             if (mask) Release(mask);
             if (grain) Release(grain);
             drops?.Dispose();
+            splashes?.Dispose();
         }
     }
 }

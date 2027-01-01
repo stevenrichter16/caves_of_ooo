@@ -427,6 +427,14 @@ namespace CavesOfOoo.Rendering
         }
 
         private readonly Texture2D sheet;
+        // The atlas becomes GPU-only. Keep just the 16 uppermost solid
+        // pixels of each pose so weather follows even a one-pixel head bob.
+        readonly RainRim[] rainRims = new RainRim[PoseCount*(StairRow+1)];
+        internal RainRim RainEdge(Texture2D texture, Rect rect)
+        {
+            if (texture!=sheet) return default;
+            return rainRims[(int)rect.y/24*PoseCount+(int)rect.x/16];
+        }
         private const int PoseCount=5;
         private readonly Sprite[] poses = new Sprite[PoseCount*StairRow+4];
         private readonly EntityVisualAsset[] assets = new EntityVisualAsset[ResidentCount+1];
@@ -440,6 +448,8 @@ namespace CavesOfOoo.Rendering
             for (int i=0;i<StairRow*PoseCount;i++)
                 Draw(pixels,width,i,i<PoseCount ? 0 : Watch-1+i/PoseCount,i%PoseCount);
             DrawStairs(pixels,width);
+            for (int i=0;i<rainRims.Length;i++)
+                rainRims[i]=RainRim.Read(pixels,width,(i%PoseCount)*16,(i/PoseCount)*24);
             sheet=new Texture2D(width,24*(StairRow+1),TextureFormat.RGBA32,false)
             {
                 name="Peat Works traveler", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,

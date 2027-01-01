@@ -36,6 +36,12 @@ namespace CavesOfOoo.Rendering
         private readonly Color32[] mixed = new Color32[Width * Height / 2];
         private int page;
 
+        internal RainRim RainEdge(Texture2D texture, Rect rect)
+        {
+            if (texture!=sheet && texture!=twilight) return default;
+            return RainRim.Read(texture==sheet ? endpoints : mixed,Width,(int)rect.x,(int)rect.y);
+        }
+
         internal PeatWorksPalette()
         {
             // Day, dusk and the blended page all use the same brush strokes.
