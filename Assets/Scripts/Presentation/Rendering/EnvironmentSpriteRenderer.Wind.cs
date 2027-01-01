@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
         const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15,
-            FootFire = 28, StandFire = 29, GuestCloth = 30, HotAsh = 31;
+            GroveFigure = 27, FootFire = 28, StandFire = 29, GuestCloth = 30, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
         // Independent blue channel, outside the frond bits.
@@ -106,6 +106,7 @@ namespace CavesOfOoo.Rendering
         {
             TilemapRenderer view;
             Material material, original;
+            internal Material Receiver => view ? material : null;
             readonly bool nearLeaves;
 
             internal WindLayer(bool nearLeaves = false) => this.nearLeaves = nearLeaves;
@@ -304,6 +305,8 @@ namespace CavesOfOoo.Rendering
             wind.z *= Mathf.SmoothStep(0, 1, Mathf.Abs(2*t - 1));
             return wind;
         }
+
+        internal Material GroveDeckLight => GroveFloor?.Clearing.z > 0 ? deckWind.Receiver : null;
 
         internal void WindFrame(float time)
         {

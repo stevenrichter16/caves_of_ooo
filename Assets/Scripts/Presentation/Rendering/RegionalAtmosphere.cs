@@ -220,6 +220,8 @@ namespace CavesOfOoo.Rendering
             }
             UpdateSky(changed, any);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
+            // The deck material is acquired by ObserveWind, after the sky.
+            if (grove && any && vegetation) BindGroveDeck(vegetation.GroveDeckLight);
         }
 
         void ObserveSource(Cell cell, Entity owner, int key, ref Color32 sample)

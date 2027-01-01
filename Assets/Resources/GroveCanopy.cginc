@@ -5,7 +5,7 @@ sampler2D _GroveRoof;
 // Native, north-down coordinates shared by the ground and character shaders.
 // Trunks anchor the canopy. Passing banks of cloud travel much faster than
 // individual leaves and can extinguish an entire patch of sunlight.
-half GroveOpening(float2 p, float2 map, float3 motion, half cover,
+half GroveOpening(float2 p, float2 map, float3 motion, half cover, float3 breeze,
                   out half shaft, out half cloud, out half2 roof)
 {
     float2 drift = motion.xy;
@@ -24,7 +24,7 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
     half openness = smoothstep(.33,.68,crown*.57 + fringe*.22 + band*.21 - cover*.30) * (1-.84*cloud);
     // The pitch is shared by the field, the bark and the travelers.
     // In low sun the far rank catches first and the near rank last.
-    float rake = _GroveDrift.w * (1-.74*_Wind.z);
+    float rake = _GroveDrift.w * (1-.74*breeze.z);
     half angle = abs(rake);
     roof = 0;
     UNITY_BRANCH
@@ -131,10 +131,10 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         // The heavy grain follows the passing gust well after the tips.
         // Anchor the stems. Weight increases toward their high ends.
         float weight = saturate((221-d.y)*.0033);
-        float phase = .47*_GroveLight.w-map.x*.014*_Wind.x+map.y*.006;
+        float phase = .47*_GroveLight.w-map.x*.014*breeze.x+map.y*.006;
         float swell = sin(phase)*.50 + .25*sin(.65*phase) + (fringe-.5);
-        float lean = (2+5.5*_Wind.z)*weight*swell;
-        float2 wind = floor(.5+lean*float2(_Wind.x,.22*_Wind.y)+float2(-58,19)*rake*weight);
+        float lean = (2+5.5*breeze.z)*weight*swell;
+        float2 wind = floor(.5+lean*float2(breeze.x,.22*breeze.y)+float2(-58,19)*rake*weight);
         half code = tex2D(_GroveRoof,(map-wind)/float2(1280,600)).r;
         half seed = saturate((code-.503)*2.04);
         half glean = edge*smoothstep(.39,.71,band+.22*fringe-.09*cloud);
@@ -143,5 +143,22 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         roof = half2(seed,glean);
     }
     return openness;
+}
+
+// Receivers above the sky layer keep some scattered light in the shadow.
+// Use the same leaf texture and branch edge as the ground in RegionalSky.
+half3 GroveBodyShade(half3 ink, float2 p, half2 depth, half gap, half cloud,
+                     half roof, half rain, half lamp, half rim)
+{
+    if (_GroveRoom.z <= 0 || _GroveLight.x >= 1) return ink;
+    half leaf = tex2D(_Grain,(p*float2(.15,.24)-_GroveDrift.xy*.19)/64).a;
+    half lace = smoothstep(.30,.80,leaf);
+    half branch = smoothstep(.02,.81,depth.g*(.88+.22*lace));
+    half loss = .46*(1-gap) + .16*depth.r + .32*branch + .26*roof + .06*cloud;
+    half shade = .60*smoothstep(.035,.78,loss)*(1-_GroveLight.x)*(1-.40*rain);
+    // Leave the bright eyes, the edge of the hood and real lamplight legible.
+    half glint = smoothstep(.49,.95,max(ink.r,max(ink.g,ink.b)));
+    shade *= (1-.32*glint-.18*rim)*(1-.76*lamp);
+    return ink * (1-shade*half3(1,.86,.55));
 }
 #endif

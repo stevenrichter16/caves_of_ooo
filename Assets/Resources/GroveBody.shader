@@ -94,7 +94,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half2 depth = tex2D(_GroveDepth,uv).rg;
                 half shaft, cloud;
                 half2 roof;
-                half gap = GroveOpening(p,p-_Seed,_GroveDrift.xyz,depth.r,shaft,cloud,roof);
+                half gap = GroveOpening(p,p-_Seed,_GroveDrift.xyz,depth.r,_Wind.xyz,shaft,cloud,roof);
                 half night = _GroveLight.x;
                 half sun = gap*(1-depth.g)*(1-.76*_Wind.z)*(1-night);
                 half3 gold = lerp(half3(1,.67,.20),half3(1,.36,.09),4*night*(1-night)*_GroveLight.z);
@@ -111,6 +111,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                     half reflected = (lamp.r+.17*pulse)*(.068+.125*night);
                     bounce += half3(.08,.84,.53)*reflected*(.52*max(left,right)+.46*pigment);
                 }
+                body.rgb = GroveBodyShade(body.rgb,p,depth,gap,cloud,roof.x,_Wind.z,local.r,rim);
                 body.rgb += bounce*(1-body.rgb);
                 return body;
             }

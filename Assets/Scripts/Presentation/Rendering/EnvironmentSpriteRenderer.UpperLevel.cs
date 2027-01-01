@@ -312,7 +312,12 @@ namespace CavesOfOoo.Rendering
                     if (tile && owner.HasTag("Creature") && !owner.HasTag("Corpse"))
                     {
                         if (_peatWorks!=null && owner.BlueprintName is "Shambler" or "Mosshulk")
-                            tile=_peatWorks.GroveCreature(upperZone,owner,tile);
+                        {
+                            Tile figure=_peatWorks.GroveCreature(upperZone,owner,tile);
+                            // The grove atlas has already painted the time of day.
+                            if (figure != tile) tint=Color.white;
+                            tile=figure;
+                        }
                         stillBlink??=new FlatBlinkAtlas(false);
                         int id=stillBlink.Identify(tile.sprite);
                         if (id>=0) lids=stillBlink.Cycle(id);
@@ -347,6 +352,8 @@ namespace CavesOfOoo.Rendering
                 var stand = profile == Shrub ? new Stand(owner,tile,tint) :
                     Walker(owner) ? new Stand(owner,null,tint) : default;
                 PaintStand(pos, visible ? deck : null, stand, plants.a, ref profile, true);
+                if (standing && profile == 0 && GroveFloor?.Clearing.z > 0)
+                    profile = GroveFigure;
                 // The existing disclosed mask lets an actual solid sand
                 // lip take the wind. Stop at the throat and both cheeks.
                 if(profile==0 && upperArt.Desert && upperZone.HasDunePass && visible &&

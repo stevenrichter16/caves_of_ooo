@@ -75,7 +75,7 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
                 half shaft, cloud;
                 half2 roof;
                 half cover = tex2D(_GroveDepth,uv).r;
-                half gap = GroveOpening(north,north-_Seed,_GroveDrift.xyz,cover,shaft,cloud,roof);
+                half gap = GroveOpening(north,north-_Seed,_GroveDrift.xyz,cover,_Wind.xyz,shaft,cloud,roof);
                 half sun = gap*shaft*(1-.8*_Wind.z)*(1-_GroveLight.x);
                 half lamp = tex2D(_Exposure,uv).r;
                 half shade = .84+.14*gap-.08*cloud-.09*cover;

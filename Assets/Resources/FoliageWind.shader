@@ -9,6 +9,10 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Blades ("Painted grass tips", 2D) = "black" {}
         _PoolRoof ("Distant grove canopy", 2D) = "black" {}
         _Reflection ("Pool, night, evening", Vector) = (0,0,0,0)
+        [HideInInspector] _Exposure ("Open air and lamps", 2D) = "black" {}
+        [HideInInspector] _GroveRoof ("Roof silhouette", 2D) = "black" {}
+        [HideInInspector] _GroveDepth ("Canopy and shade", 2D) = "black" {}
+        [HideInInspector] _Grain ("Cloud grain", 2D) = "white" {}
         _Brush ("Foliage contacts", 2D) = "black" {}
         _ForestBed ("Exposed soil", 2D) = "black" {}
         [HideInInspector] _NearLeaves ("Front edge of undergrowth", Float) = 0
@@ -33,6 +37,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile_local_fragment _ COO_GROVE_DECK
             #pragma target 3.0
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/Core2D.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/ShapeLightShared.hlsl"
@@ -60,12 +65,43 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Plants_TexelSize, _Blades_TexelSize, _Channel, _Wind, _Feet;
                 float4 _SaltToSand, _WaterToSalt, _Reflection;
+                float4 _GroveRoom, _GroveLight, _GroveDrift, _SkyWind, _DeckOrigin, _Exposure_TexelSize;
+                float _Seed;
                 float4x4 _WorldToMap;
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple, _Fruiting;
                 float4 _StepRings[16]; // Map pixel centre, radius and strength.
             CBUFFER_END
             #include "GroveLowRoad.hlsl"
+            #if defined(COO_GROVE_DECK)
+            sampler2D _Grain, _Exposure, _GroveDepth;
+            #include "GroveCanopy.cginc"
+
+            half4 UpperFigure(Varyings i, float2 size)
+            {
+                half4 body = CommonLitFragment(i, i.color);
+                if (body.a <= 0 || _GroveLight.x >= 1) return body;
+                // The badge belongs to the physical support. Light is
+                // sampled higher, at the visible pixel on the raised body.
+                float2 pixel = floor(i.pixel)+.5;
+                float2 contact = floor((pixel-float2(0,_DeckOrigin.x))/size);
+                float kind = round(255*SAMPLE_TEXTURE2D(_Plants,sampler_Plants,
+                    (contact+.5)*_Plants_TexelSize.xy).a);
+                if (kind != 27 && kind != 13 && kind != 14) return body;
+                pixel.y += _DeckOrigin.y;
+                float2 tile = pixel/size;
+                float2 cell = (floor(tile)+.5)*_Exposure_TexelSize.xy;
+                half4 local = tex2D(_Exposure,cell);
+                if (local.a < .5 || any(cell < 0) || any(cell > 1)) return body;
+                float2 map = float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y);
+                half2 depth = tex2D(_GroveDepth,tile*_Exposure_TexelSize.xy).rg;
+                half shaft, cloud;
+                half2 roof;
+                half gap = GroveOpening(map+_Seed,map,_GroveDrift.xyz,depth.r,_SkyWind.xyz,shaft,cloud,roof);
+                body.rgb = GroveBodyShade(body.rgb,map+_Seed,depth,gap,cloud,roof.x,_SkyWind.z,local.r,0);
+                return body;
+            }
+            #endif
 
             Varyings Vert(Attributes v)
             {
@@ -257,6 +293,9 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 // On an occupied forest bank, keep the near figure's foot
                 // but allow the hood to show through at the exact overlap.
                 if (_Feet.z > 0) i.color.a *= GroveLowRoad(i.pixel,_Feet.xy,true);
+                #if defined(COO_GROVE_DECK)
+                if (i.onGrid < .999) return UpperFigure(i,size);
+                #endif
 
                 // Honey Bank goods have off-centre pivots. A terrace bush
                 // reaches into both neighbours. Follow the actual frame,

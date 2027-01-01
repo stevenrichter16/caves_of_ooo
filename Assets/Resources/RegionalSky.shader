@@ -76,7 +76,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half4 forest = tex2D(_GroveDepth,uv);
                 half shaft, cloud;
                 half2 roof;
-                half opening = GroveOpening(p,p-_Air.w,_GroveDrift.xyz,forest.r,shaft,cloud,roof);
+                half opening = GroveOpening(p,p-_Air.w,_GroveDrift.xyz,forest.r,_Wind.xyz,shaft,cloud,roof);
                 half leaf = tex2D(_Grain,(p*float2(.15,.24)-drift*.19)/64).a;
                 half lace = smoothstep(.30,.80,leaf);
                 half bark = smoothstep(.12,.91,forest.a);

@@ -85,6 +85,12 @@ namespace CavesOfOoo.Rendering
                     bark.SetVector(GroveDrift, travel);
                     bark.SetVector(Wind, wind);
                 }
+                if (groveDeck)
+                {
+                    groveDeck.SetVector(GroveLight, light);
+                    groveDeck.SetVector(GroveDrift, travel);
+                    groveDeck.SetVector(SkyWind, wind);
+                }
                 if (groveBody)
                 {
                     groveBody.SetVector(GroveLight, light);
