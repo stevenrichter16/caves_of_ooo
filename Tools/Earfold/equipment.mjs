@@ -82,25 +82,39 @@ export function rug(i) {
 // to the east still shows all the way through to the moss.
 export function hoops() {
     const p=new Sheet(48,24);
-    recess(p,12,false);
-    for(let [x,y,r] of [[9,10,9],[26,12,7],[40,13,5]]) {
-        p.disc(x,21,r,1.77,edge,95);
-        for(let t of [-1,1]) {
-            const foot=x+round(t*r*.6);
-            for(let n=-1;n<=1;n++)
-                p.line(foot-t*2+n,y+2,foot+n,22,edge);
-            p.line(foot-t*2,y+2,foot,21,wood[4]);
+
+    recess(p,16,false);
+    // Linen held apart from the frame at the pegs. The lashings on the
+    // big hoop give the three hides a different read from the stage drum.
+    for(const [x,y,r,h] of [[11,11,11,10.8],[30,13,5,5.5],[40,12,6.9,8.7]]) {
+        p.disc(x,22,r,1,edge,123);
+        const large=r>9;
+        for(const t of [-1,1]) {
+            let k=x+round(r*.75)*t;
+            p.line(k-t*2,y+3,k,22,edge);
+            p.line(k-t*2+1,y+3,k+1,22,edge);
+            p.line(k-t*2,y+3,k,21,wood[4]);
+            p.dot(k,19,wood[6]);
         }
-        p.disc(x,y,r+.67,r+.8,edge);
-        p.disc(x,y,r-.33,r-.34,wood[5]);
-        p.disc(x,y,r-1.15,r-1.09,wood[0]);
-        p.disc(x,y,r-2.1,r-1.88,cloth[4]);
-        p.disc(x,y,r-2.9,r-2.75,cloth[5]);
-        p.disc(x-1,y-1,r-3.7,r-3.9,cloth[6]);
-        for(let i=0;i<8;i++) {
-            let a=PI*(i+.43)/4;
-            const u=x+round((r-.75)*Math.cos(a)),v=y+round((r-.65)*sin(a));
-            p.dot(u,v+1,wood[1]);p.dot(u,v,wood[i>3?7:6]);
+        p.disc(x,y,r+.6,h+.65,edge);
+        p.disc(x,y,r-.26,h-.32,wood[large?5:4]);
+        p.disc(x,y,r-1.25,h-1.34,wood[0]);
+        const q=large?4:2.5;
+        p.disc(x,y,r-q+.65,h-q+.87,cloth[3]);
+        p.disc(x,y,r-q+.22,h-q+.19,cloth[5]);
+        p.disc(x-1,y-1,r-q-1.03,h-q-1.14,cloth[6]);
+        const n=large?12:8;
+        for(let i=0;i<n;i++) {
+            const a=2*PI*(i+.5)/n, u=Math.cos(a), v=sin(a);
+            const k=x+round((r-.6)*u), z=y+round((h-.65)*v);
+            p.line(k,z,x+round((r-q)*u),y+round((h-q)*v),cloth[v<0?5:4]);
+            p.dot(k,z,wood[v<0?7:5]);
+        }
+        if (large) {
+            p.box(x-5,y-3,2,1,cloth[7]);
+            p.dot(x-3,y-4,cloth[7]);
+            p.box(x+1,y+4,3,1,cloth[5]);
+            p.dot(x+4,y+3,cloth[5]);
         }
     }
     return p;

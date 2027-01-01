@@ -54,8 +54,8 @@ const fans=[
     // North-west workshop and laundry. Smaller brackets step down
     // the inside of a single tall trunk instead of a row of pillars.
     [14.6,21.6,5.23,4.12,4.54,5.22,.53,-.03,.55],
-    [18.2,24.4,4.81,4.06,4.56,5.11,.53,-.13,.47],
-    [20.7,26.1,4.79,3.12,3.82,5.19,.89,.13,.50],
+    [16.4,23.45,4.67,3.96,4.63,5.13,.86,-.09,.41],
+    [21.33,26.3,4.75,3.10,3.84,5.21,.97,.06,.47],
     [11.7,17.8,6.22,5.18,4.84,6.38,.41,-.12,.58],
     [8.3,13.9,7.59,6.22,5.67,7.69,.83,-.16,.49],
     [6.7,11.3,8.5,7.32,7.46,8.80,.31,-.08,.54],
@@ -304,7 +304,7 @@ export function spiral({mode=2,raise=true}={}) {
         // Run the lower gills into the inset fittings. No narrow sliver
         // of green between the underside of the lip and the bedding.
         const fitting=mark(x>>4,row+1);
-        const cut='bh'.includes(fitting)?end:round(end-drop-.61-.96*sin(x*.27)-1.13*salt(x>>2,row,33));
+        const cut='bhf'.includes(fitting)?end:round(end-drop-.61-.96*sin(x*.27)-1.13*salt(x>>2,row,33));
         trim.set(key,cut);
         return cut;
     }
