@@ -1,0 +1,43 @@
+{
+  "title": "The early laugh",
+  "subtitle": "A small mystery for Earfold, Cinderhold and Quillhold",
+  "start": "Dema hands you an empty purse. “I play the cook. You play the Factor. Ask me what I paid for that onion, and for pity’s sake don’t smile.”",
+  "reply": "“What did you pay for that onion?”",
+  "stage": "A laugh, a cough, two more laughs. The sound comes from the empty mat. Dema sighs. “I haven’t even got to ‘Why, are you missing one?’ yet.”",
+  "choices": [
+    [
+      "“I liked the cough.”",
+      "Dema thinks you are teasing her and casts you as the audience next time.",
+      "“Here, take my seat. You do the cough. I’ll have Pell sit on the other side and tell us which of you she heard.”",
+      "Pell hears two coughs from the curl, a beat apart. She can now take the witness seat."
+    ],
+    [
+      "“Could we do it without the onion?”",
+      "Dema sets it aside. When you come back, the purse, scenery and props have all gone too.",
+      "“You cost me half a day putting all this away. Sit down. We’re going to do the bit where I don’t steal anything.”",
+      "The same laugh lands when Pell shifts her weight on a loose board. The board is now an obvious thing to examine."
+    ],
+    [
+      "“I’d leave it in. It made me laugh.”",
+      "The timing becomes part of the act. The first two rows sell out.",
+      "“You owe me a favour. Stand outside and see if you can hear the laugh out there. I can’t get a quiet house since you encouraged me.”",
+      "Out on the moss, a porter taps the same rhythm on a carrying pole. You can ask where he learnt it."
+    ]
+  ],
+  "clues": [
+    [
+      "Under the boards",
+      "Examine a rubbed oval under the stage. A strap taps a rib in the rhythm of the cough. Pell says, “I cut that off a Cinderhold sling.” Or hear the porter say, “Cinderhold. We lift to that.” Either line lets you ask about the rhythm there."
+    ],
+    [
+      "On the portage",
+      "A new Cinderhold hauler tells you, “Two pulls after the cough. That’s how my mother got us lifting together. She played the cook in Earfold.” Only now offer Dema, “A hauler says his mother used that cough to start a lift.” She gives you her tour bill."
+    ],
+    [
+      "At the archive",
+      "Show the bill to a Quillhold copyist. “The first hand puts the cough in the audience. The second writes it above the cook. I can give you both, if you’ll wait.” Take both readings or decline. The original stays in Quillhold."
+    ]
+  ],
+  "end": "Stage the workers’ version and the audience lifts the benches together. Stage the other and the actors sit on the mats while the crowd plays the scene. Or ask Dema to keep the first minute quiet. The strap can explain a tap. It cannot tell you who first answered it. Next visit, the people you credited are on the bill.",
+  "guard": "The board and the porter remain available on every route. The first reply changes the invitation and who helps you. A concrete clue or a line actually heard opens each later claim. A plain refusal is always available. Nobody needs to settle what the Choir remembers."
+}
