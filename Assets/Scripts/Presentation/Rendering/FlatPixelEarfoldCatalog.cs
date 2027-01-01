@@ -46,6 +46,25 @@ namespace CavesOfOoo.Rendering
         internal static bool Applies(Zone zone) => EarfoldPlan.Built(zone)
             && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap);
 
+        // The long open turns in this village contain over a thousand such
+        // cells. Identify only the current owner for the walk comparison.
+        // A real paint still resolves sight, appearance, state and crowns.
+        internal static bool SoleGrass(Cell cell, out Entity owner)
+        {
+            owner = null;
+            if (cell.Objects.Count != 1 || cell.SpatialOwners != null || cell.SpatialAnchors != null)
+                return false;
+            var grass = cell.Objects[0];
+            if (grass?.BlueprintName != "Grass" || grass.Parts.Count != 3 ||
+                grass.Parts[0]?.GetType() != typeof(RenderPart) ||
+                grass.Parts[1]?.GetType() != typeof(PhysicsPart) ||
+                grass.Parts[2]?.GetType() != typeof(ExaminablePart) ||
+                ((PhysicsPart)grass.Parts[1]).Takeable || grass.HasTag("Item") || grass.HasTag("Corpse"))
+                return false;
+            if (((RenderPart)grass.Parts[0]).Visible) owner = grass;
+            return true;
+        }
+
         static int Likeness(Entity owner)
         {
             if (!EarfoldPlan.IsResident(owner) ||

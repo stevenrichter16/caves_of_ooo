@@ -1145,7 +1145,7 @@ namespace CavesOfOoo.Rendering
             internal readonly FlatPixelSettlementGroundCatalog SettlementGround;
             internal readonly FlatPixelBeatingMaterialsCatalog BeatingMaterials;
             internal readonly FlatPixelGrovelandsMaterialsCatalog GrovelandsMaterials;
-            internal readonly bool GroveStand;
+            internal readonly bool GroveStand, Earfold;
             internal readonly FlatPixelOverwritMaterialsCatalog OverwritMaterials;
             internal readonly FlatPixelShallowCavesCatalog ShallowCaves;
             internal readonly FlatPixelLimestoneCavesCatalog LimestoneCaves;
@@ -1167,6 +1167,8 @@ namespace CavesOfOoo.Rendering
                 SettlementGround = catalog.SettlementGroundArtFor(zone);
                 BeatingMaterials = catalog.BeatingMaterialsArtFor(zone);
                 GrovelandsMaterials = catalog.GrovelandsMaterialsArtFor(zone);
+                Earfold = catalog._loadOptionalResources && GrovelandsMaterials != null &&
+                    FlatPixelEarfoldCatalog.Applies(zone);
                 GroveStand = GrovelandsMaterials!=null && GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID)
                     && GroveSite.Read(zone).Current && !FlatPixelSharedVineWallCatalog.IsSupportedZone(zone)
                     && !LairStacks.IsCommittedSurface(WorldLocationContext.For(zone),zone,BiomeType.Grovelands);
@@ -1980,8 +1982,8 @@ namespace CavesOfOoo.Rendering
             Tile rackBehind = null;
             if (!fallback.Remembered && cell.IsVisible)
             {
-                if (_loadOptionalResources && zone.ZoneID == EarfoldPlan.ZoneID && grovelands != null &&
-                    EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap))
+                if (paired ? catalogs.Earfold : _loadOptionalResources && grovelands != null &&
+                    FlatPixelEarfoldCatalog.Applies(zone))
                 {
                     var fold = _earfold ??= new FlatPixelEarfoldCatalog();
                     if (grovelandsGround || grovelandsWater && EarfoldPlan.Mark(x,y)=='~')

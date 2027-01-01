@@ -24,13 +24,18 @@ namespace CavesOfOoo.Rendering
             private readonly Color tint;
             private readonly Entity owner;
 
-            internal WalkPaint(Cell cell, LightMap light)
+            internal WalkPaint(Cell cell, LightMap light, bool village = false)
             {
                 int x = cell.X, y = cell.Y;
                 visible = cell.IsVisible;
                 explored = cell.Explored;
-                owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
-                dynamicTint = NeedsRender(owner);
+                if (village && visible && explored && FlatPixelEarfoldCatalog.SoleGrass(cell, out owner))
+                    dynamicTint = false;
+                else
+                {
+                    owner = visible && explored ? FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell) : null;
+                    dynamicTint = NeedsRender(owner);
+                }
                 brightness = light.GetBrightness(x, y);
                 tint = light.GetTint(x, y);
                 groundWeight = light.AuthoredGroundLightWeight(cell.ParentZone, x, y);
@@ -114,12 +119,13 @@ namespace CavesOfOoo.Rendering
                 // Publish the new light to the other layers even on a wait.
                 _dirtyCells.Add(EncodeCellKey(next.X, next.Y));
             }
+            bool village = FlatPixelEarfoldCatalog.Applies(CurrentZone);
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
                 int key = EncodeCellKey(x, y);
                 var cell = CurrentZone.GetCell(x, y);
-                var current = new WalkPaint(cell, _lightMap);
+                var current = new WalkPaint(cell, _lightMap, village);
                 ref readonly var prior = ref _walkPaint[key];
                 if (!prior.SameSurface(current)) _dirtyCells.Add(key);
                 else if ((!prior.SameTint(current) || sky && cell.IsVisible && cell.Explored) &&

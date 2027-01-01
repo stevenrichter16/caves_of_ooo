@@ -32,6 +32,7 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(1,atlas.mipmapCount);
             Assert.AreEqual(FilterMode.Point,atlas.filterMode);
             Assert.False(pass.GroveStand);
+            Assert.True(pass.Earfold);
             var frames = new HashSet<Rect>();
             void Part(Tile tile, string where)
             {
@@ -360,6 +361,37 @@ namespace CavesOfOoo.Tests
                 CollectionAssert.AreEqual(((Texture2D)Read(fresh,"mask")).GetPixels32(),mask.GetPixels32());
             }
             finally { Object.DestroyImmediate(grid); }
+        }
+
+        [Test]
+        public void EarfoldWalkChecksTheCurrentOwnerAndRefusesAnyExtraBodyOrHandler()
+        {
+            LoadFold();
+            int plain = 0;
+            for (int y=0; y<Zone.Height; ++y)
+            for (int x=0; x<Zone.Width; ++x)
+            {
+                var square = zone.GetCell(x, y);
+                if (!FlatPixelEarfoldCatalog.SoleGrass(square, out var owner)) continue;
+                Assert.AreSame(FlatPixelGreyboxCatalog.VisibleOwner(zone, square), owner);
+                plain++;
+            }
+            Assert.Greater(plain, 1000);
+            var cell = zone.GetCell(40, 12);
+            Assert.True(FlatPixelEarfoldCatalog.SoleGrass(cell, out var grass));
+            var ink = grass.GetPart<RenderPart>();
+            ink.Visible = false;
+            Assert.True(FlatPixelEarfoldCatalog.SoleGrass(cell, out var hidden));
+            Assert.Null(hidden);
+            ink.Visible = true;
+            var physics = grass.GetPart<PhysicsPart>();
+            physics.Takeable = true;
+            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(cell, out _));
+            physics.Takeable = false;
+            grass.AddPart(new DamageFlashPart());
+            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(cell, out _));
+            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(zone.GetCell(37,10), out _));
+            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(zone.GetCell(8,19), out _));
         }
 
         [Test]

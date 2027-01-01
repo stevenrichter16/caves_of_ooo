@@ -424,7 +424,10 @@ namespace CavesOfOoo.Rendering
                     && receipt.Owner == flat.Owner && (flat.Owner == null ||
                         (receipt.Render != null && receipt.Render.Visible && receipt.Owner.SpatialZone == zone
                          && cell.GetTopVisibleObject() == flat.Owner))) return true;
-                if (_groveStep && _reuseSurfaceLayers && _paintArt.GroveStand &&
+                // The back of a living shelf can occupy a bare grass cell.
+                // Always resolve its current source, including after a cut.
+                if (_groveStep && _reuseSurfaceLayers &&
+                    (_paintArt.GroveStand || _paintArt.Earfold && !FlatPixelEarfoldCatalog.CrownAt(x,y)) &&
                     receipt.Zone==zone && receipt.Cell==cell && receipt.AuthoredBed && !receipt.WaterBed &&
                     _paintArt.GrovelandsMaterials.TryBareNeighbor(zone,cell,receipt.Owner,out flat)) return true;
             }
