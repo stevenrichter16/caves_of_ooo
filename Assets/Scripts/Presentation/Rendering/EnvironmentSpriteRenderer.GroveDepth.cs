@@ -17,6 +17,11 @@ namespace CavesOfOoo.Rendering
             _activeFog==_peatWorks?.Fog && _activeFog.Tracks(zone) && GroveFloor?.Clearing.z>0;
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
         internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
+        internal UnityEngine.Texture2D GroveProfiles => _peatWorks?.TreeProfiles;
+        // Only read for cells where the current submitted wind profile
+        // still identifies a tree. Index in tilemap order, like windArt.
+        readonly byte[] treeProfiles = new byte[Zone.Width * Zone.Height];
+        internal byte GroveTreeProfile(int slot) => treeProfiles[slot];
 
         // Only the root tile belongs to the occupied square. The upper
         // trunk is drawn on a separate mesh that can run off the screen.

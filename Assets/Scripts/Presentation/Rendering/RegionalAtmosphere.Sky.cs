@@ -79,11 +79,26 @@ namespace CavesOfOoo.Rendering
                 }
                 skyMaterial.SetVector(GroveLight, light);
                 skyMaterial.SetVector(GroveDrift, travel);
+                // The cloud vector carries rain cover. Casts instead need
+                // the actual eased wind and seed used by FoliageWind.
+                var treeWind = region == BiomeType.Grovelands && vegetation
+                    ? vegetation.WindAt((float)seconds) : Vector4.zero;
+                if (region == BiomeType.Grovelands) skyMaterial.SetVector(TreeWind, treeWind);
                 if (region == BiomeType.Grovelands && vegetation && vegetation.TrunkLight is Material bark)
                 {
+                    bark.SetVector(TreeWind, treeWind);
+                    bark.SetFloat(Clock, (float)seconds);
                     bark.SetVector(GroveLight, light);
                     bark.SetVector(GroveDrift, travel);
                     bark.SetVector(Wind, wind);
+                }
+                if (groveMasonry)
+                {
+                    groveMasonry.SetVector(TreeWind, treeWind);
+                    groveMasonry.SetFloat(Clock, (float)seconds);
+                    groveMasonry.SetVector(GroveLight, light);
+                    groveMasonry.SetVector(GroveDrift, travel);
+                    groveMasonry.SetVector(Wind, wind);
                 }
                 if (groveDeck)
                 {
@@ -93,6 +108,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if (groveBody)
                 {
+                    groveBody.SetVector(TreeWind, treeWind);
                     groveBody.SetVector(GroveLight, light);
                     groveBody.SetVector(GroveDrift, travel);
                     groveBody.SetVector(Wind, wind);
@@ -232,6 +248,7 @@ namespace CavesOfOoo.Rendering
                     wood.SetTexture("_GroveDepth", groveDepth);
                     wood.SetFloat("_Seed", salt & 2047);
                 }
+                BindGroveMasonry(vegetation ? vegetation.GroveMasonry(current) : null);
                 BindGroveBodies();
             }
             else

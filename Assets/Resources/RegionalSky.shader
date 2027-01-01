@@ -9,8 +9,10 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
         _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
         _GroveRoof ("Roof silhouette", 2D) = "black" {}
+        [HideInInspector] _TreeProfiles ("Tree silhouettes", 2D) = "black" {}
         _GroveDepth ("Canopy, shadow, damp ground and bark", 2D) = "black" {}
         _GroveDrift ("Continuous wind travel", Vector) = (0,0,0,0)
+        _TreeWind ("Foliage direction, strength and phase", Vector) = (0,0,0,0)
         _FenLight ("Nightfall, setting sun, mist travel XY", Vector) = (0,0,0,0)
         _Wind ("Direction and cloud cover", Vector) = (-1,0,0,0)
         _Seconds ("Presentation clock", Float) = 0
@@ -29,8 +31,9 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             sampler2D _MainTex, _Grain, _GroveDepth;
             float4 _GroveDrift, _GroveRoom;
             float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
-            #include "GroveCanopy.cginc"
+            float4 _TreeWind;
             float _Seconds;
+            #include "GroveCanopy.cginc"
             #include "BeatingSky.cginc"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -80,7 +83,9 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half leaf = tex2D(_Grain,(p*float2(.15,.24)-drift*.19)/64).a;
                 half lace = smoothstep(.30,.80,leaf);
                 half bark = smoothstep(.12,.91,forest.a);
-                half shadow = smoothstep(.02,.81,forest.g*(.88+.22*lace));
+                half2 projected = GroveCast(p-_Air.w,forest.g,lace);
+                half cast = projected.y;
+                half shadow = saturate(.63*smoothstep(.02,.81,projected.x*(.88+.22*lace))+.84*cast);
                 half clear = (1-.84*wet)*(1-.82*night);
                 half beam = shaft*(opening*.81+.19*(1-cloud)*(1-forest.r))*(1-.95*shadow);
                 half fleck = smoothstep(.75,.95,leaf) * opening;
@@ -134,6 +139,19 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     shade = (.46-.44*opening+.17*forest.r+.29*shadow+.23*roof.x)*(1-.39*bark);
                     shade = min(.72,shade)*(1-.25*night);
                     ray = lerp(half3(1,.54,.16),ray,night+.43*wet*(1-night));
+                }
+                shade += cast*(.23-.13*wet)*(1-.44*night)*(1-shade);
+                light *= 1-.85*cast;
+                // Broken patches on the floor spend their brightest notes
+                // inside a real opening. Let the still water keep its jade.
+                if (_GroveRoom.z > 0)
+                {
+                    half key = opening*(1-shadow)*(1-roof.x)*(1-.73*cloud)*(1-.76*wet);
+                    half sunspot = smoothstep(.54,.83,.67*leaf+.33*shaft);
+                    half lightwell = key*(.22+.78*shaft)*(.19+.81*sunspot);
+                    half dry = 1-.88*step(1.5,_GroveRoom.z)*(1-step(2.5,_GroveRoom.z));
+                    light += dry*lightwell*lerp(.135,.038,night);
+                    shade *= 1-.36*lightwell*dry;
                 }
                 // The early opening leaves cool air along the floor.
                 // Sunset sinks into the warmer underside of the leaves.

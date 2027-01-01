@@ -170,6 +170,52 @@ namespace CavesOfOoo.Tests
             finally { Object.DestroyImmediate(actors.gameObject); }
         }
 
+        [TestCase("Overworld.7.3.0")]
+        [TestCase("Overworld.6.2.0")]
+        [TestCase("Overworld.3.9.0")]
+        public void GroveRaisedTurfAndBridgeFollowOneSkyThroughPauseAndRelighting(string id)
+        {
+            using var paint = SecondWalk(id);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var air = (RegionalAtmosphere)Read(paint.Renderer,"_atmosphere");
+            var layer = paint.Renderer.transform.Find("Passing sky").GetComponent<SpriteRenderer>();
+            var sky = layer.sharedMaterial;
+            var bank = env.GroveMasonry(zone);
+            Assert.IsNotNull(bank);
+            Assert.IsNull(env.DesertMasonry(zone));
+            Assert.IsNull(env.GroveMasonry(null));
+            void SameLight()
+            {
+                Assert.AreSame(layer.sprite.texture, bank.GetTexture("_Exposure"));
+                Assert.AreSame(sky.GetTexture("_Grain"), bank.GetTexture("_Grain"));
+                Assert.AreSame(sky.GetTexture("_GroveDepth"), bank.GetTexture("_GroveDepth"));
+                Assert.AreSame(env.GroveProfiles, sky.GetTexture("_TreeProfiles"));
+                Assert.AreSame(env.GroveProfiles, bank.GetTexture("_TreeProfiles"));
+                Assert.AreEqual(env.WindAt(sky.GetFloat("_Seconds")), sky.GetVector("_TreeWind"));
+                Assert.AreEqual(sky.GetVector("_TreeWind"), bank.GetVector("_TreeWind"));
+                Assert.AreEqual(sky.GetFloat("_Seconds"), bank.GetFloat("_Seconds"));
+                Assert.AreSame(env.GroveFloor.Roof, bank.GetTexture("_GroveRoof"));
+                Assert.AreEqual(env.GroveFloor.Clearing, bank.GetVector("_GroveRoom"));
+                Assert.AreEqual(sky.GetVector("_GroveDrift"), bank.GetVector("_GroveDrift"));
+                Assert.AreEqual(sky.GetVector("_GroveLight"), bank.GetVector("_GroveLight"));
+            }
+            air.Present(zone, 610, 3.25, true);
+            SameLight();
+            var depth = bank.GetTexture("_GroveDepth");
+            var version = depth.updateCount;
+            var light = bank.GetVector("_GroveLight");
+            air.Present(zone, 610, 4.25, false);
+            SameLight();
+            Assert.AreNotEqual(light.w, bank.GetVector("_GroveLight").w);
+            Assert.AreEqual(version, depth.updateCount);
+            air.Suspend();
+            Assert.AreEqual(Vector4.zero, bank.GetVector("_GroveRoom"));
+            air.Present(zone, 9010, 5.25, true);
+            SameLight();
+            Assert.AreEqual(1, bank.GetVector("_GroveLight").x);
+        }
+
         [Test]
         public void GroveJadeOnlyTheWetSpeakerCastsAndTheUpperSpeakerSharesTheSky()
         {

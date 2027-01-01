@@ -28,6 +28,9 @@ namespace CavesOfOoo.Rendering
         // Upper bit of the two native ground profiles only. A remembered
         // surface, a coating and a tile with custom art cannot opt in.
         const byte ForestBed = 16;
+        // 18..26 on the ground channel. Each slice can recover the
+        // same crown, even when the next cell is hidden or overwritten.
+        const byte DappleFirst = 18;
         static bool IsTurf(byte ground) => ground==Grass || ground==(ForestBed | Grass);
         static readonly int PoolRoof = Shader.PropertyToID("_PoolRoof");
         static readonly int Reflection = Shader.PropertyToID("_Reflection");
@@ -303,7 +306,7 @@ namespace CavesOfOoo.Rendering
 
         // Keep the phase of a gust across weather changes. A new bearing
         // takes over at the lull rather than sweeping the wave across the map.
-        Vector4 WindAt(float time)
+        internal Vector4 WindAt(float time)
         {
             float t = (time - windChange) / 1.2f;
             if (t >= 1) return targetWind;

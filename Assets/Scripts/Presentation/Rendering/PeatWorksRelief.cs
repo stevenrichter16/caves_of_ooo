@@ -14,6 +14,7 @@ namespace CavesOfOoo.Rendering
         private readonly Texture2D floor = Resources.Load<Texture2D>(FlatPixelCellarFloorCatalog.ResourcePath);
         private readonly PeatWorksPalette atlas = new PeatWorksPalette();
         internal Texture2D BladeHeights => atlas.BladeHeights;
+        internal Texture2D TreeProfiles => atlas.TreeProfiles;
         internal bool TryFooting(Tile tile, out DustSurface surface) => atlas.TryFooting(tile, out surface);
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
@@ -100,6 +101,14 @@ namespace CavesOfOoo.Rendering
         private (int x, int y, GroveLandmark form) markedTree;
         private GroveLandmark MarkAt(int x, int y) =>
             markedTree.x == x && markedTree.y == y ? markedTree.form : GroveLandmark.None;
+
+        internal byte TreeProfile(int x, int y, bool crown, Entity owner)
+        {
+            var mark = MarkAt(x,y);
+            int form = owner.HasPart<FruitingBoughPart>() ? 14 :
+                mark != GroveLandmark.None ? (int)mark+7 : PeatWorksPalette.GroveForm(x,y);
+            return (byte)((crown ? 240 : 224) + form);
+        }
 
         private int GroveBranch(Zone zone, int x, int y, int root)
         {
@@ -510,18 +519,21 @@ namespace CavesOfOoo.Rendering
                 if(slice>0 && flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Ground
                     && zone.TileState.Get(x,y) is not { IsEmpty:false })
                 {
-                    ground=At(PeatWorksPalette.Dapple+slice-1);
+                    // In play, sway the neutral pose with the same breeze as
+                    // its shadow. A repaint must never restart a tile clock.
+                    int still = PeatWorksPalette.LeafStride+slice-1;
+                    ground=At(PeatWorksPalette.Dapple+still);
                     if(slice<=6 && RaisedBower(zone,x,y,slice))
                     {
                         if(slice==5 && flat.NativeForeground && front && flat.Owner?.HasPart<FruitingBoughPart>()==true)
                         {
-                            front=At(PeatWorksPalette.Bower+4);
+                            front=At(PeatWorksPalette.Bower+still);
                             WatchRow=-1;
                         }
                         else if(slice!=5)
                         {
                             BranchRow=slice<=3 ? 1 : 0;
-                            ForegroundBranch=At(PeatWorksPalette.Bower+slice-1);
+                            ForegroundBranch=At(PeatWorksPalette.Bower+still);
                             if (slice==2) WatchRow=1;
                         }
                     }

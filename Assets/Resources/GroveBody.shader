@@ -6,11 +6,13 @@ Shader "Hidden/CavesOfOoo/GroveBody"
         _Exposure ("Open air and lamp phase", 2D) = "black" {}
         _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
         _GroveRoof ("Roof silhouette", 2D) = "black" {}
+        [HideInInspector] _TreeProfiles ("Tree silhouettes", 2D) = "black" {}
         _GroveDepth ("Canopy and shade", 2D) = "black" {}
         _Grain ("Cloud grain", 2D) = "white" {}
         _Wind ("Wind and cloud cover", Vector) = (0,0,0,0)
         _GroveLight ("Nightfall, rain, setting sun, travel", Vector) = (0,0,0,0)
         _GroveDrift ("Cloud drift", Vector) = (0,0,0,0)
+        _TreeWind ("Foliage direction, strength and phase", Vector) = (0,0,0,0)
         _Seed ("Sky offset", Float) = 0
         _Seconds ("Presentation clock", Float) = 0
         [HideInInspector] _Color ("Tint", Color) = (1,1,1,1)
@@ -43,7 +45,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
-                float4 _Wind, _GroveLight, _GroveDrift, _Exposure_TexelSize, _GroveRoom;
+                float4 _Wind, _TreeWind, _GroveLight, _GroveDrift, _Exposure_TexelSize, _GroveRoom;
                 float4x4 _WorldToMap;
                 float _Seed, _Seconds;
             CBUFFER_END
@@ -88,7 +90,9 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                     right = column > 14.5 ? 1 : right;
                     top = at.y > 22.5 ? 1 : top;
                 }
-                half rim = max(top,.68*left);
+                // Light falls from the east at first and recedes to the west.
+                half side = saturate(_GroveDrift.w);
+                half rim = max(top,.68*lerp(left,right,side));
                 float2 uv = tile * _Exposure_TexelSize.xy;
                 float2 p = float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y)+_Seed;
                 half2 depth = tex2D(_GroveDepth,uv).rg;
@@ -102,16 +106,25 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half value = max(body.r,max(body.g,body.b));
                 half pigment = smoothstep(.022,.25,value)*(1-smoothstep(.69,.98,value));
                 half3 bounce = rim * (.012+night*.012) * half3(.36,.69,1);
-                bounce += gold*sun*(.063*rim+.095*pigment);
+                half glint = _GroveRoom.z > 0 ? .076*shaft*rim : 0;
+                bounce += gold*sun*(.063*rim+.095*pigment+glint);
                 if (local.r > .5/255)
                 {
                     half3 lamp = tex2D(_Exposure,uv+float2(0,.21)*_Exposure_TexelSize.xy).rgb;
                     float a = _Seconds * 2.35619449;
                     half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
                     half reflected = (lamp.r+.17*pulse)*(.068+.125*night);
-                    bounce += half3(.08,.84,.53)*reflected*(.52*max(left,right)+.46*pigment);
+                    half edge = .52*max(left,right);
+                    if (_GroveRoom.z > 0)
+                    {
+                        float2 stepX = float2(_Exposure_TexelSize.x,0);
+                        half fromEast = tex2D(_Exposure,cell+stepX).r-tex2D(_Exposure,cell-stepX).r;
+                        half facing = lerp(left,right,saturate(.5+2*fromEast));
+                        edge = .18*max(left,right)+.78*facing;
+                    }
+                    bounce += half3(.08,.84,.53)*reflected*(edge+.46*pigment);
                 }
-                body.rgb = GroveBodyShade(body.rgb,p,depth,gap,cloud,roof.x,_Wind.z,local.r,rim);
+                body.rgb = GroveBodyShade(body.rgb,p,p-_Seed,depth,gap,cloud,roof.x,_Wind.z,local.r,rim);
                 body.rgb += bounce*(1-body.rgb);
                 return body;
             }

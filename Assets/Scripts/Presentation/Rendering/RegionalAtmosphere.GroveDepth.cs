@@ -12,22 +12,33 @@ namespace CavesOfOoo.Rendering
         Color32[] grovePixels;
         GroveSurface[] groveNext, groveLast;
         byte[] lastCanopy;
+        bool newTreeProfile;
 
         void ClearGroveDepth()
         {
             groveNext ??= new GroveSurface[Count];
+            newTreeProfile = false;
             System.Array.Clear(groveNext, 0, Count);
         }
 
         void ObserveGroveDepth(int key, int slot)
         {
-            groveNext[slot] = vegetation.GroveAt(current, key, slot);
+            var surface = groveNext[slot] = vegetation.GroveAt(current, key, slot);
+            if (surface is GroveSurface.Tree or GroveSurface.Crown && grovePixels != null)
+                newTreeProfile |= grovePixels[slot].a != RootCode(surface,slot);
+        }
+
+        byte RootCode(GroveSurface tree, int slot)
+        {
+            if (tree == GroveSurface.Elder) return 255;
+            byte profile = vegetation.GroveTreeProfile(slot);
+            return profile != 0 ? profile : tree == GroveSurface.Crown ? (byte)240 : (byte)224;
         }
 
         void ResolveGroveDepth()
         {
             byte[] canopy = vegetation ? vegetation.GroveCanopy : null;
-            if (groveDepth && ReferenceEquals(canopy,lastCanopy))
+            if (groveDepth && !newTreeProfile && ReferenceEquals(canopy,lastCanopy))
             {
                 int i = 0;
                 while (i < Count && groveNext[i] == groveLast[i]) ++i;
@@ -98,7 +109,7 @@ namespace CavesOfOoo.Rendering
             bool crown = tree == GroveSurface.Crown;
             int radius = elder ? 6 : crown ? 4 : 3;
             float density = elder ? 255 : crown ? 206 : 156;
-            float width = elder ? 2.25f : 1.28f;
+            float width = elder ? 2.25f : crown ? 1.6f : 1.28f;
             int reach = elder ? 6 : crown ? 3 : 2;
             // Positive dy points down the screen. Match the shafts' 0.43
             // horizontal pixels per vertical pixel on the 16x24 grid.
@@ -125,7 +136,10 @@ namespace CavesOfOoo.Rendering
             }
             // Only the foot interrupts ground mist. Upper wood is now drawn
             // in silhouette, so the ground beside a leaning trunk stays lit.
-            grovePixels[y * Zone.Width + x].a = 255;
+            // Reserve 224..255 for root profiles. Foliage and the sides of
+            // an elder use at most 144. Only a disclosed root writes a code.
+            int slot = y * Zone.Width + x;
+            grovePixels[slot].a = RootCode(tree,slot);
             if (!elder) return;
             for (int dx = -1; dx <= 1; dx += 2)
             {

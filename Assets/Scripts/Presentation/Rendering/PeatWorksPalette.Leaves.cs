@@ -1,5 +1,12 @@
 namespace CavesOfOoo.Rendering
 {
+    // The middle pose is an atlas anchor, never a free-running tile.
+    // Distinguish the submitted nine slices from turf, fog and replacements.
+    internal sealed class GroveDappleTile : UnityEngine.Tilemaps.Tile
+    {
+        internal byte Slice;
+    }
+
     internal sealed partial class PeatWorksPalette
     {
         // A patch of light on the floor (nine slices), then the raised
@@ -15,7 +22,7 @@ namespace CavesOfOoo.Rendering
                 int leaf=dusk?0x1a444a:0x30713a, light=dusk?0x366156:0x76a343;
                 int tip=dusk?0x729284:0xbed868, fruit=dusk?0x9ca852:0xd3eb50;
                 int moss=dusk?0x122128:0x192d22,lit=dusk?0x253735:0x50542e;
-                int fringe=0x3a3c2f, penumbra=dusk?0x293329:0x2d3827;
+                int fringe=dusk?0x1c302d:0x343f27, penumbra=dusk?0x192a2a:0x2d3827;
                 for(int i=0;i<3;i++)
                 {
                     int sway=i-1;

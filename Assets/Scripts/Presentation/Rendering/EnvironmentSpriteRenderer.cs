@@ -1853,6 +1853,8 @@ namespace CavesOfOoo.Rendering
                     if (outdoors && (ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
                         && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY)))))
                         plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;
+                    else if (outdoors && ground is GroveDappleTile shade)
+                        plants.r = (byte)(DappleFirst + shade.Slice);
                     else if (outdoors && !detail && (summitGrass && flat.Owner?.BlueprintName == "TepuiStone"
                         || flat.Owner?.BlueprintName == "Grass" && flat.GroundKind == FlatPixelGreyboxGround.Ground
                         && flat.Owner.IntProperties.Count == 0 && !flat.Owner.HasPart<LiquidPoolPart>()
@@ -1911,7 +1913,12 @@ namespace CavesOfOoo.Rendering
                             else if (flat.Owner?.BlueprintName == "GuestClothPole" && DrawingFlats && _beating.IsGuestPole(front))
                                 plants.g = GuestCloth;
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
-                            if (plants.g == Tree && crown < 0) plants.g = Crown;
+                            if (plants.g == Tree)
+                            {
+                                if (crown < 0) plants.g = Crown;
+                                treeProfiles[pos.y*Zone.Width+x] = _peatWorks?.PaintingGrove == true
+                                    ? _peatWorks.TreeProfile(x,zoneY,crown<0,flat.Owner) : (byte)0;
+                            }
                         }
                         var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
                         if (!ReferenceEquals(elderHere,null))

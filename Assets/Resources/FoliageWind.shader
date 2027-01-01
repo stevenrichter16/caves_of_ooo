@@ -11,6 +11,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         _Reflection ("Pool, night, evening", Vector) = (0,0,0,0)
         [HideInInspector] _Exposure ("Open air and lamps", 2D) = "black" {}
         [HideInInspector] _GroveRoof ("Roof silhouette", 2D) = "black" {}
+        [HideInInspector] _TreeProfiles ("Tree silhouettes", 2D) = "black" {}
         [HideInInspector] _GroveDepth ("Canopy and shade", 2D) = "black" {}
         [HideInInspector] _Grain ("Cloud grain", 2D) = "white" {}
         _Brush ("Foliage contacts", 2D) = "black" {}
@@ -76,8 +77,10 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float4 _Waders[32]; // Native feet, half-width, build.
             CBUFFER_END
             #include "GroveLowRoad.hlsl"
+            #include "FoliageGust.hlsl"
             #if defined(COO_GROVE_DECK)
             sampler2D _Grain, _Exposure, _GroveDepth;
+            #define COO_TREE_WIND _Wind
             #include "GroveCanopy.cginc"
 
             half4 UpperFigure(Varyings i, float2 size)
@@ -101,7 +104,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 half shaft, cloud;
                 half2 roof;
                 half gap = GroveOpening(map+_Seed,map,_GroveDrift.xyz,depth.r,_SkyWind.xyz,shaft,cloud,roof);
-                body.rgb = GroveBodyShade(body.rgb,map+_Seed,depth,gap,cloud,roof.x,_SkyWind.z,local.r,0);
+                body.rgb = GroveBodyShade(body.rgb,map+_Seed,map,depth,gap,cloud,roof.x,_SkyWind.z,local.r,0);
                 return body;
             }
             #endif
@@ -122,29 +125,12 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             // The same gust reaches the water, grass and tree crowns in turn.
             float Gust(float2 p, float t, out float phase, out float across, out float eddy)
             {
-                across = dot(p, float2(-_Wind.y, _Wind.x));
-                phase = .025*dot(p, _Wind.xy) + _Wind.w;
-                eddy = sin(.71*t - .39*phase + .017*across);
-                float front = 1.93*t - phase + .58*eddy;
-                float tail = sin(front + .42*sin(front));
-                float push = smoothstep(-.52,1,tail);
-                float swell = .70 + .30*sin(1.17*t - .79*phase - .009*across);
-                float wet = saturate((_Wind.z-.68)/.67);
-                return swell*(.98*push - .28 + .20*eddy + .15*wet);
+                return FoliageGust(p,t,_Wind,phase,across,eddy);
             }
 
             float Bend(float2 p, float kind, float flex)
             {
-                bool woody = kind >= 4;
-                float t = _Seconds - (woody ? .18 + .16*flex : .045*flex);
-                float phase, across, eddy;
-                float flow = Gust(p,t,phase,across,eddy);
-                float wet = saturate((_Wind.z-.68)/.67);
-                // Shorter ripples catch flexible stems and the last leaves
-                // of a crown. They do not shake the trunk or its shadow.
-                float rustle = sin((woody ? 3.1 : 4.6)*t - 1.64*phase + .061*across);
-                flow += (.11 + .08*wet)*rustle*(woody ? flex*.65 : 1);
-                return _Wind.z * (_Wind.x*flow + .35*_Wind.y*eddy);
+                return FoliageBend(p,kind,flex,_Seconds,_Wind);
             }
 
             // Broken, shallow arcs in map space. Each has a lit lip and
@@ -323,6 +309,25 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
                 float kind = round(255 * dot(art, _Channel));
+                // The nine orchard tiles share a parent, not nine timer
+                // starts. Keep the edge of usable shelter in its real cells.
+                // Only open shafts within the patch travel with the leaves.
+                [branch] if (_Channel.r == 1 && kind >= 18 && kind <= 26)
+                {
+                    float slice = kind - 18;
+                    float2 root = cell + float2(1-fmod(slice,3),floor(slice/3)-1);
+                    float2 lean = FoliageLean(root*size+float2(8,40),7,1.18,_Seconds,_Wind);
+                    float drift = lean.x + .38*lean.y;
+                    // Dapple and Bower share a stride of fifteen. Move by
+                    // atlas slots across row breaks, including the dusk page.
+                    float2 grid = round(_MainTex_TexelSize.zw/size);
+                    float2 tile = i.uv*grid;
+                    float slot = dot(floor(tile),float2(1,grid.x)) + (drift < 0 ? -15 : 15);
+                    half4 center = CommonLitFragment(i,i.color);
+                    i.uv = (float2(fmod(slot,grid.x),floor(slot/grid.x))+frac(tile))/grid;
+                    half4 sway = CommonLitFragment(i,i.color);
+                    return lerp(center,sway,smoothstep(.025,.41,abs(drift)));
+                }
                 // The large oyster is rigid, even at its highest point.
                 // Only the visible player's moving feet give a local cut.
                 if (_Channel.b > 0 && kind == 12 && _Fruiting > 0)

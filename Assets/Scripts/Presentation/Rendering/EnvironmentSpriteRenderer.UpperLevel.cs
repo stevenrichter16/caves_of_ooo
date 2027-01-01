@@ -22,6 +22,8 @@ namespace CavesOfOoo.Rendering
         private bool cutaway;
         private bool RaisedCourt => upperArt.Desert && upperZone.HasPortico;
         private Material groveBank;
+        internal Material GroveMasonry(Zone zone) =>
+            upperZone == zone && upperArt?.Desert == false && GroveFloor?.Clearing.z > 0 ? groveBank : null;
         internal Material DesertMasonry(Zone zone)
             => upperZone==zone && upperArt?.Desert==true ? groveBank : null;
         private Vector2 bankFocus, secondaryFocus;

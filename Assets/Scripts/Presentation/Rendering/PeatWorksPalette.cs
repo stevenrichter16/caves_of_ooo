@@ -239,6 +239,12 @@ namespace CavesOfOoo.Rendering
                 crop.speed=index==Grazer ? 3f*FlatBlinkAtlas.BlinkRate : 3f;
                 tile=crop;
             }
+            else if(index>=Dapple+LeafStride && index<Bower+LeafStride)
+            {
+                var shade=ScriptableObject.CreateInstance<GroveDappleTile>();
+                shade.Slice=(byte)(index-Dapple-LeafStride);
+                tile=shade;
+            }
             else if(index>=Dapple && index<Dapple+LeafStride)
             {
                 var leaves=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -326,6 +332,7 @@ namespace CavesOfOoo.Rendering
             foreach (var sprite in sprites) Release(sprite);
             Release(twilight);
             Release(BladeHeights);
+            Release(treeProfiles);
             Release(sheet);
         }
 

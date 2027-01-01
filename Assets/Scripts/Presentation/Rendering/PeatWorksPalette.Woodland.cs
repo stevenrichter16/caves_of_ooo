@@ -1,4 +1,5 @@
 using System;
+using CavesOfOoo.Core;
 using UnityEngine;
 
 namespace CavesOfOoo.Rendering
@@ -8,6 +9,55 @@ namespace CavesOfOoo.Rendering
         internal const int Woodland=ShelfEnd, Broadleaf=Woodland+8, WoodlandEnd=Broadleaf+8*6;
         internal static int GroveForm(int x,int y) => PeatWorksRelief.Pattern(x,y)%8;
         internal static int GroveFrame(int x,int y) => Broadleaf+6*GroveForm(x,y);
+
+        // Two rows of 48-square silhouettes, for the seated and tall
+        // forms respectively. Project the actual authored alpha, omitting
+        // the translucent contact already painted at each foot. No colour
+        // page, wind frame or new plant is generated on a step.
+        Texture2D treeProfiles;
+        internal Texture2D TreeProfiles => treeProfiles ? treeProfiles : treeProfiles = MakeProfiles();
+        Texture2D MakeProfiles()
+        {
+            const int span = 3*W, stride = span*16;
+            var profiles = new Texture2D(stride, 2*span, TextureFormat.R8, false, true)
+            {
+                name = "Grove crown silhouettes", hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp
+            };
+            var pixels = profiles.GetRawTextureData<byte>();
+            // Rebuild from the original daylight sheet even during a
+            // twilight blend. Root level is the bottom of each profile.
+            for (int key=0; key<32; key++)
+            {
+                int form = key%16;
+                bool high = key>=16;
+                int basis = key/16*span*stride + form*span;
+                var mark = (GroveLandmark)(form-7);
+                for (int y=0; y<span; ++y)
+                for (int x=0; x<span; ++x)
+                {
+                    int column = x/W;
+                    int source = -1;
+                    // A laden bower also occupies the two low side slices.
+                    // Use the same neutral pose as the live branch layer.
+                    if (high && form==14)
+                        source = Bower + LeafStride + (y<H ? 3 : 0) + column;
+                    else if (form<15 && (y<H ? column==1 : high))
+                    {
+                        if (form<8)
+                            source = high ? Broadleaf+6*form+(y<H ? 4 : column) : Woodland+form;
+                        else if (form==14)
+                            source = FieldOrchard;
+                        else
+                            source = y<H ? LandmarkBody(mark,high) : LandmarkCrown(mark,column-1,true,true);
+                    }
+                    int alpha = source<0 ? 0 : endpoints[MemoryIndex(source,x%W,y%H)].a;
+                    pixels[basis+y*stride+x] = alpha>=220 ? (byte)alpha : (byte)0;
+                }
+            }
+            profiles.Apply(false,true);
+            return profiles;
+        }
 
         // The larger trees keep their lower three tiles fixed. Only the upper
         // branches and the single-cell forms need two extra wind positions.

@@ -2,12 +2,15 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
 {
     Properties
     {
+        _TreeWind ("Foliage direction, strength and phase", Vector) = (0,0,0,0)
+        _Seconds ("Presentation clock", Float) = 0
         _MainTex ("Elder atlas", 2D) = "black" {}
         _Sight ("Disclosed receivers", 2D) = "black" {}
         _Grain ("Foliage grain", 2D) = "white" {}
         _Exposure ("Disclosed lamps", 2D) = "black" {}
         _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
         _GroveRoof ("Roof silhouette", 2D) = "black" {}
+        [HideInInspector] _TreeProfiles ("Tree silhouettes", 2D) = "black" {}
         _GroveDepth ("Canopy", 2D) = "black" {}
         _Tint ("Wood light", Color) = (1,1,1,1)
         _Focus ("Traveler", Vector) = (-100,-100,0,0)
@@ -25,7 +28,8 @@ Shader "Hidden/CavesOfOoo/GroveOverhang"
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Sight, _Grain, _Exposure, _GroveDepth;
             float4 _GroveLight, _GroveDrift, _Wind, _GroveRoom;
-            float _Seed;
+            float4 _TreeWind;
+            float _Seed, _Seconds;
             #include "GroveCanopy.cginc"
             float4 _MainTex_TexelSize, _Sight_TexelSize, _Focus;
             half4 _Tint;
