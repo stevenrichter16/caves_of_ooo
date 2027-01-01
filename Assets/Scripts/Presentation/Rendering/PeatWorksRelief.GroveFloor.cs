@@ -48,7 +48,8 @@ namespace CavesOfOoo.Rendering
             bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
             var plan = mouth ? null : GrovelandsCompositionPlan.ForFloor(zone, seed);
             var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
-            bool tiledWay = mouth || !plan.Site.Current;
+            bool fold = EarfoldPlan.Built(zone) && EarfoldPlan.Present(manager.WorldMap);
+            bool tiledWay = mouth || (!fold && !plan.Site.Current);
             bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
             System.Span<byte> corners = stackalloc byte[stride * (Zone.Height + 1)];
@@ -84,7 +85,7 @@ namespace CavesOfOoo.Rendering
             groveBeds=plan?.BedCount>0 ? new GrovelandsCompositionPlan.Bed[plan.BedCount] : null;
             if (groveBeds!=null)
                 for(int j=0;j<groveBeds.Length;j++) groveBeds[j]=plan.GetBed(j);
-            forestBed.Prepare(plan, CairnSite(zone));
+            forestBed.Prepare(plan, CairnSite(zone), fold);
             glade=zone;
             PrepareElder(zone,plan);
             gladeSeed=seed;

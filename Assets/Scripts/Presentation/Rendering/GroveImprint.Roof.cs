@@ -27,7 +27,7 @@ namespace CavesOfOoo.Rendering
             return Reach(t)-Reach(2f-t);
         }
 
-        void DrawRoof(GrovelandsCompositionPlan p)
+        void DrawRoof(GrovelandsCompositionPlan p, bool fold=false)
         {
             if (p.Formation is not (Formation.Grove or Formation.TendrilFen) && Clearing.z == 0) return;
             uint previous = seed;
@@ -43,7 +43,8 @@ namespace CavesOfOoo.Rendering
             }
             else Array.Clear(branches, 0, branches.Length);
 
-            if (p.Formation == Formation.Grove) SpringRoof(p);
+            if (fold) FoldRoof();
+            else if (p.Formation == Formation.Grove) SpringRoof(p);
             else if (p.Formation == Formation.TendrilFen) DrawPools(p);
             else if (p.Formation == Formation.FruitingWall) PleatedRoof(p);
             else Windrows(p);

@@ -154,6 +154,7 @@ namespace CavesOfOoo.Tests
                 if (mark=='#' || EarfoldPlan.Fixture(x,y)!=null)
                     Assert.True(cell.BlocksMovement(),$"Fixture {x},{y}");
                 if (mark is '=' or 'm' or 'o') Assert.True(points.Contains((x,y)),$"Floor {x},{y}");
+                if (Dry(z,x,y)) Assert.True(points.Contains((x,y)),$"Isolated dry pocket {x},{y}");
             }
             Assert.AreEqual(1,z.GetCell(40,12).Objects.Count);
             Assert.AreEqual(2,z.GetCell(20,13).Objects.Count);
@@ -201,6 +202,9 @@ namespace CavesOfOoo.Tests
                 foreach (var (suffix,x,y) in Cast)
                 {
                     var person = z.GetCell(x,y).Objects.Single(EarfoldPlan.IsResident);
+                    var step = Steps.First(d=>Dry(z,x+d.x,y+d.y));
+                    Assert.True(z.MoveEntity(actor,x+step.x,y+step.y));
+                    Assert.AreSame(person,WorldInteractionSystem.ResolveTarget(z.GetCell(x,y),actor));
                     Assert.AreEqual("Earfold"+suffix,person.BlueprintName);
                     Assert.True(person.HasPart<Body>());
                     Assert.AreEqual("Villagers",person.GetTag("Faction"));
@@ -217,6 +221,7 @@ namespace CavesOfOoo.Tests
                             action.Command+" "+action.Display);
                     Assert.IsEmpty(RegionalGuidance.Build(z,person,actor));
                 }
+                Assert.True(z.MoveEntity(actor,40,12));
             }
             Inspect(zone,player);
             var loaded = RoundTrip(world,player,scope.Factory);

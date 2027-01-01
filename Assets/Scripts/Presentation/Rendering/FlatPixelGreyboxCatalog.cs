@@ -113,6 +113,7 @@ namespace CavesOfOoo.Rendering
         private FlatPixelIncidentalActorCatalog _incidentalActorArt;
         private FlatPixelStumpFaunaCatalog _stumpFaunaArt;
         private FlatPixelGrovelandsActorsCatalog _grovelandsActorsArt;
+        private FlatPixelEarfoldCatalog _earfold;
         private FlatPixelSharedStorageCatalog _sharedStorageArt;
         private FlatPixelSharedFurnitureCatalog _sharedFurnitureArt;
         private FlatPixelSharedSteamVentCatalog _sharedSteamVentArt;
@@ -1258,6 +1259,7 @@ namespace CavesOfOoo.Rendering
             if (paired && !local && !fallback.Remembered && owner?.BlueprintName == "Grass" &&
                 cell.Objects.Count == 1 && cell.Objects[0] == owner && cell.SpatialOwners == null &&
                 !owner.HasTag("PanRim") && !owner.HasPart<WalkingFootingPart>() &&
+                !(zone.ZoneID == EarfoldPlan.ZoneID && FlatPixelEarfoldCatalog.CrownAt(x,y)) &&
                 zone.ZoneID != MarketLandingSite.ZoneID)
             {
                 if (zone.TileState.Get(x, y) is { IsEmpty: false })
@@ -1975,6 +1977,25 @@ namespace CavesOfOoo.Rendering
             Tile rackBehind = null;
             if (!fallback.Remembered && cell.IsVisible)
             {
+                if (_loadOptionalResources && zone.ZoneID == EarfoldPlan.ZoneID && grovelands != null &&
+                    EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap))
+                {
+                    var fold = _earfold ??= new FlatPixelEarfoldCatalog();
+                    if (grovelandsGround) rackBehind = fold.Floor(cell);
+                    if (owner?.BlueprintName == "EarfoldFloor" && rackBehind)
+                    {
+                        foreground = null;
+                        kind = FlatPixelGreyboxKind.Ground;
+                    }
+                    else if (fold.Foreground(cell, owner, out var body, out bool resident))
+                    {
+                        foreground = body;
+                        foregroundColor = Color.white;
+                        native = true;
+                        groveActorNative = resident;
+                        kind = resident ? FlatPixelGreyboxKind.Actor : FlatPixelGreyboxKind.Prop;
+                    }
+                }
                 if (_loadOptionalResources && zone.HasHoneyBank && (orchardNative || owner?.BlueprintName == "BerryBush")
                     && (_honeyBank ??= new HoneyBankGoods()).Resolve(owner) is { } fruit)
                 {
@@ -2162,6 +2183,9 @@ namespace CavesOfOoo.Rendering
                 { sprite = storageTile.sprite; return sprite != null; }
                 return TryGetFallbackSubjectSprite(subject, x, y, out sprite, out tint);
             }
+            if (_loadOptionalResources && EarfoldPlan.IsResident(subject) &&
+                (_earfold ??= new FlatPixelEarfoldCatalog()).Actor(subject) is Tile foldPortrait)
+            { sprite = foldPortrait.sprite; return sprite != null; }
             if (FlatPixelGrovelandsActorsCatalog.HasKnownRole(subject))
             {
                 var actors = GrovelandsActorsArtFor(subject);
@@ -3199,6 +3223,8 @@ namespace CavesOfOoo.Rendering
             _sharedStorageArt?.Dispose();
             _sharedStorageArt = null;
             _grovelandsActorsArt?.Dispose();
+            _earfold?.Dispose();
+            _earfold = null;
             _grovelandsActorsArt = null;
             _incidentalEquipmentArt?.Dispose();
             _incidentalEquipmentArt = null;

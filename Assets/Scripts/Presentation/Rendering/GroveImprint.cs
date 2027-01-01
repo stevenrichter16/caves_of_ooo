@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
         internal byte[] Canopy { get; private set; }
         internal float RayFilter { get; private set; }
 
-        internal void Prepare(GrovelandsCompositionPlan plan, int site)
+        internal void Prepare(GrovelandsCompositionPlan plan, int site, bool fold = false)
         {
             bool wild=plan!=null && GrovelandsCompositionPlan.IsWildernessZone(plan.ZoneID);
             mouth=site>=0;
@@ -50,7 +50,8 @@ namespace CavesOfOoo.Rendering
             }
             else Array.Clear(ink,0,ink.Length);
             seed=unchecked((uint)(wild ? plan.Seed*139 ^ plan.WorldX*563 ^ plan.WorldY*59 : site+781));
-            if(wild)
+            if (fold) DrawEarfold(plan);
+            else if(wild)
             {
                 if (plan.Site.Current) Subsoil(plan);
                 WeatheredGround(plan);

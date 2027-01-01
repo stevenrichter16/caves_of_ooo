@@ -1,0 +1,115 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    /// <summary>One borrowed sheet, lazily sliced at native resolution. A
+    /// slice represents its own live owner only. The cast travels with the
+    /// person. A floor survives a visitor, never its own removal.</summary>
+    internal sealed class FlatPixelEarfoldCatalog : IDisposable
+    {
+        internal const string Resource = "Sprites/Live16x24/earfold";
+        const string Cast = EarfoldPlan.Cast;
+        const int Columns = 32;
+        readonly Texture2D atlas;
+        readonly Tile[] tiles;
+        readonly int[,] floor = new int[Zone.Width, Zone.Height];
+        readonly int[,] set = new int[Zone.Width, Zone.Height];
+
+        internal FlatPixelEarfoldCatalog()
+        {
+            // Keep packing in sync with Tools/Earfold. Only occupied parts
+            // are packed. The drum and Dema both stand on independent boards.
+            int next = Cast.Length;
+            for (int y = 0; y < Zone.Height; ++y)
+            for (int x = 0; x < Zone.Width; ++x)
+            {
+                char mark = EarfoldPlan.Mark(x,y);
+                if (EarfoldPlan.Floor(mark) != null || CrownAt(x,y)) floor[x,y] = next++;
+                if (mark == '#' || EarfoldPlan.Fixture(x,y) != null) set[x,y] = next++;
+            }
+            tiles = new Tile[next];
+            var texture = Resources.Load<Texture2D>(Resource);
+            if (texture && texture.width == Columns * 16 && texture.height == ((next + Columns - 1) / Columns) * 24)
+                atlas = texture;
+        }
+
+        internal Tile Actor(Entity owner)
+        {
+            if (!EarfoldPlan.IsResident(owner) || CombatSystem.IsDeathHandled(owner) ||
+                owner.GetStatValue("Hitpoints",0) <= 0 ||
+                owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } r ||
+                r.VisualID != owner.BlueprintName || !string.IsNullOrEmpty(r.VisualVariant)) return null;
+            for (int i = 0; i < Cast.Length; i++)
+                if (EarfoldPlan.Resident(Cast[i]) == owner.BlueprintName) return Frame(i);
+            return null;
+        }
+
+        internal static bool CrownAt(int x, int y) =>
+            EarfoldPlan.Mark(x,y) == '.' && EarfoldPlan.Mark(x,y+1) == '#';
+
+        internal Tile Floor(Cell cell)
+        {
+            int index = floor[cell.X,cell.Y];
+            if (index == 0 || !cell.IsVisible) return null;
+            // A cap can rise behind a passing boot. Its highlighted rim
+            // always stays on the solid cell and follows that cell's owner.
+            bool cap = CrownAt(cell.X,cell.Y);
+            Cell source = cap ? cell.ParentZone.GetCell(cell.X,cell.Y+1) : cell;
+            if (!source.IsVisible || !source.Explored) return null;
+            foreach (var e in source.Objects)
+                if (e.BlueprintName == (cap ? "EarfoldShelf" : "EarfoldFloor") &&
+                    e.GetPart<RenderPart>()?.Visible == true && cell.ParentZone.GetEntityCell(e) == source)
+                    return Frame(index);
+            return null;
+        }
+
+        internal bool Foreground(Cell cell, Entity owner, out Tile body, out bool resident)
+        {
+            body = null;
+            resident = false;
+            if (owner == null || !cell.IsVisible || cell.ParentZone.GetEntityCell(owner) != cell ||
+                owner.GetPart<RenderPart>()?.Visible != true) return false;
+            if (owner.BlueprintName is "EarfoldFixture" or "EarfoldShelf")
+            {
+                int index = set[cell.X,cell.Y];
+                if (index != 0 && (EarfoldPlan.Mark(cell.X,cell.Y)=='#') == (owner.BlueprintName=="EarfoldShelf"))
+                    body = Frame(index);
+            }
+            else if (EarfoldPlan.IsResident(owner))
+            {
+                resident = true;
+                body = Actor(owner);
+            }
+            return body != null;
+        }
+
+        Tile Frame(int index)
+        {
+            if (!atlas) return null;
+            if (tiles[index]) return tiles[index];
+            var rect = new Rect(16*(index%Columns),atlas.height-24*(1+index/Columns),16,24);
+            var art = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
+            art.hideFlags = HideFlags.HideAndDontSave;
+            var tile = tiles[index] = ScriptableObject.CreateInstance<Tile>();
+            tile.name = art.name = "Earfold " + index;
+            tile.hideFlags = HideFlags.HideAndDontSave;
+            tile.sprite = art;
+            tile.flags = TileFlags.None;
+            tile.colliderType = Tile.ColliderType.None;
+            return tile;
+        }
+
+        public void Dispose()
+        {
+            foreach (var tile in tiles)
+                if (tile)
+                {
+                    PeatWorksPalette.Release(tile.sprite);
+                    PeatWorksPalette.Release(tile);
+                }
+        }
+    }
+}
