@@ -244,6 +244,11 @@ export function bed(style) {
         p.box(x,0,1,height,side<4?[0x55233b,0x874140,0x431b32,0x2c162b][side]:0x130d19);
         if(side===1)p.box(x,2,1,4,0xa55240);
     }
+    for(let y=0;y<6;y++)for(let x=3;x<29;x++) {
+        const rib=x%5;
+        const cast=[0x44202f,0x582b32,0x351a27,0x211221,0x1d1020];
+        p.dot(face?x:31-x,y,cast[rib]);
+    }
     // Small turned legs with open floor between them, a tall head at
     // the pillow only. Keep the near rail mostly hidden under linen.
     const here=x=>face?x:31-x;
@@ -300,6 +305,30 @@ export function bed(style) {
         run(u,v,2,j<4?cloth[6]:cloth[5]);
     }
     if(style===2)bundle(p,18,10,11,dye);
+    // Privacy cloth gathered at the foot. The rod, its two feet
+    // and the last fold live on the bedstead, never the living wall.
+    if(style===1 || style===3) {
+        post(p,0,0,22,4);
+        post(p,27,0,16,4);
+        p.box(2,0,28,3,edge);p.box(3,1,25,1,wood[4]);
+        p.box(6,1,7,1,wood[5]);
+        p.dot(here(5),1,wood[1]);p.dot(here(24),1,wood[1]);
+        const hem=style===1?18:13;
+        const fabric=style===1?cloth:dye;
+        for(let y=1;y<=hem;y++) {
+            const pinch=Math.max(0,1-Math.abs(y-7)/8);
+            const left=22+round(pinch*4);
+            for(let x=left;x<=30;x++) {
+                if(y===hem && x%3===2)continue;
+                const edgeLit=x===left+1;
+                const dark=x===left || x===30 || y===hem;
+                const shade=y===7||y===8?wood:fabric;
+                const k=y===7?6:y===8?1:edgeLit?5:x===29?2:3;
+                p.dot(here(x),y,dark?edge:shade[k]);
+            }
+        }
+        p.dot(here(26),8,wood[5]);
+    }
     if(style===3)basket(p,0,15,7,8);
     return p;
 }

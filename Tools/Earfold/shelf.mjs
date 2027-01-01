@@ -319,6 +319,9 @@ export function spiral({mode=2,raise=true}={}) {
                 color=base; break;
             }
         }
+        // Keep solid shadow in the back of the sleeping alcove, even
+        // between two curved petals that finish just short of their base.
+        if(color<0 && under(x,y) && mark(x>>4,floor(y/24)+1)==='b')color=black;
         if(color<0)continue;
         if(!under(x,y) && color!==black && !top.includes(color))continue;
         let remaining=baseAt(x,y)-y;
@@ -330,10 +333,20 @@ export function spiral({mode=2,raise=true}={}) {
             if (mark(x>>4,row+1)==='b' && (row===5||row===6||row===3)) {
                 let j=row===5?58:row===6?63:(x<46*16?44:46);
                 const t=(x-16*j+.5)/32;
-                const inset=round((row===3?6:11)*sin(PI*t)**.70+1.3*sin(t*8));
-                if (remaining<inset-2)color=remaining<inset-4?black:cellar[0];
-                else if (remaining===inset-2)color=cellar[1];
-                else if (remaining<inset+2)color=pleat[remaining===inset&&t<.66?3:1];
+                const style=j===44?0:j===46?1:j===58?2:3;
+                const across=style%2===0?t:1-t;
+                const side=floor(across*32);
+                const inset=round([7,7,13,11][style]*sin(PI*t)**.54*(.77+.36*across));
+                const depth=inset-remaining;
+                if (depth>0) {
+                    // Darker at the crown. Reflected apricot picks out
+                    // a handful of ribs in the curl behind the pillows.
+                    const rib=(side+round((14-side)*remaining*.024))%5;
+                    const glow=clamp(1-abs(side-10)*.056,0,1);
+                    const shade=depth<2?0:1+(rib<=1?4:rib===2?2.5:1)*glow;
+                    color=depth===1?black:tone(pleat,shade);
+                } else if(depth>=-2 && !top.includes(color) && !rim.includes(color))
+                    color=depth===0?cellar[1]:pleat[depth===-1?(across<.37?4:2):1];
             }
             else if (remaining===0)color=black;
             else if (remaining<4 && pleat.includes(color))color=tone(pleat,pleat.indexOf(color)-4+remaining);
