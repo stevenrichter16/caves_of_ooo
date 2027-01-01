@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
         internal bool BeforePlant(float age) => Active && age < landing - .012f;
         public bool Bounds { get; private set; }
         public float Duration => landing + Settle;
+        internal float Remaining { get; private set; }
         public int Pose { get; private set; }
         public float Lift { get; private set; }
         public Quaternion Rotation => slip != null ? Quaternion.Euler(0, 0, lean)
@@ -159,7 +160,8 @@ namespace CavesOfOoo.Rendering
                     (1 - Smooth((after - .020f) / (Settle - .020f)));
                 lean = Mathf.Lerp(entryLean, follow + .20f * arc * arc * settle, blend);
             }
-            return from * (left / distance);
+            Remaining = left / distance;
+            return from * Remaining;
         }
 
         // Preserve hard pixel edges while taking advantage of zoomed-in views.

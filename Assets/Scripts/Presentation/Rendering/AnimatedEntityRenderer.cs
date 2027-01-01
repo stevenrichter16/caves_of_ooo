@@ -37,8 +37,18 @@ namespace CavesOfOoo.Rendering
             if (zone == _zone && _presentationVisible && isActiveAndEnabled && _meleeActor?.Entity == player &&
                 _skillOffset != Vector3.zero) return _skillOffset;
             return zone == _zone && _presentationVisible && isActiveAndEnabled
-                && _views.TryGetValue(player, out var view) && view.IsMoving && view.Stride.Active
-                ? view.RootTransform.position - view.MoveEnd : Vector3.zero;
+                && _views.TryGetValue(player, out var view) ? WalkCameraOffset(view) : Vector3.zero;
+        }
+
+        private static Vector3 WalkCameraOffset(EntityView view)
+        {
+            if (!view.IsMoving) return Vector3.zero;
+            // The map follows one committed cell. Leave the extra height of
+            // each tread and the animation of the body to the traveler.
+            if (view.StairPan is Vector3 start)
+                return start * (view.Stride.Active ? view.Stride.Remaining
+                    : Mathf.SmoothStep(1f, 0f, view.StateTime / view.StateDuration));
+            return view.Stride.Active ? view.RootTransform.position - view.MoveEnd : Vector3.zero;
         }
         private const int MaxPooledViews = 96;
         private const float DeathDuration = 0.28f;
@@ -63,6 +73,7 @@ namespace CavesOfOoo.Rendering
             public float IdlePhase;
             public Vector3 MoveStart;
             public Vector3 MoveEnd;
+            public Vector3? StairPan;
             public CellStride Stride;
             public bool CloseFootDropsTorso;
             public bool OnFlight;
@@ -514,6 +525,7 @@ namespace CavesOfOoo.Rendering
             view.Entity = entity;
             view.Asset = asset;
             view.Stride = default;
+            view.StairPan = null;
             view.CloseFootDropsTorso = asset.Definition.ID?.StartsWith("peatworks.motion.", StringComparison.Ordinal) == true;
             view.CellX = x;
             view.CellY = y;
@@ -849,6 +861,7 @@ namespace CavesOfOoo.Rendering
             }
             view.State = state;
             view.StateTime = 0f;
+            view.StairPan = null;
             view.OnFlight = false;
             view.ApproachSide = false;
             view.SideFlight = false;
