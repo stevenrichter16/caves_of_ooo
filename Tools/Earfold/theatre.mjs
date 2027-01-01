@@ -185,10 +185,10 @@ export function ivory() {
     p.disc(x,y,w,h-.24,wood[5]);
     p.disc(x,y,w-.39,h-1,wood[1]);
     p.disc(x,y,w-1.4,h-1.4,cloth[3]);
-    p.disc(x,y,w-1.6,h-1.6,cloth[5]);
-    p.disc(x-.48,y-.92,w-2.46,h-2.73,cloth[6]);
-    p.line(x-2,y-4,x+1,y-4,cloth[7]);
-    p.dot(x-2,y-3,cloth[7]);
+    p.disc(x,y,w-1.6,h-1.6,cloth[4]);
+    p.disc(x-.48,y-.92,w-2.46,h-2.73,cloth[5]);
+    p.line(x-2,y-4,x+1,y-4,cloth[6]);
+    p.dot(x-2,y-3,cloth[6]);
     p.dot(x+3,y+3,cloth[4]);
     p.dot(x+2,y+4,cloth[4]);
     for(let a=-1.75;a<=4;a+=.8) {

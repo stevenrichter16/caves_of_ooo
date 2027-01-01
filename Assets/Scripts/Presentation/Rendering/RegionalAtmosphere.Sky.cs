@@ -181,8 +181,9 @@ namespace CavesOfOoo.Rendering
                 {
                     if (EarfoldPlan.Mark(c.X,c.Y) != '#' || !PeatWorksRelief.WarmLamp(current,e,out _) ||
                         PeatWorksRelief.VisibleSource(current,c.X,c.Y) != e) continue;
-                    uint key = (uint)(c.X+c.Y*Zone.Width);
-                    sources.Add(new Source(c.X*W+tip.x,c.Y*H+tip.y,Mix(key^salt),Detail.Gill,Flora.None));
+                    int x = c.X*W+tip.x, y = c.Y*H+tip.y;
+                    // Match FoldLamp's per-origin phase in both shaders.
+                    sources.Add(new Source(x,y,(uint)(13*x+7*y),Detail.Gill,Flora.None));
                 }
                 else if (c.Y != 11 || c.X is not (35 or 42) || lamp.LightColor != "&C") continue;
                 ProjectColumnLight(c,lamp,root ? 0u : 2u, tip);

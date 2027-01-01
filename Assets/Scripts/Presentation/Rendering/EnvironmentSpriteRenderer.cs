@@ -1807,7 +1807,8 @@ namespace CavesOfOoo.Rendering
                         flat.Owner != null && WaitingForPushRemains?.Invoke(cell, flat.Owner) == true)) front = null;
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
-                            || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner))
+                            || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner)
+                            || zone.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.IsResident(flat.Owner))
                             || OpenGarlandArt.Member(flat.Owner)
                             || PeatWorksFigures.IsOilStrainer(flat.Owner) || PeatWorksFigures.IsMarketWorker(flat.Owner)
                             || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)

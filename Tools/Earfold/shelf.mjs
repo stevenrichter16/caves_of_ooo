@@ -44,9 +44,9 @@ const fans=[
     [47.4,53.1,3.75,3.04,4.20,4.20,.47,.12,.68],
     [50.2,55,3.66,3.54,4.76,5.31,.84,.07,.4],
     [53.1,57.9,4.72,4.21,4.86,5.31,.47,-.01,.51],
-    [55.67,61.6,4.81,4.02,5.54,6.15,.96,-.10,.51],
+    [55.67,61.6,4.81,4.02,5.54,6.28,.95,-.17,.49],
     [59.2,63.5,5.84,5.09,5.98,6.12,.24,.05,.59],
-    [61.9,66.9,5.94,5.15,6.62,7.08,.76,-.02,.4],
+    [61.9,66.9,5.94,5.15,6.62,7.29,.76,.15,.45],
     [64.5,70.4,5.96,6.04,6.92,7.31,.34,.06,.67],
     [67.4,72.3,6.77,6.83,8.54,8.2,.71,.12,.42],
     [69.8,74.96,7.94,8.24,9.72,9.94,.39,.06,.45],
@@ -117,7 +117,7 @@ const fans=[
 function carve(p,row,i,mode) {
     let [a,b,L,C,R,B,heat,shear=0,peak=.5]=row;
     if(heat<.54)heat*=.72;
-    const occupied=(C<5 || B>18 && a<15 || a===38.7 || a===17.02 || a===56.5);
+    const occupied=(C<5 || B>18 && a<15 || a===38.7 || a===17.02 || a===61.9);
     const turned=B>15&&B<18.3&&a>25 || B>21.5&&heat<.72;
     C+=.095;
     a=round(a*16); b=round(b*16)-1;
@@ -301,7 +301,10 @@ export function spiral({mode=2,raise=true}={}) {
         }
         if(row===9&&x>1150)drop=max(drop,14*((x-1150)/50)**2);
         if(row===14&&x>1140)drop=max(drop,16*((x-1140)/60)**2);
-        const cut=round(end-drop-.61-.96*sin(x*.27)-1.13*salt(x>>2,row,33));
+        // Run the lower gills into the inset fittings. No narrow sliver
+        // of green between the underside of the lip and the bedding.
+        const fitting=mark(x>>4,row+1);
+        const cut='bh'.includes(fitting)?end:round(end-drop-.61-.96*sin(x*.27)-1.13*salt(x>>2,row,33));
         trim.set(key,cut);
         return cut;
     }
@@ -321,7 +324,18 @@ export function spiral({mode=2,raise=true}={}) {
         let remaining=baseAt(x,y)-y;
         if(remaining<0)continue;
         if (mode && under(x,y)) {
-            if (remaining===0)color=black;
+            // A bed is built into the shadow of a shallow scallop.
+            // Keep all masonry on the occupied shelf or the actual bed.
+            const row=floor(y/24);
+            if (mark(x>>4,row+1)==='b' && (row===5||row===6||row===3)) {
+                let j=row===5?58:row===6?63:(x<46*16?44:46);
+                const t=(x-16*j+.5)/32;
+                const inset=round((row===3?6:11)*sin(PI*t)**.70+1.3*sin(t*8));
+                if (remaining<inset-2)color=remaining<inset-4?black:cellar[0];
+                else if (remaining===inset-2)color=cellar[1];
+                else if (remaining<inset+2)color=pleat[remaining===inset&&t<.66?3:1];
+            }
+            else if (remaining===0)color=black;
             else if (remaining<4 && pleat.includes(color))color=tone(pleat,pleat.indexOf(color)-4+remaining);
         }
         out.dot(x,y,mode?color:0xffe5ba);

@@ -29,7 +29,8 @@ namespace CavesOfOoo.Rendering
                 double edge=Clamp((Sqrt(dx*dx+dy*dy)-11)*.061,0,1);
                 double light=Clamp(1-Abs(dy-1)*.14,0,1)*Clamp((dx-15)*.08,0,1);
                 double field=Clamp(p.Canopy(x,y)-.25,0,.6);
-                double cover=Max(0,21+79*rear+edge*(27+71*field)-75*light);
+                double spring=Clamp(1-Abs(x-8.5-.67*(y-19))*.22,0,1)*Clamp(1-Abs(y-19)*.21,0,1);
+                double cover=Max(0,21+79*rear+edge*(27+71*field)-75*light-63*spring);
                 Canopy[(Zone.Height-y-1)*Zone.Width+x]=(byte)Min(199,cover);
             }
             DrawRoof(p, fold:true);
@@ -158,22 +159,26 @@ namespace CavesOfOoo.Rendering
                 {
                     int a=u+N(27)-13,b=v+N(11)-4, side=N(2)==0 ? -1:1;
                     int h=(i==0 ? height+1 : 4+N(height));
-                    int end=a+side*(2+N(6)),top=b-h;
+                    int reach=3+N(6);
                     Dash(a-4,b+1,11,0x333037,180);
                     Dash(a-2,b,7,0x3c4033,232);
-                    Line(a,b,end,top+1,0x262d23,233);
-                    Line(a-1,b-1,end-1,top+1,0x90ac4d,243);
-                    for(int j=3;j<h;j+=3)
+                    // Drooping tips, low paired blades and one unfurling
+                    // stem. The brightest edge faces the opening overhead.
+                    for (int j=-1; j<=1; j++)
                     {
-                        int q=end+(a-end)*j/h, y0=top+j;
-                        Dash(q-4,y0,9,0x354327,215);
-                        Dash(q-4,y0-1,4,0x91b440,253);
-                        Dash(q-4,y0-2,2,0xc3d859,254);
-                        Dash(q+1,y0-2,3,0x8fa649,232);
+                        int scale=j==0 ? h : h*2/3;
+                        int lean=j==0 ? side*(reach/2) : j*reach;
+                        for (int t=0; t<=8; t++)
+                        {
+                            int r=a+lean*t/8, s=b-scale*t*(13-t)/42;
+                            int k=t is 0 or 8 ? 1 : t<3 || t>6 ? 2 : 3;
+                            Dash(r-k/2,s+1,k+1,0x222336,253);
+                            Dash(r-k/2,s,k,0x477828,249);
+                            if (t>1) Dash(r-k/2,s-1,k,t<4 ? 0x76a434 : 0xbcd83a,249);
+                            if (t==6 && j==0)
+                                Dash(r-1,s-2,2,tips ? 0xffde64 : 0xeaf269,254);
+                        }
                     }
-                    Dash(end-2,top+1,4,0x547739,227);
-                    Dash(end-2,top,3,tips ? 0xffc43c : 0xbadf64,254);
-                    Dash(end-1,top-1,2,tips ? 0xffe14e : 0xe0ee73,254);
                     if (i==0) Litter(a+6,b,4,Leaf);
                 }
             }
@@ -184,12 +189,12 @@ namespace CavesOfOoo.Rendering
         void FoldRoof()
         {
             Frond(36,0,305,221,-34,99,12,224);
-            Frond(33,548,295,349,17,96,9,228);
+            Frond(33,548,286,352,-16,83,11,207);
             Frond(722,0,494,192,-38,94,13,202);
-            Frond(853,612,672,382,26,94,13,214);
+            Frond(853,612,672,382,26,86,13,202);
             Frond(1267,122,996,137,-57,101,12,226);
-            Frond(1256,599,1033,345,15,104,11,218);
-            Frond(68,600,109,480,-6,49,8,201);
+            Frond(1256,599,1033,345,15,89,11,203);
+            Frond(68,600,83,475,-6,41,8,183);
             Frond(817,-11,833,173,-21,62,8,198);
             Frond(1190,610,1260,354,-22,70,9,216);
             Sunbreak(589,269,62,6);

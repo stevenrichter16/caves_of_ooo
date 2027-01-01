@@ -129,6 +129,80 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void EarfoldElevenSingleBodiesReceiveTheTravelersLightAndReleaseWithSight()
+        {
+            LoadFold();
+            using var paint = new Paint(world,zone);
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var map = paint.Renderer.GetComponent<Tilemap>();
+            // Paint drives a disabled bootstrap by hand. The live actor
+            // pass needs an enabled root for light, shadows and nearby cues.
+            var actors = new GameObject("Fold bodies").AddComponent<AnimatedEntityRenderer>();
+            map.layoutGrid.cellSize = new Vector3(1,1.5f,1);
+            var grid = new GameObject("Stage lighting");
+            try
+            {
+                actors.Init((_,__,___) => Color.white, map);
+                actors.SetFlatPixelMode(true);
+                actors.SetZone(zone);
+                env.SetFlatActorObserver(actors.ObserveFlatCell);
+                using var light = new RegionalAtmosphere(grid.transform) { GroveActors = actors };
+                light.Present(zone,3010,10,true);
+                paint.Step();
+                actors.CompleteFlatCellPass();
+                Assert.AreEqual(11,actors.ActiveViewCount);
+                var poses = new HashSet<Rect>();
+                for (int y=0; y<Zone.Height; y++)
+                for (int x=0; x<Zone.Width; x++)
+                {
+                    var id = EarfoldPlan.Resident(EarfoldPlan.Mark(x,y));
+                    if (id == null) continue;
+                    var owner = zone.GetCell(x,y).Objects.Single(EarfoldPlan.IsResident);
+                    var body = actors.NearbyBody(zone,owner);
+                    Assert.True(body,id);
+                    Assert.False(paint.At(x,y),id+" drawn twice");
+                    Assert.False(body.flipX,id+" faces its station");
+                    Assert.AreEqual("Hidden/CavesOfOoo/GroveBody",body.sharedMaterial.shader.name,id);
+                    Assert.AreEqual(new Vector2(8,0),body.sprite.pivot,id);
+                    Assert.True(poses.Add(body.sprite.rect),id);
+                    var feet = body.transform.parent.Find("Shadow").GetComponent<SpriteRenderer>();
+                    Assert.True(feet.enabled,id);
+                    Assert.AreNotSame(body.sharedMaterial,feet.sharedMaterial);
+                    Assert.True(world.TryGetPresentationSubjectSprite(zone,owner,x,y,out var face,out _),id);
+                    Assert.AreSame(face.texture,body.sprite.texture,id);
+                    Assert.AreEqual(face.rect,body.sprite.rect,id);
+                }
+                Assert.AreEqual(11,poses.Count);
+                var cell = zone.GetCell(37,10);
+                var artist = cell.Objects.Single(EarfoldPlan.IsResident);
+                var pose = actors.NearbyBody(zone,artist).sprite;
+                var boards = paint.DecorationAt(37,10);
+                Assert.True(boards);
+                light.Present(zone,9010,11,true);
+                var night = actors.NearbyBody(zone,artist).sharedMaterial.GetVector("_GroveLight");
+                Assert.Greater(night.x,.9f);
+                cell.IsVisible = false;
+                paint.Dirty(37,10); paint.Step(); actors.ReconcileFlatViews();
+                Assert.False(actors.NearbyBody(zone,artist));
+                Assert.AreEqual(10,actors.ActiveViewCount);
+                cell.IsVisible = true;
+                paint.Dirty(37,10); paint.Step(); actors.ReconcileFlatViews();
+                Assert.AreSame(pose,actors.NearbyBody(zone,artist).sprite);
+                Assert.AreSame(boards,paint.DecorationAt(37,10));
+                Assert.False(paint.At(37,10));
+                paint.Renderer.MarkDirty(); paint.Step(); actors.ReconcileFlatViews();
+                Assert.AreEqual(11,actors.ActiveViewCount);
+                Assert.AreSame(pose,actors.NearbyBody(zone,artist).sprite);
+            }
+            finally
+            {
+                env.SetFlatActorObserver(null);
+                Object.DestroyImmediate(actors.gameObject);
+                Object.DestroyImmediate(grid);
+            }
+        }
+
+        [Test]
         public void EarfoldAResidentBorrowsTheMatWithoutTakingItOrLeavingAPortraitOnStage()
         {
             LoadFold();

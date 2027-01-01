@@ -5,7 +5,7 @@ sampler2D _GroveRoof;
 // One visible tip per receiving square. Look up its direction at the
 // *centre* of that square. Interpolating unrelated origins across the
 // edge would paint a bar between a hanging gill and the blue footlights.
-half FoldLamp(half3 code, float2 within, float seconds, out half3 colour, out float2 delta)
+half FoldLamp(half3 code, float2 within, float2 map, float seconds, out half3 colour, out float2 delta)
 {
     float2 v = floor(float2(code.gb) * 255 + .5);
     half amber = step(128,v.x);
@@ -17,7 +17,11 @@ half FoldLamp(half3 code, float2 within, float seconds, out half3 colour, out fl
     half r = length(d);
     half reach = 1-smoothstep(1,25+12*amber,r);
     half core = 1-smoothstep(0,12+4*amber,length(delta));
-    half breath = 1+.039*sin(.86*seconds + 2*amber);
+    // Native tip position also drives the actual hanging gill. All
+    // receivers of that gill, including a moving shoulder, breathe together.
+    float2 tip = floor(map - delta + .5);
+    float phase = frac(dot(tip,float2(13,7)) / 64) * (64*.09817);
+    half breath = 1+.039*sin(.86*seconds + phase);
     return code.r * (.76*reach+.39*core) * breath;
 }
 
@@ -142,7 +146,9 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half bay = 1-smoothstep(8,79,abs(run-413));
             half cloth = 1-smoothstep(3,38,abs(run+349));
             half back = 1-smoothstep(45,197,abs(d.y+45));
-            half shafts = arch + (.77*bay+.66*cloth)*back;
+            half spring = (1-smoothstep(5,54,abs(run+552))) *
+                (1-smoothstep(39,116,abs(d.y-192)));
+            half shafts = arch + (.77*bay+.66*cloth)*back + .88*spring;
             half ribs = smoothstep(.29,.81,slit*.68+band*.32);
             half narrow = smoothstep(.57,.88,slit);
             half opening = shafts * (1-.87*cloud) * (1-.96*plate);

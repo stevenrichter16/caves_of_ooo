@@ -122,7 +122,7 @@ namespace CavesOfOoo.Core
         // beyond the cloth, never on the three-wide neighboring approaches.
         static readonly (int x, int y)[] Fringe =
         {
-            (3,4), (6,3), (10,3), (3,9), (3,16), (5,19), (4,21), (7,21),
+            (3,4), (6,3), (10,3), (3,9), (3,16), (5,19), (4,21), (6,21),
             (67,3), (72,5), (75,3), (76,6), (76,16), (74,18), (76,21),
             (69,20), (66,21), (54,21)
         };

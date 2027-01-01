@@ -43,15 +43,70 @@ namespace CavesOfOoo.Rendering
                 atlas = texture;
         }
 
+        internal static bool Applies(Zone zone) => EarfoldPlan.Built(zone)
+            && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap);
+
+        static int Likeness(Entity owner)
+        {
+            if (!EarfoldPlan.IsResident(owner) ||
+                owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } r ||
+                r.ParentEntity != owner || r.VisualID != owner.BlueprintName ||
+                !string.IsNullOrEmpty(r.VisualVariant)) return -1;
+            for (int i = 0; i < Cast.Length; i++)
+                if (EarfoldPlan.Resident(Cast[i]) == owner.BlueprintName) return i;
+            return -1;
+        }
+
         internal Tile Actor(Entity owner)
         {
-            if (!EarfoldPlan.IsResident(owner) || CombatSystem.IsDeathHandled(owner) ||
-                owner.GetStatValue("Hitpoints",0) <= 0 ||
-                owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } r ||
-                r.VisualID != owner.BlueprintName || !string.IsNullOrEmpty(r.VisualVariant)) return null;
-            for (int i = 0; i < Cast.Length; i++)
-                if (EarfoldPlan.Resident(Cast[i]) == owner.BlueprintName) return Frame(i);
-            return null;
+            int i = Likeness(owner);
+            return i < 0 || CombatSystem.IsDeathHandled(owner) || owner.GetStatValue("Hitpoints",0) <= 0
+                ? null : Frame(i);
+        }
+
+        // Active bodies use the forest's lit actor pass. The same drawing
+        // remains available to the static renderer, Look and Examine. The
+        // pass owns only the bottom-pivoted slices, never the shared sheet.
+        internal sealed class Bodies : IDisposable
+        {
+            readonly Texture2D sheet = Resources.Load<Texture2D>(Resource);
+            readonly EntityVisualAsset[] assets = new EntityVisualAsset[Cast.Length];
+            readonly Sprite[] poses = new Sprite[Cast.Length];
+
+            internal EntityVisualAsset For(Entity owner)
+            {
+                int i = Likeness(owner);
+                if (i < 0 || !sheet || sheet.width != Columns*16 || sheet.height < 24) return null;
+                if (assets[i] != null) return assets[i];
+                var frame = poses[i] = Sprite.Create(sheet,new Rect(16*i,sheet.height-24,16,24),
+                    new Vector2(.5f,0),16,0,SpriteMeshType.FullRect);
+                frame.name = owner.BlueprintName;
+                frame.hideFlags = HideFlags.HideAndDontSave;
+                var definition = new EntityVisualDefinition
+                {
+                    ID = "live16x24.motion." + frame.name, Blueprints = new[] { frame.name },
+                    FrameWidth = 16, FrameHeight = 24, PixelsPerUnit = 16, PivotX = .5f,
+                    IdleFrames = 1, WalkFrames = 2, AttackFrames = 2, HurtFrames = 2, CastFrames = 0,
+                    MoveDuration = .10f, AttackDuration = .16f, HurtDuration = .14f
+                };
+                // The seated, writing and carrying poses hold still. Existing
+                // movement and reactions may displace the entire drawing.
+                return assets[i] = new EntityVisualAsset(definition,frame,frame,frame,frame,frame);
+            }
+
+            public void Dispose()
+            {
+                foreach (var pose in poses) if (pose) PeatWorksPalette.Release(pose);
+            }
+        }
+
+        internal static bool ReceivesContact(Zone zone, int x, int y, Entity actor)
+        {
+            var cell = zone.GetCell(x,y);
+            if (cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground } ||
+                zone.TileState.Get(x,y) is { IsEmpty:false }) return false;
+            var top = cell.GetTopVisibleObject();
+            return top == actor || top?.BlueprintName is "Grass" or "EarfoldFloor";
         }
 
         internal static bool CrownAt(int x, int y) =>

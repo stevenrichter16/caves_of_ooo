@@ -73,25 +73,27 @@ export function spring(mode=0){
     if(mode!==1) {
         // The effect in RegionalAtmosphere.Rill runs down the break
         // in the bright edge, then opens a single ring inside the lip.
-        p.disc(23,38,7,4,0x0a2732);p.disc(23,39,6,3,0x104557);
-        p.box(19,40,8,1,0x246379);
-        p.box(21,26,6,10,0x183744);
-        p.box(22,26,4,11,0x1c6578);
-        p.box(22,27,1,9,0x5dbcc2);
-        p.box(23,27,1,5,0x2a99a7);
-        p.box(25,30,1,7,0x429599);
-        p.box(25,27,1,2,0x72bbae);
-        p.box(21,37,6,1,0x318595);
-        p.box(21,38,3,1,0x68c0c6);
-        p.box(23,37,2,1,0x9adace);
-        p.box(26,38,2,1,0x54a3ad);
-        p.box(18,39,2,1,0x387c85);
-        p.box(23,41,4,1,0x3b868a);
-        p.dot(22,28,0xbceacc);p.dot(24,36,0x94d6d3);
+        p.disc(23,38,7,4,0x091e2e);p.disc(23,39,6,3,0x0a4154);
+        p.box(19,40,9,1,0x15728b);
+        p.box(21,26,6,11,0x103649);
+        p.box(22,26,4,11,0x158294);
+        p.box(22,27,2,10,0x7ddadc);
+        p.box(22,28,1,6,0xd6fff2);
+        p.box(23,31,1,4,0x41b5c6);
+        p.box(25,30,1,7,0x5db6c5);
+        p.box(25,27,1,2,0x91f3e1);
+        p.box(20,37,8,2,0x3eb4bf);
+        p.box(21,38,6,1,0x99e8d8);
+        p.box(22,37,4,1,0xe8ffef);
+        p.dot(21,36,0x8cdaec); p.dot(27,36,0xbaf0eb);
+        p.box(18,39,3,1,0x7ec8c3);
+        p.box(26,39,3,1,0x54a3ae);
+        p.box(23,41,4,1,0x61b3bf);
+        p.dot(23,29,0xeaffed);p.dot(24,36,0xb7fbed);
     } else {
-        p.line(20,39,23,38,cobble[1]);
-        p.box(25,40,3,1,cobble[2]);
-        p.dot(26,39,cobble[3]);
+        stone(21,40,3,2);stone(26,41,2,2);
+        p.box(20,38,3,1,0xcf9963); p.dot(21,38,0xecc485);
+        p.box(25,39,2,1,0xae7b4e);
     }
     if(mode===2)for(let y=0;y<p.h;y++)for(let x=0;x<p.w;x++){
         const c=p.get(x,y);if(c<0)continue;

@@ -203,7 +203,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 if (fold && exposure.r >= .5/255)
                 {
                     float2 delta;
-                    half bloom = FoldLamp(exposure,local,_Seconds,glow,delta)*poolEdge(cell,local);
+                    half bloom = FoldLamp(exposure,local,p-_Air.w,_Seconds,glow,delta)*poolEdge(cell,local);
                     spill = bloom*(.022+.081*night+.013*wet)*(.85+.21*lace);
                     shade *= 1-.73*bloom;
                 }

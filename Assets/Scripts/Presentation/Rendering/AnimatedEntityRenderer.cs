@@ -1033,6 +1033,7 @@ namespace CavesOfOoo.Rendering
             _openingChop?.Dispose();
             _peatFigures?.Dispose();
             _garland?.Dispose();
+            _earfoldBodies?.Dispose();
             _peatFigures = null;
             _walkingBlink?.Dispose();
             _flatMotionCatalog?.Dispose();

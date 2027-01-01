@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         private const float ContactShadowOpacity = .18f;
         private static readonly Vector3 ContactShadowOffset = new Vector3(1f / 16f, 2f / 16f, 0f);
 
-        /// <summary>Contact on disclosed raised terrain, steps and ordinary Sill ground.</summary>
+        /// <summary>Contact on disclosed raised terrain, steps, the Sill and Earfold.</summary>
         public bool FlatContactShadowEnabled
         {
             get => _flatContactShadowEnabled;
@@ -47,7 +47,9 @@ namespace CavesOfOoo.Rendering
             // creature still needs one final scale reset when it lands.
             bool bounding = view.IsMoving && view.Stride.Bounds;
             bool player = view.Entity?.BlueprintName == "Player" && view.Entity.HasTag("Player");
-            if (!bounding && !player && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
+            bool fold = _zone?.ZoneID == EarfoldPlan.ZoneID && (player || EarfoldPlan.IsResident(view.Entity))
+                && FlatPixelEarfoldCatalog.Applies(_zone);
+            if (!bounding && !player && !fold && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
                 || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return false;
@@ -74,7 +76,7 @@ namespace CavesOfOoo.Rendering
                 if (!shadow.localScale.Equals(scale)) shadow.localScale = scale;
                 view.ShadowStretched = bounding;
             }
-            if ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone)) return false;
+            if (!fold && ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone))) return false;
             if (validatedCell != null
                 ? validatedCell.X != view.CellX || validatedCell.Y != view.CellY
                 : !TryFlatOwnerAt(view.Entity, view.CellX, view.CellY, false, out _)) return false;
@@ -92,7 +94,9 @@ namespace CavesOfOoo.Rendering
             if (min.x > max.x || min.y > max.y || max.x - min.x > 1 || max.y - min.y > 1) return false;
             for (int y = min.y; y <= max.y; y++)
                 for (int x = min.x; x <= max.x; x++)
-                    if (!FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity)) return false;
+                    if (!(fold
+                        ? FlatPixelEarfoldCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
+                        : FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity))) return false;
             return true;
         }
     }

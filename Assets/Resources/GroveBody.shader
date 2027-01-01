@@ -77,10 +77,11 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half top = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+up).a;
                 half left = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv-across).a;
                 half right = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+across).a;
-                // The catalog's 4x16 body and 4x4 cast grids pack frames
-                // edge-to-edge. An adjacent pose must not erase a highlight.
+                // The body, cast and Earfold sheets pack frames edge-to-edge.
+                // An adjacent pose must not erase a highlight.
                 float2 sheet = _MainTex_TexelSize.zw;
-                if (sheet.x == 64 && (sheet.y == 384 || sheet.y == 96))
+                if ((sheet.x == 64 && (sheet.y == 384 || sheet.y == 96)) ||
+                    (_GroveRoom.w == 3 && _GroveRoom.z == 3 && sheet.x == 512))
                 {
                     float2 at = floor(frac(i.uv*sheet/float2(16,24))*float2(16,24));
                     float column = across.x < 0 ? 15-at.x : at.x;
@@ -107,7 +108,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 {
                     half3 tint;
                     float2 delta;
-                    half pool = FoldLamp(local.rgb,frac(tile)-.5,_Seconds,tint,delta);
+                    half pool = FoldLamp(local.rgb,frac(tile)-.5,p-_Seed,_Seconds,tint,delta);
                     half edge = lerp(right,left,smoothstep(-4,4,delta.x));
                     edge = max(edge,top*smoothstep(-1,6,delta.y));
                     bounce += tint*pool*(.087+.17*night)*(.67*edge+.35*pigment);

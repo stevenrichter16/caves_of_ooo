@@ -213,6 +213,14 @@ export function bed(style) {
     const plum=[0x23162d,0x301e32,0x602843,0x843552,0xb05960,0xe58b79,0xfcd494];
     const quilt=[dye,sage,wood,plum][style], face=style%2===0;
     recess(p,14,!face);
+    // Short fluted jambs join the living arch above the pillow. The
+    // dark space is no taller than a folded blanket.
+    for(let x=0;x<32;x++){
+        const side=Math.min(x,31-x);
+        const height=side<5?12-side*2:3;
+        p.box(x,0,1,height,side<4?[0x55233b,0x874140,0x431b32,0x2c162b][side]:0x130d19);
+        if(side===1)p.box(x,2,1,4,0xa55240);
+    }
     // Small turned legs with open floor between them, a tall head at
     // the pillow only. Keep the near rail mostly hidden under linen.
     const here=x=>face?x:31-x;
@@ -241,6 +249,7 @@ export function bed(style) {
         if(j>0&&j<10)p.box(here(x),t+1,1,b-t-3,cloth[6]);
     }
     run(7,5,4,cloth[7]);run(7,6,3,cloth[7]);run(6,11,6,cloth[3]);
+    run(5,7,2,cloth[5]);run(5,8,1,cloth[5]);run(10,10,3,cloth[5]);
     p.dot(here(5),6,cloth[4]);p.dot(here(12),9,cloth[5]);
     // A duvet falls over the long edge. Weight and fold locations
     // change with the bed, in addition to the dyes in the cloth.

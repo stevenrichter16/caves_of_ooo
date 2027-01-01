@@ -13,6 +13,7 @@ namespace CavesOfOoo.Rendering
         private FlatPixelActorMotionCatalog _flatMotionCatalog;
         private PeatWorksFigures _peatFigures;
         private OpenGarlandArt _garland;
+        private FlatPixelEarfoldCatalog.Bodies _earfoldBodies;
         private FlatPixelPatchbearerMotionCatalog _flatPatchbearerMotionCatalog;
         private Material _flatMaterial, _groveBodyMaterial;
         private bool _groveLit;
@@ -298,6 +299,13 @@ namespace CavesOfOoo.Rendering
                     asset = _peatFigures.Traveler;
                 }
                 return true;
+            }
+            if (_zone?.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.IsResident(owner)
+                && FlatPixelEarfoldCatalog.Applies(_zone))
+            {
+                _earfoldBodies ??= new FlatPixelEarfoldCatalog.Bodies();
+                asset = _earfoldBodies.For(owner);
+                return asset != null;
             }
             if (OpenGarlandArt.Member(owner))
             {
@@ -651,6 +659,12 @@ namespace CavesOfOoo.Rendering
         private static void SetFlatFacing(EntityView view)
         {
             if (!view.Flat) return;
+            // Hands, tools and the seated patron face their own stations.
+            if (EarfoldPlan.IsResident(view.Entity))
+            {
+                if (view.Body.flipX) view.Body.flipX = false;
+                return;
+            }
             // All four authored canonical poses face East. North/south retain
             // their last horizontal orientation, without invented direction rows.
             if (view.Facing == EntityVisualFacing.West && !view.Body.flipX) view.Body.flipX = true;
