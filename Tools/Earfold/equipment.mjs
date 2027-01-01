@@ -1,0 +1,286 @@
+// Each piece is drawn once at physical size. Adjacent owners share a
+// silhouette but keep independent footprints, sorting and visibility.
+import {Sheet} from './ink.mjs';
+import {wood,cloth,dye,edge,plank,post} from './theatre.mjs';
+const {round,sin,PI}=Math;
+const clay=[0x321727,0x4b2131,0x753235,0x9b4335,0xc25e37,0xe6873d,0xffb350,0xffde8e];
+
+export function rug(i) {
+    const p=new Sheet(16,24);
+    p.box(0,10,16,12,edge);
+    for(let x=1;x<15;x++) {
+        p.box(x,11,1,10,dye[(i+x)%5===2?5:3]);
+        if(x===2||x===13||x===7)p.box(x,11,1,10,cloth[4]);
+        if((i+x)%2===0)p.dot(x,22,cloth[3]);
+    }
+    p.box(2,19,12,1,cloth[2]);
+    return p;
+}
+
+// Three graded drums to the west of the maker. The hoop being lashed
+// to the east still shows all the way through to the moss.
+export function hoops() {
+    const p=new Sheet(48,24);
+    for(let [x,y,r] of [[9,10,9],[26,12,7],[40,13,5]]) {
+        p.disc(x,21,r,1.77,edge,95);
+        for(let t of [-1,1]) {
+            const foot=x+round(t*r*.6);
+            for(let n=-1;n<=1;n++)
+                p.line(foot-t*2+n,y+2,foot+n,22,edge);
+            p.line(foot-t*2,y+2,foot,21,wood[4]);
+        }
+        p.disc(x,y,r+.67,r+.8,edge);
+        p.disc(x,y,r-.33,r-.34,wood[5]);
+        p.disc(x,y,r-1.15,r-1.09,wood[0]);
+        p.disc(x,y,r-2.1,r-1.88,cloth[4]);
+        p.disc(x,y,r-2.9,r-2.75,cloth[5]);
+        p.disc(x-1,y-1,r-3.7,r-3.9,cloth[6]);
+        for(let i=0;i<8;i++) {
+            let a=PI*(i+.43)/4;
+            const u=x+round((r-.75)*Math.cos(a)),v=y+round((r-.65)*sin(a));
+            p.dot(u,v+1,wood[1]);p.dot(u,v,wood[i>3?7:6]);
+        }
+    }
+    return p;
+}
+export function frame() {
+    const p=new Sheet(32,24);
+    for(let u of [3,22])post(p,u,9,14);
+    plank(p,0,12,31,6);
+    for(let y of [8,3]) {
+        p.disc(15,y,13,4,edge);
+        p.disc(15,y,12,3.15,wood[5]);
+        p.disc(15,y,10,2.11,wood[1]);
+        if(y===3)p.disc(15,y,9,1.55,-1);
+        for(let u of [4,8,13,18,23,26]) {
+            let j=y+round(3*Math.sin(PI*(u-3)/24));
+            p.box(u,j,1,6,cloth[4]);
+            p.dot(u,j,cloth[6]);
+        }
+    }
+    plank(p,1,9,9,9,3,cloth);
+    p.box(2,10,6,2,cloth[6]);
+    p.box(3,12,1,5,cloth[4]);
+    return p;
+}
+
+function bundle(p,x,y,w,t=cloth) {
+    p.box(x,y+1,w,4,edge);
+    p.box(x+1,y,w-2,6,edge);
+    p.box(x+1,y+1,w-2,3,t[4]);
+    p.box(x+2,y+1,w-4,2,t[5]);
+    p.box(x+3,y+1,w-7,1,t[6]);
+    p.box(x+w-4,y+2,3,2,t[3]);
+    p.line(x+2,y+4,x+w-4,y+4,t[3]);
+    p.dot(x+w-3,y+3,t[5]);
+}
+function tie(p,x,y,h) {
+    p.box(x-1,y,3,h,wood[1]);
+    p.box(x,y,1,h,wood[5]);
+    for(let i=0;i<h;i+=3)p.dot(x,y+i,wood[6]);
+}
+function basket(p,x,y,w,h) {
+    p.box(x,y,w,h-2,edge);p.box(x+1,y+1,w-2,h-1,edge);
+    p.box(x+1,y+1,w-2,h-4,wood[4]);
+    for(let i=1;i<w-1;i++){
+        p.box(x+i,y+2,1,h-4,wood[i%3===0?2:i>w*.6?3:5]);
+        p.dot(x+i,y,wood[1]);p.dot(x+i,y+1,wood[6]);
+    }
+    for(let v=4;v<h-1;v+=3) {
+        p.box(x+1,y+v,w-2,1,wood[2]);p.box(x+2,y+v-1,w-6,1,wood[5]);
+    }
+}
+function bowl(p,x,y,w,t=clay) {
+    let u=x+Math.floor(w/2);
+    p.box(x,y,w,3,edge);p.box(x+1,y+1,w-2,4,edge);
+    p.box(x+2,y+5,w-4,1,edge);
+    p.box(x+2,y+2,w-4,3,t[3]);
+    p.box(x+1,y+2,w-2,1,t[5]);p.dot(x+2,y+3,t[5]);
+    p.box(x+1,y+1,w-2,1,t[6]);p.box(x+2,y,w-4,1,t[3]);
+    p.box(u-1,y+1,3,1,t[7]);
+}
+export function propBench() {
+    const p=new Sheet(48,24);
+    post(p,2,13,10);post(p,40,13,10);
+    plank(p,0,9,48,8,4);
+    p.box(1,14,46,1,wood[3]);
+    // Rolled backcloth, padded forms and the heads of the beaters.
+    bundle(p,3,7,16,dye);bundle(p,5,3,15);
+    tie(p,9,3,9);
+    bowl(p,20,8,10,wood);
+    for(let x=22;x<29;x+=3) {
+        p.line(25,10,x,3,wood[1]);p.disc(x,3,1.25,1.5,cloth[4]);
+        p.dot(x,2,cloth[6]);
+    }
+    basket(p,31,5,12,9);p.box(33,4,8,2,dye[3]);
+    return p;
+}
+
+export function wash(screen) {
+    const p=new Sheet(32,24);
+    post(p,0,1,22,4); post(p,28,0,23,4);
+    for(let x=3;x<=28;x++) {
+        let t=(x-3)/25, bend=round((screen?2:4)*sin(t*PI));
+        let y=3+bend;
+        p.dot(x,y-1,edge);p.dot(x,y,wood[5]);
+        if(!screen && [4,12,13,22,27].includes(x))continue;
+        const scale=screen?cloth:x>=14&&x<22?dye:cloth;
+        const h=(screen?14:x<12?12:x<22?8:10)+round(.48*sin(x));
+        const shade=round(4.1+.85*sin(x*1.1)+.56*sin(x*.4));
+        p.box(x,y+1,1,h,scale[shade]);
+        p.box(x,y+1,1,2,scale[6]);
+        p.dot(x,y+h+1,edge);p.dot(x,y+h-1,scale[3]);
+        if((x+1)%5===0)p.box(x,y-1,1,3,wood[2]);
+    }
+    if(screen) {
+        p.box(7,11,8,6,dye[2]);p.box(8,12,6,4,dye[4]);
+        p.box(21,6,5,5,cloth[3]);p.box(22,7,3,3,cloth[6]);
+        p.box(17,7,1,12,cloth[2]);
+        for(let x of [7,10,13])p.dot(x,11,cloth[6]);
+        p.line(5,9,5,16,cloth[3]);
+    }
+    return p;
+}
+
+export function bed(style) {
+    const p=new Sheet(32,24);
+    const quilt=style===1?cloth:dye;
+    post(p,0,5,18,4);post(p,27,6,17,4);
+    plank(p,1,5,30,15,2);
+    plank(p,3,4,26,12,4,cloth);
+    p.box(5,6,22,8,cloth[5]);
+    // A pillow sits proud. Quilts wrap around the front rail.
+    const face=style%2===0;
+    const start=face?13:4;
+    const pillow=face?3:18;
+    bundle(p,pillow,7,10);
+    p.box(start,5,15,13,edge);
+    p.box(start+1,6,13,11,quilt[3]);
+    p.box(start+1,6,13,7,quilt[4]);
+    p.box(start+2,6,11,1,quilt[5]);
+    p.box(start+1,12,13,1,quilt[5]);
+    for(let x of [start+3,start+11]){
+        p.box(x,6,1,11,face?cloth[5]:dye[3]);
+        p.dot(x,12,cloth[6]);p.dot(x,15,cloth[2]);
+    }
+    p.box(2,19,27,1,wood[4]);
+    if(style===2)bundle(p,6,3,14,dye);
+    else {
+        for(let i=5;i<26;i++)p.box(i,20,1,3,i%4?dye[2]:cloth[3]);
+    }
+    return p;
+}
+
+export function shelves(style) {
+    const p=new Sheet(16,24);
+    p.box(1,2,14,18,wood[0]);
+    post(p,0,0,23,4);post(p,12,0,23,4);
+    for(let y of [2,10,18]) {
+        p.box(1,y,14,3,edge);p.box(1,y,14,1,wood[5]);
+        p.box(1,y+1,14,1,wood[2]);
+    }
+    bundle(p,3,5,10,style%2===0?cloth:dye);
+    if(style>1)bundle(p,3,13,10,cloth);
+    else bowl(p,3,13,10);
+    return p;
+}
+export function loads() {
+    const p=new Sheet(48,24);
+    for(let x of [1,26]) {
+        p.disc(x+10,21,10,2,edge,90);
+        bundle(p,x,16,20);bundle(p,x,12,21);bundle(p,x+2,8,17);
+        for(let u of [x+5,x+15]) {
+            tie(p,u,9,13); p.line(u,9,x+10,5,wood[1]);
+            p.line(u-1,9,x+9,5,wood[6]);
+        }
+    }
+    for(let x=0;x<48;x++) {
+        const y=4-round(2*sin(PI*x/47));
+        p.box(x,y-1,1,4,edge);p.dot(x,y,wood[6]);p.dot(x,y+1,wood[3]);
+    }
+    for(let x of [10,35])tie(p,x,1,6);
+    return p;
+}
+
+export function desk() {
+    const p=new Sheet(32,24);
+    post(p,1,7,16);post(p,26,7,16);
+    plank(p,0,6,32,11,4);
+    p.box(2,14,27,1,wood[3]);
+    p.box(5,15,21,1,wood[2]);
+    p.line(4,22,9,17,wood[2]);p.line(27,22,22,17,wood[2]);
+    // Two plain leaves. Neither a mark nor an icon on the pages.
+    bundle(p,2,5,12);bundle(p,3,2,12);
+    p.box(10,9,14,6,cloth[2]);
+    p.box(12,8,11,6,cloth[5]);
+    p.box(13,8,10,5,cloth[6]);
+    p.box(16,13,8,1,cloth[7]);
+    p.box(7,15,6,5,dye[3]);p.box(8,15,1,5,cloth[4]);
+    p.disc(26,8,4,4,edge);p.disc(26,8,3,3,0x45233e);
+    p.box(23,4,7,3,edge);p.box(24,5,5,1,0xa15d69);
+    p.box(25,5,3,1,0x21112b);p.box(24,8,2,1,0xae5964);
+    p.line(25,5,22,1,wood[6]);
+    return p;
+}
+
+export function awning() {
+    const p=new Sheet(64,24);
+    post(p,1,3,21);
+    post(p,58,3,21);
+    for(let y=0;y<14;y++) {
+        const shoulder=y<2?8:Math.max(0,7-Math.floor(y/1.4));
+        const span=64-2*shoulder;
+        for(let x=shoulder;x<64-shoulder;x++) {
+            const u=(x-shoulder)*9/span;
+            const pigment=Math.floor(u)%2?cloth:dye;
+            let value=4;
+            if(y<=1 || x===shoulder||x===63-shoulder)value=y===1?6:0;
+            else if(u%1<.23||y===10)value=5;
+            else if(y>10)value=2;
+            else if(u%1>.86)value=3;
+            p.dot(x,y,value===0?edge:pigment[value]);
+        }
+    }
+    // Scallops fall over the straight beam, hung onions below.
+    p.box(2,13,60,3,edge);
+    for(let i=0;i<9;i++) {
+        const pigment=i%2?cloth:dye;
+        let x=7*i;
+        p.box(x,11,7,4,pigment[3]);
+        p.box(x+1,12,5,4,pigment[4]);
+        p.box(x,15,7,2,edge);
+        p.box(x+1,15,5,1,pigment[3]);p.box(x+2,14,3,1,pigment[4]);
+    }
+    for(let x of [8,14,42,48,54]){
+        let y=x===14||x===48?21:19;
+        p.box(x,16,1,y-15,wood[4]);
+        p.disc(x,y,2.37,2.55,edge);
+        p.disc(x,y,1.8,2.09,clay[4]);
+        p.box(x-1,y-1,2,3,clay[5]);
+        p.box(x-1,y-1,1,2,clay[7]);
+        p.dot(x+1,y+1,clay[3]);
+    }
+    return p;
+}
+
+export function counter(left) {
+    const p=new Sheet(32,24);
+    post(p,left?17:26,-4,26);
+    for(let x of [1,25])post(p,x,10,13,5);
+    plank(p,0,8,32,10,4);p.box(2,12,28,1,wood[5]);
+    if(left){
+        basket(p,0,10,13,13);
+        for(let x of [3,6,9]) {
+            p.disc(x,9,2,2,clay[5]);p.dot(x-1,8,clay[7]);
+            p.line(x,7,x-1,5,0x9da444);
+        }
+        bowl(p,13,6,11);bowl(p,23,9,9,cloth);
+        bowl(p,13,4,11);
+        p.box(17,15,7,6,dye[3]);p.box(18,15,1,6,cloth[5]);p.box(22,15,1,6,cloth[5]);
+    } else {
+        bowl(p,0,8,12);bowl(p,1,6,11);bowl(p,12,4,10);
+        bowl(p,19,9,12,wood);bowl(p,8,10,10,cloth);
+        basket(p,17,15,10,8);
+    }
+    return p;
+}

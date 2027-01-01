@@ -1,0 +1,324 @@
+// A continuous whorl. Coordinates are in gameplay cells, with y downward.
+// All the folds share an undercroft. Individual ribs converge like a fan
+// from the rolled lip to one root. Only the back of a cap can rise beyond
+// an occupied cell. Its narrow light edge stays above the solid footprint.
+import {Sheet} from './ink.mjs';
+import {mark} from './plan.mjs';
+
+const {round, floor, ceil, sin, abs, min, max, sqrt, PI}=Math;
+const clamp=(x,a,b)=>max(a,min(b,x));
+const mix=(a,b,r)=>a+(b-a)*r;
+const black=0x130d19;
+const cellar=[0x211223,0x31192d,0x43203a,0x53283e,0x643147,0x7e4050];
+const top=[0x201125,0x321631,0x4c1e43,0x692955,0x88305e,0xb74269,0xe46672,0xf99273];
+const pleat=[0x190f20,0x30172c,0x43213a,0x5b2943,0x74364c,0x91493f,0xb9653e,0xdb873e,0xffb34c];
+const rim=[0x572237,0x8b3643,0xb65443,0xe37648,0xff9a54,0xffbb66,0xffdc83];
+const tone=(list,v)=>list[clamp(round(v),0,list.length-1)];
+function salt(x,y=0,b=0) {
+    let n=Math.imul(x,162109)^Math.imul(y,725479)^Math.imul(b,997);
+    n=Math.imul(n^(n>>>16),-1640531527);
+    return ((n^(n>>>11))>>>0)/4294967296;
+}
+function under(x,y){
+    return mark(floor(x/16),floor(y/24))==='#';
+}
+const span=(x,y)=>under(x,y)||mark(floor(x/16),floor(y/24))==='.' && under(x,y+12);
+const capHeight=(a,b,x,peak)=>{
+    const t=clamp((x-a)/(b-a),0,1);
+    if(t<peak)return 1-sqrt(1-((peak-t)/peak)**2);
+    return 1-sqrt(1-((t-peak)/(1-peak))**2);
+};
+
+// west, east, left end, crest, right end, root, light, displacement, crest fraction
+const fans=[
+    // North rim and recesses above the beds. The high gill in the west
+    // has a long quiet answering fold over the blanket racks.
+    [20.5,26.7,4.49,3.39,3.61,4.94,.38,-.09],
+    [24.2,29,3.90,3.33,3.69,4.23,.69,.05,.60],
+    [27.4,35.1,3.76,3.20,3.88,4.31,.3,.04,.49],
+    [37.6,43.8,3.80,3.25,3.67,4.09,.26,.11,.6],
+    [31.5,41.3,3.73,3.03,3.76,5.02,1,.01,.485],
+    [42.6,49.3,3.60,3.24,3.76,4.23,.62,-.06,.39],
+    [47.5,53.1,3.75,3.31,4.20,4.12,.21,.11,.62],
+    [50.2,55,3.66,3.54,4.76,5.31,.67,.12,.4],
+    [54.0,61.2,4.66,4.14,5.10,5.16,.42,.06,.44],
+    [58.5,63.5,4.36,4.84,5.84,6.05,.28,-.12,.60],
+    [61.9,66.4,5.68,5.20,6.39,6.28,.84,.04,.4],
+    [64.5,70.4,5.96,6.10,7.52,7.31,.34,.06,.52],
+    [67.4,72.3,6.77,6.83,8.54,8.2,.71,.12,.42],
+    [69.8,74.96,7.94,8.24,9.72,9.94,.39,.06,.45],
+    [72.2,74.94,9.63,9.24,9.77,9.94,.22,-.08,.34],
+    // North-west workshop and laundry. Smaller brackets step down
+    // the inside of a single tall trunk instead of a row of pillars.
+    [14.6,21.6,5.23,4.17,4.53,5.13,.58,-.03,.61],
+    [18.6,24.4,4.67,4.07,3.72,5.03,.48,-.13,.51],
+    [11.7,17.8,6.22,5.18,4.84,6.38,.41,-.12,.58],
+    [8.3,13.9,7.59,6.22,5.67,7.69,.83,-.16,.49],
+    [6.7,11.3,8.5,7.32,7.46,8.80,.31,-.08,.54],
+    [5.1,9.26,9.97,8.52,8.79,10.2,.51,.0,.62],
+    [5.05,7.98,11.49,9.63,9.83,12.34,.31,-.11,.53],
+    [4.98,8.01,12.38,11.25,12.21,13.61,.79,.07],
+    [4.98,7.37,13.95,12.99,13.77,15.49,.32,.06],
+    [5.05,8.94,14.95,14.83,15.75,16.87,.35,.12,.43],
+    [6.08,10.15,15.71,15.80,16.94,18.13,.39,.1,.40],
+    // Copy desk and the south cut.
+    [7.34,11.4,16.74,16.99,17.96,18.51,.62,.1,.41],
+    [8.89,13.35,18.58,17.91,18.72,19.43,.87,.13],
+    [11.82,15.72,19.54,19.11,19.89,20.67,.36,-.06],
+    [13.6,18.6,20.12,20.15,21.75,21.20,.56,.08,.43],
+    [16.9,21.67,21.77,21.25,21.78,22.23,.31,.11,.55],
+    [20.17,26.02,21.67,21.10,21.68,22.38,.79,-.12,.56],
+    [24.8,30,21.63,21.21,21.85,22.3,.45,.05,.32],
+    // Southeast, folding away above the awning into a narrow tongue.
+    [39,43.15,21.75,21.16,21.46,22.18,.84,-.10,.43],
+    [41.34,47.53,21.64,21.26,20.82,22.34,.26,-.09],
+    [45.82,51.23,21.75,20.37,20.61,22.22,.49,-.06],
+    [49.2,55.2,20.73,20.14,19.79,21.34,.45,.06],
+    [52.9,59.1,20.54,19.28,18.92,20.29,.72,-.04],
+    [56.5,62.9,19.27,18.14,18.27,19.29,.54,-.1,.54],
+    [60.6,65.75,18.42,17.39,16.69,18.41,.41,-.04],
+    [63.25,69.17,17.46,16.25,16.08,17.31,.79,-.11],
+    [66.9,72.5,15.89,15.10,14.65,16.31,.38,-.09],
+    [69.81,74.99,14.66,14.31,14.70,15.26,.25,-.05,.37],
+    // Back of the stage and the lit west gill.
+    [22.75,27.4,10.84,9.49,9.64,11.34,.51,-.14,.59],
+    [26.30,31.3,9.84,8.69,8.64,10.31,.54,-.08],
+    [29.3,35.65,8.72,8.25,8.65,9.25,.31,.01,.54],
+    [33.14,40.3,8.78,8.11,8.65,9.36,.32,.02,.45],
+    [43.3,49.11,8.60,8.83,9.77,10.14,.31,.08,.54],
+    [38.4,46.92,8.76,8.11,9.32,10.17,.82,-.01,.48],
+    [47.9,51.67,9.81,10.04,11.42,11.98,.54,.07,.38],
+    [50.1,53.74,11.69,11.15,12.63,12.9,.43,.15],
+    [52.1,55.1,12.19,12.11,13.32,14.57,.66,.04],
+    [52.35,55.1,14.38,13.36,14.10,15.25,.29,-.07],
+    [50.9,54.96,15.27,14.31,14.73,15.49,.62,-.07],
+    [47.84,52.86,16.14,15.24,14.81,16.93,.68,-.06],
+    [42.84,48.57,16.93,16.18,15.75,17.36,.40,.08],
+    [34.5,39.9,16.62,16.37,17.77,17.91,.46,.09,.33],
+    [36.92,44.20,16.87,16.18,16.81,18.25,.87,.04],
+    [32.96,35.36,15.71,15.31,16.36,16.72,.54,.06],
+    [20.59,24.85,11.68,10.34,10.07,11.42,.41,-.12],
+    [18.48,22.34,12.26,11.17,10.83,13.2,.4,-.05],
+    [17.02,21.13,13.81,12.21,12.32,14.38,1,.00,.55],
+    [16.99,19.76,14.65,14.00,14.83,15.15,.61,.17],
+    [18.71,22.13,15.14,15.09,15.7,16.67,.3,.1,.37],
+    [20.66,24.1,16.67,16.09,16.82,17.27,.49,.09],
+    [22.86,24.98,17.56,17.18,17.79,18.36,.4,-.10],
+];
+
+// Each lobe is a separate carving. Ratios choose the shape, not a scale
+// applied to a texture. Ridge widths and the contour always stay in pixels.
+function carve(p,row,i,mode) {
+    let [a,b,L,C,R,B,heat,shear=0,peak=.5]=row;
+    if(heat<.6)heat*=.66;
+    C+=.095;
+    a=round(a*16); b=round(b*16)-1;
+    L*=24; C*=24; R*=24; B*=24;
+    const w=b-a, mid=peak+shear, cx=a+mid*w;
+    let v=[];
+    for(let x=a;x<=b;x++) {
+        const t=(x-a)/w, rise=capHeight(a,b,x,peak);
+        const swell=sin(PI*t);
+        const edge=mix(C,t<peak?L:R,rise*.52+(t<peak?(peak-t)/peak:(t-peak)/(1-peak))**1.92*.48);
+        const lip=round(edge+1.04*sin(t*10+i*5)*swell+.58*sin(x*.38+i));
+        const height=(8.2+min(7,w*.07))*powSwell(swell);
+        const cap=round(lip-height+sin(t*8+i)*swell*1.6);
+        v.push({lip,cap,t,swell,edge});
+    }
+    function powSwell(t){return .25+.75*max(0,t)**.58}
+    // A few fluted shafts extend right up the underside. The outer few
+    // turn back into shadow while the middle two catch the light.
+    const n=max(4,round(w/8.75));
+    const foot=clamp(mid,.25,.75);
+    const stem=round(a+foot*w);
+    const light=clamp(heat*1.3-.28,0,1);
+    function front(u,r) {
+        // Ribs spring nearly vertically, then sweep back under the rim.
+        const end=stem+(u-w*foot)*(.23-.14*heat);
+        const bottom=B+1.4*sin((a+u)*.23+i);
+        const t=1-r;
+        let x=round(end+(a+u-end)*t**(1.9+.36*heat));
+        let y=round(mix(bottom,v[u].lip-2,t));
+        return [x,y];
+    }
+    function strip(left,right,bias,width,level,ambient) {
+        let thickness=right-left;
+        for(let k=72;k>=0;k--) {
+            let r=k/72;
+            const start=min(w,round(left+thickness*bias)),stop=min(w,round(left+thickness*(bias+width)));
+            let [x,y]=front(start,r), [X,Y]=front(stop,r);
+            const glow=cosine(r-.23);
+            const shadow=clamp((.25-r)*12,0,1.8);
+            const strength=level*(1-r*.21-r*r*.46);
+            const color=mode===1?tone(pleat,2+3*heat):
+                tone(pleat,clamp(strength+ambient+glow*.62-shadow,0,8));
+            p.line(x,y,X,Y,color);
+            p.line(x,y-1,X,Y-1,color);
+        }
+    }
+    function cosine(x){return Math.cos(PI*x)}
+    for(let j=0;j<n;j++) {
+        const x0=round(j*w/n),x1=round((j+1)*w/n);
+        const local=.64+.6*salt(i,j,3);
+        const flare=.25+.75*sin(PI*(j+.5)/n);
+        const gleam=local*flare;
+        const ambient=.05+heat*.9;
+        const glow=gleam*(1.95+light*2.72);
+        strip(x0,x1,0,1,.1,.02);
+        strip(x0,x1,.03,.79,1.12+glow*.41,ambient*.5);
+        strip(x0,x1,.18,.40,.67+glow*.72,ambient);
+        strip(x0,x1,.24+salt(i,j)*.15,.04,1.9+glow+heat*.5,ambient);
+    }
+    // Thin rear brackets break up the crown. Their shadows turn the
+    // underside of the next cap into a single dark overhang.
+    if (w>40 && i%5!==3) {
+        const start=.08+salt(i,3)*.25, stop=.62+salt(i,5)*.36;
+        for(let u=ceil(start*w);u<=stop*w;u++){
+            const {cap}=v[u];
+            const s=(u/w-start)/(stop-start);
+            const d=round((4+salt(i)*3)*sin(PI*s)**.64);
+            for(let k=0;k<=d;k++){
+                let value=k===0?black:tone(top,k===1?4.85:k===2?3:1.35);
+                p.dot(a+u,cap-d+k,value);
+            }
+        }
+    }
+    for(let u=0;u<=w;u++){
+        const x=a+u,{lip,cap,t,swell}=v[u];
+        const level=.50+.34*sin(t*PI+i*1.79)+.27*sin(t*PI*2.33+i);
+        const up=cap+round(.32*(lip-cap)+.9*sin(t*8+3*i));
+        const line=round(lip-2.8-2.3*swell+1.3*sin(6*t+i));
+        for(let y=cap-1;y<=lip+2;y++){
+            let f=3;
+            if(y<cap)f=-2;
+            else if(y===cap)f=4.7+level*1.6;
+            else if(y<up)f=3+level;
+            else if(y===up)f=2;
+            else if(y<line)f=1.2+level;
+            else f=2.15+2.35*(y-line)/max(1,lip-line);
+            if(mode>1 && y>cap && y<lip-1){
+                if(salt(x>>1, y>>1,i)>.88)f+=.5;
+                if(salt(x>>2, y,i)>.94)f-=.65;
+            }
+            let paint=f<0 ? black : tone(top,f);
+            if(y>=lip-1){
+                const candle=.78+heat*.9+swell+level;
+                paint=tone(rim,candle+(y===lip?1.18:y===lip-1?.39:-.76)+
+                    (salt(x>>1,i,2)>.82?.65:0));
+                if(y===lip+1 && salt(x>>2,i)<.18)paint=tone(pleat,.78+heat*1.3);
+            }
+            if(mode===1)paint=y>=lip-1?rim[5]:y<up?top[4]:top[2];
+            // Never let a gold rim cross grass. Only the dark rounded
+            // crown can project over the back of its own standing shelf.
+            if(y>=lip-1 && !under(x,y))paint=tone(top,2);
+            if (y===lip+2)paint=black;
+            p.dot(x,y,paint);
+        }
+        if(mode>1&&u>2&&u<w-1&&salt(x,i,44)>.926&&lip-cap>7){
+            p.dot(x,lip-3,tone(rim,3+heat));p.dot(x,lip-2,rim[4]);
+        }
+    }
+}
+
+export function spiral({mode=2,raise=true}={}) {
+    const p=new Sheet(1280,600);
+    const rock=new Sheet(1280,600);
+    for(let x=0;x<1280;x++){
+        for(let row=0;row<25;row++){
+            if(!under(x,row*24))continue;
+            let bottom=row;
+            while (bottom<24 && under(x,(bottom+1)*24))bottom++;
+            const start=row*24,end=(bottom+1)*24-1;
+            const feet=round(end-1-.96*sin(x*.27)-1.44*salt(x>>2,start,33));
+            for(let y=start+6;y<=feet;y++){
+                let distance=100;
+                for(let d=1;d<12;d++)if(!under(x-d,y)||!under(x+d,y)){distance=d;break;}
+                const shadow=min(5,end-y);
+                if((end-y)<(10-distance)*.81+(salt(x>>2,y,3)*1.6))continue;
+                let u=x+floor(2.05*sin((y+2*x)/27))+floor(.75*sin(y*.17));
+                let facet=salt(u>>2,start);
+                let z=1.2+2.38*facet+.38*sin(y*.26+u*.09);
+                if(u%4===0)z-=1.63;
+                if(u%4===1)z+=.8;
+                if(5>shadow)z-=.6*(5-shadow);
+                if(y<start+10)z--;
+                rock.dot(x,y,tone(cellar,z));
+            }
+            row=bottom;
+        }
+    }
+    // Shorter lobes grow behind the hard corners on the steep approaches.
+    // The little outer ends of the spiral are rounded back into the stem.
+    const curls = [
+        [14.97,17.33,4.68,4.16,4.6,5.1,.43,-.12],
+        [58.6,61.05,4.64,4.12,4.85,5.23,.14,.06,.68],
+        [12.01,14.67,5.73,5.17,5.67,6.24,.51,-.13,.32],
+        [63.9,66.02,5.76,5.16,5.84,6.14,.45,.02],
+        [9,11.74,6.86,6.16,6.6,7.73,.27,-.1,.33],
+        [7,9.33,7.84,7.11,7.69,8.68,.38,-.06,.33],
+        [24.06,27.42,9.79,9.12,9.69,10.16,.50,-.02,.33],
+        [72.8,74.98,14.54,14.13,14.66,15.3,.37,.1],
+        [61.01,63.88,17.69,17.12,17.6,18.56,.23,.10,.37],
+        [57.1,59.51,18.66,18.16,18.68,19.25,.48,.06],
+        [53.02,55.60,19.72,19.15,19.8,20.3,.27,.1,.35],
+        [17,19.80,20.83,20.1,20.62,21.73,.41,-.09,.26],
+        [27.14,30,21.66,21.12,21.78,22.06,.55,.05,.7]
+    ];
+    curls.forEach((spec,i)=>carve(p,spec,i+73,mode));
+    // Relief passes are ordered from the backs of the bays towards the path.
+    fans.forEach((spec,i)=>carve(p,spec,i,mode));
+    const solid=(x,y)=>under(x,y) || (raise && span(x,y));
+    const out=new Sheet(1280,600);
+    // Turn each hanging margin under itself. The cut in the bottom
+    // terminates in a shaded, tapering root and never covers free ground.
+    const trim=new Map();
+    function baseAt(x,y){
+        let row=floor(y/24);
+        if(!under(x,y))row++;
+        while (row<25 && under(x,(row+1)*24))row++;
+        let key=row*1280+x;
+        if(trim.has(key))return trim.get(key);
+        const end=24*(row+1)-1;
+        let drop=0;
+        for(let side of [-1,1]) {
+            for(let d=1;d<=23;d++){
+                if(under(x+side*d,end))continue;
+                const deep=under(x+side*d,end-24);
+                drop=max(drop,(deep?17:8)*(1-d/24)**1.44);
+                break;
+            }
+        }
+        if(row===9&&x>1150)drop=max(drop,14*((x-1150)/50)**2);
+        if(row===14&&x>1140)drop=max(drop,16*((x-1140)/60)**2);
+        const cut=round(end-drop-.61-.96*sin(x*.27)-1.13*salt(x>>2,row,33));
+        trim.set(key,cut);
+        return cut;
+    }
+    for(let y=0;y<600;y++)for(let x=0;x<1280;x++){
+        if(!solid(x,y))continue;
+        let color=p.get(x,y),base=rock.get(x,y);
+        if(color<0 && base>=0) {
+            // A naked corner of the square footprint must not poke out
+            // at a bend. Let the silhouette above decide where the root is.
+            for(let k=1;k<=29;k++) {
+                if(p.get(x,y-k)<0)continue;
+                color=base; break;
+            }
+        }
+        if(color<0)continue;
+        if(!under(x,y) && color!==black && !top.includes(color))continue;
+        let remaining=baseAt(x,y)-y;
+        if(remaining<0)continue;
+        if (mode && under(x,y)) {
+            if (remaining===0)color=black;
+            else if (remaining<4 && pleat.includes(color))color=tone(pleat,pleat.indexOf(color)-4+remaining);
+        }
+        out.dot(x,y,mode?color:0xffe5ba);
+    }
+    for(let y=0;y<600;y++)for(let x=0;x<1280;x++){
+        if(out.get(x,y)!==-1 || !solid(x,y))continue;
+        const near=(i,j)=>out.get(i,j)!==-1 && out.get(i,j)!==black;
+        if(near(x,y+1)||near(x,y-1)||near(x-1,y)||near(x+1,y))out.dot(x,y,black);
+    }
+    return out;
+}
