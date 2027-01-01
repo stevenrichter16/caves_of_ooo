@@ -385,25 +385,76 @@ export function loads() {
 
 export function desk() {
     const p=new Sheet(32,24);
-    post(p,1,7,16);post(p,26,7,16);
+    // Trestle rails cross below the top. The ink sits nearest the writer.
+    for(let x of [1,18]) {
+        for(let y=0;y<8;y++) {
+            let left=x+8-y;
+            p.box(x+y,15+y,5,1,edge);
+            p.box(x+y+1,15+y,3,1,wood[y<4?2:3]);
+            p.dot(x+y+1,15+y,wood[4]);
+            p.box(left,15+y,5,1,edge);
+            p.box(left+1,15+y,3,1,wood[y<3?3:4]);
+            p.dot(left+1,15+y,wood[5]);
+        }
+        p.box(x+4,18,3,3,wood[1]);p.dot(x+5,19,wood[6]);
+    }
     plank(p,0,6,32,11,4);
-    p.box(2,14,27,1,wood[3]);
-    p.box(5,15,21,1,wood[2]);
-    p.line(4,22,9,17,wood[2]);p.line(27,22,22,17,wood[2]);
-    // Two plain leaves. Neither a mark nor an icon on the pages.
-    bundle(p,2,5,12);bundle(p,3,2,12);
-    p.box(10,9,14,6,cloth[2]);
-    p.box(12,8,11,6,cloth[5]);
-    p.box(13,8,10,5,cloth[6]);
-    p.box(16,13,8,1,cloth[7]);
-    p.box(7,15,6,5,dye[3]);p.box(8,15,1,5,cloth[4]);
-    p.disc(26,8,4,4,edge);p.disc(26,8,3,3,0x45233e);
-    p.box(23,4,7,3,edge);p.box(24,5,5,1,0xa15d69);
-    p.box(25,5,3,1,0x21112b);p.box(24,8,2,1,0xae5964);
-    p.line(25,5,22,1,wood[6]);
+    p.box(1,13,30,1,wood[5]);
+    p.box(4,15,25,1,wood[2]);
+    // A weighted scrap over the near edge. Only the cloth has a stripe.
+    for (let x=14;x<=22;x++) {
+        let h=x<17?18:x<20?20:19;
+        const linen=x===15 || x===20;
+        p.box(x,11,1,h-10,edge);
+        p.box(x,12,1,h-12,linen?cloth[3]:dye[x<16?2:3]);
+        p.dot(x,14,linen?cloth[5]:dye[4]);p.dot(x,h-1,cloth[3]);
+    }
+    // Two wrapped stacks and two overlapping blank leaves. A short
+    // corner turns back to catch the light. No marks on the pages.
+    bundle(p,1,6,10,cloth);bundle(p,1,2,10,cloth);
+    p.box(2,4,6,1,cloth[6]);p.box(4,6,6,1,cloth[3]);
+    // The upper corner of one leaf turns over the next.
+    p.box(12,3,11,10,cloth[2]);p.box(12,4,10,9,cloth[5]);
+    for(let y=7;y<16;y++) {
+        let left=7-Math.floor((y-7)/4);
+        p.box(left-1,y,13,2,cloth[2]);
+        p.box(left,y,11,1,cloth[y<14?6:4]);
+        p.dot(left+1,y,cloth[7]);
+    }
+    p.box(7,15,7,1,cloth[5]);p.dot(14,15,cloth[4]);
+    p.box(7,7,11,1,cloth[7]);p.box(17,8,2,4,cloth[3]);
+    // Cool glazed ink and the warm stem of the pen.
+    p.box(22,6,9,6,edge);p.box(23,4,7,9,edge);
+    p.box(23,7,7,4,0x56264d);p.box(24,10,4,2,0x371631);
+    p.box(24,7,3,3,0x8d4264);p.box(24,8,1,2,0xef9890);
+    p.box(23,5,7,1,0xab6177);p.box(24,4,5,1,0x70304d);p.box(25,5,3,1,0x190f22);
+    p.line(26,5,23,0,wood[2]);p.line(25,4,22,0,wood[6]);
     return p;
 }
 
+// A narrowed neck, a warm shoulder and a dark, flat root distinguish
+// the onions from the hanging points of light in the fold.
+function onion(p,x,y,t,green=false) {
+    p.box(x-2,y-1,5,4,edge);p.box(x-1,y-2,3,6,edge);
+    p.box(x-1,y,3,3,t[3]);p.box(x-1,y,3,2,t[5]);
+    p.box(x,y-1,1,3,t[6]);
+    p.dot(x-1,y,t[7]);p.dot(x+1,y+1,t[4]);
+    p.dot(x,y+3,wood[4]);
+    p.dot(x,y-2,green?0xa6b640:0x946339);
+}
+function tureen(p,x,y,w,t) {
+    const rear=0x3a1b25;
+    p.box(x+1,y,w-2,8,edge);p.box(x,y+1,w,5,edge);
+    p.box(x+2,y+6,w-4,3,edge);
+    p.box(x+2,y+1,w-4,6,t[3]);
+    p.box(x+1,y+1,w-2,4,t[4]);p.box(x+3,y,w-6,2,t[4]);
+    p.box(x+2,y+2,w-4,2,rear);p.box(x+3,y+1,w-6,2,0x231221);
+    p.box(x+2,y+2,w-4,1,0x63322b);
+    p.box(x+2,y+4,w-4,1,t[6]);p.box(x+3,y+4,3,1,t[7]);
+    p.dot(x+1,y+3,t[6]);p.dot(x+w-2,y+3,t[5]);
+    p.box(x+2,y+5,3,2,t[5]);p.box(x+w-4,y+5,2,2,t[2]);
+    p.box(x+3,y+7,w-6,1,t[2]);
+}
 export function awning() {
     const p=new Sheet(64,24);
     post(p,1,3,21);
@@ -422,24 +473,30 @@ export function awning() {
             p.dot(x,y,value===0?edge:pigment[value]);
         }
     }
-    // Scallops fall over the straight beam, hung onions below.
-    p.box(2,13,60,3,edge);
-    for(let i=0;i<9;i++) {
-        const pigment=i%2?cloth:dye;
-        let x=7*i;
-        p.box(x,11,7,4,pigment[3]);
-        p.box(x+1,12,5,4,pigment[4]);
-        p.box(x,15,7,2,edge);
-        p.box(x+1,15,5,1,pigment[3]);p.box(x+2,14,3,1,pigment[4]);
+    // Torn hem turned over a beam. The main band of stripes falls
+    // forward from the rear rail and bows a pixel lower in the middle.
+    for(let x=1;x<63;x++){
+        let y=11+round(1.22*sin(x*PI/63));
+        p.box(x,y,1,15-y,edge);
+        if (x<3||x>60)continue;
+        const k=Math.floor((x-1)*9/62);
+        const u=(x-1)*9/62-k,pigment=k%2?cloth:dye;
+        p.box(x,y,1,3,pigment[u<.18?3:4]);
+        if(u>.16&&u<.86) {
+            p.dot(x,y+3,pigment[3]);p.dot(x,y+4,edge);
+            if(u<.5)p.dot(x,y+1,pigment[5]);
+        }
+        if(u<.15)p.dot(x,y,edge);
     }
-    for(let x of [8,14,42,48,54]){
-        let y=x===14||x===48?21:19;
-        p.box(x,16,1,y-15,wood[4]);
-        p.disc(x,y,2.37,2.55,edge);
-        p.disc(x,y,1.8,2.09,clay[4]);
-        p.box(x-1,y-1,2,3,clay[5]);
-        p.box(x-1,y-1,1,2,clay[7]);
-        p.dot(x+1,y+1,clay[3]);
+    // The amber crossbar light has a clear gap. Bulbs are tied
+    // together by their drying stems at the ends of the awning.
+    for(let x of [10,45,53]){
+        p.line(x,16,x-1,20,0x8f8336);
+        p.line(x,16,x+1,19,0xd39644);
+        p.dot(x-1,17,0x443b25);
+        onion(p,x-1,19,clay);
+        if(x!==53)onion(p,x+2,20,x===45?cloth:dye);
+        p.box(x-1,16,4,1,wood[3]);p.dot(x+1,16,cloth[5]);
     }
     return p;
 }
@@ -449,19 +506,24 @@ export function counter(left) {
     post(p,left?17:26,-4,26);
     for(let x of [1,25])post(p,x,10,13,5);
     plank(p,0,8,32,10,4);p.box(2,12,28,1,wood[5]);
-    if(left){
-        basket(p,0,10,13,13);
-        for(let x of [3,6,9]) {
-            p.disc(x,9,2,2,clay[5]);p.dot(x-1,8,clay[7]);
-            p.line(x,7,x-1,5,0x9da444);
+    const ceramic=[0x1c1320,0x2b1e2e,0x46263a,0x504150,0x5a7777,0x7ba395,0xc9d1a1,0xffedbc];
+    if(left) {
+        for(let i of [4,8,11]){
+            p.line(i,10,i-2,3,0x728331);
+            p.line(i-1,9,i+1,4,0xafb440);
         }
-        bowl(p,13,6,11);bowl(p,23,9,9,cloth);
-        bowl(p,13,4,11);
+        onion(p,4,7,clay,true);onion(p,10,8,cloth,true);
+        onion(p,7,10,dye,true);
+        basket(p,0,12,14,11);
+        bowl(p,14,8,11,cloth);bowl(p,14,6,11,cloth);
+        bowl(p,14,4,11,cloth);tureen(p,22,6,10,clay);
         p.box(17,15,7,6,dye[3]);p.box(18,15,1,6,cloth[5]);p.box(22,15,1,6,cloth[5]);
     } else {
-        bowl(p,0,8,12);bowl(p,1,6,11);bowl(p,12,4,10);
-        bowl(p,19,9,12,wood);bowl(p,8,10,10,cloth);
-        basket(p,17,15,10,8);
+        bowl(p,10,6,10);bowl(p,10,4,10);
+        tureen(p,0,6,12,ceramic);
+        bowl(p,11,11,11,cloth);
+        tureen(p,21,4,10,clay);
+        basket(p,20,15,11,8);
     }
     return p;
 }
