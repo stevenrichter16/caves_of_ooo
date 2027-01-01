@@ -220,6 +220,34 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RainContactFollowsTheSpeakersTileBetweenGroundPaints()
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            paint.Step();
+            var seat=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName=="ChoirTendril")
+                .Select(e=>zone.GetEntityCell(e)).Single(c=>c.Level==WalkLevel.Ground);
+            var map=(UnityEngine.Tilemaps.Tilemap)Read(env,"_overlayTilemap");
+            var pos=new Vector3Int(seat.X, Zone.Height-1-seat.Y, 0);
+            using var rain=new RegionalRain(paint.Renderer.BgTilemap.transform) { Scenery=env };
+            int wet=GroveShowerTick();
+            int Top()=>Enumerable.Range(seat.Y*24,24).First(y=>
+                Enumerable.Range(seat.X*16,16).Any(x=>RainBody(rain,x,y)));
+            rain.Present(zone,wet,1,true);
+            int atRest=Top();
+            var original=map.GetTransformMatrix(pos);
+            map.RemoveTileFlags(pos,UnityEngine.Tilemaps.TileFlags.LockTransform);
+            map.SetTransformMatrix(pos,Matrix4x4.Translate(Vector3.down*(3/16f))*original);
+            rain.Present(zone,wet,1.1,false);
+            Assert.AreEqual(atRest+3,Top(),"The moving body is no longer at the old painted height.");
+            rain.Present(zone,wet,1.1,true);
+            Assert.AreEqual(atRest+3,Top(),"A forced paint should land the same drop.");
+            map.SetTransformMatrix(pos,original);
+            rain.Present(zone,wet,1.2,false);
+            Assert.AreEqual(atRest,Top());
+        }
+
+        [Test]
         public void RainContactOnlyOnDisclosedStaticSpeakersAndExposedDecks()
         {
             using var paint=SecondWalk("Overworld.7.3.0");
