@@ -4,6 +4,67 @@ import {Sheet} from './ink.mjs';
 import {wood,cloth,dye,edge,plank,post} from './theatre.mjs';
 const {round,sin,PI}=Math;
 const clay=[0x321727,0x4b2131,0x753235,0x9b4335,0xc25e37,0xe6873d,0xffb350,0xffde8e];
+const moss=[0x192226,0x242534,0x39403a,0x67603d,0x9b8145,0xc2aa66,0xf0cb82,0xfade9e];
+
+// The recess is the shadow behind a fitting. The back, posts and cover
+// belong to the same footprint and cannot obstruct the path in front.
+function recess(p,h,side) {
+    for(let x=0;x<p.w;x++) {
+        const u=(x+.5)/p.w, rim=sin(u*PI);
+        const height=round(h-1.9*rim+.66*sin(x*.67));
+        p.box(x,0,1,height,edge);
+        p.box(x,0,1,round(1.31+(1-rim)*4),0x421c34);
+        if(x%5===2 || (x-1)%5===2)
+            p.box(x,0,1,round((1-rim)*6+1),x%5===2?0x763541:0xab5040);
+        const foot=side?u:1-u;
+        if(foot<.25)p.box(x,0,1,height,0x261421,178);
+    }
+}
+
+// Horizontal weft and a worn border. These lie flat, with the tassels
+// pointing out into real, traversable floor.
+export function runner(i) {
+    const p=new Sheet(32,24), colors=[dye,moss,dye,wood][i];
+    const h=[12,16,14,12][i], w=[28,21,19,24][i],left=[2,10,1,4][i];
+    for(let x=0;x<w;x++) {
+        const u=x+left, side=Math.min(x,w-1-x);
+        let offset=i===2?Math.floor(x/10):0;
+        p.box(u,offset,1,h+2,edge,149);
+        p.box(u,offset,1,h,colors[side<2?1:3]);
+        p.box(u,offset,1,h-2,colors[side===2?5:side===0?1:x%6===0?3:4]);
+        if(side===3 || side===6)p.box(u,offset,1,h-1,cloth[4]);
+        p.dot(u,offset+3,colors[2]);
+        p.dot(u,offset+h-4,side>1&&x%2?cloth[4]:colors[2]);
+        p.dot(u,offset+h-2,colors[2]);
+        if(x%2)p.box(u,offset+h,1,1+(x%3?1:0),cloth[3]);
+    }
+    return p;
+}
+
+export function drape(style) {
+    const p=new Sheet(32,24);
+    if(style!==2)recess(p,14,style===1);
+    post(p,0,0,23,4);post(p,28,1,22,4);
+    // Two separate lengths, a central dip and a persistent crease where
+    // the loose free edge overturns. Nothing pierces the wall above.
+    for(let x=3;x<29;x++){
+        const t=(x-3)/25, y=2+round(3.32*sin(t*PI));
+        p.dot(x,y-1,edge);p.dot(x,y,wood[6]);
+        if(x===4 || x===16 || x===17 || x===27)continue;
+        const left=x<16;
+        const scale=left===(style===1)?dye:cloth;
+        const height=(left?style===1?13:10:style===2?12:14)+round(sin(x*.78));
+        const light=round(3.4+sin(x*1.23)+.75*sin(x*.4));
+        p.box(x,y+1,1,height,scale[light]);
+        p.dot(x,y+1,scale[6]);p.dot(x,y+2,scale[5]);
+        p.dot(x,y+height+1,edge);
+        p.dot(x,y+height-1,scale[light+1]);
+        if([6,14,19,25].includes(x))p.box(x,y-2,1,4,wood[2]);
+    }
+    if(style===0)basket(p,2,15,11,9);
+    if(style===2)bowl(p,19,17,11);
+    return p;
+}
 
 export function rug(i) {
     const p=new Sheet(16,24);
@@ -21,6 +82,7 @@ export function rug(i) {
 // to the east still shows all the way through to the moss.
 export function hoops() {
     const p=new Sheet(48,24);
+    recess(p,12,false);
     for(let [x,y,r] of [[9,10,9],[26,12,7],[40,13,5]]) {
         p.disc(x,21,r,1.77,edge,95);
         for(let t of [-1,1]) {
@@ -101,6 +163,7 @@ function bowl(p,x,y,w,t=clay) {
 }
 export function propBench() {
     const p=new Sheet(48,24);
+    recess(p,12,true);
     post(p,2,13,10);post(p,40,13,10);
     plank(p,0,9,48,8,4);
     p.box(1,14,46,1,wood[3]);
@@ -144,35 +207,42 @@ export function wash(screen) {
 
 export function bed(style) {
     const p=new Sheet(32,24);
-    const quilt=style===1?cloth:dye;
-    post(p,0,5,18,4);post(p,27,6,17,4);
-    plank(p,1,5,30,15,2);
-    plank(p,3,4,26,12,4,cloth);
-    p.box(5,6,22,8,cloth[5]);
-    // A pillow sits proud. Quilts wrap around the front rail.
-    const face=style%2===0;
-    const start=face?13:4;
-    const pillow=face?3:18;
-    bundle(p,pillow,7,10);
-    p.box(start,5,15,13,edge);
-    p.box(start+1,6,13,11,quilt[3]);
-    p.box(start+1,6,13,7,quilt[4]);
-    p.box(start+2,6,11,1,quilt[5]);
-    p.box(start+1,12,13,1,quilt[5]);
-    for(let x of [start+3,start+11]){
-        p.box(x,6,1,11,face?cloth[5]:dye[3]);
-        p.dot(x,12,cloth[6]);p.dot(x,15,cloth[2]);
+    const quilt=[dye,moss,wood,dye][style], face=style%2===0;
+    const start=face?14:3, pillow=face?3:17;
+    recess(p,16,!face);
+    post(p,0,1,22,4);post(p,28,2,21,4);
+    // A low roll suspended between the endposts casts a narrow shadow
+    // on the sheets. The pillow rises above the far rail.
+    for(let x=3;x<29;x++) {
+        const drop=round(2*sin((x-3)/26*PI));
+        p.box(x,1+drop,1,3,edge);
+        p.dot(x,2+drop,cloth[x%3?3:4]);
     }
-    p.box(2,19,27,1,wood[4]);
-    if(style===2)bundle(p,6,3,14,dye);
-    else {
-        for(let i=5;i<26;i++)p.box(i,20,1,3,i%4?dye[2]:cloth[3]);
+    plank(p,0,9,32,12,3);
+    plank(p,2,8,28,10,4,cloth);
+    p.box(4,10,24,5,cloth[5]);
+    p.box(4,14,24,1,cloth[6]);
+    p.box(2,17,28,1,wood[5]);
+    bundle(p,pillow,7,12);
+    p.box(pillow+2,8,7,2,cloth[7]);
+    p.box(pillow+1,10,9,1,cloth[5]);
+    p.box(start,7,15,12,edge);
+    for(let x=1;x<=13;x++) {
+        const stripe=x===3||x===11, seam=x===4||x===12;
+        p.box(start+x,8,1,11,stripe?cloth[4]:seam?quilt[2]:quilt[3]);
+        p.box(start+x,8,1,7,stripe?cloth[6]:seam?quilt[3]:quilt[4]);
+        p.dot(start+x,9,stripe?cloth[7]:quilt[5]);
+        p.dot(start+x,15,stripe?cloth[5]:quilt[5]);
+        p.dot(start+x,19,quilt[1]);
     }
+    if(style===2)bundle(p,18,6,12,dye);
+    if(style===3)basket(p,0,14,9,9);
     return p;
 }
 
 export function shelves(style) {
     const p=new Sheet(16,24);
+    recess(p,11,style===1);
     p.box(1,2,14,18,wood[0]);
     post(p,0,0,23,4);post(p,12,0,23,4);
     for(let y of [2,10,18]) {
@@ -186,7 +256,7 @@ export function shelves(style) {
 }
 export function loads() {
     const p=new Sheet(48,24);
-    for(let x of [1,26]) {
+    for(let x of [3,26]) {
         p.disc(x+10,21,10,2,edge,90);
         bundle(p,x,16,20);bundle(p,x,12,21);bundle(p,x+2,8,17);
         for(let u of [x+5,x+15]) {
@@ -194,11 +264,11 @@ export function loads() {
             p.line(u-1,9,x+9,5,wood[6]);
         }
     }
-    for(let x=0;x<48;x++) {
+    for(let x=3;x<48;x++) {
         const y=4-round(2*sin(PI*x/47));
         p.box(x,y-1,1,4,edge);p.dot(x,y,wood[6]);p.dot(x,y+1,wood[3]);
     }
-    for(let x of [10,35])tie(p,x,1,6);
+    for(let x of [13,36])tie(p,x,1,6);
     return p;
 }
 

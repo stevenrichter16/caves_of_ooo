@@ -153,7 +153,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(mark=='#',cell.Objects.Any(e=>e.BlueprintName=="EarfoldShelf"),$"Wall {x},{y}");
                 if (mark=='#' || EarfoldPlan.Fixture(x,y)!=null)
                     Assert.True(cell.BlocksMovement(),$"Fixture {x},{y}");
-                if (mark is '=' or 'm' or 'o') Assert.True(points.Contains((x,y)),$"Floor {x},{y}");
+                if (mark is '=' or 'm' or 'o' or 'g') Assert.True(points.Contains((x,y)),$"Floor {x},{y}");
                 if (Dry(z,x,y)) Assert.True(points.Contains((x,y)),$"Isolated dry pocket {x},{y}");
             }
             Assert.AreEqual(1,z.GetCell(40,12).Objects.Count);
@@ -161,6 +161,8 @@ namespace CavesOfOoo.Tests
             Assert.True(Adjacent(8,19));
             Assert.True(Adjacent(40,10));
             Assert.True(z.GetCell(40,10).Objects.Any(e=>e.GetPart<RenderPart>()?.DisplayName=="ivory drum"));
+            Assert.True(z.GetCell(41,10).Objects.Any(e=>e.GetPart<RenderPart>()?.DisplayName=="ivory drum"));
+            for(int x=35;x<=42;x++) Assert.True(points.Contains((x,11)),"Full width of front step");
             foreach (var p in Cast) Assert.True(Adjacent(p.x,p.y),p.id);
             var wood = GrovelandsCompositionPlan.ForFloor(z,seed);
             if (seed==65) Assert.AreEqual((7,61,18,47),(wood.WestY,wood.NorthX,wood.EastY,wood.SouthX));

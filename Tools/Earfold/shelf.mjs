@@ -10,9 +10,9 @@ const clamp=(x,a,b)=>max(a,min(b,x));
 const mix=(a,b,r)=>a+(b-a)*r;
 const black=0x130d19;
 const cellar=[0x211223,0x31192d,0x43203a,0x53283e,0x643147,0x7e4050];
-const top=[0x201125,0x321631,0x4c1e43,0x692955,0x88305e,0xb74269,0xe46672,0xf99273];
-const pleat=[0x190f20,0x30172c,0x43213a,0x5b2943,0x74364c,0x91493f,0xb9653e,0xdb873e,0xffb34c];
-const rim=[0x572237,0x8b3643,0xb65443,0xe37648,0xff9a54,0xffbb66,0xffdc83];
+const top=[0x201125,0x33172e,0x502048,0x732f58,0x973662,0xc74968,0xec6c70,0xff996b];
+const pleat=[0x190f20,0x30172c,0x44243e,0x662f43,0x824046,0xa4563c,0xd0763e,0xed943e,0xffc551];
+const rim=[0x572237,0x8b3643,0xc55945,0xf07849,0xff9f54,0xffc16d,0xffdc94];
 const tone=(list,v)=>list[clamp(round(v),0,list.length-1)];
 function salt(x,y=0,b=0) {
     let n=Math.imul(x,162109)^Math.imul(y,725479)^Math.imul(b,997);
@@ -22,7 +22,7 @@ function salt(x,y=0,b=0) {
 function under(x,y){
     return mark(floor(x/16),floor(y/24))==='#';
 }
-const span=(x,y)=>under(x,y)||mark(floor(x/16),floor(y/24))==='.' && under(x,y+12);
+const span=(x,y)=>under(x,y)||mark(floor(x/16),floor(y/24))==='.' && under(x,y+23);
 const capHeight=(a,b,x,peak)=>{
     const t=clamp((x-a)/(b-a),0,1);
     if(t<peak)return 1-sqrt(1-((peak-t)/peak)**2);
@@ -34,24 +34,28 @@ const fans=[
     // North rim and recesses above the beds. The high gill in the west
     // has a long quiet answering fold over the blanket racks.
     [20.5,26.7,4.49,3.39,3.61,4.94,.38,-.09],
-    [24.2,29,3.90,3.33,3.69,4.23,.69,.05,.60],
-    [27.4,35.1,3.76,3.20,3.88,4.31,.3,.04,.49],
-    [37.6,43.8,3.80,3.25,3.67,4.09,.26,.11,.6],
-    [31.5,41.3,3.73,3.03,3.76,5.02,1,.01,.485],
-    [42.6,49.3,3.60,3.24,3.76,4.23,.62,-.06,.39],
-    [47.5,53.1,3.75,3.31,4.20,4.12,.21,.11,.62],
-    [50.2,55,3.66,3.54,4.76,5.31,.67,.12,.4],
-    [54.0,61.2,4.66,4.14,5.10,5.16,.42,.06,.44],
-    [58.5,63.5,4.36,4.84,5.84,6.05,.28,-.12,.60],
-    [61.9,66.4,5.68,5.20,6.39,6.28,.84,.04,.4],
-    [64.5,70.4,5.96,6.10,7.52,7.31,.34,.06,.52],
+    [23.6,28.2,3.92,3.08,3.76,4.35,.42,.08,.57],
+    [26.4,32.9,3.88,3.02,3.89,4.18,.71,.07,.42],
+    [30.6,35.1,3.88,3.51,3.99,4.31,.30,.04,.49],
+    [37.6,43.8,3.80,3.41,3.69,4.09,.26,.11,.6],
+    [32.2,40.6,3.91,3.24,3.84,4.96,.56,-.08,.52],
+    [40.6,47.4,3.76,3.15,3.90,4.31,.75,-.09,.39],
+    [44.1,49.3,3.83,3.29,3.70,4.18,.56,.10,.50],
+    [47.4,53.1,3.75,3.04,4.20,4.20,.47,.12,.68],
+    [50.2,55,3.66,3.54,4.76,5.31,.84,.07,.4],
+    [53.1,57.9,4.72,4.21,4.86,5.31,.47,-.01,.51],
+    [55.67,61.6,4.81,4.02,5.54,6.15,.96,-.10,.51],
+    [59.2,63.5,5.84,5.09,5.98,6.12,.24,.05,.59],
+    [61.9,66.9,5.94,5.15,6.62,7.08,.76,-.02,.4],
+    [64.5,70.4,5.96,6.04,6.92,7.31,.34,.06,.67],
     [67.4,72.3,6.77,6.83,8.54,8.2,.71,.12,.42],
     [69.8,74.96,7.94,8.24,9.72,9.94,.39,.06,.45],
     [72.2,74.94,9.63,9.24,9.77,9.94,.22,-.08,.34],
     // North-west workshop and laundry. Smaller brackets step down
     // the inside of a single tall trunk instead of a row of pillars.
-    [14.6,21.6,5.23,4.17,4.53,5.13,.58,-.03,.61],
-    [18.6,24.4,4.67,4.07,3.72,5.03,.48,-.13,.51],
+    [14.6,21.6,5.23,4.12,4.54,5.22,.53,-.03,.55],
+    [18.2,24.4,4.81,4.06,4.56,5.11,.53,-.13,.47],
+    [20.7,26.1,4.79,3.12,3.82,5.19,.89,.13,.50],
     [11.7,17.8,6.22,5.18,4.84,6.38,.41,-.12,.58],
     [8.3,13.9,7.59,6.22,5.67,7.69,.83,-.16,.49],
     [6.7,11.3,8.5,7.32,7.46,8.80,.31,-.08,.54],
@@ -63,19 +67,20 @@ const fans=[
     [6.08,10.15,15.71,15.80,16.94,18.13,.39,.1,.40],
     // Copy desk and the south cut.
     [7.34,11.4,16.74,16.99,17.96,18.51,.62,.1,.41],
-    [8.89,13.35,18.58,17.91,18.72,19.43,.87,.13],
-    [11.82,15.72,19.54,19.11,19.89,20.67,.36,-.06],
+    [8.89,13.35,18.58,17.91,18.72,19.43,.40,.13],
+    [11.82,15.72,19.54,19.11,19.89,20.67,.51,-.06],
+    [9.41,13.57,18.73,18.10,19.58,20.29,.91,-.14],
     [13.6,18.6,20.12,20.15,21.75,21.20,.56,.08,.43],
     [16.9,21.67,21.77,21.25,21.78,22.23,.31,.11,.55],
     [20.17,26.02,21.67,21.10,21.68,22.38,.79,-.12,.56],
     [24.8,30,21.63,21.21,21.85,22.3,.45,.05,.32],
     // Southeast, folding away above the awning into a narrow tongue.
-    [39,43.15,21.75,21.16,21.46,22.18,.84,-.10,.43],
+    [39,43.15,21.75,21.06,21.46,22.18,.89,-.10,.43],
     [41.34,47.53,21.64,21.26,20.82,22.34,.26,-.09],
     [45.82,51.23,21.75,20.37,20.61,22.22,.49,-.06],
     [49.2,55.2,20.73,20.14,19.79,21.34,.45,.06],
     [52.9,59.1,20.54,19.28,18.92,20.29,.72,-.04],
-    [56.5,62.9,19.27,18.14,18.27,19.29,.54,-.1,.54],
+    [56.5,62.9,19.27,18.10,18.27,19.29,.80,-.12,.54],
     [60.6,65.75,18.42,17.39,16.69,18.41,.41,-.04],
     [63.25,69.17,17.46,16.25,16.08,17.31,.79,-.11],
     [66.9,72.5,15.89,15.10,14.65,16.31,.38,-.09],
@@ -83,10 +88,10 @@ const fans=[
     // Back of the stage and the lit west gill.
     [22.75,27.4,10.84,9.49,9.64,11.34,.51,-.14,.59],
     [26.30,31.3,9.84,8.69,8.64,10.31,.54,-.08],
-    [29.3,35.65,8.72,8.25,8.65,9.25,.31,.01,.54],
-    [33.14,40.3,8.78,8.11,8.65,9.36,.32,.02,.45],
+    [28.5,34.02,8.62,8.13,8.67,9.14,.36,.12,.42],
+    [32.1,40.3,8.78,8.0,8.83,9.42,.44,-.09,.43],
     [43.3,49.11,8.60,8.83,9.77,10.14,.31,.08,.54],
-    [38.4,46.92,8.76,8.11,9.32,10.17,.82,-.01,.48],
+    [38.7,46.56,8.92,8.03,9.30,10.17,.98,.06,.50],
     [47.9,51.67,9.81,10.04,11.42,11.98,.54,.07,.38],
     [50.1,53.74,11.69,11.15,12.63,12.9,.43,.15],
     [52.1,55.1,12.19,12.11,13.32,14.57,.66,.04],
@@ -95,11 +100,12 @@ const fans=[
     [47.84,52.86,16.14,15.24,14.81,16.93,.68,-.06],
     [42.84,48.57,16.93,16.18,15.75,17.36,.40,.08],
     [34.5,39.9,16.62,16.37,17.77,17.91,.46,.09,.33],
-    [36.92,44.20,16.87,16.18,16.81,18.25,.87,.04],
+    [38.5,45.12,16.64,16.13,16.72,18.25,.38,-.12],
+    [36.62,40.43,16.93,16.71,17.71,18.03,.35,-.03],
     [32.96,35.36,15.71,15.31,16.36,16.72,.54,.06],
     [20.59,24.85,11.68,10.34,10.07,11.42,.41,-.12],
     [18.48,22.34,12.26,11.17,10.83,13.2,.4,-.05],
-    [17.02,21.13,13.81,12.21,12.32,14.38,1,.00,.55],
+    [17.02,20.91,13.51,12.04,12.83,14.42,1,-.05,.50],
     [16.99,19.76,14.65,14.00,14.83,15.15,.61,.17],
     [18.71,22.13,15.14,15.09,15.7,16.67,.3,.1,.37],
     [20.66,24.1,16.67,16.09,16.82,17.27,.49,.09],
@@ -110,7 +116,9 @@ const fans=[
 // applied to a texture. Ridge widths and the contour always stay in pixels.
 function carve(p,row,i,mode) {
     let [a,b,L,C,R,B,heat,shear=0,peak=.5]=row;
-    if(heat<.6)heat*=.66;
+    if(heat<.54)heat*=.72;
+    const occupied=(C<5 || B>18 && a<15 || a===38.7 || a===17.02 || a===56.5);
+    const turned=B>15&&B<18.3&&a>25 || B>21.5&&heat<.72;
     C+=.095;
     a=round(a*16); b=round(b*16)-1;
     L*=24; C*=24; R*=24; B*=24;
@@ -121,23 +129,24 @@ function carve(p,row,i,mode) {
         const swell=sin(PI*t);
         const edge=mix(C,t<peak?L:R,rise*.52+(t<peak?(peak-t)/peak:(t-peak)/(1-peak))**1.92*.48);
         const lip=round(edge+1.04*sin(t*10+i*5)*swell+.58*sin(x*.38+i));
-        const height=(8.2+min(7,w*.07))*powSwell(swell);
+        const strata=occupied ? 4.2+5*heat : turned ? 3.8 : 0;
+        const height=(7.8+min(5.3,w*.062)+strata)*powSwell(swell);
         const cap=round(lip-height+sin(t*8+i)*swell*1.6);
         v.push({lip,cap,t,swell,edge});
     }
     function powSwell(t){return .25+.75*max(0,t)**.58}
     // A few fluted shafts extend right up the underside. The outer few
     // turn back into shadow while the middle two catch the light.
-    const n=max(4,round(w/8.75));
+    const n=max(4,round(w/(occupied?7.35:9.28)));
     const foot=clamp(mid,.25,.75);
     const stem=round(a+foot*w);
-    const light=clamp(heat*1.3-.28,0,1);
+    const light=clamp(heat*1.3-.23,0,1);
     function front(u,r) {
         // Ribs spring nearly vertically, then sweep back under the rim.
-        const end=stem+(u-w*foot)*(.23-.14*heat);
+        const end=stem+(u-w*foot)*(.23-.13*heat);
         const bottom=B+1.4*sin((a+u)*.23+i);
         const t=1-r;
-        let x=round(end+(a+u-end)*t**(1.9+.36*heat));
+        let x=round(end+(a+u-end)*t**(1.63+.72*heat));
         let y=round(mix(bottom,v[u].lip-2,t));
         return [x,y];
     }
@@ -163,7 +172,7 @@ function carve(p,row,i,mode) {
         const flare=.25+.75*sin(PI*(j+.5)/n);
         const gleam=local*flare;
         const ambient=.05+heat*.9;
-        const glow=gleam*(1.95+light*2.72);
+        const glow=gleam*(2.01+light*3.06);
         strip(x0,x1,0,1,.1,.02);
         strip(x0,x1,.03,.79,1.12+glow*.41,ambient*.5);
         strip(x0,x1,.18,.40,.67+glow*.72,ambient);
@@ -177,8 +186,8 @@ function carve(p,row,i,mode) {
             const {cap}=v[u];
             const s=(u/w-start)/(stop-start);
             const d=round((4+salt(i)*3)*sin(PI*s)**.64);
-            for(let k=0;k<=d;k++){
-                let value=k===0?black:tone(top,k===1?4.85:k===2?3:1.35);
+        for(let k=0;k<=d;k++){
+            let value=k===0?black:tone(top,k===1?5.6:k===2?4:1.56);
                 p.dot(a+u,cap-d+k,value);
             }
         }
@@ -186,7 +195,7 @@ function carve(p,row,i,mode) {
     for(let u=0;u<=w;u++){
         const x=a+u,{lip,cap,t,swell}=v[u];
         const level=.50+.34*sin(t*PI+i*1.79)+.27*sin(t*PI*2.33+i);
-        const up=cap+round(.32*(lip-cap)+.9*sin(t*8+3*i));
+        const up=cap+round(.33*(lip-cap)+.9*sin(t*8+3*i));
         const line=round(lip-2.8-2.3*swell+1.3*sin(6*t+i));
         for(let y=cap-1;y<=lip+2;y++){
             let f=3;
@@ -194,6 +203,7 @@ function carve(p,row,i,mode) {
             else if(y===cap)f=4.7+level*1.6;
             else if(y<up)f=3+level;
             else if(y===up)f=2;
+            else if(y===up+1&&lip-up>=6)f=4+level;
             else if(y<line)f=1.2+level;
             else f=2.15+2.35*(y-line)/max(1,lip-line);
             if(mode>1 && y>cap && y<lip-1){
@@ -202,7 +212,7 @@ function carve(p,row,i,mode) {
             }
             let paint=f<0 ? black : tone(top,f);
             if(y>=lip-1){
-                const candle=.78+heat*.9+swell+level;
+                const candle=1.04+heat*.91+swell+level;
                 paint=tone(rim,candle+(y===lip?1.18:y===lip-1?.39:-.76)+
                     (salt(x>>1,i,2)>.82?.65:0));
                 if(y===lip+1 && salt(x>>2,i)<.18)paint=tone(pleat,.78+heat*1.3);
@@ -211,6 +221,7 @@ function carve(p,row,i,mode) {
             // Never let a gold rim cross grass. Only the dark rounded
             // crown can project over the back of its own standing shelf.
             if(y>=lip-1 && !under(x,y))paint=tone(top,2);
+            if(!under(x,y)&&y%24<2)paint=black;
             if (y===lip+2)paint=black;
             p.dot(x,y,paint);
         }
@@ -261,7 +272,7 @@ export function spiral({mode=2,raise=true}={}) {
         [61.01,63.88,17.69,17.12,17.6,18.56,.23,.10,.37],
         [57.1,59.51,18.66,18.16,18.68,19.25,.48,.06],
         [53.02,55.60,19.72,19.15,19.8,20.3,.27,.1,.35],
-        [17,19.80,20.83,20.1,20.62,21.73,.41,-.09,.26],
+        [17.18,19.80,21.68,21.06,21.64,22.08,.41,-.09,.26],
         [27.14,30,21.66,21.12,21.78,22.06,.55,.05,.7]
     ];
     curls.forEach((spec,i)=>carve(p,spec,i+73,mode));
@@ -321,4 +332,40 @@ export function spiral({mode=2,raise=true}={}) {
         if(near(x,y+1)||near(x,y-1)||near(x-1,y)||near(x+1,y))out.dot(x,y,black);
     }
     return out;
+}
+
+// Count connected masses twice. The back of a cap must neither hold two
+// disconnected walls together nor bridge a real gap. Check the ink before
+// slicing because a misplaced sliver can otherwise survive in another tile.
+export function checkShelf(wall) {
+    const width=wall.w, size=width*wall.h;
+    for(const rootsOnly of [false,true]) {
+        const fill=new Uint8Array(size);
+        for(let i=0;i<size;i++) {
+            if(!wall.rgba[i*4+3])continue;
+            const x=i%width, y=floor(i/width);
+            if(!under(x,y)) {
+                const color=wall.get(x,y);
+                if(!span(x,y) || (color!==black && !top.includes(color)))
+                    throw new Error('Overhang on open ground at '+x+','+y);
+                if(rootsOnly)continue;
+            }
+            fill[i]=1;
+        }
+        let count=0;
+        for(let i=0;i<size;i++) {
+            if(!fill[i])continue;
+            count++;
+            const queue=[i];
+            fill[i]=0;
+            for(let j of queue) {
+                for(let k of [j-1,j+1,j-width,j+width]) {
+                    if(!fill[k]||abs(k%width-j%width)>1)continue;
+                    fill[k]=0;
+                    queue.push(k);
+                }
+            }
+        }
+        if(count!==3)throw new Error('Expected two outer walls and one inner curl, found '+count);
+    }
 }

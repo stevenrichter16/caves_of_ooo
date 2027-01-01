@@ -10,7 +10,7 @@ for (let k of cast)if(rows.join('').split(k).length!==2)throw new Error('Expecte
 export const layout=[...cast].map(key=>({key,layer:'cast'}));
 for(let y=0;y<25;y++)for(let x=0;x<80;x++) {
     const key=mark(x,y);
-    if('=D*OnXmoMIA'.includes(key)) layout.push({x,y,key,layer:'floor'});
+    if('=D*OnXmoMIAg'.includes(key)) layout.push({x,y,key,layer:'floor'});
     if(key==='.' && mark(x,y+1)==='#') layout.push({x,y,key,layer:'crown'});
     if('#-*wfrblksah'.includes(key)) layout.push({x,y,key,layer:'set'});
 }

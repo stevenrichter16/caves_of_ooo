@@ -28,7 +28,7 @@ namespace CavesOfOoo.Tests
             var atlas = Resources.Load<Texture2D>(FlatPixelEarfoldCatalog.Resource);
             Assert.True(atlas);
             Assert.AreEqual(512,atlas.width);
-            Assert.AreEqual(432,atlas.height);
+            Assert.AreEqual(456,atlas.height);
             Assert.AreEqual(1,atlas.mipmapCount);
             Assert.AreEqual(FilterMode.Point,atlas.filterMode);
             Assert.False(pass.GroveStand);
@@ -69,8 +69,8 @@ namespace CavesOfOoo.Tests
                 else if (mark=='#' || EarfoldPlan.Fixture(x,y)!=null) Part(single.ForegroundTile,where);
             }
             Assert.AreEqual(11,count);
-            Assert.AreEqual(572,frames.Count);
-            Assert.AreEqual(0xc1a74b47u,plan,"Update the sheet and footprint together with Tools/Earfold.");
+            Assert.AreEqual(596,frames.Count);
+            Assert.AreEqual(0x2a7be7fcu,plan,"Update the sheet and footprint together with Tools/Earfold.");
         }
 
         [Test]

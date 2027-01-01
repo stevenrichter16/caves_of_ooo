@@ -64,6 +64,26 @@ export function stage() {
         p.box(x+3,5,2,2,wood[1]);
         p.box(x+3,25,2,2,wood[1]);
     }
+    // Feet under both of the freestanding poles. Keep both sockets on
+    // the boards, so a missing screen leaves two empty sockets behind.
+    for(let x of [1,74]) {
+        p.box(x-1,0,7,7,edge);
+        p.box(x,0,5,4,wood[2]);
+        p.box(x+1,0,1,4,wood[4]);
+        p.box(x,4,5,1,wood[5]);
+        p.box(x,5,4,1,wood[3]);
+        p.box(x-1,7,8,1,wood[1]);
+    }
+    // A narrow sponged shadow across the rear boards, keeping the
+    // opening between the legs and the stand quiet.
+    for(let x=9;x<119;x++) {
+        const end=14+Math.sin(x*.23)*2;
+        for(let y=3;y<=end;y++) {
+            if(x>=73&&x<=80)continue;
+            const k=wood.indexOf(p.get(x,y));
+            if(k>0)p.dot(x,y,wood[k-1]);
+        }
+    }
     // Low fascia, with a single visible step in front.
     p.box(1,33,126,4,wood[1]);
     for(let u=3;u<125;u+=5){
@@ -117,7 +137,7 @@ export function linen() {
         const pinch=Math.min(1,Math.abs(2*t-1)**2);
         p.box(x,top-1,1,h+3,edge);
         for(let u=0;u<=h;u++) {
-            const v=4.7+fold*.54+curve*.31-u/h*1.11+
+            const v=4.25+fold*.46+curve*.28-u/h*1.03+
                 pinch*1.43*Math.cos((u-2*curve)*1.18);
             p.dot(x,top+u,cloth[Math.max(2,Math.min(6,Math.round(v)))]);
         }
@@ -132,45 +152,76 @@ export function linen() {
     return p;
 }
 
+// A low three-legged stand. The second plank carries the shell. Keep
+// the wide dark band behind the ivory hide clear of the pale backdrop.
 export function ivory() {
-    const p=new Sheet(16,24);
-    p.disc(8,21,7.5,1.8,edge,126);
-    for(let x of [3,11]) {
-        const s=x<8?-2:2;
-        for(let i=-1;i<=2;i++)p.line(x+i,15,x+s+i,22,edge);
-        for(let i=0;i<2;i++)p.line(x+i,16,x+s+i,21,wood[i?2:5]);
+    const p=new Sheet(32,24);
+    const {round,cos,sin}=Math;
+    const x=10,y=9,h=8.8,w=7.9;
+    p.disc(15,21,14.4,2.8,edge,119);
+    p.disc(15,21,11.8,1.9,edge,209);
+    for(let [leg,dir] of [[6,-1],[13,1],[20,1]]) {
+        for(let q=-1;q<=2;q++)p.line(leg+q,14,leg+q+dir*3,22,edge);
+        for(let q=0;q<=1;q++)p.line(leg+q,15,leg+q+dir*3,21,q?wood[2]:wood[5]);
+        p.dot(leg+dir*3,20,wood[6]);
     }
-    p.disc(7,10,7.7,9.8,edge);
-    p.disc(8,10,7.7,9.8,edge);
-    p.disc(8,10,6.9,8.9,wood[4]);
-    p.disc(7,9,7.4,8.7,wood[2]);
-    p.disc(7,9,6.9,8.1,edge);
-    p.disc(7,9,6.2,7.3,cloth[4]);
-    p.disc(7,9,5.73,7,cloth[6]);
-    p.disc(6,8,4.64,5.89,cloth[7]);
-    p.box(4,4,5,1,0xfff2cd);p.dot(3,5,0xfff2cd);
-    p.line(9,14,11,12,cloth[5]);
-    for(let [x,y] of [[2,3],[6,1],[10,2],[13,5],[14,10],[13,14],[10,17],[5,17],[1,14],[0,8]]) {
-        p.dot(x,y+1,wood[2]);p.dot(x,y,wood[6]);p.dot(x+1,y,wood[7]);
+    p.box(10,1,10,17,edge);
+    p.disc(19,9,8.8,8.98,edge);
+    p.disc(19,9,7.9,7.76,wood[3]);
+    p.disc(18,9,7.78,7.78,wood[1]);
+    p.disc(17,9,7.57,7.78,wood[4]);
+    p.disc(16,9,7.68,7.78,wood[1]);
+    for(let [a,b,c,d] of [[17,3,23,6],[23,6,18,9],[18,9,23,12],[23,12,17,15]]) {
+        p.line(a,b+1,c,d+1,edge);
+        p.line(a,b,c,d,b<10?cloth[5]:wood[6]);
+    }
+    p.box(24,6,1,6,wood[4]);
+    p.dot(23,6,cloth[6]);
+    p.dot(23,12,wood[6]);
+    p.box(16,1,5,1,wood[6]);
+    p.line(21,2,23,3,wood[4]);
+    p.disc(x+1,y,w+.84,h+.57,edge);
+    p.disc(x,y,w+.61,h+.57,edge);
+    p.disc(x,y,w,h-.24,wood[5]);
+    p.disc(x,y,w-.39,h-1,wood[1]);
+    p.disc(x,y,w-1.4,h-1.4,cloth[3]);
+    p.disc(x,y,w-1.6,h-1.6,cloth[5]);
+    p.disc(x-.48,y-.92,w-2.46,h-2.73,cloth[6]);
+    p.line(x-2,y-4,x+1,y-4,cloth[7]);
+    p.dot(x-2,y-3,cloth[7]);
+    p.dot(x+3,y+3,cloth[4]);
+    p.dot(x+2,y+4,cloth[4]);
+    for(let a=-1.75;a<=4;a+=.8) {
+        const k=x+round(cos(a)*(w-.26)),j=y+round(sin(a)*(h-.47));
+        p.box(k,j,2,1,wood[2]);
+        p.dot(k,j-1,wood[6]); p.dot(k,j,cloth[6]);
     }
     return p;
 }
 
 export function mat(target) {
     const p=new Sheet(16,24);
-    const straw=target?cloth:wood;
-    p.disc(8,19,7.7,3.8,edge,100);
-    p.disc(7,17,7.65,4.52,edge);
-    p.disc(8,17,7.65,4.52,edge);
-    p.disc(8,18,6.5,3.3,straw[2]);
-    p.disc(7,16,6.94,3.8,straw[4]);
-    p.disc(8,16,6.91,3.52,straw[6]);
-    p.disc(7,16,5.96,2.9,straw[3]);
-    p.disc(8,16,4.8,2.24,straw[5]);
-    p.box(5,16,6,1,straw[3]);p.box(8,15,3,1,straw[6]);
-    for(let x of [3,5,9,11,13]) {
-        p.dot(x,18,straw[6]);p.dot(x-1,19,straw[4]);p.dot(x,14,straw[6]);
-    }
+    const straw=target?[edge,0x643326,0x9b5430,0xc88442,0xe8a54e,0xffca68,0xffdf99]:
+        [edge,0x4c2522,0x7c4028,0xa26835,0xc18741,0xe3ad58,0xffd275];
+    p.disc(8,18,7.91,4.3,edge,117);
+    const weave=[
+        '....00000000....',
+        '..006555465500..',
+        '.05442222234560.',
+        '0542355565542350',
+        '0624523332254240',
+        '0434335644333350',
+        '0524532224532240',
+        '0233344453344520',
+        '.03542322245320.',
+        '..022454545220..',
+        '...0301212030...',
+    ];
+    weave.forEach((row,i)=>[...row].forEach((s,u)=>{
+        if(s!=='.')p.dot(u,i+11,straw[s]);
+    }));
+    p.dot(1,19,straw[4]); p.dot(14,18,straw[4]);
+    p.dot(3,22,straw[3]); p.dot(6,21,straw[4]); p.dot(11,21,straw[4]);
     return p;
 }
 
