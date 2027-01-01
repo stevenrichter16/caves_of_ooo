@@ -216,7 +216,9 @@ namespace CavesOfOoo.Rendering
                     return Surface.Hard;
                 else if (kind == Surface.Ground && owner.BlueprintName == "Sand") kind = Surface.Sand;
             }
-            return zone.TileState.HasCoating(cell.X, cell.Y, "water") ? Surface.Water : kind;
+            if (kind == Surface.Water || zone.TileState.HasCoating(cell.X, cell.Y, "water"))
+                return zone.TileState.Get(cell.X,cell.Y) is { Cold: > 0 } ? Surface.Hard : Surface.Water;
+            return kind;
         }
 
         Surface At(int x, int y)

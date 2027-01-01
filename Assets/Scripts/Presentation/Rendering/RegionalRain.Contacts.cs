@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
         // same at the head, at a caught bead and at its intended landing.
         // Index silhouettes by those slanted paths, not by camera position.
         const int Lines = W*Zone.Width + H*Zone.Height/5;
-        internal enum Catch : byte { None, Body, Leaf, Board }
+        internal enum Catch : byte { None, Body, Leaf, Board, Bank }
         struct EdgePoint
         {
             internal int Next, Y;
@@ -93,10 +93,10 @@ namespace CavesOfOoo.Rendering
             return kind;
         }
 
-        bool BoardAt(int x, int y)
+        Catch DeckAt(int x, int y)
         {
             int row = (y+ArchwayArt.Lift)/H;
-            return row < Zone.Height && decks[row*Zone.Width+x/W];
+            return row < Zone.Height ? decks[row*Zone.Width+x/W] : Catch.None;
         }
 
         // The head collides before the original ground time. Latch that
@@ -104,12 +104,15 @@ namespace CavesOfOoo.Rendering
         // space when the owner steps away and there is no second splash.
         void Drop(int cell, long frame)
         {
-            uint seed = Mix((uint)cell + 121u ^ showerSeed);
+            uint seed = Mix(((uint)cell + 121u) ^ showerSeed);
             int period = 65 + (int)(seed % 66);
             long local = frame + (seed >> 8) % period;
-            int age = (int)(local % period) - 20;
-            if (age >= 18) return;
             uint r = Mix(seed ^ (uint)(local / period));
+            // Keep a whole fall and its last ripple in the same pass. Vary
+            // the unused interval so each spot avoids a metronomic repeat.
+            int delay = (int)(r >> 24) * (period-38) / 256;
+            int age = (int)(local % period) - 20 - delay;
+            if (age < -20 || age >= 18) return;
             int x = cell % Zone.Width * W + (int)(r & 15);
             int y = cell / Zone.Width * H + (int)((r >> 4) % H);
             int line = x+y/5;
@@ -153,9 +156,11 @@ namespace CavesOfOoo.Rendering
             }
             Surface surface = At(x,y);
             if (surface == Surface.Hidden) return;
-            if (BoardAt(x,y))
+            var deck = DeckAt(x,y);
+            if (deck != Catch.None)
             {
-                Break(x,y,age,Catch.Board,alpha,r);
+                if (deck == Catch.Board) Break(x,y,age,deck,alpha,r);
+                else if (age<3) Dot(x,y,age==0 ? 2 : 1,1,alpha*(3-age)/6,true);
                 return;
             }
             if (surface is Surface.Water or Surface.Inlet) Ring(x,y,age,alpha,r);
@@ -207,14 +212,14 @@ namespace CavesOfOoo.Rendering
 
         void WetDot(int x,int y,int alpha)
         {
-            if ((At(x,y) is Surface.Water or Surface.Inlet) && !BoardAt(x,y))
+            if ((At(x,y) is Surface.Water or Surface.Inlet) && DeckAt(x,y)==Catch.None)
                 Dot(x,y,1,1,alpha);
         }
 
         void Break(int x, int y, int age, Catch surface, int weight, uint r)
         {
             if (age>8 || At(x,y)==Surface.Hidden) return;
-            int sign = (r & 0x20000) != 0 ? 1 : -1;
+            int sign = (r & 0x200000) != 0 ? 1 : -1;
             int shine = Math.Min(216,weight+55);
             if (surface == Catch.Board)
             {

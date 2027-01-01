@@ -68,7 +68,9 @@ namespace CavesOfOoo.Rendering
             if (raised)
                 foreach (var top in zone.UpperCells)
                     if (top is { IsVisible:true, Explored:true, IsInterior:false }
-                        && rain.Open(top.Y*Zone.Width+top.X)) rain.Deck(top.Y*Zone.Width+top.X);
+                        && rain.Open(top.Y*Zone.Width+top.X)
+                        && zone.UpperLayout.TrySupport(top.X,top.Y,out var support))
+                        rain.Deck(top.Y*Zone.Width+top.X,support);
             for (int i = 0; i < _flatPaintReceipts.Length; ++i)
             {
                 ref readonly var receipt = ref _flatPaintReceipts[i];
@@ -106,9 +108,10 @@ namespace CavesOfOoo.Rendering
         internal AnimatedEntityRenderer Actors;
 
         readonly Dictionary<Sprite,RainRim> rims = new(96);
-        readonly bool[] decks = new bool[Count];
+        readonly Catch[] decks = new Catch[Count];
         internal bool Open(int key) => surfaces[key] != Surface.Hidden && surfaces[key] != Surface.Unknown;
-        internal void Deck(int key) => decks[key] = true;
+        internal void Deck(int key, UpperSupport support)
+            => decks[key] = support==UpperSupport.Span ? Catch.Board : Catch.Bank;
 
         internal bool ExposedBody(Cell at, Entity owner)
         {
@@ -118,7 +121,7 @@ namespace CavesOfOoo.Rendering
                 || owner.HasTag("Corpse") || CombatSystem.IsDeathHandled(owner)
                 || owner.GetStat("Hitpoints")?.Value <= 0) return false;
             // A person under the span stays dry even when we peel it back.
-            return at.Level == WalkLevel.Upper || !decks[at.Y*Zone.Width+at.X];
+            return at.Level == WalkLevel.Upper || decks[at.Y*Zone.Width+at.X]==Catch.None;
         }
 
         RainRim Edge(Sprite sprite, PeatWorksRelief land, PeatWorksFigures figures)
