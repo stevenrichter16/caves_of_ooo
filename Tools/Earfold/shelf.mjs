@@ -353,6 +353,27 @@ export function spiral({mode=2,raise=true}={}) {
         }
         out.dot(x,y,mode?color:0xffe5ba);
     }
+    // Rolled undersides seen from the back, where two curves stop on
+    // opposite sides of a slice. Only dark cap colours can sit above
+    // open moss. Preserve every pixel belonging to the front petal.
+    function turn(u,v,rows) {
+        rows.forEach((row,j)=>[...row].forEach((c,i)=>{
+            const x=u+i,y=v+j;
+            if(c==='.' || out.get(x,y)!==-1 || !solid(x,y))return;
+            out.dot(x,y,mode?(c==='#'?black:top[Number(c)]):0xffe5ba);
+        }));
+    }
+    if(raise) {
+        // The close turn left of the empty mat, then the shoulder
+        // between the last two sleeping bays.
+        turn(279,299,[
+            '......111','.....1111','....11111','...111211',
+            '...112211','..1122211','..1123211','.11233211',
+            '112332211','122322111','123221111','132211111','221111111'
+        ]);
+        turn(848,92,['1111..','11111.','122211','222211']);
+    }
+    turn(765,386,['##.','###','###']);
     for(let y=0;y<600;y++)for(let x=0;x<1280;x++){
         if(out.get(x,y)!==-1 || !solid(x,y))continue;
         const near=(i,j)=>out.get(i,j)!==-1 && out.get(i,j)!==black;
@@ -416,21 +437,31 @@ export function checkShelf(wall) {
             }
             fill[i]=1;
         }
-        let count=0;
-        for(let i=0;i<size;i++) {
-            if(!fill[i])continue;
-            count++;
+        function flood(i,from,to) {
             const queue=[i];
-            fill[i]=0;
+            fill[i]=to;
             for(let j of queue) {
                 for(let k of [j-1,j+1,j-width,j+width]) {
-                    if(!fill[k]||abs(k%width-j%width)>1)continue;
-                    fill[k]=0;
+                    if(fill[k]!==from||abs(k%width-j%width)>1)continue;
+                    fill[k]=to;
                     queue.push(k);
                 }
             }
         }
+        let count=0;
+        for(let i=0;i<size;i++) {
+            if(fill[i]!==1)continue;
+            count++;
+            flood(i,1,2);
+        }
         if(count!==3)throw new Error('Expected two outer walls and one inner curl, found '+count);
+        // All the negative space around the three masses is continuous.
+        // A missed pixel between two brackets shows up as grass in play.
+        if(!rootsOnly) {
+            flood(0,0,3);
+            const hole=fill.indexOf(0);
+            if(hole!==-1)throw new Error('Enclosed gap at '+hole%width+','+floor(hole/width));
+        }
     }
 }
 
