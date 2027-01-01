@@ -121,6 +121,24 @@ namespace CavesOfOoo.Core
         }
         private readonly Dictionary<System.Type, PartOwners> _partOwners = new Dictionary<System.Type, PartOwners>();
 
+        // The first footstep in a zone can open several indexes, most of
+        // them empty. Mono's shared generic test runs for every part of
+        // every owner on each miss. Select the common concrete tests once
+        // per cold query. Keep derived parts and the usual lazy order.
+        private static System.Predicate<Part> TurnIndexTest(System.Type type)
+        {
+            if (type == typeof(HuntsBySoundPart)) return static part => part is HuntsBySoundPart;
+            if (type == typeof(LocalPorterLedgerPart)) return static part => part is LocalPorterLedgerPart;
+            if (type == typeof(ThermalPart)) return static part => part is ThermalPart;
+            if (type == typeof(StatusEffectsPart)) return static part => part is StatusEffectsPart;
+            if (type == typeof(LifespanPart)) return static part => part is LifespanPart;
+            if (type == typeof(TileStateSourcePart)) return static part => part is TileStateSourcePart;
+            if (type == typeof(FiniteLiquidFilmPart)) return static part => part is FiniteLiquidFilmPart;
+            if (type == typeof(IGasBehaviorPart)) return static part => part is IGasBehaviorPart;
+            if (type == typeof(GasPoolPart)) return static part => part is GasPoolPart;
+            return null;
+        }
+
         /// <summary>Live, read-only relevant-owner membership. Seeded once per
         /// part type, maintained by physical entry/exit and AddPart/RemovePart.
         /// Never iterate across callbacks that mutate the zone or its parts.
@@ -133,8 +151,10 @@ namespace CavesOfOoo.Core
                 bucket = new PartOwners();
                 // The new index is empty. Match derived parts with the typed
                 // lookup and only insert hits, in the original owner order.
+                var test = TurnIndexTest(type);
                 foreach (var owner in _entityCells.Keys)
-                    if (owner.HasPart<T>()) bucket.Set(owner, true);
+                    if (test != null ? owner.Parts.Exists(test) : owner.HasPart<T>())
+                        bucket.Set(owner, true);
                 _partOwners.Add(type, bucket);
             }
             return bucket.Owners;

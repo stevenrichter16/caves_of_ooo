@@ -33,9 +33,13 @@ namespace CavesOfOoo.Rendering
                 dynamicTint = false;
                 if (visible && explored)
                 {
-                    if (cell.Objects.Count == 1 && cell.SpatialOwners == null && cell.SpatialAnchors == null &&
-                        FlatPixelGrovelandsMaterialsCatalog.SimpleGrass(cell.Objects[0]))
-                        owner = cell.Objects[0];
+                    // Only the selected owner matters here. A real paint
+                    // still checks the recipe, glyph, colors and placement.
+                    var sole = cell.Objects.Count == 1 ? cell.Objects[0] : null;
+                    if (cell.SpatialOwners == null && cell.SpatialAnchors == null &&
+                        FlatPixelGrovelandsMaterialsCatalog.PlainGrassParts(sole) &&
+                        !((PhysicsPart)sole.Parts[1]).Takeable && !sole.HasTag("Item") && !sole.HasTag("Corpse"))
+                        owner = ((RenderPart)sole.Parts[0]).Visible ? sole : null;
                     else
                     {
                         owner = FlatPixelGreyboxCatalog.VisibleOwner(cell.ParentZone, cell);

@@ -6,16 +6,23 @@ namespace CavesOfOoo.Rendering
 {
     public sealed partial class FlatPixelGrovelandsMaterialsCatalog
     {
+        // None of these three concrete parts handles Render. Recheck the
+        // live types on each use so even a replacement subclass opts out.
+        internal static bool PlainGrassParts(Entity owner) =>
+            owner?.BlueprintName == "Grass" && owner.Parts.Count == 3 &&
+            owner.Parts[0]?.GetType() == typeof(RenderPart) &&
+            owner.Parts[1]?.GetType() == typeof(PhysicsPart) &&
+            owner.Parts[2]?.GetType() == typeof(ExaminablePart);
+
         // Exact, live subset of OrdinaryGrass for a sight boundary that can
         // cross several hundred cells at once. Reject extra tags, reordered
         // or replaced parts, subclasses and occupancy changes. The general
         // selector still handles all other plants and every covered floor.
         internal static bool SimpleGrass(Entity owner)
         {
-            if (owner?.BlueprintName != "Grass" || owner.Tags.Count != 3 || owner.Parts.Count != 3 ||
-                owner.Parts[0] is not RenderPart render || render.GetType() != typeof(RenderPart) ||
-                owner.Parts[1] is not PhysicsPart physics || physics.GetType() != typeof(PhysicsPart) ||
-                owner.Parts[2]?.GetType() != typeof(ExaminablePart)) return false;
+            if (!PlainGrassParts(owner) || owner.Tags.Count != 3) return false;
+            var render = (RenderPart)owner.Parts[0];
+            var physics = (PhysicsPart)owner.Parts[1];
             return render.ParentEntity == owner && render.Visible && render.RenderLayer == 0 &&
                 render.RenderString == "." && render.GlyphVariants == "...,.'`" &&
                 string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant) &&

@@ -97,6 +97,12 @@ namespace CavesOfOoo.Rendering
                 LogRenderIssueOnce(owner, issue);
             }
             Color authoredColor = QudColorParser.Parse(colorString);
+            if (FlatPixelGrovelandsMaterialsCatalog.PlainGrassParts(owner) &&
+                AsciiWorldRenderPolicy.IsValidColorString(colorString))
+            {
+                nativeColorCue = preserveAuthoredNativeColor ? authoredColor : Color.white;
+                return ApplyFlatLighting(authoredColor, x, y);
+            }
             bool explicitNativeCue = false;
             var renderEvent = GameEvent.New("Render");
             try

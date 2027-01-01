@@ -25,6 +25,48 @@ namespace CavesOfOoo.Tests
             public override bool HandleEvent(GameEvent e)
             { if (e.ID == "EndTurn") { Turns++; OnTurn?.Invoke(); } return true; }
         }
+        [Test] public void FirstWalkIndexesMatchLivePartSelectionAndKeepUpdating()
+        {
+            var zone = new Zone();
+            var parts = new Part[]
+            {
+                new HuntsBySoundPart(), new LocalPorterLedgerPart(), new DerivedThermal(),
+                new StatusEffectsPart(), new LifespanPart(), new TileStateSourcePart(),
+                new FiniteLiquidFilmPart(), new GasPoisonPart(), new GasPoolPart()
+            };
+            var owners = new List<Entity>();
+            foreach (var part in parts)
+            {
+                var owner = new Entity();
+                owner.AddPart(new RenderPart());
+                owner.AddPart(part);
+                zone.AddEntity(owner, owners.Count, 3);
+                owners.Add(owner);
+            }
+            void Check<T>() where T : Part
+            {
+                var expected = owners.FindAll(e => e.HasPart<T>());
+                var actual = zone.GetReadOnlyEntitiesWithPart<T>();
+                CollectionAssert.AreEqual(expected, actual, typeof(T).Name);
+                Assert.AreEqual(1, expected.Count);
+                var hit = expected[0];
+                var live = hit.GetPart<T>();
+                hit.RemovePart(live);
+                Assert.Zero(actual.Count);
+                hit.AddPart(live);
+                CollectionAssert.AreEqual(expected, actual);
+            }
+            Check<HuntsBySoundPart>();
+            Check<LocalPorterLedgerPart>();
+            Check<ThermalPart>();
+            Check<StatusEffectsPart>();
+            Check<LifespanPart>();
+            Check<TileStateSourcePart>();
+            Check<FiniteLiquidFilmPart>();
+            Check<IGasBehaviorPart>();
+            Check<GasPoolPart>();
+        }
+
         [Test] public void ColdIndexIncludesDerivedPartsOnceInOwnerOrder()
         {
             var zone = new Zone();

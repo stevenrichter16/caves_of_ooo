@@ -72,6 +72,20 @@ namespace CavesOfOoo.Rendering
             (typeof(EnvironmentSpriteRenderer), nameof(EnvironmentSpriteRenderer.RetainsBed)),
             (typeof(ZoneTileState), nameof(ZoneTileState.Tick)),
             (typeof(ZoneTileStateSystem), nameof(ZoneTileStateSystem.SeedTerrainSources)),
+            (typeof(CropRain), nameof(CropRain.Water)),
+            (typeof(PeatWorksFog), "Frame"),
+            (typeof(LiquidSourceSafety), "Unmixed"),
+            (typeof(TileReactionSystem), "ResolveZoneInFrame"),
+            (typeof(FlatPixelGrovelandsMaterialsCatalog), nameof(FlatPixelGrovelandsMaterialsCatalog.TryResolveRemembered)),
+            (typeof(SpatialGasExposure), nameof(SpatialGasExposure.Apply)),
+            (typeof(RegionalAtmosphere.FootDust), nameof(RegionalAtmosphere.FootDust.Step)),
+            (typeof(AnimatedEntityRenderer), "BeginState"),
+            (typeof(WorkReceipt), nameof(WorkReceipt.TrySettle)),
+            (typeof(CellStride), nameof(CellStride.IsSmall)),
+            (typeof(EnvironmentSpriteRenderer), nameof(EnvironmentSpriteRenderer.MoveWalkingFooting)),
+            (typeof(CellStride), "Advance"),
+            (typeof(ForwardStockPart), nameof(ForwardStockPart.HasOutstanding)),
+            (typeof(ZoneRenderer), "RenderDirtyCells"),
         };
 
         // The first night ambush enters the attack and all eight diagnostic

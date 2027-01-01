@@ -11,6 +11,15 @@ namespace CavesOfOoo.Tests
     // foreground branches and the two levels. No reveal in production.
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        sealed class TintedGrowth : ExaminablePart
+        {
+            public override bool HandleEvent(GameEvent e)
+            {
+                if (e.ID == "Render") e.SetParameter("ColorString", "&R");
+                return true;
+            }
+        }
+
         Paint SecondWalk(string id)
         {
             zone=manager.GetZone(id);
@@ -549,7 +558,11 @@ namespace CavesOfOoo.Tests
             var item = Add("Dagger",x,y);
             Assert.False(Accepted());
             zone.RemoveEntity(item);
+            Assert.True(FlatPixelGrovelandsMaterialsCatalog.PlainGrassParts(grass));
             var original = grass.Parts[2];
+            grass.Parts[2] = new TintedGrowth();
+            Assert.False(FlatPixelGrovelandsMaterialsCatalog.PlainGrassParts(grass));
+            Assert.False(Accepted());
             grass.Parts[2] = new StackerPart();
             Assert.False(Accepted(),"Same length, different parts");
             grass.Parts[2] = original;

@@ -861,9 +861,12 @@ namespace CavesOfOoo.Rendering
                 // An old cell list can retain a reference after its indexed owner
                 // moved or the cell was replaced. Never repaint that stale body.
                 if (owner.BlueprintName == "MarlbackPatchbearer" && !CurrentOwnerCell(zone, cell, owner)) continue;
-                var render = owner.GetPart<RenderPart>();
+                var parts = owner.Parts;
+                var first = parts.Count > 0 ? parts[0] as RenderPart : null;
+                var render = first ?? owner.GetPart<RenderPart>();
                 if (render == null || !render.Visible || render.RenderLayer < layer) continue;
-                var physics = owner.GetPart<PhysicsPart>();
+                var physics = first != null && parts.Count > 1 && parts[1] is PhysicsPart next
+                    ? next : owner.GetPart<PhysicsPart>();
                 // Preserve existing non-item placeholder semantics. Portable
                 // owners must not leak a generic glyph after leaving the ground.
                 if ((physics?.Takeable == true || owner.HasTag("Item") || owner.HasTag("Corpse"))
