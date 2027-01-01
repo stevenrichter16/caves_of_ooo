@@ -48,8 +48,8 @@ namespace CavesOfOoo.Rendering
                     {
                         int u=x+dx*i/n+N(7)-3, v=y+dy*i/n+N(5)-2;
                         int r=radius+N(4);
-                        Patch(u,v,r+4,r,0xbb855c,wear+N(44));
-                        if (N(4)!=0) Patch(u-1,v,r/2+5,r/2+2,0xd89d69,wear+N(48));
+                        Patch(u,v,r+4,r,0xd69864,wear+N(44));
+                        if (N(4)!=0) Patch(u-1,v,r/2+5,r/2+2,0xecaf74,wear+N(48));
                         if (N(4)==0) continue;
                         int k=u+N(r)-r/2, h=v+N(r)-r/2;
                         Dash(k,h+1,3+N(6),0x624539,125);
@@ -70,8 +70,8 @@ namespace CavesOfOoo.Rendering
             })
             {
                 int u=x*W+8,v=y*H+19;
-                Patch(u,v,w,h,0xb77f54,151);
-                Patch(u+1,v-3,w*4/5,h*3/5,0xd8935d,184);
+                Patch(u,v,w,h,0xc18861,166);
+                Patch(u+1,v-3,w*4/5,h*3/5,0xecab68,204);
                 Litter(u-11,v+5,7,0xb77e43);
             }
             Trail(10,175,(79,p.EastY),(78,13),(75,11),(66,11),(60,10),(56,10),
@@ -154,32 +154,79 @@ namespace CavesOfOoo.Rendering
                 int u=x*W+6+N(6),v=y*H+11+N(10);
                 int height=5+N(8), count=2+N(4);
                 bool tips=N(3)==0;
-                Patch(u,v,19,11,0x639053,152);
+                bool damp=x<15 && y>=9;
+                Patch(u,v,19,11,damp ? 0x558e7a : 0x82a357,173);
                 for (int i=0;i<count;i++)
                 {
                     int a=u+N(27)-13,b=v+N(11)-4, side=N(2)==0 ? -1:1;
                     int h=(i==0 ? height+1 : 4+N(height));
                     int reach=3+N(6);
+                    if (tips && i>0) h=3+i;
                     Dash(a-4,b+1,11,0x333037,180);
                     Dash(a-2,b,7,0x3c4033,232);
                     // Drooping tips, low paired blades and one unfurling
                     // stem. The brightest edge faces the opening overhead.
                     for (int j=-1; j<=1; j++)
                     {
-                        int scale=j==0 ? h : h*2/3;
+                        int scale=j==0 ? h : j==side ? h*3/4 : h/2;
                         int lean=j==0 ? side*(reach/2) : j*reach;
                         for (int t=0; t<=8; t++)
                         {
                             int r=a+lean*t/8, s=b-scale*t*(13-t)/42;
-                            int k=t is 0 or 8 ? 1 : t<3 || t>6 ? 2 : 3;
+                            int k=t is 0 or 8 ? 1 : damp ? 4 : t<3 || t>6 || tips ? 2 : 3;
                             Dash(r-k/2,s+1,k+1,0x222336,253);
-                            Dash(r-k/2,s,k,0x477828,249);
-                            if (t>1) Dash(r-k/2,s-1,k,t<4 ? 0x76a434 : 0xbcd83a,249);
-                            if (t==6 && j==0)
-                                Dash(r-1,s-2,2,tips ? 0xffde64 : 0xeaf269,254);
+                            Dash(r-k/2,s,k,damp ? 0x509b81 : 0x729338,249);
+                            if (t>1) Dash(r-k/2,s-1,k,t<4 ? 0x8eb842 : damp ? 0xacf0ac : 0xdcf757,249);
+                        }
+                        if (j==0 && i<2 && tips)
+                        {
+                            int k=a+lean, c=b-h-5+i;
+                            Line(a,b-2,k,c,0xc4d859,245);
+                            Dash(k-1,c-1,2,0xffdd84,255);
+                            Dash(k,c-2,2,0xfffbac,255);
                         }
                     }
                     if (i==0) Litter(a+6,b,4,Leaf);
+                }
+            }
+            // Keep the soil and foliage draws stable when changing
+            // the finishing marks at the foot of a different fitting.
+            WorkWear();
+        }
+
+        void WorkWear()
+        {
+            // A shallow ellipse laid north down. Break its ends into
+            // loose peat. Leave the empty mat in clean moss.
+            foreach (var (x,y,w,h) in new[] {
+                (316,153,14,5),(335,150,9,3),(369,159,7,3),
+                (608,299,33,7),(473,400,17,6),(983,530,14,4),(157,269,13,5)
+            })
+            {
+                for (int i=-w;i<=w;i++)
+                {
+                    int a=(int)Round(h*Sqrt(1-(double)(i*i)/(w*w)));
+                    int t=x+i, b=y+a;
+                    if (i>w*2/3 || i<-w/2 && N(3)>0) continue;
+                    Dash(t,b+1,2,0x4f3f46,157);
+                    Mark(t,b,0xffc785,156+N(60));
+                    if (N(5)==0) Dash(t+1,b+3+N(4),N(3)+2,0xe99d62,138);
+                }
+            }
+            // Dragging a stool against the pile, a pole put down by
+            // the porter, feet beside the dry shaded beds.
+            foreach (var (x,y,w) in new[] {
+                (421,341,13),(719,369,18),(736,140,28),(938,194,24),
+                (980,228,39),(1022,223,21),(181,535,15),(958,526,21)
+            })
+            {
+                for (int i=0;i<w;i++)
+                {
+                    int v=y+i/6;
+                    if (N(5)==0) continue;
+                    Mark(x+i,v,0x4c4440,174);
+                    Mark(x+i,v-1,0xffc16c,193);
+                    Mark(x+i,v+4,0xb58575,127);
                 }
             }
         }
