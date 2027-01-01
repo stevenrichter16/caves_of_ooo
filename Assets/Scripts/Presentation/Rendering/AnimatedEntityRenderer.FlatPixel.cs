@@ -385,6 +385,21 @@ namespace CavesOfOoo.Rendering
 
         private void MoveFlatView(EntityView view, int oldX, int oldY, int newX, int newY, bool forced)
         {
+            var plan = forced ? null : _zone.UpperLayout;
+            bool from = plan != null && plan.TryStair(oldX, oldY, out _);
+            bool to = plan != null && plan.TryStair(newX, newY, out _);
+            // A held direction can commit the next step before this one has
+            // landed. Carry only the remaining map displacement into it.
+            Vector3? pan = null;
+            if (!forced && view.Entity.HasTag("Player") && (from || to || view.StairPan.HasValue))
+            {
+                var remainder = WalkCameraOffset(view);
+                if (from || to || remainder != Vector3.zero)
+                {
+                    var delta = CellAnchor(oldX, oldY) - CellAnchor(newX, newY) + remainder;
+                    pan = new Vector3(delta.x, delta.y);
+                }
+            }
             view.CellX = newX; view.CellY = newY;
             view.Facing = view.Entity.GetPart<RenderPart>().VisualFacing;
             view.MoveStart = view.RootTransform.position;
@@ -397,9 +412,6 @@ namespace CavesOfOoo.Rendering
             }
             else
             {
-                var plan=forced ? null : _zone.UpperLayout;
-                bool from=plan!=null && plan.TryStair(oldX,oldY,out _);
-                bool to=plan!=null && plan.TryStair(newX,newY,out _);
                 bool flight=from && plan.TryStair(oldX,oldY,out var end) && end==(newX,newY);
                 bool side=oldY==newY;
                 bool approach=!flight && (from || to) && _zone.LevelOf(view.Entity)==WalkLevel.Ground;
@@ -410,6 +422,7 @@ namespace CavesOfOoo.Rendering
                     view.Stride = default;
                     BeginState(view,EntityVisualState.Walk,forced ? .08f : flight ? .24f : approach ? .17f : .1f);
                 }
+                view.StairPan=pan;
                 view.OnFlight=flight;
                 view.SideFlight=flight && side;
                 view.ApproachSide=approach && side &&
