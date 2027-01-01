@@ -1,5 +1,7 @@
 # Earfold in the Grovelands
 
+**[Implementation handoff for Earfold](HANDOFF.md)** · Structures, infrastructure and silent NPCs only. Includes the 80 × 25 plan, resident placements and acceptance checks.
+
 Design studies for Caves of Ooo. The proposed village occupies the Fruiting Wall at **(7, 5)** on the surface. The visual baseline is [the second Grovelands art pass](../../ArtReviews/Grovelands/README.md) at `72ca5acc4`. The game on this branch still has the wilderness site.
 
 ![The Earfold spiral, with a west workshop, a south entrance and a stage inside the curl](The-Early-Laugh/images/01-earfold.png)
