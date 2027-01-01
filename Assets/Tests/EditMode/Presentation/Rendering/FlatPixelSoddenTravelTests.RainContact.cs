@@ -219,6 +219,56 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual("Water",AirAt(33,18));
         }
 
+        [TestCase("BrittleHound","16.13",9)]
+        [TestCase("GroveLanternMoth","6.5",8)]
+        [TestCase("GiantSpider","6.5",1)]
+        public void RainContactSharesTheNewWildlifeFrameWithTheOutline(string id,string region,int gesture)
+        {
+            zone=Attach("Overworld."+region+".0");
+            Add("Grass"); Add("Grass",X+1,Y);
+            var player=Add("Player",X+1,Y);
+            var animal=Add(id);
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            using var rain=new RegionalRain(paint.Renderer.BgTilemap.transform) {Scenery=env};
+            var (wx,wy,_)=WorldMap.FromZoneID(zone.ZoneID);
+            int wet=RegionalWeather.NextRainWindow(manager.WorldSeed,manager.WorldMap.GetBiome(wx,wy),0)
+                * RegionalWeather.WindowTicks;
+            rain.Present(zone,wet,1,true);
+            int tick=WorldClock.CurrentTick, now=AfflictionPose.ClockStep;
+            var advance=typeof(EnvironmentSpriteRenderer).GetMethod("AdvanceStaticAfflictions",I);
+            animal.SetIntProperty("WildlifeStudy",gesture);
+            foreach(int age in new[]{18,9,1}) advance.Invoke(env,new object[]{now-age});
+            int start=(gesture-1)*FieldBehaviorArt.Frames;
+            StringAssert.EndsWith(" "+(start+17),paint.At(X,Y).name);
+
+            // The sky has already advanced this display frame. A resubmitted
+            // older pose still needs to catch up before either consumer reads it.
+            rain.Present(zone,wet,1,false);
+            var tile=paint.At(X,Y);
+            StringAssert.EndsWith(" "+(start+18),tile.name);
+            var sprite=tile.sprite;
+            Assert.AreEqual(32,sprite.rect.height);
+            int expected=int.MaxValue;
+            for(int x=8;x<24;x++)
+            for(int y=31;y>=4;y--)
+                if(sprite.texture.GetPixel((int)sprite.rect.x+x,(int)sprite.rect.y+y).a>=.65f)
+                    expected=Mathf.Min(expected,Y*24+27-y);
+            Assert.Less(expected,int.MaxValue,"The wildlife frame has no visible body.");
+            int actual=int.MaxValue;
+            for(int x=X*16;x<(X+1)*16;x++)
+            for(int y=Y*24-4;y<(Y+1)*24;y++)
+                if(RainBody(rain,x,y)) actual=Mathf.Min(actual,y);
+            Assert.AreEqual(expected,actual,"Use the drawn silhouette including motion above the cell.");
+
+            using var cues=new NearbyInteractionCues(paint.Renderer.transform,null,0,env);
+            cues.Refresh(player,zone);
+            rain.Present(zone,wet,1,true);
+            Assert.AreSame(tile,paint.At(X,Y));
+            Assert.AreEqual(tick,WorldClock.CurrentTick);
+        }
+
         [Test]
         public void RainContactFollowsTheSpeakersTileBetweenGroundPaints()
         {
