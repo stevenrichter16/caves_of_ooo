@@ -64,7 +64,8 @@ namespace CavesOfOoo.Tests
                 int y0=y*24, x0=x*16;
                 Assert.True(RainBody(rain,x0+7,y0),"Visible top of the hood");
                 Assert.False(RainBody(rain,x0,y0),"Transparent corner of the same frame");
-                int flashes=0;
+                int flashes=0, first=-1, last=-1;
+                var columns=new System.Collections.Generic.HashSet<int>();
                 for(int i=1;i<=360;i++)
                 {
                     rain.Present(zone,wet,i/60d,false);
@@ -72,13 +73,20 @@ namespace CavesOfOoo.Tests
                     if (!split || !split.GetComponent<MeshRenderer>().enabled) continue;
                     var mesh=split.GetComponent<MeshFilter>().sharedMesh;
                     var v=mesh.vertices;
+                    var ink=mesh.colors32;
                     for(int n=0;n<v.Length;n+=4)
                     {
                         int px=Mathf.RoundToInt(v[n].x*16), py=Zone.Height*24-Mathf.RoundToInt(v[n].y*16);
-                        if (px>=x0 && px<x0+16 && py>=y0 && py<y0+8 && RainBody(rain,px,py)) flashes++;
+                        if (ink[n].a<170 || px<x0 || px>=x0+16 || py<y0 || py>=y0+8 || !RainBody(rain,px,py)) continue;
+                        if (first<0) first=i;
+                        if (last!=i) flashes++;
+                        columns.Add(px);
+                        last=i;
                     }
                 }
-                Assert.Greater(flashes,0);
+                Assert.That(flashes,Is.InRange(8,90),"Visible impacts over six seconds, without continuous sparkle.");
+                Assert.GreaterOrEqual(columns.Count,4,"Catch both sides of the hood.");
+                Assert.Greater(last-first,180,"The rain must continue while the player waits.");
                 Assert.AreEqual(tick,WorldClock.CurrentTick);
                 Assert.True(MovementSystem.TryMove(traveler,zone,1,0));
                 paint.Step();
@@ -95,6 +103,48 @@ namespace CavesOfOoo.Tests
                 Assert.False(root.transform.Find("Rain on silhouettes").GetComponent<MeshRenderer>().enabled);
             }
             finally { Object.DestroyImmediate(actors.gameObject); Object.DestroyImmediate(root); }
+        }
+
+        [TestCase("WovenBasket")]
+        [TestCase("Chest")]
+        [TestCase("MimicChest")]
+        [TestCase("Crate")]
+        [TestCase("StrongBox")]
+        [TestCase("OreCache")]
+        [TestCase("HollowLog")]
+        public void RainContactUsesTheDisplayedLidAndStopsWhenStorageLeavesSight(string kind)
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            const int x=40,y=12;
+            var box=Add(kind,x,y);
+            var cell=zone.GetEntityCell(box);
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            paint.Step();
+            using var rain=new RegionalRain(paint.Renderer.BgTilemap.transform) { Scenery=env };
+            int wet=GroveShowerTick();
+            int Width()
+            {
+                int count=0;
+                for (int u=x*16;u<x*16+16;u++)
+                for (int v=y*24;v<y*24+24;v++)
+                    if (rain.Receiver(u+v/5,v,out int top)==RegionalRain.Catch.Lid && top==v)
+                    { count++; break; }
+                return count;
+            }
+            rain.Present(zone,wet,1,true);
+            Assert.Greater(Width(),4,kind);
+            Assert.Zero(RainHeads(rain,x*16,(y+1)*24),"No different spray on a disguised chest.");
+            cell.IsVisible=false;
+            rain.Present(zone,wet,1,true);
+            Assert.Zero(Width());
+            cell.IsVisible=true;
+            rain.Present(zone,wet,1,true);
+            Assert.Greater(Width(),4);
+            Assert.True(zone.RemoveEntity(box));
+            paint.Dirty(x,y);
+            paint.Step();
+            rain.Present(zone,wet,1,true);
+            Assert.Zero(Width());
         }
 
         [TestCase("PetDog")]
