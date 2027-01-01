@@ -29,9 +29,11 @@ namespace CavesOfOoo.Rendering
         static readonly int WaderCount = Shader.PropertyToID("_WaderCount");
         int waderCount, drawnWaders;
         bool wadersChanged;
+        Vector2? lowWaterFoot;
 
         internal void GroveWaterShadows(Zone zone, AnimatedEntityRenderer actors, float time, bool windDue)
         {
+            lowWaterFoot = null;
             if (zone != foliageZone || GroveFloor?.Clearing.z != 2)
             {
                 if (drawnWaders != 0) ClearWaders();
@@ -90,7 +92,19 @@ namespace CavesOfOoo.Rendering
                 || !Walker(owner) || owner.HasTag("Flying") || CombatSystem.IsDeathHandled(owner)
                 || owner.GetStat("Hitpoints")?.Value <= 0 || cell.GetTopVisibleObject() != owner
                 || !WorldResourceActions.DisclosedGroundOccupant(owner, foliageZone, cell)) return;
-            if (waderCount == waders.Length && !owner.HasTag("Player")) return;
+            bool player = owner.HasTag("Player");
+            // At the far edge of a raised span the boards project almost
+            // a cell north. Open the local waterline only for a real wet
+            // foot, never for someone standing on the boards themselves.
+            if (player && upperZone == foliageZone && groveBank)
+            {
+                int south = Zone.Height - y;
+                if (upperZone.UpperLayout.TrySupport(x, south, out var support)
+                    && support == UpperSupport.Span
+                    && upperZone.GetCell(x, south) is { IsVisible:true, Explored:true })
+                    lowWaterFoot = foot;
+            }
+            if (waderCount == waders.Length && !player) return;
             int index = waderCount == waders.Length ? waderCount - 1 : waderCount++;
             int shape = owner.BlueprintName switch
             {
@@ -106,6 +120,7 @@ namespace CavesOfOoo.Rendering
 
         void ClearWaders()
         {
+            lowWaterFoot = null;
             if (drawnWaders != 0) turfWind.ClearReflections();
             drawnWaders = 0;
         }

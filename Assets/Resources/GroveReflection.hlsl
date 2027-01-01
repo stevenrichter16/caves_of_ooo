@@ -3,15 +3,15 @@
 // Close to the soles the water stays dark, even after a wake settles.
 // Farther out, the same waves that break up the branches cut through
 // the smaller silhouette. Overlapping shadows share one dark value.
-half GroveWaders(float2 p, float wave, float roll, float stripe, float split, half slit)
+half2 GroveWaders(float2 p, float wave, float roll, float stripe, float split, half slit)
 {
-    half occlusion = 0;
+    half occlusion = 0, opening = 0;
     [loop] for (int i = 0; i < (int)_WaderCount; i++)
     {
         float4 cast = _Waders[i];
         float x = p.x - cast.x;
         float down = cast.y - p.y;
-        if (abs(x) > 13 || down < -2 || down > 13) continue;
+        if (abs(x) > 14 || down < -3 || down > 13) continue;
 
         float span = cast.z;
         bool low = cast.w == 1, thin = cast.w == 2, root = cast.w == 3;
@@ -34,8 +34,13 @@ half GroveWaders(float2 p, float wave, float roll, float stripe, float split, ha
         half fall = (1-smoothstep(.48,1,t))*(1-saturate(slit*1.32)*t);
         half part = 1 - smoothstep(.29,.91,t)*smoothstep(.39,.76,wave*.53+stripe*.54);
         occlusion = max(occlusion,max(.88*contact,.69*fill*fall*part));
+        // Break the reflected branch where it would join the ankles to a
+        // much larger silhouette. Only return light the pool already has.
+        half breakY = abs(down - 1.6 - floor(.7*wave+stripe));
+        half gap = (1-smoothstep(1,4.5,breakY))*(1-smoothstep(span,span+5,abs(x)));
+        opening = max(opening, gap);
     }
-    return occlusion;
+    return half2(occlusion,opening);
 }
 
 // Called only on the live water surface of a current fen. Refract the
@@ -123,13 +128,12 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     slit += rip*(.52+.3*salt);
     half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
     half film = .80+.085*wave+.042*(stripe-.5);
-    pool = lerp(pool,dark,film*limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower));
+    half2 waders = 0;
     UNITY_BRANCH
-    if (_WaderCount > 0)
-    {
-        half cast = GroveWaders(p,wave,roll,stripe,split,slit);
-        pool *= 1-cast*half3(1,.91,.75);
-    }
+    if (_WaderCount > 0) waders = GroveWaders(p,wave,roll,stripe,split,slit);
+    half branch = film*limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower);
+    pool = lerp(pool,dark,branch*(1-.78*waders.y));
+    pool *= 1-waders.x*half3(1,.91,.75);
     // Only a planted foot catches this thin return. The old dark trough
     // and the dimmer echo continue beyond it in the shared water shader.
     half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));

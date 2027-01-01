@@ -123,6 +123,49 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveJadeOnlyOpensTheFarPlanksForAVisibleLowerFoot()
+        {
+            using var paint = SecondWalk("Overworld.7.3.0");
+            var map = paint.Renderer.BgTilemap;
+            map.GetComponentInParent<Grid>().cellSize = new Vector3(1,1.5f,1);
+            map.gameObject.AddComponent<TilemapRenderer>();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var walker = Add("Player",23,8);
+            var actors = new GameObject("Behind the planks").AddComponent<AnimatedEntityRenderer>();
+            try
+            {
+                actors.Init(null,map);
+                actors.SetFlatPixelMode(true);
+                actors.SetZone(zone);
+                env.SetFlatActorObserver(actors.ObserveFlatCell);
+                paint.Step();
+                var boards = (Material)Read(env,"groveBank");
+                Vector2 AtWater()
+                {
+                    env.GroveWaterShadows(zone,actors,0,true);
+                    env.FocusGrove(zone,walker,actors);
+                    var feet = boards.GetVector("_Feet");
+                    return new Vector2(feet.z,feet.w);
+                }
+                var water = new Vector2(23*16+8,(Zone.Height-1-8)*24);
+                Assert.AreEqual(water,AtWater());
+                var near = zone.GetCell(23,9);
+                near.IsVisible = false;
+                Assert.AreEqual(Vector2.zero,AtWater());
+                near.IsVisible = true;
+                Assert.AreEqual(water,AtWater());
+                Assert.True(zone.RemoveEntity(walker));
+                Assert.AreEqual(Vector2.zero,AtWater());
+                Assert.True(zone.AddEntity(walker,23,9,WalkLevel.Upper));
+                paint.Dirty(23,8);
+                paint.Dirty(23,9);
+                paint.Step();
+                Assert.AreEqual(Vector2.zero,AtWater());
+            }
+            finally { Object.DestroyImmediate(actors.gameObject); }
+        }
+
+        [Test]
         public void GroveJadeOnlyTheWetSpeakerCastsAndTheUpperSpeakerSharesTheSky()
         {
             using var paint=SecondWalk("Overworld.7.3.0");
