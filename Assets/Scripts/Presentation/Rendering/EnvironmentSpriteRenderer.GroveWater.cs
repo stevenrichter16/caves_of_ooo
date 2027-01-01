@@ -30,8 +30,25 @@ namespace CavesOfOoo.Rendering
         int waderCount, drawnWaders;
         bool wadersChanged;
 
-        void GroveWaterShadows(Zone zone, AnimatedEntityRenderer actors)
+        internal void GroveWaterShadows(Zone zone, AnimatedEntityRenderer actors, float time, bool windDue)
         {
+            if (zone != foliageZone || GroveFloor?.Clearing.z != 2)
+            {
+                if (drawnWaders != 0) ClearWaders();
+                return;
+            }
+            if (!windDue)
+            {
+                // Complete a pending landing once. The rings themselves keep
+                // the regular surface cadence in WindFrame.
+                for (int i = 0; i < stepCount; i++)
+                {
+                    ref var step = ref steps[i];
+                    if (step.Start >= 0 || BeforePlant(step.Walker, step.Actors, step.Slot)) continue;
+                    AdvanceWaterSteps(time);
+                    break;
+                }
+            }
             var pool = turfWind.Receiver;
             if (!pool) return;
             waderCount = 0;
@@ -44,8 +61,9 @@ namespace CavesOfOoo.Rendering
                     var body = pair.Value;
                     var pos = pair.Key;
                     var foot = new Vector2(pos.x * 16 + 8, pos.y * 24);
-                    if (_tileWalks.TryGetValue(body.Owner, out var walk) && walk.Cell == body.Cell)
-                        foot += (Vector2)CellStride.Snap(walk.Trace) * 16;
+                    // The tile and the camera have independent LateUpdates.
+                    // Read a copy at the shared clock, never last frame's trace.
+                    foot += (Vector2)AlertStride(body.Owner,body.Cell) * 16;
                     CollectWader(body.Owner, body.Cell, foot);
                 }
             }
@@ -79,7 +97,7 @@ namespace CavesOfOoo.Rendering
                 "Shambler" => 2, "ChoirTendril" => 3, "Mosshulk" => 4,
                 _ => CellStride.IsSmall(owner) ? 1 : 0
             };
-            float radius = shape switch { 1 => 4.5f, 2 => 5.5f, 4 => 7.5f, _ => 6.5f };
+            float radius = shape switch { 1 => 4.5f, 2 => 5.5f, 3 => 8.5f, 4 => 7.5f, _ => 6.5f };
             var stamp = new Vector4(Mathf.Round(foot.x), Mathf.Round(foot.y) + (shape == 3 ? 4 : 1), radius, shape);
             if (stamp == waders[index]) return;
             waders[index] = stamp;
@@ -88,7 +106,7 @@ namespace CavesOfOoo.Rendering
 
         void ClearWaders()
         {
-            if (drawnWaders != 0 && turfWind.Receiver is Material pool) pool.SetFloat(WaderCount, 0);
+            if (drawnWaders != 0) turfWind.ClearReflections();
             drawnWaders = 0;
         }
     }

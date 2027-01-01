@@ -21,11 +21,11 @@ half GroveWaders(float2 p, float wave, float roll, float stripe, float split, ha
         // Give the narrow walker a pair of distinct, widely planted legs.
         float sole = abs(x) / span;
         float pad = root || low ? sole : abs(sole - (thin ? .57 : .39)) * (thin ? 2.8 : 1.84);
-        half contact = 1-smoothstep(.72,1.18,pad*pad + .22*down*down);
+        half contact = 1-smoothstep(.72,1.18,pad*pad + (root ? .082 : .22)*down*down);
 
-        float drift = .20*down + t*(1.3*wave + roll + 2.8*(stripe-.5) + .33*split);
+        float drift = (.20-.44*_Reflection.w)*down + t*(1.3*wave + roll + 2.8*(stripe-.5) + .33*split);
         float side = x-floor(drift+.5);
-        float width = span * (low ? 1 : root ? .78 : thin ? .68 : .89);
+        float width = span * (low ? 1 : root ? 1.06 : thin ? .68 : .89);
         width *= .70 + .37*smoothstep(.16,.52,t) - .51*smoothstep(.65,1,t);
         float edge = abs(side) - width;
         if (thin && t > .38 && t < .75) edge = min(edge,abs(side+width+2)-1);

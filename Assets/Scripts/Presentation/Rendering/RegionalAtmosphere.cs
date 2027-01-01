@@ -103,10 +103,18 @@ namespace CavesOfOoo.Rendering
                 worldPainted = true;
             }
             long frame = (long)(time * FramesPerSecond);
-            if (!worldPainted && lastFrame == frame) return;
-            seconds = frame / (double)FramesPerSecond;
-            lastFrame = frame;
-            if (worldPainted) Observe();
+            bool advance = worldPainted || lastFrame != frame;
+            if (advance)
+            {
+                seconds = frame / (double)FramesPerSecond;
+                lastFrame = frame;
+                if (worldPainted) Observe();
+            }
+            // A foot can plant between two sky samples. Follow the actual
+            // presentation at display rate without advancing the wind.
+            if (region == BiomeType.Grovelands && vegetation)
+                vegetation.GroveWaterShadows(zone, GroveActors, (float)seconds, advance);
+            if (!advance) return;
             if (sky && sky.enabled && (openDesert || region is BiomeType.Grovelands or BiomeType.Sodden))
                 SetSkyLight(tick);
 

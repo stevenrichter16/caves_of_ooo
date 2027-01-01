@@ -107,6 +107,11 @@ namespace CavesOfOoo.Rendering
             TilemapRenderer view;
             Material material, original;
             internal Material Receiver => view ? material : null;
+
+            internal void ClearReflections()
+            {
+                if (material) material.SetFloat(WaderCount, 0);
+            }
             readonly bool nearLeaves;
 
             internal WindLayer(bool nearLeaves = false) => this.nearLeaves = nearLeaves;
