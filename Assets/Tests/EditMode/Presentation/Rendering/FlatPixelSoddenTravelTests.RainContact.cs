@@ -97,6 +97,43 @@ namespace CavesOfOoo.Tests
             finally { Object.DestroyImmediate(actors.gameObject); Object.DestroyImmediate(root); }
         }
 
+        [TestCase("PetDog")]
+        [TestCase("Shambler")]
+        public void RainContactRespondsToDifferentBodiesAndTheirRemoval(string species)
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            const int x=32,y=18;
+            var owner=Add(species,x,y);
+            var map=paint.Renderer.BgTilemap;
+            map.GetComponentInParent<Grid>().cellSize=new Vector3(1,1.5f,1);
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var actors=new GameObject("Two rain profiles").AddComponent<AnimatedEntityRenderer>();
+            try
+            {
+                actors.Init(null,map);
+                actors.SetFlatPixelMode(true);
+                actors.SetZone(zone);
+                env.SetFlatActorObserver(actors.ObserveFlatCell);
+                paint.Step();
+                using var rain=new RegionalRain(map.transform) { Actors=actors, Scenery=env };
+                int wet=GroveShowerTick();
+                rain.Present(zone,wet,1,true);
+                int count=RainHeads(rain,x*16,(y+1)*24);
+                Assert.Greater(count,3);
+                int first=Enumerable.Range(0,24).First(d=>Enumerable.Range(x*16,16).Any(i=>RainBody(rain,i,y*24+d)));
+                if (species=="PetDog") Assert.AreEqual(12,first,"The ears end halfway up the frame.");
+                else Assert.Less(first,12);
+                rain.Present(zone,wet,1,true);
+                Assert.AreEqual(count,RainHeads(rain,x*16,(y+1)*24));
+                Assert.True(zone.RemoveEntity(owner));
+                paint.Dirty(x,y);
+                paint.Step();
+                rain.Present(zone,wet,1,true);
+                Assert.Zero(RainHeads(rain,x*16,(y+1)*24));
+            }
+            finally { Object.DestroyImmediate(actors.gameObject); }
+        }
+
         [Test]
         public void RainContactOnlyOnDisclosedStaticSpeakersAndExposedDecks()
         {

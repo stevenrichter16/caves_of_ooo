@@ -112,9 +112,9 @@ namespace CavesOfOoo.Rendering
 
         internal bool ExposedBody(Cell at, Entity owner)
         {
-            if (at is not { IsVisible:true, Explored:true, IsInterior:false } || at.ParentZone != current
+            if (at is not { IsVisible:true, Explored:true, IsInterior:false }
                 || !Open(at.Y*Zone.Width+at.X) || at.GetTopVisibleObject() != owner
-                || owner.GetPart<RenderPart>() is not { Visible:true } render || render.ParentEntity != owner
+                || !WorldResourceActions.DisclosedGroundOccupant(owner,current,at)
                 || owner.HasTag("Corpse") || CombatSystem.IsDeathHandled(owner)
                 || owner.GetStat("Hitpoints")?.Value <= 0) return false;
             // A person under the span stays dry even when we peel it back.
