@@ -14,4 +14,6 @@ Edit the 80×25 footprint and the cast order in `Assets/Scripts/Gameplay/World/G
 
 The 32-column sheet starts with independent people. Then each cell in reading order contributes its walkable floor or back of a cap, followed by a solid fitting if present. A sheet frame is 16×24, point sampled with a centred pivot and no mip maps. If changing the row count, update the importer rectangle and Earfold render tests together. A top must keep the bright lip fully over its collision cell. The crest above it is only visible while both cells and the source are visible.
 
-Re-run the Earfold EditMode cases, including the shared presentation fixture, after changing a footprint. Check the walk around the long bend and the shorter turn beside Pell with the actual residents present. Keep the ordinary water source on its live material.
+The last 255 slices are reusable contact shadows. A receiver combines its own foot with the west, north and northwest footprints. Each contributes nothing, a low furnishing, a full-height shelf or a turning shoulder. The empty case has no tile. The light tips on the gills use the same visibility checks and clock as the forest atmosphere. They are separate from the art.
+
+Re-run the Earfold EditMode cases, including the shared presentation fixture, after changing a footprint. Use a graphics device for the submitted tilemap cases. Check the walk around the long bend and the shorter turn beside Pell with the actual residents present. Keep the ordinary water source on its live material.

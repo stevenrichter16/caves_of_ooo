@@ -185,6 +185,16 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 spill += foot*(.05+.17*night)*(.61+leaf+.26*pulse);
                 half3 glow = lerp(half3(.005,.20,.26),half3(.16,.89,.48),lamp.r*lamp.r);
                 glow = lerp(glow,half3(.48,1,.72),foot*.72);
+                // Occupied shelf. The hanging tips cast warm light from
+                // above the furniture, the low blue buds graze the step.
+                if (_GroveRoom.z == 3 && _GroveRoom.w == 3)
+                {
+                    half warm = saturate(lamp.g / max(.001h,lamp.r));
+                    glow = lerp(half3(.025,.47,.65),half3(1,.36,.047),warm);
+                    half bloom = saturate(lamp.r*(1.0+.12*lace)+pulse*.036);
+                    spill = bloom*(.026+.149*night+.020*wet)*(.59+.41*warm);
+                    shade *= 1-.61*bloom;
+                }
                 shade *= 1-lamp.r*(1-.72*stem);
                 // Retain the dark core of a root. Broken, cool light clings
                 // to the foliage and bark on the side facing a living column.

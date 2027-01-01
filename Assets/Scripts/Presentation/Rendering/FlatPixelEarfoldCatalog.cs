@@ -15,6 +15,8 @@ namespace CavesOfOoo.Rendering
         const int Columns = 32;
         readonly Texture2D atlas;
         readonly Tile[] tiles;
+        readonly int shadeStart;
+        const int ShadeCount = 255;
         readonly int[,] floor = new int[Zone.Width, Zone.Height];
         readonly int[,] set = new int[Zone.Width, Zone.Height];
 
@@ -30,6 +32,8 @@ namespace CavesOfOoo.Rendering
                 if (EarfoldPlan.Floor(mark) != null || CrownAt(x,y)) floor[x,y] = next++;
                 if (mark == '#' || EarfoldPlan.Fixture(x,y) != null) set[x,y] = next++;
             }
+            shadeStart = next;
+            next += ShadeCount;
             tiles = new Tile[next];
             var texture = Resources.Load<Texture2D>(Resource);
             if (texture && texture.width == Columns * 16 && texture.height == ((next + Columns - 1) / Columns) * 24)
@@ -84,6 +88,39 @@ namespace CavesOfOoo.Rendering
                 body = Actor(owner);
             }
             return body != null;
+        }
+
+        // A tile belongs to its receiver. Four pairs of bits encode
+        // own, west, north and northwest contributions. Dirty expansion
+        // already includes all four receivers of a modified footprint.
+        internal Tile Shade(Zone zone,int x,int y)
+        {
+            int mask = Weight(x,y) | Weight(x-1,y)<<2 | Weight(x,y-1)<<4 | Weight(x-1,y-1)<<6;
+            return mask == 0 ? null : Frame(shadeStart+mask-1);
+
+            int Weight(int u,int v)
+            {
+                char mark = EarfoldPlan.Mark(u,v);
+                if (mark is '.' or ' ') return 0;
+                if (set[u,v] != 0)
+                {
+                    var expected = mark == '#' ? "EarfoldShelf" : "EarfoldFixture";
+                    var caster = PeatWorksRelief.VisibleSource(zone,u,v,expected);
+                    if (caster?.BlueprintName != expected) return 0;
+                    if (mark == '#' && EarfoldPlan.Mark(u+1,v) != '#' && EarfoldPlan.Mark(u+1,v-1) == '#')
+                        return 3;
+                    return mark is '#' or 'a' or 'w' or 'h' or '-' ? 2 : 1;
+                }
+                // A seated or walking person does not take the furniture's
+                // shadow away. Woven rugs and mats stay flush with the moss.
+                if (mark is not ('O' or 'X' or 'n' or '=') || mark == '=' && v != 11) return 0;
+                var cell = zone.GetCell(u,v);
+                if (!cell.IsVisible || !cell.Explored) return 0;
+                foreach (var e in cell.Objects)
+                    if (e.BlueprintName == "EarfoldFloor" &&
+                        FlatPixelFallbackCatalog.CurrentOwner(zone,cell,e,out _)) return 1;
+                return 0;
+            }
         }
 
         Tile Frame(int index)

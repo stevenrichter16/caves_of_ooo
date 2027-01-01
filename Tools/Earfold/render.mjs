@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {Sheet} from './ink.mjs';
 import {layout,cast,rows,pack} from './plan.mjs';
 import {castTile} from './cast.mjs';
-import {spiral,checkShelf} from './shelf.mjs';
+import {spiral,checkShelf,shade} from './shelf.mjs';
 import {stage,linen,ivory,mat,bench,chair} from './theatre.mjs';
 import {rug,runner,hoops,frame,propBench,wash,drape,bed,shelves,loads,desk,awning,counter} from './equipment.mjs';
 
@@ -52,6 +52,7 @@ for(let slot of layout) {
     const tag=id(x,y,layer);
     let p;
     if(layer==='cast')p=castTile(key);
+    else if(layer==='shade')p=shade(slot.mask);
     else if(layer==='crown'||key==='#') {
         p=new Sheet(16,24);
         p.stamp(wall,0,0,x*16,y*24,16,24);
@@ -82,7 +83,7 @@ const proof=process.argv.indexOf('--proof');
 if(proof>=0) {
     const map=new Sheet(1280,600), out=process.argv[proof+1];
     map.box(0,0,1280,600,0x303919);
-    for(let s of layout)if(s.layer!=='cast')map.stamp(art.get(s),s.x*16,s.y*24);
+    for(let s of layout)if(s.layer!=='cast'&&s.layer!=='shade')map.stamp(art.get(s),s.x*16,s.y*24);
     rows.forEach((row,y)=>[...row].forEach((k,x)=>{
         if(cast.includes(k))map.stamp(castTile(k),x*16,y*24);
     }));

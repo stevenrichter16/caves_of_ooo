@@ -114,6 +114,9 @@ namespace CavesOfOoo.Rendering
         private FlatPixelStumpFaunaCatalog _stumpFaunaArt;
         private FlatPixelGrovelandsActorsCatalog _grovelandsActorsArt;
         private FlatPixelEarfoldCatalog _earfold;
+        internal Tile EarfoldShade(Zone zone,int x,int y)
+            => _earfold != null && EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap)
+                ? _earfold.Shade(zone,x,y) : null;
         private FlatPixelSharedStorageCatalog _sharedStorageArt;
         private FlatPixelSharedFurnitureCatalog _sharedFurnitureArt;
         private FlatPixelSharedSteamVentCatalog _sharedSteamVentArt;

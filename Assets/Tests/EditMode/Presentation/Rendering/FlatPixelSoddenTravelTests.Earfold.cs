@@ -28,7 +28,7 @@ namespace CavesOfOoo.Tests
             var atlas = Resources.Load<Texture2D>(FlatPixelEarfoldCatalog.Resource);
             Assert.True(atlas);
             Assert.AreEqual(512,atlas.width);
-            Assert.AreEqual(456,atlas.height);
+            Assert.AreEqual(648,atlas.height);
             Assert.AreEqual(1,atlas.mipmapCount);
             Assert.AreEqual(FilterMode.Point,atlas.filterMode);
             Assert.False(pass.GroveStand);
@@ -131,6 +131,99 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void EarfoldTheEastTipOnlyCastsOnDisclosedMossWhileItIsStanding()
+        {
+            LoadFold();
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            var env=(EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var map=(Tilemap)Read(env,"_flatGroundShadowTilemap");
+            Tile Shade(int x,int y)=>map.GetTile<Tile>(new Vector3Int(x,Zone.Height-1-y,0));
+            var tip=zone.GetCell(74,9);
+            var lip=tip.Objects.Single(e=>e.BlueprintName=="EarfoldShelf");
+            var moss=zone.GetCell(75,10);
+            var cast=Shade(75,10);
+            Assert.True(paint.GroundAt(75,10) is ForestFloorTile,"The receiver is live moss");
+            Assert.True(world.EarfoldShade(zone,75,10),"A projection reaches the southeast square");
+            Assert.True(cast && cast.sprite,"The receiver was actually shaded");
+            Assert.AreSame(paint.At(74,9).sprite.texture,cast.sprite.texture);
+            Assert.True(Shade(37,12),"Under the step");
+            Assert.True(Shade(26,14),"Under Orrel's bench");
+            Assert.False(Shade(40,13),"Clear between stage and first row");
+            moss.IsVisible=false;
+            paint.Dirty(75,10); paint.Step();
+            Assert.False(Shade(75,10),"Hidden receiver");
+            moss.IsVisible=true;
+            tip.IsVisible=false;
+            paint.Dirty(75,10); paint.Dirty(74,9); paint.Step();
+            Assert.False(Shade(75,10),"Hidden source");
+            tip.IsVisible=true;
+            paint.Dirty(74,9); paint.Step();
+            Assert.AreSame(cast,Shade(75,10));
+            Write(env,"_flatWallShadowEnabled",false);
+            paint.Renderer.MarkDirty(); paint.Step();
+            Assert.False(Shade(75,10));
+            Assert.True(paint.At(74,9));
+            Write(env,"_flatWallShadowEnabled",true);
+            paint.Renderer.MarkDirty(); paint.Step();
+            Assert.AreSame(cast,Shade(75,10));
+            Assert.True(zone.RemoveEntity(lip));
+            paint.Dirty(74,9); paint.Step();
+            Assert.False(Shade(75,10),"A removed tip cannot darken its southeast neighbour");
+            Assert.True(Shade(74,10),"The next live stretch still casts");
+            paint.Renderer.MarkDirty(); paint.Step();
+            Assert.False(Shade(75,10));
+            Assert.True(Shade(74,10));
+        }
+
+        [Test]
+        public void EarfoldAHiddenOrRemovedGillCastsNoLightAndCannotLendItsGlowToTheNextZone()
+        {
+            LoadFold();
+            var grid=new GameObject("Gills and footlights");
+            try
+            {
+                using var air=new RegionalAtmosphere(grid.transform);
+                var west=zone.GetCell(19,13);
+                var shelf=west.Objects.Single(e=>e.BlueprintName=="EarfoldShelf");
+                var lamp=shelf.GetPart<LightSourcePart>();
+                Assert.AreSame(shelf,lamp.ParentEntity);
+                air.Present(zone,9010,1,true);
+                var mask=(Texture2D)Read(air,"mask");
+                Color Beam(int x, int y) => mask.GetPixel(x,Zone.Height-1-y);
+                Assert.Greater(Beam(20,13).r,.3f,"The warm lip reaches the empty mat");
+                Assert.Greater(Beam(20,13).g,.3f);
+                Assert.Greater(Beam(35,11).r,.4f);
+                Assert.Zero(Beam(35,11).g,"The buds are cool");
+                Assert.Zero(Beam(52,10).r,"An unlit aisle");
+                var revision=mask.updateCount;
+                air.Present(zone,9010,2,false);
+                Assert.AreEqual(revision,mask.updateCount);
+                west.IsVisible=false;
+                air.Present(zone,9010,3,true);
+                Assert.Zero(Beam(19,13).a);
+                Assert.Zero(Beam(20,13).r);
+                west.IsVisible=true;
+                air.Present(zone,9010,4,true);
+                Assert.Greater(Beam(20,13).r,.3f);
+                lamp.Enabled=false;
+                air.Present(zone,9010,5,true);
+                Assert.Zero(Beam(20,13).r);
+                lamp.Enabled=true;
+                Assert.True(zone.RemoveEntity(shelf));
+                air.Present(zone,9010,6,true);
+                Assert.Zero(Beam(20,13).r);
+                var next=manager.GetZone("Overworld.7.4.0");
+                Reveal(next);
+                air.Present(next,9010,7,true);
+                using var fresh=new RegionalAtmosphere(grid.transform);
+                fresh.Present(next,9010,7,true);
+                CollectionAssert.AreEqual(((Texture2D)Read(fresh,"mask")).GetPixels32(),mask.GetPixels32());
+            }
+            finally { Object.DestroyImmediate(grid); }
+        }
+
+        [Test]
         public void EarfoldReusesThePleatedLightWithoutInheritingTheLastGreatFan()
         {
             LoadFold();
@@ -140,6 +233,7 @@ namespace CavesOfOoo.Tests
             var here = GrovelandsCompositionPlan.ForFloor(zone,65);
             floor.Prepare(here,-1,fold:true);
             Assert.AreEqual(3,floor.Clearing.z);
+            Assert.AreEqual(3,floor.Clearing.w);
             Assert.True(floor.Roof && floor.Texture);
             Assert.AreEqual(0,floor.GreatFan.width);
             var contact = floor.Texture.GetPixels32();

@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
         uint salt;
         WeatherPixels pixels;
 
-        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks, ReedGlow }
+        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks, ReedGlow, Gill }
         readonly struct Source
         {
             internal readonly int X, Y;
@@ -132,6 +132,7 @@ namespace CavesOfOoo.Rendering
                     case Detail.Sparks: Sparks(x, y, seed); break;
                     case Detail.ReedGlow: ReedGlow(x, y, seed); break;
                     case Detail.Hearth: Hearth(x, y, seed); break;
+                    case Detail.Gill: Gill(x, y, seed); break;
                     default: AnimatePlant(source.Plant, x, y, seed); break;
                 }
             }

@@ -369,3 +369,35 @@ export function checkShelf(wall) {
         if(count!==3)throw new Error('Expected two outer walls and one inner curl, found '+count);
     }
 }
+
+// Project down and to the right, in the direction of a Grovelands shaft.
+// The near core is short and dense, the outer edge softer and dirtier.
+// Overlapping projections take the darker value. Never stack four coats.
+export function shade(mask) {
+    const p=new Sheet(16,24);
+    for(let y=0;y<24;y++) for(let x=0;x<16;x++) {
+        let opacity=0;
+        for(let i=0,code=mask;i<4;i++,code>>=2) {
+            const kind=code&3;
+            if(!kind)continue;
+            const u=x+16*(i&1), dy=y+24*(i>>1)-21;
+            // A shelf turning up-screen has a shorter right shoulder.
+            // Trace back along the ray before estimating the contact.
+            const s=clamp((u-.43*max(0,dy+6))/16,0,1);
+            const v=dy+(kind===3?round(1+11*s*s):0);
+            if(v < -6)continue;
+            const contact=max(0,1-((u-8)/11)**4-((v+.4)/5.6)**2);
+            const t=(v+2)/(kind===1?10:16);
+            const d=abs(u-7.5-.43*v);
+            const foot=kind===1?8.1:10;
+            const end=1-(d/foot)**2*.33+.12*salt(u>>2,v>>2,1);
+            const core=clamp((foot+1.2-d)*.27,0,1);
+            const reach=clamp((end-t)*3.5,0,1)*clamp(1+t*3,0,1);
+            const spread=core*reach*(kind===1?75:85)*(1-.57*max(0,t));
+            opacity=max(opacity,123*contact,spread);
+        }
+        const alpha=round(opacity/8)*8;
+        if(alpha)p.dot(x,y,0x100e1d,alpha);
+    }
+    return p;
+}

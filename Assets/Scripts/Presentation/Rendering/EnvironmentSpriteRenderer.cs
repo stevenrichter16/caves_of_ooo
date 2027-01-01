@@ -1921,7 +1921,7 @@ namespace CavesOfOoo.Rendering
                     if (outdoors && ground && ground is not OasisWaterTile && poured == null && plants.r != WaterSurface && plants.r != InletVerge
                         && plants.g != WaterSurface && !cell.IsFoundation)
                         Dust.Ground[slot] = DustBed(zone, cell, flat.GroundKind, ground);
-                    PaintFlatWallShadow(zone, x, zoneY, pos, flat, front);
+                    PaintFlatWallShadow(zone, x, zoneY, pos, flat, front, ground);
                     if (detail != null && _flatGroundDecorationTilemap != null)
                     {
                         PaintSurfaceLayer(_flatGroundDecorationTilemap, pos, detail, canopyTint);

@@ -78,14 +78,20 @@ namespace CavesOfOoo.Rendering
                 && sprite.pivot == new Vector2(5, 2) && sprite.pixelsPerUnit == 16f
                 && sprite.texture.filterMode == FilterMode.Point;
 
-        private void PaintFlatWallShadow(Zone zone, int x, int y, Vector3Int pos, in FlatPixelGreyboxCell flat, Tile tile)
+        private void PaintFlatWallShadow(Zone zone, int x, int y, Vector3Int pos, in FlatPixelGreyboxCell flat, Tile tile, Tile ground)
         {
             if (_flatGroundShadowTilemap == null || _flatGroundShadowMaterial == null
                 || flat.Remembered) return;
             // This mask belongs to its receiving cell. The normal claim cleanup
             // clears it when a neighboring wall falls or leaves sight.
-            if (SurfaceReliefActive && !DrawingFlats && _peatWorks.CastShade(zone,x,y,flat,
-                _flatWallShadowEnabled,_flatTreeContactShadowEnabled) is Tile shade)
+            Tile shade = null;
+            if (_flatWallShadowEnabled && zone.ZoneID == EarfoldPlan.ZoneID &&
+                flat.LocalGround && ground is ForestFloorTile && !flat.RepresentedMire &&
+                zone.GetCell(x,y) is { IsVisible:true, Explored:true })
+                shade = _flatPixelGreybox?.EarfoldShade(zone,x,y);
+            if (!shade && SurfaceReliefActive && !DrawingFlats)
+                shade = _peatWorks.CastShade(zone,x,y,flat,_flatWallShadowEnabled,_flatTreeContactShadowEnabled);
+            if (shade)
             {
                 _flatGroundShadowTilemap.SetTile(pos, shade);
                 _flatGroundShadowTilemap.SetTileFlags(pos, TileFlags.None);

@@ -137,6 +137,35 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        // This settlement has no ambient column network. Project its actual
+        // lights only after the exposure mask is complete. Opposite phases
+        // separate the blue buds from the warm gills in the same texture.
+        void LightEarfold()
+        {
+            var lamps = current.GetReadOnlyEntitiesWithPart<LightSourcePart>();
+            for (int i=0; i<lamps.Count; i++)
+            {
+                Entity e = lamps[i];
+                bool root = e.BlueprintName == "EarfoldShelf";
+                if (!root && e.BlueprintName != "EarfoldFloor") continue;
+                var c = current.GetEntityCell(e);
+                if (c == null || c.Level != WalkLevel.Ground || !c.IsVisible || !c.Explored ||
+                    exposure[(Zone.Height-1-c.Y)*Zone.Width+c.X].a == 0 ||
+                    !FlatPixelFallbackCatalog.CurrentOwner(current,c,e,out _) ||
+                    e.GetPart<LightSourcePart>() is not { Enabled:true, Radius:>0, Intensity:>0 } lamp ||
+                    lamp.ParentEntity != e || !float.IsFinite(lamp.Intensity)) continue;
+                if (root)
+                {
+                    if (EarfoldPlan.Mark(c.X,c.Y) != '#' || !PeatWorksRelief.WarmLamp(current,e,out _) ||
+                        PeatWorksRelief.VisibleSource(current,c.X,c.Y) != e) continue;
+                    uint key = (uint)(c.X+c.Y*Zone.Width);
+                    sources.Add(new Source(c.X*W+8,c.Y*H+12,Mix(key^salt),Detail.Gill,Flora.None));
+                }
+                else if (c.Y != 11 || c.X is not (35 or 42) || lamp.LightColor != "&C") continue;
+                ProjectColumnLight(c,lamp,root ? 0u : 2u);
+            }
+        }
+
         bool ResolveColumnLight()
         {
             // Wait until the entire exposure mask belongs to this frame.
@@ -145,6 +174,8 @@ namespace CavesOfOoo.Rendering
                 ProjectColumnLight(column.cell, column.lamp, column.seed);
             ConnectMycelium();
             columns.Clear();
+            if (current.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.Built(current) &&
+                EarfoldPlan.Present(WorldLocationContext.For(current)?.WorldMap)) LightEarfold();
             bool changed = false;
             for (int i = 0; i < exposure.Length; i++)
             {

@@ -154,6 +154,30 @@ namespace CavesOfOoo.Rendering
             Dot(x + 1, y - 1, 0xc0ffd2, a);
         }
 
+        // Honey-coloured tips hang on two fine threads inside the solid
+        // face. Their light swells very slowly while the player is still.
+        void Gill(int x, int y, uint seed)
+        {
+            float phase = (float)(seconds*.86+(seed & 63)*.09817);
+            int light = R((band is DayBand.Dark or DayBand.Dusk ? 169 : 115) + 14*Mathf.Sin(phase));
+            int side = (seed & 64) == 0 ? -1 : 1;
+            y += (int)(seed % 4);
+            for(int dy=-5; dy<=5; dy++)
+            {
+                int w = 6-Mathf.Abs(dy);
+                Ink(x-w,y+dy,2*w+1,1,0xff871b,w*light/25);
+                if (w>3) Ink(x-w+3,y+dy,2*w-5,1,0xffbc36,(w-3)*light/15);
+            }
+            Ink(x-1,y-6,1,6,0x8e4930,201);
+            Ink(x-1,y-2,3,4,0xef9133,217);
+            Ink(x-1,y,2,2,0xffdf78,238);
+            Dot(x,y,0xfff9cd,230);
+            x += side*4;
+            Ink(x,y-3,1,6,0x985338,191);
+            Ink(x,y+2,2,2,0xff9e37,223);
+            Dot(x,y+3,0xffdc80,209);
+        }
+
         void RisingDust(int x, int y, uint seed, bool column)
         {
             float u = Flight(seed, (column ? 3.2f : 9f) + (seed >> 29) * .34f, out uint pass) / 3.2f;

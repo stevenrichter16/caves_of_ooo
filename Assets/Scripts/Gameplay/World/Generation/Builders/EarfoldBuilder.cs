@@ -42,8 +42,11 @@ namespace CavesOfOoo.Core
                 {
                     var lip = BuilderSpawn.TryPlace(zone, factory, "EarfoldShelf", x, y);
                     if (lip == null) return false;
-                    if ((x, y) is (18,13) or (23,4) or (52,4) or (68,7) or (48,16) or (39,21))
-                        lip.AddPart(new LightSourcePart { Radius = 4, LightColor = "&W", Intensity = 0.32f });
+                    // The gills provide small pools of light. Leave the
+                    // intervening stretches, especially the east gate, dark.
+                    if ((x,y) is (19,13) or (23,4) or (29,3) or (43,3) or (57,5)
+                        or (64,6) or (11,19) or (58,18) or (39,21) or (43,9))
+                        lip.AddPart(new LightSourcePart { Radius = 3, LightColor = "&Y", Intensity = 0.42f });
                     continue;
                 }
 

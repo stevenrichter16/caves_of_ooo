@@ -109,7 +109,10 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                     float a = _Seconds * 2.35619449;
                     half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
                     half reflected = (lamp.r+.17*pulse)*(.068+.125*night);
-                    bounce += half3(.08,.84,.53)*reflected*(.52*max(left,right)+.46*pigment);
+                    half3 colour = half3(.08,.84,.53);
+                    if (_GroveRoom.z == 3 && _GroveRoom.w == 3)
+                        colour = lerp(half3(.025,.47,.65),half3(1,.36,.047),saturate(lamp.g/max(.001h,lamp.r)));
+                    bounce += colour*reflected*(.52*max(left,right)+.46*pigment);
                 }
                 body.rgb += bounce*(1-body.rgb);
                 return body;

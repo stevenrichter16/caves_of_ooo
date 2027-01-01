@@ -278,6 +278,9 @@ namespace CavesOfOoo.Tests
             CollectionAssert.AreEquivalent(ids,visited.GetAllEntities().Where(EarfoldPlan.IsResident).Select(e=>e.ID));
             Assert.False(visited.GetCell(28,8).BlocksMovement());
             Assert.AreEqual(water.Volume,visited.GetCell(8,19).Objects.Single(e=>e.HasPart<WellPart>()).GetPart<LiquidPoolPart>().Volume);
+            var lamps=visited.GetReadOnlyEntitiesWithPart<LightSourcePart>();
+            Assert.AreEqual(10,lamps.Count(e=>e.BlueprintName=="EarfoldShelf"));
+            Assert.AreEqual(2,lamps.Count(e=>e.BlueprintName=="EarfoldFloor"));
             Assert.AreEqual(2,visited.GetCell(20,13).Objects.Count);
             Assert.False(visited.GetAllEntities().Any(e=>e.HasPart<ConversationPart>()));
         }
