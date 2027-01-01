@@ -36,6 +36,10 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     half3 sun = lerp(half3(.39,.72,.56),half3(.62,.43,.22),twilight*(.54+.40*_Reflection.z));
     sun = lerp(sun,half3(.055,.195,.24),night);
     sun = lerp(sun,sun*half3(.44,.65,.82),shower);
+    // Jade absorbs the pale daytime skylight. The last light, rain,
+    // branch breaks and bright wave crests keep their own responses.
+    half skyWeight = (1-night)*(1-.60*twilight)*(1-.45*shower);
+    sun *= 1 - half3(.44,.26,.15) * skyWeight;
     // Only reflected skylight takes the low sun. Let the cool pond
     // surround the pale reach at dawn and interrupt it in the evening.
     float rake = _Reflection.w*(1-shower);
