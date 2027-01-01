@@ -60,7 +60,8 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if (!wet) return;
-            long frame = (long)(seconds * 60);
+            // Round sub-microsecond clock error away at exact sixtieths.
+            long frame = (long)(seconds * 60 + .000001);
             if (!worldPainted && frame == lastFrame) return;
             if (worldPainted) RefreshSurfaces();
             if (entering)

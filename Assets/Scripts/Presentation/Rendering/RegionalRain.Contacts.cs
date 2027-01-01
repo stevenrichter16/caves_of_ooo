@@ -43,6 +43,7 @@ namespace CavesOfOoo.Rendering
         {
             splashes?.Hide();
             rims.Clear();
+            movingEdges.Clear();
             Array.Clear(struck,0,Count);
             if (caught != null) Array.Clear(caught,0,caught.Length);
             rebuild = true;
@@ -57,6 +58,7 @@ namespace CavesOfOoo.Rendering
                 Array.Clear(decks,0,Count);
                 Array.Clear(lines,0,Lines);
                 pointCount = 0;
+                movingEdges.Clear();
                 if (Scenery) Scenery.CatchRain(current,this);
                 Array.Copy(lines,fixedLines,Lines);
                 fixedCount = pointCount;
@@ -67,6 +69,13 @@ namespace CavesOfOoo.Rendering
             {
                 Array.Copy(fixedLines,lines,Lines);
                 pointCount = fixedCount;
+            }
+            // Native tile animation and cell strides can advance without
+            // painting any terrain. Sample just the live contours again.
+            if (movingEdges.Count>0)
+            {
+                if (Scenery) Scenery.PrepareNearbyBodies(current);
+                foreach (var edge in movingEdges) DrawnEdge(edge);
             }
             if (Actors) Actors.CatchRain(current,this);
             splashes?.Begin();

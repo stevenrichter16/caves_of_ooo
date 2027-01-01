@@ -114,7 +114,7 @@ namespace CavesOfOoo.Rendering
             }
             if (plant is Herb or Rush or Shrub or Tree or Crown or Stiff)
             {
-                rain.Plant(map.GetSprite(pos),cell.X,cell.Y,lift,_peatWorks);
+                rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Leaf);
                 return;
             }
             if (Walker(owner))
@@ -179,13 +179,37 @@ namespace CavesOfOoo.Rendering
             if (sprite) Register(Edge(sprite,land,null), x*W, (y+1)*H-lift, false, Catch.Leaf);
         }
 
+        struct TileEdge
+        {
+            internal Tilemap Map;
+            internal Vector3Int Position;
+            internal int Lift;
+            internal PeatWorksRelief Land;
+            internal Catch Kind;
+        }
+        readonly List<TileEdge> movingEdges = new(128);
+
         internal void Standing(Tilemap map, Vector3Int pos, int lift, PeatWorksRelief land, Catch kind)
         {
-            var sprite = map.GetSprite(pos);
+            var edge = new TileEdge { Map=map, Position=pos, Lift=lift, Land=land, Kind=kind };
+            if (kind==Catch.Body || map.GetAnimationFrameCount(pos)>1)
+                movingEdges.Add(edge);
+            else DrawnEdge(edge);
+        }
+
+        void DrawnEdge(in TileEdge edge)
+        {
+            var pos=edge.Position;
+            var sprite = edge.Map.GetSprite(pos);
             if (!sprite) return;
-            Matrix4x4 transform = map.GetTransformMatrix(pos);
-            Register(Edge(sprite,land,null), pos.x*W+Mathf.RoundToInt(transform.m03*W),
-                (Zone.Height-pos.y)*H-lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, kind);
+            if (edge.Kind==Catch.Leaf)
+            {
+                Plant(sprite,pos.x,Zone.Height-1-pos.y,edge.Lift,edge.Land);
+                return;
+            }
+            Matrix4x4 transform = edge.Map.GetTransformMatrix(pos);
+            Register(Edge(sprite,edge.Land,null), pos.x*W+Mathf.RoundToInt(transform.m03*W),
+                (Zone.Height-pos.y)*H-edge.Lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, edge.Kind);
         }
 
         internal void Pose(SpriteRenderer body, PeatWorksFigures figures, Catch kind)
