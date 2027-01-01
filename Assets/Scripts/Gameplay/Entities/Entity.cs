@@ -73,6 +73,12 @@ namespace CavesOfOoo.Core
             return true;
         }
 
+        // A visible step can make thousands of these short searches.
+        // Let Mono specialize them at the call site. Keep the live list
+        // and first-match semantics, including derived and replaced parts.
+#if ENABLE_MONO && !ENABLE_IL2CPP
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+#endif
         public T GetPart<T>() where T : Part
         {
             for (int i = 0; i < Parts.Count; i++)
