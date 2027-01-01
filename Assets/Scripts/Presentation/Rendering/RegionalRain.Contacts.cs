@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
         // same at the head, at a caught bead and at its intended landing.
         // Index silhouettes by those slanted paths, not by camera position.
         const int Lines = W*Zone.Width + H*Zone.Height/5;
-        enum Catch : byte { None, Body, Leaf, Board }
+        internal enum Catch : byte { None, Body, Leaf, Board }
         struct EdgePoint
         {
             internal int Next, Y;
@@ -76,7 +76,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        Catch Receiver(int line, int y, out int top)
+        internal Catch Receiver(int line, int y, out int top)
         {
             // Only the same depth slice can catch this drop. A crown above
             // and behind a patch of open water must not stop all rain on it.

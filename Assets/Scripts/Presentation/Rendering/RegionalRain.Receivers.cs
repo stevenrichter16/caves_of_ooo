@@ -107,7 +107,7 @@ namespace CavesOfOoo.Rendering
 
         readonly Dictionary<Sprite,RainRim> rims = new(96);
         readonly bool[] decks = new bool[Count];
-        internal bool Open(int key) => surfaces[key] > Surface.Hidden;
+        internal bool Open(int key) => surfaces[key] != Surface.Hidden && surfaces[key] != Surface.Unknown;
         internal void Deck(int key) => decks[key] = true;
 
         internal bool ExposedBody(Cell at, Entity owner)
