@@ -22,6 +22,8 @@ namespace CavesOfOoo.Tests.Presentation.Rendering
                 EntityVisualHooks.AttackCallback = (_, _, _) => attacks++;
                 foreach (var target in MeleeCodePreparation.Targets)
                     Assert.IsTrue(MeleeCodePreparation.Prepare(target), target.Owner.Name + "." + target.Method);
+                foreach (var target in MeleeCodePreparation.WalkingTargets)
+                    Assert.IsTrue(MeleeCodePreparation.Prepare(target), target.Owner.Name + "." + target.Method);
                 var before=Diagnostics.Diag.Snapshot();
                 using (Diagnostics.Diag.WithCause("pending"))
                 {

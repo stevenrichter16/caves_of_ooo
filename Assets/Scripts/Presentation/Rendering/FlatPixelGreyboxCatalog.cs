@@ -866,8 +866,8 @@ namespace CavesOfOoo.Rendering
                 var physics = owner.GetPart<PhysicsPart>();
                 // Preserve existing non-item placeholder semantics. Portable
                 // owners must not leak a generic glyph after leaving the ground.
-                if (!owner.HasTag("Creature") && !owner.HasTag("Player")
-                    && (owner.HasTag("Item") || owner.HasTag("Corpse") || physics?.Takeable == true))
+                if ((physics?.Takeable == true || owner.HasTag("Item") || owner.HasTag("Corpse"))
+                    && !owner.HasTag("Creature") && !owner.HasTag("Player"))
                 {
                     var anchor = zone.GetEntityCell(owner);
                     var stack = owner.GetPart<StackerPart>();

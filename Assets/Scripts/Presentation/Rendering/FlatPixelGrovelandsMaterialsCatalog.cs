@@ -189,6 +189,15 @@ namespace CavesOfOoo.Rendering
         {
             tile = null;
             if (!ReadyCell(zone, x, y, out var cell) || !Selected(zone, x, y, owner)) return false;
+            return SelectedForeground(zone, cell, owner, out tile);
+        }
+
+        // The paired terrain path has just selected this exact owner with
+        // the same fallback catalog. Keep that decision within this call.
+        private bool SelectedForeground(Zone zone, Cell cell, Entity owner, out Tile tile)
+        {
+            tile = null;
+            int x = cell.X, y = cell.Y;
             if (steps != null && owner.BlueprintName is "StairsUp" or "StairsDown")
             {
                 int stair = StairFrame(owner);
@@ -292,19 +301,24 @@ namespace CavesOfOoo.Rendering
                 if (owner.BlueprintName == "Grass")
                 { grasses++; if (ReferenceEquals(selected.Owner, owner) && OrdinaryGrass(owner)) grass = owner; }
             }
+            tile = WaterAt(zone, x, y);
+            if (tile == null) return false;
+            if (grasses == 1) representedGrass = grass;
+            return true;
+        }
+
+        Tile WaterAt(Zone zone, int x, int y)
+        {
             int mask = 0;
             if (FlatPixelFloodWaterCatalog.DryBank(zone, x, y - 1)) mask |= 1;
             if (FlatPixelFloodWaterCatalog.DryBank(zone, x + 1, y)) mask |= 2;
             if (FlatPixelFloodWaterCatalog.DryBank(zone, x, y + 1)) mask |= 4;
             if (FlatPixelFloodWaterCatalog.DryBank(zone, x - 1, y)) mask |= 8;
-            tile = water[mask];
             // Preserve the existing water authority and disclosed bank geometry.
             // This material trial is ordinary Fen only, not a special-site expansion.
             if (fenSurface != null && zone.ZoneID == "Overworld.0.8.0" && IsSupportedZone(zone))
-                tile = fenSurface[FlatPixelFloodWaterCatalog.SurfaceVariant(x, y) * 16 + mask];
-            if (tile == null) return false;
-            if (grasses == 1) representedGrass = grass;
-            return true;
+                return fenSurface[FlatPixelFloodWaterCatalog.SurfaceVariant(x, y) * 16 + mask];
+            return water[mask];
         }
         public bool TryGetSubjectSprite(Zone zone, Entity owner, int x, int y, out Sprite sprite)
         {
@@ -337,9 +351,18 @@ namespace CavesOfOoo.Rendering
             => !disposed && selector != null && owner != null && selector.TryResolve(zone, x, y, out var picked)
                 && !picked.Remembered && ReferenceEquals(picked.Owner, owner);
         bool VineAt(Zone zone, int x, int y)
-            => ReadyCell(zone, x, y, out var cell) && selector.TryResolve(zone, x, y, out var picked)
+            => ReadyCell(zone, x, y, out var cell) && CouldHaveVine(cell)
+                && selector.TryResolve(zone, x, y, out var picked)
                 && !picked.Remembered && picked.Owner?.BlueprintName == "VineWall"
                 && ForegroundFrame(picked.Owner, zone, cell, x, y) >= 0;
+
+        static bool CouldHaveVine(Cell cell)
+        {
+            if (cell.SpatialOwners != null || cell.SpatialAnchors != null) return true;
+            for (int i = 0; i < cell.Objects.Count; i++)
+                if (cell.Objects[i]?.BlueprintName == "VineWall") return true;
+            return false;
+        }
 
         internal static bool HasWoodlandCrown(Entity owner,Zone zone,int x,int y)
             => owner?.BlueprintName=="Tree" && !owner.HasPart<FruitingBoughPart>()
@@ -443,7 +466,7 @@ namespace CavesOfOoo.Rendering
         {
             if (owner.HasTag("WellGroundMarker") || owner.HasTag("OvenGroundMarker") || owner.HasTag("LanternGroundMarker"))
                 return true;
-            if (FlatPixelFallbackCatalog.BasicTerrainParts(owner)) return false;
+            if (FlatPixelFallbackCatalog.BasicTerrainParts(owner, allowTimber:true)) return false;
             bool harvest = owner.BlueprintName == "GroveRedGrowth" || owner.BlueprintName == "CompostCache" || owner.BlueprintName == "ChoirIronVein";
             bool seep = owner.BlueprintName == "GroveSeep", column = owner.BlueprintName == "MycelialColumn", sundew = owner.BlueprintName == "WineLeafSundew";
             return owner.HasPart<CropPart>() || owner.HasPart<FieldHarvestPart>() || owner.HasPart<CultivatedSoilPart>()

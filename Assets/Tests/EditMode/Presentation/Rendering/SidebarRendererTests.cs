@@ -67,6 +67,38 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void Sidebar_ChangingGlyphsKeepTheRuleAndBodyAtTheirOriginalScales()
+        {
+            var camera = CreateMainCamera(new Vector3(25f, 20f, -10f));
+            var hud = CreateSidebarCamera();
+            CreateZoneTilemap(out ZoneRenderer view);
+            var zone = new Zone("SidebarZone");
+            var player = CreatePlayer();
+            zone.AddEntity(player, 10, 10);
+            view.PlayerEntity = player;
+            view.SetSidebarCamera(hud);
+            view.SetZone(zone);
+            ConfigureSplitLayout(camera, hud, zone, player);
+
+            MessageLog.Add("A quiet turn.");
+            InvokeNonPublic(view, "LateUpdate");
+            var map = view.SidebarTilemap;
+            var metrics = GameplayViewportLayout.MeasureSidebarCamera(hud, view.MessageReferenceZoom, view.SidebarWidthChars);
+            var title = new Vector3Int(metrics.StartCharX + 2, metrics.TopTextY, 0);
+            var body = title + Vector3Int.down;
+            Assert.AreSame(HudPixelFont.GetTile('V'), map.GetTile(title));
+            Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(title));
+            Assert.AreEqual(HudPixelFont.GetTile('H').transform, map.GetTransformMatrix(body));
+
+            map.SetTile(title, null);
+            MessageLog.Add("The path turns sharply.");
+            InvokeNonPublic(view, "LateUpdate");
+            Assert.AreSame(HudPixelFont.GetTile('V'), map.GetTile(title));
+            Assert.AreEqual(Matrix4x4.identity, map.GetTransformMatrix(title));
+            Assert.AreEqual(HudPixelFont.GetTile('H').transform, map.GetTransformMatrix(body));
+        }
+
+        [Test]
         public void ZoneRenderer_SidebarFocusSection_ReflectsLookSnapshot()
         {
             Camera camera = CreateMainCamera(new Vector3(25f, 20f, -10f));

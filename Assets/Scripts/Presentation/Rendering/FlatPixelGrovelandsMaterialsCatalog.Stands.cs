@@ -40,8 +40,20 @@ namespace CavesOfOoo.Rendering
                 IsBelowSurface(zone) || zone.ZoneID == MarketLandingSite.ZoneID) return false;
             // Recalling a static floor never examines its current coating.
             bool memory = !cell.IsVisible;
-            if (!memory && zone.TileState.Get(x, y) is { IsEmpty:false }) return false;
-            var bed = GrassAt(zone, x, y);
+            bool wet = false;
+            if (!memory && zone.TileState.Get(x, y) is { IsEmpty:false } state)
+            {
+                // Exactly one unowned permanent coating. Keep covered pools,
+                // temporary films, mixtures and hazards on the full selector.
+                if (water == null || grass.IntProperties.Count != 0 ||
+                    state.Heat != 0 || state.Cold != 0 || state.Charge != 0 ||
+                    state.Residues.Count != 0 || !string.IsNullOrEmpty(state.Cloud) ||
+                    state.Coatings.Count != 1 ||
+                    state.Coatings[0] is not { Id:"water", Turns:ZoneTileState.Permanent } layer ||
+                    !string.IsNullOrEmpty(layer.ProjectionOwnerId)) return false;
+                wet = true;
+            }
+            var bed = wet ? WaterAt(zone, x, y) : GrassAt(zone, x, y);
             if (!bed) return false;
             var ink = FlatPixelFallbackCatalog.ForegroundColor((RenderPart)grass.Parts[0]);
             var tint = Color.white;
@@ -52,7 +64,8 @@ namespace CavesOfOoo.Rendering
                 tint = new Color(.35f, .35f, .35f, 1);
             }
             result = new FlatPixelGreyboxCell(bed, null, tint, ink, grass,
-                FlatPixelGreyboxKind.Ground, FlatPixelGreyboxGround.Ground, memory, false, localGround:true);
+                FlatPixelGreyboxKind.Ground, wet ? FlatPixelGreyboxGround.Water : FlatPixelGreyboxGround.Ground,
+                memory, false, localGround:true);
             return true;
         }
 
@@ -69,11 +82,12 @@ namespace CavesOfOoo.Rendering
                 plant?.BlueprintName is not ("Bush" or "VineWall" or "FruitingBody" or "Tree") ||
                 cell.Objects.Count!=2 || cell.SpatialOwners!=null || cell.SpatialAnchors!=null ||
                 zone.TileState.Get(cell.X,cell.Y) is { IsEmpty:false } ||
-                plant.HasTag("PanRim") || !FlatPixelFallbackCatalog.BasicTerrainParts(plant)) return false;
+                plant.HasTag("PanRim") || !FlatPixelFallbackCatalog.BasicTerrainParts(plant,allowTimber:true)) return false;
             var grass=cell.Objects[0]==plant ? cell.Objects[1] : cell.Objects[0];
             if (grass?.BlueprintName!="Grass" || grass.HasTag("PanRim") ||
                 !FlatPixelFallbackCatalog.BasicTerrainParts(grass) || !Placed(zone,cell,grass) ||
-                !OrdinaryGrass(grass) || !TryResolveForeground(zone,cell.X,cell.Y,plant,out var top))
+                !OrdinaryGrass(grass) || !ReadyCell(zone,cell.X,cell.Y,out var current) || current != cell ||
+                !SelectedForeground(zone,cell,plant,out var top))
                 return false;
             var bed=GrassAt(zone,cell.X,cell.Y);
             if (!bed) return false;

@@ -43,8 +43,8 @@ namespace CavesOfOoo.Rendering
 
         // Compose first. Headers overwrite dividers and a shorter line has
         // to erase its old tail. Keep these buffers across world updates.
-        private Dictionary<Vector3Int, (Tile tile, Color ink)> _shown = new();
-        private Dictionary<Vector3Int, (Tile tile, Color ink)> _pending = new();
+        private Dictionary<Vector3Int, (Tile tile, Color ink, Tile first)> _shown = new();
+        private Dictionary<Vector3Int, (Tile tile, Color ink, Tile first)> _pending = new();
 
         public GameplaySidebarRenderer(Tilemap tilemap, Tilemap backgroundTilemap, Transform gridTransform, float referenceZoom)
         {
@@ -629,7 +629,7 @@ namespace CavesOfOoo.Rendering
             for (int y = 0; y < rows; y++)
             {
                 Vector3Int pos = new Vector3Int(dividerX, bottomY + y, 0);
-                _pending[pos] = (dividerTile, QudColorParser.DarkGray);
+                _pending[pos] = (dividerTile, QudColorParser.DarkGray, dividerTile);
             }
         }
 
@@ -668,7 +668,9 @@ namespace CavesOfOoo.Rendering
                 return;
 
             Vector3Int pos = new Vector3Int(x, y, 0);
-            _pending[pos] = (tile, color);
+            // Original headers draw the rule first. After its transform is
+            // unlocked the overprinted letters inherit that narrower scale.
+            _pending[pos] = (tile, color, _pending.TryGetValue(pos, out var under) ? under.first : tile);
         }
 
         private void SubmitText()
@@ -682,10 +684,12 @@ namespace CavesOfOoo.Rendering
                 // Content invalidation must also repair holes left by another
                 // view, even when the requested text stayed exactly the same.
                 if (_shown.TryGetValue(pos, out var old) && old.ink.Equals(glyph.ink)
+                    && ReferenceEquals(old.first, glyph.first)
                     && ReferenceEquals(old.tile, glyph.tile) && _tilemap.GetTile(pos) == glyph.tile) continue;
                 _tilemap.SetTile(pos, glyph.tile);
                 _tilemap.SetTileFlags(pos, TileFlags.None);
                 _tilemap.SetColor(pos, glyph.ink);
+                _tilemap.SetTransformMatrix(pos, glyph.first.transform);
             }
             (_shown, _pending) = (_pending, _shown);
         }

@@ -850,7 +850,7 @@ namespace CavesOfOoo.Rendering
                 // update. A failed or untracked step still gets a full pass.
                 bool flatSky = _walkOrigin != null && _walkOrigin.ParentZone == CurrentZone &&
                     (source == "Beating.Light" && OpenDesertStep() ||
-                     source == "PeatWorks.Light" && _envSpriteRenderer &&
+                     source is "PeatWorks.Light" or "Foliage.Night" && _envSpriteRenderer &&
                      _envSpriteRenderer.ReusesTwilight(CurrentZone, PeatWorksRelief.LightStep(WorldClock.CurrentTick)));
                 if (source != "Move.Player" && !trackedDoor && !flatSky)
                 {
@@ -1667,7 +1667,7 @@ namespace CavesOfOoo.Rendering
             // about rooms the player has not seen.
             if (CurrentZone == null || !cell.Explored || !cell.IsVisible)
             {
-                _tileStateTilemap.SetTile(tilePos, null);
+                if (_tileStateTilemap.HasTile(tilePos)) _tileStateTilemap.SetTile(tilePos, null);
                 return;
             }
 
@@ -1682,7 +1682,8 @@ namespace CavesOfOoo.Rendering
             var state = CurrentZone.TileState.Get(x, y);
             if (state == null)
             {
-                if (!TryPaintFishMark(tilePos, cell) && !TryPaintLoadingVerge(tilePos, cell)) _tileStateTilemap.SetTile(tilePos, null);
+                if (!TryPaintFishMark(tilePos, cell) && !TryPaintLoadingVerge(tilePos, cell)
+                    && _tileStateTilemap.HasTile(tilePos)) _tileStateTilemap.SetTile(tilePos, null);
                 return;
             }
 

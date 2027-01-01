@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using CavesOfOoo.Core;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Perf = CavesOfOoo.Rendering.EnvironmentSpriteRenderer.Perf;
@@ -20,7 +23,7 @@ namespace CavesOfOoo.Rendering
         private readonly Sprite sprite;
         private readonly Texture2D sheet;
         internal Texture2D Veil => sheet;
-        private readonly Color32[] pixels = new Color32[Width * Height];
+        private Color32[] pixels;
         private readonly byte[] billows = new byte[Width * Height];
         private SeenTerrain[] surfaces;
         private string district;
@@ -31,7 +34,8 @@ namespace CavesOfOoo.Rendering
         private readonly byte[] visibility = new byte[Zone.Width * Zone.Height];
         private readonly PeatWorksPalette atlas;
         private readonly BeatingRelief flats;
-        private MemoryGrades saltMemory, groveMemory;
+        private MemoryGrades saltMemory;
+        private GrovePixels groveMemory;
         private bool woodland;
         private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
@@ -69,9 +73,10 @@ namespace CavesOfOoo.Rendering
             summit = PeatWorksRelief.SummitOf(zone);
             verge = OverwritVerge.For(zone);
             legacy = zone.LastSeenTerrain == null;
-            if (flats?.OpenFlats==true) saltMemory ??= new MemoryGrades(false);
+            if (flats?.OpenFlats==true) saltMemory ??= new MemoryGrades();
             woodland = markedGrove && atlas!=null && flats==null;
-            if (woodland) groveMemory ??= new MemoryGrades(true);
+            if (woodland) groveMemory ??= new GrovePixels(billows);
+            else pixels ??= new Color32[Width * Height];
             firstPass = true;
             surfaces = zone.LastSeenTerrain ??= new SeenTerrain[Zone.Width * Zone.Height];
             Array.Fill(drawn,-1);
@@ -91,6 +96,7 @@ namespace CavesOfOoo.Rendering
         internal void Present(Zone zone, HashSet<int> dirty = null)
         {
             long started=Stopwatch.GetTimestamp();
+            if (woodland) groveMemory.Count = 0;
             if (firstPass || dirty == null)
             {
                 // Read each sight flag once, even though nine cells share it.
@@ -108,8 +114,9 @@ namespace CavesOfOoo.Rendering
             }
             if (changed)
             {
+                if (woodland) groveMemory.Draw(sheet,atlas);
                 long beforeUpload=Stopwatch.GetTimestamp();
-                sheet.SetPixelData(pixels,0);
+                if (!woodland) sheet.SetPixelData(pixels,0);
                 sheet.Apply(false,false);
                 Perf.FogUploads++;
                 Perf.FogUploadTicks+=Stopwatch.GetTimestamp()-beforeUpload;
@@ -314,6 +321,11 @@ namespace CavesOfOoo.Rendering
             drawn[index] = key;
             changed = true;
             int start = (Zone.Height-1-y)*H*Width + x*W;
+            if (woodland)
+            {
+                groveMemory.Add(start, state, mask, frame, previous == -1 || previous == FullSight ? -1 : previous ^ key);
+                return;
+            }
             if (mask == FullSight) // All nine cells in sight.
             {
                 for (int row=0; row<H; row++) Array.Clear(pixels,start+row*Width,W);
@@ -336,14 +348,6 @@ namespace CavesOfOoo.Rendering
                 if ((delta & inputs) == 0) continue;
                 int lit=Pattern(mask,vertical,horizontal,Sight);
                 int dark=Pattern(mask,vertical,horizontal,Unknown);
-                if (woodland && dark==0)
-                {
-                    // The four inputs here are all sight or memory. At an
-                    // unexplored edge the original per-pixel blend still wins.
-                    if (state==Sight) groveMemory.Fringe(this,lit,start,firstX,firstY);
-                    else groveMemory.Paint(this,frame,lit,start,firstX,firstY);
-                    continue;
-                }
                 if (state==Memory && dark==0 && saltMemory!=null && flats.OpenFlats)
                 {
                     saltMemory.Paint(this,frame,lit,start,firstX,firstY);
@@ -355,39 +359,122 @@ namespace CavesOfOoo.Rendering
                     int at=start+row*Width+col;
                     float light=coverage[lit+row*W+col];
                     float deep=coverage[dark+row*W+col];
-                    int cloud = billows[at];
-                    int rim = (int)(light*(28+cloud*3));
-                    if (state == Sight)
-                    {
-                        int shade = (int)((1-light)*(292+cloud*13) + 80*deep);
-                        pixels[at] = new Color32((byte)(red+cloud),(byte)(23+cloud*2),
-                            (byte)(blue+1+cloud*2),(byte)Math.Min(198,shade));
-                        continue;
-                    }
-                    if (state == Unknown)
-                    {
-                        int veil = rim + (int)((1-deep)*16);
-                        pixels[at] = new Color32((byte)(red+2+cloud*2+veil/2),(byte)(19+cloud*3+veil),
-                            (byte)(blue-1+cloud*3+veil),255);
-                        continue;
-                    }
                     var p = frame < 0 ? new Color32(47,58,67,255)
                         : flats!=null ? flats.MemoryPixel(frame,col,row)
                         : atlas==null ? CavePixel(frame,col,row) : atlas.MemoryPixel(frame,col,row);
-                    // Compress warm material colors into a cool low-contrast range.
-                    int grey = (p.r+2*p.g+p.b)/4;
-                    int haze = 2*cloud+rim/3;
-                    float detail = 1-deep;
-                    pixels[at] = new Color32((byte)(red+(2*p.r+grey)*detail/12+haze),
-                        (byte)(19+(2*p.g+grey)*detail/10+haze),(byte)(blue+(2*p.b+grey)*detail/10+haze),255);
+                    pixels[at] = Shade(state,light,deep,billows[at],p,red,blue);
+                }
+            }
+        }
+
+        private static Color32 Shade(int state,float light,float deep,int cloud,Color32 p,int red,int blue)
+        {
+            if (state == Sight)
+            {
+                int shade = (int)((1-light)*(292+cloud*13) + 80*deep);
+                return new Color32((byte)(red+cloud),(byte)(23+cloud*2),
+                    (byte)(blue+1+cloud*2),(byte)Math.Min(198,shade));
+            }
+            int rim = (int)(light*(28+cloud*3));
+            if (state == Unknown)
+            {
+                int veil = rim + (int)((1-deep)*16);
+                return new Color32((byte)(red+2+cloud*2+veil/2),(byte)(19+cloud*3+veil),
+                    (byte)(blue-1+cloud*3+veil),255);
+            }
+            // Compress warm material colors into a cool low-contrast range.
+            int grey = (p.r+2*p.g+p.b)/4;
+            int haze = 2*cloud+rim/3;
+            float detail = 1-deep;
+            return new Color32((byte)(red+(2*p.r+grey)*detail/12+haze),
+                (byte)(19+(2*p.g+grey)*detail/10+haze),(byte)(blue+(2*p.b+grey)*detail/10+haze),255);
+        }
+
+        // The visibility and remembered surface decisions stay on the main
+        // thread. Workers see just these values, no live cells or actors.
+        // Each changed cell appears once (full scan or unique dirty keys),
+        // so their 16x24 rectangles never overlap.
+        private sealed class GrovePixels : IDisposable
+        {
+            struct Patch
+            {
+                public int Start, State, Mask, Frame, Delta;
+            }
+
+            readonly NativeArray<float> weights = new(coverage,Allocator.Persistent);
+            readonly NativeArray<byte> cloud;
+            NativeArray<Patch> patches = new(Zone.Width*Zone.Height,Allocator.Persistent,NativeArrayOptions.UninitializedMemory);
+            internal int Count;
+            internal GrovePixels(byte[] billows) => cloud = new NativeArray<byte>(billows,Allocator.Persistent);
+            internal void Add(int start,int state,int mask,int frame,int delta)
+            {
+                patches[Count++] = new Patch { Start=start, State=state, Mask=mask, Frame=frame, Delta=delta };
+            }
+
+            internal void Draw(Texture2D sheet, PeatWorksPalette atlas)
+            {
+                new PaintMist
+                {
+                    Patches=patches, Weights=weights, Cloud=cloud, Day=atlas.Daylight,
+                    Target=sheet.GetPixelData<Color32>(0)
+                }.Schedule(Count,16).Complete();
+            }
+
+            public void Dispose()
+            {
+                patches.Dispose();
+                weights.Dispose();
+                cloud.Dispose();
+            }
+
+            [BurstCompile(FloatMode = FloatMode.Strict)]
+            struct PaintMist : IJobParallelFor
+            {
+                [ReadOnly] public NativeArray<Patch> Patches;
+                [ReadOnly] public NativeArray<float> Weights;
+                [ReadOnly] public NativeArray<byte> Cloud;
+                [ReadOnly] public NativeArray<Color32> Day;
+                [WriteOnly, NativeDisableParallelForRestriction]
+                public NativeArray<Color32> Target;
+
+                public void Execute(int index)
+                {
+                    var c = Patches[index];
+                    if (c.Mask == FullSight)
+                    {
+                        for (int row=0; row<H; row++)
+                        for (int col=0; col<W; col++) Target[c.Start+row*Width+col] = default;
+                        return;
+                    }
+                    for (int quadrant=0; quadrant<4; quadrant++)
+                    {
+                        int firstX=(quadrant&1)*(W/2), firstY=(quadrant>>1)*(H/2);
+                        int vertical=firstY==0?-6:6, horizontal=firstX==0?2:-2;
+                        int inputs = ~Neighbours | (3<<8) | (3<<(8+horizontal)) | (3<<(8+vertical))
+                                    | (3<<(8+vertical+horizontal));
+                        if ((c.Delta & inputs) == 0) continue;
+                        int lit=Pattern(c.Mask,vertical,horizontal,Sight);
+                        int dark=Pattern(c.Mask,vertical,horizontal,Unknown);
+                        for (int row=firstY; row<firstY+H/2; ++row)
+                        for (int col=firstX; col<firstX+W/2; ++col)
+                        {
+                            int at=c.Start+row*Width+col, uv=row*W+col;
+                            var material = new Color32(47,58,67,255);
+                            if (c.Frame>=0)
+                            {
+                                material=Day[PeatWorksPalette.MemoryIndex(c.Frame,col,row)];
+                                if (material.a!=255) material=Day[PeatWorksPalette.MemoryIndex(0,col,row)];
+                            }
+                            Target[at]=Shade(c.State,Weights[lit+uv],Weights[dark+uv],Cloud[at],material,10,35);
+                        }
+                    }
                 }
             }
         }
 
         // Away from unexplored ground, detail is exactly 1. Only the
         // remembered frame and a small integer veil contribute to the final
-        // opaque pixel. The immutable daylight sheets have separate caches.
-        // Equal frame numbers can describe entirely different materials.
+        // opaque pixel. Retain the compact cached grades for salt flats.
         private sealed class MemoryGrades
         {
             const int Slots=512, Area=W*H, Clouds=12;
@@ -395,17 +482,11 @@ namespace CavesOfOoo.Rendering
             readonly Color32[] grades=new Color32[Slots*Area];
             readonly byte[] haze=new byte[16*Area*Clouds];
 
-            internal MemoryGrades(bool woodland)
+            internal MemoryGrades()
             {
                 for (int i=0;i<coverage.Length;i++)
                 for (int cloud=0;cloud<Clouds;cloud++)
-                {
-                    // Bit zero of the pattern is the center's own sight flag.
-                    // In a grove the unused odd entries can hold fringe alpha.
-                    haze[i*Clouds+cloud]=woodland && (i/Area&1)!=0
-                        ? (byte)Math.Min(198,(int)((1-coverage[i])*(292+cloud*13)))
-                        : (byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
-                }
+                    haze[i*Clouds+cloud]=(byte)(2*cloud+(int)(coverage[i]*(28+cloud*3))/3);
             }
 
             int Grade(PeatWorksFog fog,int frame)
@@ -413,33 +494,18 @@ namespace CavesOfOoo.Rendering
                 int slot=frame&(Slots-1);
                 int offset=slot*Area;
                 if (keys[slot]==frame+2) return offset;
-                int red=fog.woodland ? 10 : 27, blue=fog.woodland ? 35 : 39;
+                const int red=27, blue=39;
                 for (int y=0;y<H;y++)
                 for (int x=0;x<W;x++)
                 {
                     Color32 p=frame<0 ? new Color32(47,58,67,255)
-                        : fog.woodland ? fog.atlas.MemoryPixel(frame,x,y) : fog.flats.MemoryPixel(frame,x,y);
+                        : fog.flats.MemoryPixel(frame,x,y);
                     int grey=(p.r+2*p.g+p.b)/4;
                     grades[offset+y*W+x]=new Color32((byte)(red+(2*p.r+grey)/12),
                         (byte)(19+(2*p.g+grey)/10),(byte)(blue+(2*p.b+grey)/10),255);
                 }
                 keys[slot]=frame+2;
                 return offset;
-            }
-
-            internal void Fringe(PeatWorksFog fog,int lit,int start,int firstX,int firstY)
-            {
-                for (int y=firstY;y<firstY+H/2;y++)
-                {
-                    int at=start+y*Width+firstX;
-                    int i=lit+y*W+firstX;
-                    for (int x=0;x<W/2;x++,i++,at++)
-                    {
-                        int cloud=fog.billows[at];
-                        fog.pixels[at]=new Color32((byte)(10+cloud),(byte)(23+cloud*2),
-                            (byte)(36+cloud*2),haze[i*Clouds+cloud]);
-                    }
-                }
             }
 
             internal void Paint(PeatWorksFog fog,int frame,int lit,int start,int firstX,int firstY)
@@ -484,6 +550,8 @@ namespace CavesOfOoo.Rendering
 
         public void Dispose()
         {
+            groveMemory?.Dispose();
+            groveMemory = null;
             if (layer) Release(layer.gameObject);
             Release(sprite);
             Release(sheet);

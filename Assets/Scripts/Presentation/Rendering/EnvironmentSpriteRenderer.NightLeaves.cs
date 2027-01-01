@@ -22,6 +22,7 @@ namespace CavesOfOoo.Rendering
             internal Tile Wood, Branch, Elder;
             internal float Alpha;
             internal int Eye, Lids;
+            internal bool NightWatch;
         }
         private LeafStamp[] leaves;
         private Tile branchHere, woodHere, elderHere;
@@ -113,6 +114,10 @@ namespace CavesOfOoo.Rendering
                 leaves=new LeafStamp[Zone.Width*Zone.Height];
             }
             ref var old=ref leaves[zoneY*Zone.Width+x];
+            // Remember the disclosed candidates while it is light. The
+            // first dark turn only needs to revisit these few crowns.
+            old.NightWatch = eyeHere >= 0;
+            if (!afterDark) eyeHere = -1;
             if (!ReferenceEquals(old.Elder,elderHere))
             {
                 if (!elders)
@@ -196,7 +201,7 @@ namespace CavesOfOoo.Rendering
 
         private void WatchStand(int x,int y,in FlatPixelGreyboxCell flat,bool visibleBody,int crown)
         {
-            if (!afterDark || leafBiome==BiomeType.Cave || flat.Remembered || crown<0) return;
+            if (leafBiome==BiomeType.Cave || flat.Remembered || crown<0) return;
             string kind=flat.Owner?.BlueprintName;
             bool low=false;
             if (crown==0)

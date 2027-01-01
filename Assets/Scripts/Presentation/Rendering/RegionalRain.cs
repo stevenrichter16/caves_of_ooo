@@ -204,12 +204,17 @@ namespace CavesOfOoo.Rendering
             for (int i = 0; i < cell.Objects.Count; i++)
             {
                 var owner = cell.Objects[i];
+                var parts = owner.Parts;
+                // The ordinary grass recipe has neither a material nor a
+                // pool. Water or ice on the bed is still tested below.
+                if (owner.BlueprintName == "Grass" && parts.Count == 3 &&
+                    parts[0] is RenderPart && parts[1] is PhysicsPart && parts[2] is ExaminablePart)
+                    continue;
                 // Read the live list once. Most of the thousands of ordinary
                 // ground owners have neither a pool nor a hard material.
                 RenderPart render = null;
                 LiquidPoolPart pool = null;
                 MaterialPart material = null;
-                var parts = owner.Parts;
                 for (int j = 0; j < parts.Count; j++)
                 {
                     var part = parts[j];

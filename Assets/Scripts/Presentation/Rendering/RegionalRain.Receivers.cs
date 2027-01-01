@@ -21,10 +21,16 @@ namespace CavesOfOoo.Rendering
         {
             ulong a = 0, b = 0;
             int offset = (24-height)/2;
+            // Read the current bytes of a mutable page once per sprite.
+            // Other import formats still use Unity's format conversion.
+            var rgba = pixels == null && readable.format == TextureFormat.RGBA32
+                ? readable.GetPixelData<Color32>(0) : default;
+            if (rgba.IsCreated) stride = readable.width;
             for (int x = 0; x < 16; ++x)
             for (int y = height - 1; y >= 0 && y+offset >= 0; --y)
             {
                 bool ink = pixels != null ? pixels[(v+y)*stride+u+x].a >= 166
+                    : rgba.IsCreated ? rgba[(v+y)*stride+u+x].a >= 166
                     : readable.GetPixel(u+x,v+y).a >= .65f;
                 if (!ink) continue;
                 ulong h = (ulong)(y + 1 + offset) << (8 * (x & 7));
@@ -39,6 +45,7 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class PeatWorksRelief
     {
         internal RainRim RainEdge(Texture2D texture, Rect rect) => atlas.RainEdge(texture,rect);
+        internal bool MutablePage(Texture2D texture) => atlas.MutablePage(texture);
     }
 
     public sealed partial class AnimatedEntityRenderer
@@ -83,6 +90,9 @@ namespace CavesOfOoo.Rendering
                 var pos = new Vector3Int(x, Zone.Height-1-y, 0);
                 if (leaves != null && leaves[i].Branch is { } branch && leaves[i].Alpha >= .7f)
                     rain.Plant(branch.sprite, x, y, 0, _peatWorks);
+                // The ground already has its wash and impacts. A vacant
+                // foreground cannot add a second silhouette on that bed.
+                if (receipt.AuthoredBed && !_overlayTilemap.HasTile(pos)) continue;
                 var art = windArt[pos.y*Zone.Width+x];
                 RainOnForeground(rain,zone,cell,receipt.Owner,_overlayTilemap,pos,art.g,0);
             }
@@ -204,7 +214,10 @@ namespace CavesOfOoo.Rendering
                 rims[sprite] = (rim,texture,texture.updateCount);
                 return rim;
             }
-            rims[sprite] = (rim,null,0);
+            // The shared sky page can change its alpha without changing
+            // sprite identity. Re-read its contour after each such upload.
+            rims[sprite] = land?.MutablePage(texture) == true
+                ? (rim,texture,texture.updateCount) : (rim,null,0);
             return rim;
         }
 

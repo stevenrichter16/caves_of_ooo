@@ -207,7 +207,11 @@ namespace CavesOfOoo.Rendering
                     }
                     if (wood && deck == null) ObserveGroveDepth(key, slot);
                     var surface = deck ?? cell;
-                    var owner = reed ?? surface.GetTopVisibleObject();
+                    // Grass contributes through the wind/depth masks above.
+                    // It cannot emit motes, lights or other discrete sources.
+                    var owner = grove && surface.Objects.Count == 1 &&
+                        surface.SpatialOwners == null && surface.SpatialAnchors == null &&
+                        surface.Objects[0]?.BlueprintName == "Grass" ? null : reed ?? surface.GetTopVisibleObject();
                     // An exposed, visible flyer can cross the bright upper bank.
                     // Reuse the sky sample. A wingbeat never dirties this mask.
                     if (summit && owner?.BlueprintName is ("SimaSteward" or "CaveBat")

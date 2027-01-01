@@ -519,13 +519,15 @@ namespace CavesOfOoo.Tests
             Assert.False(Eligible(),"Hazard");
         }
 
-        [Test]
-        public void GroveSecondWalkSingleBedChecksLiveCustodySightAndCoating()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void GroveSecondWalkSingleBedChecksLiveCustodySightAndCoating(bool flooded)
         {
             using var paint = SecondWalk("Overworld.7.3.0");
             var pass = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
             var material = pass.GrovelandsMaterials;
-            var cell = zone.Cells.Cast<Cell>().First(c => material.TrySingleBed(zone,c.X,c.Y,out _));
+            var cell = zone.Cells.Cast<Cell>().First(c =>
+                zone.TileState.HasCoating(c.X,c.Y,"water") == flooded && material.TrySingleBed(zone,c.X,c.Y,out _));
             int x = cell.X, y = cell.Y;
             var grass = cell.Objects[0];
             bool Accepted() => material.TrySingleBed(zone,x,y,out _);
@@ -539,6 +541,7 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(glyph.ForegroundColor,bed.ForegroundColor);
                 Assert.AreEqual(glyph.BlocksMovement,bed.BlocksMovement);
                 Assert.AreSame(slow.GroundTile,bed.GroundTile);
+                Assert.AreEqual(slow.GroundKind,bed.GroundKind);
                 Assert.AreEqual(slow.GroundColor,bed.GroundColor);
                 Assert.IsNull(bed.ForegroundTile);
             }
@@ -554,6 +557,13 @@ namespace CavesOfOoo.Tests
             Assert.False(Accepted());
             grass.Tags.Remove("Item");
             CheckBed();
+            if (flooded)
+            {
+                zone.TileState.AddCold(x,y,5);
+                Assert.False(Accepted(),"Frozen surface");
+                zone.TileState.AddCold(x,y,-5);
+                CheckBed();
+            }
             zone.TileState.AddHeat(x,y,25);
             Assert.False(Accepted(),"Visible hazard");
             cell.IsVisible = false;
@@ -569,19 +579,26 @@ namespace CavesOfOoo.Tests
             var source = (Color32[])Read(palette,"endpoints");
             var sheet = (Texture2D)Read(palette,"twilight");
             const int end = PeatWorksRelief.DuskSteps;
-            for (int s = 1; s < end; ++s)
+            for (int s = 0; s <= end; ++s)
             {
-                palette.SetLight(s);
+                palette.SetWalkingLight(s);
                 var actual = sheet.GetPixelData<Color32>(0);
                 Assert.AreEqual(source.Length,2*actual.Length);
                 for (int i = 0; i < actual.Length; ++i)
                 {
                     // All pixels at the extremes and midpoint. Rotate the
                     // sample on other pages, including transparent fringes.
-                    if (s != 1 && s != end-1 && s != end/2 && (i+s)%23 != 0) continue;
+                    if (s > 1 && s < end-1 && s != end/2 && (i+s)%23 != 0) continue;
                     var a = source[i];
                     var b = source[i+actual.Length];
                     var p = actual[i];
+                    if (s == 0 || s == end)
+                    {
+                        var expected = s == 0 ? a : b;
+                        if (p.r != expected.r || p.g != expected.g || p.b != expected.b || p.a != expected.a)
+                            Assert.Fail($"Sun endpoint {s} differs at pixel {i}");
+                        continue;
+                    }
                     int day = end-s;
                     if (a.a == 0) { a.r=b.r; a.g=b.g; a.b=b.b; }
                     else if (b.a == 0) { b.r=a.r; b.g=a.g; b.b=a.b; }
@@ -634,8 +651,51 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(PeatWorksRelief.LightStep(760),land.Step);
                 ticks.SetValue(clock,3010);
                 paint.Step();
-                Assert.AreEqual(full+3,EnvironmentSpriteRenderer.Perf.FullPasses);
+                Assert.AreEqual(full+2,EnvironmentSpriteRenderer.Perf.FullPasses);
                 Assert.Zero(land.Step);
+                var noon = deck.GetColor(at);
+                paint.Renderer.MarkDirty("Observe the whole midday stair");
+                paint.Step();
+                Assert.AreEqual(noon,deck.GetColor(at));
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
+        }
+
+        [Test]
+        public void GroveSecondWalkOnlyDisclosedCrownsWakeWhenTheNightBandStarts()
+        {
+            var prior = TurnManager.Active;
+            try
+            {
+                using var paint = SecondWalk("Overworld.0.5.0");
+                var clock = new TurnManager();
+                var ticks = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                paint.Renderer.PlayerEntity = Add("Player",42,12);
+                paint.Renderer.FovRadius = 999;
+                ticks.SetValue(clock,8990);
+                paint.Step();
+                var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+                int[] Watching()
+                {
+                    var eyes = (Tilemap)Read(env,"glances");
+                    return eyes ? Enumerable.Range(0,Zone.Width*Zone.Height)
+                        .Where(i=>eyes.HasTile(new Vector3Int(i%Zone.Width,i/Zone.Width,0))).ToArray()
+                        : System.Array.Empty<int>();
+                }
+                Assert.IsEmpty(Watching());
+                foreach (int t in new[] { 9000, 11060, 12000, 13900 })
+                {
+                    long full = EnvironmentSpriteRenderer.Perf.FullPasses;
+                    ticks.SetValue(clock,t);
+                    paint.Step();
+                    Assert.AreEqual(full,EnvironmentSpriteRenderer.Perf.FullPasses,t.ToString());
+                    var partial = Watching();
+                    paint.Renderer.MarkDirty("Redraw the same watch");
+                    paint.Step();
+                    CollectionAssert.AreEqual(Watching(),partial);
+                    if (t < 12000) Assert.IsNotEmpty(partial);
+                    else Assert.IsEmpty(partial);
+                }
             }
             finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
         }

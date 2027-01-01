@@ -235,11 +235,13 @@ namespace CavesOfOoo.Rendering
         // ordinary terrain, one scan proves the absence of every live-state
         // family below. A new part or subclass always takes the full path.
         // Inspect the current list on every call, including after a mutation.
-        internal static bool BasicTerrainParts(Entity owner)
+        internal static bool BasicTerrainParts(Entity owner, bool allowTimber = false)
         {
             foreach (var part in owner.Parts)
             {
                 var type = part?.GetType();
+                if (allowTimber && owner.BlueprintName == "Tree" &&
+                    part is HarvestablePart { IsTimberChop:true } timber && timber.ParentEntity == owner) continue;
                 if (type != typeof(RenderPart) && type != typeof(PhysicsPart) && type != typeof(ExaminablePart)
                     && type != typeof(MaterialPart) && type != typeof(ThermalPart) && type != typeof(DestructiblePart))
                     return false;

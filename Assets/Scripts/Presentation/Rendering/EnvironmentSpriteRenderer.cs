@@ -343,8 +343,8 @@ namespace CavesOfOoo.Rendering
         private bool SameSurfaceTint(Color before,Color next) =>
             _groveStep ? before.Equals(next) : before==next;
 
-        // During a tracked walk most bare ground has no glyph. Do not reset the
-        // flags, transform and tint on a tilemap slot already known empty.
+        // A tracked step can stage the displaced glyph directly in its claim.
+        // Never touch a vacant tile just to erase it in the paired pass.
         internal bool BlankOnWalk(Zone zone,Tilemap target,Vector3Int pos) =>
             _tintOnly!=null && _collectWorks==zone && target==_mainTilemap &&
             (_groveStep || DrawingOpenFlats) && !target.HasTile(pos);
@@ -596,25 +596,30 @@ namespace CavesOfOoo.Rendering
 
         internal void SetDesertLight(int step) => _beating.SetLight(step);
 
-        // All intermediate light levels use the same sprites, joins, lamp
-        // slices and animation clips. Keep their live scene and change the
-        // texture underneath them. Endpoints select different sprite pages.
+        // The forest keeps the same page across the whole day. Sodden
+        // endpoints still switch sprites and lamps and require a full pass.
         internal bool ReusesTwilight(Zone zone, int step) =>
-            _peatWorks != null && _peatWorks.Step != step &&
-            _peatWorks.Step is > 0 and < PeatWorksRelief.DuskSteps &&
-            step is > 0 and < PeatWorksRelief.DuskSteps &&
-            _activeFog != null && _activeFog == _peatWorks.Fog && _activeFog.Tracks(zone) &&
-            zone == foliageZone && afterDark == (WorldClock.GetBand(WorldClock.CurrentTick) == DayBand.Dark) &&
-            (_peatWorks.PaintingGrove ? !PeatWorksPalette.PolishedGrove && TracksGrove(zone)
-                                       : SoddenCompositionPlan.IsWildernessZone(zone.ZoneID));
+            _peatWorks != null && zone == foliageZone &&
+            (_peatWorks.Step != step || NightChanged) &&
+            (_peatWorks.WalkingPage
+                ? !PeatWorksPalette.PolishedGrove && TracksGrove(zone)
+                : !NightChanged && _peatWorks.Step is > 0 and < PeatWorksRelief.DuskSteps &&
+                  step is > 0 and < PeatWorksRelief.DuskSteps && _activeFog != null &&
+                  _activeFog == _peatWorks.Fog && _activeFog.Tracks(zone) &&
+                  SoddenCompositionPlan.IsWildernessZone(zone.ZoneID));
+
+        private bool NightChanged => afterDark != (WorldClock.GetBand(WorldClock.CurrentTick) == DayBand.Dark);
 
         internal void RelightTwilight(int step, HashSet<int> dirty)
         {
             _peatWorks.SetLight(step);
-            // The elder's root has its own ink in addition to the trunk.
-            if (_peatWorks.HasElderSite && leaves != null)
+            // Only a crown with eyes and the ink under an elder's root
+            // depend on the hour outside the shared palette.
+            bool watch = NightChanged;
+            if (leaves != null && (watch || _peatWorks.HasElderSite))
                 for (int i = 0; i < leaves.Length; i++)
-                    if (!ReferenceEquals(leaves[i].Elder, null)) dirty.Add(i);
+                    if (watch && leaves[i].NightWatch || !ReferenceEquals(leaves[i].Elder, null))
+                        dirty.Add(i);
         }
 
         // Relight only a confirmed, untouched native floor. Leave every
@@ -763,7 +768,7 @@ namespace CavesOfOoo.Rendering
                 _flatStateOwner = owner;
                 _flatStateDirty = owner.MarkCellDirty;
             }
-            if (foliageZone==zone && afterDark!=(WorldClock.GetBand(WorldClock.CurrentTick)==DayBand.Dark))
+            if (foliageZone==zone && NightChanged)
                 owner.MarkDirty("Foliage.Night");
             if (DrawingFlats && _beating.Step != PeatWorksRelief.LightStep(WorldClock.CurrentTick))
                 owner.MarkDirty("Beating.Light");
@@ -1671,8 +1676,13 @@ namespace CavesOfOoo.Rendering
                     // A paired base cell supersedes its old snapshot even when
                     // a newly hidden or vacated cell submitted an empty tile.
                     // Expanded neighbors retain their original displaced glyph.
-                    if ((_collectWorks == zone && dirtyKeys.Contains(key)) || _mainTilemap.HasTile(pos))
+                    if (_collectWorks == zone && dirtyKeys.Contains(key))
+                    {
                         _claims.Remove(pos);
+                        if (walking && _worksPaint[key].ForegroundTile && !_mainTilemap.HasTile(pos))
+                            ClaimStagedMain(pos);
+                    }
+                    else if (_mainTilemap.HasTile(pos)) _claims.Remove(pos);
                     if (_bgTilemap != null && _bgClaims.TryGetValue(pos, out var previous)
                         && _bgTilemap.GetTile(pos) != previous.Written) _bgClaims.Remove(pos);
                 }
@@ -1809,7 +1819,7 @@ namespace CavesOfOoo.Rendering
                             }
                         }
                     }
-                    if (afterDark && cell.IsVisible)
+                    if ((afterDark || leafBiome==BiomeType.Grovelands) && cell.IsVisible)
                         WatchStand(x,zoneY,flat,front!=null,crown);
                     if (_contact.Cell == cell && PaintUntilContact(cell,pos,flat.Owner,ground,baseTint)) return;
                     var poured = !flat.Remembered && _flatStateOwner ? ZoneRenderer.PouredAt(cell,flat.Owner) : null;
@@ -2194,13 +2204,11 @@ namespace CavesOfOoo.Rendering
                     Written = mt,
                 };
             }
-            Perf.TilemapWrites += 3;
-            _bgTilemap.SetTile(pos, mt);
+            // A breach can disclose hundreds of beds at once. Submit the
+            // real tint and identity matrix together with each tile.
+            _bgTilemap.SetTile(new TileChangeData(pos, mt, tint, Matrix4x4.identity), true);
             _bgTilemap.SetTileFlags(pos, TileFlags.None);
-            // Round 2: the tint carries fog dimming (RememberedTint) and
-            // the player's ground highlight — no more always-white.
-            _bgTilemap.SetColor(pos, tint);
-            _bgTilemap.SetTransformMatrix(pos, Matrix4x4.identity);
+            Perf.TilemapWrites += 2;
         }
 
         /// <summary>

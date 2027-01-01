@@ -37,16 +37,16 @@ namespace CavesOfOoo.Rendering
             if (!_envSpriteRenderer.TryResolveFlatPresentation(this, CurrentZone, x, y, out var flat, out var pool))
             {
                 _envSpriteRenderer.ClearFlatPaintReceipt(x, y);
-                if (!_envSpriteRenderer.DefersMain(CurrentZone)) _tilemap.SetTile(position, null);
-                _tileStateTilemap?.SetTile(position, null);
+                if (!_envSpriteRenderer.DefersMain(CurrentZone) &&
+                    !_envSpriteRenderer.BlankOnWalk(CurrentZone,_tilemap,position)) _tilemap.SetTile(position, null);
+                if (_tileStateTilemap && _tileStateTilemap.HasTile(position)) _tileStateTilemap.SetTile(position, null);
                 if (_bgTilemap != null)
                 {
                     bool unexplored = FlatPixelFallbackCatalog.IsCurrentGraph(CurrentZone)
                         && cell.ParentZone == CurrentZone && ReferenceEquals(CurrentZone.GetCell(x, y), cell) && !cell.Explored;
-                    _bgTilemap.SetTile(position, unexplored ? _envSpriteRenderer.FlatBackgroundTile : null);
+                    var backdrop = unexplored ? _envSpriteRenderer.FlatBackgroundTile : null;
+                    _bgTilemap.SetTile(new TileChangeData(position, backdrop, UnexploredColor, Matrix4x4.identity), true);
                     _bgTilemap.SetTileFlags(position, TileFlags.None);
-                    _bgTilemap.SetColor(position, UnexploredColor);
-                    _bgTilemap.SetTransformMatrix(position, Matrix4x4.identity);
                 }
                 return;
             }
@@ -67,12 +67,10 @@ namespace CavesOfOoo.Rendering
             var mainColor = FixedLampTint(CurrentZone, flat, foreground);
             _envSpriteRenderer.RecordFlatPaint(CurrentZone, x, y, flat, tint, nativeColorCue, mainColor, pool);
             if (!_envSpriteRenderer.DefersMain(CurrentZone) &&
-                (flat.ForegroundTile || !_envSpriteRenderer.BlankOnWalk(CurrentZone,_tilemap,position)))
+                !_envSpriteRenderer.BlankOnWalk(CurrentZone,_tilemap,position))
             {
-                _tilemap.SetTile(position, flat.ForegroundTile);
+                _tilemap.SetTile(new TileChangeData(position, flat.ForegroundTile, mainColor, Matrix4x4.identity), true);
                 _tilemap.SetTileFlags(position, TileFlags.None);
-                _tilemap.SetColor(position, mainColor);
-                _tilemap.SetTransformMatrix(position, Matrix4x4.identity);
             }
             if (_bgTilemap != null)
             {
@@ -80,10 +78,8 @@ namespace CavesOfOoo.Rendering
                     flat.LocalGround || flat.AmbientBackdrop, flat.Remembered);
                 if (_envSpriteRenderer.RetainGround(CurrentZone,_bgTilemap,position,flat.GroundTile,baseColor))
                     return;
-                _bgTilemap.SetTile(position, flat.GroundTile);
+                _bgTilemap.SetTile(new TileChangeData(position, flat.GroundTile, baseColor, Matrix4x4.identity), true);
                 _bgTilemap.SetTileFlags(position, TileFlags.None);
-                _bgTilemap.SetColor(position, baseColor);
-                _bgTilemap.SetTransformMatrix(position, Matrix4x4.identity);
             }
         }
 

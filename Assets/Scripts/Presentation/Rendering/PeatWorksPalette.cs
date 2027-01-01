@@ -80,14 +80,27 @@ namespace CavesOfOoo.Rendering
                 page = step == 0 ? 0 : Count;
                 return;
             }
+            SetWalkingLight(step);
+        }
+
+        // An established forest can keep the same sprite and animation
+        // references through sunrise and sunset. Copy the two endpoints
+        // literally, including the hidden RGB of transparent pixels.
+        internal void SetWalkingLight(int step)
+        {
             page = 2 * Count;
             var pixels = twilight.GetPixelData<Color32>(0);
-            new BlendLight
+            var source = Daylight;
+            if (step == 0 || step == PeatWorksRelief.DuskSteps)
+                NativeArray<Color32>.Copy(source, step == 0 ? 0 : pixels.Length, pixels, 0, pixels.Length);
+            else new BlendLight
             {
-                Source = sheet.GetPixelData<Color32>(0), Target = pixels, Step = step
+                Source = source, Target = pixels, Step = step
             }.Schedule(pixels.Length, 8192).Complete();
             twilight.Apply(false,false);
         }
+
+        internal bool MutablePage(Texture2D texture) => texture == twilight;
 
         // The old integer blend is intentional, including the RGB of fully
         // transparent pixels. Finish before submitting any dependent tile.
@@ -129,9 +142,12 @@ namespace CavesOfOoo.Rendering
 
         // Only static material indices are recorded. Use the immutable daylight
         // plate, even at night. There are no ripples or active lights in memory.
+        internal NativeArray<Color32> Daylight => sheet.GetPixelData<Color32>(0);
+        internal static int MemoryIndex(int frame, int x, int y) =>
+            (frame / Columns * H + y) * Width + frame % Columns * W + x;
         internal Color32 MemoryPixel(int frame, int x, int y)
         {
-            var color = endpoints[(frame / Columns * H + y) * Width + frame % Columns * W + x];
+            var color = endpoints[MemoryIndex(frame,x,y)];
             return color.a == 255 ? color : endpoints[y * Width + x];
         }
 

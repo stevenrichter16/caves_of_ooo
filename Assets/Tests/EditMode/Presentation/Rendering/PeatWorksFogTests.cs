@@ -16,7 +16,6 @@ namespace CavesOfOoo.Tests
         {
             var parent = new GameObject("Woodland mist");
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            var pixels = typeof(PeatWorksFog).GetField("pixels",flags);
             var grades = typeof(PeatWorksFog).GetField("groveMemory",flags);
             try
             {
@@ -45,8 +44,10 @@ namespace CavesOfOoo.Tests
                         using var reference = new PeatWorksFog(parent.transform,atlas);
                         reference.Begin(zone);
                         reference.Present(zone);
-                        var expected = (Color32[])pixels.GetValue(reference);
-                        var actual = (Color32[])pixels.GetValue(fog);
+                        // Compare the actual submitted texture on both paths.
+                        var expected = reference.Veil.GetPixelData<Color32>(0);
+                        var actual = fog.Veil.GetPixelData<Color32>(0);
+                        Assert.AreEqual(expected.Length,actual.Length);
                         for (int i=0; i<expected.Length; i++)
                         {
                             var a=actual[i];

@@ -35,6 +35,7 @@ namespace CavesOfOoo.Rendering
         }
 
         internal int Step { get; private set; } = -1;
+        internal bool WalkingPage { get; private set; }
         private bool Evening => Step > 0;
 
         // A one-shot splash belongs to the witnessed landing. A loaded
@@ -86,7 +87,8 @@ namespace CavesOfOoo.Rendering
         {
             if (step == Step) return;
             Step = step;
-            atlas.SetLight(step);
+            if (WalkingPage) atlas.SetWalkingLight(step);
+            else atlas.SetLight(step);
         }
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;
@@ -167,6 +169,16 @@ namespace CavesOfOoo.Rendering
                 PrepareGrove(zone);
                 RefreshRain(zone);
                 LeafCover.Project(zone,leafSlices);
+            }
+            bool walking = FloorPrint?.Clearing.z > 0 && !PeatWorksPalette.PolishedGrove;
+            if (walking != WalkingPage)
+            {
+                WalkingPage = walking;
+                if (Step is 0 or DuskSteps)
+                {
+                    if (walking) atlas.SetWalkingLight(Step);
+                    else atlas.SetLight(Step);
+                }
             }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);

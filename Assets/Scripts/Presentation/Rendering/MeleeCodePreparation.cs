@@ -45,6 +45,35 @@ namespace CavesOfOoo.Rendering
             (typeof(PeatWorksFigures.MeleeBodies), "Paint"),
         };
 
+        // A first paid step enters movement, NPCs and tile propagation
+        // together. Desktop Mono can spend longer compiling those methods
+        // than processing the turn. As with combat, only request code for
+        // measured hot spots. Never issue a move or advance the world.
+        internal static readonly (Type Owner, string Method)[] WalkingTargets =
+        {
+            (typeof(InputHandler), "ExecuteMovementStep"),
+            (typeof(AnimatedEntityRenderer), "MoveFlatView"),
+            (typeof(CellStride), nameof(CellStride.Offset)),
+            (typeof(CellStride), nameof(CellStride.Start)),
+            (typeof(InputHandler), "EndTurnAndProcessChecked"),
+            (typeof(MaterialSimSystem), nameof(MaterialSimSystem.TickMaterialEntities)),
+            (typeof(WorldRemarks), nameof(WorldRemarks.TryEmit)),
+            (typeof(WorldRemarks), "Eligible"),
+            (typeof(PlaceConsequences), nameof(PlaceConsequences.TryRemark)),
+            (typeof(GatheringVisitPart), nameof(GatheringVisitPart.Depart)),
+            (typeof(GuardContractPart), "Settle"),
+            (typeof(TilePropagationSystem), nameof(TilePropagationSystem.PropagateCharge)),
+            (typeof(TilePropagationSystem), nameof(TilePropagationSystem.PropagateFire)),
+            (typeof(GasSystem), nameof(GasSystem.OnTickEnd)),
+            (typeof(InputHandler), "HeldContact"),
+            (typeof(WorldAudioEventRouter), "Footstep"),
+            (typeof(EnvironmentSpriteRenderer), "WaterStep"),
+            (typeof(EnvironmentSpriteRenderer), "Brush"),
+            (typeof(EnvironmentSpriteRenderer), nameof(EnvironmentSpriteRenderer.RetainsBed)),
+            (typeof(ZoneTileState), nameof(ZoneTileState.Tick)),
+            (typeof(ZoneTileStateSystem), nameof(ZoneTileStateSystem.SeedTerrainSources)),
+        };
+
         // The first night ambush enters the attack and all eight diagnostic
         // layouts on the same frame. Prepare only data and method bodies,
         // one per frame, after a first visit to open desert. No zone, die
@@ -117,6 +146,11 @@ namespace CavesOfOoo.Rendering
         {
             yield return null;
             foreach (var target in Targets)
+            {
+                yield return null;
+                Prepare(target);
+            }
+            foreach (var target in WalkingTargets)
             {
                 yield return null;
                 Prepare(target);
