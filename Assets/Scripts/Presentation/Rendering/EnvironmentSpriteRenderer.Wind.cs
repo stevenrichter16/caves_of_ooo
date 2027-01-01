@@ -339,6 +339,7 @@ namespace CavesOfOoo.Rendering
             stepCount = 0;
             ShowSteps(0);
             ShowLandings(0);
+            ClearWaders();
             turfWind.Hide();
             vergeWind.Hide();
             plantWind.Hide();

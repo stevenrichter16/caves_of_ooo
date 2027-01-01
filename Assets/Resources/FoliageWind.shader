@@ -25,6 +25,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
         [HideInInspector] _Fruiting ("Great fan in view", Float) = 0
         [HideInInspector] _FlatsRipple ("Long fetch", Float) = 0
         [HideInInspector] _StepCount ("Water contacts", Float) = 0
+        [HideInInspector] _WaderCount ("Bodies in the pool", Float) = 0
     }
     SubShader
     {
@@ -71,6 +72,8 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float _Seconds;
                 float _StepCount, _NearLeaves, _FlatsRipple, _Fruiting;
                 float4 _StepRings[16]; // Map pixel centre, radius and strength.
+                float _WaderCount;
+                float4 _Waders[32]; // Native feet, half-width, build.
             CBUFFER_END
             #include "GroveLowRoad.hlsl"
             #if defined(COO_GROVE_DECK)

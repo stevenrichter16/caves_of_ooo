@@ -1,5 +1,43 @@
 #ifndef COO_GROVE_REFLECTION
 #define COO_GROVE_REFLECTION
+// Close to the soles the water stays dark, even after a wake settles.
+// Farther out, the same waves that break up the branches cut through
+// the smaller silhouette. Overlapping shadows share one dark value.
+half GroveWaders(float2 p, float wave, float roll, float stripe, float split, half slit)
+{
+    half occlusion = 0;
+    [loop] for (int i = 0; i < (int)_WaderCount; i++)
+    {
+        float4 cast = _Waders[i];
+        float x = p.x - cast.x;
+        float down = cast.y - p.y;
+        if (abs(x) > 13 || down < -2 || down > 13) continue;
+
+        float span = cast.z;
+        bool low = cast.w == 1, thin = cast.w == 2, root = cast.w == 3;
+        float reach = low ? 5 : root ? 7 : cast.w == 4 ? 12 : 10;
+        float t = saturate(down / reach);
+        // The meniscus of a rooted speaker holds a single scalloped skirt.
+        // Give the narrow walker a pair of distinct, widely planted legs.
+        float sole = abs(x) / span;
+        float pad = root || low ? sole : abs(sole - (thin ? .57 : .39)) * (thin ? 2.8 : 1.84);
+        half contact = 1-smoothstep(.72,1.18,pad*pad + .22*down*down);
+
+        float drift = .20*down + t*(1.3*wave + roll + 2.8*(stripe-.5) + .33*split);
+        float side = x-floor(drift+.5);
+        float width = span * (low ? 1 : root ? .78 : thin ? .68 : .89);
+        width *= .70 + .37*smoothstep(.16,.52,t) - .51*smoothstep(.65,1,t);
+        float edge = abs(side) - width;
+        if (thin && t > .38 && t < .75) edge = min(edge,abs(side+width+2)-1);
+        half fill = (1-smoothstep(-.5,.7,edge))*smoothstep(-1.8,.6,down);
+        if (!root && !low && t < .36 && abs(side) < 1) fill *= .38;
+        half fall = (1-smoothstep(.48,1,t))*(1-saturate(slit*1.32)*t);
+        half part = 1 - smoothstep(.29,.91,t)*smoothstep(.39,.76,wave*.53+stripe*.54);
+        occlusion = max(occlusion,max(.88*contact,.69*fill*fall*part));
+    }
+    return occlusion;
+}
+
 // Called only on the live water surface of a current fen. Refract the
 // overhead drawing, never a neighbouring cell, the shore, or another body.
 half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
@@ -86,6 +124,12 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
     half film = .80+.085*wave+.042*(stripe-.5);
     pool = lerp(pool,dark,film*limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower));
+    UNITY_BRANCH
+    if (_WaderCount > 0)
+    {
+        half cast = GroveWaders(p,wave,roll,stripe,split,slit);
+        pool *= 1-cast*half3(1,.91,.75);
+    }
     // Only a planted foot catches this thin return. The old dark trough
     // and the dimmer echo continue beyond it in the shared water shader.
     half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));

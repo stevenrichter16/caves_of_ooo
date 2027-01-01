@@ -20,6 +20,8 @@ namespace CavesOfOoo.Rendering
         internal void FocusGrove(Zone zone, Entity player, AnimatedEntityRenderer actors)
         {
             if (zone==null || zone!=foliageZone) return;
+            if (GroveFloor?.Clearing.z == 2) GroveWaterShadows(zone, actors);
+            else if (drawnWaders != 0) ClearWaders();
             bool tree=elderWood!=null && elderWood.Visible;
             bool bank=groveBank && upperZone==zone;
             bool fronds=DrawingFlats && _beating.AtOasis;
