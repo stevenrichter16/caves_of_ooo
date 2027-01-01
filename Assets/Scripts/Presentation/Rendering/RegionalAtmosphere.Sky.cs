@@ -158,6 +158,7 @@ namespace CavesOfOoo.Rendering
             (43,3) => new(7,15), (57,5) => new(11,13), (64,6) => new(5,11),
             (11,19) => new(6,13), (58,18) => new(11,17), (39,21) => new(12,13),
             (43,9) => new(6,14), (35,11) => new(8,14), (42,11) => new(6,14),
+            (60,19) => new(11,19),
             _ => default
         };
 
@@ -168,7 +169,8 @@ namespace CavesOfOoo.Rendering
             {
                 Entity e = lamps[i];
                 bool root = e.BlueprintName == "EarfoldShelf";
-                if (!root && e.BlueprintName != "EarfoldFloor") continue;
+                bool awning = e.BlueprintName == "EarfoldFixture";
+                if (!root && !awning && e.BlueprintName != "EarfoldFloor") continue;
                 var c = current.GetEntityCell(e);
                 if (c == null || c.Level != WalkLevel.Ground || !c.IsVisible || !c.Explored ||
                     exposure[(Zone.Height-1-c.Y)*Zone.Width+c.X].a == 0 ||
@@ -177,16 +179,17 @@ namespace CavesOfOoo.Rendering
                     lamp.ParentEntity != e || !float.IsFinite(lamp.Intensity)) continue;
                 Vector2Int tip = FoldTip(c.X,c.Y);
                 if (tip == default) continue;
-                if (root)
+                if (root || awning)
                 {
-                    if (EarfoldPlan.Mark(c.X,c.Y) != '#' || !PeatWorksRelief.WarmLamp(current,e,out _) ||
+                    if (EarfoldPlan.Mark(c.X,c.Y) != (awning ? 'a' : '#') ||
+                        !PeatWorksRelief.WarmLamp(current,e,out _) ||
                         PeatWorksRelief.VisibleSource(current,c.X,c.Y) != e) continue;
                     int x = c.X*W+tip.x, y = c.Y*H+tip.y;
                     // Match FoldLamp's per-origin phase in both shaders.
                     sources.Add(new Source(x,y,(uint)(13*x+7*y),Detail.Gill,Flora.None));
                 }
                 else if (c.Y != 11 || c.X is not (35 or 42) || lamp.LightColor != "&C") continue;
-                ProjectColumnLight(c,lamp,root ? 0u : 2u, tip);
+                ProjectColumnLight(c,lamp,root || awning ? 0u : 2u, tip);
             }
         }
 

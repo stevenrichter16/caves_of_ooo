@@ -285,6 +285,7 @@ namespace CavesOfOoo.Tests
             var lamps=visited.GetReadOnlyEntitiesWithPart<LightSourcePart>();
             Assert.AreEqual(10,lamps.Count(e=>e.BlueprintName=="EarfoldShelf"));
             Assert.AreEqual(2,lamps.Count(e=>e.BlueprintName=="EarfoldFloor"));
+            Assert.AreEqual((60,19),visited.GetEntityPosition(lamps.Single(e=>e.BlueprintName=="EarfoldFixture")));
             Assert.AreEqual(2,visited.GetCell(20,13).Objects.Count);
             Assert.False(visited.GetAllEntities().Any(e=>e.HasPart<ConversationPart>()));
         }

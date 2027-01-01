@@ -73,6 +73,10 @@ namespace CavesOfOoo.Core
                     var render = prop.GetPart<RenderPart>();
                     render.DisplayName = item;
                     if (mark == '*') { render.RenderString = "O"; render.ColorString = "&Y"; }
+                    // A pair of gill tips on the crossbar, out of the cook's
+                    // way. This is the awning's light and goes away with it.
+                    if (mark == 'a' && x == 60 && y == 19)
+                        prop.AddPart(new LightSourcePart { Radius = 3, LightColor = "&Y", Intensity = .36f });
                 }
             }
 

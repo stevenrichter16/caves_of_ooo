@@ -329,6 +329,8 @@ namespace CavesOfOoo.Tests
                 Assert.Greater(Beam(35,11).r,.4f);
                 Assert.Less(Beam(35,11).g,.5f,"The buds are cool");
                 Assert.Zero(Beam(52,10).r,"An unlit aisle");
+                Assert.Greater(Beam(60,20).r,.6f,"The crossbar should light the cook");
+                Assert.Greater(Beam(61,20).r,.6f,"The dishes are beyond the other lamp's reach");
                 var revision=mask.updateCount;
                 air.Present(zone,9010,2,false);
                 Assert.AreEqual(revision,mask.updateCount);
@@ -346,6 +348,10 @@ namespace CavesOfOoo.Tests
                 Assert.True(zone.RemoveEntity(shelf));
                 air.Present(zone,9010,6,true);
                 Assert.Zero(Beam(20,13).r);
+                var awning=zone.GetCell(60,19).Objects.Single(e=>e.BlueprintName=="EarfoldFixture");
+                Assert.True(zone.RemoveEntity(awning));
+                air.Present(zone,9010,6.5f,true);
+                Assert.Zero(Beam(61,20).r,"No orphaned glow over the dishes");
                 var next=manager.GetZone("Overworld.7.4.0");
                 Reveal(next);
                 air.Present(next,9010,7,true);

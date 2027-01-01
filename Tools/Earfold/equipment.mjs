@@ -201,6 +201,15 @@ export function wash(screen) {
         p.box(17,7,1,12,cloth[2]);
         for(let x of [7,10,13])p.dot(x,11,cloth[6]);
         p.line(5,9,5,16,cloth[3]);
+    } else {
+        // A low washtub on the occupied end of the line. The folded
+        // cloth catches against the hoop beside Vett's loose linen.
+        basket(p,20,15,12,9);
+        p.box(22,15,8,2,wood[1]); p.box(23,16,6,1,0x579686);
+        p.box(21,18,10,1,0x69483a); p.box(21,21,10,1,0x492733);
+        p.box(22,18,4,1,0xaf8151); p.box(22,21,3,1,0xa0754b);
+        p.box(25,14,4,5,edge); p.box(26,15,2,5,cloth[4]);
+        p.box(26,15,2,2,cloth[6]); p.dot(27,17,cloth[5]);
     }
     return p;
 }
@@ -290,9 +299,27 @@ export function shelves(style) {
         p.box(1,y,14,3,edge);p.box(1,y,14,1,wood[5]);
         p.box(1,y+1,14,1,wood[2]);
     }
-    bundle(p,3,5,10,style%2===0?cloth:dye);
-    if(style>1)bundle(p,3,13,10,cloth);
-    else bowl(p,3,13,10);
+    if(style===2) {
+        // Paper in open cubbies. Rolled edges catch the lamp above.
+        for(let [x,y] of [[3,5],[6,4],[9,5],[4,13],[8,14]]) {
+            p.box(x,y,4,5,edge);p.box(x+1,y+1,2,4,cloth[4]);
+            p.box(x+1,y,2,1,cloth[6]);p.dot(x+1,y+2,wood[3]);
+        }
+    } else if(style===4) {
+        // A clay pot and three leaf clusters above the linen.
+        bundle(p,3,13,10,cloth);
+        bowl(p,4,5,9,clay);
+        p.box(6,4,5,2,0x253528);
+        for(let [x,y] of [[3,4],[4,2],[9,1],[11,3],[7,2]]) {
+            p.line(x,y,8,6,0x456428);
+            p.box(x-1,y,3,2,0x587f39);
+            p.box(x-1,y,2,1,0xa2ad42);
+        }
+    } else {
+        bundle(p,3,5,10,style%2===0?cloth:dye);
+        if(style>1)bundle(p,3,13,10,cloth);
+        else bowl(p,3,13,10);
+    }
     return p;
 }
 export function loads() {

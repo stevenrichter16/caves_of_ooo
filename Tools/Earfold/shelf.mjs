@@ -325,7 +325,7 @@ export function spiral({mode=2,raise=true}={}) {
         if(remaining<0)continue;
         if (mode && under(x,y)) {
             // A bed is built into the shadow of a shallow scallop.
-            // Keep all masonry on the occupied shelf or the actual bed.
+            // Keep every rib on the occupied shelf or the actual bed.
             const row=floor(y/24);
             if (mark(x>>4,row+1)==='b' && (row===5||row===6||row===3)) {
                 let j=row===5?58:row===6?63:(x<46*16?44:46);
@@ -345,7 +345,44 @@ export function spiral({mode=2,raise=true}={}) {
         const near=(i,j)=>out.get(i,j)!==-1 && out.get(i,j)!==black;
         if(near(x,y+1)||near(x,y-1)||near(x-1,y)||near(x+1,y))out.dot(x,y,black);
     }
+    if(mode===2) skirts(out);
     return out;
+}
+
+// Water gathers in a few deep seams. A little green lives on the foot
+// of the bracket itself. The open turn, feet of the cast, lamps and
+// the empty mat are kept clean. Never add a pixel to the silhouette.
+function skirts(p) {
+    const dye=[0x191723,0x313126,0x46532b,0x6d7b2d,0x9ea135,0xd1b94f];
+    const leaves=[
+        ['   44  ','54 32 4',' 432243',' 132321','  1211 '],
+        ['    54   ',' 54 32 44','  432 331',' 412322  ',' 2311112 '],
+        ['  4 4','44332',' 2211'],
+        ['    5  ','   43  ','   32  ',' 4 32 3','3223242',' 122212'],
+        ['     44','  54331','433112 ',' 2211  '],
+        ['  44   ','  33  4',' 423341','32122  ',' 2111  ']
+    ];
+    for (let [x,y,offset,types] of [
+        [12,6,13,[4,2]],[7,12,5,[3,0]],[6,15,3,[1,2]],
+        [9,18,7,[0]],[12,19,6,[3,1]],[16,20,6,[5,2]],
+        [19,21,4,[4,0,2]],[24,21,7,[2]],[41,21,11,[1,3]],
+        [48,21,13,[4]],[56,19,1,[5,2]],[68,16,4,[1,0]],
+        [71,9,14,[4,1]],[53,4,5,[5,3]],[35,4,7,[0,4]],
+        [24,10,1,[2,5]],[31,8,12,[1]],[46,9,1,[4,2]],
+        [50,15,10,[0,1]],[38,17,11,[3,5,2]],[21,16,10,[0,2]]
+    ]){
+        let left=16*x+offset-3;
+        for (let i of types) {
+            let pattern=leaves[i],mid=left+(pattern[0].length>>1),v=y*24+23;
+            while(v>y*24 && p.get(mid,v)<0)v--;
+            for(let j=0;j<pattern.length;j++)for(let k=0;k<pattern[j].length;k++){
+                const c=pattern[j][k],u=left+k,r=v-pattern.length+j;
+                if(c===' '||!under(u,r)||p.get(u,r)<0||p.get(u,r)===black)continue;
+                p.dot(u,r,dye[Number(c)]);
+            }
+            left+=pattern[0].length-1;
+        }
+    }
 }
 
 // Count connected masses twice. The back of a cap must neither hold two

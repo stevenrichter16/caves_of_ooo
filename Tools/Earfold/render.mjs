@@ -67,7 +67,7 @@ for(let slot of layout) {
         p=new Sheet(16,24);
         p.stamp(wall,0,0,x*16,y*24,16,24);
     } else if(key==='m'||key==='o')p=mat(key==='o');
-    else if(key==='h')p=shelves(y===20?3:x%2);
+    else if(key==='h')p=shelves(y===20?x===10?2:3:x===57||x===48?4:x%2);
     else if('MIA'.includes(key))p=rug(x%3);
     else {
         used.add(tag);
