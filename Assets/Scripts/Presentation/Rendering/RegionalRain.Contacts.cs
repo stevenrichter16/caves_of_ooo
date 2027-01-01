@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
         // same at the head, at a caught bead and at its intended landing.
         // Index silhouettes by those slanted paths, not by camera position.
         const int Lines = W*Zone.Width + H*Zone.Height/5;
-        internal enum Catch : byte { None, Body, Leaf, Board, Bank }
+        internal enum Catch : byte { None, Body, Leaf, Board, Bank, Lid }
         struct EdgePoint
         {
             internal int Next, Y;
@@ -27,6 +27,14 @@ namespace CavesOfOoo.Rendering
         EdgePoint[] points = new EdgePoint[1024];
         int fixedCount, pointCount;
         readonly Strike[] struck = new Strike[Count];
+        // Small beads only become legible in the last few pixels above a
+        // silhouette. Index those trajectories in groups of four parallel
+        // lines. Multiple heads, lids and shoulders can share a single path.
+        const int Strips = (Lines+3)/4;
+        readonly bool[] occupied = new bool[Strips*Zone.Height];
+        readonly ushort[] strips = new ushort[Strips*Zone.Height];
+        Strike[] caught;
+        int stripCount, fixedStrips;
         WeatherPixels splashes;
         uint showerSeed;
         bool rebuild;
@@ -36,11 +44,14 @@ namespace CavesOfOoo.Rendering
             splashes?.Hide();
             rims.Clear();
             Array.Clear(struck,0,Count);
+            if (caught != null) Array.Clear(caught,0,caught.Length);
             rebuild = true;
         }
 
         void PrepareContacts(bool repainted)
         {
+            int keep = rebuild || repainted ? 0 : fixedStrips;
+            while (stripCount>keep) occupied[strips[--stripCount]] = false;
             if (rebuild || repainted)
             {
                 Array.Clear(decks,0,Count);
@@ -49,6 +60,7 @@ namespace CavesOfOoo.Rendering
                 if (Scenery) Scenery.CatchRain(current,this);
                 Array.Copy(lines,fixedLines,Lines);
                 fixedCount = pointCount;
+                fixedStrips = stripCount;
                 rebuild = false;
             }
             else
@@ -73,6 +85,11 @@ namespace CavesOfOoo.Rendering
                 if (++pointCount == points.Length) Array.Resize(ref points,points.Length*2);
                 points[pointCount] = new EdgePoint { Y=y, Next=lines[line], Kind=kind };
                 lines[line] = pointCount;
+                if (kind is not (Catch.Body or Catch.Lid)) continue;
+                int strip = y/H*Strips + line/4;
+                if (occupied[strip]) continue;
+                occupied[strip] = true;
+                strips[stripCount++] = (ushort)strip;
             }
         }
 
@@ -97,6 +114,51 @@ namespace CavesOfOoo.Rendering
         {
             int row = (y+ArchwayArt.Lift)/H;
             return row < Zone.Height ? decks[row*Zone.Width+x/W] : Catch.None;
+        }
+
+        void FineRain(long frame)
+        {
+            if (stripCount==0) return;
+            caught ??= new Strike[occupied.Length];
+            for (int n=0;n<stripCount;n++)
+            {
+                // Position and time belong to the world, never to the actor.
+                // A traveler can walk out of the path, or into a falling drop.
+                int strip = strips[n];
+                uint seed = Mix(showerSeed ^ (uint)strip ^ 0x968aa4b9u);
+                int period = 45+(int)(seed % 34);
+                long clock = frame+(seed>>8)%period;
+                uint r = Mix(seed ^ (uint)(clock/period));
+                int phase = (int)(clock%period)-18-(int)(r>>24)*(period-31)/256;
+                if (phase>11 || phase < -17) continue;
+                int line = strip%Strips*4+(int)(r&3);
+                int floor = (strip/Strips+1)*H-1;
+                var kind = Receiver(line,floor,out int top);
+                if (kind is not (Catch.Body or Catch.Lid)) continue;
+                int speed = 5+(int)((r>>6)&3);
+                int age = phase+(floor-top)*2/speed;
+                if (age < -8 || age>11) continue;
+                long landing = frame-phase;
+                ref var impact = ref caught[strip];
+                int weight = 104+(int)((r>>9)&63);
+                if (impact.Kind != Catch.None && impact.Landing == landing)
+                {
+                    if (impact.Kind==kind && impact.Y==top && age>=0)
+                        Break(line-top/5,top,age,kind,weight,r);
+                    continue;
+                }
+                if (age<0)
+                {
+                    int head = floor-(-phase*speed+1)/2;
+                    int alpha = weight*Math.Min(6,age+9)/7;
+                    if (head>=0) Streak(line,head,3+speed/3,alpha,true);
+                }
+                else if (age<=1)
+                {
+                    impact = new Strike { Landing=landing, Y=top, Kind=kind };
+                    Break(line-top/5,top,age,kind,weight,r);
+                }
+            }
         }
 
         // The head collides before the original ground time. Latch that
@@ -164,14 +226,22 @@ namespace CavesOfOoo.Rendering
                 return;
             }
             if (surface is Surface.Water or Surface.Inlet) Ring(x,y,age,alpha,r);
-            else if (age <= 4)
-            {
-                // Earth drinks a drop. Only the hardest ground sheds one.
-                int weight = surface == Surface.Hard ? alpha : alpha*2/3;
-                Dot(x,y,age < 2 ? 2 : 1,1,weight*(5-age)/6);
-                if (age > 0 && speed >= 7 && surface != Surface.Sand)
-                    Dot(x-1-age/3,y-1,1,1,weight*(5-age)/8);
-            }
+            else if (age <= 6) Ground(x,y,age,surface,alpha,r);
+        }
+
+        void Ground(int x,int y,int age,Surface ground,int weight,uint r)
+        {
+            // A low tick of light on wet earth. Most of it soaks in.
+            // Only the larger drops throw a pair of grains back up.
+            if (ground==Surface.Sand) weight=weight*2/3;
+            if (ground==Surface.Hard) weight+=22;
+            int sign=(r&0x40000)==0 ? -1 : 1;
+            if (age<=3)
+                Dot(x-(age==1 ? 1 : 0),y,age==1 ? 3 : 2,1,(weight+8)*(4-age)/5);
+            if (age==0 || ground==Surface.Sand || (r&0x20000)==0 && ground!=Surface.Hard) return;
+            int rise=(age is 2 or 3) && (ground==Surface.Hard || (r&0x80000)!=0) ? 2 : 1;
+            Dot(x+sign*(1+age/3),y-rise,1,1,weight*(7-age)/8);
+            if (age<4) Dot(x-sign,y-1,1,1,weight*(5-age)/7);
         }
 
         void Streak(int line, int head, int length, int alpha, bool near)
@@ -221,6 +291,20 @@ namespace CavesOfOoo.Rendering
             if (age>11 || At(x,y)==Surface.Hidden) return;
             int sign = (r & 0x200000) != 0 ? 1 : -1;
             int shine = Math.Min(225,weight+78);
+            if (surface == Catch.Lid)
+            {
+                // A hard lip sends one bead sideways and one back up.
+                // Keep both away from the front face and its lock.
+                if (age<3) Dot(x-(age==1 ? 1 : 0),y,age==1 ? 3 : 1,1,age<2 ? shine : weight,true);
+                if (age==0) Dot(x,y-1,1,1,weight,true);
+                if (age>0 && age<9)
+                {
+                    int lift=age<3 || age>6 ? 1 : 2;
+                    Dot(x+sign*(1+age/2),y-lift,1,1,shine*(10-age)/10,true);
+                    Dot(x-sign*(1+age/3),y-(age<6 ? 2 : 1),1,1,weight*(9-age)/9,true);
+                }
+                return;
+            }
             if (surface == Catch.Board)
             {
                 if (age<4) Dot(x-1,y,age<2 ? 3 : 2,1,weight*(4-age)/5,true);
@@ -244,12 +328,16 @@ namespace CavesOfOoo.Rendering
             // holds the second bead, then slips it off its edge.
             int step = (age+1)/3+1;
             int rise = age<=4 ? 2 : age<=7 ? 3 : age<=9 ? 2 : 1;
-            int a = shine*(13-age)/12;
+            if (surface==Catch.Body && age>=4 && age<=8 && (r&0x1000000)!=0) rise++;
+            int a = shine*(13-age)/11;
             Dot(x+sign*step,y-rise,1,1,a,true);
             if (surface == Catch.Leaf)
                 Dot(x-sign,y+(age<8 ? 0 : age-7),1,1,a*2/3,true);
             else if (age<9)
-                Dot(x-sign*(1+step/2),y-(age<7 ? 1 : 0),1,1,a*3/4,true);
+            {
+                Dot(x-sign*(1+step/2),y-(age<7 ? 2 : 1),1,1,a*4/5,true);
+                if (age<=4) Dot(x,y-1,1,1,a/2,true);
+            }
         }
 
         void Dot(int x, int y, int w, int h, int alpha, bool high=false)

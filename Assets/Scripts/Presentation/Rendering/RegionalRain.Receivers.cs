@@ -50,7 +50,8 @@ namespace CavesOfOoo.Rendering
                     || !view.Body.gameObject.activeInHierarchy || view.Body.color.a <= 0) continue;
                 var cell = zone.GetEntityCell(view.Entity);
                 if (!shower.ExposedBody(cell, view.Entity)) continue;
-                shower.Pose(view.Body, _peatFigures);
+                shower.Pose(view.Body, _peatFigures, FlatPixelSharedStorageCatalog.HasKnownRole(view.Entity)
+                    ? RegionalRain.Catch.Lid : RegionalRain.Catch.Body);
             }
         }
     }
@@ -98,6 +99,19 @@ namespace CavesOfOoo.Rendering
             Tilemap map, Vector3Int pos, byte plant, int lift)
         {
             if (owner == null) return;
+            // The lid that was drawn owns the contact, even on a walkable
+            // basket. Contents, locks and the chest mimic's allegiance are
+            // deliberately irrelevant to the appearance of the rain.
+            if (owner.GetPart<ContainerPart>()?.ParentEntity==owner
+                && (FlatPixelSharedStorageCatalog.HasKnownRole(owner) || !Walker(owner)))
+            {
+                if (cell.GetTopVisibleObject()==owner
+                    && WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell)
+                    && rain.Uncovered(cell)
+                    && (!Walker(owner) || !rain.Actors || !rain.Actors.NearbyBody(zone,owner)))
+                    rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Lid);
+                return;
+            }
             if (plant is Herb or Rush or Shrub or Tree or Crown or Stiff)
             {
                 rain.Plant(map.GetSprite(pos),cell.X,cell.Y,lift,_peatWorks);
@@ -130,6 +144,8 @@ namespace CavesOfOoo.Rendering
         internal bool Open(int key) => surfaces[key] != Surface.Hidden && surfaces[key] != Surface.Unknown;
         internal void Deck(int key, UpperSupport support)
             => decks[key] = support==UpperSupport.Span ? Catch.Board : Catch.Bank;
+        internal bool Uncovered(Cell at)
+            => at.Level == WalkLevel.Upper || decks[at.Y*Zone.Width+at.X]==Catch.None;
 
         internal bool ExposedBody(Cell at, Entity owner)
         {
@@ -139,7 +155,7 @@ namespace CavesOfOoo.Rendering
                 || owner.HasTag("Corpse") || CombatSystem.IsDeathHandled(owner)
                 || owner.GetStat("Hitpoints")?.Value <= 0) return false;
             // A person under the span stays dry even when we peel it back.
-            return at.Level == WalkLevel.Upper || decks[at.Y*Zone.Width+at.X]==Catch.None;
+            return Uncovered(at);
         }
 
         RainRim Edge(Sprite sprite, PeatWorksRelief land, PeatWorksFigures figures)
@@ -172,13 +188,13 @@ namespace CavesOfOoo.Rendering
                 (Zone.Height-pos.y)*H-lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, kind);
         }
 
-        internal void Pose(SpriteRenderer body, PeatWorksFigures figures)
+        internal void Pose(SpriteRenderer body, PeatWorksFigures figures, Catch kind)
         {
             // Native motion sprites are bottom centered. Include the actual
             // walk bounce and stair rise, rather than snapping to the next cell.
             Vector3 p = grid.InverseTransformPoint(body.transform.position);
             Register(Edge(body.sprite,null,figures),Mathf.RoundToInt(p.x*W)-W/2,
-                Zone.Height*H-Mathf.RoundToInt(p.y*W),body.flipX,Catch.Body);
+                Zone.Height*H-Mathf.RoundToInt(p.y*W),body.flipX,kind);
         }
     }
 }

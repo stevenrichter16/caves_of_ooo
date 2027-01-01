@@ -83,6 +83,7 @@ namespace CavesOfOoo.Rendering
             for (int row = 0; row < Zone.Height; row++)
                 for (int i = firstDrop[row]; i < endDrop[row]; i++)
                     Drop(i, frame);
+            FineRain(frame);
             drops.Submit();
             splashes?.Submit();
         }

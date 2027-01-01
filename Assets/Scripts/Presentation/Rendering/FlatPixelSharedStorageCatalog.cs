@@ -203,7 +203,8 @@ namespace CavesOfOoo.Rendering
                 hideFlags = HideFlags.HideAndDontSave
             };
             texture.SetPixels32(pixels);
-            texture.Apply(false, true);
+            // Retain the 16 x 24 alpha profile for rain on the woven rim.
+            texture.Apply(false, false);
             return texture;
         }
         static Tile Build(Texture2D texture, int width, int height, int x, string label)
