@@ -55,6 +55,32 @@ namespace CavesOfOoo.Tests
             Assert.IsFalse(layer.HasTile(pos));
         }
 
+        [Test]
+        public void StationaryBlinkStaysWithTheRestingHeadAcrossAHitAndRepaint()
+        {
+            zone = Attach(WorldMap.ToZoneID(19,1));
+            Add("Grass");
+            var actor = Add("Riverwarden");
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var pos = new Vector3Int(X,Zone.Height-1-Y,0);
+            var layer = paint.Renderer.transform.parent.Find("Stationary eyelids").GetComponent<Tilemap>();
+            var cycle = layer.GetTile(pos);
+            Assert.IsTrue(cycle);
+            env.HoldMeleeHit(actor, zone.GetCell(X,Y), false);
+            Assert.False(layer.HasTile(pos));
+            var dagger = ToolFieldGuide.ResolveMeleeWeapon(content.Factory.CreateEntity("Dagger"));
+            var hit = new MeleeImpact(dagger.Contact, Vector2.right, false, ThrustMaterial.Flesh, 0, dagger);
+            env.AdvanceMeleeHit(hit.Shift, hit.Progress, hit.Contact, hit);
+            paint.Renderer.MarkDirty();
+            paint.Step();
+            Assert.False(layer.HasTile(pos));
+            env.ReleaseMeleeHit();
+            paint.Step();
+            Assert.AreSame(cycle, layer.GetTile(pos));
+        }
+
         [Test] public void SurfaceBlinkNeverAppliesToATreeOrItsFruit()
         {
             zone=Attach(WorldMap.ToZoneID(1,1));

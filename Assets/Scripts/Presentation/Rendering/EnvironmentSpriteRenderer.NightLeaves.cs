@@ -174,6 +174,7 @@ namespace CavesOfOoo.Rendering
         private void StationaryLids(Vector3Int pos, int lid)
         {
             if (leaves == null) return;
+            if (_struck.Cell != null && pos == _struck.Position) lid = -1;
             ref var old = ref leaves[(Zone.Height-1-pos.y)*Zone.Width+pos.x];
             if (old.Lids!=lid+1)
             {

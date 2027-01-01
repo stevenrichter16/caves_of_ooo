@@ -133,6 +133,9 @@ namespace CavesOfOoo.Rendering
                 Owner = target, Cell = cell, Position = pos, Tile = body.Tile, Lethal = lethal,
                 CombatSprite = body.CombatSprite, Before = _overlayTilemap.GetColor(pos), Basis = body.Base
             };
+            // The contact drawing bends the head. Its stationary blink
+            // would be left in mid-air until the next body repaint.
+            StationaryLids(pos, -1);
         }
 
         private bool CanHoldMeleeTile(Entity visible)
