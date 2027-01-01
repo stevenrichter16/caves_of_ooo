@@ -295,7 +295,9 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 // On an occupied forest bank, keep the near figure's foot
                 // but allow the hood to show through at the exact overlap.
-                if (_Feet.z > 0) i.color.a *= GroveLowRoad(i.pixel,_Feet.xy,true);
+                if (_Feet.z > 0)
+                    i.color.a *= _Feet.w > 0 && i.onGrid >= .999
+                        ? GroveWaterline(i.pixel,_Feet.xy,true) : GroveLowRoad(i.pixel,_Feet.xy,true);
                 #if defined(COO_GROVE_DECK)
                 if (i.onGrid < .999) return UpperFigure(i,size);
                 #endif

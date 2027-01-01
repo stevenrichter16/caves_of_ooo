@@ -51,15 +51,10 @@ Shader "Hidden/CavesOfOoo/GroveBank"
                 half4 turf = CommonUnlitFragment(i,i.color);
                 // Follow the native step across tile seams. The bottom two
                 // pixels overlap the boots, keeping them on the low road.
-                turf.a *= GroveLowRoad(i.pixel,_Feet.xy,false);
                 // Across the far side of a span a walker in the pool and
                 // a walker on the boards otherwise have identical footing.
-                // Keep both ends of the span and the edge of its front rail.
-                if (_Feet.z > 0)
-                {
-                    float2 d = (floor(i.pixel)+.5-_Feet.zw-float2(0,5))/float2(14,17);
-                    turf.a *= .06 + .94*smoothstep(.24,1,dot(d,d));
-                }
+                turf.a *= _Feet.z > 0 ? GroveWaterline(i.pixel,_Feet.zw,false)
+                    : GroveLowRoad(i.pixel,_Feet.xy,false);
                 return turf;
             }
             ENDHLSL

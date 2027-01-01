@@ -10,4 +10,16 @@ half GroveLowRoad(float2 pixel, float2 soles, bool raised)
     half body = smoothstep(1.5,4,d.y) * (1 - smoothstep(20,25,d.y));
     return 1 - (raised ? .91h : .93h) * side * body;
 }
+
+// A wet foot on the north bank has almost the same screen position as
+// a dry one above it. Open toward the water, keeping the front beam whole.
+half GroveWaterline(float2 pixel, float2 soles, bool raised)
+{
+    float2 d = floor(pixel)+.5-soles;
+    half above = smoothstep(-6,-2,d.y)*(1-smoothstep(17,24,d.y));
+    half flank = smoothstep(-3,14,d.y);
+    half x = abs(d.x) - 2*flank;
+    half side = raised ? 1-smoothstep(3,8,x) : 1-smoothstep(5,12,x);
+    return 1 - (raised ? .82h : .93h) * side * above;
+}
 #endif

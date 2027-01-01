@@ -154,6 +154,11 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual(Vector2.zero,AtWater());
                 near.IsVisible = true;
                 Assert.AreEqual(water,AtWater());
+                var higher = zone.GetCell(23,9,WalkLevel.Upper);
+                higher.IsVisible = false;
+                Assert.AreEqual(Vector2.zero,AtWater());
+                higher.IsVisible = true;
+                Assert.AreEqual(water,AtWater());
                 Assert.True(zone.RemoveEntity(walker));
                 Assert.AreEqual(Vector2.zero,AtWater());
                 Assert.True(zone.AddEntity(walker,23,9,WalkLevel.Upper));

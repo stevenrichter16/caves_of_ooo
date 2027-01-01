@@ -49,7 +49,7 @@ namespace CavesOfOoo.Rendering
                     second=wet;
                 if (focus==bankFocus && second==secondaryFocus) return;
                 bankFocus=focus;
-                if (!upperArt.Desert) deckWind.DeckClearance(focus);
+                if (!upperArt.Desert) deckWind.DeckClearance(focus,second);
                 secondaryFocus=second;
                 groveBank.SetVector(BankFeet,new Vector4(focus.x,focus.y,second.x,second.y));
             }

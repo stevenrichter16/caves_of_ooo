@@ -69,12 +69,13 @@ namespace CavesOfOoo.Rendering
                     CollectWader(body.Owner, body.Cell, foot);
                 }
             }
+            if (waderCount > 0 && (wadersChanged || drawnWaders == 0))
+                pool.SetVectorArray(Waders, waders);
             if (drawnWaders != waderCount)
             {
                 pool.SetFloat(WaderCount, waderCount);
                 drawnWaders = waderCount;
             }
-            if (wadersChanged) pool.SetVectorArray(Waders, waders);
         }
 
         internal void CollectWader(Entity owner, Cell cell, Vector2 foot)
@@ -99,9 +100,9 @@ namespace CavesOfOoo.Rendering
             if (player && upperZone == foliageZone && groveBank)
             {
                 int south = Zone.Height - y;
-                if (upperZone.UpperLayout.TrySupport(x, south, out var support)
-                    && support == UpperSupport.Span
-                    && upperZone.GetCell(x, south) is { IsVisible:true, Explored:true })
+                if (upperZone.UpperLayout?.TrySupport(x, south, out _) == true
+                    && upperZone.GetCell(x, south) is { IsVisible:true, Explored:true }
+                    && upperZone.GetCell(x, south, WalkLevel.Upper) is { IsVisible:true, Explored:true })
                     lowWaterFoot = foot;
             }
             if (waderCount == waders.Length && !player) return;

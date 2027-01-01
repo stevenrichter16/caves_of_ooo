@@ -184,12 +184,14 @@ namespace CavesOfOoo.Rendering
                 if(view && material)material.SetVector(BankFeet,new Vector4(foot.x,foot.y,0,0));
             }
 
-            internal void DeckClearance(Vector2 foot)
+            internal void DeckClearance(Vector2 foot, Vector2 water)
             {
                 if (!view || !material) return;
                 // Deck maps already include the one-block lift in their transform.
+                bool wet = water.x > 0;
+                if (wet) foot = water;
                 material.SetVector(BankFeet, foot.x < 0 ? Vector4.zero :
-                    new Vector4(foot.x,foot.y-ArchwayArt.Lift,1,0));
+                    new Vector4(foot.x,foot.y-ArchwayArt.Lift,1,wet ? 1 : 0));
             }
 
             internal void Frame(float time, Vector4 wind)
@@ -291,7 +293,8 @@ namespace CavesOfOoo.Rendering
             branchWind.SetLip(GroveFloor is { GreatFan: { width: > 0 } } floor && floor.Clearing.z == 3);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 || forestBank ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
-            deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100));
+            deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100),
+                forestBank ? secondaryFocus : Vector2.zero);
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap,floor:fire);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
             groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,floor:fire,flats:DrawingOpenFlats);
