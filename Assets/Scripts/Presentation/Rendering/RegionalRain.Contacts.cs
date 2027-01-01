@@ -126,7 +126,7 @@ namespace CavesOfOoo.Rendering
                 int elapsed = age+(y-impact.Y)*2/speed;
                 if (elapsed >= 0)
                 {
-                    if (elapsed <= 8 && Receiver(line,y,out int point)==impact.Kind && point==impact.Y)
+                    if (elapsed <= 11 && Receiver(line,y,out int point)==impact.Kind && point==impact.Y)
                         Break(line-impact.Y/5,impact.Y,elapsed,impact.Kind,alpha,r);
                     return;
                 }
@@ -218,32 +218,38 @@ namespace CavesOfOoo.Rendering
 
         void Break(int x, int y, int age, Catch surface, int weight, uint r)
         {
-            if (age>8 || At(x,y)==Surface.Hidden) return;
+            if (age>11 || At(x,y)==Surface.Hidden) return;
             int sign = (r & 0x200000) != 0 ? 1 : -1;
-            int shine = Math.Min(216,weight+55);
+            int shine = Math.Min(225,weight+78);
             if (surface == Catch.Board)
             {
                 if (age<4) Dot(x-1,y,age<2 ? 3 : 2,1,weight*(4-age)/5,true);
                 if (age>0 && age<6) Dot(x-age/3,y-1,1,1,weight*(6-age)/7,true);
                 return;
             }
-            if (age<2)
+            if (age<3)
             {
-                Dot(x,y,1,1,shine,true);
-                Dot(x,y-1,1,age==0 ? 1 : 2,weight,true);
-                if (age==1) Dot(x-sign,y,1,1,shine*2/3,true);
+                // A drop flattens for two frames before separating. Preserve
+                // the face by keeping the flash on or above the outer edge.
+                Dot(x,y,1,1,age==2 ? weight : shine,true);
+                if (age==0) Dot(x,y-1,1,1,weight,true);
+                else
+                {
+                    Dot(x+sign,y+1-age,1,1,shine*3/4,true);
+                    Dot(x-sign,y,1,1,shine*2/3,true);
+                }
                 return;
             }
             // Cloth sheds two short beads with unequal arcs. A softer leaf
             // holds the second bead, then slips it off its edge.
-            int step = age/2;
-            int rise = age<=3 ? 2 : age<=5 ? 3 : age<=7 ? 2 : 1;
-            int a = shine*(10-age)/10;
+            int step = (age+1)/3+1;
+            int rise = age<=4 ? 2 : age<=7 ? 3 : age<=9 ? 2 : 1;
+            int a = shine*(13-age)/12;
             Dot(x+sign*step,y-rise,1,1,a,true);
             if (surface == Catch.Leaf)
-                Dot(x-sign,y+(age<6 ? 0 : age-5),1,1,a*2/3,true);
-            else if (age<7)
-                Dot(x-sign*(1+step/2),y-(age<5 ? 1 : 0),1,1,a*3/4,true);
+                Dot(x-sign,y+(age<8 ? 0 : age-7),1,1,a*2/3,true);
+            else if (age<9)
+                Dot(x-sign*(1+step/2),y-(age<7 ? 1 : 0),1,1,a*3/4,true);
         }
 
         void Dot(int x, int y, int w, int h, int alpha, bool high=false)

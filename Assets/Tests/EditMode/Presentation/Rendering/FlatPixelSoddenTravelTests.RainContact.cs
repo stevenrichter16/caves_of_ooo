@@ -135,6 +135,41 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void RainContactClearsCutVegetationAndNeverSendsRingsAcrossFrozenWater()
+        {
+            using var paint=SecondWalk("Overworld.7.3.0");
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            paint.Step();
+            using var rain=new RegionalRain(paint.Renderer.BgTilemap.transform) { Scenery=env };
+            int wet=GroveShowerTick();
+            rain.Present(zone,wet,2,true);
+            bool LeafAt(Cell c)
+            {
+                for (int x=c.X*16;x<(c.X+1)*16;x++)
+                for (int y=c.Y*24;y<(c.Y+1)*24;y++)
+                    if (rain.Receiver(x+y/5,y,out int edge)==RegionalRain.Catch.Leaf && y==edge)
+                        return true;
+                return false;
+            }
+            var plants=zone.GetReadOnlyEntities().Where(e=>e.BlueprintName=="FruitingBody")
+                .Select(e=>zone.GetEntityCell(e)).Where(c=>c.Level==WalkLevel.Ground).ToArray();
+            Assert.IsNotEmpty(plants);
+            var cap=plants.FirstOrDefault(LeafAt);
+            Assert.NotNull(cap,"The large visible mushroom caps catch rain.");
+            string AirAt(int x,int y)=>((System.Array)Read(rain,"surfaces")).GetValue(y*Zone.Width+x).ToString();
+            Assert.AreEqual("Water",AirAt(32,18));
+            Assert.True(zone.RemoveEntity(cap.GetTopVisibleObject()));
+            zone.TileState.AddCold(32,18,5);
+            paint.Dirty(cap.X,cap.Y);
+            paint.Dirty(32,18);
+            paint.Step();
+            rain.Present(zone,wet,2,true);
+            Assert.False(LeafAt(cap));
+            Assert.AreEqual("Hard",AirAt(32,18));
+            Assert.AreEqual("Water",AirAt(33,18));
+        }
+
+        [Test]
         public void RainContactOnlyOnDisclosedStaticSpeakersAndExposedDecks()
         {
             using var paint=SecondWalk("Overworld.7.3.0");

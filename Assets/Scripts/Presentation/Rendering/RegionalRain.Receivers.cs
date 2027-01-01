@@ -81,11 +81,7 @@ namespace CavesOfOoo.Rendering
                 if (leaves != null && leaves[i].Branch is { } branch && leaves[i].Alpha >= .7f)
                     rain.Plant(branch.sprite, x, y, 0, _peatWorks);
                 var art = windArt[pos.y*Zone.Width+x];
-                if (art.g is Herb or Rush or Shrub or Tree or Crown or Stiff)
-                    rain.Plant(_overlayTilemap.GetSprite(pos), x, y, 0, _peatWorks);
-                else if (Walker(receipt.Owner) && rain.ExposedBody(cell,receipt.Owner)
-                    && (!rain.Actors || !rain.Actors.NearbyBody(zone,receipt.Owner)))
-                    rain.Standing(_overlayTilemap, pos, 0, _peatWorks);
+                RainOnForeground(rain,zone,cell,receipt.Owner,_overlayTilemap,pos,art.g,0);
             }
             if (!raised) return;
             foreach (var cell in zone.UpperCells)
@@ -93,12 +89,34 @@ namespace CavesOfOoo.Rendering
                 int key = cell.Y*Zone.Width+cell.X;
                 if (cell is not { IsVisible:true, Explored:true, IsInterior:false } || !rain.Open(key)) continue;
                 var pos = new Vector3Int(cell.X,Zone.Height-1-cell.Y,0);
-                if (windArt[pos.y*Zone.Width+pos.x].a is Herb or Rush or Shrub or Tree or Stiff)
-                    rain.Plant(upperObjects.GetSprite(pos),cell.X,cell.Y,ArchwayArt.Lift,_peatWorks);
-                else if (cell.GetTopVisibleObject() is { } owner && Walker(owner) && rain.ExposedBody(cell,owner)
-                    && (!rain.Actors || !rain.Actors.NearbyBody(zone,owner)))
-                    rain.Standing(upperObjects, pos, ArchwayArt.Lift, _peatWorks);
+                RainOnForeground(rain,zone,cell,UpperOwner(cell),upperObjects,pos,
+                    windArt[pos.y*Zone.Width+pos.x].a,ArchwayArt.Lift);
             }
+        }
+
+        void RainOnForeground(RegionalRain rain, Zone zone, Cell cell, Entity owner,
+            Tilemap map, Vector3Int pos, byte plant, int lift)
+        {
+            if (owner == null) return;
+            if (plant is Herb or Rush or Shrub or Tree or Crown or Stiff)
+            {
+                rain.Plant(map.GetSprite(pos),cell.X,cell.Y,lift,_peatWorks);
+                return;
+            }
+            if (Walker(owner))
+            {
+                if (rain.ExposedBody(cell,owner) && (!rain.Actors || !rain.Actors.NearbyBody(zone,owner)))
+                    rain.Standing(map,pos,lift,_peatWorks,RegionalRain.Catch.Body);
+                return;
+            }
+            if (owner.GetPart<PhysicsPart>() is not { Solid:true }
+                || owner.HasPart<LiquidPoolPart>() || cell.GetTopVisibleObject()!=owner
+                || !WorldResourceActions.DisclosedGroundOccupant(owner,zone,cell)) return;
+            // Fungal caps shed a bead like leaves. Rigid containers and
+            // stone only kick up the short, low splash of the bridge boards.
+            bool soft = owner.HasTag("Vegetation") || owner.BlueprintName is "FruitingBody"
+                or "BloomingFruitingBody" or "MycelialColumn" or "VineWall";
+            rain.Standing(map,pos,lift,_peatWorks,soft ? RegionalRain.Catch.Leaf : RegionalRain.Catch.Board);
         }
     }
 
@@ -145,13 +163,13 @@ namespace CavesOfOoo.Rendering
             if (sprite) Register(Edge(sprite,land,null), x*W, (y+1)*H-lift, false, Catch.Leaf);
         }
 
-        internal void Standing(Tilemap map, Vector3Int pos, int lift, PeatWorksRelief land)
+        internal void Standing(Tilemap map, Vector3Int pos, int lift, PeatWorksRelief land, Catch kind)
         {
             var sprite = map.GetSprite(pos);
             if (!sprite) return;
             Matrix4x4 transform = map.GetTransformMatrix(pos);
             Register(Edge(sprite,land,null), pos.x*W+Mathf.RoundToInt(transform.m03*W),
-                (Zone.Height-pos.y)*H-lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, Catch.Body);
+                (Zone.Height-pos.y)*H-lift-Mathf.RoundToInt(transform.m13*W),transform.m00<0, kind);
         }
 
         internal void Pose(SpriteRenderer body, PeatWorksFigures figures)
