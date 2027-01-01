@@ -14,6 +14,7 @@ namespace CavesOfOoo.Rendering
         RainRim(ulong left, ulong right) { this.left = left; this.right = right; }
         internal int Height(int x) => (byte)((x < 8 ? left : right) >> (8 * (x & 7)));
         internal bool Empty => (left | right) == 0;
+        internal bool SameAs(RainRim other) => left==other.left && right==other.right;
 
         internal static RainRim Read(Color32[] pixels, int stride, int u, int v,
             Texture2D readable = null, int height = 24)

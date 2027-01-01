@@ -26,6 +26,16 @@ namespace CavesOfOoo.Rendering
         readonly int[] fixedLines = new int[Lines], lines = new int[Lines];
         EdgePoint[] points = new EdgePoint[1024];
         int fixedCount, pointCount;
+        struct PoseEdge
+        {
+            internal RainRim Rim;
+            internal int Left, Bottom;
+            internal bool Flip;
+            internal Catch Kind;
+        }
+        PoseEdge[] poses = new PoseEdge[128];
+        int poseCount;
+        bool samplingPoses, posesChanged;
         readonly Strike[] struck = new Strike[Count];
         // Small beads only become legible in the last few pixels above a
         // silhouette. Index those trajectories in groups of four parallel
@@ -49,12 +59,12 @@ namespace CavesOfOoo.Rendering
             rebuild = true;
         }
 
-        void PrepareContacts(bool repainted)
+        bool PrepareContacts(bool repainted)
         {
-            int keep = rebuild || repainted ? 0 : fixedStrips;
-            while (stripCount>keep) occupied[strips[--stripCount]] = false;
-            if (rebuild || repainted)
+            posesChanged = rebuild || repainted;
+            if (posesChanged)
             {
+                while (stripCount>0) occupied[strips[--stripCount]] = false;
                 Array.Clear(decks,0,Count);
                 Array.Clear(lines,0,Lines);
                 pointCount = 0;
@@ -65,25 +75,46 @@ namespace CavesOfOoo.Rendering
                 fixedStrips = stripCount;
                 rebuild = false;
             }
-            else
-            {
-                Array.Copy(fixedLines,lines,Lines);
-                pointCount = fixedCount;
-            }
-            // Native tile animation and cell strides can advance without
-            // painting any terrain. Sample just the live contours again.
+            // A stride or hit reaction can continue between rain samples.
+            // Compare the actual submitted profiles, including when the
+            // drop clock is held. A change of tint alone costs no rebuild.
+            int previous = poseCount;
+            poseCount = 0;
+            samplingPoses = true;
             if (movingEdges.Count>0)
             {
                 if (Scenery) Scenery.PrepareNearbyBodies(current);
                 foreach (var edge in movingEdges) DrawnEdge(edge);
             }
             if (Actors) Actors.CatchRain(current,this);
-            splashes?.Begin();
+            samplingPoses = false;
+            if (!posesChanged && previous==poseCount) return false;
+
+            while (stripCount>fixedStrips) occupied[strips[--stripCount]] = false;
+            Array.Copy(fixedLines,lines,Lines);
+            pointCount = fixedCount;
+            for (int n=0;n<poseCount;n++)
+            {
+                ref readonly var p = ref poses[n];
+                Index(p.Rim,p.Left,p.Bottom,p.Flip,p.Kind);
+            }
+            return true;
         }
 
         void Register(RainRim rim, int left, int bottom, bool flip, Catch kind)
         {
             if (rim.Empty) return;
+            if (!samplingPoses) { Index(rim,left,bottom,flip,kind); return; }
+            if (poseCount==poses.Length) Array.Resize(ref poses,poses.Length*2);
+            ref var previous = ref poses[poseCount++];
+            if (previous.Left==left && previous.Bottom==bottom && previous.Flip==flip
+                && previous.Kind==kind && previous.Rim.SameAs(rim)) return;
+            previous = new PoseEdge { Rim=rim, Left=left, Bottom=bottom, Flip=flip, Kind=kind };
+            posesChanged = true;
+        }
+
+        void Index(RainRim rim, int left, int bottom, bool flip, Catch kind)
+        {
             for (int i=0;i<W;++i)
             {
                 int height = rim.Height(flip ? W-1-i : i);

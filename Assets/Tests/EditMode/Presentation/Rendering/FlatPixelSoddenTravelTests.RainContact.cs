@@ -238,9 +238,9 @@ namespace CavesOfOoo.Tests
             var original=map.GetTransformMatrix(pos);
             map.RemoveTileFlags(pos,UnityEngine.Tilemaps.TileFlags.LockTransform);
             map.SetTransformMatrix(pos,Matrix4x4.Translate(Vector3.down*(3/16f))*original);
-            rain.Present(zone,wet,1.1,false);
+            rain.Present(zone,wet,1,false);
             Assert.AreEqual(atRest+3,Top(),"The moving body is no longer at the old painted height.");
-            rain.Present(zone,wet,1.1,true);
+            rain.Present(zone,wet,1,true);
             Assert.AreEqual(atRest+3,Top(),"A forced paint should land the same drop.");
             map.SetTransformMatrix(pos,original);
             rain.Present(zone,wet,1.2,false);

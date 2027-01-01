@@ -62,7 +62,6 @@ namespace CavesOfOoo.Rendering
             if (!wet) return;
             // Round sub-microsecond clock error away at exact sixtieths.
             long frame = (long)(seconds * 60 + .000001);
-            if (!worldPainted && frame == lastFrame) return;
             if (worldPainted) RefreshSurfaces();
             if (entering)
             {
@@ -75,9 +74,10 @@ namespace CavesOfOoo.Rendering
                 wetMaterial.SetVector("_Origin",offset);
             }
             if (frame < lastFrame) ResetContacts();
+            if (!PrepareContacts(worldPainted) && frame==lastFrame) return;
             lastFrame = frame;
             drops ??= new WeatherPixels(grid, "Regional rain", 2);
-            PrepareContacts(worldPainted);
+            splashes?.Begin();
             drops.Begin();
             // Staggered, incommensurate periods keep waves of drops from
             // falling in lockstep. Each new impact moves within its cell.
