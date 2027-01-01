@@ -32,4 +32,12 @@ float FoliageBend(float2 p, float kind, float flex, float t, float4 wind)
 {
     return FoliageLean(p,kind,flex,t,wind).x;
 }
+
+// The nine high-summer shelter cells all belong to one physical crown.
+float BowerDrift(float2 cell, float slice, float t, float4 wind)
+{
+    float2 root = cell + float2(1-fmod(slice,3),floor(slice/3)-1);
+    float2 lean = FoliageLean(root*float2(16,24)+float2(8,40),7,1.18,t,wind);
+    return lean.x + .38*lean.y;
+}
 #endif

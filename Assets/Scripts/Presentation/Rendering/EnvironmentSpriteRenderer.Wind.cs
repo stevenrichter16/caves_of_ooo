@@ -98,6 +98,7 @@ namespace CavesOfOoo.Rendering
         void ClearWind()
         {
             HideWind();
+            hasSnagShade = false;
             System.Array.Clear(Dust.Ground, 0, Dust.Ground.Length);
             System.Array.Clear(windArt, 0, windArt.Length);
             windDirty = true;
@@ -122,14 +123,35 @@ namespace CavesOfOoo.Rendering
             internal Material Base(TilemapRenderer renderer) =>
                 view == renderer && material && renderer.sharedMaterial == material ? original : renderer.sharedMaterial;
 
-            internal void Bind(Tilemap map, Vector4 channel, Texture2D mask, Texture2D blades = null, Texture2D brush = null, Texture2D floor = null, bool flats = false)
+            bool SelectMap(Tilemap map)
             {
-                if (!map) { Hide(); return; }
+                if (!map) { Hide(); return false; }
                 if (!view || view.gameObject != map.gameObject)
                 {
                     Hide();
-                    if (!map.TryGetComponent(out view)) return;
+                    if (!map.TryGetComponent(out view)) return false;
                 }
+                return true;
+            }
+
+            // Reuse the unlit shadow layer. No second draw, tile writes
+            // or per-tree state. Masonry stays on its original UVs.
+            internal void BindSnagShade(Tilemap map)
+            {
+                if (!SelectMap(map)) return;
+                if (!material)
+                {
+                    var shader = Resources.Load<Shader>("SnagShade");
+                    if (!shader || !shader.isSupported) { Hide(); return; }
+                    material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+                    material.SetVector("_ShadePage",PeatWorksPalette.SnagShadePage);
+                }
+                Attach(map);
+            }
+
+            internal void Bind(Tilemap map, Vector4 channel, Texture2D mask, Texture2D blades = null, Texture2D brush = null, Texture2D floor = null, bool flats = false)
+            {
+                if (!SelectMap(map)) return;
                 if (!material)
                 {
                     material = new Material(Resources.Load<Shader>("FoliageWind")) { hideFlags = HideFlags.HideAndDontSave };
@@ -141,6 +163,11 @@ namespace CavesOfOoo.Rendering
                 if (blades) material.SetTexture("_Blades", blades);
                 if (floor) material.SetTexture("_ForestBed", floor);
                 if (brush) material.SetTexture(BrushMap, brush);
+                Attach(map);
+            }
+
+            void Attach(Tilemap map)
+            {
                 if (view.sharedMaterial != material)
                 {
                     original = view.sharedMaterial;
@@ -226,6 +253,8 @@ namespace CavesOfOoo.Rendering
         }
 
         readonly WindLayer turfWind = new(), plantWind = new(), branchWind = new(), rearWind = new(), deckWind = new(), vergeWind = new();
+        readonly WindLayer snagShade = new();
+        bool hasSnagShade;
 
         internal void ObserveWind(Zone zone, Vector2 direction, bool rain, uint seed, float time)
         {
@@ -251,6 +280,7 @@ namespace CavesOfOoo.Rendering
                 windChange = time;
             }
             wetLip=rain;
+            if (hasSnagShade) snagShade.BindSnagShade(_flatGroundShadowTilemap);
             bool bank=groveBank && upperArt?.Desert==true && upperZone==zone && zone.HasDunePass;
             bool forestBank=groveBank && upperZone==zone && upperArt?.Desert==false;
             if (!forestBank && !bank && (occupied.r | occupied.g | occupied.b | occupied.a) == 0 && !windMask) return;
@@ -330,6 +360,7 @@ namespace CavesOfOoo.Rendering
                 groveBank.SetVector(WindVector,wind);
             }
             turfWind.Frame(time, wind);
+            if (hasSnagShade) snagShade.Frame(time, wind);
             vergeWind.Frame(time, wind);
             plantWind.Frame(time, wind);
             branchWind.Frame(time, wind);
@@ -352,6 +383,7 @@ namespace CavesOfOoo.Rendering
             ShowLandings(0);
             ClearWaders();
             turfWind.Hide();
+            snagShade.Hide();
             vergeWind.Hide();
             plantWind.Hide();
             branchWind.Hide();
@@ -366,6 +398,7 @@ namespace CavesOfOoo.Rendering
         void DisposeWind()
         {
             turfWind.Dispose();
+            snagShade.Dispose();
             vergeWind.Dispose();
             plantWind.Dispose();
             branchWind.Dispose();

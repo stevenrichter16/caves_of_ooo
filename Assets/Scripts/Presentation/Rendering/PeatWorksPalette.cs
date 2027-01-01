@@ -29,6 +29,7 @@ namespace CavesOfOoo.Rendering
         internal const int ChoirLog = Apron + 24;
         private const int Count = ((LivingEnd + Columns - 1) / Columns) * Columns;
         private const int Width = W * Columns, Height = H * (2 * Count / Columns);
+        internal static Vector4 SnagShadePage => new(TreeShade, Count, Width, Height);
         // Both endpoint palettes share a sheet. Reuse one small working page at
         // intermediate light levels rather than creating sprites for each tick.
         private readonly Texture2D sheet, twilight;

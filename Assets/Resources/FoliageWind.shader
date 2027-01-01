@@ -314,10 +314,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 // Only open shafts within the patch travel with the leaves.
                 [branch] if (_Channel.r == 1 && kind >= 18 && kind <= 26)
                 {
-                    float slice = kind - 18;
-                    float2 root = cell + float2(1-fmod(slice,3),floor(slice/3)-1);
-                    float2 lean = FoliageLean(root*size+float2(8,40),7,1.18,_Seconds,_Wind);
-                    float drift = lean.x + .38*lean.y;
+                    float drift = BowerDrift(cell,kind-18,_Seconds,_Wind);
                     // Dapple and Bower share a stride of fifteen. Move by
                     // atlas slots across row breaks, including the dusk page.
                     float2 grid = round(_MainTex_TexelSize.zw/size);

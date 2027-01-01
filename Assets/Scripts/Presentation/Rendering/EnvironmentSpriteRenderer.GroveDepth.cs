@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
         internal byte[] GroveCanopy => _peatWorks?.FloorPrint?.Canopy;
         internal float GroveRayFilter => _peatWorks?.FloorPrint?.RayFilter ?? 0;
         internal UnityEngine.Texture2D GroveProfiles => _peatWorks?.TreeProfiles;
+        internal UnityEngine.Texture2D GroveBowers => windMask;
         // Only read for cells where the current submitted wind profile
         // still identifies a tree. Index in tilemap order, like windArt.
         readonly byte[] treeProfiles = new byte[Zone.Width * Zone.Height];

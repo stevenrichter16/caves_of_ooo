@@ -4,6 +4,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
     {
         [PerRendererData] _MainTex ("Body", 2D) = "white" {}
         _Exposure ("Open air and lamp phase", 2D) = "black" {}
+        _Bowers ("Submitted ground cover", 2D) = "black" {}
         _GroveRoom ("Clearing, formation and layout", Vector) = (0,0,0,0)
         _GroveRoof ("Roof silhouette", 2D) = "black" {}
         [HideInInspector] _TreeProfiles ("Tree silhouettes", 2D) = "black" {}
@@ -41,7 +42,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
             };
             #include "Packages/com.unity.render-pipelines.universal/Shaders/2D/Include/2DCommon.hlsl"
 
-            sampler2D _Grain, _Exposure, _GroveDepth;
+            sampler2D _Grain, _Exposure, _GroveDepth, _Bowers;
             float4 _MainTex_TexelSize;
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
@@ -74,7 +75,24 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 float2 tile = pixel / float2(16,24);
                 float2 cell = (floor(tile)+.5)*_Exposure_TexelSize.xy;
                 half4 local = tex2D(_Exposure,cell);
-                if (local.a < .5 || any(cell < 0) || any(cell > 1)) return body;
+                if (any(cell < 0) || any(cell > 1)) return body;
+                if (local.a < .5)
+                {
+                    // The summer bower really shelters the ground. Keep the
+                    // sky, mist and rain out. Borrow only the reflected light
+                    // of an actually submitted leaf patch under the body.
+                    float slice = round(tex2D(_Bowers,cell).r*255)-18;
+                    if (slice >= 0 && slice < 9 && _GroveLight.x < 1)
+                    {
+                        float drift = BowerDrift(floor(tile),slice,_Seconds,_TreeWind);
+                        half leaf = tex2D(_Grain,(pixel-float2(drift,0))*.0035).a;
+                        half light = smoothstep(.44,.78,leaf);
+                        half gloss = smoothstep(.52,.94,max(body.r,max(body.g,body.b)));
+                        half shade = (.39-.14*light)*(1-.39*gloss)*(1-_GroveLight.x)*(1-.36*_Wind.z);
+                        body.rgb *= 1-shade*half3(1,.81,.46);
+                    }
+                    return body;
+                }
 
                 half top = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+up).a;
                 half left = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv-across).a;

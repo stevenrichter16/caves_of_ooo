@@ -192,9 +192,10 @@ namespace CavesOfOoo.Rendering
                 +(FieldWaterBand(zone,x,y+1)==band?4:0)+(FieldWaterBand(zone,x-1,y)==band?8:0);
         }
 
-        internal FlatPixelGreyboxCell WithFieldPool(in FlatPixelGreyboxCell flat,int frame)
+        internal FlatPixelGreyboxCell WithFieldPool(Zone zone,in FlatPixelGreyboxCell flat,int frame)
         {
             // Ground is requested before BeginFog on a full light transition.
+            SelectFloorPage(zone);
             if (Step!=LightStep(WorldClock.CurrentTick)) BeginPass(true);
             bool exposed=flat.Owner.BlueprintName is FishPond.LegacyBlueprint or "BrinePool" or "PeatBog" or "Grass" or "SpreadDrawPoint";
             bool brine=frame<PeatWorksPalette.FieldBog;

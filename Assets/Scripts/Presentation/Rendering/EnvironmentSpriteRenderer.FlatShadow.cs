@@ -85,8 +85,9 @@ namespace CavesOfOoo.Rendering
             // This mask belongs to its receiving cell. The normal claim cleanup
             // clears it when a neighboring wall falls or leaves sight.
             if (SurfaceReliefActive && !DrawingFlats && _peatWorks.CastShade(zone,x,y,flat,
-                _flatWallShadowEnabled,_flatTreeContactShadowEnabled) is Tile shade)
+                _flatWallShadowEnabled,_flatTreeContactShadowEnabled,out bool canopy) is Tile shade)
             {
+                if (canopy) hasSnagShade = true;
                 _flatGroundShadowTilemap.SetTile(pos, shade);
                 _flatGroundShadowTilemap.SetTileFlags(pos, TileFlags.None);
                 _flatGroundShadowTilemap.SetColor(pos, Color.white);

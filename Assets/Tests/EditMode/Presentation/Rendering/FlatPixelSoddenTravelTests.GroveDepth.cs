@@ -111,6 +111,32 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void GroveWindFirstPoolSharesTheWalkingPageBeforeTheFirstRepaint()
+        {
+            var prior = TurnManager.Active;
+            try
+            {
+                using var paint = SecondWalk("Overworld.0.5.0");
+                var clock = new TurnManager();
+                var ticks = typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock, 3010);
+                paint.Step();
+                const int x = 38, y = 4;
+                Assert.AreEqual("BrinePool",zone.GetCell(x,y).GetTopVisibleObject()?.BlueprintName);
+                var pool = paint.GroundAt(x,y);
+                var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var relief = (PeatWorksRelief)Read(env, "_peatWorks");
+                Assert.True(relief.WalkingPage);
+                Assert.True(((PeatWorksPalette)Read(relief, "atlas")).MutablePage(pool.sprite.texture));
+                SameAfterRepaint(paint,x,y);
+                ticks.SetValue(clock, 920);
+                paint.Step();
+                Assert.AreSame(pool,paint.GroundAt(x,y));
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null, prior); }
+        }
+
+        [Test]
         public void GroveWindUsesOneLiveOrchardPatchThroughDuskAndSightLoss()
         {
             var prior = TurnManager.Active;
@@ -153,6 +179,26 @@ namespace CavesOfOoo.Tests
                 Check(true);
                 Assert.False(paint.At(x,y) is SeasonalStandTile);
                 Assert.False(paint.BranchAt(x,y-1) is SeasonalStandTile);
+                var air = (RegionalAtmosphere)Read(paint.Renderer, "_atmosphere");
+                var actors = new GameObject("Under the bower").AddComponent<AnimatedEntityRenderer>();
+                try
+                {
+                    actors.Init(null, paint.Renderer.BgTilemap);
+                    actors.SetFlatPixelMode(true);
+                    actors.SetZone(zone);
+                    air.GroveActors = actors;
+                    air.Present(zone, 11020, 1, true);
+                    var body = (Material)Read(air, "groveBody");
+                    Assert.NotNull(env.GroveBowers);
+                    Assert.AreSame(env.GroveBowers, body.GetTexture("_Bowers"));
+                    var sky = (Texture2D)body.GetTexture("_Exposure");
+                    Assert.Zero(sky.GetPixel(x, Zone.Height-1-y).a, "Still sheltered from the sky");
+                }
+                finally
+                {
+                    air.GroveActors = null;
+                    Object.DestroyImmediate(actors.gameObject);
+                }
                 ticks.SetValue(clock, 11060);
                 paint.Step();
                 Check(true);

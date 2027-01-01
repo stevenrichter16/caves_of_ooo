@@ -153,6 +153,22 @@ namespace CavesOfOoo.Rendering
                 && zone.UpperLayout?.TryStair(x,y,out _)!=true;
         }
 
+        // A field pool is submitted with the base terrain, before BeginFog.
+        // Choose the page from this floor on both paths so the first pool
+        // after a crossing still relights when the sun moves.
+        private void SelectFloorPage(Zone zone)
+        {
+            grove = FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
+            if (grove) PrepareGrove(zone);
+            else glade = null;
+            bool walking = FloorPrint?.Clearing.z > 0 && !PeatWorksPalette.PolishedGrove;
+            if (walking == WalkingPage) return;
+            WalkingPage = walking;
+            if (Step is not (0 or DuskSteps)) return;
+            if (walking) atlas.SetWalkingLight(Step);
+            else atlas.SetLight(Step);
+        }
+
         internal void BeginFog(Zone zone, Transform grid, Entity viewer = null)
         {
             bellObserver = viewer;
@@ -170,24 +186,12 @@ namespace CavesOfOoo.Rendering
             riverMeadow=formation==Formation.RiverMeadow;
             oldRoad=formation==Formation.OldRoad;
             hedgerow=formation==Formation.Hedgerow && zone.ZoneID!="Overworld.12.11.0";
-            grove=FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone);
+            SelectFloorPage(zone);
             if(fields)Array.Clear(fieldCells,0,fieldCells.Length);
-            if(!grove) glade=null;
-            else
+            if(grove)
             {
-                PrepareGrove(zone);
                 RefreshRain(zone);
                 LeafCover.Project(zone,leafSlices);
-            }
-            bool walking = FloorPrint?.Clearing.z > 0 && !PeatWorksPalette.PolishedGrove;
-            if (walking != WalkingPage)
-            {
-                WalkingPage = walking;
-                if (Step is 0 or DuskSteps)
-                {
-                    if (walking) atlas.SetWalkingLight(Step);
-                    else atlas.SetLight(Step);
-                }
             }
             marsh=zone.ZoneID==QuietDoor || zone.ZoneID==Spivenor || IsMarsh(zone.ZoneID);
             copse=marsh && zone.ZoneID!=QuietDoor && IsCopse(zone.ZoneID);
@@ -379,8 +383,10 @@ namespace CavesOfOoo.Rendering
              | (SourceAt(zone,x,y+1).kind == Source.Wall ? 4 : 0)
              | (SourceAt(zone,x-1,y).kind == Source.Wall ? 8 : 0);
 
-        internal Tile CastShade(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool walls, bool trees)
+        internal Tile CastShade(Zone zone, int x, int y, in FlatPixelGreyboxCell flat, bool walls, bool trees,
+            out bool canopy)
         {
+            canopy = false;
             if (!flat.LocalGround || flat.RepresentedMire || flat.Kind == FlatPixelGreyboxKind.Wall) return null;
             bool grass = Frame(flat.GroundTile,fen,out int i) && i < 4;
             if (!grass && !Frame(flat.GroundTile,floor,out _)) return null;
@@ -390,7 +396,10 @@ namespace CavesOfOoo.Rendering
                 for (int row=0;row<=1;row++)
                 for (int dx=-1;dx<=1;dx++)
                     if (SourceAt(zone,x+dx,y-row).kind == Source.Tree)
+                    {
+                        canopy = true;
                         return At(PeatWorksPalette.TreeShade + row*3 + 1-dx);
+                    }
             return null;
         }
 

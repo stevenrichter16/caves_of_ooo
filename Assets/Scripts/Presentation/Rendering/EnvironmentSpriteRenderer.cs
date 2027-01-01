@@ -459,7 +459,7 @@ namespace CavesOfOoo.Rendering
                 && PeatWorksRelief.FieldPool(zone,x,y,flat.Owner) is int fieldPool)
             {
                 _peatWorks ??= new PeatWorksRelief();
-                flat=_peatWorks.WithFieldPool(flat,fieldPool);
+                flat=_peatWorks.WithFieldPool(zone,flat,fieldPool);
                 pool=flat.RepresentedBrine ? "brine" : "water";
             }
             else if (BeatingRelief.ShowsOasis(zone,x,y,flat))
