@@ -3,9 +3,9 @@
 // Close to the soles the water stays dark, even after a wake settles.
 // Farther out, the same waves that break up the branches cut through
 // the smaller silhouette. Overlapping shadows share one dark value.
-half2 GroveWaders(float2 p, float wave, float roll, float stripe, float split, half slit)
+half3 GroveWaders(float2 p, float wave, float roll, float stripe, float split, half slit)
 {
-    half occlusion = 0, opening = 0;
+    half occlusion = 0, opening = 0, waterline = 0;
     [loop] for (int i = 0; i < (int)_WaderCount; i++)
     {
         float4 cast = _Waders[i];
@@ -39,8 +39,14 @@ half2 GroveWaders(float2 p, float wave, float roll, float stripe, float split, h
         half breakY = abs(down - 1.6 - floor(.7*wave+stripe));
         half gap = (1-smoothstep(1,4.5,breakY))*(1-smoothstep(span,span+5,abs(x)));
         opening = max(opening, gap);
+        // Two short facets at the meniscus stay when the last ring fades.
+        // A branch passing under the boots should never look like a path.
+        float across = abs(x)/(span+2);
+        half lip = 1-smoothstep(.12,.83,abs(down-floor(3.5-3*across*across)-.5));
+        lip *= smoothstep(.18,.50,across)*(1-smoothstep(.82,1.12,across));
+        waterline = max(waterline,lip*(.78+.22*wave));
     }
-    return half2(occlusion,opening);
+    return half3(occlusion,opening,waterline);
 }
 
 // Called only on the live water surface of a current fen. Refract the
@@ -128,12 +134,13 @@ half3 GroveReflection(float2 pixel, float2 uv, half3 lit, float foot)
     slit += rip*(.52+.3*salt);
     half3 dark = lit*half3(.52,.79,1.04) + light*sun*(.024+.090*sky+.056*crease);
     half film = .80+.085*wave+.042*(stripe-.5);
-    half2 waders = 0;
+    half3 waders = 0;
     UNITY_BRANCH
     if (_WaderCount > 0) waders = GroveWaders(p,wave,roll,stripe,split,slit);
     half branch = film*limb*edge*(1-saturate(max(slit,fallout)))*(1-.36*shower);
     pool = lerp(pool,dark,branch*(1-.78*waders.y));
     pool *= 1-waders.x*half3(1,.91,.75);
+    pool += waders.z * lerp(half3(.044,.115,.092),half3(.012,.038,.051),night);
     // Only a planted foot catches this thin return. The old dark trough
     // and the dimmer echo continue beyond it in the shared water shader.
     half rim = max(0,foot) * light * (1-smoothstep(.07,.32,pool.g));
