@@ -1984,8 +1984,16 @@ namespace CavesOfOoo.Rendering
                     EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap))
                 {
                     var fold = _earfold ??= new FlatPixelEarfoldCatalog();
-                    if (grovelandsGround) rackBehind = fold.Floor(cell);
-                    if (owner?.BlueprintName == "EarfoldFloor" && rackBehind)
+                    if (grovelandsGround || grovelandsWater && EarfoldPlan.Mark(x,y)=='~')
+                        rackBehind = fold.Floor(cell);
+                    if (owner?.BlueprintName == "GroveSeep" && rackBehind)
+                    {
+                        foreground = rackBehind;
+                        foregroundColor = Color.white;
+                        native = true;
+                        rackBehind = null;
+                    }
+                    else if (owner?.BlueprintName == "EarfoldFloor" && rackBehind)
                     {
                         foreground = null;
                         kind = FlatPixelGreyboxKind.Ground;
@@ -2189,6 +2197,13 @@ namespace CavesOfOoo.Rendering
             if (_loadOptionalResources && EarfoldPlan.IsResident(subject) &&
                 (_earfold ??= new FlatPixelEarfoldCatalog()).Actor(subject) is Tile foldPortrait)
             { sprite = foldPortrait.sprite; return sprite != null; }
+            if (_loadOptionalResources && zone.ZoneID == EarfoldPlan.ZoneID &&
+                subject?.BlueprintName is "GroveSeep" or "EarfoldShelf" or "EarfoldFixture" or "EarfoldFloor" &&
+                EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap) &&
+                TryResolvePresentation(zone,x,y,out var part) && part.Owner == subject && !part.Remembered &&
+                (part.ForegroundTile ?? part.GroundDecorationTile) is { } piece &&
+                piece.sprite && piece.sprite.texture == _earfold?.Sheet)
+            { sprite = piece.sprite; return true; }
             if (FlatPixelGrovelandsActorsCatalog.HasKnownRole(subject))
             {
                 var actors = GrovelandsActorsArtFor(subject);

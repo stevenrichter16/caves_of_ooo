@@ -35,7 +35,11 @@ namespace CavesOfOoo.Core
                 }
                 if (mark == '~')
                 {
-                    if (BuilderSpawn.TryPlace(zone, factory, "GroveSeep", x, y) == null) return false;
+                    var source = BuilderSpawn.TryPlace(zone, factory, "GroveSeep", x, y);
+                    if (source == null) return false;
+                    // The forest source describes its sign. There isn't
+                    // one here. Retain the well's ordinary volume readout.
+                    if (source.GetPart<ExaminablePart>() is { } examine) examine.Text = "";
                     continue;
                 }
                 if (mark == '#')

@@ -9,7 +9,7 @@ using UnityEngine.Tilemaps;
 namespace CavesOfOoo.Tests
 {
     // Share the submitted tilemaps and real dirty queue with the woodland
-    // tests. These are Earfold assertions, independent of any water fixture.
+    // tests. No prepared water or lighting fixture is used here.
     public sealed partial class FlatPixelSoddenTravelTests
     {
         void LoadFold()
@@ -66,11 +66,66 @@ namespace CavesOfOoo.Tests
                     Assert.AreSame(single.ForegroundTile.sprite,face,where);
                     count++;
                 }
-                else if (mark=='#' || EarfoldPlan.Fixture(x,y)!=null) Part(single.ForegroundTile,where);
+                else if (mark is '#' or '~' || EarfoldPlan.Fixture(x,y)!=null) Part(single.ForegroundTile,where);
             }
             Assert.AreEqual(11,count);
-            Assert.AreEqual(596,frames.Count);
-            Assert.AreEqual(0x2a7be7fcu,plan,"Update the sheet and footprint together with Tools/Earfold.");
+            Assert.AreEqual(600,frames.Count);
+            Assert.AreEqual(0xd97dd73au,plan,"Update the sheet and footprint together with Tools/Earfold.");
+        }
+
+        [Test]
+        public void EarfoldStockFollowsTheRealSpringThroughCoverDepletionAndRemoval()
+        {
+            LoadFold();
+            var cell = zone.GetCell(8,19);
+            var seep = cell.Objects.Single(e=>e.BlueprintName=="GroveSeep");
+            var water = seep.GetPart<LiquidPoolPart>();
+            Assert.AreEqual(0,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var fresh = paint.At(8,19);
+            var root = paint.At(7,19);
+            Assert.True(fresh && root && fresh != root);
+            var atlas = Resources.Load<Texture2D>(FlatPixelEarfoldCatalog.Resource);
+            Assert.AreSame(atlas,fresh.sprite.texture);
+            Assert.True(world.TryGetPresentationSubjectSprite(zone,seep,8,19,out var seen,out _));
+            Assert.AreSame(fresh.sprite,seen);
+            var visitor = zone.GetCell(46,14).Objects.Single(EarfoldPlan.IsResident);
+            Assert.True(zone.MoveEntity(visitor,8,19));
+            paint.Dirty(46,14); paint.Dirty(8,19); paint.Step();
+            Assert.AreSame(fresh,paint.DecorationAt(8,19));
+            Assert.AreNotSame(fresh,paint.At(8,19));
+            water.Volume = 0;
+            paint.Dirty(8,19); paint.Step();
+            var dry = paint.DecorationAt(8,19);
+            Assert.True(dry && dry != fresh);
+            Assert.AreEqual(1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.True(zone.MoveEntity(visitor,46,14));
+            paint.Dirty(46,14); paint.Dirty(8,19); paint.Step();
+            Assert.AreSame(dry,paint.At(8,19));
+            Assert.True(world.TryGetPresentationSubjectSprite(zone,seep,8,19,out seen,out _));
+            Assert.AreSame(dry.sprite,seen);
+            cell.IsVisible = false;
+            paint.Dirty(8,19); paint.Step();
+            Assert.AreNotSame(dry,paint.At(8,19));
+            Assert.AreEqual(-1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            cell.IsVisible = true;
+            water.Volume = 9;
+            paint.Dirty(8,19); paint.Step();
+            Assert.AreSame(fresh,paint.At(8,19));
+            water.LiquidId = "acid";
+            paint.Dirty(8,19); paint.Step();
+            Assert.AreEqual(-1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.AreNotSame(fresh,paint.At(8,19));
+            Assert.False(paint.DecorationAt(8,19));
+            Assert.True(zone.RemoveEntity(seep));
+            paint.Dirty(8,19); paint.Step();
+            var bare = paint.At(8,19);
+            Assert.AreNotSame(dry,bare);
+            Assert.AreNotSame(fresh,bare);
+            paint.Renderer.MarkDirty(); paint.Step();
+            Assert.AreSame(bare,paint.At(8,19));
+            Assert.AreSame(root,paint.At(7,19));
         }
 
         [Test]
@@ -192,9 +247,13 @@ namespace CavesOfOoo.Tests
                 var mask=(Texture2D)Read(air,"mask");
                 Color Beam(int x, int y) => mask.GetPixel(x,Zone.Height-1-y);
                 Assert.Greater(Beam(20,13).r,.3f,"The warm lip reaches the empty mat");
-                Assert.Greater(Beam(20,13).g,.3f);
+                Assert.Greater(Beam(20,13).g,.5f,"An amber tip");
+                Assert.AreEqual(16,Mathf.RoundToInt(255*(Beam(20,13).g-Beam(19,13).g)),
+                    "The light stays anchored across a horizontal seam");
+                Assert.AreEqual(24,Mathf.RoundToInt(255*(Beam(20,14).b-Beam(20,13).b)),
+                    "The light stays anchored across a vertical seam");
                 Assert.Greater(Beam(35,11).r,.4f);
-                Assert.Zero(Beam(35,11).g,"The buds are cool");
+                Assert.Less(Beam(35,11).g,.5f,"The buds are cool");
                 Assert.Zero(Beam(52,10).r,"An unlit aisle");
                 var revision=mask.updateCount;
                 air.Present(zone,9010,2,false);

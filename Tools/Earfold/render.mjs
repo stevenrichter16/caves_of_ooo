@@ -7,6 +7,7 @@ import {Sheet} from './ink.mjs';
 import {layout,cast,rows,pack} from './plan.mjs';
 import {castTile} from './cast.mjs';
 import {spiral,checkShelf,shade} from './shelf.mjs';
+import {spring} from './spring.mjs';
 import {stage,linen,ivory,mat,bench,chair} from './theatre.mjs';
 import {rug,runner,hoops,frame,propBench,wash,drape,bed,shelves,loads,desk,awning,counter} from './equipment.mjs';
 
@@ -40,6 +41,15 @@ part('floor',45,5,runner(0)); part('floor',57,7,runner(1));
 part('floor',64,8,runner(2)); part('floor',60,21,runner(3));
 part('set',61,8,loads());
 part('set',10,21,desk());
+const fount=spring(), spent=spring(1);
+for (let j=0;j<2;j++)for(let i=0;i<2;i++){
+    const tile=new Sheet(16,24);
+    tile.stamp(fount,0,0,i*16,j*24,16,24);
+    part(i&&j?'water':'set',7+i,18+j,tile);
+}
+const bowl=new Sheet(16,24);
+bowl.stamp(spent,0,0,16,24,16,24);
+part('empty',8,19,bowl);
 part('set',59,19,awning());
 part('set',58,20,counter(true)); part('set',61,20,counter(false));
 const wall=spiral();
@@ -83,7 +93,7 @@ const proof=process.argv.indexOf('--proof');
 if(proof>=0) {
     const map=new Sheet(1280,600), out=process.argv[proof+1];
     map.box(0,0,1280,600,0x303919);
-    for(let s of layout)if(s.layer!=='cast'&&s.layer!=='shade')map.stamp(art.get(s),s.x*16,s.y*24);
+    for(let s of layout)if(s.layer!=='cast'&&s.layer!=='shade'&&s.layer!=='empty')map.stamp(art.get(s),s.x*16,s.y*24);
     rows.forEach((row,y)=>[...row].forEach((k,x)=>{
         if(cast.includes(k))map.stamp(castTile(k),x*16,y*24);
     }));

@@ -20,7 +20,7 @@ namespace CavesOfOoo.Rendering
             // use the column mask, with warm roots and cool stage buds.
             Clearing = new Vector4(610,273,3,3);
             Canopy = new byte[Zone.Width*Zone.Height];
-            RayFilter = .78f;
+            RayFilter = .49f;
             for (int y=0;y<Zone.Height;y++)
             for (int x=0;x<Zone.Width;x++)
             {
@@ -47,8 +47,8 @@ namespace CavesOfOoo.Rendering
                     {
                         int u=x+dx*i/n+N(7)-3, v=y+dy*i/n+N(5)-2;
                         int r=radius+N(4);
-                        Patch(u,v,r+4,r,0xc48450,wear+N(44));
-                        if (N(4)!=0) Patch(u-1,v,r/2+5,r/2+2,0xd6936a,wear+N(48));
+                        Patch(u,v,r+4,r,0xbb855c,wear+N(44));
+                        if (N(4)!=0) Patch(u-1,v,r/2+5,r/2+2,0xd89d69,wear+N(48));
                         if (N(4)==0) continue;
                         int k=u+N(r)-r/2, h=v+N(r)-r/2;
                         Dash(k,h+1,3+N(6),0x624539,125);
@@ -69,13 +69,13 @@ namespace CavesOfOoo.Rendering
             })
             {
                 int u=x*W+8,v=y*H+19;
-                Patch(u,v,w,h,0xa87350,127);
-                Patch(u+1,v-3,w*4/5,h*3/5,0xc78956,166);
+                Patch(u,v,w,h,0xb77f54,151);
+                Patch(u+1,v-3,w*4/5,h*3/5,0xd8935d,184);
                 Litter(u-11,v+5,7,0xb77e43);
             }
-            Trail(10,155,(79,p.EastY),(78,13),(75,11),(66,11),(60,10),(56,10),
+            Trail(10,175,(79,p.EastY),(78,13),(75,11),(66,11),(60,10),(56,10),
                 (55,7),(50,6),(29,6),(21,7),(15,8),(13,12),(16,16),(22,19),(28,19));
-            Trail(11,174,(p.SouthX,24),(38,23),(33,23),(32,21),(30,19),(29,16),
+            Trail(11,193,(p.SouthX,24),(38,23),(33,23),(32,21),(30,19),(29,16),
                 (30,14),(34,12),(40,12));
             Trail(6,87,(31,13),(24,12),(22,12));
             Trail(7,128,(35,12),(38,13),(41,13),(46,14));
@@ -87,6 +87,14 @@ namespace CavesOfOoo.Rendering
             Trail(6,92,(34,23),(47,23),(56,22),(61,21),(69,18),(72,17),(77,13));
             Trail(5,69,(p.NorthX,0),(p.NorthX,1),(59,1),(50,1),(36,1));
             Trail(4,53,(20,2),(13,3),(9,4),(2,8));
+            // Worn stops in front of the fittings are broader than the
+            // long walk. Keep true openings free of marks running across.
+            Trail(7,167,(6,20),(9,20),(9,21),(11,22),(13,22));
+            Trail(8,159,(45,5),(49,5),(53,6),(55,6));
+            Trail(8,148,(18,6),(22,6),(28,5));
+            Trail(8,184,(57,21),(60,21),(62,21),(65,20));
+            Trail(6,122,(57,8),(59,9),(62,9));
+            Trail(7,179,(35,12),(38,12),(42,12));
             // Short broken scuffs left by turning around furniture. Draw
             // them after the broad paths so the last coat cannot erase them.
             foreach (var (x,y,w) in new[] {
@@ -113,34 +121,60 @@ namespace CavesOfOoo.Rendering
             Rootlet(bank+30,lip-23,bank-25,lip-9,3);
             Rootlet(bank-29,lip-18,bank-9,lip+10,3);
 
-            // A few families of low paired leaves kept off the bare mat,
-            // entrance centres and play area. This is pigment on the moss.
+            // Short buttresses pressed into the ground, worn away at the
+            // two mouths. These are pigment, never pieces of a standing wall.
+            foreach (var (x,y,side) in new[] {
+                (16,7,-1),(31,4,1),(40,4,-1),(50,4,1),(66,7,-1),
+                (11,16,1),(11,9,-1),(17,14,-1),(21,11,1),(30,9,1),
+                (47,10,-1),(51,12,-1),(54,14,1),(45,17,1),(33,16,-1),
+                (23,18,-1),(21,22,-1),(44,22,1),(57,20,-1),(70,16,1)
+            })
+            {
+                int u=x*W+7,v=y*H;
+                Patch(u,v,21,11,0x555848,129);
+                Rootlet(u-3,v-5,u+side*(15+N(24)),v+9+N(9),2+N(2),0xca9852);
+                Rootlet(u,v-3,u-side*(9+N(20)),v+4+N(6),2);
+            }
+
+            // Keep clusters low and irregular. Pairs of broad round
+            // leaflets in the damp shade, yellow tips at the warm edges.
             foreach (var (x,y) in new[] {
-                (11,8),(10,15),(19,7),(23,8),(26,4),(31,7),(42,5),(52,7),
-                (56,5),(65,9),(69,9),(72,12),(61,14),(56,13),(54,16),
-                (27,10),(22,14),(32,10),(32,14),(44,12),(49,13),(45,14),
-                (35,17),(42,18),(25,20),(30,22),(40,22),(54,22),(57,21),
-                (64,20),(5,17),(9,18),(13,20),(15,22),(4,6),(3,13),(72,19),
+                (11,8),(10,15),(19,7),(26,4),(31,7),(42,5),(52,7),
+                (56,5),(66,9),(69,9),(72,12),(61,14),(56,13),(54,16),
+                (27,10),(22,14),(33,10),(44,12),(49,13),
+                (35,17),(42,18),(25,20),(28,22),(40,22),(54,22),
+                (64,20),(5,17),(9,19),(13,20),(15,22),(4,6),(3,13),(72,19),
                 (69,3),(12,2),(47,2),(6,21),(73,21),(77,8),(77,17),
                 (25,5),(31,4),(39,5),(51,5),(54,6),(21,11),(24,15),(47,11),
-                (11,14),(14,10),(46,17),(27,16),(41,15),(36,18),
-                (8,12),(57,20),(51,22),(22,22),(17,18),(8,17),(5,20),(63,20)
+                (11,14),(14,10),(46,17),(41,15),(36,18),
+                (8,12),(57,20),(51,22),(22,22),(17,18),(7,17),(5,20)
             })
             {
                 int u=x*W+6+N(6),v=y*H+11+N(10);
-                Patch(u,v,16,9,Moss,132);
-                for (int i=0;i<3;i++)
+                int height=5+N(8), count=2+N(4);
+                bool tips=N(3)==0;
+                Patch(u,v,19,11,0x639053,152);
+                for (int i=0;i<count;i++)
                 {
-                    int a=u+N(19)-9, b=v+N(9)-3;
-                    Dash(a-4,b,10,0x373838,170);
-                    for (int k=-1;k<=1;k++)
+                    int a=u+N(27)-13,b=v+N(11)-4, side=N(2)==0 ? -1:1;
+                    int h=(i==0 ? height+1 : 4+N(height));
+                    int end=a+side*(2+N(6)),top=b-h;
+                    Dash(a-4,b+1,11,0x333037,180);
+                    Dash(a-2,b,7,0x3c4033,232);
+                    Line(a,b,end,top+1,0x262d23,233);
+                    Line(a-1,b-1,end-1,top+1,0x90ac4d,243);
+                    for(int j=3;j<h;j+=3)
                     {
-                        int end=a+k*(4+N(4)),top=b-4-N(7);
-                        Line(a+k,b-1,end,top+1,0x333529,232);
-                        Line(a+k,b-2,end,top,0x99ba51,245);
-                        Dash(end-1,top,3,N(5)==1 ? 0xffaf55 : 0xc7dc62,249);
-                        if(k<1)Dash(end-1,top-1,2,0xd8e654,247);
+                        int q=end+(a-end)*j/h, y0=top+j;
+                        Dash(q-4,y0,9,0x354327,215);
+                        Dash(q-4,y0-1,4,0x91b440,253);
+                        Dash(q-4,y0-2,2,0xc3d859,254);
+                        Dash(q+1,y0-2,3,0x8fa649,232);
                     }
+                    Dash(end-2,top+1,4,0x547739,227);
+                    Dash(end-2,top,3,tips ? 0xffc43c : 0xbadf64,254);
+                    Dash(end-1,top-1,2,tips ? 0xffe14e : 0xe0ee73,254);
+                    if (i==0) Litter(a+6,b,4,Leaf);
                 }
             }
         }
@@ -149,12 +183,15 @@ namespace CavesOfOoo.Rendering
         // canopy, independent of visible actors and the state of the shelf.
         void FoldRoof()
         {
-            Frond(36,0,281,184,-26,75,12,199);
-            Frond(73,566,259,373,27,67,9,205);
-            Frond(732,0,513,170,-30,67,13,188);
-            Frond(853,582,698,411,32,68,13,199);
-            Frond(1267,122,1009,155,-57,78,12,215);
-            Frond(1256,599,1063,367,15,63,11,192);
+            Frond(36,0,305,221,-34,99,12,224);
+            Frond(33,548,295,349,17,96,9,228);
+            Frond(722,0,494,192,-38,94,13,202);
+            Frond(853,612,672,382,26,94,13,214);
+            Frond(1267,122,996,137,-57,101,12,226);
+            Frond(1256,599,1033,345,15,104,11,218);
+            Frond(68,600,109,480,-6,49,8,201);
+            Frond(817,-11,833,173,-21,62,8,198);
+            Frond(1190,610,1260,354,-22,70,9,216);
             Sunbreak(589,269,62,6);
             Sunbreak(336,331,44,3);
             Sunbreak(998,278,58,5);

@@ -139,7 +139,9 @@ namespace CavesOfOoo.Tests
             Assert.AreEqual(11,all.Count(e=>e.HasTag("Creature")));
             Assert.False(all.Any(e=>e.HasPart<ConversationPart>() || e.HasPart<TraderPart>() || e.HasPart<QuestBeaconPart>()));
             Assert.False(all.Any(e=>e.HasPart<CampfirePart>() || e.HasPart<ContainerPart>()));
-            Assert.True(all.Single(e=>e.HasPart<WellPart>()).GetPart<LiquidPoolPart>().LiquidId == "water");
+            var seep = all.Single(e=>e.HasPart<WellPart>());
+            Assert.AreEqual("water",seep.GetPart<LiquidPoolPart>().LiquidId);
+            Assert.IsEmpty(seep.GetPart<ExaminablePart>().Text);
             var points = Walk(z,(40,12));
             var wide = Walk(z,(40,12),1);
             bool Adjacent(int x,int y) => Steps.Any(s=>points.Contains((x+s.x,y+s.y)));
@@ -158,7 +160,7 @@ namespace CavesOfOoo.Tests
             }
             Assert.AreEqual(1,z.GetCell(40,12).Objects.Count);
             Assert.AreEqual(2,z.GetCell(20,13).Objects.Count);
-            Assert.True(Adjacent(8,19));
+            Assert.True(Adjacent(8,19) && points.Contains((8,20)) && points.Contains((9,19)));
             Assert.True(Adjacent(40,10));
             Assert.True(z.GetCell(40,10).Objects.Any(e=>e.GetPart<RenderPart>()?.DisplayName=="ivory drum"));
             Assert.True(z.GetCell(41,10).Objects.Any(e=>e.GetPart<RenderPart>()?.DisplayName=="ivory drum"));
@@ -277,7 +279,9 @@ namespace CavesOfOoo.Tests
             Assert.True(EarfoldPlan.Built(visited));
             CollectionAssert.AreEquivalent(ids,visited.GetAllEntities().Where(EarfoldPlan.IsResident).Select(e=>e.ID));
             Assert.False(visited.GetCell(28,8).BlocksMovement());
-            Assert.AreEqual(water.Volume,visited.GetCell(8,19).Objects.Single(e=>e.HasPart<WellPart>()).GetPart<LiquidPoolPart>().Volume);
+            var source=visited.GetCell(8,19).Objects.Single(e=>e.HasPart<WellPart>());
+            Assert.AreEqual(water.Volume,source.GetPart<LiquidPoolPart>().Volume);
+            Assert.IsEmpty(source.GetPart<ExaminablePart>().Text);
             var lamps=visited.GetReadOnlyEntitiesWithPart<LightSourcePart>();
             Assert.AreEqual(10,lamps.Count(e=>e.BlueprintName=="EarfoldShelf"));
             Assert.AreEqual(2,lamps.Count(e=>e.BlueprintName=="EarfoldFloor"));

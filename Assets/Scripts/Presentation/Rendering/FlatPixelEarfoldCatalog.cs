@@ -15,7 +15,8 @@ namespace CavesOfOoo.Rendering
         const int Columns = 32;
         readonly Texture2D atlas;
         readonly Tile[] tiles;
-        readonly int shadeStart;
+        readonly int springStart, shadeStart;
+        internal Texture2D Sheet => atlas;
         const int ShadeCount = 255;
         readonly int[,] floor = new int[Zone.Width, Zone.Height];
         readonly int[,] set = new int[Zone.Width, Zone.Height];
@@ -32,6 +33,8 @@ namespace CavesOfOoo.Rendering
                 if (EarfoldPlan.Floor(mark) != null || CrownAt(x,y)) floor[x,y] = next++;
                 if (mark == '#' || EarfoldPlan.Fixture(x,y) != null) set[x,y] = next++;
             }
+            springStart = next;
+            next += 2;
             shadeStart = next;
             next += ShadeCount;
             tiles = new Tile[next];
@@ -54,8 +57,29 @@ namespace CavesOfOoo.Rendering
         internal static bool CrownAt(int x, int y) =>
             EarfoldPlan.Mark(x,y) == '.' && EarfoldPlan.Mark(x,y+1) == '#';
 
+        // Use the regional safety checks even if another actor stands on
+        // the bowl. A mixed coating must show the ordinary hazard instead.
+        internal static int SpringState(Cell cell, Entity source)
+        {
+            if (source?.BlueprintName != "GroveSeep" || !cell.IsVisible || !cell.Explored ||
+                cell.Level != WalkLevel.Ground || EarfoldPlan.Mark(cell.X,cell.Y) != '~' ||
+                !FlatPixelFallbackCatalog.CurrentOwner(cell.ParentZone,cell,source,out _)) return -1;
+            int state = FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(
+                source,cell.ParentZone,cell,cell.X,cell.Y);
+            return state switch { 2 => 0, 3 => 1, _ => -1 };
+        }
+
         internal Tile Floor(Cell cell)
         {
+            if (EarfoldPlan.Mark(cell.X,cell.Y) == '~')
+            {
+                foreach (var item in cell.Objects)
+                {
+                    int state = SpringState(cell,item);
+                    if (state >= 0) return Frame(springStart+state);
+                }
+                return null;
+            }
             int index = floor[cell.X,cell.Y];
             if (index == 0 || !cell.IsVisible) return null;
             // A cap can rise behind a passing boot. Its highlighted rim
@@ -109,7 +133,7 @@ namespace CavesOfOoo.Rendering
                     if (caster?.BlueprintName != expected) return 0;
                     if (mark == '#' && EarfoldPlan.Mark(u+1,v) != '#' && EarfoldPlan.Mark(u+1,v-1) == '#')
                         return 3;
-                    return mark is '#' or 'a' or 'w' or 'h' or '-' ? 2 : 1;
+                    return mark is '#' or 'a' or 'w' or 'h' or '-' or 't' ? 2 : 1;
                 }
                 // A seated or walking person does not take the furniture's
                 // shadow away. Woven rugs and mats stay flush with the moss.

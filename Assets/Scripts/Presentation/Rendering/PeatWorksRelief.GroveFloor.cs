@@ -422,6 +422,9 @@ namespace CavesOfOoo.Rendering
                         ? PairedColumn(zone,x,y) ?? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
                         : PeatWorksPalette.ColdPillar+form;
                 case "GroveSeep":
+                    if (zone.ZoneID == EarfoldPlan.ZoneID && FloorPrint?.Clearing is { z:3, w:3 }
+                        && FlatPixelEarfoldCatalog.SpringState(zone.GetCell(x,y),owner) >= 0)
+                        return null; // Already dressed as the spring between roots.
                     if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;
                     if (inWater && UseSourceBowl)
                         return source.Volume>0 ? PeatWorksPalette.RisingWater : PeatWorksPalette.StillWater;

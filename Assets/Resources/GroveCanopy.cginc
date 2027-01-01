@@ -2,6 +2,25 @@
 #define COO_GROVE_CANOPY
 sampler2D _GroveRoof;
 
+// One visible tip per receiving square. Look up its direction at the
+// *centre* of that square. Interpolating unrelated origins across the
+// edge would paint a bar between a hanging gill and the blue footlights.
+half FoldLamp(half3 code, float2 within, float seconds, out half3 colour, out float2 delta)
+{
+    float2 v = floor(float2(code.gb) * 255 + .5);
+    half amber = step(128,v.x);
+    delta = v - float2(64 + 128*amber,128) + within * float2(16,-24);
+    colour = lerp(half3(.029,.52,.73),half3(1,.406,.082),amber);
+    // Warm bulbs hang above the work. The buds only rake the low step.
+    float2 d = delta - float2(0,1.5+6*amber);
+    d.y *= 1.51-.60*amber;
+    half r = length(d);
+    half reach = 1-smoothstep(1,25+12*amber,r);
+    half core = 1-smoothstep(0,12+4*amber,length(delta));
+    half breath = 1+.039*sin(.86*seconds + 2*amber);
+    return code.r * (.76*reach+.39*core) * breath;
+}
+
 // Native, north-down coordinates shared by the ground and character shaders.
 // Trunks anchor the canopy. Passing banks of cloud travel much faster than
 // individual leaves and can extinguish an entire patch of sunlight.
@@ -112,6 +131,26 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             + .6*slip)*(1-.84*plate);
         shaft = ((.31 + .36*shaft)*wash*(1-.79*cloud)+.45*slip)*(1-.81*plate);
         roof = half2(plate,slip);
+        if (_GroveRoom.w == 3)
+        {
+            // A high gap passes over the apron of the theatre. The long
+            // walk goes out of that light twice, catching smaller breaks
+            // near the loading bay and again by the hanging wash.
+            float run = d.x - .43*d.y + 48*rake + 4*(fringe-.5);
+            half height = 1-smoothstep(74,259,abs(d.y+17));
+            half arch = (1-smoothstep(7,54,abs(run-35)))*height;
+            half bay = 1-smoothstep(8,79,abs(run-413));
+            half cloth = 1-smoothstep(3,38,abs(run+349));
+            half back = 1-smoothstep(45,197,abs(d.y+45));
+            half shafts = arch + (.77*bay+.66*cloth)*back;
+            half ribs = smoothstep(.29,.81,slit*.68+band*.32);
+            half narrow = smoothstep(.57,.88,slit);
+            half opening = shafts * (1-.87*cloud) * (1-.96*plate);
+            shaft = .56*shaft + opening*(.21+.57*ribs+.46*narrow);
+            openness = saturate(.76*openness+.12*wash+.06*fringe+
+                opening*(.59+.37*ribs)+.22*slip);
+            roof.y = slip*(.39+.38*shafts);
+        }
     }
     else if (_GroveRoom.z == 4)
     {

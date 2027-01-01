@@ -103,7 +103,7 @@ namespace CavesOfOoo.Rendering
 
         // The three-cell spread belongs to the artwork. Respect a smaller
         // or dimmer lamp. Nearby columns share a pool without stacking glare.
-        void ProjectColumnLight(Cell cell, LightSourcePart lamp, uint seed)
+        void ProjectColumnLight(Cell cell, LightSourcePart lamp, uint seed, Vector2Int? tip = null)
         {
             int radius = Mathf.Min(3, lamp.Radius);
             float power = Mathf.Clamp01(lamp.Intensity * 2);
@@ -127,6 +127,18 @@ namespace CavesOfOoo.Rendering
                 }
                 ref var light = ref columnLight[(Zone.Height - 1 - y) * Zone.Width + x];
                 byte strength = (byte)R(255 * power * falloff);
+                if (tip is Vector2Int source)
+                {
+                    // Only the inhabited fold uses this encoding. Keep the
+                    // winning lamp's power and signed pixel displacement in
+                    // RGB. A is scratch for the winner, never uploaded.
+                    if (light.a >= strength) continue;
+                    int u = dx*W + W/2 - source.x;
+                    int v = dy*H + H/2 - source.y;
+                    light = new Color32((byte)R(power*255), (byte)((phase == 0 ? 192 : 64)+u),
+                        (byte)(128+v), strength);
+                    continue;
+                }
                 if (light.r >= strength) continue;
                 // Encode the two components of the four possible pulse phases.
                 // Interpolation keeps the boundary between unlike beats smooth.
@@ -138,8 +150,17 @@ namespace CavesOfOoo.Rendering
         }
 
         // This settlement has no ambient column network. Project its actual
-        // lights only after the exposure mask is complete. Opposite phases
-        // separate the blue buds from the warm gills in the same texture.
+        // lights only after the exposure mask is complete. The first and
+        // second tip both hang inside the lit pleat of the native drawing.
+        static Vector2Int FoldTip(int x, int y) => (x,y) switch
+        {
+            (19,13) => new(4,12), (23,4) => new(10,14), (29,3) => new(7,15),
+            (43,3) => new(7,15), (57,5) => new(11,13), (64,6) => new(5,11),
+            (11,19) => new(6,13), (58,18) => new(11,17), (39,21) => new(12,13),
+            (43,9) => new(6,14), (35,11) => new(8,14), (42,11) => new(6,14),
+            _ => default
+        };
+
         void LightEarfold()
         {
             var lamps = current.GetReadOnlyEntitiesWithPart<LightSourcePart>();
@@ -154,15 +175,17 @@ namespace CavesOfOoo.Rendering
                     !FlatPixelFallbackCatalog.CurrentOwner(current,c,e,out _) ||
                     e.GetPart<LightSourcePart>() is not { Enabled:true, Radius:>0, Intensity:>0 } lamp ||
                     lamp.ParentEntity != e || !float.IsFinite(lamp.Intensity)) continue;
+                Vector2Int tip = FoldTip(c.X,c.Y);
+                if (tip == default) continue;
                 if (root)
                 {
                     if (EarfoldPlan.Mark(c.X,c.Y) != '#' || !PeatWorksRelief.WarmLamp(current,e,out _) ||
                         PeatWorksRelief.VisibleSource(current,c.X,c.Y) != e) continue;
                     uint key = (uint)(c.X+c.Y*Zone.Width);
-                    sources.Add(new Source(c.X*W+8,c.Y*H+12,Mix(key^salt),Detail.Gill,Flora.None));
+                    sources.Add(new Source(c.X*W+tip.x,c.Y*H+tip.y,Mix(key^salt),Detail.Gill,Flora.None));
                 }
                 else if (c.Y != 11 || c.X is not (35 or 42) || lamp.LightColor != "&C") continue;
-                ProjectColumnLight(c,lamp,root ? 0u : 2u);
+                ProjectColumnLight(c,lamp,root ? 0u : 2u, tip);
             }
         }
 

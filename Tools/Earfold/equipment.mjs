@@ -205,38 +205,70 @@ export function wash(screen) {
     return p;
 }
 
+// A long, light bolster with one end gathered. The blanket hangs
+// below the near rail, breaking up the box made by two shelves.
 export function bed(style) {
     const p=new Sheet(32,24);
-    const quilt=[dye,moss,wood,dye][style], face=style%2===0;
-    const start=face?14:3, pillow=face?3:17;
-    recess(p,16,!face);
-    post(p,0,1,22,4);post(p,28,2,21,4);
-    // A low roll suspended between the endposts casts a narrow shadow
-    // on the sheets. The pillow rises above the far rail.
-    for(let x=3;x<29;x++) {
-        const drop=round(2*sin((x-3)/26*PI));
-        p.box(x,1+drop,1,3,edge);
-        p.dot(x,2+drop,cloth[x%3?3:4]);
+    const sage=[0x202024,0x292531,0x263c3c,0x386256,0x5b9281,0x82b18b,0xd7d999];
+    const plum=[0x23162d,0x301e32,0x602843,0x843552,0xb05960,0xe58b79,0xfcd494];
+    const quilt=[dye,sage,wood,plum][style], face=style%2===0;
+    recess(p,14,!face);
+    // Small turned legs with open floor between them, a tall head at
+    // the pillow only. Keep the near rail mostly hidden under linen.
+    const here=x=>face?x:31-x;
+    const run=(x,y,n,k)=>p.box(here(x)-(face?0:n-1),y,n,1,k);
+    p.box(2,17,28,5,edge,108);
+    post(p,here(5)-(face?3:0),14,9,4);post(p,here(27)-(face?2:1),14,8,4);
+    plank(p,2,13,28,7,3);
+    post(p,here(1)-(face?0:3),3,17,4);
+    p.dot(here(3),4,cloth[5]);p.dot(here(3),5,cloth[4]);
+    // Plain straw mattress, with the underside of the folded sheet visible.
+    for(let x=4;x<=29;x++){
+        const end=x>=27 || x<6?1:0;
+        const t=7+end,b=17-end;
+        p.box(here(x),t,1,b-t+1,edge);
+        p.box(here(x),t+1,1,b-t-1,cloth[3]);
+        p.box(here(x),t+1,1,5,cloth[5]);
+        p.dot(here(x),t+4,cloth[6]);
+        p.dot(here(x),b-1,cloth[2]);
     }
-    plank(p,0,9,32,12,3);
-    plank(p,2,8,28,10,4,cloth);
-    p.box(4,10,24,5,cloth[5]);
-    p.box(4,14,24,1,cloth[6]);
-    p.box(2,17,28,1,wood[5]);
-    bundle(p,pillow,7,12);
-    p.box(pillow+2,8,7,2,cloth[7]);
-    p.box(pillow+1,10,9,1,cloth[5]);
-    p.box(start,7,15,12,edge);
-    for(let x=1;x<=13;x++) {
-        const stripe=x===3||x===11, seam=x===4||x===12;
-        p.box(start+x,8,1,11,stripe?cloth[4]:seam?quilt[2]:quilt[3]);
-        p.box(start+x,8,1,7,stripe?cloth[6]:seam?quilt[3]:quilt[4]);
-        p.dot(start+x,9,stripe?cloth[7]:quilt[5]);
-        p.dot(start+x,15,stripe?cloth[5]:quilt[5]);
-        p.dot(start+x,19,quilt[1]);
+    // Plump loose pillow. A clipped corner and dark crease separate it
+    // from both the pale sheet and the unrolled linen on the shelf.
+    for(let x=4;x<=14;x++){
+        let j=x-4,t=[6,5,4,4,4,4,4,4,5,5,6][j],b=12-(j===0||j===10?2:0);
+        p.box(here(x),t,1,b-t+1,cloth[1]);
+        p.box(here(x),t+1,1,b-t-1,cloth[4]);
+        if(j>0&&j<10)p.box(here(x),t+1,1,b-t-3,cloth[6]);
     }
-    if(style===2)bundle(p,18,6,12,dye);
-    if(style===3)basket(p,0,14,9,9);
+    run(7,5,4,cloth[7]);run(7,6,3,cloth[7]);run(6,11,6,cloth[3]);
+    p.dot(here(5),6,cloth[4]);p.dot(here(12),9,cloth[5]);
+    // A duvet falls over the long edge. Weight and fold locations
+    // change with the bed, in addition to the dyes in the cloth.
+    const start=[12,14,13,12][style];
+    for(let x=start;x<=28;x++){
+        const j=x-start,n=28-start;
+        const lift=round(2*sin(j*PI/n)), roll=j<3?2-j:0;
+        const t=7-lift+roll, b=[20,17,19,21][style]-1+lift-round(1.2*sin(j*.72+style));
+        let v=j<1||j===n?1:j===3||j===10?3:4;
+        p.box(here(x),t,1,b-t+1,edge);
+        p.box(here(x),t+1,1,b-t-1,quilt[Math.max(1,v-1)]);
+        p.box(here(x),t+1,1,7,quilt[v]);
+        p.dot(here(x),t+1,quilt[Math.min(v+1,6)]);
+        p.dot(here(x),13,quilt[v+1]);
+        if(j>1&&j<n) {
+            p.dot(here(x),b-2,j%3===1?quilt[4]:cloth[4]);
+            p.dot(here(x),b-1,quilt[2]);
+            if(j%3===1)p.dot(here(x),b+1,quilt[3]);
+        }
+    }
+    // A diagonal turn-back at the pillow is soft against the straight legs.
+    for(let j=0;j<7;j++) {
+        const u=start+6-j, v=6+j;
+        run(u-1,v+1,3,quilt[2]);run(u-1,v,3,cloth[4]);
+        run(u,v,2,j<4?cloth[6]:cloth[5]);
+    }
+    if(style===2)bundle(p,18,10,11,dye);
+    if(style===3)basket(p,0,15,7,8);
     return p;
 }
 

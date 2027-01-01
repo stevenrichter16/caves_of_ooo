@@ -66,7 +66,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return 1-max(max(shadow.x,shadow.y),shadow.z);
             }
 
-            half4 grove(float2 p, float2 uv, float2 cell, half edge, half localLight)
+            half4 grove(float2 p, float2 uv, float2 cell, half edge, half3 exposure)
             {
                 half night = _GroveLight.x;
                 half wet = _Wind.z;
@@ -126,6 +126,17 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     shade = (.44-.39*opening+.21*forest.r+.31*shadow+.24*roof.x)*(1-.4*bark);
                     shade = min(.72,shade)*(1-.25*night);
                     ray = lerp(half3(1,.45,.13),ray,night+.35*wet*(1-night));
+                    if (_GroveRoom.w == 3)
+                    {
+                        // Keep the ochre pleats and ivory drum separate
+                        // from the broken, paler light in the air.
+                        light = (.009*opening+.146*beam+.063*fleck+.055*roof.y)
+                            * clear*(1-.66*shadow);
+                        shade = min(.74,.43-.41*opening+.15*forest.r+.35*shadow+
+                            .28*roof.x)*(1-.32*night)*(1-.43*bark);
+                        ray = lerp(half3(1,.754,.32),ray,night+.36*wet*(1-night));
+                        cool = half3(.002,.012,.026);
+                    }
                 }
                 else if (_GroveRoom.z == 4)
                 {
@@ -162,6 +173,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 // Offset the pool towards the roots, keeping its centre clear.
                 half3 lamp = 0;
                 float2 local = (uv-cell)*_MainTex_TexelSize.zw;
+                bool fold = _GroveRoom.z == 3 && _GroveRoom.w == 3;
+                half localLight = fold ? 0 : exposure.r;
                 // Only a lit cell can receive the offset pool. Avoid its four
                 // additional texture reads on the rest of the forest floor.
                 if (localLight >= .5/255)
@@ -187,13 +200,12 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 glow = lerp(glow,half3(.48,1,.72),foot*.72);
                 // Occupied shelf. The hanging tips cast warm light from
                 // above the furniture, the low blue buds graze the step.
-                if (_GroveRoom.z == 3 && _GroveRoom.w == 3)
+                if (fold && exposure.r >= .5/255)
                 {
-                    half warm = saturate(lamp.g / max(.001h,lamp.r));
-                    glow = lerp(half3(.025,.47,.65),half3(1,.36,.047),warm);
-                    half bloom = saturate(lamp.r*(1.0+.12*lace)+pulse*.036);
-                    spill = bloom*(.026+.149*night+.020*wet)*(.59+.41*warm);
-                    shade *= 1-.61*bloom;
+                    float2 delta;
+                    half bloom = FoldLamp(exposure,local,_Seconds,glow,delta)*poolEdge(cell,local);
+                    spill = bloom*(.022+.081*night+.013*wet)*(.85+.21*lace);
+                    shade *= 1-.73*bloom;
                 }
                 shade *= 1-lamp.r*(1-.72*stem);
                 // Retain the dark core of a root. Broken, cool light clings
@@ -350,7 +362,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 }
                 else
                 {
-                    return grove(p,uv,cell,edge,sampleCell.r);
+                    return grove(p,uv,cell,edge,sampleCell.rgb);
                 }
                 // Feather into the visible side of cover and sight edges.
                 half opacity=floor(a*36+.5)/36;

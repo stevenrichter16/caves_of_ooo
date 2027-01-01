@@ -160,22 +160,45 @@ namespace CavesOfOoo.Rendering
         {
             float phase = (float)(seconds*.86+(seed & 63)*.09817);
             int light = R((band is DayBand.Dark or DayBand.Dusk ? 169 : 115) + 14*Mathf.Sin(phase));
-            int side = (seed & 64) == 0 ? -1 : 1;
-            y += (int)(seed % 4);
+            // Turn the shorter thread back into the pleat. It should
+            // never hang over the neighbouring walkable mat or curtain.
+            int side = x%W < W/2 ? 1 : -1;
             for(int dy=-5; dy<=5; dy++)
             {
                 int w = 6-Mathf.Abs(dy);
                 Ink(x-w,y+dy,2*w+1,1,0xff871b,w*light/25);
                 if (w>3) Ink(x-w+3,y+dy,2*w-5,1,0xffbc36,(w-3)*light/15);
             }
-            Ink(x-1,y-6,1,6,0x8e4930,201);
-            Ink(x-1,y-2,3,4,0xef9133,217);
-            Ink(x-1,y,2,2,0xffdf78,238);
+            Ink(x-1,y-6,1,6,0x693128,215);
+            Ink(x,y-5,1,4,0xed8a34,197);
+            Ink(x-2,y-1,5,3,0x6b2b19,209);
+            Ink(x-1,y-2,3,5,0xe58424,236);
+            Ink(x-1,y-1,2,3,0xffdf78,246);
             Dot(x,y,0xfff9cd,230);
             x += side*4;
-            Ink(x,y-3,1,6,0x985338,191);
-            Ink(x,y+2,2,2,0xff9e37,223);
-            Dot(x,y+3,0xffdc80,209);
+            Ink(x,y-4,1,5,0x804027,205);
+            Ink(x,y+1,2,2,0xff9e37,223);
+            Dot(x,y+2,0xffdc80,213);
+        }
+
+        // Short, broken thread of water, followed by one widening ring.
+        // Keep the complete arc inside the visible, stocked source cell.
+        void Rill(int x, int y)
+        {
+            int t = (int)(seconds*18)%23;
+            if (t < 9)
+            {
+                int v = y-8+t*t/8;
+                Ink(x-1,v,1,2,0xa9edec,201);
+                Dot(x+1,v-1,0x88c9d9,143);
+            }
+            else if (t < 20)
+            {
+                int w = 1+(t-9)/2, a = 191-13*(t-9);
+                Ink(x-w,y+3,2,1,0x98e8ec,a);
+                Ink(x-1+w,y+2,2,1,0xbafbea,a);
+                if (w>2) Ink(x-2,y+4,4,1,0x7ac9dc,a);
+            }
         }
 
         void RisingDust(int x, int y, uint seed, bool column)

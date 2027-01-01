@@ -30,7 +30,7 @@ namespace CavesOfOoo.Rendering
         uint salt;
         WeatherPixels pixels;
 
-        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks, ReedGlow, Gill }
+        enum Detail : byte { None, Bubbles, Spray, Drip, Hearth, Sparks, ReedGlow, Gill, Rill }
         readonly struct Source
         {
             internal readonly int X, Y;
@@ -133,6 +133,7 @@ namespace CavesOfOoo.Rendering
                     case Detail.ReedGlow: ReedGlow(x, y, seed); break;
                     case Detail.Hearth: Hearth(x, y, seed); break;
                     case Detail.Gill: Gill(x, y, seed); break;
+                    case Detail.Rill: Rill(x, y); break;
                     default: AnimatePlant(source.Plant, x, y, seed); break;
                 }
             }
@@ -230,6 +231,9 @@ namespace CavesOfOoo.Rendering
             Detail kind = owner.BlueprintName switch
             {
                 "Reeds" when region == BiomeType.Sodden => Detail.ReedGlow,
+                "GroveSeep" when EarfoldPlan.Built(current) &&
+                    EarfoldPlan.Present(WorldLocationContext.For(current)?.WorldMap) &&
+                    Flowing(owner,"water") && FlatPixelEarfoldCatalog.SpringState(cell,owner) == 0 => Detail.Rill,
                 "MirePool" when region == BiomeType.Sodden && Flowing(owner, "bog-mire") => Detail.Bubbles,
                 "PeatBog" when region == BiomeType.Sodden && Flowing(owner, "water") => Detail.Bubbles,
                 "SprayPool" when region == BiomeType.Stump && Flowing(owner, "water") => Detail.Spray,

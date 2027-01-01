@@ -103,15 +103,22 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half pigment = smoothstep(.022,.25,value)*(1-smoothstep(.69,.98,value));
                 half3 bounce = rim * (.012+night*.012) * half3(.36,.69,1);
                 bounce += gold*sun*(.063*rim+.095*pigment);
-                if (local.r > .5/255)
+                if (_GroveRoom.z == 3 && _GroveRoom.w == 3 && local.r > .5/255)
+                {
+                    half3 tint;
+                    float2 delta;
+                    half pool = FoldLamp(local.rgb,frac(tile)-.5,_Seconds,tint,delta);
+                    half edge = lerp(right,left,smoothstep(-4,4,delta.x));
+                    edge = max(edge,top*smoothstep(-1,6,delta.y));
+                    bounce += tint*pool*(.087+.17*night)*(.67*edge+.35*pigment);
+                }
+                else if (local.r > .5/255)
                 {
                     half3 lamp = tex2D(_Exposure,uv+float2(0,.21)*_Exposure_TexelSize.xy).rgb;
                     float a = _Seconds * 2.35619449;
                     half pulse = dot(2*lamp.gb-lamp.rr,half2(sin(a),cos(a)));
                     half reflected = (lamp.r+.17*pulse)*(.068+.125*night);
                     half3 colour = half3(.08,.84,.53);
-                    if (_GroveRoom.z == 3 && _GroveRoom.w == 3)
-                        colour = lerp(half3(.025,.47,.65),half3(1,.36,.047),saturate(lamp.g/max(.001h,lamp.r)));
                     bounce += colour*reflected*(.52*max(left,right)+.46*pigment);
                 }
                 body.rgb += bounce*(1-body.rgb);

@@ -12,8 +12,9 @@ for(let y=0;y<25;y++)for(let x=0;x<80;x++) {
     const key=mark(x,y);
     if('=D*OnXmoMIAg'.includes(key)) layout.push({x,y,key,layer:'floor'});
     if(key==='.' && mark(x,y+1)==='#') layout.push({x,y,key,layer:'crown'});
-    if('#-*wfrblksah'.includes(key)) layout.push({x,y,key,layer:'set'});
+    if('#-*wfrblksaht'.includes(key)) layout.push({x,y,key,layer:'set'});
 }
+layout.push({layer:'water',x:8,y:19},{layer:'empty',x:8,y:19});
 // Four feet, each absent, low, tall or turning away. Mask zero has no tile.
 for(let mask=1;mask<256;mask++)layout.push({mask,layer:'shade'});
 export function pack(paint) {
