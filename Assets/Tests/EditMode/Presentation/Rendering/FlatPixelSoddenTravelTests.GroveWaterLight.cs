@@ -66,7 +66,9 @@ namespace CavesOfOoo.Tests
             map.GetComponentInParent<Grid>().cellSize=new Vector3(1,1.5f,1);
             var ground=map.gameObject.AddComponent<TilemapRenderer>();
             var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
-            var actors=paint.Renderer.gameObject.AddComponent<AnimatedEntityRenderer>();
+            // The EditMode tile fixture is intentionally inactive. A wader
+            // needs a live, visible body just as in the standalone player.
+            var actors=new GameObject("Wader").AddComponent<AnimatedEntityRenderer>();
             try
             {
                 actors.Init(null,map);
@@ -117,7 +119,7 @@ namespace CavesOfOoo.Tests
                 env.HideWind();
                 Assert.Zero(pool.GetFloat("_WaderCount"));
             }
-            finally { typeof(AnimatedEntityRenderer).GetMethod("OnDestroy", I).Invoke(actors,null); }
+            finally { Object.DestroyImmediate(actors.gameObject); }
         }
 
         [Test]
