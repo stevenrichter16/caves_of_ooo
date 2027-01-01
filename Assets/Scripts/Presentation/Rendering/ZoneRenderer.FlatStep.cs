@@ -84,11 +84,12 @@ namespace CavesOfOoo.Rendering
                     || landing!=(next.X,next.Y) || !_envSpriteRenderer.TracksGrove(CurrentZone)) return false;
             }
             bool doorsChanged = CurrentZone.DoorOcclusionVersion != _paintedDoorVersion;
-            int lightStep = flats ? PeatWorksRelief.LightStep(WorldClock.CurrentTick) : 0;
+            int lightStep = PeatWorksRelief.LightStep(WorldClock.CurrentTick);
             bool sky = flats && _envSpriteRenderer.DesertLightChanged(CurrentZone,lightStep);
+            bool fold = !flats && _envSpriteRenderer.RelightsFold(CurrentZone, lightStep);
             if (next == _walkOrigin)
             {
-                if (!doorsChanged && !sky) return false;
+                if (!doorsChanged && !sky && !fold) return false;
             }
             else if (!_dirtyCells.Contains(EncodeCellKey(_walkOrigin.X, _walkOrigin.Y)) ||
                      !_dirtyCells.Contains(EncodeCellKey(next.X, next.Y))) return false;
@@ -107,6 +108,12 @@ namespace CavesOfOoo.Rendering
             _tintOnly.Clear();
             RefreshSightAndLight();
             if (sky) _envSpriteRenderer.SetDesertLight(lightStep);
+            if (fold)
+            {
+                _envSpriteRenderer.SetFoldLight(CurrentZone, lightStep, _dirtyCells);
+                // Publish the new light to the other layers even on a wait.
+                _dirtyCells.Add(EncodeCellKey(next.X, next.Y));
+            }
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {

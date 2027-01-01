@@ -42,9 +42,9 @@ namespace CavesOfOoo.Rendering
         private WeakReference<Entity> splashed, otherSplash;
         private int splashTick=-1;
 
-        internal PeatWorksRelief()
+        internal PeatWorksRelief(bool fold = false)
         {
-            BeginPass(true);
+            BeginPass(true, fold);
             ReedNurseryPart.Emerged+=Splash;
         }
 
@@ -71,7 +71,8 @@ namespace CavesOfOoo.Rendering
             splashTick=WorldClock.CurrentTick;
         }
 
-        internal void BeginPass(bool full)
+        internal bool FoldPage { get; private set; }
+        internal void BeginPass(bool full, bool fold = false)
         {
             Array.Clear(sources, 0, sources.Length);
             markedTree = default;
@@ -80,9 +81,24 @@ namespace CavesOfOoo.Rendering
             listeners.Clear();
             mendleaf.Clear();
             int step = LightStep(WorldClock.CurrentTick);
-            if (step == Step) return;
+            if (step == Step && fold == FoldPage) return;
+            FoldPage = fold;
+            SetLight(step);
+        }
+
+        internal void SetLight(int step)
+        {
+            if (FoldPage) atlas.SetFoldLight(step);
+            else atlas.SetLight(step);
             Step = step;
-            atlas.SetLight(step);
+        }
+
+        internal void LeaveFold()
+        {
+            if (!FoldPage) return;
+            FoldPage = false;
+            Step = -1;
+            atlas.ReleaseFoldSource();
         }
         internal PeatWorksFog Fog { get; private set; }
         private SoddenDistrictPlan wornLanes;

@@ -363,6 +363,71 @@ namespace CavesOfOoo.Tests
         }
 
         [Test]
+        public void EarfoldAtEveryTwilightStepMatchesAllNativePixelsAndKeepsTheSameTile()
+        {
+            using var atlas = new PeatWorksPalette();
+            var ends = (Color32[])Read(atlas, "endpoints");
+            var middle = (Color32[])Read(atlas, "mixed");
+            Tile first = null;
+            // Compare to the original full painter including the hidden RGB of
+            // a leaf edge, which is lost in a comparison of displayed images.
+            for (int step = 0; step <= PeatWorksRelief.DuskSteps; step++)
+            {
+                atlas.SetLight(step);
+                bool endpoint = step == 0 || step == PeatWorksRelief.DuskSteps;
+                var reference = endpoint ? ends : middle;
+                int start = step == PeatWorksRelief.DuskSteps ? middle.Length : 0;
+                atlas.SetFoldLight(step);
+                var tile = atlas.Get(PeatWorksPalette.Meadow);
+                if (step == 0) first = tile;
+                Assert.AreSame(first, tile);
+                var actual = tile.sprite.texture.GetPixelData<Color32>(0);
+                Assert.AreEqual(middle.Length, actual.Length);
+                for (int i = 0; i < actual.Length; i++)
+                {
+                    var a = reference[start + i];
+                    var b = actual[i];
+                    if (a.a != b.a || a.r != b.r || a.g != b.g || a.b != b.b)
+                        Assert.Fail($"Hour {step}, pixel {i}, expected {a}, found {b}");
+                }
+            }
+            atlas.SetLight(0);
+            Assert.AreNotSame(first, atlas.Get(PeatWorksPalette.Meadow));
+        }
+
+        [Test]
+        public void EarfoldLightOnlyFollowsTheCurrentVillageThroughDepartureAndReturn()
+        {
+            LoadFold();
+            using var paint = new Paint(world, zone);
+            var env = paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            int initial = PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+            int next = initial == 0 ? 1 : 0;
+            paint.Step();
+            Assert.False(env.RelightsFold(zone, initial));
+            Assert.True(env.RelightsFold(zone, next));
+            var floor = paint.GroundAt(40, 12);
+            Assert.True(floor);
+            var dirty = new HashSet<int>();
+            env.SetFoldLight(zone, next, dirty);
+            Assert.False(env.RelightsFold(zone, next));
+            Assert.True(env.RelightsFold(zone, initial));
+            Assert.AreSame(floor, paint.GroundAt(40, 12));
+            var other = manager.GetZone("Overworld.6.3.0");
+            manager.SetActiveZone(other);
+            Reveal(other);
+            paint.Renderer.SetZone(other);
+            paint.Step();
+            Assert.False(env.RelightsFold(other, next));
+            Assert.False(env.RelightsFold(zone, next));
+            manager.SetActiveZone(zone);
+            paint.Renderer.SetZone(zone);
+            paint.Step();
+            Assert.True(env.RelightsFold(zone, next));
+            Assert.AreSame(floor, paint.GroundAt(40, 12));
+        }
+
+        [Test]
         public void EarfoldReusesThePleatedLightWithoutInheritingTheLastGreatFan()
         {
             LoadFold();

@@ -1,4 +1,7 @@
 using System;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -64,6 +67,7 @@ namespace CavesOfOoo.Rendering
 
         internal void SetLight(int step)
         {
+            ReleaseFoldSource();
             const int end = PeatWorksRelief.DuskSteps;
             if (step == 0 || step == end)
             {
@@ -84,6 +88,50 @@ namespace CavesOfOoo.Rendering
             }
             twilight.SetPixels32(mixed);
             twilight.Apply(false,false);
+        }
+
+        // The occupied spiral uses the same tile identities at every hour.
+        // Change the pixels under the existing canopy and moss, even at the
+        // two endpoints. The immutable sheet is not CPU readable after import.
+        NativeArray<Color32> foldSource;
+        internal void SetFoldLight(int step)
+        {
+            if (!foldSource.IsCreated)
+                foldSource = new NativeArray<Color32>(endpoints, Allocator.Persistent);
+            page = 2 * Count;
+            var pixels = twilight.GetPixelData<Color32>(0);
+            if (step == 0 || step == PeatWorksRelief.DuskSteps)
+                NativeArray<Color32>.Copy(foldSource, step == 0 ? 0 : pixels.Length, pixels, 0, pixels.Length);
+            else
+                new FoldLight { Source = foldSource, Target = pixels, Step = step }
+                    .Schedule(pixels.Length, 8192).Complete();
+            twilight.Apply(false, false);
+        }
+
+        internal void ReleaseFoldSource()
+        {
+            if (foldSource.IsCreated) foldSource.Dispose();
+        }
+
+        // Match SetLight down to the hidden colour of a transparent edge.
+        [BurstCompile]
+        struct FoldLight : IJobParallelFor
+        {
+            [ReadOnly] public NativeArray<Color32> Source;
+            [WriteOnly] public NativeArray<Color32> Target;
+            public int Step;
+            public void Execute(int i)
+            {
+                const int end = PeatWorksRelief.DuskSteps;
+                int day = end - Step;
+                var a = Source[i];
+                var b = Source[i + Target.Length];
+                if (a.a == 0) { b.a = (byte)(b.a * Step / end); Target[i] = b; }
+                else if (b.a == 0) { a.a = (byte)(a.a * day / end); Target[i] = a; }
+                else Target[i] = new Color32((byte)((a.r * day + b.r * Step) / end),
+                    (byte)((a.g * day + b.g * Step) / end), (byte)((a.b * day + b.b * Step) / end),
+                    (byte)((a.a * day + b.a * Step) / end));
+            }
         }
 
         internal static int LocalFrame(Rect rect)
@@ -279,6 +327,7 @@ namespace CavesOfOoo.Rendering
 
         public void Dispose()
         {
+            ReleaseFoldSource();
             groveArt?.Dispose();
             foreach (var tile in tiles) Release(tile);
             foreach (var sprite in sprites) Release(sprite);

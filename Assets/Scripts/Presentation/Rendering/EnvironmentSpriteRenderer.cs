@@ -596,6 +596,24 @@ namespace CavesOfOoo.Rendering
 
         internal void SetDesertLight(int step) => _beating.SetLight(step);
 
+        // Require an installed, unchanged village, including its live fog.
+        // An old Fruiting Wall at this same address is a different floor.
+        internal bool RelightsFold(Zone zone, int step) =>
+            zone?.ZoneID == EarfoldPlan.ZoneID && _peatWorks is { FoldPage:true } &&
+            _peatWorks.Step != step && !PeatWorksPalette.PolishedGrove &&
+            TracksGrove(zone) && FlatPixelEarfoldCatalog.Applies(zone);
+
+        internal void SetFoldLight(Zone zone, int step, HashSet<int> dirty)
+        {
+            // A torch brought into the theatre can gain or lose a warm spill
+            // at first or last light. Let the ordinary neighbour pass paint it.
+            if ((_peatWorks.Step == 0) != (step == 0))
+                foreach (var light in zone.GetReadOnlyEntitiesWithPart<LightSourcePart>())
+                    foreach (var cell in zone.GetOccupiedCells(light))
+                        dirty.Add(cell.Y * Zone.Width + cell.X);
+            _peatWorks.SetLight(step);
+        }
+
         // Relight only a confirmed, untouched native floor. Leave every
         // body, item, standing water, extra mark or changed claim to the
         // normal paint pass. PeatWorksFog still owns all remembered cells.
@@ -1528,10 +1546,13 @@ namespace CavesOfOoo.Rendering
             bool sameSurface = dirtyKeys != null && zone != null && SurfaceReliefActive && previousFog.Tracks(zone);
             _activeFog = null;
             _activeRock = RenderingEnabled && FlatPixelGreyboxEnabled ? CaveArt(zone,true) : null;
+            bool fold = RenderingEnabled && FlatPixelGreyboxEnabled && !PeatWorksPalette.PolishedGrove
+                && FlatPixelEarfoldCatalog.Applies(zone);
+            if (!fold) _peatWorks?.LeaveFold();
             if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
             {
-                _peatWorks ??= new PeatWorksRelief();
-                _peatWorks.BeginPass(dirtyKeys == null);
+                _peatWorks ??= new PeatWorksRelief(fold);
+                _peatWorks.BeginPass(dirtyKeys == null, fold);
                 if (elders && elders.color != _peatWorks.ElderLight) elders.color = _peatWorks.ElderLight;
                 _peatWorks.BeginFog(zone,_overlayTilemap.transform.parent,_flatStateOwner?.PlayerEntity);
                 _activeFog = _peatWorks.Fog;

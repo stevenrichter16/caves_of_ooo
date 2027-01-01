@@ -850,7 +850,10 @@ namespace CavesOfOoo.Rendering
                 // update. A failed or untracked step still gets a full pass.
                 bool flatSky = source == "Beating.Light" && _walkOrigin != null &&
                     _walkOrigin.ParentZone == CurrentZone && OpenDesertStep();
-                if (source != "Move.Player" && !trackedDoor && !flatSky)
+                bool foldLight = source == "PeatWorks.Light" && _walkOrigin != null &&
+                    _walkOrigin.ParentZone == CurrentZone && _envSpriteRenderer != null &&
+                    _envSpriteRenderer.RelightsFold(CurrentZone, PeatWorksRelief.LightStep(WorldClock.CurrentTick));
+                if (source != "Move.Player" && !trackedDoor && !flatSky && !foldLight)
                 {
                     _nativeGeometryFullDirty = true;
                     // A paid world action can change visibility and geometry.
