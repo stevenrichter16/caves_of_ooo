@@ -13680,6 +13680,118 @@
       "Tags": [{"Key": "Faction", "Value": "OpenGarland"}]
     },
     {
+      "Name": "EarfoldShelf",
+      "Inherits": "FruitingBody",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "living shelf"}, {"Key": "RenderString", "Value": "%"}, {"Key": "ColorString", "Value": "&m"}, {"Key": "RenderLayer", "Value": "2"}]},
+        {"Name": "Examinable", "Params": [{"Key": "Description", "Value": ""}]}
+      ]
+    },
+    {
+      "Name": "EarfoldFixture",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "fittings"}, {"Key": "RenderString", "Value": "+"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "2"}]},
+        {"Name": "Physics", "Params": [{"Key": "Solid", "Value": "true"}]}
+      ],
+      "Tags": [{"Key": "Solid", "Value": ""}]
+    },
+    {
+      "Name": "EarfoldFloor",
+      "Inherits": "Terrain",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "planks"}, {"Key": "RenderString", "Value": "="}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "1"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldResident",
+      "Inherits": "Creature",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "resident"}, {"Key": "RenderString", "Value": "@"}, {"Key": "ColorString", "Value": "&y"}, {"Key": "RenderLayer", "Value": "10"}]},
+        {"Name": "Armor", "Params": [{"Key": "AV", "Value": "1"}, {"Key": "DV", "Value": "1"}]},
+        {"Name": "Brain", "Params": [{"Key": "SightRadius", "Value": "8"}, {"Key": "Wanders", "Value": "false"}, {"Key": "WandersRandomly", "Value": "false"}, {"Key": "Passive", "Value": "true"}, {"Key": "Staying", "Value": "true"}]}
+      ],
+      "Tags": [{"Key": "EarfoldResident", "Value": ""}, {"Key": "Faction", "Value": "Villagers"}, {"Key": "Tier", "Value": "1"}],
+      "Stats": [{"Name": "Hitpoints", "Value": 20, "Min": 0, "Max": 20}, {"Name": "Strength", "Value": 14}, {"Name": "Ego", "Value": 12}, {"Name": "Level", "Value": 2}, {"Name": "XPValue", "Value": 9}]
+    },
+    {
+      "Name": "EarfoldDema",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Dema"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "EarfoldDema"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldPell",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Pell of the Fold"}, {"Key": "ColorString", "Value": "&c"}, {"Key": "VisualID", "Value": "EarfoldPell"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldOrrel",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Orrel"}, {"Key": "ColorString", "Value": "&m"}, {"Key": "VisualID", "Value": "EarfoldOrrel"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldIlt",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Ilt"}, {"Key": "ColorString", "Value": "&y"}, {"Key": "VisualID", "Value": "EarfoldIlt"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldTav",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Tav"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "EarfoldTav"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldVett",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Vett"}, {"Key": "ColorString", "Value": "&C"}, {"Key": "VisualID", "Value": "EarfoldVett"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldDrumMaker",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "drum maker"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "VisualID", "Value": "EarfoldDrumMaker"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldCopyist",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "copyist"}, {"Key": "ColorString", "Value": "&b"}, {"Key": "VisualID", "Value": "EarfoldCopyist"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldCook",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "cook"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "EarfoldCook"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldWarden",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "warden"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "EarfoldWarden"}]}
+      ]
+    },
+    {
+      "Name": "EarfoldPatron",
+      "Inherits": "EarfoldResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "patron from Posy"}, {"Key": "ColorString", "Value": "&m"}, {"Key": "VisualID", "Value": "EarfoldPatron"}]}
+      ]
+    },
+    {
       "Name": "Villager",
       "Inherits": "Creature",
       "Parts": [

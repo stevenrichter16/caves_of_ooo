@@ -203,6 +203,11 @@
   ],
   "Exemptions": [
     {
+      "Place": "Earfold",
+      "Reason": "physical workstations only, no installed machines",
+      "Source": "Docs/DesignLab/Earfold/HANDOFF.md"
+    },
+    {
       "Place": "the First Tent",
       "Reason": "monument to a choice; no machine installed",
       "Source": "Lore/Factions/07_TentRight.md:119"

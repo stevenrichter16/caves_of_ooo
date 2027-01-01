@@ -92,7 +92,10 @@ namespace CavesOfOoo.Core
             for (int y = 0; y < WorldMap.Height; y++)
             for (int x = 0; x < WorldMap.Width; x++)
             {
-                if (map.GetBiome(x,y) != BiomeType.Grovelands || map.GetPOI(x,y) != null) continue;
+                if (map.GetBiome(x,y) != BiomeType.Grovelands) continue;
+                // Allocate the old ledges in their original order. Both the
+                // draws and the spacing of every other plot depend on them.
+                if (map.GetPOI(x,y) != null && !(EarfoldPlan.At(x,y) && EarfoldPlan.Present(map))) continue;
                 string id = WorldMap.ToZoneID(x,y);
                 if (GrovelandsCompositionPlan.IsWildernessZone(id)) remaining.Add(new Plot(x,y,id));
             }
@@ -162,6 +165,8 @@ namespace CavesOfOoo.Core
                 sites[plot.X, plot.Y] = new GroveSite(layout, rank);
                 placed.Add(plot);
             }
+            if (EarfoldPlan.Present(map))
+                sites[EarfoldPlan.WorldX,EarfoldPlan.WorldY] = default;
         }
     }
 }

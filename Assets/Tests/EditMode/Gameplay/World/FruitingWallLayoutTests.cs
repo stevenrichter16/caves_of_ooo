@@ -141,7 +141,10 @@ namespace CavesOfOoo.Tests
                 return -1;
             }
             Assert.LessOrEqual(EndRise(Home), 2);
-            Assert.GreaterOrEqual(EndRise("Overworld.7.5.0"), 4);
+            // Seed 65. The old 7,5 return is now Earfold in new games.
+            // The western pair still alternates an open and a deep stand.
+            Assert.LessOrEqual(EndRise("Overworld.0.7.0"), 2);
+            Assert.GreaterOrEqual(EndRise("Overworld.0.6.0"), 4);
         }
 
         [Test]

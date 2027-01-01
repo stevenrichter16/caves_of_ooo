@@ -225,6 +225,7 @@ namespace CavesOfOoo.Core
             new Place(16, 11, "Slip",               "Villagers"),
             new Place(18, 18, "the Last Counter",   "SaccharineConcord", profile: "ConcordPost"),
             new Place(16,  1, "the Quiet's Door",   "CatacombFolk"),
+            new Place(EarfoldPlan.WorldX, EarfoldPlan.WorldY, "Earfold", "Villagers", profile: EarfoldPlan.Profile),
         };
 
         // ════════════════════════════════════════════════════════

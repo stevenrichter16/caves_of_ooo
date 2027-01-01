@@ -66,14 +66,16 @@ namespace CavesOfOoo.Core
             return new GrovelandsCompositionPlan(zone.ZoneID,seed,at.x,at.y,Formation.None,
                 IsWildernessZone(zone.ZoneID) ? GroveSite.Read(zone) : default);
         }
-        /// <summary>Only authored wilderness, never POIs or subterranean sites.</summary>
+        /// <summary>Addresses that can host woodland, including pre-Earfold saves.
+        /// The world's live POI table decides whether they actually do.</summary>
         private static readonly HashSet<string> Wilderness = BuildWildernessIndex();
         public static bool IsWildernessZone(string id) => id != null && Wilderness.Contains(id);
         private static HashSet<string> BuildWildernessIndex()
         {
             var result=new HashSet<string>(StringComparer.Ordinal);
             for(int x=0;x<20;x++)for(int y=0;y<20;y++)
-                if(WorldMapAuthoring.BiomeAt(x,y)==BiomeType.Grovelands && !WorldMapAuthoring.PlaceAt(x,y).HasValue
+                if(WorldMapAuthoring.BiomeAt(x,y)==BiomeType.Grovelands
+                    && (!WorldMapAuthoring.PlaceAt(x,y).HasValue || EarfoldPlan.At(x,y))
                     && !SinkholeSites.IsMouth(x,y) && WorldMap.ToZoneID(x,y)!=OverworldZoneManager.WovenDollZoneID)
                     result.Add(WorldMap.ToZoneID(x,y));
             return result;

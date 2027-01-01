@@ -71,7 +71,10 @@ namespace CavesOfOoo.Core
                     POIType.Village, place.Name, place.Faction,
                     WorldMapAuthoring.TierAt(place.X, place.Y),
                     profile: place.Profile));
-                placed.Add((place.X, place.Y));
+                // The fold is already inside Cinderhold's three-cell exclusion.
+                // Giving it a second radius would move unrelated camps and lairs.
+                if (!EarfoldPlan.At(place.X, place.Y))
+                    placed.Add((place.X, place.Y));
             }
 
             // 1a2. W5.1 — the authored sinkhole mouths. Canon reserved

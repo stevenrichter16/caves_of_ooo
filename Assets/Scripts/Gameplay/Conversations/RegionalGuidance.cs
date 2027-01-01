@@ -60,8 +60,14 @@ namespace CavesOfOoo.Core
             {
                 var poi=manager.WorldMap.GetPOI(x,y);if(poi?.Type!=POIType.Village||string.IsNullOrWhiteSpace(poi.Name)||(x==origin.x&&y==origin.y))continue;
                 string id=WorldMap.ToZoneID(x,y,0);
+                // The fold is a physical destination on signs. Do not add
+                // choices or work to the other settlements' conversations.
+                bool fold=EarfoldPlan.Matches(id,poi) && EarfoldPlan.Present(manager.WorldMap);
+                if(fold && includeWork)continue;
                 // A known empty/ruined destination must not be sold as living work.
-                if(manager.CachedZones.TryGetValue(id,out var cached)&&!cached.GetAllEntities().Any(e=>e.HasPart<ConversationPart>()&&e.GetStatValue("Hitpoints",0)>0&&!CombatSystem.IsDeathHandled(e)))continue;
+                if(manager.CachedZones.TryGetValue(id,out var cached)&&!cached.GetAllEntities().Any(e=>
+                    (fold?EarfoldPlan.IsResident(e):e.HasPart<ConversationPart>())
+                    &&e.GetStatValue("Hitpoints",0)>0&&!CombatSystem.IsDeathHandled(e)))continue;
                 string quest=includeWork?VillagePopulationBuilder.PickVillageQuest(id):null;
                 if(!Available(quest))quest=null;
                 if(quest!=null&&cached!=null&&!cached.GetAllEntities().Any(e=>e.GetPart<QuestBeaconPart>()?.Quest==quest&&e.GetStatValue("Hitpoints",0)>0&&!CombatSystem.IsDeathHandled(e)))quest=null;

@@ -127,17 +127,20 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.6.0.0")]
         [TestCase("Overworld.6.1.0")]
         [TestCase("Overworld.7.4.0")]
-        [TestCase("Overworld.7.5.0")]
+        [TestCase("Overworld.6.1.0", 42)]
+        [TestCase("Overworld.7.5.0", 65, true)]
         [TestCase("Overworld.0.6.0")]
         [TestCase("Overworld.5.6.0")]
         [TestCase("Overworld.0.7.0")]
         [TestCase("Overworld.5.7.0")]
         [TestCase("Overworld.3.8.0")]
         [TestCase("Overworld.3.9.0")]
-        public void RealStepsHaveAnAlternateWayRoundAnOccupant(string id)
+        public void RealStepsHaveAnAlternateWayRoundAnOccupant(string id, int seed = 65, bool legacy = false)
         {
             using var scope=new DensityLootTestScope();
-            var z=OverworldZoneManager.CreateDetached(scope.Factory,65,true).GetZone(id);
+            var world=OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            if (legacy) world.WorldMap.SetPOI(7,5,null);
+            var z=world.GetZone(id);
             Assert.NotNull(z.UpperLayout);
             foreach(var foot in Feet(z))
             {
