@@ -942,6 +942,43 @@ namespace CavesOfOoo.Tests
             finally { EntityVisualHooks.DamageCallback=original; }
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ASlowInputFrameCannotSkipTheFirstTread(bool descending)
+        {
+            using var f=new Fixture(map:"Overworld.7.3.0");
+            var plan=new UpperLevelLayout();
+            Assert.True(plan.TryAddSurface(8,8,UpperSupport.Solid));
+            Assert.True(plan.TryAddStair(8,9,8,8));
+            Assert.True(f.Zone.TryInstallUpperLevel(plan));
+            var deck=f.Zone.GetCell(8,8,WalkLevel.Upper);
+            deck.IsVisible=deck.Explored=true;
+            f.Renderer.MarkDirty();f.Frame();
+            Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,0,-1));
+            f.Frame();
+            if(descending)
+            {
+                f.Tick(.25f);
+                Assert.True(MovementSystem.TryMove(f.Actor,f.Zone,0,1));
+                f.Frame();
+            }
+            var start=f.View.position;
+            // Reproduce a heavy input tick during a 60 Hz presentation.
+            // The turn has committed. The body still has to take each rise.
+            const float frame=1f/60;
+            Call(f.Actors,"AdvanceViews",.059f,0,frame);
+            float moved=Mathf.Abs(start.y-f.View.position.y)*16;
+            // The rising foot is planted for this first frame while the
+            // torso lifts by one pixel. Going down, the root drops two.
+            Assert.AreEqual(descending?2:0,moved,.01f);
+            Assert.AreEqual(descending?-1:1,(f.Body.transform.position.y-start.y)*16,.01f);
+            f.Tick(.06f-frame);
+            Assert.AreEqual(descending?12:6,Mathf.Abs(start.y-f.View.position.y)*16,.01f);
+            f.Tick(.18f);
+            Assert.AreEqual(30,Mathf.Abs(start.y-f.View.position.y)*16,.01f);
+            Assert.True(f.Shadow.enabled);
+        }
+
         [TestCase(1,0,18)][TestCase(-1,0,18)][TestCase(0,-1,20)]
         public void BootsStartOnTheTreadAndClimbFacesTheLanding(int dx,int dy,int inset)
         {

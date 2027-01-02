@@ -334,7 +334,11 @@ namespace CavesOfOoo.Rendering
                     continue;
                 }
                 bool falling = view.Dying && PushFor(view.Entity) != null;
-                float frameTime = attacking ? attackDelta : receiver || falling || view.IsMoving && view.Stride.Active
+                // A stair uses the same walking clock even though its foot
+                // placement follows treads instead of a flat CellStride.
+                bool walking = view.IsMoving && (view.Stride.Active || view.OnFlight ||
+                    view.ApproachSide || view.StairPan.HasValue);
+                float frameTime = attacking ? attackDelta : receiver || falling || walking
                     ? Mathf.Max(0, strideDelta) : deltaTime;
                 if (receiver && view.Dying && _meleeSequence != null)
                     frameTime = !_meleeBeat.Last || _meleeBeat.Progress < _impactPose.Clear ? 0 :
