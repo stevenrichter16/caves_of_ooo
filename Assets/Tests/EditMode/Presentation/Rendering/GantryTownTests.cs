@@ -93,21 +93,38 @@ namespace CavesOfOoo.Tests
         [Test] public void RegisteredClothAndItsTornRemnantHaveDifferentOutlines()
         {
             var pole=zone.GetCell(66,15).GetTopVisibleObject();
-            if(!pole.HasPart<RestoredPlaceRestPart>())pole.AddPart(new RestoredPlaceRestPart());
+            Assert.True(pole.HasPart<RestoredPlaceRestPart>());
+            Assert.AreEqual("GuestPole",pole.GetPart<PlaceSiteObjectPart>().SiteId);
             var mark=pole.GetPart<RenderPart>();
             using var paint=new Paint(world,zone);
-            mark.ColorString="&Y";
-            paint.Step();
-            var hung=paint.At(66,15);
-            Assert.True(TownTile(hung));
-            mark.ColorString="&y";
-            paint.Dirty(66,15);paint.Step();
-            var torn=paint.At(66,15);
-            Assert.True(TownTile(torn));
-            Assert.AreNotSame(hung,torn);
-            mark.ColorString="&Y";
-            paint.Dirty(66,15);paint.Step();
-            Assert.AreSame(hung,paint.At(66,15));
+            var previous=SettlementManager.Current;
+            try
+            {
+                // PlaceSiteObjectPart owns the colour. Painting reads the
+                // registered state and will overwrite a synthetic tint.
+                manager.SettlementManager.Activate();
+                var actual=manager.SettlementManager.GetSite(Town,"GuestPole");
+                Assert.NotNull(actual);
+                actual.Stage=RepairStage.StableRepair;
+                paint.Step();
+                var hung=paint.At(66,15);
+                Assert.AreEqual("&Y",mark.ColorString);
+                Assert.True(TownTile(hung));
+                actual.Stage=RepairStage.Fouled;
+                paint.Dirty(66,15);paint.Step();
+                var torn=paint.At(66,15);
+                Assert.AreEqual("&y",mark.ColorString);
+                Assert.True(TownTile(torn));
+                Assert.AreNotSame(hung,torn);
+                actual.Stage=RepairStage.StableRepair;
+                paint.Dirty(66,15);paint.Step();
+                Assert.AreSame(hung,paint.At(66,15));
+            }
+            finally
+            {
+                if(previous==null)SettlementManager.ResetCurrent();
+                else previous.Activate();
+            }
         }
 
         [Test] public void InventoryOfTheBroadOpening()

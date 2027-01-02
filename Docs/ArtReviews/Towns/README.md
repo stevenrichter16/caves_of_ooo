@@ -11,7 +11,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [Broadstep](Broadstep/README.md) | 1.7 | New physical settlement | Verified on feature/broadstep-village |
 | [Morrowfast](Morrowfast/README.md) | 3.6 | Existing owners | Verified on feature/morrowfast-polish |
 | [Sill](Sill/README.md) | 10.10 | Existing owners | Verified on feature/sill-polish |
-| Gantry | 7.8 | Existing owners | Baseline captured |
+| [Gantry](Gantry/README.md) | 7.8 | Existing owners | Verified on feature/gantry-polish |
 | Tine | 13.7 | Existing owners | Baseline captured |
 | Cinderhold | 6.6 | Existing owners | Baseline captured |
 | Posy | 5.9 | Existing owners | Baseline captured |
