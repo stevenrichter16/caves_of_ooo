@@ -157,7 +157,7 @@ namespace CavesOfOoo.Rendering
                 FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
             feltTown=region==BiomeType.Beating && !openDesert && vegetation && vegetation.DrawingFlats &&
                 current.UpperLayout==null && BeatingRelief.HasShelters(current);
-            if(feltTown)campLights=new Vector4(-256,-256,-256,-256);
+            if(feltTown)campLights=secondHearth=new Vector4(-256,-256,-256,-256);
             townLight = (region == BiomeType.Spread || current.ZoneID==CinderholdCompositionPlan.ZoneID)
                 && vegetation && vegetation.HasTown(current);
             bool grove = townLight || region == BiomeType.Grovelands;

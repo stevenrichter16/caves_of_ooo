@@ -26,9 +26,10 @@ namespace CavesOfOoo.Rendering
         Sprite[] shelterArt;
         Texture2D shelterSheet;
         string shelterZone;
+        int shelterSeed;
 
         internal static bool HasShelters(Zone z) =>
-            z?.ZoneID==WellmeetCompositionPlan.ZoneID && SettlementSite(z);
+            z?.ZoneID is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID && SettlementSite(z);
 
         void PrepareShelters(Zone z)
         {
@@ -37,10 +38,13 @@ namespace CavesOfOoo.Rendering
                 DropShelters();
                 return;
             }
-            if(shelterZone!=z.ZoneID)DropShelters();
-            SetWellmeet(WorldLocationContext.For(z).WorldSeed);
+            int worldSeed=WorldLocationContext.For(z).WorldSeed;
+            if(shelterZone!=z.ZoneID || shelterSeed!=worldSeed)DropShelters();
             if(shelterSheet)return;
+            if(firstTent)SetOath(CourtFor(z));
+            else SetWellmeet(worldSeed);
             shelterZone=z.ZoneID;
+            shelterSeed=worldSeed;
             int count=(ResidentStart+PeatWorksFigures.ResidentCount+Columns-1)/Columns*Columns;
             int height=count/Columns*H;
             shelterArt=new Sprite[count];
@@ -50,14 +54,14 @@ namespace CavesOfOoo.Rendering
             drawing=shelterPixels;
             try
             {
-                DrawWellmeet();
+                if(firstTent)DrawOath();else DrawWellmeet();
                 for(int j=0;j<PeatWorksFigures.ResidentCount;j++)
                     PeatWorksFigures.Draw(drawing,Width,ResidentStart+j,PeatWorksFigures.Watch+j,0);
             }
             finally { drawing=previous; }
             shelterSheet=new Texture2D(Width,height,TextureFormat.RGBA32,false)
             {
-                name="Wellmeet · woven walls",filterMode=FilterMode.Point,
+                name=firstTent?"First Tent · the oath":"Wellmeet · woven walls",filterMode=FilterMode.Point,
                 wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave
             };
             shelterSheet.SetPixelData(shelterPixels,0);

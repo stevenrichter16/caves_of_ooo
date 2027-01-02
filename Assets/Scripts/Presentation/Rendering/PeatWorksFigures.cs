@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = ScrabbleBody-Watch+1;
+        internal const int ResidentCount = SaltLedgerBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,16 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==FirstTentCompositionPlan.ZoneID && render.RenderString=="@")
+                {
+                    if(owner.BlueprintName=="TentRightHost" && render.ColorString=="&y")
+                    {
+                        // Both hosts serve the same office. The robe opens
+                        // into a two-handed greeting on the gathering mat.
+                        return BeatingRelief.OnOathMat(zone,owner)?OathBody:ThresholdBody;
+                    }
+                    if(owner.BlueprintName=="SaltMaster" && render.ColorString=="&W")return SaltLedgerBody;
+                }
                 if(zone.ZoneID==WellmeetCompositionPlan.ZoneID)
                 {
                     if(owner.BlueprintName=="Villager" && render.RenderString=="f" && render.ColorString=="&w" &&
@@ -501,6 +511,7 @@ namespace CavesOfOoo.Rendering
                 RoadCoilBody=>RoadCoilArt, RoadMasterBody=>RoadMasterArt, CaravanCoatBody=>CaravanCoatArt,
                 OfferBody=>OfferArt, SteelyardBody=>SteelyardArt, DrawPotBody=>DrawPotArt, ScraperBody=>ScraperArt,
                 LoamBody=>LoamArt, ScrabbleBody=>ScrabbleArt,
+                ThresholdBody=>ThresholdArt, OathBody=>OathArt, SaltLedgerBody=>SaltLedgerArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -625,6 +636,9 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(ThresholdBody-Watch+1,"TentRightHost");
+            Build(OathBody-Watch+1,"TentRightHost");
+            Build(SaltLedgerBody-Watch+1,"SaltMaster");
             Build(LoamBody-Watch+1,"Villager");
             Build(ScrabbleBody-Watch+1,"DirtGnome");
             Build(OfferBody-Watch+1,"TentRightHost");

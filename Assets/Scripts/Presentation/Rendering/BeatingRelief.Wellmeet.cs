@@ -38,6 +38,7 @@ namespace CavesOfOoo.Rendering
 
         int ShelterGround(SeenTerrain kind,int x,int y,int mask)
         {
+            if(firstTent)return OathGround(kind,x,y,mask);
             if(kind==SeenTerrain.GuestWall)return ClothForm(x,y,mask);
             if(kind==SeenTerrain.GuestRoom)
             {
@@ -96,8 +97,13 @@ namespace CavesOfOoo.Rendering
             return Stanchion+mask;
         }
 
-        static int ShelterFrames(int index,out float rate)
+        int ShelterFrames(int index,out float rate)
         {
+            if(firstTent && index>=Pledge && index<=GuestPennon && (index-Pledge)%4==0)
+            {
+                rate=4.1f+(index-Pledge)*.046f;
+                return 4;
+            }
             rate=index==Seawater?2.5f:4f;
             return index is Unfurled or Seawater?4:1;
         }

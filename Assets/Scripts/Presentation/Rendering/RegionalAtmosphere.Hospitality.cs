@@ -7,7 +7,8 @@ namespace CavesOfOoo.Rendering
     internal sealed partial class RegionalAtmosphere
     {
         bool feltTown;
-        Vector4 campLights;
+        Vector4 campLights, secondHearth;
+        static readonly int OtherFire=Shader.PropertyToID("_OtherFire");
         static readonly int ShelterLighting=Shader.PropertyToID("_ShelterLighting");
         static readonly int FireAndLamp=Shader.PropertyToID("_FireAndLamp");
 
@@ -55,8 +56,13 @@ namespace CavesOfOoo.Rendering
                     break;
                 case "Campfire" when FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(e) &&
                         BeatingRelief.LiveCampfire(e):
-                    campLights.x=x*16+8;
-                    campLights.y=y*24+15;
+                    if(campLights.x<0)
+                    {
+                        campLights.x=x*16+8;
+                        campLights.y=y*24+15;
+                    }
+                    else if(current.ZoneID==FirstTentCompositionPlan.ZoneID)
+                        secondHearth=new Vector4(x*16+8,y*24+15,0,0);
                     break;
             }
         }

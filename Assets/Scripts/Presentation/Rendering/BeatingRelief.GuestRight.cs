@@ -46,7 +46,7 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        Tile WellmeetBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
+        Tile ShelterBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
         {
             var q=flat.Owner;
             if(!FlatPixelFallbackCatalog.CurrentOwner(z,z.GetCell(x,y),q,out _) ||
@@ -60,9 +60,11 @@ namespace CavesOfOoo.Rendering
             switch(q.BlueprintName)
             {
                 case "TentWall" when FlatPixelSharedCampClothCatalog.CanonicalCloth(q):
-                    return ShelterPiece(ClothForm(x,y,(Shape(z,x,y,Indigo)-Indigo)&15));
+                    int material=firstTent?Russet:Indigo;
+                    int mask=(Shape(z,x,y,material)-material)&15;
+                    return ShelterPiece(firstTent?GreatWall(x,y,mask):ClothForm(x,y,mask));
                 case "GuestClothPole" when FlatPixelSharedCampClothCatalog.CanonicalCloth(q):
-                    return ShelterPiece(Unfurled);
+                    return ShelterPiece(firstTent?OathFlag(x,y):Unfurled);
                 case "PanScales" when r.RenderString=="s" && q.GetPart<PlaceSiteObjectPart>()?.ParentEntity==q:
                     k=r.ColorString switch { "&y"=>0,"&W"=>1,"&c"=>2,"&Y"=>3,_=>-1 };
                     return k<0?null:ShelterPiece(Balance+k);

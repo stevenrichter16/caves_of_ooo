@@ -2,7 +2,7 @@
 // 80 x 25 point map as the weather. Red admits a covered interior, green
 // describes a visible caster, alpha continues to admit the sky alone.
 float _ShelterLighting;
-float4 _FireAndLamp;
+float4 _FireAndLamp, _OtherFire;
 
 half campCast(float2 p,float2 size,float t)
 {
@@ -65,7 +65,8 @@ half4 shadeCamp(float2 uv,half4 here)
     // No source survives leaving sight or using up the real lamp.
     float2 fire=(p-_FireAndLamp.xy)*float2(1,.91);
     float2 lamp=(p-_FireAndLamp.zw)*float2(1.09,.95);
-    half glow=saturate(1-dot(fire,fire)/3249);
+    float2 stove=(p-_OtherFire.xy)*float2(1,.91);
+    half glow=saturate(1-min(dot(fire,fire),dot(stove,stove))/3249);
     half wick=saturate(1-dot(lamp,lamp)/2704);
     half heat=max(glow*glow,wick*wick)*(1-inside)*(1-.36*wet);
     light+=heat*lerp(half3(.28,.108,.028),half3(1.65,.88,.14),night);

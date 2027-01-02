@@ -66,7 +66,7 @@ namespace CavesOfOoo.Rendering
             LoadSupplement(camp?Indigo:Track);
             courtX=40;courtY=12;
             if(!firstTent)return;
-            var plan=FirstTentCompositionPlan.Create(z.ZoneID,WorldLocationContext.For(z).WorldSeed);
+            var plan=CourtFor(z);
             courtX=plan.OathX;courtY=plan.OathY;
         }
 
@@ -123,7 +123,7 @@ namespace CavesOfOoo.Rendering
                 ground=cloth<0?Get(frame):ShelterPiece(cloth);
                 tint=bare || flat.AmbientBackdrop?light:tint*light;
             }
-            if(shelterSheet && floor==1)
+            if(shelterSheet && !firstTent && floor==1)
                 Saltwork(zone,x,y,flat,ref ground,ref tint);
             var body=Body(zone,x,y,flat);
             if(body)
@@ -155,7 +155,7 @@ namespace CavesOfOoo.Rendering
                 || e.GetPart<DestructiblePart>() is { Gone:true })return null;
             if(shelterSheet && Disclosed(z,x,y,e))
             {
-                var image=WellmeetBody(z,x,y,flat,r);
+                var image=ShelterBody(z,x,y,flat,r);
                 if(image)return image;
             }
             int v=Style(x,y)%4;
