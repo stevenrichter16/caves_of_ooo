@@ -14,10 +14,10 @@ namespace CavesOfOoo.Tests
         [SetUp] public void Setup() { InstallationRegistry.ResetForTests(); InstallationRegistry.LoadDefaults(); }
         [TearDown] public void Cleanup() => InstallationRegistry.ResetForTests();
 
-        [Test] public void CoverageClassifiesAll21PlacesExactlyOnce()
+        [Test] public void CoverageClassifiesAllPlacesExactlyOnce()
         {
             var report = InstallationRegistry.Coverage();
-            Assert.AreEqual(21, report.Entries.Count); Assert.AreEqual(21, report.Entries.Select(e => e.Place).Distinct().Count());
+            Assert.AreEqual(22, report.Entries.Count); Assert.AreEqual(22, report.Entries.Select(e => e.Place).Distinct().Count());
             Assert.IsEmpty(report.Conflicts, string.Join("; ", report.Conflicts));
             Assert.AreEqual(0, report.Count("Unclassified"), report.ToText());
             foreach (var place in WorldMapAuthoring.Places.Select(p => p.Name).Concat(InstallationRegistry.CatacombZones)) Assert.NotNull(report.KindOf(place), place);
@@ -26,7 +26,7 @@ namespace CavesOfOoo.Tests
         [Test] public void TheCensusMatchesTheDocumentedBaseline()
         {
             var report = InstallationRegistry.Coverage();
-            Assert.AreEqual(2, report.Count("Present")); Assert.AreEqual(6, report.Count("Exempt")); Assert.AreEqual(3, report.Count("Installed"));
+            Assert.AreEqual(2, report.Count("Present")); Assert.AreEqual(7, report.Count("Exempt")); Assert.AreEqual(3, report.Count("Installed"));
             Assert.AreEqual(10, report.Count("Pending"));
             foreach (var place in new[] { "Gantry", "Tine", "Slip" }) Assert.AreEqual("Installed", report.KindOf(place), place);
             foreach (var place in new[] { "Tally", "Wellmeet" }) Assert.AreEqual("Pending", report.KindOf(place), place + " waits on its recorded gate");
@@ -38,7 +38,7 @@ namespace CavesOfOoo.Tests
         {
             InstallationRegistry.InitializeFromJson("{\"Version\":1,\"Installations\":[]}");
             var report = InstallationRegistry.Coverage();
-            Assert.AreEqual(19, report.Count("Unclassified"), "only the two Present places are classified when no data is loaded");
+            Assert.AreEqual(20, report.Count("Unclassified"), "only the two Present places are classified when no data is loaded");
         }
 
         [Test] public void APlaceInTwoClassesIsAConflict()
@@ -57,7 +57,7 @@ namespace CavesOfOoo.Tests
 
         [Test] public void EveryExemptionCarriesAReasonAndASource()
         {
-            foreach (var place in new[] { "Earfold", "the First Tent", "the Quiet's Door", "Overworld.4.6.2", "Overworld.12.3.2", "Overworld.16.4.2" })
+            foreach (var place in new[] { "Earfold", "Loose End", "the First Tent", "the Quiet's Door", "Overworld.4.6.2", "Overworld.12.3.2", "Overworld.16.4.2" })
             { var ex = InstallationRegistry.ExemptionFor(place); Assert.NotNull(ex, place); Assert.IsNotEmpty(ex.Reason); Assert.IsNotEmpty(ex.Source); }
         }
 

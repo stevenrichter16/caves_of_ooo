@@ -48,7 +48,7 @@ namespace CavesOfOoo.Rendering
             bool mouth = FlatPixelSiteAdmission.IsGroveSinkholeFloor(zone);
             var plan = mouth ? null : GrovelandsCompositionPlan.ForFloor(zone, seed);
             var (mx,my,_) = WorldMap.FromZoneID(zone.ZoneID);
-            bool fold = EarfoldPlan.Built(zone) && EarfoldPlan.Present(manager.WorldMap);
+            bool fold = GroveVillage.Current(zone) != null;
             bool tiledWay = mouth || (!fold && !plan.Site.Current);
             bool Track(int x,int y) => mouth ? x>=52 && y>=11 && y<=13 : plan.IsApproach(x,y);
             const int stride = Zone.Width + 1;
@@ -422,8 +422,8 @@ namespace CavesOfOoo.Rendering
                         ? PairedColumn(zone,x,y) ?? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
                         : PeatWorksPalette.ColdPillar+form;
                 case "GroveSeep":
-                    if (zone.ZoneID == EarfoldPlan.ZoneID && FloorPrint?.Clearing is { z:3, w:3 }
-                        && FlatPixelEarfoldCatalog.SpringState(zone.GetCell(x,y),owner) >= 0)
+                    if (GroveVillage.For(zone.ZoneID) != null && FloorPrint?.Clearing is { z:3, w:3 }
+                        && FlatPixelGroveVillageCatalog.SpringState(zone.GetCell(x,y),owner) >= 0)
                         return null; // Already dressed as the spring between roots.
                     if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;
                     if (inWater && UseSourceBowl)

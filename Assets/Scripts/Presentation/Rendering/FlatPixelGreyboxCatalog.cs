@@ -113,10 +113,16 @@ namespace CavesOfOoo.Rendering
         private FlatPixelIncidentalActorCatalog _incidentalActorArt;
         private FlatPixelStumpFaunaCatalog _stumpFaunaArt;
         private FlatPixelGrovelandsActorsCatalog _grovelandsActorsArt;
-        private FlatPixelEarfoldCatalog _earfold;
-        internal Tile EarfoldShade(Zone zone,int x,int y)
-            => _earfold != null && EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap)
-                ? _earfold.Shade(zone,x,y) : null;
+        readonly Dictionary<GroveVillage,FlatPixelGroveVillageCatalog> villages = new();
+        FlatPixelGroveVillageCatalog VillageArt(GroveVillage plan)
+        {
+            if (!villages.TryGetValue(plan,out var art)) villages.Add(plan, art = new FlatPixelGroveVillageCatalog(plan));
+            return art;
+        }
+
+        internal Tile VillageShade(Zone zone,int x,int y) =>
+            GroveVillage.Current(zone) is { } plan && villages.TryGetValue(plan,out var art)
+                ? art.Shade(zone,x,y) : null;
         private FlatPixelSharedStorageCatalog _sharedStorageArt;
         private FlatPixelSharedFurnitureCatalog _sharedFurnitureArt;
         private FlatPixelSharedSteamVentCatalog _sharedSteamVentArt;
@@ -1145,7 +1151,8 @@ namespace CavesOfOoo.Rendering
             internal readonly FlatPixelSettlementGroundCatalog SettlementGround;
             internal readonly FlatPixelBeatingMaterialsCatalog BeatingMaterials;
             internal readonly FlatPixelGrovelandsMaterialsCatalog GrovelandsMaterials;
-            internal readonly bool GroveStand, Earfold;
+            internal readonly bool GroveStand;
+            internal readonly GroveVillage Village;
             internal readonly FlatPixelOverwritMaterialsCatalog OverwritMaterials;
             internal readonly FlatPixelShallowCavesCatalog ShallowCaves;
             internal readonly FlatPixelLimestoneCavesCatalog LimestoneCaves;
@@ -1167,8 +1174,8 @@ namespace CavesOfOoo.Rendering
                 SettlementGround = catalog.SettlementGroundArtFor(zone);
                 BeatingMaterials = catalog.BeatingMaterialsArtFor(zone);
                 GrovelandsMaterials = catalog.GrovelandsMaterialsArtFor(zone);
-                Earfold = catalog._loadOptionalResources && GrovelandsMaterials != null &&
-                    FlatPixelEarfoldCatalog.Applies(zone);
+                Village = catalog._loadOptionalResources && GrovelandsMaterials != null
+                    ? GroveVillage.Current(zone) : null;
                 GroveStand = GrovelandsMaterials!=null && GrovelandsCompositionPlan.IsWildernessZone(zone.ZoneID)
                     && GroveSite.Read(zone).Current && !FlatPixelSharedVineWallCatalog.IsSupportedZone(zone)
                     && !LairStacks.IsCommittedSurface(WorldLocationContext.For(zone),zone,BiomeType.Grovelands);
@@ -1264,7 +1271,7 @@ namespace CavesOfOoo.Rendering
             if (paired && !local && !fallback.Remembered && owner?.BlueprintName == "Grass" &&
                 cell.Objects.Count == 1 && cell.Objects[0] == owner && cell.SpatialOwners == null &&
                 !owner.HasTag("PanRim") && !owner.HasPart<WalkingFootingPart>() &&
-                !(zone.ZoneID == EarfoldPlan.ZoneID && FlatPixelEarfoldCatalog.CrownAt(x,y)) &&
+                catalogs.Village?.Overhang(x,y) != true &&
                 zone.ZoneID != MarketLandingSite.ZoneID)
             {
                 if (zone.TileState.Get(x, y) is { IsEmpty: false })
@@ -1982,11 +1989,12 @@ namespace CavesOfOoo.Rendering
             Tile rackBehind = null;
             if (!fallback.Remembered && cell.IsVisible)
             {
-                if (paired ? catalogs.Earfold : _loadOptionalResources && grovelands != null &&
-                    FlatPixelEarfoldCatalog.Applies(zone))
+                var village = paired ? catalogs.Village :
+                    _loadOptionalResources && grovelands != null ? GroveVillage.Current(zone) : null;
+                if (village != null)
                 {
-                    var fold = _earfold ??= new FlatPixelEarfoldCatalog();
-                    if (grovelandsGround || grovelandsWater && EarfoldPlan.Mark(x,y)=='~')
+                    var fold = VillageArt(village);
+                    if (grovelandsGround || grovelandsWater && village.Mark(x,y)=='~')
                         rackBehind = fold.Floor(cell);
                     if (owner?.BlueprintName == "GroveSeep" && rackBehind)
                     {
@@ -1995,7 +2003,7 @@ namespace CavesOfOoo.Rendering
                         native = true;
                         rackBehind = null;
                     }
-                    else if (owner?.BlueprintName == "EarfoldFloor" && rackBehind)
+                    else if (owner?.BlueprintName == village.FloorID && rackBehind)
                     {
                         foreground = null;
                         kind = FlatPixelGreyboxKind.Ground;
@@ -2196,15 +2204,15 @@ namespace CavesOfOoo.Rendering
                 { sprite = storageTile.sprite; return sprite != null; }
                 return TryGetFallbackSubjectSprite(subject, x, y, out sprite, out tint);
             }
-            if (_loadOptionalResources && EarfoldPlan.IsResident(subject) &&
-                (_earfold ??= new FlatPixelEarfoldCatalog()).Actor(subject) is Tile foldPortrait)
+            if (_loadOptionalResources && GroveVillage.Home(subject) is { } home &&
+                VillageArt(home).Actor(subject) is Tile foldPortrait)
             { sprite = foldPortrait.sprite; return sprite != null; }
-            if (_loadOptionalResources && zone.ZoneID == EarfoldPlan.ZoneID &&
-                subject?.BlueprintName is "GroveSeep" or "EarfoldShelf" or "EarfoldFixture" or "EarfoldFloor" &&
-                EarfoldPlan.Built(zone) && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap) &&
+            if (_loadOptionalResources && GroveVillage.Current(zone) is { } site &&
+                (subject?.BlueprintName is "GroveSeep" or "EarfoldShelf" || subject?.BlueprintName == site.FixtureID ||
+                    subject?.BlueprintName == site.FloorID) &&
                 TryResolvePresentation(zone,x,y,out var part) && part.Owner == subject && !part.Remembered &&
                 (part.ForegroundTile ?? part.GroundDecorationTile) is { } piece &&
-                piece.sprite && piece.sprite.texture == _earfold?.Sheet)
+                piece.sprite && piece.sprite.texture == VillageArt(site).Sheet)
             { sprite = piece.sprite; return true; }
             if (FlatPixelGrovelandsActorsCatalog.HasKnownRole(subject))
             {
@@ -3243,8 +3251,8 @@ namespace CavesOfOoo.Rendering
             _sharedStorageArt?.Dispose();
             _sharedStorageArt = null;
             _grovelandsActorsArt?.Dispose();
-            _earfold?.Dispose();
-            _earfold = null;
+            foreach (var village in villages.Values) village.Dispose();
+            villages.Clear();
             _grovelandsActorsArt = null;
             _incidentalEquipmentArt?.Dispose();
             _incidentalEquipmentArt = null;

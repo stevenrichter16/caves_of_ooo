@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         private const float ContactShadowOpacity = .18f;
         private static readonly Vector3 ContactShadowOffset = new Vector3(1f / 16f, 2f / 16f, 0f);
 
-        /// <summary>Contact on disclosed raised terrain, steps, the Sill and Earfold.</summary>
+        /// <summary>Contact on disclosed raised terrain, steps, the Sill and forest villages.</summary>
         public bool FlatContactShadowEnabled
         {
             get => _flatContactShadowEnabled;
@@ -47,8 +47,7 @@ namespace CavesOfOoo.Rendering
             // creature still needs one final scale reset when it lands.
             bool bounding = view.IsMoving && view.Stride.Bounds;
             bool player = view.Entity?.BlueprintName == "Player" && view.Entity.HasTag("Player");
-            bool fold = _zone?.ZoneID == EarfoldPlan.ZoneID && (player || EarfoldPlan.IsResident(view.Entity))
-                && FlatPixelEarfoldCatalog.Applies(_zone);
+            bool fold = GroveVillage.Current(_zone) is { } village && (player || GroveVillage.Home(view.Entity) == village);
             if (!bounding && !player && !fold && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
@@ -95,7 +94,7 @@ namespace CavesOfOoo.Rendering
             for (int y = min.y; y <= max.y; y++)
                 for (int x = min.x; x <= max.x; x++)
                     if (!(fold
-                        ? FlatPixelEarfoldCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
+                        ? FlatPixelGroveVillageCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
                         : FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity))) return false;
             return true;
         }

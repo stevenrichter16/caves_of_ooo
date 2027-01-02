@@ -69,9 +69,10 @@ namespace CavesOfOoo.Tests
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,65,true);
+            if (id == LooseEndPlan.ZoneID) world.WorldMap.SetPOI(4,8,null); // pre-village field
             var z=world.GetZone(id);
             Assert.NotNull(z.UpperLayout,id);
-            Check(z,GrovelandsCompositionPlan.Create(id,65,Formation.CompostingField));
+            Check(z,GrovelandsCompositionPlan.Create(id,65,Formation.CompostingField,new GrovelandsAtlas(world.WorldMap)));
             if(id==Cross || id==Square)
             {
                 Assert.AreEqual(4,Feet(z).Length,id+" separate packing platform");

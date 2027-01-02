@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
         private FlatPixelActorMotionCatalog _flatMotionCatalog;
         private PeatWorksFigures _peatFigures;
         private OpenGarlandArt _garland;
-        private FlatPixelEarfoldCatalog.Bodies _earfoldBodies;
+        private readonly Dictionary<GroveVillage,FlatPixelGroveVillageCatalog.Bodies> villageBodies = new();
         private FlatPixelPatchbearerMotionCatalog _flatPatchbearerMotionCatalog;
         private Material _flatMaterial, _groveBodyMaterial;
         private bool _groveLit;
@@ -300,11 +300,11 @@ namespace CavesOfOoo.Rendering
                 }
                 return true;
             }
-            if (_zone?.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.IsResident(owner)
-                && FlatPixelEarfoldCatalog.Applies(_zone))
+            if (GroveVillage.Home(owner) is { } home && GroveVillage.Current(_zone) == home)
             {
-                _earfoldBodies ??= new FlatPixelEarfoldCatalog.Bodies();
-                asset = _earfoldBodies.For(owner);
+                if (!villageBodies.TryGetValue(home,out var bodies))
+                    villageBodies.Add(home,bodies = new FlatPixelGroveVillageCatalog.Bodies(home));
+                asset = bodies.For(owner);
                 return asset != null;
             }
             if (OpenGarlandArt.Member(owner))
@@ -660,7 +660,7 @@ namespace CavesOfOoo.Rendering
         {
             if (!view.Flat) return;
             // Hands, tools and the seated patron face their own stations.
-            if (EarfoldPlan.IsResident(view.Entity))
+            if (GroveVillage.Home(view.Entity) != null)
             {
                 if (view.Body.flipX) view.Body.flipX = false;
                 return;

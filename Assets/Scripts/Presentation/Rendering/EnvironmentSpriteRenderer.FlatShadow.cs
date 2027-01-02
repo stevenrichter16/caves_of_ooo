@@ -85,10 +85,10 @@ namespace CavesOfOoo.Rendering
             // This mask belongs to its receiving cell. The normal claim cleanup
             // clears it when a neighboring wall falls or leaves sight.
             Tile shade = null;
-            if (_flatWallShadowEnabled && zone.ZoneID == EarfoldPlan.ZoneID &&
+            if (_flatWallShadowEnabled && GroveVillage.For(zone.ZoneID) != null &&
                 flat.LocalGround && ground is ForestFloorTile && !flat.RepresentedMire &&
                 zone.GetCell(x,y) is { IsVisible:true, Explored:true })
-                shade = _flatPixelGreybox?.EarfoldShade(zone,x,y);
+                shade = _flatPixelGreybox?.VillageShade(zone,x,y);
             if (!shade && SurfaceReliefActive && !DrawingFlats)
                 shade = _peatWorks.CastShade(zone,x,y,flat,_flatWallShadowEnabled,_flatTreeContactShadowEnabled);
             if (shade)

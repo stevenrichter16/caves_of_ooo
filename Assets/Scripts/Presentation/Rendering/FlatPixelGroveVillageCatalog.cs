@@ -8,10 +8,9 @@ namespace CavesOfOoo.Rendering
     /// <summary>One borrowed sheet, lazily sliced at native resolution. A
     /// slice represents its own live owner only. The cast travels with the
     /// person. A floor survives a visitor, never its own removal.</summary>
-    internal sealed class FlatPixelEarfoldCatalog : IDisposable
+    internal sealed class FlatPixelGroveVillageCatalog : IDisposable
     {
-        internal const string Resource = "Sprites/Live16x24/earfold";
-        const string Cast = EarfoldPlan.Cast;
+        readonly GroveVillage plan;
         const int Columns = 32;
         readonly Texture2D atlas;
         readonly Tile[] tiles;
@@ -21,30 +20,30 @@ namespace CavesOfOoo.Rendering
         readonly int[,] floor = new int[Zone.Width, Zone.Height];
         readonly int[,] set = new int[Zone.Width, Zone.Height];
 
-        internal FlatPixelEarfoldCatalog()
+        internal FlatPixelGroveVillageCatalog(GroveVillage plan)
         {
-            // Keep packing in sync with Tools/Earfold. Only occupied parts
+            this.plan = plan;
+            // Keep packing in sync with Tools/Earfold and Tools/Towns. Only occupied parts
             // are packed. The drum and Dema both stand on independent boards.
-            int next = Cast.Length;
+            int next = plan.Cast.Length;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
-                char mark = EarfoldPlan.Mark(x,y);
-                if (EarfoldPlan.Floor(mark) != null || CrownAt(x,y)) floor[x,y] = next++;
-                if (mark == '#' || EarfoldPlan.Fixture(x,y) != null) set[x,y] = next++;
+                char mark = plan.Mark(x,y);
+                if (plan.Floor(mark) != null || plan.Overhang(x,y)) floor[x,y] = next++;
+                if (mark == '#' || plan.Fixture(x,y) != null) set[x,y] = next++;
             }
             springStart = next;
             next += 2;
             shadeStart = next;
             next += ShadeCount;
             tiles = new Tile[next];
-            var texture = Resources.Load<Texture2D>(Resource);
+            var texture = Resources.Load<Texture2D>(plan.Atlas);
             if (texture && texture.width == Columns * 16 && texture.height == ((next + Columns - 1) / Columns) * 24)
                 atlas = texture;
         }
 
-        internal static bool Applies(Zone zone) => EarfoldPlan.Built(zone)
-            && EarfoldPlan.Present(WorldLocationContext.For(zone)?.WorldMap);
+        internal static bool Applies(Zone zone) => GroveVillage.Current(zone) != null;
 
         // The long open turns in this village contain over a thousand such
         // cells. Identify only the current owner for the walk comparison.
@@ -65,20 +64,18 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
-        static int Likeness(Entity owner)
+        static int Likeness(Entity owner, GroveVillage plan)
         {
-            if (!EarfoldPlan.IsResident(owner) ||
+            if (GroveVillage.Home(owner) != plan ||
                 owner.GetPart<RenderPart>() is not { Visible:true, RenderString:"@" } r ||
                 r.ParentEntity != owner || r.VisualID != owner.BlueprintName ||
                 !string.IsNullOrEmpty(r.VisualVariant)) return -1;
-            for (int i = 0; i < Cast.Length; i++)
-                if (EarfoldPlan.Resident(Cast[i]) == owner.BlueprintName) return i;
-            return -1;
+            return plan.CastIndex(owner.BlueprintName);
         }
 
         internal Tile Actor(Entity owner)
         {
-            int i = Likeness(owner);
+            int i = Likeness(owner,plan);
             return i < 0 || CombatSystem.IsDeathHandled(owner) || owner.GetStatValue("Hitpoints",0) <= 0
                 ? null : Frame(i);
         }
@@ -88,13 +85,22 @@ namespace CavesOfOoo.Rendering
         // pass owns only the bottom-pivoted slices, never the shared sheet.
         internal sealed class Bodies : IDisposable
         {
-            readonly Texture2D sheet = Resources.Load<Texture2D>(Resource);
-            readonly EntityVisualAsset[] assets = new EntityVisualAsset[Cast.Length];
-            readonly Sprite[] poses = new Sprite[Cast.Length];
+            readonly GroveVillage plan;
+            readonly Texture2D sheet;
+            readonly EntityVisualAsset[] assets;
+            readonly Sprite[] poses;
+
+            internal Bodies(GroveVillage plan)
+            {
+                this.plan = plan;
+                sheet = Resources.Load<Texture2D>(plan.Atlas);
+                assets = new EntityVisualAsset[plan.Cast.Length];
+                poses = new Sprite[plan.Cast.Length];
+            }
 
             internal EntityVisualAsset For(Entity owner)
             {
-                int i = Likeness(owner);
+                int i = Likeness(owner,plan);
                 if (i < 0 || !sheet || sheet.width != Columns*16 || sheet.height < 24) return null;
                 if (assets[i] != null) return assets[i];
                 var frame = poses[i] = Sprite.Create(sheet,new Rect(16*i,sheet.height-24,16,24),
@@ -125,18 +131,16 @@ namespace CavesOfOoo.Rendering
             if (cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground } ||
                 zone.TileState.Get(x,y) is { IsEmpty:false }) return false;
             var top = cell.GetTopVisibleObject();
-            return top == actor || top?.BlueprintName is "Grass" or "EarfoldFloor";
+            return top == actor || top?.BlueprintName == "Grass" ||
+                top != null && top.BlueprintName == GroveVillage.For(zone.ZoneID)?.FloorID;
         }
-
-        internal static bool CrownAt(int x, int y) =>
-            EarfoldPlan.Mark(x,y) == '.' && EarfoldPlan.Mark(x,y+1) == '#';
 
         // Use the regional safety checks even if another actor stands on
         // the bowl. A mixed coating must show the ordinary hazard instead.
         internal static int SpringState(Cell cell, Entity source)
         {
             if (source?.BlueprintName != "GroveSeep" || !cell.IsVisible || !cell.Explored ||
-                cell.Level != WalkLevel.Ground || EarfoldPlan.Mark(cell.X,cell.Y) != '~' ||
+                cell.Level != WalkLevel.Ground || GroveVillage.For(cell.ParentZone?.ZoneID)?.Mark(cell.X,cell.Y) != '~' ||
                 !FlatPixelFallbackCatalog.CurrentOwner(cell.ParentZone,cell,source,out _)) return -1;
             int state = FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(
                 source,cell.ParentZone,cell,cell.X,cell.Y);
@@ -145,7 +149,7 @@ namespace CavesOfOoo.Rendering
 
         internal Tile Floor(Cell cell)
         {
-            if (EarfoldPlan.Mark(cell.X,cell.Y) == '~')
+            if (plan.Mark(cell.X,cell.Y) == '~')
             {
                 foreach (var item in cell.Objects)
                 {
@@ -158,11 +162,12 @@ namespace CavesOfOoo.Rendering
             if (index == 0 || !cell.IsVisible) return null;
             // A cap can rise behind a passing boot. Its highlighted rim
             // always stays on the solid cell and follows that cell's owner.
-            bool cap = CrownAt(cell.X,cell.Y);
+            bool cap = plan.Overhang(cell.X,cell.Y);
             Cell source = cap ? cell.ParentZone.GetCell(cell.X,cell.Y+1) : cell;
             if (!source.IsVisible || !source.Explored) return null;
             foreach (var e in source.Objects)
-                if (e.BlueprintName == (cap ? "EarfoldShelf" : "EarfoldFloor") &&
+                if (e.BlueprintName == (cap
+                    ? plan.Mark(source.X,source.Y) == '#' ? "EarfoldShelf" : plan.FixtureID : plan.FloorID) &&
                     e.GetPart<RenderPart>()?.Visible == true && cell.ParentZone.GetEntityCell(e) == source)
                     return Frame(index);
             return null;
@@ -174,13 +179,13 @@ namespace CavesOfOoo.Rendering
             resident = false;
             if (owner == null || !cell.IsVisible || cell.ParentZone.GetEntityCell(owner) != cell ||
                 owner.GetPart<RenderPart>()?.Visible != true) return false;
-            if (owner.BlueprintName is "EarfoldFixture" or "EarfoldShelf")
+            if (owner.BlueprintName == plan.FixtureID || owner.BlueprintName == "EarfoldShelf")
             {
                 int index = set[cell.X,cell.Y];
-                if (index != 0 && (EarfoldPlan.Mark(cell.X,cell.Y)=='#') == (owner.BlueprintName=="EarfoldShelf"))
+                if (index != 0 && (plan.Mark(cell.X,cell.Y)=='#') == (owner.BlueprintName=="EarfoldShelf"))
                     body = Frame(index);
             }
-            else if (EarfoldPlan.IsResident(owner))
+            else if (GroveVillage.Home(owner) == plan)
             {
                 resident = true;
                 body = Actor(owner);
@@ -198,24 +203,24 @@ namespace CavesOfOoo.Rendering
 
             int Weight(int u,int v)
             {
-                char mark = EarfoldPlan.Mark(u,v);
+                char mark = plan.Mark(u,v);
                 if (mark is '.' or ' ') return 0;
                 if (set[u,v] != 0)
                 {
-                    var expected = mark == '#' ? "EarfoldShelf" : "EarfoldFixture";
+                    var expected = mark == '#' ? "EarfoldShelf" : plan.FixtureID;
                     var caster = PeatWorksRelief.VisibleSource(zone,u,v,expected);
                     if (caster?.BlueprintName != expected) return 0;
-                    if (mark == '#' && EarfoldPlan.Mark(u+1,v) != '#' && EarfoldPlan.Mark(u+1,v-1) == '#')
+                    if (mark == '#' && plan.Mark(u+1,v) != '#' && plan.Mark(u+1,v-1) == '#')
                         return 3;
-                    return mark is '#' or 'a' or 'w' or 'h' or '-' or 't' ? 2 : 1;
+                    return plan.Tall(mark) ? 2 : 1;
                 }
                 // A seated or walking person does not take the furniture's
                 // shadow away. Woven rugs and mats stay flush with the moss.
-                if (mark is not ('O' or 'X' or 'n' or '=') || mark == '=' && v != 11) return 0;
+                if (plan != GroveVillage.Theatre || mark is not ('O' or 'X' or 'n' or '=') || mark == '=' && v != 11) return 0;
                 var cell = zone.GetCell(u,v);
                 if (!cell.IsVisible || !cell.Explored) return 0;
                 foreach (var e in cell.Objects)
-                    if (e.BlueprintName == "EarfoldFloor" &&
+                    if (e.BlueprintName == plan.FloorID &&
                         FlatPixelFallbackCatalog.CurrentOwner(zone,cell,e,out _)) return 1;
                 return 0;
             }
@@ -229,7 +234,7 @@ namespace CavesOfOoo.Rendering
             var art = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
             art.hideFlags = HideFlags.HideAndDontSave;
             var tile = tiles[index] = ScriptableObject.CreateInstance<Tile>();
-            tile.name = art.name = "Earfold " + index;
+            tile.name = art.name = plan.Profile + " " + index;
             tile.hideFlags = HideFlags.HideAndDontSave;
             tile.sprite = art;
             tile.flags = TileFlags.None;

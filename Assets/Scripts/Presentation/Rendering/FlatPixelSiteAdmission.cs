@@ -171,7 +171,7 @@ namespace CavesOfOoo.Rendering
             var (x, y, z) = lastPoint;
             // The authored village must not revoke an earlier save's camp
             // at this address. The live POI type below remains authoritative.
-            if (x < 0 || z != 0 || (!EarfoldPlan.At(x,y) && WorldMapAuthoring.PlaceAt(x,y).HasValue)) return false;
+            if (x < 0 || z != 0 || (!GroveVillage.At(x,y) && WorldMapAuthoring.PlaceAt(x,y).HasValue)) return false;
             var manager = WorldLocationContext.For(zone);
             if (manager?.CachedZones == null || !manager.CachedZones.TryGetValue(zone.ZoneID, out var current)
                 || !ReferenceEquals(current, zone)) return false;

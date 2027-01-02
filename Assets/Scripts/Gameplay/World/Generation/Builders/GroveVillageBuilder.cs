@@ -2,18 +2,23 @@ using CavesOfOoo.Data;
 
 namespace CavesOfOoo.Core
 {
-    /// <summary>One ground-level stage. The shelf and all the fittings are
+    /// <summary>Each structure has its own footprint. All the fittings are
     /// individual world owners. Removing one never uncovers a ghost barrier.</summary>
-    internal sealed class EarfoldBuilder : IZoneBuilder
+    internal sealed class GroveVillageBuilder : IZoneBuilder
     {
         readonly int seed;
-        public string Name => "Earfold";
+        readonly GroveVillage plan;
+        public string Name => plan.Profile;
         public int Priority => 1000;
-        public EarfoldBuilder(int seed) => this.seed = seed;
+        public GroveVillageBuilder(GroveVillage plan, int seed)
+        {
+            this.plan = plan;
+            this.seed = seed;
+        }
 
         public bool BuildZone(Zone zone, EntityFactory factory, System.Random rng)
         {
-            if (zone?.ZoneID != EarfoldPlan.ZoneID || zone.EntityCount != 0 || factory == null) return false;
+            if (zone?.ZoneID != plan.Id || zone.EntityCount != 0 || factory == null) return false;
             var wood = GrovelandsCompositionPlan.ForFloor(zone, seed);
             for (int y = 0; y < Zone.Height; y++)
             for (int x = 0; x < Zone.Width; x++)
@@ -21,15 +26,15 @@ namespace CavesOfOoo.Core
                 var ground = BuilderSpawn.TryPlace(zone, factory, "Grass", x, y);
                 if (ground == null) return false;
                 if (x == 0 && y == 0 || x == Zone.Width - 1 && y == Zone.Height - 1)
-                    ground.Properties[EarfoldPlan.FloorKey] = "1";
+                    ground.Properties[plan.FloorID] = "1";
 
-                char mark = EarfoldPlan.Mark(x, y);
+                char mark = plan.Mark(x, y);
                 if (mark != '.' || x == 40 && y == 12 || x < 2 || x >= Zone.Width - 2 || y < 2 || y >= Zone.Height - 2)
                     zone.GenReservedCells.Add((x, y));
 
                 if (mark == '.')
                 {
-                    if (EarfoldPlan.Plant(wood, x, y) && BuilderSpawn.TryPlace(zone, factory, "Tree", x, y) == null)
+                    if (plan.Plant(wood, x, y) && BuilderSpawn.TryPlace(zone, factory, "Tree", x, y) == null)
                         return false;
                     continue;
                 }
@@ -54,31 +59,33 @@ namespace CavesOfOoo.Core
                     continue;
                 }
 
-                string floor = EarfoldPlan.Floor(mark);
+                string floor = plan.Floor(mark);
                 if (floor != null)
                 {
-                    var furnishing = BuilderSpawn.TryPlace(zone, factory, "EarfoldFloor", x, y);
+                    var furnishing = BuilderSpawn.TryPlace(zone, factory, plan.FloorID, x, y);
                     if (furnishing == null) return false;
                     var render = furnishing.GetPart<RenderPart>();
                     render.DisplayName = floor;
-                    if (mark is 'm' or 'o') render.RenderString = "o";
-                    if (y == 11 && x is 35 or 42)
+                    if (plan == GroveVillage.Theatre && mark is 'm' or 'o') render.RenderString = "o";
+                    if (plan == GroveVillage.Theatre && y == 11 && x is 35 or 42)
                         furnishing.AddPart(new LightSourcePart { Radius = 3, LightColor = "&C", Intensity = 0.28f });
                 }
-                string item = EarfoldPlan.Fixture(x, y);
+                string item = plan.Fixture(x, y);
                 if (item != null)
                 {
-                    var prop = BuilderSpawn.TryPlace(zone, factory, "EarfoldFixture", x, y);
+                    var prop = BuilderSpawn.TryPlace(zone, factory, plan.FixtureID, x, y);
                     if (prop == null) return false;
                     var render = prop.GetPart<RenderPart>();
                     render.DisplayName = item;
                     if (mark == '*') { render.RenderString = "O"; render.ColorString = "&Y"; }
                     // A pair of gill tips on the crossbar, out of the cook's
                     // way. This is the awning's light and goes away with it.
-                    if (mark == 'a' && x == 60 && y == 19)
+                    if (plan.Lamp(x,y) != default)
                         prop.AddPart(new LightSourcePart { Radius = 3, LightColor = "&Y", Intensity = .36f });
                 }
             }
+
+            if (!plan.Finish(zone, factory)) return false;
 
             // Delay the cast until the entire set is installed. Nothing
             // random can occupy a seat, bed or the bare mat by the gill.
@@ -86,8 +93,8 @@ namespace CavesOfOoo.Core
             for (int y = 0; y < Zone.Height; y++)
             for (int x = 0; x < Zone.Width; x++)
             {
-                char key = EarfoldPlan.Mark(x, y);
-                string id = EarfoldPlan.Resident(key);
+                char key = plan.Mark(x, y);
+                string id = plan.Resident(key);
                 if (id == null) continue;
                 var home = zone.GetCell(x, y);
                 if (home.BlocksMovement() || home.HasObjectWithTag("Creature")
@@ -97,13 +104,13 @@ namespace CavesOfOoo.Core
                     || actor.HasPart<TraderPart>() || actor.HasPart<Storylets.QuestBeaconPart>()) return false;
                 actor.Properties["SettlementId"] = zone.ZoneID;
                 actor.Properties["ResidentId"] = id;
-                actor.GetPart<RenderPart>().VisualFacing = EarfoldPlan.Facing(key);
+                actor.GetPart<RenderPart>().VisualFacing = plan.Facing(key);
                 brain.Stay(x, y);
                 ++placed;
             }
-            return placed == 11;
+            return placed == plan.Cast.Length;
 
-            bool Free(int x, int y) => EarfoldPlan.Resident(EarfoldPlan.Mark(x, y)) == null &&
+            bool Free(int x, int y) => plan.Resident(plan.Mark(x, y)) == null &&
                 zone.GetCell(x, y) is Cell c && !c.BlocksMovement() && !c.HasObjectWithPart<LiquidPoolPart>();
         }
     }

@@ -13680,6 +13680,103 @@
       "Tags": [{"Key": "Faction", "Value": "OpenGarland"}]
     },
     {
+      "Name": "LooseEndFixture",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "fittings"}, {"Key": "RenderString", "Value": "+"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "2"}]},
+        {"Name": "Physics", "Params": [{"Key": "Solid", "Value": "true"}]}
+      ],
+      "Tags": [{"Key": "Solid", "Value": ""}]
+    },
+    {
+      "Name": "LooseEndFloor",
+      "Inherits": "Terrain",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "woven mat"}, {"Key": "RenderString", "Value": "="}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "1"}]}
+      ]
+    },
+    {
+      "Name": "GroveVillageResident",
+      "Inherits": "Creature",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "resident"}, {"Key": "RenderString", "Value": "@"}, {"Key": "ColorString", "Value": "&y"}, {"Key": "RenderLayer", "Value": "10"}]},
+        {"Name": "Armor", "Params": [{"Key": "AV", "Value": "1"}, {"Key": "DV", "Value": "1"}]},
+        {"Name": "Brain", "Params": [{"Key": "SightRadius", "Value": "8"}, {"Key": "Wanders", "Value": "false"}, {"Key": "WandersRandomly", "Value": "false"}, {"Key": "Passive", "Value": "true"}, {"Key": "Staying", "Value": "true"}]}
+      ],
+      "Tags": [{"Key": "GroveVillageResident", "Value": ""}, {"Key": "Faction", "Value": "Villagers"}, {"Key": "Tier", "Value": "1"}],
+      "Stats": [{"Name": "Hitpoints", "Value": 20, "Min": 0, "Max": 20}, {"Name": "Strength", "Value": 14}, {"Name": "Ego", "Value": 12}, {"Name": "Level", "Value": 2}, {"Name": "XPValue", "Value": 9}]
+    },
+    {
+      "Name": "LooseEndEska",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Eska"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "LooseEndEska"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndWeaver",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "shuttle weaver"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "LooseEndWeaver"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndOutfitter",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "outfitter"}, {"Key": "ColorString", "Value": "&c"}, {"Key": "VisualID", "Value": "LooseEndOutfitter"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndCopyist",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "pattern copyist"}, {"Key": "ColorString", "Value": "&b"}, {"Key": "VisualID", "Value": "LooseEndCopyist"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndApprentice",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "colourist’s apprentice"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "LooseEndApprentice"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndCarter",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "barrow hand"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "LooseEndCarter"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndWinder",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "winder"}, {"Key": "ColorString", "Value": "&c"}, {"Key": "VisualID", "Value": "LooseEndWinder"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndNima",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Nima"}, {"Key": "ColorString", "Value": "&b"}, {"Key": "VisualID", "Value": "LooseEndNima"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndWrapper",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "lamp wrapper"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "LooseEndWrapper"}]}
+      ]
+    },
+    {
+      "Name": "LooseEndWarden",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "rack warden"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "VisualID", "Value": "LooseEndWarden"}]}
+      ]
+    },
+    {
       "Name": "EarfoldShelf",
       "Inherits": "FruitingBody",
       "Parts": [

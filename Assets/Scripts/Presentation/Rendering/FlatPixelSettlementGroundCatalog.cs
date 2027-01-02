@@ -125,7 +125,7 @@ namespace CavesOfOoo.Rendering
             if (x < 0 || z != 0) return false;
             var place = WorldMapAuthoring.PlaceAt(x, y);
             // Earfold keeps the Grovelands floor, even underneath its seats.
-            if (!place.HasValue || place.Value.Name == "Sill" || EarfoldPlan.At(x,y)) return false;
+            if (!place.HasValue || place.Value.Name == "Sill" || GroveVillage.At(x,y)) return false;
             // Morrowfast (2026-10-31, rank 1): its painted scene is a legacy presenter that flat mode hides,
             // so its authored land is ours while that scene is installed; the roles are the runtime's own.
             if (place.Value.Name == "Morrowfast" && !MorrowfastSceneRuntime.IsActive(zone)) return false;

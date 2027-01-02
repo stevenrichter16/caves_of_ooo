@@ -29,7 +29,7 @@ namespace CavesOfOoo.Rendering
                 int x = cell.X, y = cell.Y;
                 visible = cell.IsVisible;
                 explored = cell.Explored;
-                if (village && visible && explored && FlatPixelEarfoldCatalog.SoleGrass(cell, out owner))
+                if (village && visible && explored && FlatPixelGroveVillageCatalog.SoleGrass(cell, out owner))
                     dynamicTint = false;
                 else
                 {
@@ -119,7 +119,7 @@ namespace CavesOfOoo.Rendering
                 // Publish the new light to the other layers even on a wait.
                 _dirtyCells.Add(EncodeCellKey(next.X, next.Y));
             }
-            bool village = FlatPixelEarfoldCatalog.Applies(CurrentZone);
+            bool village = FlatPixelGroveVillageCatalog.Applies(CurrentZone);
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {

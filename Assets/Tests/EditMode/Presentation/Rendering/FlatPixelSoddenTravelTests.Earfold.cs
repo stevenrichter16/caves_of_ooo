@@ -24,15 +24,29 @@ namespace CavesOfOoo.Tests
         public void EarfoldEveryOwnerHasOneNativeImageAndAllElevenLookLikeThemselves()
         {
             LoadFold();
+            CheckVillageFrame(GroveVillage.Theatre, 648, 600, 0xd97dd73au);
+        }
+
+        [Test]
+        public void LooseEndEveryPanelAndLikenessHasAnIndependentOwner()
+        {
+            zone = manager.GetZone(LooseEndPlan.ZoneID);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            CheckVillageFrame(GroveVillage.Weavers, 528, 425, 0xf872e6e8u);
+        }
+
+        void CheckVillageFrame(GroveVillage site, int height, int expected, uint footprint)
+        {
             var pass = new FlatPixelGreyboxCatalog.PaintArt(world,zone);
-            var atlas = Resources.Load<Texture2D>(FlatPixelEarfoldCatalog.Resource);
+            var atlas = Resources.Load<Texture2D>(site.Atlas);
             Assert.True(atlas);
             Assert.AreEqual(512,atlas.width);
-            Assert.AreEqual(648,atlas.height);
+            Assert.AreEqual(height,atlas.height);
             Assert.AreEqual(1,atlas.mipmapCount);
             Assert.AreEqual(FilterMode.Point,atlas.filterMode);
             Assert.False(pass.GroveStand);
-            Assert.True(pass.Earfold);
+            Assert.AreSame(site,pass.Village);
             var frames = new HashSet<Rect>();
             void Part(Tile tile, string where)
             {
@@ -48,9 +62,9 @@ namespace CavesOfOoo.Tests
             for (int y=0; y<Zone.Height; ++y)
             for (int x=0; x<Zone.Width; ++x)
             {
-                char mark = EarfoldPlan.Mark(x,y);
+                char mark = site.Mark(x,y);
                 plan = unchecked((plan^mark)*16777619u);
-                bool cap = FlatPixelEarfoldCatalog.CrownAt(x,y);
+                bool cap = site.Overhang(x,y);
                 if (mark == '.' && !cap) continue;
                 string where = $"{mark} at {x},{y}";
                 Assert.True(world.TryResolvePresentation(zone,x,y,out var single),where);
@@ -59,19 +73,24 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(single.GroundDecorationTile,together.GroundDecorationTile,where);
                 Assert.AreSame(single.GroundTile,together.GroundTile,where);
                 Assert.True(single.LocalGround,where);
-                if (cap || EarfoldPlan.Floor(mark)!=null) Part(single.GroundDecorationTile,where);
-                if (EarfoldPlan.Resident(mark)!=null)
+                if (cap || site.Floor(mark)!=null) Part(single.GroundDecorationTile,where);
+                if (site.Resident(mark)!=null)
                 {
                     Part(single.ForegroundTile,where);
                     Assert.True(world.TryGetPresentationSubjectSprite(zone,single.Owner,x,y,out var face,out _),where);
                     Assert.AreSame(single.ForegroundTile.sprite,face,where);
                     count++;
                 }
-                else if (mark is '#' or '~' || EarfoldPlan.Fixture(x,y)!=null) Part(single.ForegroundTile,where);
+                else if (mark is '#' or '~' || site.Fixture(x,y)!=null)
+                {
+                    if (mark=='~' && frames.Contains(single.ForegroundTile.sprite.rect))
+                        Assert.AreSame(atlas,single.ForegroundTile.sprite.texture,where);
+                    else Part(single.ForegroundTile,where);
+                }
             }
-            Assert.AreEqual(11,count);
-            Assert.AreEqual(600,frames.Count);
-            Assert.AreEqual(0xd97dd73au,plan,"Update the sheet and footprint together with Tools/Earfold.");
+            Assert.AreEqual(site.Cast.Length,count);
+            Assert.AreEqual(expected,frames.Count);
+            Assert.AreEqual(footprint,plan,"Update the sheet and footprint together.");
         }
 
         [Test]
@@ -81,13 +100,13 @@ namespace CavesOfOoo.Tests
             var cell = zone.GetCell(8,19);
             var seep = cell.Objects.Single(e=>e.BlueprintName=="GroveSeep");
             var water = seep.GetPart<LiquidPoolPart>();
-            Assert.AreEqual(0,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.AreEqual(0,FlatPixelGroveVillageCatalog.SpringState(cell,seep));
             using var paint = new Paint(world,zone);
             paint.Step();
             var fresh = paint.At(8,19);
             var root = paint.At(7,19);
             Assert.True(fresh && root && fresh != root);
-            var atlas = Resources.Load<Texture2D>(FlatPixelEarfoldCatalog.Resource);
+            var atlas = Resources.Load<Texture2D>(GroveVillage.Theatre.Atlas);
             Assert.AreSame(atlas,fresh.sprite.texture);
             Assert.True(world.TryGetPresentationSubjectSprite(zone,seep,8,19,out var seen,out _));
             Assert.AreSame(fresh.sprite,seen);
@@ -100,7 +119,7 @@ namespace CavesOfOoo.Tests
             paint.Dirty(8,19); paint.Step();
             var dry = paint.DecorationAt(8,19);
             Assert.True(dry && dry != fresh);
-            Assert.AreEqual(1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.AreEqual(1,FlatPixelGroveVillageCatalog.SpringState(cell,seep));
             Assert.True(zone.MoveEntity(visitor,46,14));
             paint.Dirty(46,14); paint.Dirty(8,19); paint.Step();
             Assert.AreSame(dry,paint.At(8,19));
@@ -109,14 +128,14 @@ namespace CavesOfOoo.Tests
             cell.IsVisible = false;
             paint.Dirty(8,19); paint.Step();
             Assert.AreNotSame(dry,paint.At(8,19));
-            Assert.AreEqual(-1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.AreEqual(-1,FlatPixelGroveVillageCatalog.SpringState(cell,seep));
             cell.IsVisible = true;
             water.Volume = 9;
             paint.Dirty(8,19); paint.Step();
             Assert.AreSame(fresh,paint.At(8,19));
             water.LiquidId = "acid";
             paint.Dirty(8,19); paint.Step();
-            Assert.AreEqual(-1,FlatPixelEarfoldCatalog.SpringState(cell,seep));
+            Assert.AreEqual(-1,FlatPixelGroveVillageCatalog.SpringState(cell,seep));
             Assert.AreNotSame(fresh,paint.At(8,19));
             Assert.False(paint.DecorationAt(8,19));
             Assert.True(zone.RemoveEntity(seep));
@@ -274,7 +293,7 @@ namespace CavesOfOoo.Tests
             var moss=zone.GetCell(75,10);
             var cast=Shade(75,10);
             Assert.True(paint.GroundAt(75,10) is ForestFloorTile,"The receiver is live moss");
-            Assert.True(world.EarfoldShade(zone,75,10),"A projection reaches the southeast square");
+            Assert.True(world.VillageShade(zone,75,10),"A projection reaches the southeast square");
             Assert.True(cast && cast.sprite,"The receiver was actually shaded");
             Assert.AreSame(paint.At(74,9).sprite.texture,cast.sprite.texture);
             Assert.True(Shade(37,12),"Under the step");
@@ -372,26 +391,26 @@ namespace CavesOfOoo.Tests
             for (int x=0; x<Zone.Width; ++x)
             {
                 var square = zone.GetCell(x, y);
-                if (!FlatPixelEarfoldCatalog.SoleGrass(square, out var owner)) continue;
+                if (!FlatPixelGroveVillageCatalog.SoleGrass(square, out var owner)) continue;
                 Assert.AreSame(FlatPixelGreyboxCatalog.VisibleOwner(zone, square), owner);
                 plain++;
             }
             Assert.Greater(plain, 1000);
             var cell = zone.GetCell(40, 12);
-            Assert.True(FlatPixelEarfoldCatalog.SoleGrass(cell, out var grass));
+            Assert.True(FlatPixelGroveVillageCatalog.SoleGrass(cell, out var grass));
             var ink = grass.GetPart<RenderPart>();
             ink.Visible = false;
-            Assert.True(FlatPixelEarfoldCatalog.SoleGrass(cell, out var hidden));
+            Assert.True(FlatPixelGroveVillageCatalog.SoleGrass(cell, out var hidden));
             Assert.Null(hidden);
             ink.Visible = true;
             var physics = grass.GetPart<PhysicsPart>();
             physics.Takeable = true;
-            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(cell, out _));
+            Assert.False(FlatPixelGroveVillageCatalog.SoleGrass(cell, out _));
             physics.Takeable = false;
             grass.AddPart(new DamageFlashPart());
-            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(cell, out _));
-            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(zone.GetCell(37,10), out _));
-            Assert.False(FlatPixelEarfoldCatalog.SoleGrass(zone.GetCell(8,19), out _));
+            Assert.False(FlatPixelGroveVillageCatalog.SoleGrass(cell, out _));
+            Assert.False(FlatPixelGroveVillageCatalog.SoleGrass(zone.GetCell(37,10), out _));
+            Assert.False(FlatPixelGroveVillageCatalog.SoleGrass(zone.GetCell(8,19), out _));
         }
 
         [Test]

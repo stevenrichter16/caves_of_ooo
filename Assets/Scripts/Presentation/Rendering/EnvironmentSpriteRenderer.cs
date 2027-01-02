@@ -427,7 +427,7 @@ namespace CavesOfOoo.Rendering
                 // The back of a living shelf can occupy a bare grass cell.
                 // Always resolve its current source, including after a cut.
                 if (_groveStep && _reuseSurfaceLayers &&
-                    (_paintArt.GroveStand || _paintArt.Earfold && !FlatPixelEarfoldCatalog.CrownAt(x,y)) &&
+                    (_paintArt.GroveStand || _paintArt.Village != null && !_paintArt.Village.Overhang(x,y)) &&
                     receipt.Zone==zone && receipt.Cell==cell && receipt.AuthoredBed && !receipt.WaterBed &&
                     _paintArt.GrovelandsMaterials.TryBareNeighbor(zone,cell,receipt.Owner,out flat)) return true;
             }
@@ -602,9 +602,9 @@ namespace CavesOfOoo.Rendering
         // Require an installed, unchanged village, including its live fog.
         // An old Fruiting Wall at this same address is a different floor.
         internal bool RelightsFold(Zone zone, int step) =>
-            zone?.ZoneID == EarfoldPlan.ZoneID && _peatWorks is { FoldPage:true } &&
+            GroveVillage.For(zone?.ZoneID) != null && _peatWorks is { FoldPage:true } &&
             _peatWorks.Step != step && !PeatWorksPalette.PolishedGrove &&
-            TracksGrove(zone) && FlatPixelEarfoldCatalog.Applies(zone);
+            TracksGrove(zone) && FlatPixelGroveVillageCatalog.Applies(zone);
 
         internal void SetFoldLight(Zone zone, int step, HashSet<int> dirty)
         {
@@ -1550,7 +1550,7 @@ namespace CavesOfOoo.Rendering
             _activeFog = null;
             _activeRock = RenderingEnabled && FlatPixelGreyboxEnabled ? CaveArt(zone,true) : null;
             bool fold = RenderingEnabled && FlatPixelGreyboxEnabled && !PeatWorksPalette.PolishedGrove
-                && FlatPixelEarfoldCatalog.Applies(zone);
+                && FlatPixelGroveVillageCatalog.Applies(zone);
             if (!fold) _peatWorks?.LeaveFold();
             if (RenderingEnabled && FlatPixelGreyboxEnabled && PeatWorksRelief.Supports(zone))
             {
@@ -1832,7 +1832,7 @@ namespace CavesOfOoo.Rendering
                     bool actorAccepted = !flat.Remembered && front != null
                         && (flat.NativeForeground && (FlatPixelActorMotionCatalog.IsPortableActor(flat.Owner)
                             || FlatPixelPatchbearerMotionCatalog.IsLocalActor(zone, flat.Owner)
-                            || zone.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.IsResident(flat.Owner))
+                            || GroveVillage.For(zone.ZoneID) is { } home && GroveVillage.Home(flat.Owner) == home)
                             || OpenGarlandArt.Member(flat.Owner)
                             || PeatWorksFigures.IsOilStrainer(flat.Owner) || PeatWorksFigures.IsMarketWorker(flat.Owner)
                             || SurfaceReliefActive && PeatWorksFigures.LocalBody(zone,flat.Owner)!=0)

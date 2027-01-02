@@ -75,7 +75,7 @@ namespace CavesOfOoo.Core
             var result=new HashSet<string>(StringComparer.Ordinal);
             for(int x=0;x<20;x++)for(int y=0;y<20;y++)
                 if(WorldMapAuthoring.BiomeAt(x,y)==BiomeType.Grovelands
-                    && (!WorldMapAuthoring.PlaceAt(x,y).HasValue || EarfoldPlan.At(x,y))
+                    && (!WorldMapAuthoring.PlaceAt(x,y).HasValue || GroveVillage.At(x,y))
                     && !SinkholeSites.IsMouth(x,y) && WorldMap.ToZoneID(x,y)!=OverworldZoneManager.WovenDollZoneID)
                     result.Add(WorldMap.ToZoneID(x,y));
             return result;

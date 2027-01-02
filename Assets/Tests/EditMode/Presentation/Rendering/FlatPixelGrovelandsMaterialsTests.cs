@@ -167,11 +167,13 @@ namespace CavesOfOoo.Tests
         }
         [TestCase(Formation.Grove, "Overworld.4.7.0", "GroveSeep")]
         [TestCase(Formation.CompostingField, "Overworld.4.8.0", "CompostRow")]
+        [TestCase(Formation.CompostingField, "Overworld.6.2.0", "CompostRow")]
         [TestCase(Formation.FruitingWall, "Overworld.5.7.0", "FruitingBody")]
         [TestCase(Formation.TendrilFen, "Overworld.0.8.0", "FruitingBody")]
         public void FourNaturalFormationGraphsSupplyOwnersWithoutForcingAPlan(Formation formation, string id, string signature)
         {
             manager = OverworldZoneManager.CreateDetached(content.Factory, 65, true); var point = WorldMap.FromZoneID(id);
+            if (id == LooseEndPlan.ZoneID) manager.WorldMap.SetPOI(4,8,null); // pre-village field
             Assert.True(GrovelandsCompositionPlan.IsWildernessZone(id)); Assert.AreEqual(BiomeType.Grovelands, manager.WorldMap.GetBiome(point.x, point.y));
             Assert.IsNull(manager.WorldMap.GetPOI(point.x, point.y)); Assert.AreEqual(formation, FormationSelector.For(BiomeType.Grovelands, id));
             zone = manager.GetZone(id); manager.SetActiveZone(zone); Reveal(zone); Assert.True(Supported(zone));

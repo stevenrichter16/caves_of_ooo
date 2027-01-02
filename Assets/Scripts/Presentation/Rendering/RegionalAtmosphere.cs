@@ -231,9 +231,8 @@ namespace CavesOfOoo.Rendering
             Detail kind = owner.BlueprintName switch
             {
                 "Reeds" when region == BiomeType.Sodden => Detail.ReedGlow,
-                "GroveSeep" when EarfoldPlan.Built(current) &&
-                    EarfoldPlan.Present(WorldLocationContext.For(current)?.WorldMap) &&
-                    Flowing(owner,"water") && FlatPixelEarfoldCatalog.SpringState(cell,owner) == 0 => Detail.Rill,
+                "GroveSeep" when GroveVillage.Current(current) != null &&
+                    Flowing(owner,"water") && FlatPixelGroveVillageCatalog.SpringState(cell,owner) == 0 => Detail.Rill,
                 "MirePool" when region == BiomeType.Sodden && Flowing(owner, "bog-mire") => Detail.Bubbles,
                 "PeatBog" when region == BiomeType.Sodden && Flowing(owner, "water") => Detail.Bubbles,
                 "SprayPool" when region == BiomeType.Stump && Flowing(owner, "water") => Detail.Spray,

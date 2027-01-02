@@ -162,26 +162,27 @@ namespace CavesOfOoo.Rendering
             _ => default
         };
 
-        void LightEarfold()
+        void LightVillage(GroveVillage plan)
         {
             var lamps = current.GetReadOnlyEntitiesWithPart<LightSourcePart>();
             for (int i=0; i<lamps.Count; i++)
             {
                 Entity e = lamps[i];
                 bool root = e.BlueprintName == "EarfoldShelf";
-                bool awning = e.BlueprintName == "EarfoldFixture";
-                if (!root && !awning && e.BlueprintName != "EarfoldFloor") continue;
+                bool awning = e.BlueprintName == plan.FixtureID;
+                if (!root && !awning && (plan != GroveVillage.Theatre || e.BlueprintName != plan.FloorID)) continue;
                 var c = current.GetEntityCell(e);
                 if (c == null || c.Level != WalkLevel.Ground || !c.IsVisible || !c.Explored ||
                     exposure[(Zone.Height-1-c.Y)*Zone.Width+c.X].a == 0 ||
                     !FlatPixelFallbackCatalog.CurrentOwner(current,c,e,out _) ||
                     e.GetPart<LightSourcePart>() is not { Enabled:true, Radius:>0, Intensity:>0 } lamp ||
                     lamp.ParentEntity != e || !float.IsFinite(lamp.Intensity)) continue;
-                Vector2Int tip = FoldTip(c.X,c.Y);
+                var mount = plan.Lamp(c.X,c.Y);
+                Vector2Int tip = plan == GroveVillage.Theatre ? FoldTip(c.X,c.Y) : new Vector2Int(mount.x,mount.y);
                 if (tip == default) continue;
                 if (root || awning)
                 {
-                    if (EarfoldPlan.Mark(c.X,c.Y) != (awning ? 'a' : '#') ||
+                    if (plan.Mark(c.X,c.Y) != (awning ? 'a' : '#') ||
                         !PeatWorksRelief.WarmLamp(current,e,out _) ||
                         PeatWorksRelief.VisibleSource(current,c.X,c.Y) != e) continue;
                     int x = c.X*W+tip.x, y = c.Y*H+tip.y;
@@ -201,8 +202,7 @@ namespace CavesOfOoo.Rendering
                 ProjectColumnLight(column.cell, column.lamp, column.seed);
             ConnectMycelium();
             columns.Clear();
-            if (current.ZoneID == EarfoldPlan.ZoneID && EarfoldPlan.Built(current) &&
-                EarfoldPlan.Present(WorldLocationContext.For(current)?.WorldMap)) LightEarfold();
+            if (GroveVillage.Current(current) is { } plan) LightVillage(plan);
             bool changed = false;
             for (int i = 0; i < exposure.Length; i++)
             {

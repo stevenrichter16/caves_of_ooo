@@ -71,9 +71,9 @@ namespace CavesOfOoo.Core
                     POIType.Village, place.Name, place.Faction,
                     WorldMapAuthoring.TierAt(place.X, place.Y),
                     profile: place.Profile));
-                // The fold is already inside Cinderhold's three-cell exclusion.
-                // Giving it a second radius would move unrelated camps and lairs.
-                if (!EarfoldPlan.At(place.X, place.Y))
+                // These villages are inside existing three-cell exclusions.
+                // Giving each a second radius would move unrelated camps and lairs.
+                if (!GroveVillage.At(place.X, place.Y))
                     placed.Add((place.X, place.Y));
             }
 

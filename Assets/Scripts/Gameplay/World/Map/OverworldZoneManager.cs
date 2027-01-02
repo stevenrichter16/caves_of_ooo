@@ -1064,9 +1064,9 @@ namespace CavesOfOoo.Core
         private ZoneGenerationPipeline CreateVillagePipeline(BiomeType biome, PointOfInterest poi, string zoneID)
         {
             var pipeline = new ZoneGenerationPipeline();
-            if (biome == BiomeType.Grovelands && EarfoldPlan.Matches(zoneID, poi))
+            if (biome == BiomeType.Grovelands && GroveVillage.For(zoneID) is { } village && village.Matches(poi))
             {
-                pipeline.AddBuilder(new EarfoldBuilder(WorldSeed));
+                pipeline.AddBuilder(new GroveVillageBuilder(village, WorldSeed));
                 return pipeline;
             }
             if (zoneID == MorrowfastSceneRuntime.ZoneID && poi.Profile == "Morrowfast")
@@ -1411,7 +1411,7 @@ namespace CavesOfOoo.Core
             && !CinderholdCompositionPlan.IsSupportedZone(zoneID)
             && !SoddenDistrict.Retain(zoneID)
             && !RetainMorrowfast(zoneID)
-            && !(zoneID == EarfoldPlan.ZoneID && EarfoldPlan.Present(WorldMap))
+            && !GroveVillage.Occupied(WorldMap,zoneID)
             && Wayhouse?.Retain(this,zoneID)!=true && Exploration?.Retain(this,zoneID)!=true
             && !CurationIntakePart.Retain(this,zoneID) && !RepairCultivationSite.Retain(this,zoneID)
             && !BiomeCropPlacement.Retain(this,zoneID) && !SecondExplorationSites.Retain(this,zoneID)
@@ -1694,7 +1694,7 @@ namespace CavesOfOoo.Core
             SettlementManager.GetOrCreateSettlement(zoneID, poi);
             // Regenerating a silent settlement on a population tick would
             // resurrect residents and undo changes to the living wall.
-            if (EarfoldPlan.Matches(zoneID, poi) && EarfoldPlan.Present(WorldMap))
+            if (GroveVillage.Occupied(WorldMap,zoneID))
                 return;
             // Authored owners, finite stock and house state must survive visits.
             if (zoneID == MorrowfastSceneRuntime.ZoneID && poi.Profile == "Morrowfast")

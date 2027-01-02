@@ -1,0 +1,34 @@
+# Towns at walking scale
+
+At normal zoom find the gold hood, an open step, the nearest person and the way through. A traveler should remember the town by its shape and how people work here. Keep quiet ground between groups. Test the same view in darkness and with names hidden.
+
+Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 intake views at ticks 3010 and 9010 and the separate survey use the Earfold branch at 77103fe43. Keep the full-size working captures and disposable harness in the private verification area. Reproduce captures from the player positions in each site record. Preserve old settlements, stock, discoveries, quests, personal saves and the design branch. The two new sites use the [Fieldbook](../../DesignLab/Earfold/Grovelands/Fieldbook.md) as physical direction only. No services or speech. Each next feature branch continues from the previous remote tip.
+
+| Place | Surface | Scope | Review |
+| --- | --- | --- | --- |
+| [Earfold](../Earfold/README.md) | 7.5 | New physical settlement | Verified on feature/earfold-village |
+| Loose End | 4.8 | New physical settlement | Building |
+| Broadstep | 1.7 | New physical settlement | Baseline captured |
+| Morrowfast | 3.6 | Existing owners | Baseline captured |
+| Sill | 10.10 | Existing owners | Baseline captured |
+| Gantry | 7.8 | Existing owners | Baseline captured |
+| Tine | 13.7 | Existing owners | Baseline captured |
+| Cinderhold | 6.6 | Existing owners | Baseline captured |
+| Posy | 5.9 | Existing owners | Baseline captured |
+| Marrowstye | 12.12 | Existing owners | Baseline captured |
+| Quillhold | 14.9 | Existing owners | Baseline captured |
+| Tally | 10.14 | Existing owners | Baseline captured |
+| Wellmeet | 8.16 | Existing owners | Baseline captured |
+| the First Tent | 5.17 | Existing owners | Baseline captured |
+| the Salt-Vault | 15.15 | Existing owners | Baseline captured |
+| Sumphold | 15.6 | Existing owners | Baseline captured |
+| the Drowned Ledger | 17.5 | Existing owners | Baseline captured |
+| Slip | 16.11 | Existing owners | Baseline captured |
+| the Last Counter | 18.18 | Existing owners | Baseline captured |
+| the Quiet's Door | 16.1 | Existing owners | Baseline captured |
+
+Intake is the game's authored surface village registry, plus the two requested fieldbook sites. Drawshore and Throughbole remain proposals. A verified candidate still awaits the player's judgment.
+
+### Loose End
+
+Branch feature/loose-end-village. Four east-west russet seams, four homes and four sets of racks. The cart crosses the seams. Keep them flush, give the weavers room to work in shadow, reserve the bright thread for the ends. Only the hung cloth should move in the breeze. Compare the open centre and both work areas. Check the inherited field on a pre-village map. Replay on a second seed.

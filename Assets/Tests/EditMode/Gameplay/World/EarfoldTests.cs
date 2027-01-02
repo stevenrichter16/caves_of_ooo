@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
+using static CavesOfOoo.Tests.VillageChecks;
 using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Data;
@@ -12,7 +12,6 @@ namespace CavesOfOoo.Tests
     public class EarfoldTests
     {
         const string Site = "Overworld.7.5.0";
-        static readonly (int x, int y)[] Steps = { (1,0), (-1,0), (0,-1), (0,1) };
         static readonly (string id, int x, int y)[] Cast =
         {
             ("Dema",37,10), ("Pell",26,17), ("Orrel",26,13), ("Ilt",49,4),
@@ -23,7 +22,7 @@ namespace CavesOfOoo.Tests
         sealed class Probe : OverworldZoneManager
         {
             internal Probe(EntityFactory factory) : base(factory, 65, activate:false) {}
-            internal bool Selected(string id) => GetPipelineForZone(id).Builders.Any(b => b is EarfoldBuilder);
+            internal bool Selected(string id) => GetPipelineForZone(id).Builders.Any(b => b is GroveVillageBuilder && b.Name == EarfoldPlan.Profile);
         }
 
         [Test]
@@ -89,6 +88,13 @@ namespace CavesOfOoo.Tests
             var old = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
             old.WorldMap.SetPOI(7,5,null);
             var fresh = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            // Compare releases immediately before and after Earfold. Neither
+            // one yet contained the later villages in the same forest.
+            foreach (var later in GroveVillage.InOrder.Skip(1))
+            {
+                old.WorldMap.SetPOI(later.X,later.Y,null);
+                fresh.WorldMap.SetPOI(later.X,later.Y,null);
+            }
             var before = BiomeCropPlan.SurfaceSites(old);
             var after = BiomeCropPlan.SurfaceSites(fresh);
             Assert.AreEqual(planted,before.Any(p=>p.ZoneID==Site));
@@ -98,30 +104,6 @@ namespace CavesOfOoo.Tests
                 Assert.True(after.Any(p=>p.Key==site.Key),site.Key);
             Assert.True(BiomeCropPlan.IsOrdinaryCave(old,"Overworld.7.5.1"));
             Assert.False(BiomeCropPlan.IsOrdinaryCave(fresh,"Overworld.7.5.1"));
-        }
-
-        static bool Dry(Zone z, int x, int y) => z.GetCell(x,y) is Cell c &&
-            !c.BlocksMovement() && !c.HasObjectWithPart<LiquidPoolPart>();
-
-        static HashSet<(int,int)> Walk(Zone z, (int,int) start, int radius=0)
-        {
-            bool Fits(int x,int y)
-            {
-                for (int i=x-radius;i<=x+radius;i++)
-                for (int j=y-radius;j<=y+radius;j++)
-                    if (!Dry(z,i,j)) return false;
-                return true;
-            }
-            Assert.True(Fits(start.Item1,start.Item2));
-            var reached = new HashSet<(int,int)> { start };
-            var queue = new List<(int,int)> { start };
-            for (int i=0;i<queue.Count;i++)
-            {
-                var (x,y) = queue[i];
-                foreach (var (dx,dy) in Steps)
-                    if (Fits(x+dx,y+dy) && reached.Add((x+dx,y+dy))) queue.Add((x+dx,y+dy));
-            }
-            return reached;
         }
 
         [TestCase(65)]
@@ -232,17 +214,6 @@ namespace CavesOfOoo.Tests
             Assert.True(EarfoldPlan.Present(loaded.WorldMap));
             var saved = loaded.GetZone(Site);
             Inspect(saved,saved.GetAllEntities().Single(e=>e.HasTag("Player")));
-        }
-
-        static OverworldZoneManager RoundTrip(OverworldZoneManager world, Entity player, EntityFactory factory)
-        {
-            var turns = new TurnManager();
-            turns.AddEntity(player);
-            var state = GameSessionState.Capture("earfold-test","Earfold",world,turns,player);
-            using var stream = new MemoryStream();
-            state.Save(new SaveWriter(stream));
-            stream.Position = 0;
-            return GameSessionState.Load(new SaveReader(stream,factory)).ZoneManager;
         }
 
         [Test]

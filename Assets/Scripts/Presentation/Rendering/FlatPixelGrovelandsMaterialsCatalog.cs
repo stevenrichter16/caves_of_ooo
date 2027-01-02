@@ -110,7 +110,7 @@ namespace CavesOfOoo.Rendering
                 || map.POIs.GetLength(0) != WorldMap.Width || map.POIs.GetLength(1) != WorldMap.Height) return false;
             if (map.GetBiome(point.x, point.y) != BiomeType.Grovelands) return false;
             var poi = map.GetPOI(point.x, point.y);
-            if (EarfoldPlan.Matches(zone.ZoneID, poi)) return EarfoldPlan.Built(zone);
+            if (GroveVillage.For(zone.ZoneID) is { } village && village.Matches(poi)) return village.Built(zone);
             if (zone.ZoneID == OverworldZoneManager.WovenDollZoneID)
                 // There is a ground owner on every cell. A partial preview or
                 // a lone column must not qualify. Picking up the doll is safe.
@@ -254,7 +254,8 @@ namespace CavesOfOoo.Rendering
                 else if (FlatPixelSpreadEnvironmentCatalog.IsEligibleFixture(owner)) fixture = true;
                 else if (FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner)) { } // a lit hearth stands on the real ground
                 else if (steps != null && StairFrame(owner) >= 0) { } // actors can cover a stair without losing the floor
-                else if (owner.BlueprintName is "EarfoldFloor" or "EarfoldShelf" && EarfoldPlan.Built(zone)) { }
+                else if (GroveVillage.For(zone.ZoneID) is { } site &&
+                    (owner.BlueprintName == site.FloorID || owner.BlueprintName == "EarfoldShelf") && site.Built(zone)) { }
                 else if (CompetingGround(owner, zone, cell, x, y)) return false;
             }
             // Represent actual Grass, never Water: live hazard/disclosure marks
