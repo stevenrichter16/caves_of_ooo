@@ -18,6 +18,17 @@ namespace CavesOfOoo.Rendering
                     Start(XPostLamp+i,24145);
                     TallLamp(i);
                 }
+                for(int i=0;i<3;i++)
+                {
+                    Start(XBlaze+i,24153);
+                    FireStones(i+1);
+                    Rect(4,12,8,4,Glaze(3,1));Span(4,15,7,Glaze(3,5));
+                    Stroke(6,13,9-i,6,0xbb3c13,3);
+                    Stroke(9,14,10+i,9,0xe45210,2);
+                    Stroke(6,12,4+i,9,0xfd8e26,2);
+                    Rect(6,10,4,5,0xffba32);Rect(7,12,2,3,0xffefa5);
+                    Dot(7+i,5,0xffce6d);Dot(4,12,0xf98416);Span(8,10,2,0xffdb59);
+                }
                 for(int i=0;i<2;i++)
                 {
                     Start(XWater+i,24162);
@@ -128,9 +139,15 @@ namespace CavesOfOoo.Rendering
                     Span(4,12,8,LeafBlue(4));Span(5,13,6,LeafBlue(6));
                     Span(6,12,3,LeafBlue(8));Dot(11,11,LeafBlue(7));
                 }
-                Rect(11,4,3,10,wood[1]);Rect(11,5,1,6,wood[5]);
-                Span(6,5,7,wood[2]);Span(6,4,7,wood[4]);Dot(7,6,Glaze(0,5));
-                Rect(6,6,1,5,Glaze(2,4));
+                Rect(11,2,4,12,Ink);Rect(12,3,2,10,wood[3]);
+                Rect(12,3,1,8,wood[6]);
+                Rect(3,2,11,4,Ink);Span(4,4,10,wood[3]);Span(4,3,9,wood[6]);
+                Dot(7,5,Glaze(0,5));Rect(6,5,1,6,Glaze(2,6));
+                if(full)
+                {
+                    Span(7,12,5,dusk?0x469da1:0x47bcad);
+                    Span(8,12,2,dusk?0x70cec5:0x91fbde);
+                }
             }
         }
     }

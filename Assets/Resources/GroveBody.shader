@@ -86,6 +86,8 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                         body.rgb=body.rgb*(.91+.105*hit-.14*occluded)+tint*hit*(.028+.098*rim);
                         if(_GroveRoom.w==6)
                             body.rgb+=half3(1,.62,.21)*LampOnPage(at)*(.038+.14*rim)*(1-.60*occluded);
+                        else if(_GroveRoom.w==7)
+                            body.rgb+=half3(1,.45,.13)*FireOnCloth(at,_Seconds)*(.092+.23*rim)*(1-.60*occluded);
                     }
                     return body;
                 }

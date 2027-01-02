@@ -10,10 +10,10 @@ namespace CavesOfOoo.Rendering
         // changes the ground after generation. No collision is inferred.
         internal const int XPasture=0, XTrack=32, XCross=48, XCourt=64,
             XFold=80, XSide=176, XPost=208,
-            XStall=240, XDown=252,
+            XStall=240, XBlaze=244, XDown=252,
             XCrate=TDraw+3, XPostLamp=296, XWater=300,
             XBottle=302, XStone=303, XCot=304,
-            XRunner=320,
+            XRunner=320, XRut=448,
             XRing=512, XCount=27*15, XRoad=XRing+XCount,
             XTallySize=((XRoad+XCount+Columns-1)/Columns)*Columns;
 
@@ -44,7 +44,17 @@ namespace CavesOfOoo.Rendering
                 {
                     int local=TallySoil(x,y);
                     if(local>=XRing)return local+XCount;
-                    return (y is >=11 and <=16 ? XCross:XTrack)+joins;
+                    bool eastWest=y is >=11 and <=16;
+                    int n=TownGrain(x,y);
+                    return joins switch
+                    {
+                        15=>XRut+(eastWest?16:0)+(n&15),
+                        7=>XRut+32+(n&7),
+                        13=>XRut+40+(n&7),
+                        14=>XRut+48+(n&7),
+                        11=>XRut+56+(n&7),
+                        _=>(eastWest?XCross:XTrack)+joins
+                    };
                 }
                 bool cloth=terrain==SeenTerrain.GuestWall;
                 if(!cloth && terrain!=SeenTerrain.StoneFloor)return -1;

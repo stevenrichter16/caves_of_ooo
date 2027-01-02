@@ -13,8 +13,8 @@ namespace CavesOfOoo.Rendering
                 5=>0x41464b,6=>0x5a5856,7=>0x7c7064,_=>0x998567
             }:i switch
             {
-                0=>0x292925,1=>0x393022,2=>0x484024,3=>0x514728,4=>0x61522b,
-                5=>0x78632b,6=>0x93803a,7=>0xb6984a,_=>0xd9bc61
+                0=>0x292925,1=>0x393022,2=>0x464322,3=>0x515124,4=>0x676329,
+                5=>0x837533,6=>0xa08f40,7=>0xc7a847,_=>0xd9bc61
             };
 
             int Tread(int i)=>dusk?i switch
@@ -42,6 +42,12 @@ namespace CavesOfOoo.Rendering
                     ExchangeRoad(true,i);
                     Start(XCourt+i,21220+i);
                     ExchangeFloor(i/4);
+                }
+                for(int k=0;k<64;k++)
+                {
+                    Start(XRut+k,23520+k);
+                    int edge=k<32?15:k<40?7:k<48?13:k<56?14:11;
+                    ExchangeRoad(k is >=16 and <=31 or >=48,edge);
                 }
                 TallyDial();
                 CanvasQuarter();
@@ -81,11 +87,11 @@ namespace CavesOfOoo.Rendering
             void ExchangeRoad(bool acrossRoad,int joins)
             {
                 Rect(0,0,W,H,Tread(4));
-                for(int i=0;i<15;i++)
+                for(int i=0;i<12;i++)
                 {
                     int u=N(19)-4,v=N(25)-1;
-                    int w=acrossRoad?4+N(6):2+N(2);
-                    int tint=Tread(i%3==0?3:5);
+                    int w=acrossRoad?3+N(4):1+N(2);
+                    int tint=Tread(i%5==0?3:i%4==2?5:4);
                     Span(u,v,w,tint);Span(u+1,v+1,w-2,tint);
                     if(!acrossRoad)Rect(u+1,v-3,1,6,tint);
                 }
@@ -103,7 +109,8 @@ namespace CavesOfOoo.Rendering
                         if(t<7)Dot(x,y,Tread(bank+(t<2?3:2)));
                         if(bank==0 && t<2)Dot(x,y,Straw(3));
                     }
-                    else if(bank==4 && N(3)!=0)Dot(x,y,Tread(3));
+                    else if(bank==4 && N(4)==0)Dot(x,y,Tread(3));
+                    else if(bank==6 && N(4)==0)Dot(x,y,Tread(5));
                 }
             }
 
@@ -138,20 +145,30 @@ namespace CavesOfOoo.Rendering
                             int r=c.r,g=c.g,b=c.b;
                             int a=Math.Abs(y-height/2),q=Math.Abs(x-width/2);
                             int d=Math.Max(q,a);
-                            // At the well rim, the hood must read against a
-                            // still patch of dark stone. Polish wears away
-                            // quickest directly underfoot.
+                            // The stone is rubbed smooth where people stand.
+                            // Stop the upright well above the gold hood.
                             int value=93;
-                            if(d<23)value=68+d;
+                            int socket=q*q*4+a*a*7;
+                            if(socket<4400 || q<21 && a<53 && y<height/2)
+                            {
+                                int mix=socket<3200?95:socket<4400?76:
+                                    Math.Min(91,Math.Min(53-a,21-q)*11);
+                                r+=((46-r)*mix)/100;
+                                g+=((43-g)*mix)/100;
+                                b+=((57-b)*mix)/100;
+                                if(socket is >=3180 and <3540){r=94;g=79;b=60;}
+                            }
                             if(road)
                             {
-                                int groove=Math.Min(Math.Abs(q-11),Math.Abs(a-28));
-                                int abrasion=(groove<2?40:groove<5?23:8);
-                                if(y>212 && y<229 || y>265 && y<279)abrasion+=19;
-                                if(d>148)abrasion+=(d-148)/3;
-                                if(d<64)abrasion/=2;
+                                int groove=Math.Min(Math.Abs(Math.Abs(x-222)-9),Math.Abs(Math.Abs(y-219)-12));
+                                int wear=Math.Min(Math.Abs(x-222),Math.Abs(y-219));
+                                int abrasion=groove<2?56:groove<5?31:9;
+                                if(wear<20)abrasion+=18;
+                                if(y>265 && y<279)abrasion+=24;
+                                if(d>147)abrasion+=(d-147)/2;
+                                if(d<64)abrasion/=3;
                                 int dirt=abrasion+N(6);
-                                if(dirt>=62 || N(100)<dirt/9)continue;
+                                if(dirt>=67 || N(100)<dirt/9)continue;
                                 r+=((162-r)*dirt)/100;
                                 g+=((118-g)*dirt)/100;
                                 b+=((76-b)*dirt)/100;
@@ -172,7 +189,7 @@ namespace CavesOfOoo.Rendering
                 for(int i=0;i<10;i++)
                 {
                     int u=N(21)-4,v=N(24),w=N(5)+2;
-                    int tone=Tread(i%4==2?1:dye==3?2:3);
+                    int tone=Tread(i%4==2?2:dye==3?3:i%3==0?3:2);
                     Span(u,v,w,tone);
                     if(i<5)Span(u+2,v-1,w-1,tone);
                 }

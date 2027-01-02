@@ -44,7 +44,7 @@ namespace CavesOfOoo.Rendering
 
         void BindRoof(Material receiver)
         {
-            if(townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
+            if(townLight && current.ZoneID is QuillholdCompositionPlan.ZoneID or TallyCompositionPlan.ZoneID)
                 receiver.SetVector(WritingLight, writingLight);
             var floor = vegetation ? vegetation.GroveFloor : null;
             receiver.SetTexture(GroveRoof, floor?.Roof);

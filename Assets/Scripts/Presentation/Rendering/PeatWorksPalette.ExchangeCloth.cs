@@ -84,7 +84,7 @@ namespace CavesOfOoo.Rendering
                         if(edge<1 || edge==2 || edge==8)thread=1;
                         else if(edge==1 || edge==3 || edge==7)
                         {
-                            thread=role==0?5:4;tint=0;
+                            thread=4;tint=0;
                         }
                         else if(edge<7)
                         {
@@ -98,13 +98,42 @@ namespace CavesOfOoo.Rendering
                             if(a%3==1)tint=3;
                             if(b==10 || b==12)thread=2;
                         }
+                        else if(role==1)
+                        {
+                            // Dark indigo sleeping mat. A pale half moon
+                            // catches one corner of the circular weave.
+                            int dx=x-width/2,dy=y-height/2;
+                            int radius=dx*dx+dy*dy;
+                            if(radius<770)
+                            {
+                                thread=2;
+                                if(radius>654 && radius<733){tint=3;thread=4;}
+                                if(radius>517 && radius<593){tint=0;thread=4;}
+                                if(radius<303 && (dx-6)*(dx-6)+(dy+3)*(dy+3)>205)
+                                {tint=2;thread=5;}
+                            }
+                            else if(Math.Abs(dx)%18==3 && Math.Abs(dy)%16==3)
+                            {tint=2;thread=4;}
+                        }
+                        else if(role==2)
+                        {
+                            // Registry cloth. Two staggered sets of marks
+                            // along the long edges with a gap for the clerk.
+                            int dx=Math.Abs(x-width/2),dy=Math.Abs(y-height/2);
+                            int tally=(dx+dy/2)%19;
+                            if(dy>8 && (tally==2 || tally==5 || tally==8 || tally==11))
+                            {tint=2;thread=4;}
+                            if(dy==7){tint=0;thread=4;}
+                            if(dx>50 && dx+dy<64){tint=1;thread=3;}
+                            if(dx+2*dy==11 || dx+2*dy==15){tint=0;thread=5;}
+                        }
                         else
                         {
-                            int repeat=role==0?38:role==1?24:18;
+                            const int repeat=38;
                             int diag=Math.Abs((Math.Abs(x-width/2)+repeat/2)%repeat-repeat/2);
                             int k=diag+Math.Abs(y-height/2);
                             if(k==repeat/2 || k==repeat/2-2 || k==6 || k==1)
-                            {thread=role==0?5:4;tint=0;}
+                            {thread=3;tint=0;}
                             else if(k<5){thread=3;tint=3;}
                             else if(k==repeat/2+2)thread=2;
                         }
@@ -151,7 +180,8 @@ namespace CavesOfOoo.Rendering
                         if(scallop%3==0)Dot(x,b-3,Glaze(2,5));
                     }
                     Span(x,3,1,Glaze(fly,2));
-                    int flutter=beat==0?0:((beat==1?1:-1)*(18-Math.Abs(t-39))>11?1:0);
+                    int pulse=beat==1?37:beat==2?42:-40;
+                    int flutter=Math.Abs(t-pulse)<6?1:0;
                     int roll=t<16?h:10+Math.Min(2,(t-16)/5);
                     int hem=roll+flutter;
                     for(int y=4;y<=hem;y++)

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
             var cell=zone.GetCell(x,y);
             if(!FlatPixelFallbackCatalog.CurrentOwner(zone,cell,q,out var face))return null;
             if(q.BlueprintName=="Campfire" && FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(q))
-                return Art.THob+(q.GetPart<ThermalPart>().IsAflame && !q.GetPart<FuelPart>().IsExhausted?1:0);
+                return BeatingRelief.LiveCampfire(q)?Art.XBlaze:Art.THob;
             if(q.BlueprintName=="StairsDown" && QuayProp(zone,q)==Art.Descent)return Art.XDown;
             if(!TownFixture(zone,q,cell,out _))return null;
             switch(q.BlueprintName)

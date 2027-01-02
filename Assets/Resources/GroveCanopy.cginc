@@ -41,6 +41,14 @@ half LampOnPage(float2 p)
     return falloff*falloff;
 }
 
+half FireOnCloth(float2 p,float phase)
+{
+    float2 r=(p-_WritingLight.xy)*float2(.021,.025);
+    half radius=dot(r,r);
+    half heat=saturate(1-radius);
+    return heat*heat*(.59+.41*smoothstep(.017,.18,radius))*(.93+.045*sin(6*phase)+.024*sin(17*phase));
+}
+
 half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;

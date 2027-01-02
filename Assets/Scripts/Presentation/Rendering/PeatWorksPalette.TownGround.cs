@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
             {
                 if(i==THob+1){speed=6;return 3;}
                 if(i==XPostLamp){speed=4;return 3;}
+                if(i==XBlaze){speed=6;return 3;}
                 if(i>=XFold && i<XSide && (i-XFold)%3==0)return 3;
                 return 1;
             }
