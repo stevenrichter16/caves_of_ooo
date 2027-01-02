@@ -161,6 +161,32 @@ namespace CavesOfOoo.Tests
             }
         }
 
+        [Test] public void ReflectionsStopAtTheLastVisibleTimber()
+        {
+            using var p=new Paint(world,zone);
+            p.Step();
+            var pos=Paint.Position(29,5);
+            var d=p.Decoration;
+            var mirrored=d.GetTile<Tile>(pos);
+            Assert.True(TownTile(mirrored));
+            int slot=(Zone.Height-6)*Zone.Width+29;
+            var board=zone.GetCell(30,5);
+            board.IsVisible=false;
+            p.Dirty(30,5);p.Step();
+            Assert.AreNotSame(mirrored,d.GetTile<Tile>(pos));
+            Assert.True(p.Environment.ShowsWater(zone,slot));
+            board.IsVisible=true;
+            p.Dirty(30,5);p.Step();
+            Assert.AreSame(mirrored,d.GetTile<Tile>(pos));
+            Assert.True(zone.RemoveEntity(board.GetTopVisibleObject()));
+            p.Dirty(30,5);p.Step();
+            Assert.AreNotSame(mirrored,d.GetTile<Tile>(pos));
+            var after=d.GetTile<Tile>(pos);
+            p.Renderer.MarkDirty("after the board leaves");p.Step();
+            Assert.AreSame(after,d.GetTile<Tile>(pos));
+            Assert.True(p.Environment.ShowsWater(zone,slot));
+        }
+
         [Test] public void WaterTracksARealVisiblePool()
         {
             using var p=new Paint(world,zone);

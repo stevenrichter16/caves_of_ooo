@@ -11,7 +11,8 @@ namespace CavesOfOoo.Rendering
             LWall=160, LPlank=176, LReed=208, LRoom=216, LMat=232,
             LCatch=336, LPapers=347, LWeave=356, LLintel=363,
             LBush=369, LWillow=373, LHull=377, LWing=379, LDraw=383,
-            LTrap=385, LCoin=388, LTablet=389, LPitch=390, LCross=422, LTie=454, LFoot=458, LKeel=466;
+            LTrap=385, LCoin=388, LTablet=389, LPitch=390, LCross=422, LTie=454, LFoot=458, LKeel=466,
+            LChestnut=468, LTow=484, LWash=496;
 
         internal static int TineSilt(int x,int y)
         {
@@ -24,7 +25,7 @@ namespace CavesOfOoo.Rendering
         }
 
         internal static int TineRoad(int x,int y,int mask)
-            => LTrack+16*(TownGrain(x,y)&1)+mask;
+            => mask==5 ? LTow+TownGrain(x,y)%12 : LTrack+16*(TownGrain(x,y)&1)+mask;
 
         internal static int TineWater(int x,int y,int mask)
         {
@@ -90,6 +91,9 @@ namespace CavesOfOoo.Rendering
                         Start(LPitch+i+16*j,4560+i+16*j); Slipway(i,j,true);
                         Start(LCross+i+16*j,4891+i+16*j); CrossPlanks(i,j);
                     }
+                    Start(LChestnut+i,4911+i); CrossPlanks(i,i&1,true);
+                    if(i<12){Start(LTow+i,4948+i); LakeEarth(i&7); ShoreTrace(i);}
+                    Start(LWash+i,4985+i/4); PileReflection(i/4,i&3);
                     Start(LRoom+i,4588+i); StrandFlags(i/4,i%4);
                     Start(LWall+i,4622+i); ShoreBrick(i);
                     if(i<9)
@@ -197,6 +201,28 @@ namespace CavesOfOoo.Rendering
                     int u=N(12)+1,h=9+N(7);
                     Span(u,h,3,Strand(7));Dot(u+3,h+1,Strand(6));
                     Dot(u-1,h+2,Strand(4));Dot(u+5,h+2,Strand(6));
+                }
+            }
+
+            void ShoreTrace(int n)
+            {
+                // A hand-cart load gets dragged a little sideways. Return
+                // to the track centre at the two joins without a hard seam.
+                int bend=n%5-2;
+                for(int v=0;v<24;v++)
+                {
+                    int u=8+bend*Math.Min(6,Math.Min(v,23-v))/6;
+                    int w=3+N(3);
+                    Span(u-w-1,v,w*2+2,Strand(3));
+                    Span(u-w,v,w*2,Strand(4));
+                    int cut=n%4==1 && v>=8 && v<16 ? 2:0;
+                    Span(u-2+N(2),v,4+N(2)-cut,Strand(5));
+                }
+                for(int k=0;k<2+n%5;k++)
+                {
+                    int x=N(5)+5,y=2+N(20);
+                    Span(x,y,2,Strand(4));
+                    Dot(x,y-1,Strand(n>=9?7:6));
                 }
             }
 

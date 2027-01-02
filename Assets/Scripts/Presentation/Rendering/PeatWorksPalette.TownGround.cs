@@ -16,7 +16,7 @@ namespace CavesOfOoo.Rendering
             speed=2.3f;
             if(style==TownStyle.Tine)
             {
-                if(i>=LCurrent && i<LCurrent+96 && (i-LCurrent)%4==0){speed=2.8f;return 4;}
+                if((i>=LCurrent && i<LCurrent+96 || i>=LWash && i<LWash+16) && i%4==0){speed=2.8f;return 4;}
                 if(i==THob+1){speed=6;return 3;}
                 return 1;
             }

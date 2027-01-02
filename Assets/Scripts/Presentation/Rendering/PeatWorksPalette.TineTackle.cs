@@ -54,14 +54,41 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
-            void CrossPlanks(int mask,int variant)
+            void PileReflection(int side,int phase)
+            {
+                // A broken dark reflection. Confine the ink to the water
+                // cell touching the visible board. It has no separate owner.
+                bool along=side==1 || side==3;
+                for(int y=0;y<24;y++)
+                {
+                    int band=(phase+y/3+N(4))%4;
+                    if(along)
+                    {
+                        int reach=(side==1?5:3)+band;
+                        int start=side==1?0:16-reach;
+                        Span(start,y,reach,Fresh(0),(byte)(89+N(64)));
+                        if(band==1 || band==2)
+                        {
+                            int v=side==1?1:13;
+                            Span(v,y,2,wood[1],144);
+                            if(N(6)==0)Span(side==1?5:7,y,3,Fresh(5),144);
+                        }
+                        continue;
+                    }
+                    int d=side==0?23-y:y;
+                    if(d<5+band)Span(N(2),y,16,Fresh(0),(byte)(160-d*12));
+                    if(d<11 && band==0)Span(N(15),y,5,Fresh(4),115);
+                }
+            }
+
+            void CrossPlanks(int mask,int variant,bool tar=false)
             {
                 Rect(0,0,16,24,wood[1]);
                 for(int i=0;i<2;i++)
                 {
                     int x=8*i;
-                    Rect(x,0,7,24,wood[3]);Rect(x,0,1,24,wood[4]);
-                    Rect(x+3,3+N(12),1,7,wood[2]);Rect(x+5,N(18),1,5,wood[4]);
+                    Rect(x,0,7,24,wood[tar?2:3]);Rect(x,0,1,24,wood[tar?3:4]);
+                    Rect(x+3,3+N(12),1,7,wood[tar?1:2]);Rect(x+5,N(18),1,5,wood[tar?3:4]);
                     if((mask&1)==0 || (mask&4)==0)Span(x,7+N(14),7,wood[1]);
                 }
                 for(int n=0;n<2;n++)
@@ -265,16 +292,19 @@ namespace CavesOfOoo.Rendering
                 }
                 for(int y=2;y<=19;y++)
                 {
-                    int half=n==1 ? Math.Min(6,Math.Min(y-1,21-y)) : Math.Min(7,Math.Min(y,21-y)*2);
-                    Span(8-half,y,half*2+1,wood[0]);
-                    Span(9-half,y,half*2-1,wood[1]);
-                    if(y%4==2)
+                    int half=n==1 ? Math.Min(6,Math.Min((y+1)*3/5,21-y)) :
+                        (int)Math.Sqrt(Math.Max(1,48-(11-y)*(11-y)/2));
+                    int x=6+(y-2)/5;
+                    Span(x-half,y,half*2+1,wood[0]);
+                    Span(x+1-half,y,half*2-1,wood[1]);
+                    Dot(x,y,wood[2]);
+                    if(y is 7 or 14)
                     {
-                        Span(8-half,y,2*half,wood[3]);Span(9-half,y,3,wood[4]);
+                        Span(x-half,y,2*half,wood[3]);Span(x-half+1,y,3,wood[4]);
                     }
-                    Dot(8-half,y,wood[4]);Dot(7+half,y,wood[5]);
+                    Dot(x-half,y,wood[4]);Dot(x+1-half,y,wood[2]);Dot(x+half-1,y,wood[5]);
                 }
-                Span(5,19,7,wood[0]);Span(6,18,5,wood[5]);
+                Span(7,19,6,wood[0]);Span(7,18,6,wood[5]);Dot(8,18,Granite(6));
                 if(n==1)
                 {
                     Stroke(8,0,1,6,Granite(5));

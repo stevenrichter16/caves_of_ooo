@@ -175,7 +175,8 @@ namespace CavesOfOoo.Rendering
                 bool across=lakeside.FormationName=="EasternCove";
                 bool second=across ? y>=Zone.Height/2 : x>=Zone.Width/2;
                 int basePart=across?Art.LCross:second?Art.LPitch:Art.LPlank;
-                var part=town.Get(basePart+16*(Art.TownGrain(x,y)&1)+mask);
+                var part=town.Get(across && second ? Art.LChestnut+mask :
+                    basePart+16*(Art.TownGrain(x,y)&1)+mask);
                 seen=SeenTerrain.Duckboard;
                 if(covered)detail=part;
                 if(boardFace)front=part;
@@ -213,7 +214,13 @@ namespace CavesOfOoo.Rendering
                 {
                     bool left=lakeside.ObjectAt(x-1,y+1)!="Duckboard";
                     bool right=lakeside.ObjectAt(x+1,y+1)!="Duckboard";
-                    if(left!=right)detail=town.Get(Art.LTie+(left?0:1)+(x>=Zone.Width/2?2:0));
+                    detail=town.Get(left!=right?Art.LTie+(left?0:1)+(x>=Zone.Width/2?2:0):Art.LWash);
+                }
+                else if(!front && q?.BlueprintName=="WaterPuddle" && seen==SeenTerrain.Canal)
+                {
+                    int side=RealSlip(zone,x-1,y)?1:RealSlip(zone,x+1,y)?3:
+                        RealSlip(zone,x,y-1)?2:RealSlip(zone,x,y+1)?0:-1;
+                    if(side>=0)detail=town.Get(Art.LWash+4*side);
                 }
             }
 
