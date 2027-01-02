@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = GarlanderBody-Watch+1;
+        internal const int ResidentCount = CureSplitBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,19 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==MarrowstyeCompositionPlan.ZoneID)
+                {
+                    if(owner.BlueprintName=="FilerClerk" && render.ColorString=="&C" &&
+                        render.RenderString=="@")return ClerkSealBody;
+                    if(owner.BlueprintName is "CurationIntakeFiler" or "CurationJuniorIndexer" or "CurationHalfSet" &&
+                        CurationYard3DLibrary.ResolveModel(zone,owner)!=null)
+                        return owner.BlueprintName switch
+                        {
+                            "CurationIntakeFiler"=>KeeperOfSaltBody,
+                            "CurationJuniorIndexer"=>CounterfoilBody,
+                            _=>CureSplitBody
+                        };
+                }
                 if(zone.ZoneID=="Overworld.5.9.0" && render.RenderString=="@")
                 {
                     // The hermit and the baker own different marks and retain
@@ -441,6 +454,7 @@ namespace CavesOfOoo.Rendering
                 MeasureBody=>MeasureArt, FoundryHandBody=>FoundryHandArt, SlagCapBody=>SlagCapArt,
                 PointSmithBody=>PointSmithArt,
                 CalyxBody=>CalyxArt, PlumeBody=>PlumeArt, PaletteBody=>PaletteArt, GarlanderBody=>GarlanderArt,
+                KeeperOfSaltBody=>KeeperOfSaltArt, CounterfoilBody=>CounterfoilArt, ClerkSealBody=>ClerkSealArt, CureSplitBody=>CureSplitArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -545,6 +559,10 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(KeeperOfSaltBody-Watch+1,"CurationIntakeFiler");
+            Build(CounterfoilBody-Watch+1,"CurationJuniorIndexer");
+            Build(ClerkSealBody-Watch+1,"FilerClerk");
+            Build(CureSplitBody-Watch+1,"CurationHalfSet");
             Build(CalyxBody-Watch+1,"Elder");
             Build(PlumeBody-Watch+1,"Scribe");
             Build(PaletteBody-Watch+1,"Merchant");

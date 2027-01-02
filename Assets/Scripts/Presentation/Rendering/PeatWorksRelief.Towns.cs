@@ -37,6 +37,16 @@ namespace CavesOfOoo.Rendering
                     map.GetBiome(5,9)==BiomeType.Spread && map.GetPOI(5,9) is { Faction:"BowerFolk" } posy && string.IsNullOrEmpty(posy.Profile)
                     ?TownStyle.Posy:TownStyle.None;
             }
+            if(zone?.ZoneID==MarrowstyeCompositionPlan.ZoneID)
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
+                var context=WorldLocationContext.For(zone);
+                var map=context.WorldMap;
+                return context.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(12,12)==BiomeType.Spread && map.GetPOI(12,12)?.Name=="Marrowstye" &&
+                    AreaCompositionScope.IsMarrowstyeSite(map.GetPOI(12,12)) && !LairStacks.HasSavedColumn(context,zone.ZoneID)
+                    ?TownStyle.Marrowstye:TownStyle.None;
+            }
             if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
@@ -69,6 +79,7 @@ namespace CavesOfOoo.Rendering
             if(site==TownStyle.Cinderhold)PrepareIronTown(zone);
             else foundry=null;
 
+            if(site==TownStyle.Marrowstye)town.SetIntake(WorldLocationContext.For(zone).WorldSeed);
             town?.SetLight(Step);
         }
 
@@ -78,6 +89,7 @@ namespace CavesOfOoo.Rendering
             {
                 var q=VisibleSource(zone,u,v);
                 if(q?.BlueprintName!=name || q.GetPart<PhysicsPart>()?.Solid!=true)return false;
+                if(name=="SandstoneWall")return PlainForm(q,"#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(q,u,v)>=0;
                 if(name is "StoneWall" or "VineWall")return FlatPixelSillEnvelopeCatalog.ForegroundFrame(q)>=0;
                 return q.GetPart<DestructiblePart>() is not ({Gone:true} or {HP:<=0});
             }
@@ -96,6 +108,7 @@ namespace CavesOfOoo.Rendering
         {
             TownStyle.Tine=>ShoreBed(zone,x,y),
             TownStyle.Posy=>Art.PosySoil(x,y),
+            TownStyle.Marrowstye=>Art.MarrowYard(x,y),
             TownStyle.Gantry=>Art.CrossTurf(x,y),
             _=>TownTurf(zone,x,y)
         };
@@ -105,6 +118,7 @@ namespace CavesOfOoo.Rendering
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
             TownStyle.Cinderhold=>ShiftProp(zone,owner,x,y),
             TownStyle.Posy=>PosyPiece(zone,owner,x,y),
+            TownStyle.Marrowstye=>IntakeProp(zone,owner,x,y),
             TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
             TownStyle.Sill=>SillFixture(zone,owner,x,y),
             _=>null
@@ -249,6 +263,11 @@ namespace CavesOfOoo.Rendering
             if(town.Style==TownStyle.Posy)
             {
                 PaintPosy(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
+            if(town.Style==TownStyle.Marrowstye)
+            {
+                PaintMarrowstye(zone,x,y,flat,ref ground,ref front,ref detail);
                 return;
             }
             if(town.Style==TownStyle.Gantry)

@@ -7,14 +7,14 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Posy, Cinderhold, Tine, Sill, Gantry }
+    internal enum TownStyle : byte { None, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry }
 
     internal sealed partial class PeatWorksPalette
     {
         // A town owns one small working sheet. Adding buildings in other
         // districts must not increase the size of the shared forest atlas,
         // its dusk blend or the number of sprites kept between visits.
-        internal sealed class TownPage : IDisposable
+        internal sealed partial class TownPage : IDisposable
         {
             const int StandardPage = 512;
             readonly Sprite[] frames;
@@ -131,6 +131,12 @@ namespace CavesOfOoo.Rendering
                 {
                     DrawTownGoods(style);
                     DrawPosy();
+                    return;
+                }
+                if(style==TownStyle.Marrowstye)
+                {
+                    DrawTownGoods(style);
+                    DrawMarrowstye();
                     return;
                 }
                 DrawTownGround(style);
