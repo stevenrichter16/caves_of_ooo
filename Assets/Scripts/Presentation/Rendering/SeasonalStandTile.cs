@@ -10,6 +10,24 @@ namespace CavesOfOoo.Rendering
         internal Sprite[] breeze;
         internal float speed;
         internal bool once;
+        internal bool townLoop;
+
+        // Unity drops an animation's local time when a tile is submitted
+        // anew. Keep ambient loops on the presentation clock even on the
+        // first draw before Unity advances the native animation. Leave crop
+        // stages, one-shot effects and ordinary authored starts alone.
+        float Offset()
+        {
+            if(!townLoop || once || breeze==null || breeze.Length==0 || !Application.isPlaying)return 0;
+            return (float)((Time.timeAsDouble*speed)%breeze.Length);
+        }
+
+        public override void GetTileData(Vector3Int position,ITilemap map,ref TileData data)
+        {
+            base.GetTileData(position,map,ref data);
+            if(townLoop && !once && breeze is { Length:>0 })
+                data.sprite=breeze[Mathf.Min((int)Offset(),breeze.Length-1)];
+        }
 
         public override bool GetTileAnimationData(Vector3Int position, ITilemap map, ref TileAnimationData data)
         {
@@ -17,7 +35,7 @@ namespace CavesOfOoo.Rendering
             data.animatedSprites = breeze;
             data.animationSpeed = speed;
             if (once) data.flags = TileAnimationFlags.LoopOnce;
-            data.animationStartTime = 0;
+            data.animationStartTime = Offset();
             return true;
         }
     }

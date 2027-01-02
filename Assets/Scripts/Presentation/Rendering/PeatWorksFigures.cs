@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        private const int TellChild=TeodraBody+1;
+        internal const int TellChild=TeodraBody+1;
         internal const int ResidentCount = TellChild-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.

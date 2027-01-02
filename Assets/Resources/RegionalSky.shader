@@ -67,8 +67,9 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return 1-max(max(shadow.x,shadow.y),shadow.z);
             }
 
-            half4 grove(float2 p, float2 uv, float2 cell, half edge, half3 exposure)
+            half4 grove(float2 p, float2 uv, float2 cell, half edge, half4 airCell)
             {
+                half3 exposure=airCell.rgb;
                 half night = _GroveLight.x;
                 half wet = _Wind.z;
                 half twilight = 4 * night * (1 - night);
@@ -164,7 +165,15 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     light+=.021*night*opening*(1-wet)*(1-shadow);
                     shade=saturate(.48-.48*opening+.38*shadow+.10*forest.r)*(1-.44*bark)*(1-.31*night);
                     ray=lerp(half3(1,.77,.40),ray,night+.66*wet*(1-night));
-                    if(_GroveRoom.w==1)
+                    if(_GroveRoom.w==0 && airCell.a<.5)
+                    {
+                        // Reflected light at a flooded threshold. The bank
+                        // shades the upper planks. No direct shaft indoors.
+                        half lip=smoothstep(.28,.49,(uv.y-cell.y)*_MainTex_TexelSize.w);
+                        shade+=.22*lip*(1-.41*night);
+                        light*=.27;
+                    }
+                    else if(_GroveRoom.w==1)
                     {
                         light*=1.19;
                         shade*=1.12-.20*opening;
@@ -419,7 +428,12 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     }
                     return half4(lerp(fill,tint,gleam/max(.001,opacity)),opacity);
                 }
-                clip(sampleCell.a-.5);
+                // Only wet, disclosed floors participate in the reflection.
+                // Sample the unfiltered centre. Covered land and fog stay out.
+                UNITY_BRANCH
+                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && _GroveRoom.w==0)
+                    clip(tex2D(_GroveDepth,cell).b-.99);
+                else clip(sampleCell.a-.5);
                 float2 size=_MainTex_TexelSize.zw*float2(16,24);
                 float2 uv=(floor(i.uv*size)+.5)/size;
                 UNITY_BRANCH
@@ -490,7 +504,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 }
                 else
                 {
-                    return grove(p,uv,cell,edge,sampleCell.rgb);
+                    return grove(p,uv,cell,edge,sampleCell);
                 }
                 // Feather into the visible side of cover and sight edges.
                 half opacity=floor(a*36+.5)/36;

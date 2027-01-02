@@ -4,7 +4,7 @@ namespace CavesOfOoo.Rendering
     {
         // Spare slices at the end of Sill's furnishings, before the shoal.
         internal const int TSteps=TBench, TWitness=TBench+1, TPith=TBench+2,
-            TCinder=TBench+3;
+            TCinder=TBench+3, TWaterRoot=TBench+7;
 
         private sealed partial class Painter
         {
@@ -25,6 +25,19 @@ namespace CavesOfOoo.Rendering
                 Rect(8,11,3,4,wood[0]);Rect(9,12,2,2,Brass);
                 Dot(9,12,wood[6]);Rect(6,18,2,4,dusk?0x863947:0xb83237);
                 Dot(6,18,wood[5]);
+                // This top is the same diameter as the dry stump. The river
+                // hides its roots. A short broken wake catches the wet bark.
+                Start(TWaterRoot,17159);
+                Rect(2,10,12,7,Ink);Rect(3,9,10,9,wood[0]);
+                Rect(4,8,8,8,wood[1]);Rect(4,13,2,4,wood[2]);
+                Rect(7,14,2,2,wood[3]);Rect(10,12,2,5,wood[2]);
+                Rect(3,10,10,3,wood[4]);Rect(4,9,8,5,wood[5]);
+                Rect(6,10,5,3,wood[3]);Span(7,11,3,wood[5]);
+                Span(5,9,5,wood[6]);Span(4,10,2,wood[6]);
+                Span(9,13,2,wood[2]);Dot(11,12,wood[0]);
+                int wake=dusk?0x36738a:0x67a89f;
+                Span(1,17,6,wake);Span(9,17,6,wake,138);
+                Span(4,18,6,0x081925,176);Span(7,20,5,wake,153);
                 Start(TPith,17158);
                 Shadow();
                 // A low broken branch points along the soil. A pair of

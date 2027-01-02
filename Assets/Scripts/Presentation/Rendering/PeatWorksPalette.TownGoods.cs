@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
             TVotive=TCase+1, TSpring=TVotive+2, TTrough=TSpring+1, TOven=TTrough+1,
             TSignal=TOven+4, THob=TSignal+4, TDraw=THob+4, TBeam=TDraw+16,
             TDais=TBeam+4, TMat=TDais+16, TBench=TMat+8;
+        internal const int WaterBrazier=342;
 
         private sealed partial class Painter
         {
@@ -52,6 +53,7 @@ namespace CavesOfOoo.Rendering
                     Start(TOven+i,3431); BreadKiln(i);
                     Start(TSignal+i,3443); Beacon(i);
                     Start(THob+i,3456); FireStones(i);
+                    if(style is TownStyle.Sill or TownStyle.Posy) RiverStones(i);
                     if(i>1) continue;
                     Start(TChair+i,3462+i);
                     for(int x=3;x<=11;x+=8)
@@ -188,6 +190,33 @@ namespace CavesOfOoo.Rendering
                 if(i>0) Rect(6,7,4,4,i==1?wood[5]:wood[6]);
                 Span(4,4,8,Granite(5));Span(4,13,8,Granite(3));
                 if(i==3){Span(5,1,6,Brass);Span(4,15,8,CordMint);}
+            }
+
+            // A low stone crown holds the real embers above the water.
+            // Broken reflected light below, with no dry pad or plank.
+            void RiverStones(int i)
+            {
+                Start(WaterBrazier+i,3457);
+                Span(2,16,12,0x051825,171);Span(4,18,6,0x051825,152);
+                Rect(2,11,12,4,Granite(0));Rect(3,10,10,6,Ink);
+                for(int k=0;k<3;k++)
+                {
+                    Rect(3+3*k,10,3,2,Granite(3));
+                    Span(3+3*k,10,2,Granite(5));
+                    Rect(3+3*k,14,2,2,Granite(2));
+                    Span(3+3*k,14,2,Granite(4));
+                }
+                Dot(2,12,Granite(4));Span(12,12,2,Granite(3));
+                Span(4,12,7,wood[2]);Span(9,11,3,wood[2]);
+                int water=dusk?0x486680:0x589798;
+                Span(1,16,5,water);Span(10,16,5,water);Span(6,19,4,water,128);
+                if(i==0)return;
+                Rect(5,9,6,5,0xbe542a);
+                Stroke(8,11,6+i,5+i%2,0xec782a,2);
+                Span(5,10,6,0xf99d42);Rect(7,10,2,3,0xffdf79);
+                Span(6+i,8,1,0xffcd59);Dot(4+i,8,0xf68737);
+                Span(8-i,17,4,0xeea45b,183);
+                Span(6+i,19,2,0xffcd79,138);Span(6+i%2,21,3,0xf9a151,82);
             }
 
             void FireStones(int i)

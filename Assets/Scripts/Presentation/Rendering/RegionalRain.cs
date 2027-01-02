@@ -15,6 +15,7 @@ namespace CavesOfOoo.Rendering
         const int W = 16, H = 24, Count = Zone.Width * Zone.Height;
         enum Surface : byte { Unknown, Hidden, Ground, Water, Sand, Hard, Inlet }
         readonly Transform grid;
+        readonly EnvironmentSpriteRenderer beds;
         readonly Surface[] surfaces = new Surface[Count];
         readonly byte[] shelter = new byte[Count];
         readonly int[] firstDrop = new int[Zone.Height], endDrop = new int[Zone.Height];
@@ -29,7 +30,13 @@ namespace CavesOfOoo.Rendering
         bool wet;
         WeatherPixels drops;
 
-        internal RegionalRain(Transform grid) { this.grid = grid; }
+        internal RegionalRain(Transform grid) : this(grid,null) { }
+
+        internal RegionalRain(Transform grid,EnvironmentSpriteRenderer beds)
+        {
+            this.grid=grid;
+            this.beds=beds;
+        }
 
         internal void Hide()
         {
@@ -89,14 +96,23 @@ namespace CavesOfOoo.Rendering
             if (!sheet) CreateSheet();
             bool changed = false;
             ProjectShelter(current, shelter, false);
+            bool ford=current.ZoneID is WorldMap.StartingZoneID or "Overworld.5.9.0" &&
+                beds && beds.HasTown(current);
             for (int i = 0; i < Count; i++)
             {
                 int x = i % Zone.Width, y = i / Zone.Width;
                 var kind = shelter[i] != 0 ? Surface.Hidden : Classify(current, current.GetCell(x,y), false);
-                if (surfaces[i] == kind) continue;
+                int slot=(Zone.Height-1-y)*Zone.Width+x;
+                // An actual roof still intercepts drops. A narrow brazier
+                // still catches them. Neither turns the river into dry stone.
+                var bed=kind;
+                if(ford && (kind==Surface.Hard || kind==Surface.Hidden && current.GetCell(x,y) is
+                    { IsVisible:true, Explored:true, IsInterior:true }) && beds.ShowsWater(current,slot) &&
+                    FlatPixelSillRiverCatalog.PermanentWater(current.TileState.Get(x,y)))bed=Surface.Water;
+                if(surfaces[i]==kind && (maskPixels[slot].r!=0)==(bed==Surface.Water))continue;
                 surfaces[i] = kind;
                 changed = true;
-                maskPixels[(Zone.Height - 1 - y) * Zone.Width + x] = kind switch
+                maskPixels[slot] = bed switch
                 {
                     Surface.Water => new Color32(255,0,0,255),
                     Surface.Hard => new Color32(0,255,0,255),

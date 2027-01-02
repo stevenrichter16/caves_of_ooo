@@ -14,6 +14,8 @@ namespace CavesOfOoo.Rendering
         internal static int TownMotion(TownStyle style,int i,out float speed)
         {
             speed=2.3f;
+            if(style is TownStyle.Sill or TownStyle.Posy && i==WaterBrazier+1)
+            { speed=6;return 3; }
             if(style==TownStyle.Sumphold)
             {
                 if(i==THob+1){speed=6;return 3;}

@@ -126,18 +126,29 @@ namespace CavesOfOoo.Rendering
             return false;
         }
 
-        // A legal village-scatter marker can sit on a puddle at Sill.
-        // It changes neither the bed nor the water content. Still refuse
-        // mixed liquids, hidden owners, ice changes and unrelated terrain.
+        // The authored river can reach laid stone at Sill. Village fire
+        // scatter can also land at the water's edge. Exempt only these
+        // actual beds and marks, never a second source or active terrain.
         private static bool SunkenMarker(Zone zone,Entity entity)
-            => zone.ZoneID==WorldMap.StartingZoneID &&
-                (FlatPixelSettlementGroundCatalog.OrdinaryScorch(entity) ||
-                 FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(entity) ||
-                 entity.BlueprintName is "OvenGroundMarker" or "LanternGroundMarker" &&
-                 entity.HasTag(entity.BlueprintName) && entity.GetPart<RenderPart>() is {RenderLayer:0}) &&
-                !entity.HasPart<LiquidPoolPart>() && !entity.HasPart<TriggerOnStepPart>() &&
-                !entity.HasPart<CultivatedSoilPart>() && !entity.HasPart<TileStateSourcePart>() &&
-                PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
+        {
+            if(zone.ZoneID is not (WorldMap.StartingZoneID or "Overworld.5.9.0" or DrownedLedgerCompositionPlan.ZoneID) ||
+                entity.HasPart<LiquidPoolPart>() || entity.HasPart<CultivatedSoilPart>() ||
+                entity.HasPart<TileStateSourcePart>()) return false;
+            if(entity.HasPart<TriggerOnStepPart>())
+                return PeatWorksRelief.RiverStump(zone,entity) && PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
+            bool ash=FlatPixelSettlementGroundCatalog.OrdinaryScorch(entity) ||
+                FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(entity);
+            if(zone.ZoneID==WorldMap.StartingZoneID)
+                return (ash || entity.BlueprintName=="StoneFloor" && FlatPixelSettlementGroundCatalog.OrdinaryGround(entity) ||
+                    entity.BlueprintName is "OvenGroundMarker" or "LanternGroundMarker" &&
+                    entity.HasTag(entity.BlueprintName) && entity.GetPart<RenderPart>() is {RenderLayer:0}) &&
+                    PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
+            if(!ash)return false;
+            if(zone.ZoneID=="Overworld.5.9.0")return PeatWorksRelief.TownAt(zone)==TownStyle.Posy;
+            var ctx=WorldLocationContext.For(zone);
+            return PeatWorksRelief.Supports(zone) && ctx.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                !LairStacks.HasSavedColumn(ctx,zone.ZoneID);
+        }
 
         internal static bool VisibleRiver(Zone zone,int x,int y)
         {

@@ -97,6 +97,7 @@ namespace CavesOfOoo.Rendering
                 seen=SeenTerrain.Canal;
                 ground=town.Get(Art.PosyWater(x,y,edge&15));
             }
+            if(seen==SeenTerrain.Canal && !front && !detail)detail=FordDetail(zone,zone.GetCell(x,y),q);
             if(front && q!=null)
             {
                 int body=PeatWorksFigures.LocalBody(zone,q);

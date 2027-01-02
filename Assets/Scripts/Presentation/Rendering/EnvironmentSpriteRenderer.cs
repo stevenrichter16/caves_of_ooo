@@ -1853,12 +1853,13 @@ namespace CavesOfOoo.Rendering
                         plants.b=(byte)(fan.Layer+(Walker(flat.Owner)?8:0));
                         _flatPaintReceipts[zoneY*Zone.Width+x].NeutralDry=false;
                     }
-                    // The old Salt-Vault river can cut across an interior.
+                    // The Salt-Vault and Sill rivers can cut across an interior.
                     // Its water still exists under cover, but stays out of
                     // the exterior light, rainfall and vegetation checks.
                     bool underWater = !outdoors && cell.IsInterior && cell.IsVisible && !flat.Remembered &&
-                        flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water && DrawingFlats &&
-                        zone.ZoneID==StillleafSaltVault.ZoneId && BeatingRelief.HasShelters(zone);
+                        flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water &&
+                        (zone.ZoneID==WorldMap.StartingZoneID && HasTown(zone) ||
+                         zone.ZoneID==StillleafSaltVault.ZoneId && DrawingFlats && BeatingRelief.HasShelters(zone));
                     if ((outdoors || underWater) && (ground is OasisWaterTile { Spent:false } || WaterBed(zone, cell, flat, DrawingFlats && ground != flat.GroundTile
                         && FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(zone.TileState.Get(x, zoneY)))))
                         plants.r = detail is MarketLandingTile { Verge:true } ? InletVerge : WaterSurface;

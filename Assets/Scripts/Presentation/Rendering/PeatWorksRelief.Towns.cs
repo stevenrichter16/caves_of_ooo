@@ -235,6 +235,35 @@ namespace CavesOfOoo.Rendering
             };
         }
 
+        // A named, walkable landmark can occupy the same bed as the
+        // current. QuestMarkerTrigger is a step trigger, like a trap. Grant
+        // only this exact, non-consuming landmark its wet footing.
+        internal static bool RiverStump(Zone zone,Entity owner)
+            => zone.ZoneID==WorldMap.StartingZoneID && owner.BlueprintName=="OldStump" && owner.ID=="OldStump" &&
+                owner.Parts.Count==3 && TownFixture(zone,owner,zone.GetEntityCell(owner),out var r) &&
+                r.RenderString=="o" && r.ColorString=="&y" &&
+                owner.GetPart<PhysicsPart>() is {Solid:false} &&
+                owner.GetPart<CavesOfOoo.Storylets.QuestMarkerTriggerPart>() is
+                    { Fact:"bmo_stump_reached", Value:1, ConsumeOnTrigger:false } marker && marker.ParentEntity==owner;
+
+        // Water takes the primary tile. A real, disclosed fixture can
+        // project above it without changing what the player stands on.
+        private Tile FordDetail(Zone zone,Cell cell,Entity pool)
+        {
+            if(pool?.BlueprintName!="WaterPuddle" || cell is not { IsVisible:true, Explored:true } ||
+                cell.Objects.Count<2 || !FlatPixelSillRiverCatalog.PermanentWater(zone.TileState.Get(cell.X,cell.Y)) ||
+                pool.HasPart<RiverClayShelfPart>() || pool.HasPart<RiverFrostLichenPart>())return null;
+            foreach(var item in cell.Objects)
+            {
+                if(item.BlueprintName is not ("OldStump" or "Campfire") || !cell.ShowsOccupant(item) ||
+                    !WorldResourceActions.DisclosedGroundOccupant(item,zone,cell))continue;
+                if(RiverStump(zone,item))return town.Get(Art.TWaterRoot);
+                if(FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(item))
+                    return town.Get(Art.WaterBrazier+(BeatingRelief.LiveCampfire(item)?1:0));
+            }
+            return null;
+        }
+
         private int? SillFixture(Zone zone,Entity owner,int x,int y)
         {
             var cell=zone.GetCell(x,y);
@@ -254,10 +283,7 @@ namespace CavesOfOoo.Rendering
             const string lantern=SettlementSiteDefinitions.VillageLanternSiteId;
             switch(owner.BlueprintName)
             {
-                case "OldStump" when render.RenderString=="o" && render.ColorString=="&y" &&
-                    owner.GetPart<PhysicsPart>() is {Solid:false} &&
-                    owner.GetPart<CavesOfOoo.Storylets.QuestMarkerTriggerPart>() is
-                        { Fact:"bmo_stump_reached" } where && where.ParentEntity==owner:
+                case "OldStump" when RiverStump(zone,owner):
                     return Art.TPith;
                 case "Well":
                     stage=Repair(zone,owner,well);
@@ -387,6 +413,7 @@ namespace CavesOfOoo.Rendering
                     break;
                 }
             }
+            if(seen==SeenTerrain.Canal && !front && !detail)detail=FordDetail(zone,cell,owner);
             if(front && owner!=null)
             {
                 int resident=PeatWorksFigures.LocalBody(zone,owner);

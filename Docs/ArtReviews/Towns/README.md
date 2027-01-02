@@ -32,6 +32,8 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 
 Intake includes the game's authored surface villages, the two requested fieldbook sites and the three underground village addresses from the installation census. Drawshore and Throughbole remain proposals. A verified candidate still awaits the player's judgment.
 
+[The six-seed object survey](Objects/README.md) covers the smaller objects and water overlaps missed by individual walks.
+
 ### Loose End
 
 Branch feature/loose-end-village. Four east-west russet seams, four homes and four sets of racks. The cart crosses the seams. Keep them flush, give the weavers room to work in shadow, reserve the bright thread for the ends. Only the hung cloth should move in the breeze. Compare the open centre and both work areas. Check the inherited field on a pre-village map. Replay on a second seed.

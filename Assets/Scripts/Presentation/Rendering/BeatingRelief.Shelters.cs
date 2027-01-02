@@ -106,6 +106,7 @@ namespace CavesOfOoo.Rendering
             {
                 var loop=ScriptableObject.CreateInstance<SeasonalStandTile>();
                 loop.speed=rate;
+                loop.townLoop=true;
                 loop.breeze=new Sprite[frames];
                 for(int i=0;i<frames;i++)loop.breeze[i]=ClothPiece(index+i);
                 t=loop;

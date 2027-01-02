@@ -186,7 +186,9 @@ namespace CavesOfOoo.Rendering
             if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
                 writingLight = CopyLampPositions(current);
             bool archiveRiver=feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
-            bool yardWater=house && current.ZoneID==SumpholdCompositionPlan.ZoneID;
+            bool sillFord=townLight && !hasDecks && current.ZoneID==WorldMap.StartingZoneID;
+            bool yardWater=sillFord || house && current.ZoneID==SumpholdCompositionPlan.ZoneID ||
+                townLight && !hasDecks && current.ZoneID is TineCompositionPlan.ZoneID or "Overworld.5.9.0";
             bool tallyHearth=house && current.ZoneID==TallyCompositionPlan.ZoneID;
             if(tallyHearth)writingLight=new Vector4(-128,-128,-128,-128);
             bool changed = false, any = false;
@@ -211,6 +213,22 @@ namespace CavesOfOoo.Rendering
                 // must be disclosed, even at the back of a raised surface.
                 if (!open && openDesert && hasDecks && shelter[key]!=0 && Exposed(current,cell,false) &&
                     Exposed(current,current.GetCell(x,y,WalkLevel.Upper),false)) next.r=Raised;
+                // A river can undercut the lower row of a Sill room. Keep
+                // foot contact without opening the roof to rain or sunlight.
+                if(sillFord && !open && cell is { IsVisible:true, Explored:true, IsInterior:true } &&
+                    vegetation.ShowsWater(current,slot))
+                {
+                    any=true;
+                    // The reflected bank light may reach the surface at the
+                    // threshold. Leave the weather exposure channel closed.
+                    groveNext[slot]=GroveSurface.Water;
+                    var contact=cell.GetTopVisibleObject();
+                    if(contact!=null && FlatPixelFallbackCatalog.CurrentOwner(current,cell,contact,out _))
+                    {
+                        if(contact.HasTag("Player") || contact.HasTag("Creature"))RiverContact(cell,contact,5);
+                        else if(contact.BlueprintName=="Chair")RiverContact(cell,contact,7);
+                    }
+                }
                 if(feltTown && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
                 {
                     any=true;
