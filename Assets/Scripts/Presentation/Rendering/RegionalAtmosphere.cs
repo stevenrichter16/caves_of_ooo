@@ -178,6 +178,7 @@ namespace CavesOfOoo.Rendering
                     or TallyCompositionPlan.ZoneID;
             if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
                 writingLight = CopyLampPositions(current);
+            bool archiveRiver=feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
             bool tallyHearth=house && current.ZoneID==TallyCompositionPlan.ZoneID;
             if(tallyHearth)writingLight=new Vector4(-128,-128,-128,-128);
             bool changed = false, any = false;
@@ -252,7 +253,15 @@ namespace CavesOfOoo.Rendering
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
                     if(openDesert) ExposedDesert(surface,owner,slot,ref next);
-                    else if(feltTown) ShelterLight(surface,owner,ref next);
+                    else if(feltTown)
+                    {
+                        ShelterLight(surface,owner,ref next);
+                        // Only a currently presented, permanent river. The partial
+                        // chair, person or post remains at the real object cell.
+                        if(archiveRiver && vegetation.ShowsWater(current,slot) &&
+                            FlatPixelSillRiverCatalog.PermanentWater(current.TileState.Get(x,y)))
+                            next.b=255;
+                    }
                     ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;

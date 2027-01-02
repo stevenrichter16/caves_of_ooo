@@ -59,6 +59,7 @@ namespace CavesOfOoo.Rendering
             var wind = new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0);
             skyMaterial.SetVector(Wind, wind);
             float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
+            skyMaterial.SetFloat(ArchiveWater,feltTown && current.ZoneID==StillleafSaltVault.ZoneId?1+night:0);
             if(openDesert || feltTown) DesertLight(tick,night,wind.z);
             float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
             if (region == BiomeType.Sodden)
@@ -319,7 +320,8 @@ namespace CavesOfOoo.Rendering
             mask.filterMode = lit ? FilterMode.Bilinear : FilterMode.Point;
             bool heat = mode == Sky.Dust && band == DayBand.Height;
             skyMaterial.SetVector("_Air", new Vector4((float)mode, strength, heat ? 1 : 0, salt & 2047));
-            sky.enabled = band != DayBand.Dark || mode != Sky.Shade;
+            sky.enabled = band != DayBand.Dark || mode != Sky.Shade ||
+                feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
         }
     }
 }

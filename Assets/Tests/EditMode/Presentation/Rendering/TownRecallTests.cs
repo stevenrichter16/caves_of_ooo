@@ -18,6 +18,7 @@ namespace CavesOfOoo.Tests
         [TestCase("Overworld.10.14.0")]
         [TestCase("Overworld.8.16.0")]
         [TestCase("Overworld.5.17.0")]
+        [TestCase("Overworld.15.15.0")]
         public void SavedTerrainKeepsEveryObservedMaterialAndRejectsUnseenAndInvalidCells(string address)
         {
             using var scope=new DensityLootTestScope();

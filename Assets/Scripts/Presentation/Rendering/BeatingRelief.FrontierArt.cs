@@ -11,10 +11,10 @@ namespace CavesOfOoo.Rendering
             for(int k=0;k<64;k++)
             {
                 Start(PostWall+k);Bond(k%16,k/16,false);
-                Start(PaleWall+k);Bond(k%16,k/16,true);
+                Start(PaleWall+k);SaltCourse(k%16,k/16);
                 Start(Haul+k);Ruts(k%16);
                 Start(Depot+k);Setts(k%16,false);
-                Start(Archive+k);Setts(k%16,true);
+                Start(Archive+k);ArchivePavement(k%16,k/16);
             }
             for(int k=0;k<48;k++)
             {
@@ -116,18 +116,26 @@ namespace CavesOfOoo.Rendering
             Bar(0,20,W,0x73513e);Bar(0,21,W,0xd2b17c);
             if(shut)
             {
-                Box(1,3,14,18,Ink);Box(2,4,12,16,0x794333);
-                for(int j=2;j<14;j+=3)Box(j,5,1,13,0xa8653f);
-                for(int j=6;j<19;j+=9){Bar(1,j,14,Ink);Bar(2,j,12,0x678782);}
+                Box(1,3,14,18,Ink);Box(2,4,12,16,0x135058);
+                for(int j=2;j<14;j+=3)Box(j,5,1,13,0x317874);
+                for(int j=6;j<19;j+=9){Bar(1,j,14,Ink);Bar(2,j,12,0xbb945a);}
                 Box(other,10,2,3,Honey);
             }
             else
             {
-                Box(hinge,3,3,17,Ink);Box(hinge+1,4,1,15,0xbc7544);
+                Box(hinge,3,3,17,Ink);Box(hinge+1,4,1,15,0x327776);
+                Box(hinge==1?2:12,4,2,12,0x1a5559);Dot(hinge+1,17,Straw);
                 Bar(hinge,6,3,Chalk);Bar(hinge,15,3,0x879890);
                 Box(other,5,2,14,0x41545a);Box(other,5,1,13,0xd5d4b9);
             }
-            Bar(0,2,W,0x3a474c);Bar(0,3,W,0x65958c);Bar(1,4,14,Chalk);
+            if(shut)
+            {
+                Bar(0,2,W,0x3a474c);Bar(0,3,W,0x65958c);Bar(1,4,14,Chalk);
+            }
+            else
+            {
+                Bar(0,3,4,Ink);Bar(12,3,4,Ink);Bar(0,4,3,Chalk);Bar(13,4,3,Chalk);
+            }
         }
 
         void Setts(int mask,bool pale)
@@ -218,30 +226,19 @@ namespace CavesOfOoo.Rendering
             Box(3,6,2,14,0x512a2b);Box(11,6,2,14,0x512a2b);
             Bar(1,10,14,Straw);Box(6,12,4,4,Chalk);Box(7,14,2,3,0xc92f16);
 
-            Start(Files);Foot();
-            Box(1,2,14,20,Ink);Box(2,3,12,17,0x547276);
-            Bar(1,2,14,Chalk);Bar(3,3,10,0xd6d1ad);
-            for(int y=5;y<=17;y+=4)
-            {
-                Bar(2,y,12,0x364349);Bar(3,y+1,10,0x9a9885);
-                Bar(5,y+1,6,Chalk);Bar(6,y+2,4,0x3c565d);
-            }
+            Start(Files);SaltFile(true);
 
-            for(int i=0;i<2;i++)
-            {
-                bool pale=i==0;
-                Start(pale?Indexer:Consul);
-                int fold=pale?0x35515c:0x882d2a,robe=pale?0x8a9d96:0xc94622;
-                Foot();Box(4,18,3,4,Ink);Box(9,18,3,4,Ink);
-                Box(3,9,10,11,Ink);Box(4,10,8,9,fold);Box(5,11,5,7,robe);
-                Box(5,9,2,10,pale?Chalk:Honey);Bar(4,14,8,Ink);Bar(5,14,4,Straw);
-                Box(3,2,10,8,Ink);Box(4,4,8,5,Umber);Bar(5,8,5,Terra);
-                Dot(6,6,Straw);Dot(9,6,Straw);
-                Box(4,1,8,3,Ink);Box(5,1,6,3,pale?Chalk:Honey);
-                Bar(2,4,12,Ink);Bar(3,3,10,pale?0xb6c6bf:0xee8739);
-                Box(9,11,5,6,Ink);Box(10,11,3,5,Chalk);Bar(10,13,3,fold);
-                Bar(2,14,2,Terra);
-            }
+            Start(Consul);
+            int fold=0x882d2a,robe=0xc94622;
+            Foot();Box(4,18,3,4,Ink);Box(9,18,3,4,Ink);
+            Box(3,9,10,11,Ink);Box(4,10,8,9,fold);Box(5,11,5,7,robe);
+            Box(5,9,2,10,Honey);Bar(4,14,8,Ink);Bar(5,14,4,Straw);
+            Box(3,2,10,8,Ink);Box(4,4,8,5,Umber);Bar(5,8,5,Terra);
+            Dot(6,6,Straw);Dot(9,6,Straw);
+            Box(4,1,8,3,Ink);Box(5,1,6,3,Honey);
+            Bar(2,4,12,Ink);Bar(3,3,10,0xee8739);
+            Box(9,11,5,6,Ink);Box(10,11,3,5,Chalk);Bar(10,13,3,fold);
+            Bar(2,14,2,Terra);
         }
     }
 }

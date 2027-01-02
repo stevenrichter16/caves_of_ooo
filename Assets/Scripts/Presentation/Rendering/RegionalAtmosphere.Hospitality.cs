@@ -8,6 +8,7 @@ namespace CavesOfOoo.Rendering
     {
         bool feltTown;
         Vector4 campLights, secondHearth;
+        static readonly int ArchiveWater=Shader.PropertyToID("_ArchiveWater");
         static readonly int OtherFire=Shader.PropertyToID("_OtherFire");
         static readonly int ShelterLighting=Shader.PropertyToID("_ShelterLighting");
         static readonly int FireAndLamp=Shader.PropertyToID("_FireAndLamp");
@@ -25,6 +26,14 @@ namespace CavesOfOoo.Rendering
             int x=cell.X,y=cell.Y;
             switch(e.BlueprintName)
             {
+                case "SandstoneWall" when current.ZoneID==StillleafSaltVault.ZoneId &&
+                    FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0:
+                    mark.g=8;
+                    break;
+                case StillleafSaltVault.CabinetBlueprint when current.ZoneID==StillleafSaltVault.ZoneId &&
+                    e.HasPart<ContainerPart>() && render.RenderString=="=":
+                    mark.g=6;
+                    break;
                 case "TentWall" when FlatPixelSharedCampClothCatalog.CanonicalCloth(e):
                     bool Along(int i,int j) =>
                         PeatWorksRelief.VisibleSource(current,x+i,y+j) is { BlueprintName:"TentWall" } rail &&
@@ -39,6 +48,7 @@ namespace CavesOfOoo.Rendering
                 case "MarketStall" when render.RenderString=="=":
                     mark.g=6;
                     break;
+                case "Chair" when current.ZoneID==StillleafSaltVault.ZoneId && render.RenderString=="h":
                 case "Rock" when render.RenderString=="o":
                 case "WoodenBarrel" when render.RenderString=="0":
                 case "Crate" when render.RenderString=="0":

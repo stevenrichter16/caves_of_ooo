@@ -13,6 +13,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _GroveDrift ("Continuous wind travel", Vector) = (0,0,0,0)
         _FenLight ("Nightfall, setting sun, mist travel XY", Vector) = (0,0,0,0)
         _Wind ("Direction and cloud cover", Vector) = (-1,0,0,0)
+        _ArchiveWater ("Salt-Vault waterline", Float) = 0
         _Seconds ("Presentation clock", Float) = 0
     }
     SubShader
@@ -30,7 +31,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             float4 _GroveDrift, _GroveRoom;
             float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
             #include "GroveCanopy.cginc"
-            float _Seconds;
+            float _Seconds, _ArchiveWater;
             #include "BeatingSky.cginc"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
@@ -381,6 +382,9 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 clip(sampleCell.a-.5);
                 float2 size=_MainTex_TexelSize.zw*float2(16,24);
                 float2 uv=(floor(i.uv*size)+.5)/size;
+                UNITY_BRANCH
+                if (_ArchiveWater>.5 && sampleCell.b>.99)
+                    return archiveRiver(uv,size,sampleCell);
                 UNITY_BRANCH
                 if (_Air.x == 6) return desert(cell,uv,size,sampleCell);
                 float2 p=float2(uv.x,1-uv.y)*size+_Air.w;

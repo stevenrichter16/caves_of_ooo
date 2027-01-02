@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         private const float ContactShadowOpacity = .18f;
         private static readonly Vector3 ContactShadowOffset = new Vector3(1f / 16f, 2f / 16f, 0f);
 
-        /// <summary>Contact on disclosed raised terrain, steps, the Sill and forest villages including Morrowfast.</summary>
+        /// <summary>Contact on disclosed raised terrain, steps, the Sill forest villages, and the named Beating settlements.</summary>
         public bool FlatContactShadowEnabled
         {
             get => _flatContactShadowEnabled;
@@ -57,6 +57,20 @@ namespace CavesOfOoo.Rendering
             return dry;
         }
 
+        // These sites have a ground contact sprite under each moving body.
+        // Check the cells under the displayed boots, including the first
+        // frame of a step. An unseen floor never receives the shadow.
+        static bool DesertFooting(Zone zone,int x,int y)
+        {
+            if(zone.GetCell(x,y) is not { IsVisible:true,Explored:true } c)return false;
+            var state=zone.TileState.Get(x,y);
+            if(state is {IsEmpty:false} && !FlatPixelSillRiverCatalog.PermanentWater(state))return false;
+            foreach(var soil in c.Occupants)
+                if(soil.BlueprintName is "Sand" or "Floor" or "StoneFloor" or "RoadStone" &&
+                    FlatPixelSettlementGroundCatalog.OrdinaryGround(soil))return true;
+            return false;
+        }
+
         private bool ShouldShowFlatShadow(EntityView view, Cell validatedCell)
         {
             // Ordinary grounded creatures have no shadow pass. A bounding
@@ -67,7 +81,10 @@ namespace CavesOfOoo.Rendering
             bool court = _zone?.ZoneID==MorrowfastSceneRuntime.ZoneID &&
                 (player || view.Entity?.HasPart<MorrowfastResidentPart>()==true) &&
                 PeatWorksRelief.IsStillcord(_zone);
-            if (!bounding && !player && !fold && !court && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
+            bool guest = _zone?.ZoneID is FirstTentCompositionPlan.ZoneID or WellmeetCompositionPlan.ZoneID or
+                StillleafSaltVault.ZoneId && view.Entity!=null && !view.Entity.HasTag("Flying") &&
+                BeatingRelief.HasShelters(_zone);
+            if (!bounding && !player && !fold && !court && !guest && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
                 || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return false;
@@ -85,8 +102,9 @@ namespace CavesOfOoo.Rendering
                 }
                 return false;
             }
-            if(view.Shadow.color.a!=ContactShadowOpacity)
-                view.Shadow.color=new Color(0f,0f,0f,ContactShadowOpacity);
+            float opacity=guest?.34f:ContactShadowOpacity;
+            if(view.Shadow.color.a!=opacity)
+                view.Shadow.color=new Color(0f,0f,0f,opacity);
             if (bounding || view.ShadowStretched)
             {
                 var scale = bounding ? new Vector3(1.15f - .07f * view.Stride.Lift, 1, 1) : Vector3.one;
@@ -94,7 +112,7 @@ namespace CavesOfOoo.Rendering
                 if (!shadow.localScale.Equals(scale)) shadow.localScale = scale;
                 view.ShadowStretched = bounding;
             }
-            if (!fold && !court && ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone))) return false;
+            if (!fold && !court && !guest && ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone))) return false;
             if (validatedCell != null
                 ? validatedCell.X != view.CellX || validatedCell.Y != view.CellY
                 : !TryFlatOwnerAt(view.Entity, view.CellX, view.CellY, false, out _)) return false;
@@ -112,7 +130,7 @@ namespace CavesOfOoo.Rendering
             if (min.x > max.x || min.y > max.y || max.x - min.x > 1 || max.y - min.y > 1) return false;
             for (int y = min.y; y <= max.y; y++)
                 for (int x = min.x; x <= max.x; x++)
-                    if (!(court
+                    if (!(guest ? DesertFooting(_zone,x,Zone.Height-1-y) : court
                         ? OnStillcordFloor(_zone,x,Zone.Height-1-y,view.Entity)
                         : fold ? FlatPixelGroveVillageCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
                         : FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity))) return false;

@@ -240,3 +240,31 @@ half4 desert(float2 center,float2 uv,float2 size,half4 here)
     else if(here.r<=.77) light=desertGround(center,p,size,here,local);
     return light;
 }
+
+// One or two pixel crests pass over the lowest visible part of a chair,
+// lamppost or wader. The input comes from the submitted water bed, so
+// darkness, oil, ice and remembered tiles cannot invent a wet silhouette.
+half4 archiveRiver(float2 uv,float2 size,half4 here)
+{
+    float2 p=float2(uv.x,1-uv.y)*size;
+    float2 local=p-floor(p/float2(16,24))*float2(16,24);
+    half night=saturate(_ArchiveWater-1);
+    half3 sea=lerp(half3(.04,.27,.32),half3(.026,.085,.165),night);
+    half3 salt=lerp(half3(.64,.88,.77),half3(.20,.47,.54),night);
+    int kind=(int)round(255*here.g);
+    float time=_Seconds;
+    float2 q=(p*float2(.12,.96)+float2(-1.22,.41)*time)/64;
+    half wave=tex2D(_Grain,q).r;
+    half crest=smoothstep(.79,.94,wave);
+    if(kind!=4 && kind!=5 && kind!=7)
+        return half4(salt,crest*.17);
+    float dx=abs(local.x-8);
+    half span=kind==4 ? 2.5 : kind==7 ? 6.5 : 5.5;
+    float level=18.5+floor(saturate(.5+wave-.25)*1.28);
+    float depth=local.y-level;
+    half fill=step(0,depth)*step(dx,span)*step(local.y,22.55);
+    half arc=(1-step(.51,abs(depth-floor(dx*.23))))*step(dx,7);
+    half lower=(1-step(.51,abs(depth-3)))*step(dx,4)*step(.55,wave);
+    half glint=max(arc*(.70+.3*wave),lower*.56);
+    return half4(lerp(sea,salt,glint),max(.83*fill,.84*glint));
+}

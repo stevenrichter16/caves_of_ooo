@@ -29,7 +29,8 @@ namespace CavesOfOoo.Tests
                 if(name=="LastCounterSign") signs++;
                 if(name is "LastCounterSign" or "Rubble" or "SandstoneWall")
                     if(!DryArt(p.At(c.X,c.Y)))missing.Add(name);
-                if(!DryArt(p.GroundAt(c.X,c.Y)))missing.Add("under "+name);
+                if(!DryArt(p.GroundAt(c.X,c.Y)) && (id!=StillleafSaltVault.ZoneId ||
+                    !TentArt(p,id,p.GroundAt(c.X,c.Y))))missing.Add("under "+name);
             }
             Assert.AreEqual(before,zone.EntityVersion);
             Assert.Greater(walls,0);

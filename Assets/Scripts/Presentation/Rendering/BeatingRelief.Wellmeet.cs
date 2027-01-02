@@ -38,6 +38,7 @@ namespace CavesOfOoo.Rendering
 
         int ShelterGround(SeenTerrain kind,int x,int y,int mask)
         {
+            if(vault)return kind==SeenTerrain.Sand?SaltYard(x,y):-1;
             if(firstTent)return OathGround(kind,x,y,mask);
             if(kind==SeenTerrain.GuestWall)return ClothForm(x,y,mask);
             if(kind==SeenTerrain.GuestRoom)

@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         // The fixed ground tint already includes day and night. Stacking
         // the fallback light on it draws a dark square around a remote pan.
-        internal bool IsSaltworksTile(Tile tile) => camp && shelterSheet && tile && tile.sprite &&
+        internal bool IsSaltworksTile(Tile tile) => (camp || vault) && shelterSheet && tile && tile.sprite &&
             tile.sprite.texture==shelterSheet;
 
         static bool DisclosedPan(Zone z,int x,int y,in FlatPixelGreyboxCell flat) =>

@@ -59,7 +59,9 @@ namespace CavesOfOoo.Rendering
                 int banks=(int)ground.sprite.rect.x/W;
                 if((uint)banks>=16){Fog.Observe(x,y,SeenTerrain.Unknown);return;}
                 ground=Get(Join(Pool,x,y,15^banks));
-                tint*=light;
+                // A deep river below chalk-colored rooms. Tint only the
+                // underlying clear water, including under a live figure.
+                tint*=light*new Color(.74f,.83f,.87f,1);
                 kind=SeenTerrain.VaultRiver;
             }
             else if(vault && flat.Owner?.BlueprintName=="WaterPuddle"
@@ -79,7 +81,21 @@ namespace CavesOfOoo.Rendering
                 if(floor>0)
                 {
                     int frame=floor==1?SandAt(x,y):floor==Dust?DustAt(x,y):GroundShape(z,x,y,floor);
-                    ground=Get(floor==Haul?FreightFrame(x,y,frame):frame);
+                    int slip=vault && shelterSheet && floor==1?SaltYard(x,y):-1;
+                    if(vault && shelterSheet && floor==1 && flat.Owner?.BlueprintName!="Sand")
+                    {
+                        var step=z.GetCell(x,y);
+                        foreach(var e in step.Occupants)
+                            if(e.BlueprintName=="VillageDoor" && e.GetPart<DoorPart>() is { QuarterTurns:>=0 and <4 } pivot &&
+                                pivot.ParentEntity==e && FlatPixelFallbackCatalog.CurrentOwner(z,step,e,out var render) &&
+                                render.RenderString is "/" or "+" && string.IsNullOrEmpty(render.VisualID) &&
+                                string.IsNullOrEmpty(render.VisualVariant) && string.IsNullOrEmpty(render.GlyphVariants))
+                            {
+                                slip=IndexSill+(pivot.QuarterTurns&1);
+                                break;
+                            }
+                    }
+                    ground=slip>=0?ShelterPiece(slip):Get(floor==Haul?FreightFrame(x,y,frame):frame);
                     tint=bare || flat.AmbientBackdrop?light:tint*light;
                     kind=floor switch
                     {
@@ -103,6 +119,40 @@ namespace CavesOfOoo.Rendering
             var e=flat.Owner;
             if(e.HasTag("Item") || e.GetPart<PhysicsPart>() is not { InInventory:null,Equipped:null }
                 || e.GetPart<DestructiblePart>() is { Gone:true })return null;
+            if(vault && shelterSheet && !e.HasTag("Player") && string.IsNullOrEmpty(r.GlyphVariants) &&
+                FlatPixelFallbackCatalog.CurrentOwner(z,z.GetCell(x,y),e,out _))
+            {
+                switch(e.BlueprintName)
+                {
+                    case StillleafSaltVault.CabinetBlueprint when r.RenderString=="=" && r.ColorString=="&W" &&
+                        e.GetPart<ContainerPart>() is {} file && file.ParentEntity==e && e.ID==StillleafSaltVault.CabinetId:
+                        return file.IsLocked?Get(Files):ShelterPiece(OpenFile);
+                    case "Bed" when r.RenderString=="=" && r.ColorString=="&W" && e.GetPart<BedPart>()?.ParentEntity==e:
+                        return ShelterPiece(IndexBed);
+                    case "Shrine" when r.RenderString=="_" && r.ColorString=="&Y" && r.RenderLayer==2:
+                        return ShelterPiece(IndexAltar);
+                    case "Well" when r.RenderString=="O" && !e.HasPart<WellSitePart>() &&
+                        e.GetPart<WellPart>() is {} well && well.ParentEntity==e:
+                        var water=e.GetPart<LiquidPoolPart>();
+                        if(water!=null && (water.ParentEntity!=e || water.LiquidId!="water"))return null;
+                        return ShelterPiece(IndexWater+((water?.Volume??well.Stock)==0?1:0));
+                    case "Oven" when r.RenderString=="#" && r.ColorString=="&K" && r.RenderLayer==1 &&
+                        !e.HasPart<OvenSitePart>():
+                        return ShelterPiece(Flue+2);
+                    case "WatchLantern" when r.RenderString=="!" && r.ColorString=="&K" && r.RenderLayer==1 &&
+                        !e.HasPart<LanternSitePart>() && e.GetPart<LightSourcePart>()?.ParentEntity==e:
+                        return ShelterPiece(Lantern+(PeatWorksRelief.WarmLamp(z,e,out _)?2:0));
+                    case "Chest" when r.RenderString=="=" && r.ColorString=="&w" && r.RenderLayer==1 &&
+                        e.GetPart<ContainerPart>()?.ParentEntity==e:
+                        return ShelterPiece(IndexBox);
+                    case "Sack" when r.RenderString=="u" && r.ColorString=="&w" && r.RenderLayer==1 &&
+                        e.GetPart<ContainerPart>()?.ParentEntity==e:
+                        return ShelterPiece(IndexSack);
+                    case "Oven": case "WatchLantern": case "Chair": case "WoodenBarrel":
+                        return ShelterBody(z,x,y,flat,r);
+                }
+                if(e.HasTag("Creature") && ShelterBody(z,x,y,flat,r) is Tile resident)return resident;
+            }
             int v=Style(x,y)%4;
             switch(e.BlueprintName)
             {
@@ -119,8 +169,7 @@ namespace CavesOfOoo.Rendering
                 case "LastCounterSign" when counter && r.RenderString=="I" && e.HasTag("Furniture"):return Get(Seal);
                 case "Crate" when counter && r.RenderString=="0" && e.HasPart<ContainerPart>():return Get(Freight);
                 case "SaccharineEnvoy" when counter && r.RenderString=="@" && e.HasTag("Creature"):return Get(Consul);
-                case StillleafSaltVault.IndexerBlueprint when vault && r.RenderString=="@" && e.HasTag("Creature"):return Get(Indexer);
-                case StillleafSaltVault.CabinetBlueprint when vault && r.RenderString=="=" && e.HasPart<ContainerPart>():return Get(Files);
+                case StillleafSaltVault.IndexerBlueprint when vault:return null;
                 case "StairsDown" when r.RenderString==">" && e.HasPart<StairsDownPart>():return Get(Stair);
                 case "CampfireGroundMarker" when FlatPixelSettlementGroundCatalog.OrdinaryScorch(e):return Get(Scorch+v);
                 case "Well" when r.RenderString=="O" && e.HasPart<WellPart>():return SiteWell(e,flat,BankWell);

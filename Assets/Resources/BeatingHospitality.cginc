@@ -13,10 +13,13 @@ half campCast(float2 p,float2 size,float t)
     if(kind==0 || max(sampleAt.a,sampleAt.r)<.5)return 0;
     float2 f=frac(p/float2(16,24))*float2(16,24);
     float dx=abs(f.x-8);
+    if(kind==8)return 1-smoothstep(7,8.5,dx);
     if(kind==2)return (1-smoothstep(4.1,6.3,abs(f.y-18)))*step(t,.92+.09*step(dx,3));
     if(kind==3)return 1-smoothstep(5.1,6.7,dx);
     if(kind==4)return (1-smoothstep(1.5,3,abs(f.x-4)))*step(abs(f.y-19),4);
-    if(kind==5)return (1-smoothstep(3.4,6.1,dx+.38*abs(f.y-20)))*step(t,.63);
+    // The body owns its shadow. The logical destination must not cast
+    // another at the far end of an unfinished step.
+    if(kind==5)return 0;
     return (1-smoothstep(5.1,8.4,dx+.37*abs(f.y-17)))*step(t,kind==6?.71:.36);
 }
 
@@ -34,13 +37,22 @@ half4 shadeCamp(float2 uv,half4 here)
     half3 light=openLight(p,_OpenLight,eclipse,side,0,0);
     // Low sun extends the projecting corners of the visible cloth.
     // The last fraction of the penumbra carries less color.
+    bool mineral=_ShelterLighting>1.5;
     float2 drift=float2(7+side*(11+11*eclipse),9+eclipse*8);
+    if(mineral)drift*=1.19;
     half nearSet=max(campCast(p-.20*drift,size,.20),campCast(p-.43*drift,size,.43));
     half farSet=max(.91*campCast(p-.67*drift,size,.67),.76*campCast(p-.91*drift,size,.91));
     half shade=max(nearSet,farSet);
     half air=(1-night*.61)*(1-.62*wet);
     float2 within=frac(p/float2(16,24))*float2(16,24);
-    if(kind==2 || kind==3)
+    if(kind==8)
+    {
+        // The calcified upper arris scatters sun onto the face. A
+        // neighboring block cannot lay a full shadow over its top.
+        shade*=.14;
+        light+=half3(.095,.074,.051)*(1-smoothstep(1,9,within.y))*air;
+    }
+    else if(kind==2 || kind==3)
     {
         shade*=.24;
         light+=half3(.2,.135,.084)*(1-smoothstep(2,11,within.y))*air;
@@ -52,7 +64,16 @@ half4 shadeCamp(float2 uv,half4 here)
     }
     // Warm threads catch narrow bars of sun under the veil. The bars
     // belong to the world, so a pan of the camera cannot shift them.
-    if(inside>.5)
+    if(inside>.5 && mineral)
+    {
+        // Porcelain bounce and one thin bar at the face of a window.
+        float q=p.x-p.y*(.15+side*.17);
+        float seam=abs(frac(q/92)*92-46);
+        half3 salt=lerp(half3(.66,.82,.95),half3(.92,.97,1.04),night);
+        light=lerp(light,1,.39)*salt+half3(.20,.16,.12)*(1-smoothstep(2,9,seam))*air;
+        if(kind==5)light=lerp(light,1,.40);
+    }
+    else if(inside>.5)
     {
         float q=p.x-p.y*(.23+side*.11);
         float ray=abs(frac(q/77)*77-38.5);
