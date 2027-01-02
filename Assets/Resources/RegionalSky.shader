@@ -163,6 +163,11 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     light+=.021*night*opening*(1-wet)*(1-shadow);
                     shade=saturate(.48-.48*opening+.38*shadow+.10*forest.r)*(1-.44*bark)*(1-.31*night);
                     ray=lerp(half3(1,.77,.40),ray,night+.66*wet*(1-night));
+                    if(_GroveRoom.w==1)
+                    {
+                        light*=1.19;
+                        shade*=1.12-.20*opening;
+                    }
                 }
                 // The early opening leaves cool air along the floor.
                 // Sunset sinks into the warmer underside of the leaves.
@@ -191,7 +196,8 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 // Offset the pool towards the roots, keeping its centre clear.
                 half3 lamp = 0;
                 float2 local = (uv-cell)*_MainTex_TexelSize.zw;
-                bool fold = _GroveRoom.z == 3 && _GroveRoom.w >= 3;
+                bool street = _GroveRoom.z == 6 && _GroveRoom.w == 1;
+                bool fold = (_GroveRoom.z == 3 && _GroveRoom.w >= 3) || street;
                 half localLight = fold ? 0 : exposure.r;
                 // Only a lit cell can receive the offset pool. Avoid its four
                 // additional texture reads on the rest of the forest floor.
@@ -224,7 +230,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     half bloom = FoldLamp(exposure,local,p-_Air.w,_Seconds,glow,delta)*poolEdge(cell,local);
                     // The high-hung lamps of the open market catch timber
                     // and wet fabric at night. The tip remains a point source.
-                    half amber = _GroveRoom.w == 4 ? .24 : .081;
+                    half amber = street ? .148 : _GroveRoom.w == 4 ? .24 : .081;
                     spill = bloom*(.022+amber*night+.013*wet)*(.85+.21*lace);
                     shade *= 1-.73*bloom;
                 }

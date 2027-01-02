@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
             {
                 if(i>=GSail && i<GSail+24 && (i-GSail)%4==0){speed=3f;return 4;}
                 if(i==GPole){speed=3.6f;return 4;}
+                if(i==THob+1){speed=6;return 3;}
                 return 1;
             }
             if(i>=TShoal && i<TShoal+108 && (i-TShoal)%4==0) { speed=4;return i==TShoal+44?1:4; }

@@ -104,7 +104,8 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half pigment = smoothstep(.022,.25,value)*(1-smoothstep(.69,.98,value));
                 half3 bounce = rim * (.012+night*.012) * half3(.36,.69,1);
                 bounce += gold*sun*(.063*rim+.095*pigment);
-                if (_GroveRoom.z == 3 && _GroveRoom.w >= 3 && local.r > .5/255)
+                if (((_GroveRoom.z == 3 && _GroveRoom.w >= 3) ||
+                    (_GroveRoom.z == 6 && _GroveRoom.w == 1)) && local.r > .5/255)
                 {
                     half3 tint;
                     float2 delta;

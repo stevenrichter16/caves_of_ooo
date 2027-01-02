@@ -242,7 +242,10 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half yard=1-smoothstep(20,176,abs(abs(reach)-367));
             half sun=max(run*(.46+.54*breeze),yard*(.38+.46*crown));
             openness=saturate(.13+.58*sun+.19*breeze-.24*cover-.24*cloud);
-            shaft*=.56+.52*sun;
+            // Keep the second pair of fingers lit when the larger
+            // river break is on the opposite side of the court.
+            shaft*=.76+.51*sun;
+            shaft+=.32*sun*sun*(.52+.48*fringe)*(1-.68*cloud);
         }
     }
     return openness;

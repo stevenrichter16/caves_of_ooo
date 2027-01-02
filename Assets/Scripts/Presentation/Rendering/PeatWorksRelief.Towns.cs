@@ -67,6 +67,19 @@ namespace CavesOfOoo.Rendering
             return (Wet(x,y-1)?1:0)|(Wet(x+1,y)?2:0)|(Wet(x,y+1)?4:0)|(Wet(x-1,y)?8:0);
         }
 
+        private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
+        {
+            TownStyle.Gantry=>Art.CrossTurf(x,y),
+            _=>TownTurf(zone,x,y)
+        };
+
+        private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
+        {
+            TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
+            TownStyle.Sill=>SillFixture(zone,owner,x,y),
+            _=>null
+        };
+
         private int TownTurf(Zone zone,int x,int y)
         {
             int edge=RiverEdges(zone,x,y);

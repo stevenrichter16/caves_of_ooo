@@ -51,6 +51,10 @@ namespace CavesOfOoo.Rendering
         {
             body=SeenTerrain.Unknown;
             string name=owner.BlueprintName;
+            if(name=="Campfire" && FlatPixelFallbackCatalog.CurrentOwner(zone,zone.GetCell(x,y),owner,out _) &&
+                FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(owner))
+                return Art.THob+(owner.GetPart<ThermalPart>().IsAflame &&
+                    !owner.GetPart<FuelPart>().IsExhausted ? 1:0);
             if(!TownFixture(zone,owner,zone.GetCell(x,y),out var r))return null;
             int random=Art.TownGrain(x,y);
             switch(name)
@@ -97,7 +101,9 @@ namespace CavesOfOoo.Rendering
                     int joins=TownJoins(zone,x,y,name);
                     return Art.GCounter+((joins&2)!=0?0:(joins&8)!=0?1:2);
                 case "GuestClothPole":
-                    return GantryCompositionBuilder.Valid(owner,name)?Art.GPole:null;
+                    if(!GantryCompositionBuilder.Valid(owner,name) ||
+                        !FlatPixelSharedCampClothCatalog.CanonicalCloth(owner))return null;
+                    return r.ColorString=="&y"?Art.GTear:Art.GPole;
                 case "Well":
                     if(r.RenderString!="O" || owner.GetPart<WellPart>() is not { } well || well.ParentEntity!=owner)
                         return null;
@@ -125,10 +131,10 @@ namespace CavesOfOoo.Rendering
         // gesture steps back independently from real work, weather and sight.
         private int GantryLip(Zone zone,int x,int y)
         {
-            if(x is <33 or >35 || y is <9 or >10)return -1;
+            if(x is <33 or >35 || y!=9)return -1;
             if(VisibleSource(zone,34,10,"GantryWayboard") is not {BlueprintName:"GantryWayboard"} q ||
                 !GantryCompositionBuilder.Valid(q,q.BlueprintName))return -1;
-            if(y==9 && VisibleSource(zone,34,9)?.BlueprintName!="Grass")return -1;
+            if(VisibleSource(zone,34,9)?.BlueprintName!="Grass")return -1;
             return Art.GPoint+3*(y-9)+x-33;
         }
 
@@ -154,7 +160,32 @@ namespace CavesOfOoo.Rendering
             else if(flat.LocalGround && Frame(ground,townRoad,out int paid) && paid is 32 or 33)
             {
                 seen=SeenTerrain.QuayRoad;
-                ground=town.Get(Art.CrossRoad(x,y,CurrentRoad(zone,x,y)));
+                var room=GantryRoom(x,y);
+                int link=CurrentRoad(zone,x,y);
+                int surface=Art.CrossRoad(x,y,link);
+                if(room!=null && y==room.DoorY && x>room.X && x<room.X+room.Width-1)
+                {
+                    // Continue the rug only if the matching interior board
+                    // is actually disclosed. Keep the width of the trade hall.
+                    int inward=y==room.Y?1:-1;
+                    var landing=zone.GetCell(x,y+inward);
+                    if(landing is {IsVisible:true,Explored:true} &&
+                        zone.TileState.Get(x,y+inward) is not {IsEmpty:false})
+                    {
+                        foreach(var floor in landing.Occupants)
+                        {
+                            if(floor.BlueprintName!="StoneFloor" ||
+                                !FlatPixelFallbackCatalog.CurrentOwner(zone,landing,floor,out _) ||
+                                !FlatPixelSettlementGroundCatalog.OrdinaryGround(floor))continue;
+                            if(room.Role=="ExchangeFloor")
+                                surface=Art.GEntries+x-room.X-1;
+                            else if(Math.Abs(x-room.DoorX)<2 && room.Role!="Household")
+                                surface=Art.GThreshold+(inward<0?0:3)+x-room.DoorX+1;
+                            break;
+                        }
+                    }
+                }
+                ground=town.Get(surface);
             }
             if(front && q!=null)
             {

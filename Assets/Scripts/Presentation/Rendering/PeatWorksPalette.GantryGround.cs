@@ -12,8 +12,8 @@ namespace CavesOfOoo.Rendering
         internal const int GGrass=216, GDoorstep=232,
             GPress=344, GPaper=355, GFolio=364, GSail=368, GPole=392,
             GDesk=396, GBoard=397, GPoint=398, GCounter=404, GWell=407, GEmpty=408,
-            GBellows=409, GRoll=410, GFlint=412, GScrub=414, GHearth=418,
-            GCrest=420, GBlue=436;
+            GBellows=409, GRoll=410, GFlint=412, GScrub=414, GRunner=418,
+            GBlue=436, GEntries=444, GThreshold=460, GTear=466;
 
         internal static int CrossTurf(int x,int y)
         {
@@ -24,7 +24,10 @@ namespace CavesOfOoo.Rendering
             if(court<17 || x==34 && y==10 || x==35 && y==11)return TStep+4+(n&3);
             // Tufts collect in windrows where the road flexes away.
             int swale=TownGrain((x+y/2)/5,(y+1)/4);
-            if((swale&7)<2 && n<17) return GGrass+(n&15);
+            bool edge=y is 9 or 10 or 15 or 16;
+            int weave=TownGrain((x+2)/3,(y+x/4)/3);
+            if(((swale&7)<2 || weave<5 || edge && (weave&3)==1) && n<(edge?21:14))
+                return GGrass+(n&15);
             return TGrass+(n&7)+(swale<10?0:swale<24?8:16);
         }
 
@@ -39,6 +42,8 @@ namespace CavesOfOoo.Rendering
             int dx=x-room.DoorX;
             if(room.Role=="CaravanRest" && u>=1 && u<=9 && v is 2 or 3)
                 return GBlue+4*(v-2)+(u-1)%4;
+            if(at==1 && room.Role=="ExchangeFloor" && u>=1 && u<=16)
+                return GRunner+u-1;
             if(at==1 && Math.Abs(dx)<=1 && room.Role!="ExchangeFloor")
                 return GDoorstep+3*(room.Role=="RegistryOffice"?1:room.Role=="CaravanRest"?2:0)+dx+1;
             int kind=room.Role switch {"ExchangeFloor"=>1,"RegistryOffice"=>2,"CaravanRest"=>3,_=>0};
@@ -61,8 +66,7 @@ namespace CavesOfOoo.Rendering
                 {
                     for(int run=0;run<4;run++)
                     {
-                        // Street tiles are laid up in three courses. The
-                        // broken wheel track hugs the actual road edges.
+                        // Keep the loose paving flush with its earthen bed.
                         Start(GStreet+16*run+i,2460+run*14+i);
                         CrossingStones(i,run);
                     }
@@ -93,6 +97,41 @@ namespace CavesOfOoo.Rendering
                         Span(x+2,edge+(i<4?2:-1),2,PostGlass(3));
                     }
                 }
+                for(int n=0;n<16;n++)
+                {
+                    Start(GRunner+n,5230+n);
+                    WarehouseBoards(1,n%4);
+                    for(int x=0;x<16;x++)
+                    {
+                        int run=16*n+x;
+                        int band=Math.Abs(run-135);
+                        if(band>26)
+                        {
+                            // Cross each board seam with short marks of wear.
+                            if(run%25<18 && run%27>6)Dot(x,20-(run%7)/5,wood[3]);
+                            if(run%9<3)Dot(x,23,DustRoad(2));
+                            continue;
+                        }
+                        WovenCrossing(x,band,0);
+                    }
+                    Start(GEntries+n,5310+n);
+                    CrossApron(n);
+                }
+                for(int n=0;n<6;n++)
+                {
+                    Start(GThreshold+n,5460+n);
+                    CrossingStones(n%3==0?7:n%3==1?15:13,n%4);
+                    for(int x=0;x<16;x++)
+                    {
+                        int i=n%3*16+x;
+                        if(i<4||i>43)continue;
+                        int start=n<3?0:6;
+                        Rect(x,start,1,18,n<3?PostGlass(2):Seal(2));
+                        for(int j=0;j<2;j++)
+                            Dot(x,start+2+12*j,Granite(4));
+                        if(i%3==0)Dot(x,n<3?18:5,Granite(5));
+                    }
+                }
                 for(int piece=0;piece<11;piece++)
                 {
                     Start(GPress+piece,6273+piece); AmberBeam(piece);
@@ -113,48 +152,105 @@ namespace CavesOfOoo.Rendering
                 return n switch {0=>0x19172a,1=>0x2a2944,2=>0x3b4666,3=>0x566187,4=>0x8190ad,_=>0xc2d0cc};
             }
 
+
+            void CrossApron(int n)
+            {
+                // The whole width is open to trade, even by the end posts.
+                // A short rug continues out from the last row of boards.
+                CrossingStones(n==0?3:n==15?9:11,n%4);
+                for(int x=0;x<16;x++)
+                {
+                    int u=n*16+x;
+                    int band=Math.Abs(u-135);
+                    if(band>26)
+                    {
+                        for(int j=0;j<4+N(3);j++) Dot(x,j,j<1?wood[2]:Cobble(1+N(3)));
+                        if(n<2 || n>13)Dot(x,8+N(6),Cobble(4));
+                        continue;
+                    }
+                    WovenCrossing(x,band,1);
+                }
+            }
+
+            // The path enters on the axis of the stripes. Expose the
+            // stones through worn fringes and leave the end unframed.
+            void WovenCrossing(int x,int band,int side)
+            {
+                if(band>21)return;
+                int low=dusk?0x483044:0x784036;
+                int mid=dusk?0x65394c:0xa7583b;
+                int high=dusk?0x884955:0xbb6c47;
+                int begin=side==0?1+N(3):0;
+                int end=side==0?24:20+N(3);
+                for(int y=begin;y<end;y++)
+                {
+                    int k=y+side*24;
+                    int stripe=band>=18?low:band>=16?high:band>12?low:band>=11?high:mid;
+                    if(band<=9 && (k/5+band/2)%4==0)stripe=high;
+                    if(band==20 || band==14 && (k+3)%6!=0)stripe=Granite(5);
+                    if(band==18 && k%7<2)stripe=wood[5];
+                    if(k<5||k>=42)stripe=x%2==0?Granite(5):low;
+                    if((band<7 && k>33) && N(5)==0)stripe=Cobble(3);
+                    Dot(x,y,stripe);
+                }
+            }
+
+            int Cobble(int n)
+            {
+                if(dusk)return n switch
+                {0=>0x263040,1=>0x2c3647,2=>0x333d4e,3=>0x3b495a,4=>0x435267,_=>0x54657a};
+                return n switch
+                {0=>0x604a38,1=>0x735b40,2=>0x826949,3=>0x917852,4=>0xa18a63,_=>0xb19a76};
+            }
+
             void CrossingStones(int edges,int variant)
             {
-                Rect(0,0,16,24,Granite(2));
-                for(int row=0;row<3;row++)
+                // Long raked courses on the walls. Distinct, turned stones
+                // in packed loam underfoot. Never draw an unbroken sill.
+                Rect(0,0,16,24,Cobble(1));
+                for(int j=0;j<5;j++)
                 {
-                    int y=row*8;
-                    int seam=row==1?6+variant:variant==1 && row==0?2:0;
-                    int grad=variant==3 && row==2 ? 3 : 4;
-                    Span(0,y,16,Granite(grad+1));
-                    Rect(0,y+1,16,6,Granite(grad));
-                    Span(0,y+6,16,Granite(3));
-                    Rect(seam,y,1,7,Granite(2));
-                    Dot(seam+1,y,Granite(4));
-                    Span(seam+1,y+1,3,Granite(grad+1));
-                    if(row==variant || variant==3)
-                    {
-                        Span(2+N(8),y+3,4,Granite(3));Span(3+N(7),y+5,3,Granite(3));
-                        Span(seam+2,y+6,3,Granite(2));
-                    }
-                    else if(N(3)==1)Dot(3+N(12),y+3,Granite(5));
+                    int x=N(12),y=N(23);
+                    Span(x,y,5+N(5),Cobble(2));
+                    Span(x-3,y+1,3,Cobble(0));
                 }
-                for(int side=1;side<16;side*=2)
+                for(int j=0;j<3;j++)
                 {
-                    if((edges&side)!=0)continue;
-                    int depth=1+N(2);
+                    int u=N(6),v=j*8+N(4)-1;
+                    int d=5+N(6);
+                    if(N(5)>0)WornStone(u-3,v+1,d,4+N(3));
+                    if(N(5)>0)WornStone(u+d-2,v+N(2),5+N(5),5+N(2));
+                    if(N(5)>2)Span(N(14),v+6,2,Cobble(4));
+                }
+                for(int side=1;side<=8;side*=2)
+                {
+                    if((edges&side)!=0) continue;
+                    int depth=1;
                     for(int i=0;i<(side==1||side==4?16:24);i++)
                     {
-                        if(i%3==0)depth=1+N(3);
-                        for(int j=0;j<depth+2;j++)
+                        if(N(3)==0)depth=N(4);
+                        for(int j=0;j<depth+3;j++)
                         {
                             int x=side==2?15-j:side==8?j:i,y=side==1?j:side==4?23-j:i;
-                            if(j==depth+1 && N(3)!=0)continue;
-                            Dot(x,y,j>=depth?DustRoad(2):j==0?WarmGrass(2):DustRoad(1));
+                            if(j>=depth+1 && N(2)!=0)continue;
+                            Dot(x,y,j<depth ? WarmGrass(N(3)+1) : j==depth?DustRoad(1):Cobble(N(3)));
                         }
                     }
                 }
-                if(variant==1 && edges!=15)
+            }
+
+            void WornStone(int x,int y,int w,int h)
+            {
+                int stone=2+N(2);
+                int corner=N(2);
+                for(int j=0;j<h;j++)
                 {
-                    int x=(edges&8)==0?1:12;
-                    Span(x,12,3,Granite(5));Dot(x+1,13,Granite(2));
-                    Dot(x+2,14,Granite(3));
+                    int left=j<=1?1+corner-j:j>=h-1?1:0;
+                    int right=j==0?1:j>=h-2?j+3-h:0;
+                    Span(x+left,y+j,w-left-right,Cobble(stone));
                 }
+                Span(x+2+corner,y+1,2+N(3),Cobble(stone+1));
+                if(N(3)==0)Span(x+3,y+3,3,Cobble(2));
             }
 
             void CrossFlowers(int n)
@@ -163,7 +259,7 @@ namespace CavesOfOoo.Rendering
                 int x=3+N(8),y=11+N(12);
                 int group=n%4;
                 Span(x-1,y,6,WarmGrass(1));
-                for(int i=0;i<3+group;i++)
+                for(int i=0;i<4+group;i++)
                 {
                     int u=x-4+N(10),v=y-N(6),h=2+N(4);
                     int colour=group==0?Granite(6):group==1?WarmGrass(6):group==2?(dusk?0x7d7394:0xc4889d):WarmGrass(4);
@@ -171,7 +267,12 @@ namespace CavesOfOoo.Rendering
                     Stroke(u,v,u-1,v-h,WarmGrass(4));
                     Span(u-2,v-h,2,colour);
                     Dot(u+1,v-1,WarmGrass(5));
-                    if(group!=3) Dot(u-1,v-h-1,group==1?wood[6]:Granite(5));
+                    if(group!=3)
+                    {
+                        Dot(u-1,v-h-1,group==1?wood[6]:Granite(6));
+                        Dot(u,v-h,colour);
+                        if(i%2==0)Span(u+1,v-h+2,2,WarmGrass(5));
+                    }
                     bladeRoot=-1;
                 }
             }

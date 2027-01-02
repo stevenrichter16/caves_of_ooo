@@ -272,7 +272,7 @@ namespace CavesOfOoo.Rendering
         internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => town!=null ? town.Get(TownTurf(zone,x,y))
+            => town!=null ? town.Get(TownUnderfoot(zone,x,y))
                 : At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
                 : verge.Active ? verge.Floor(x,y)
@@ -966,7 +966,7 @@ namespace CavesOfOoo.Rendering
             if (owner.BlueprintName=="ChoirTendril" && LivingWood)
                 return SpeakerPortrait(zone,owner,x,y);
             if (!ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
-            if (town!=null && TownAt(zone)==town.Style && SillFixture(zone,owner,x,y) is int part)
+            if (town!=null && TownAt(zone)==town.Style && TownPortrait(zone,owner,x,y) is int part)
                 return town.Get(part).sprite;
             if (zone.ZoneID==LampwellMouth && LampwellBody(zone,x,y,owner) is int lamp)
                 return At(lamp).sprite;

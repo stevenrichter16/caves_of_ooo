@@ -85,9 +85,27 @@ namespace CavesOfOoo.Rendering
                     Start(GWell+i,8731);
                     StoneRing(2,true);
                     if(i==1)Rect(3,14,10,3,Ink);
+                    // Old green copper under a dark cap separates the gold hood
+                    // directly north of the draw from the beam and rope.
+                    Span(11,1,3,wood[0]);Span(10,2,4,CordDark);
+                    Span(7,3,5,CordMint);Span(7,4,3,CordDark);
+                    Span(0,4,5,CordDark);Span(1,5,4,CordMint);
                     Span(2,18,12,Granite(4));Span(2,19,12,Granite(2));
                     Span(5,20,5,Granite(5));Dot(8,21,Granite(4));
                     Rect(1,7,2,4,wood[3]);Rect(13,5,2,4,wood[3]);
+                }
+                // A broken tie leaves two uneven tails against the post.
+                Start(GTear,8522);
+                Shadow();
+                Rect(2,1,4,21,Ink);Rect(3,2,2,19,wood[2]);Rect(3,2,1,18,wood[5]);
+                Span(2,1,4,wood[5]);Span(3,0,2,Brass);
+                for(int u=5;u<13;u++)
+                {
+                    int v=4+(u-5)/2,h=u<8?12-(u-5):u==8?3:u==9?5:10;
+                    Rect(u,v,1,h,Seal(1));
+                    Rect(u,v+1,1,h-3,Seal(2));
+                    Dot(u,v+1,Seal(4));
+                    if(u!=8 && u!=9)Dot(u,v+h-2,wood[4]);
                 }
                 Start(GBoard,8680);
                 Shadow();

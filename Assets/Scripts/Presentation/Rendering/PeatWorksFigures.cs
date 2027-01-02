@@ -309,6 +309,16 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(owner.BlueprintName=="Villager" && render.RenderString=="c" && render.ColorString=="&m" &&
+                    owner.GetPart<ConversationPart>() is {ConversationID:"CandyCitizen"} citizen &&
+                    citizen.ParentEntity==owner)
+                    return FormationSelector.StableIndex(owner.ID,3) switch
+                    {
+                        0=>Local,1=>LocalWrap,_=>LocalBraid
+                    };
+                if(owner.BlueprintName=="Villager" && render.RenderString=="P" && render.ColorString=="&W" &&
+                    owner.GetPart<ConversationPart>() is {ConversationID:"CandyTax_Quest"} factor &&
+                    factor.ParentEntity==owner)return ClerkCoif;
                 if(owner.BlueprintName=="Villager" && render.RenderString=="r" && render.ColorString=="&r")
                     return LocalWrap;
                 if(owner.BlueprintName=="SootGremlin" && render.RenderString=="s" && render.ColorString=="&K")

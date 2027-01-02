@@ -21,6 +21,7 @@ namespace CavesOfOoo.Rendering
         static readonly int FenLight = Shader.PropertyToID("_FenLight");
         static readonly int Wind = Shader.PropertyToID("_Wind");
         Color32[] columnLight;
+        readonly List<(Cell cell, LightSourcePart lamp, int height)> streetLights = new();
         readonly List<(Cell cell, LightSourcePart lamp, uint seed)> columns = new();
         double skyDistance, skyTime, skySpeed;
         float cloudCover, reedLight;
@@ -130,7 +131,7 @@ namespace CavesOfOoo.Rendering
                 byte strength = (byte)R(255 * power * falloff);
                 if (tip is Vector2Int source)
                 {
-                    // Only the inhabited fold uses this encoding. Keep the
+                    // Inhabited sites use this encoding. Keep the
                     // winning lamp's power and signed pixel displacement in
                     // RGB. A is scratch for the winner, never uploaded.
                     if (light.a >= strength) continue;
@@ -211,6 +212,11 @@ namespace CavesOfOoo.Rendering
 
         bool ResolveColumnLight()
         {
+            // Project only disclosed, working sources. Hearth light has no
+            // filament and must never enter the mycelium graph.
+            foreach(var light in streetLights)
+                ProjectColumnLight(light.cell,light.lamp,0,new Vector2Int(8,light.height));
+            streetLights.Clear();
             // Wait until the entire exposure mask belongs to this frame.
             // Never query blockers in a hidden or covered intermediate cell.
             foreach (var column in columns)

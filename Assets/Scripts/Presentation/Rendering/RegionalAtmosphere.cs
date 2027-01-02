@@ -159,6 +159,7 @@ namespace CavesOfOoo.Rendering
             bool grove = townLight || region == BiomeType.Grovelands;
             if (grove)
             {
+                streetLights.Clear();
                 ClearColumnLight();
                 ClearGroveDepth();
             }
@@ -244,6 +245,12 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<FuelPart>() is { IsExhausted: false } => Detail.Sparks,
                 _ => Detail.None
             };
+            if(townLight && current.ZoneID==GantryCompositionPlan.ZoneID && cell.Level==WalkLevel.Ground &&
+                (kind==Detail.Sparks || owner.BlueprintName=="WatchLantern") &&
+                FlatPixelFallbackCatalog.CurrentOwner(current,cell,owner,out _) &&
+                owner.GetPart<DestructiblePart>() is not ({Gone:true} or {HP:<=0}) &&
+                PeatWorksRelief.WarmLamp(current,owner,out _))
+                streetLights.Add((cell,owner.GetPart<LightSourcePart>(),kind==Detail.Sparks?12:8));
             bool snag = region == BiomeType.Sodden && owner.BlueprintName == "DeadTree";
             // Finite cooking fires can give off light below the permanent
             // campfire's flame threshold. Use the hearth's own fuel/heat rule.

@@ -90,6 +90,58 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(broken,paint.At(64,2));
         }
 
+        [Test] public void RegisteredClothAndItsTornRemnantHaveDifferentOutlines()
+        {
+            var pole=zone.GetCell(66,15).GetTopVisibleObject();
+            if(!pole.HasPart<RestoredPlaceRestPart>())pole.AddPart(new RestoredPlaceRestPart());
+            var mark=pole.GetPart<RenderPart>();
+            using var paint=new Paint(world,zone);
+            mark.ColorString="&Y";
+            paint.Step();
+            var hung=paint.At(66,15);
+            Assert.True(TownTile(hung));
+            mark.ColorString="&y";
+            paint.Dirty(66,15);paint.Step();
+            var torn=paint.At(66,15);
+            Assert.True(TownTile(torn));
+            Assert.AreNotSame(hung,torn);
+            mark.ColorString="&Y";
+            paint.Dirty(66,15);paint.Step();
+            Assert.AreSame(hung,paint.At(66,15));
+        }
+
+        [Test] public void InventoryOfTheBroadOpening()
+        {
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            for(int x=56;x<=71;x++)
+            {
+                Assert.False(zone.GetCell(x,8).BlocksMovement());
+                var ground=paint.GroundAt(x,8);
+                Assert.True(TownTile(ground));
+                Assert.AreEqual("Town · Gantry "+(PeatWorksPalette.GEntries+x-56),ground.sprite.name);
+            }
+            var old=paint.GroundAt(64,8);
+            zone.GetCell(64,7).IsVisible=false;
+            paint.Dirty(64,7);paint.Step();
+            Assert.AreNotSame(old,paint.GroundAt(64,8));
+            zone.GetCell(64,7).IsVisible=true;
+            paint.Dirty(64,7);paint.Step();
+            Assert.AreSame(old,paint.GroundAt(64,8));
+        }
+
+        [Test] public void RealVisitorsUseCivilianSpritesAndKeepTheirOwnRoles()
+        {
+            var visitors=zone.GetAllEntities().Where(e=>e.BlueprintName=="Villager" &&
+                e.GetPart<ConversationPart>()?.ConversationID=="CandyCitizen").ToArray();
+            Assert.AreEqual(4,visitors.Length);
+            foreach(var visitor in visitors)
+                Assert.AreNotEqual(0,PeatWorksFigures.LocalBody(zone,visitor));
+            var person=visitors.First();
+            person.GetPart<RenderPart>().VisualVariant="personal";
+            Assert.AreEqual(0,PeatWorksFigures.LocalBody(zone,person));
+        }
+
         [TestCase("GantryRegistrar")]
         [TestCase("TentRightHost")]
         public void SilhouettesLeaveWithTheRealBody(string blueprint)
