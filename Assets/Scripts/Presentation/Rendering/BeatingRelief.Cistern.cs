@@ -86,7 +86,7 @@ namespace CavesOfOoo.Rendering
                 int rgb=level switch
                 {
                     <0=>0xc08b5c,0=>0x966447,1=>0xf4bf7d,2=>0xb6825c,3=>0xe9b77d,
-                    4=>0xffdea4,_=>0xdfba8b
+                    4=>0xf8dca6,_=>0xdfba8b
                 };
                 if(level>4 && (x+y*3)%11<4)rgb=0xe7c596;
                 Dot(x,y,Tone(rgb,N(9)-5));

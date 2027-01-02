@@ -357,7 +357,9 @@ namespace CavesOfOoo.Rendering
         {
             if(flat.Remembered || flat.Owner==null)return false;
             if(flat.Owner.BlueprintName=="BrinePool")
-                return OutlyingFlat(z) && flat.ForegroundTile && BrineStyle(z,x,y,flat.Owner)>=0;
+                return OutlyingFlat(z) && flat.ForegroundTile && BrineStyle(z,x,y,flat.Owner)>=0
+                    || DisclosedPan(z,x,y,flat) && flat.Owner.GetPart<LiquidPoolPart>().Volume>0 &&
+                        FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(z.TileState.Get(x,y));
             return CoveredBrine(z,x,y,flat.Owner)>=0 && flat.ForegroundTile
                 && (OutlyingFlat(z) || FlatPixelBeatingMaterialsCatalog.IsSupportedZone(z));
         }

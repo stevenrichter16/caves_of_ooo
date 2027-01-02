@@ -69,7 +69,17 @@ namespace CavesOfOoo.Rendering
         static bool Eligible(Entity owner)
             => HasBrineBody(owner) && owner.GetPart<LiquidPoolPart>().Volume>0;
 
-        internal static bool HasBrineBody(Entity owner)
+        internal static bool HasBrineBody(Entity owner) => ValidBrineBody(owner,false);
+
+        // The saltworks deliberately withdraws the brine coating when a
+        // charge dries. Admit just that dry receipt for its own native art.
+        internal static bool DryEvaporationBed(Entity owner) =>
+            owner?.GetPart<EvaporationBedPart>() is { Liquid:"brine" } bed && bed.ParentEntity==owner &&
+            owner.GetPart<LiquidPoolPart>() is { Volume:0 } &&
+            owner.GetPart<TileStateSourcePart>() is { RequiresLiquid:true, Coating:"brine" } &&
+            ValidBrineBody(owner,true);
+
+        static bool ValidBrineBody(Entity owner,bool evaporated)
         {
             if (owner?.BlueprintName != "BrinePool" || !owner.HasTag("Terrain")
                 || owner.HasTag("Creature") || owner.HasTag("Item") || owner.HasTag("Player")) return false;
@@ -81,7 +91,7 @@ namespace CavesOfOoo.Rendering
                 || physics.InInventory != null || physics.Equipped != null
                 || pool == null || pool.LiquidId != "brine" || pool.Volume < 0
                 || Owned<MaterialPart>(owner)?.MaterialID != "Brine"
-                || Owned<TileStateSourcePart>(owner)?.EffectiveCoating != "brine"
+                || Owned<TileStateSourcePart>(owner)?.EffectiveCoating != (evaporated?"":"brine")
                 || thermal == null || !float.IsFinite(thermal.Temperature) || !float.IsFinite(thermal.FreezeTemperature)
                 || thermal.Temperature <= thermal.FreezeTemperature) return false;
             // Preserve owner-driven Render tints rather than replacing an active

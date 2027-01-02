@@ -7,6 +7,31 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class BeatingRelief
     {
+        void CooperedCask()
+        {
+            Foot();
+            for(int y=5;y<=21;y++)
+            {
+                int a=Math.Abs(13-y);
+                int lip=a>=8?4:a==7?2:a>=5?1:0;
+                Bar(lip,y,16-2*lip,GoatFelt);
+                if(a>=8)continue;
+                int left=lip+1,right=14-lip;
+                for(int x=left;x<=right;x++)
+                {
+                    int c=x>11?0x81432c:x>7?0x9d532f:x>2?0xc6783f:0x9b552e;
+                    if((x+lip)%4==0)c=0x613021;
+                    if(y is 11 or 18)c=0x3b2528;
+                    if(y is 10 or 17)c=x>9?0x403544:0x61575b;
+                    if((y is 10 or 17) && (x is 3 or 4 or 10))c=0xd7b488;
+                    Dot(x,y,c);
+                }
+            }
+            Bar(3,6,10,0xf7bd6f);Bar(2,7,12,0xe19a4d);
+            Bar(4,7,8,Umber);Bar(3,8,10,0x663321);Bar(4,9,8,Straw);
+            Bar(5,8,5,0xa65730);Dot(7,8,0x79402a);Bar(5,20,4,0xc26934);
+        }
+
         void FeltBed(int station)
         {
             Foot();

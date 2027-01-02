@@ -1783,6 +1783,8 @@ namespace CavesOfOoo.Rendering
                                 && _beating.CropBed(zone,cell,flat,ref front,ref detail,ref canopyTint))
                                 bare=true;
                             _beating.Paint(zone,x,zoneY,flat,ref ground,ref front,ref baseTint,bare);
+                            if(!flat.LocalGround && ground!=flat.GroundTile && _beating.IsSaltworksTile(ground))
+                                bare=true;
                             _beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
                             if (!detail && !flat.Remembered && cell.Objects.Count>=3 && Walker(flat.Owner))
                                 _beating.BeddingAtFeet(zone,cell,flat.Owner,ref detail,ref canopyTint);

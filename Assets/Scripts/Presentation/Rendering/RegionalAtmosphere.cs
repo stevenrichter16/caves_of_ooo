@@ -107,7 +107,7 @@ namespace CavesOfOoo.Rendering
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
-            if (sky && sky.enabled && (townLight || openDesert || region is BiomeType.Grovelands or BiomeType.Sodden))
+            if (sky && sky.enabled && (townLight || openDesert || feltTown || region is BiomeType.Grovelands or BiomeType.Sodden))
                 SetSkyLight(tick);
 
             if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
@@ -155,6 +155,9 @@ namespace CavesOfOoo.Rendering
             sources.Clear();
             openDesert=region==BiomeType.Beating && vegetation && vegetation.DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
+            feltTown=region==BiomeType.Beating && !openDesert && vegetation && vegetation.DrawingFlats &&
+                current.UpperLayout==null && BeatingRelief.HasShelters(current);
+            if(feltTown)campLights=new Vector4(-256,-256,-256,-256);
             townLight = (region == BiomeType.Spread || current.ZoneID==CinderholdCompositionPlan.ZoneID)
                 && vegetation && vegetation.HasTown(current);
             bool grove = townLight || region == BiomeType.Grovelands;
@@ -192,13 +195,18 @@ namespace CavesOfOoo.Rendering
                 ref var sample = ref exposure[slot];
                 // Clear old channels even under cover. A former column of
                 // grove light cannot become water or a break in the cloud.
-                Color32 next = fen || summit || openDesert ? default : sample;
+                Color32 next = fen || summit || openDesert || feltTown ? default : sample;
                 next.a = open ? (byte)255 : (byte)0;
                 // Keep the drawn top of a visible canopy in the same light
                 // as its bank. Its covered ground admits no air. Both levels
                 // must be disclosed, even at the back of a raised surface.
                 if (!open && openDesert && hasDecks && shelter[key]!=0 && Exposed(current,cell,false) &&
                     Exposed(current,current.GetCell(x,y,WalkLevel.Upper),false)) next.r=Raised;
+                if(feltTown && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
+                {
+                    any=true;
+                    ShelterLight(cell,cell.GetTopVisibleObject(),ref next);
+                }
                 if (house && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
                 {
                     // A cut window admits light. It does not expose a covered
@@ -244,6 +252,7 @@ namespace CavesOfOoo.Rendering
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
                     if(openDesert) ExposedDesert(surface,owner,slot,ref next);
+                    else if(feltTown) ShelterLight(surface,owner,ref next);
                     ObserveSource(surface, owner, key, ref next);
                 }
                 if (sample.a == next.a && sample.r == next.r && sample.g == next.g && sample.b == next.b) continue;

@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
         const int Plaza=0, MendedRoad=80, Warp=176, Swag=256, Stanchion=320, SeamWall=336,
             Unfurled=352, GuestChest=356, Balance=358, Fresh=362, SpringBox=364, UsedBox=369,
             SaltEdge=384, Seawater=400, SaltCake=404, DryPan=405, Flue=410,
-            Lantern=414, BedRug=418, RushSeat=423, Provision=424, SaltTent=428;
+            Lantern=414, BedRug=418, RushSeat=423, Provision=424, SaltTent=428, WaterCask=429;
 
         void SetWellmeet(int worldSeed)
         {

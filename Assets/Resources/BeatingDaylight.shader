@@ -5,6 +5,8 @@ Shader "Hidden/CavesOfOoo/BeatingDaylight"
         [PerRendererData] _MainTex ("Open air", 2D) = "black" {}
         _Grain ("Passing light", 2D) = "white" {}
         _DesertSun ("Low light, side, rain, phase", Vector) = (0,1,0,0)
+        _ShelterLighting ("Tent light", Float) = 0
+        _FireAndLamp ("Disclosed fire and lantern", Vector) = (-256,-256,-256,-256)
         _OpenLight ("World, cloud cover, dusk", Vector) = (0,0,0,0)
     }
     SubShader
@@ -25,6 +27,7 @@ Shader "Hidden/CavesOfOoo/BeatingDaylight"
             float4 _MainTex_TexelSize, _DesertSun, _OpenLight;
             #define DESERT_NOISE(uv) tex2D(_Grain,uv)
             #include "BeatingLight.cginc"
+            #include "BeatingHospitality.cginc"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             Output vert(Input v)
@@ -37,6 +40,7 @@ Shader "Hidden/CavesOfOoo/BeatingDaylight"
             half4 frag(Output i):SV_Target
             {
                 half4 here=tex2D(_MainTex,i.uv);
+                if(_ShelterLighting>.5)return shadeCamp(i.uv,here);
                 clip(here.a-.5);
                 // A real pool has its own surface light. Raised surfaces
                 // receive this field at their actual elevation instead.

@@ -156,6 +156,8 @@ namespace CavesOfOoo.Rendering
             skyMaterial.SetVector(BrineReflection,vegetation.BrineReflection);
             if (daylightMaterial)
             {
+                daylightMaterial.SetFloat(ShelterLighting,feltTown?1:0);
+                if(feltTown)daylightMaterial.SetVector(FireAndLamp,campLights);
                 daylightMaterial.SetVector(DesertSun,sun);
                 daylightMaterial.SetVector(OpenLight,weather);
             }

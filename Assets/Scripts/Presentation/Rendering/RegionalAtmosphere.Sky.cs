@@ -59,7 +59,7 @@ namespace CavesOfOoo.Rendering
             var wind = new Vector4(breeze.x, breeze.y, Mathf.SmoothStep(0, 1, cloudCover), 0);
             skyMaterial.SetVector(Wind, wind);
             float night = PeatWorksRelief.LightStep(tick) / (float)PeatWorksRelief.DuskSteps;
-            if(openDesert) DesertLight(tick,night,wind.z);
+            if(openDesert || feltTown) DesertLight(tick,night,wind.z);
             float setting = band is DayBand.Height or DayBand.Dusk ? 1 : 0;
             if (region == BiomeType.Sodden)
             {
@@ -274,7 +274,7 @@ namespace CavesOfOoo.Rendering
                 maskDirty = false;
             }
 
-            ExposeFlats(openDesert);
+            ExposeFlats(openDesert || feltTown);
             var mode = region switch
             {
                 BiomeType.Sodden => Sky.Fen,

@@ -17,9 +17,27 @@ namespace CavesOfOoo.Rendering
             {
                 int u=dx*W+x-8,v=dy*H+y-12,a=Math.Abs(u),b=Math.Abs(v);
                 int d=Math.Max(Math.Max(a,b),(a+b)*7/10);
-                if(d>68)continue;
+                if(d>68)
+                {
+                    // The east and west cart lanes meet the commons half a
+                    // tile above center. A fan of pressed sand goes all the
+                    // way to the rim, without painting an extra road north.
+                    if(a>=65 && b<38)
+                    {
+                        int delta=Math.Abs(v+12*(a-65)/23);
+                        int w=13+(a-65)/2;
+                        if(delta<=w)
+                        {
+                            int dust=delta<w-3?0xca9866:delta==w?0xac744f:0xb58558;
+                            Dot(x,y,Tone(dust,N(11)-5));
+                        }
+                        if(u<0 && v>=-5 && v<-2 && (u+91)%12<8 && a>72)
+                            Dot(x,y,v==-5?0xe2b375:v==-4?0x5c7981:0x92644a);
+                    }
+                    continue;
+                }
                 int t=(a>=b?v:u)+96;
-                bool step=Math.Min(a,b)<10;
+                bool step=Math.Min(a,b)<13;
                 bool broken=t/3%12==4 && (u<0 || v>0);
                 int c;
                 if(d>=66)
@@ -32,7 +50,7 @@ namespace CavesOfOoo.Rendering
                     int joint=t%15;
                     c=step?0xcd9c69:0xd7ae7f;
                     if(d==65)c=0x83513c;
-                    else if(d==64 || d==49)c=0xffdf9d;
+                    else if(d==64 || d==49)c=0xf9dc9d;
                     else if(d==63 || d==48)c=0xa6754e;
                     else if(joint==0)c=0x90603e;
                     else if(joint==1)c=0xeabf88;
@@ -102,7 +120,7 @@ namespace CavesOfOoo.Rendering
         void Matting(int job,int mask)
         {
             int stripe=job switch { 0=>0x405065,1=>0x8a523a,2=>0x756467,3=>0x954434,_=>0x634053 };
-            int field=job switch { 0=>0xdab37d,1=>0xb98252,2=>0xd3a471,3=>0xc28a59,_=>0xc79669 };
+            int field=job switch { 0=>0xc49a70,1=>0xb98252,2=>0xd3a471,3=>0xc28a59,_=>0xbe956e };
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
@@ -110,7 +128,7 @@ namespace CavesOfOoo.Rendering
                 int c=d switch
                 {
                     <=0=>0x673628, 1=>0xa87449, 2=>0xf4c781,
-                    3 or 4 or 6=>stripe,5=>((x+y)&3)==0?0xffd789:stripe,
+                    3 or 4 or 6=>stripe,5=>((x+y)&3)==0?0xf9d789:stripe,
                     7=>0xe6b375,_=>field
                 };
                 if(y%8==7 && d>7)c=Tone(c,-16);

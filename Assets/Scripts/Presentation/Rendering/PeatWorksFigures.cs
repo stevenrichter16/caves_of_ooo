@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = ScraperBody-Watch+1;
+        internal const int ResidentCount = ScrabbleBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,17 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==WellmeetCompositionPlan.ZoneID)
+                {
+                    if(owner.BlueprintName=="Villager" && render.RenderString=="f" && render.ColorString=="&w" &&
+                        owner.GetPart<ConversationPart>() is { ConversationID:"Warren_Quest" } villager &&
+                        villager.ParentEntity==owner &&
+                        owner.GetPart<CavesOfOoo.Storylets.QuestBeaconPart>() is {Quest:"ClearTheWarren"} appeal &&
+                        appeal.ParentEntity==owner)return LoamBody;
+                    if(owner.BlueprintName=="DirtGnome" && render.RenderString=="g" && render.ColorString=="&y" &&
+                        owner.GetPart<CavesOfOoo.Storylets.AddFactWhenSlain>() is { Fact:"warren_gnomes_routed" } grub &&
+                        grub.ParentEntity==owner)return ScrabbleBody;
+                }
                 if(zone.ZoneID==WellmeetCompositionPlan.ZoneID && render.RenderString=="@")
                 {
                     if(owner.BlueprintName=="TentRightHost" && render.ColorString=="&y")return OfferBody;
@@ -489,6 +500,7 @@ namespace CavesOfOoo.Rendering
                 MapSleeveBody=>MapSleeveArt,
                 RoadCoilBody=>RoadCoilArt, RoadMasterBody=>RoadMasterArt, CaravanCoatBody=>CaravanCoatArt,
                 OfferBody=>OfferArt, SteelyardBody=>SteelyardArt, DrawPotBody=>DrawPotArt, ScraperBody=>ScraperArt,
+                LoamBody=>LoamArt, ScrabbleBody=>ScrabbleArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -518,6 +530,17 @@ namespace CavesOfOoo.Rendering
                 }
                 else if (body>=Watch)
                 {
+                    if(body==ScrabbleBody)
+                    {
+                        // Feet stay under the squat body. Reach low with the
+                        // root-pulling hand, clear of the human shoulder poses.
+                        if(pose==1 && row>=20)dx=row==22?-1:1;
+                        if(pose==2 && row>=20)dx=row==22?1:-1;
+                        if(pose==3 && row<20){dx=1; y++;}
+                        if(pose==4 && row<19){dx=-1;y++;}
+                        for(int j=0;j<line.Length;j++)Dot(j+dx,y,line[j]);
+                        continue;
+                    }
                     if ((pose==1 || pose==2) && row>=19 && row<23)
                         line=(pose==1 ? WideStep : CloseStep)[row-19];
                     if (pose==2 && row<19) y++;
@@ -525,6 +548,15 @@ namespace CavesOfOoo.Rendering
                     if (pose==4 && row<15) { dx=-1; y+=2; }
                 }
                 for(int x=0;x<line.Length;x++) Dot(x+dx,y,line[x]);
+            }
+            if(body==ScrabbleBody)
+            {
+                if(pose==3)for(int j=11;j<16;j++)
+                {
+                    Dot(j,15,'#');Dot(j,16,j<14?'g':'w');
+                    Dot(j,17,j<14?'e':'#');Dot(j,18,j<14?'b':'w');
+                }
+                return;
             }
             bool small=body==Youth || body==YouthCap;
             if (body>=Watch && pose==3)
@@ -593,6 +625,8 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(LoamBody-Watch+1,"Villager");
+            Build(ScrabbleBody-Watch+1,"DirtGnome");
             Build(OfferBody-Watch+1,"TentRightHost");
             Build(SteelyardBody-Watch+1,"SaltMaster");
             Build(DrawPotBody-Watch+1,"WellKeeper");

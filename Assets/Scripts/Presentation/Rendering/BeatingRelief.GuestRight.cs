@@ -7,6 +7,18 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class BeatingRelief
     {
+        // The fixed ground tint already includes day and night. Stacking
+        // the fallback light on it draws a dark square around a remote pan.
+        internal bool IsSaltworksTile(Tile tile) => shelterSheet && tile && tile.sprite &&
+            tile.sprite.texture==shelterSheet;
+
+        static bool DisclosedPan(Zone z,int x,int y,in FlatPixelGreyboxCell flat) =>
+            z.ZoneID==WellmeetCompositionPlan.ZoneID && !flat.Remembered && flat.NativeForeground &&
+            flat.ForegroundTile && flat.Owner is {} pan &&
+            (FlatPixelKitchenBrineCatalog.HasBrineBody(pan) || FlatPixelKitchenBrineCatalog.DryEvaporationBed(pan)) &&
+            pan.GetPart<EvaporationBedPart>() is {} bed && bed.ParentEntity==pan && bed.Site==z.ZoneID &&
+            bed.X==x && bed.Y==y && Disclosed(z,x,y,pan) && HasShelters(z);
+
         static bool PanLip(Zone z,Cell c,Entity e) =>
             e.BlueprintName=="SaltCrust" && e.HasTag("PanRim") &&
             FlatPixelFallbackCatalog.CurrentOwner(z,c,e,out _) &&
@@ -57,12 +69,17 @@ namespace CavesOfOoo.Rendering
                 case "WellmeetGuestLocker" when r.RenderString=="=" && r.ColorString=="&w" &&
                         q.GetPart<ContainerPart>()?.ParentEntity==q:
                     return ShelterPiece(GuestChest);
-                case "BrinePool" when flat.NativeForeground && FlatPixelKitchenBrineCatalog.HasBrineBody(q) &&
-                        q.GetPart<EvaporationBedPart>() is {} bed && bed.ParentEntity==q && bed.Site==z.ZoneID &&
-                        bed.X==x && bed.Y==y:
+                case "BrinePool" when DisclosedPan(z,x,y,flat):
+                    var bed=q.GetPart<EvaporationBedPart>();
                     var state=z.TileState.Get(x,y);
                     if(q.GetPart<LiquidPoolPart>().Volume==0)
                         return state==null || state.IsEmpty?ShelterPiece(bed.Crusted?SaltCake:DryPan):null;
+                    // F6 may restore a full reservoir before its projected
+                    // coating. Draw the actual water inside the basin only.
+                    // Never infer a film on the cell or mask a different layer.
+                    if(state==null || state.IsEmpty)
+                        return q.GetPart<TileStateSourcePart>() is { RequiresLiquid:true, Coating:"brine" }
+                            && !bed.Crusted?ShelterPiece(Seawater):null;
                     return FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)?ShelterPiece(Seawater):null;
                 case "Well" when r.RenderString=="O" && q.GetPart<WellPart>() is {} well && well.ParentEntity==q:
                     var water=q.GetPart<LiquidPoolPart>();
@@ -86,6 +103,9 @@ namespace CavesOfOoo.Rendering
                     return site<0?null:ShelterPiece(BedRug+shelters[site].Job);
                 case "Chair" when r.RenderString=="h" && r.ColorString=="&w":
                     return ShelterPiece(RushSeat);
+                case "WoodenBarrel" when r.RenderString=="0" && r.ColorString=="&w" &&
+                        r.RenderLayer==5 && q.GetPart<ContainerPart>()?.ParentEntity==q:
+                    return ShelterPiece(WaterCask);
                 case "Crate" when r.RenderString=="0" && r.ColorString=="&y" &&
                     q.GetPart<ContainerPart>()?.ParentEntity==q:
                     return ShelterPiece(Provision+(x+y)%4);
