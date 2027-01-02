@@ -43,8 +43,7 @@ export function village(name, floor, solid, tall) {
             let count=1;
             while(mark(x+count,y)===key)count++;
             const high=tall.includes(key), s=new Sheet(16*count,high?48:24);
-            paint(s,key,x,y,count);
-            place(x,y-(high?1:0),s);
+            if (paint(s,key,x,y,count)!==false) place(x,y-(high?1:0),s);
             x+=count-1;
         }
     }

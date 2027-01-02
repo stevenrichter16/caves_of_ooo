@@ -465,6 +465,26 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     return CombinedShapeLightShared(surface,input);
                 }
                 if (kind == 28 && _Channel.g == 1) return CommonLitFragment(i,i.color);
+                if (kind == 26 && _Channel.g == 1 && _NearLeaves <= 0)
+                {
+                    // Loose End. World-space phase across adjoining panels,
+                    // hinged below the second rail. Travel only inside the
+                    // same 16 x 24 slice, well short of either atlas edge.
+                    float row = 23-floor(local.y);
+                    if (row >= 7 && row <= 22 && _Wind.z > .01)
+                    {
+                        float phase, across, eddy;
+                        float2 p = float2(floor(i.pixel.x/6)*6,cell.y*24+8);
+                        float gust = Gust(p,_Seconds,phase,across,eddy);
+                        float wave = 2.75*_Seconds - .053*i.pixel.x*_Wind.x + .29*cell.y + .45*eddy;
+                        float lift = smoothstep(7,16,row) * min(1.3,_Wind.z) *
+                            (.84*sin(wave) + .32*sin(1.9*wave+.21*cell.y) + .68*gust);
+                        float pull = clamp(floor(.5+lift), -1, 2);
+                        i.uv -= min(23-row,pull)*upUV;
+                        i.color.rgb *= 1+.047*lift;
+                    }
+                    return CommonLitFragment(i,i.color);
+                }
                 if (kind == 30 && _FlatsRipple > 0 && _Channel.g == 1 && _NearLeaves <= 0)
                 {
                     // Guest cloth on a rigid cross staff. A gust gathers

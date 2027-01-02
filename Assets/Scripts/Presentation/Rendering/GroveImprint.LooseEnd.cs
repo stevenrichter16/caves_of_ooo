@@ -28,18 +28,20 @@ namespace CavesOfOoo.Rendering
 
             // A single pair of wheel marks. The cart stops at the bobbins.
             // These are traces of traffic, never the seam itself.
-            for (int j=0;j<Height;j+=3)
+            int Track(int j) => 42*W+(int)(67*Sin(j*.0065+.12));
+            for (int j=0;j<Height;j+=7)
+                Patch(Track(j),j,15+N(6),9,0xd88e57,140+N(60));
+            for (int j=0;j<Height;j++)
             {
-                int centre = 42*W+(int)(67*Sin(j*.0065+.12));
-                int weight = Min(153,24+Min(j,Height-j));
-                Patch(centre,j,12+N(6),6,0xb5804c,weight/2);
+                int centre = Track(j);
+                int weight = Min(235,84+Min(j,Height-j)*3);
                 for (int k=-1;k<=1;k+=2)
                 {
                     int u=centre+k*11+N(3)-1;
-                    if (N(6)==0) continue;
-                    Patch(u,j,3,5,0x684332,weight+27);
-                    Dash(u+1,j,2+N(2),0xd4a36c,weight);
-                    if (N(7)==1) Dash(u-2,j-2,3,0x543421,weight);
+                    if (N(15)==0) continue;
+                    Dash(u-2,j,6,0x5c453c,weight);
+                    Dash(u-1,j,3+N(3),N(8)==0 ? 0xb98352 : 0xf8be85,weight);
+                    if (N(4)==1) Mark(u-4+N(10),j,0xf8c978,231);
                 }
             }
             for (int row=5;row<=20;row+=5)
