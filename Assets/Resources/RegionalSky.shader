@@ -252,7 +252,11 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     float2 at=p-_Air.w;
                     half east=smoothstep(-45,306,at.x-_GroveRoom.x+49*(curl-.5));
                     half veil=smoothstep(.35,.81,wisp*.71+.29*curl);
-                    fog+=east*veil*(.115+.062*wet+.025*night)*(1-.8*bark);
+                    // A single veil along the bank. The water already
+                    // contributes a low wisp to the edge and the shallows.
+                    half shore=smoothstep(.39,.87,forest.b);
+                    fog*=1-.35*shore;
+                    fog+=east*veil*(.113+.025*wet+.024*night)*(1-.87*bark)*(1-.79*shore);
                     vapour=lerp(vapour,lerp(half3(.50,.52,.53),half3(.13,.21,.29),night),east);
                 }
 

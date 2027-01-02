@@ -13,14 +13,18 @@ namespace CavesOfOoo.Rendering
                 Windlass=352, EmptyWell=353, Forge=354, Chalk=355, Wick=356, Empty=359,
                 Beacon=360, Exit=364, Stair=368, Glass=369, Strip=384,
                 Run=18, Rise=10, Patch=Run*Rise, Grey=Strip+Patch, Court=Grey+Patch,
-                Street=25, Rows=19, Size=(Court+Street*Rows+Columns-1)/Columns*Columns;
+                Street=25, Rows=21, Verge=Court+Street*Rows, Reach=13,
+                Size=(Verge+Reach*2+Columns-1)/Columns*Columns;
 
             internal static int Ground(int x,int y)
             {
-                if(x>=28 && x<28+Street && y>=2 && y<2+Rows)
-                    return Court+(x-28)+(y-2)*Street;
+                if(x>=28 && x<28+Street && y>=0 && y<Rows)
+                    return Court+(x-28)+y*Street;
                 return (x<41?Strip:Grey)+(x+7*(y/Rise))%Run+Run*(y%Rise);
             }
+
+            internal static int Bank(int x)
+                => Verge+(x<42?x%Reach:Reach+(x+5)%Reach);
 
             internal static int Screen(int x,int y,int mask)
             {
@@ -53,6 +57,8 @@ namespace CavesOfOoo.Rendering
                 SlipMeadow(EastRoad.Strip,0);
                 SlipMeadow(EastRoad.Grey,1);
                 SlipMeadow(EastRoad.Court,2);
+                SlipBank(false);
+                SlipBank(true);
                 for(int i=0;i<64;i++)
                 {
                     Start(EastRoad.Flow+i,19314+i);

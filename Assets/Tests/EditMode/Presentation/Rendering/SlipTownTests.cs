@@ -154,6 +154,22 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(p.At(70,11),p.At(18,11));
         }
 
+        [Test] public void AHiddenRiverCannotGrowReedsIntoTheLastDryStep()
+        {
+            using var p=new Paint(world,zone);p.Step();
+            var rim=p.GroundAt(62,19);
+            Assert.True(TownTile(rim));
+            var river=zone.GetCell(62,20);
+            river.IsVisible=false;
+            p.Dirty(62,20);p.Step();
+            var quiet=p.GroundAt(62,19);
+            Assert.AreNotSame(rim,quiet);
+            p.Renderer.MarkDirty("forced");p.Step();
+            Assert.AreSame(quiet,p.GroundAt(62,19));
+            river.IsVisible=true;p.Dirty(62,20);p.Step();
+            Assert.AreSame(rim,p.GroundAt(62,19));
+        }
+
         [TestCase("Warden")]
         [TestCase("Tinker")]
         [TestCase("Merchant")]

@@ -68,7 +68,9 @@ namespace CavesOfOoo.Rendering
             if(flat.LocalGround && Frame(ground,rooms,out int dry) && dry<8)
             {
                 seen=dry<4?SeenTerrain.Yard:SeenTerrain.StoneFloor;
-                ground=town.Get(dry<4?Road.Ground(x,y):Road.Inside(x,y));
+                int floor=dry>=4?Road.Inside(x,y):FlatPixelSillRiverCatalog.VisibleRiver(z,x,y+1)
+                    ?Road.Bank(x):Road.Ground(x,y);
+                ground=town.Get(floor);
             }
             else if(flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water &&
                 Frame(ground,sillWater,out int edge) && edge<16)

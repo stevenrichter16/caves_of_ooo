@@ -23,7 +23,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [the Salt-Vault](theSaltVault/README.md) | 15.15 | Existing owners | Verified on feature/salt-vault-polish |
 | [Sumphold](Sumphold/README.md) | 15.6 | Existing owners | Verified on feature/sumphold-polish |
 | [the Drowned Ledger](theDrownedLedger/README.md) | 17.5 | Existing owners | Verified on feature/drowned-ledger-polish |
-| Slip | 16.11 | Existing owners | Baseline captured |
+| [Slip](Slip/README.md) | 16.11 | Existing owners | Verified on feature/slip-polish |
 | the Last Counter | 18.18 | Existing owners | Baseline captured |
 | the Quiet's Door | 16.1 | Existing owners | Baseline captured |
 | Olderdeep | 4.6.2 | Catacomb village | Baseline captured |

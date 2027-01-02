@@ -24,7 +24,7 @@ namespace CavesOfOoo.Rendering
                 int Worn(int a,int b)
                 {
                     if(!court || a<0 || a>=w)return 0;
-                    int x=a-200,y=b-262;
+                    int x=a-200,y=b-310;
                     int square=29-(x*x+(y*3/2)*(y*3/2))/146;
                     int north=26-Math.Abs(x+(y+36)/9)-Math.Max(0,-y-55)-Math.Max(0,y);
                     int track=Math.Abs(y+44-(x>114?(x-114)/7:0));
@@ -116,7 +116,7 @@ namespace CavesOfOoo.Rendering
                     // sharp stretch by the first lamp, then let it scatter.
                     for(int u=179;u<381;u++)
                     {
-                        int v=220+Math.Max(0,(u-295)/7);
+                        int v=268+Math.Max(0,(u-295)/7);
                         int strength=Math.Min(18,Math.Min((u-179)/2,(381-u)/4));
                         for(int k=-1;k<=1;k+=2)
                         {
@@ -126,7 +126,7 @@ namespace CavesOfOoo.Rendering
                             if(N(3)==0)Span(u,y+2,2,Stipple(Soil(u,y),riverStone,strength/2));
                         }
                     }
-                    SlipApron(200,262);
+                    SlipApron(200,310);
                 }
                 bladeRoot=-1;
             }
@@ -160,6 +160,51 @@ namespace CavesOfOoo.Rendering
                     int t=u*u+v*v*3;
                     if(t<990 || t>1500)continue;
                     Span(x+u,y+v,N(5)+1,Stipple(dark,flag,N(24)));
+                }
+            }
+
+            // Only the upper, dry lip. Wind and the walker can part
+            // the heads. Roots do not overlap the neighboring water tile.
+            void SlipBank(bool east)
+            {
+                int width=EastRoad.Reach*W;
+                Start(EastRoad.Verge+(east?EastRoad.Reach:0),east?20712:20795,EastRoad.Reach,1);
+                int root=dusk?0x191b2a:0x212422;
+                int baseTone=dusk?east?0x1c2330:0x222a35:east?0x343d38:0x394022;
+                int blade=dusk?0x424254:east?0x686948:0x716c29;
+                int gold=dusk?0x736878:east?0x9e9469:0xd69a44;
+                Rect(0,0,width,H,baseTone);
+                for(int j=0;j<159;j++)
+                {
+                    int x=N(width),y=N(22);
+                    Span(x,y,1+N(9),Stipple(baseTone,j%3==0?blade:root,2+N(6)));
+                }
+                for(int x=0;x<width;x++)
+                {
+                    int n=Math.Abs((x%80)-40);
+                    Rect(x,20+Math.Min(3,n/10)+N(2),1,4,root);
+                }
+                for(int j=0;j<9;j++)
+                {
+                    int start=j==0?57:j==1?147:N(width-16)+8;
+                    int thick=j<2?12:4;
+                    for(int k=-thick;k<thick;k++)
+                    {
+                        int x=start+k,y=21+N(3);
+                        int len=N(5)+thick-Math.Abs(k);
+                        int u=x+(k<0?-len/4:len/4);
+                        if(x<0||u<0||x>=width||u>=width)continue;
+                        bladeRoot=y;
+                        Stroke(x,y,u,y-len,root);
+                        Stroke(x+1,y-1,u+1,y-len,Stipple(root,blade,10+N(15)));
+                        if(len>8 && k%3==0)
+                        {
+                            Rect(u,y-len,2,4,Stipple(blade,gold,13));
+                            Rect(u,y-len,1,3,gold);
+                        }
+                        else if(len>2)Dot(u,y-len,blade);
+                    }
+                    bladeRoot=-1;
                 }
             }
 

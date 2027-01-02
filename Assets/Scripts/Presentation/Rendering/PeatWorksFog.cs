@@ -176,7 +176,12 @@ namespace CavesOfOoo.Rendering
         private int Frame(SeenTerrain surface,int x,int y)
         {
             if(Town?.Style==TownStyle.Slip)
+            {
+                if(surface==SeenTerrain.Yard && y+1<Zone.Height &&
+                    surfaces[(y+1)*Zone.Width+x]==SeenTerrain.Canal)
+                    return PeatWorksPalette.EastRoad.Bank(x);
                 return PeatWorksPalette.EastRoad.Recall(surface,x,y,Connections(x,y,surface));
+            }
             if(Town?.Style==TownStyle.DrownedLedger)
                 return Town.DigRecall(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Sumphold)
