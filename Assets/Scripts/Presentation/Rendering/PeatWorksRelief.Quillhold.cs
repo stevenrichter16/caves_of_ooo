@@ -47,8 +47,7 @@ namespace CavesOfOoo.Rendering
                     // Never paint a return deposit, a note or its owner.
                     int count=0;
                     foreach(var book in stock.Objects)
-                        if(SecondExplorationActions.Carried(q,book,true) && RentalSystem.IsRentable(book) &&
-                            !RentalSystem.IsRented(book) && book.HasPart<GrimoirePart>() && ++count==2)break;
+                        if(LoanShelfPart.LoanVolume(q,book) && ++count==2)break;
                     return Art.QLoan+count;
                 case "Well" when face.RenderString=="O" && q.GetPart<WellPart>() is {} well && well.ParentEntity==q:
                     var pool=q.GetPart<LiquidPoolPart>();

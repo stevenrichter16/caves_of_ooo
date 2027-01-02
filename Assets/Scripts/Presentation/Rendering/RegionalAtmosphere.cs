@@ -172,6 +172,8 @@ namespace CavesOfOoo.Rendering
             bool wood = grove && vegetation;
             bool house = townLight && !hasDecks &&
                 current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID;
+            if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
+                writingLight = CopyLampPositions(current);
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)

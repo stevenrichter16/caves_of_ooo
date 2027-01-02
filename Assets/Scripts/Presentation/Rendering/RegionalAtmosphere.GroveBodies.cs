@@ -26,8 +26,25 @@ namespace CavesOfOoo.Rendering
                 _=>0
             };
 
+        static readonly int WritingLight=Shader.PropertyToID("_WritingLight");
+        Vector4 writingLight;
+
+        // Pixel coordinates in map space. The last-seen desk and an
+        // undescribed neighbour must never cast a live pool through fog.
+        internal static Vector4 CopyLampPositions(Zone zone)
+        {
+            static Vector2 Wick(Cell cell) => cell is { IsVisible:true, Explored:true, IsInterior:true }
+                ? new Vector2(cell.X*16+13,cell.Y*24+4) : new Vector2(-128,-128);
+            var lamps=QuillholdDeskLighting.Sources(zone);
+            var left=Wick(lamps.Left);
+            var right=Wick(lamps.Right);
+            return new Vector4(left.x,left.y,right.x,right.y);
+        }
+
         void BindRoof(Material receiver)
         {
+            if(townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
+                receiver.SetVector(WritingLight, writingLight);
             var floor = vegetation ? vegetation.GroveFloor : null;
             receiver.SetTexture(GroveRoof, floor?.Roof);
             receiver.SetVector(GroveRoom, townLight ? new Vector4(648,300,6,VillageLight(current.ZoneID))

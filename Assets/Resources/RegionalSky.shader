@@ -360,6 +360,14 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     half opacity=saturate(shade)+gleam;
                     half3 tint=lerp(half3(1,.82,.50),half3(.41,.67,.90),moon);
                     half3 fill=half3(.017,.022,.051);
+                    if(_GroveRoom.w==6)
+                    {
+                        half lamp=LampOnPage(at);
+                        half amber=lamp*(.066+.074*moon)*(1-.49*depth.g);
+                        half dark=saturate(shade)*(1-.86*lamp);
+                        opacity=dark+gleam+amber;
+                        return half4((fill*dark+tint*gleam+half3(1,.573,.19)*amber)/max(.001,opacity),opacity);
+                    }
                     return half4(lerp(fill,tint,gleam/max(.001,opacity)),opacity);
                 }
                 clip(sampleCell.a-.5);

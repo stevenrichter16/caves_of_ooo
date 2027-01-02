@@ -84,6 +84,8 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                         half rim=1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+up).a;
                         half3 tint=lerp(half3(1,.82,.51),half3(.41,.67,.90),_GroveLight.x);
                         body.rgb=body.rgb*(.91+.105*hit-.14*occluded)+tint*hit*(.028+.098*rim);
+                        if(_GroveRoom.w==6)
+                            body.rgb+=half3(1,.62,.21)*LampOnPage(at)*(.038+.14*rim)*(1-.60*occluded);
                     }
                     return body;
                 }

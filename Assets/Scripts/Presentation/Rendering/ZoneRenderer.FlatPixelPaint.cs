@@ -13,8 +13,10 @@ namespace CavesOfOoo.Rendering
 
         internal Color ResolveFlatGroundColor(Color color, int x, int y, bool authoredGround, bool remembered)
         {
-            if (QuillholdDeskLighting.IsWorkFloor(CurrentZone, x, y))
-                return remembered ? color : ApplyFlatLighting(color, x, y);
+            float work = QuillholdDeskLighting.WorkFloorWeight(CurrentZone, x, y);
+            if (work >= 1) return remembered ? color : ApplyFlatLighting(color, x, y);
+            if (work > 0 && authoredGround)
+                return remembered ? color : Color.Lerp(color, ApplyFlatLighting(color, x, y), work);
 
             float weight = _lightMap?.AuthoredGroundLightWeight(CurrentZone, x, y) ?? 0;
             if (weight > 0 && authoredGround)

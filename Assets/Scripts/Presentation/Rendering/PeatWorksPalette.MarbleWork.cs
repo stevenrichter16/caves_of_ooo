@@ -39,8 +39,17 @@ namespace CavesOfOoo.Rendering
                     else
                     {
                         int t=u+2+N(7);
-                        Stroke(t,y+10,t+4,y+4,Tone(4));
-                        Stroke(t+4,y+4,t+8,y+2,Tone(4));
+                        int grain=N(8);
+                        if(grain<2)
+                        {
+                            Stroke(t,y+10,t+4,y+4,Tone(4));
+                            Stroke(t+4,y+4,t+8,y+2,Tone(4));
+                        }
+                        else if(grain==4)
+                        {
+                            Span(t,y+6,5,Tone(4));Span(t-1,y+7,2,Tone(4));
+                            Dot(t+5,y+5,Tone(4));
+                        }
                         for(int n=0;n<5;n++)
                             Span(u+1+N(13),y+2+N(9),2,Tone(3));
                     }
@@ -166,6 +175,18 @@ namespace CavesOfOoo.Rendering
                     Stroke(x,y+1,x+w,y+1-w/5,Docket(5));
                 }
                 Stroke(9,17,33,9,Docket(8));
+
+                // The west jamb has just enough room for a bright nib.
+                // Cut it into a post, never across the open walk.
+                Start(QNib,18945);
+                Rect(0,2,14,20,Docket(1));Rect(0,3,13,17,LeafBlue(2));
+                Rect(1,1,14,21,MarbleInk(0));
+                Rect(2,1,12,20,Docket(5));Rect(3,4,10,15,LeafBlue(1));
+                Span(2,1,12,MarbleInk(9));Span(4,2,8,MarbleInk(7));
+                Span(1,20,14,Varnish(2));Span(3,19,10,Docket(6));
+                Stroke(6,13,10,6,Docket(5),2);Stroke(8,14,11,8,Docket(7));
+                Stroke(4,17,11,6,Docket(9));Dot(5,11,MarbleInk(8));
+                Span(8,7,3,Docket(7));Span(7,10,2,Docket(8));
             }
         }
     }

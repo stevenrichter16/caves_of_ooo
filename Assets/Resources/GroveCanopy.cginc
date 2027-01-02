@@ -30,6 +30,17 @@ half FoldLamp(half3 code, float2 within, float2 map, float seconds, out half3 co
 // individual leaves and can extinguish an entire patch of sunlight.
 // The same pair of high narrow windows crosses shoulders and stone.
 // Map Y grows downwards. This is indirect indoor light only.
+float4 _WritingLight;
+half LampOnPage(float2 p)
+{
+    // Native desk height. The spill skims the nearby chair but never
+    // extends to the next table. Each wick disappears with its own desk.
+    float2 u=(p-_WritingLight.xy)*float2(.023,.020);
+    float2 v=(p-_WritingLight.zw)*float2(.023,.020);
+    half falloff=saturate(1-min(dot(u,u),dot(v,v)));
+    return falloff*falloff;
+}
+
 half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;

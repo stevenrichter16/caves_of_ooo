@@ -213,7 +213,7 @@ namespace CavesOfOoo.Core
         protected override bool Civilian => false;
         private static bool IsNoteLoan(string command) => command?.StartsWith(BorrowWithNote + "|", StringComparison.Ordinal) == true;
         public bool OwnsInventoryReceipt(string command) => InkNotePart.IsIssue(command) || IsNoteLoan(command);
-        private static bool LoanVolume(Entity owner, Entity book) => SecondExplorationActions.Carried(owner, book, true)
+        internal static bool LoanVolume(Entity owner, Entity book) => SecondExplorationActions.Carried(owner, book, true)
             && RentalSystem.IsRentable(book) && !RentalSystem.IsRented(book) && book.HasPart<GrimoirePart>();
         bool Stock(Entity book) => LoanVolume(ParentEntity, book);
         protected override void Choices(Entity actor, Zone zone, InventoryActionList a)

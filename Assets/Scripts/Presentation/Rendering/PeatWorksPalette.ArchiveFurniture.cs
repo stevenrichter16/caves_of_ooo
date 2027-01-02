@@ -74,21 +74,29 @@ namespace CavesOfOoo.Rendering
                 for(int n=0;n<3;n++)
                 {
                     Start(QLoan+n,19050+n);Shadow();
-                    Rect(0,5,16,16,Docket(0));
-                    Rect(1,3,14,5,LeafBlue(1));
-                    Span(2,4,12,LeafBlue(5));Span(3,6,10,LeafBlue(3));
+                    // The open, cream double fan stays readable against
+                    // the oxblood corner binding immediately above it.
+                    Rect(0,7,16,14,Docket(0));
+                    Rect(1,5,14,3,LeafBlue(1));
+                    Span(2,5,12,LeafBlue(5));Span(3,6,10,LeafBlue(3));
                     Rect(1,8,14,12,Docket(4));Rect(2,8,12,10,Docket(1));
                     for(int i=0;i<2;i++)
                     {
                         int x=3+6*i;
                         Rect(x,9,4,8,Docket(0));
                         if(i>=n)continue;
-                        Rect(x,8,4,8,Varnish(3));
-                        Span(x,8,4,Docket(8));Span(x,10,4,Varnish(4));Span(x,14,4,Docket(6));
-                        Rect(x+1,11,2,2,Docket(8));
+                        Rect(x,8,4,8,LeafBlue(4));
+                        Span(x,8,4,MarbleInk(9));Span(x,10,4,LeafBlue(6));Span(x,14,4,Docket(6));
+                        Rect(x+1,11,2,2,MarbleInk(9));
                     }
                     Span(1,17,14,Docket(7));Span(2,18,12,Docket(4));
-                    Rect(5,3,6,3,Docket(6));Dot(6,4,Docket(0));Span(8,4,2,Docket(2));
+                    for(int j=0;j<5;j++)
+                    {
+                        int y=4+j/3;
+                        Span(3+j,y,1,MarbleInk(9));Span(12-j,y,1,MarbleInk(9));
+                        Span(3+j,y+1,1,MarbleInk(7));Span(12-j,y+1,1,MarbleInk(7));
+                    }
+                    Span(6,7,4,Docket(5));Dot(8,7,Varnish(4));
                 }
                 for(int k=0;k<2;k++)
                 {

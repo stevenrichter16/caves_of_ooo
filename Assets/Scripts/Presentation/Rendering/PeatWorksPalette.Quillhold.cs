@@ -7,8 +7,8 @@ namespace CavesOfOoo.Rendering
     {
         internal const int QMoss=0, QRoom=32, QChalk=48, QBlocks=64, QBound=128,
             QStack=192, QLunch=200, QLoan=204, QDesk=210, QDoor=214, QLamp=226,
-            QMark=230, QWell=232, QBox=234,
-            QFrond=336, QDot=413, QStep=453, QLeaf=469, QSpill=485, QScroll=501;
+            QMark=230, QWell=232, QBox=234, QSurvey=TDraw,
+            QFrond=336, QDot=413, QStep=453, QLeaf=469, QSpill=485, QScroll=501, QNib=504;
 
         internal static int QuillholdSoil(int x,int y)
         {
@@ -41,9 +41,11 @@ namespace CavesOfOoo.Rendering
                         return (y==12?QStep:QChalk)+joins;
                     case SeenTerrain.ArchiveWall:
                         int family=joins is not (5 or 10)?3:joins==5?2:(n&1);
-                        if(archive!=null && joins==10)
+                        if(archive!=null)
                         {
                             var room=archive.Rooms[0];
+                            if(joins==8 && x==room.DoorX-2 && y==room.DoorY)return QNib;
+                            if(joins!=10)return QBlocks+family*16+joins;
                             int u=x-room.X-4;
                             if(y==(room.Facing=='S'?room.Y:room.Y+room.Height-1) && u is >=-1 and <=1)return QScroll+u+1;
                         }
@@ -60,22 +62,29 @@ namespace CavesOfOoo.Rendering
                             if(u<1 || u>=room.Width-1 || v<1 || v>=room.Height-1)continue;
                             if(i==0)
                             {
-                                if(archive.FormationName=="PairedReadingCourts")v=room.Height-1-v;
+                                // Mirror the start of the mat with the hall,
+                                // never the row order of the 16x24 slices.
+                                v-=room.Facing=='S'?1:room.Height-5;
                                 bool east=u>room.Width/2;
                                 u-=east?room.Width-7:3;
-                                if(u>=0 && u<4 && v<=4)return QBound+(east?16:0)+u+4*(v-1);
+                                if(u is >=0 and <4 && v is >=0 and <4)return QBound+(east?16:0)+u+4*v;
                             }
                             if(i==1)
                             {
                                 int band=u-room.Width/2;
                                 int along=v-room.Height/2;
-                                if(Math.Abs(band)<=2 && Math.Abs(along)<=2)
-                                    return QLeaf+(Math.Abs(band)==2?8:0)+(along+2);
+                                if(Math.Abs(band)<=4 && Math.Abs(along)<=2)
+                                    return QSurvey+band+4+9*(along+2);
+                                if(room.Facing=='E' && band is >=-2 and <=1)
+                                {
+                                    if(v<=2)return QLeaf+band+2+4*(v-1);
+                                    if(v>=room.Height-3)return QLeaf+8+band+2+4*(v-room.Height+3);
+                                }
                             }
                             if(i==2)
                             {
-                                if(archive.FormationName=="PairedReadingCourts")v=room.Height-1-v;
-                                if(u is >=4 and <=7 && v is >=2 and <=5)return QBound+32+u-4+4*(v-2);
+                                v-=room.Facing=='N'?2:room.Height-6;
+                                if(u is >=4 and <=7 && v is >=0 and <4)return QBound+32+u-4+4*v;
                             }
                             if(i==3)return QSpill+(n&15);
                             break;
@@ -127,6 +136,79 @@ namespace CavesOfOoo.Rendering
                 4=>0x5c6052,5=>0x73796a,6=>0x8d9181,7=>0xb0b29a,8=>0xd1ccb5,_=>0xfbeed6
             };
 
+            // A surveyor's field of reference. Inlaid lines pass beneath
+            // the stacks and break at the aisle. Neither end bars passage.
+            void ArchiveChart()
+            {
+                Start(QSurvey,19251,9,5);
+                MarbleBed(false,144,120);
+                int pale=dusk?0x696579:0x938260;
+                int mid=dusk?0x454a61:0x716a4d;
+                int patina=dusk?0x233748:0x2d4442;
+                for(int y=0;y<120;y++)
+                for(int x=0;x<144;x++)
+                {
+                    int u=x-72,v=y-60;
+                    int vertical=Math.Abs(v);
+                    int vx=Math.Abs(u);
+                    int d=(int)Math.Sqrt(4*u*u+6*v*v);
+                    if(d>141 || d<28)continue;
+                    int part=N(19);
+                    if(part==0 || part<6 && vertical<6)continue;
+                    bool ring=d is 128 or 129 or 131 or 132 or 135 or 136;
+                    if(ring)Dot(x,y,d==132||d==131?mid:patina);
+                    if(vx<55 && d<116 && (vertical==vx/2 || vertical==vx*2 || vertical==vx))
+                        Dot(x,y,part<8?MarbleInk(4):mid);
+                    if(d is 94 or 95)Dot(x,y,mid);
+                    if(d is 112 or 113 or 114)Dot(x,y,patina);
+                    if(d is 117 or 118 && part>5)Dot(x,y,pale);
+                    if(vertical<=1 && vx>=27 && vx<=56 && (vx%6)<3)Dot(x,y,patina);
+                    if(vertical==2 && vx>=27 && vx<=56 && (vx%6)<3)Dot(x,y,mid);
+                }
+                for(int i=0;i<36;i++)
+                {
+                    double a=i*Math.PI/18;
+                    int x=72+(int)Math.Round(Math.Cos(a)*64),y=60+(int)Math.Round(Math.Sin(a)*52);
+                    int weight=i%3==0?6:3;
+                    if(i%9!=0)
+                    {
+                        Stroke(x,y,x-(int)(Math.Cos(a)*weight),y-(int)(Math.Sin(a)*weight),mid);
+                        Dot(x,y,pale);
+                    }
+                }
+                for(int side=-1;side<=1;side+=2)
+                {
+                    int x=72+side*60;
+                    for(int u=-7;u<=7;u++)
+                    {
+                        int half=7-Math.Abs(u);
+                        Rect(x+u,60-half,1,1+2*half,patina);
+                        if(half>=2)Rect(x+u,62-half,1,2*half-3,mid);
+                        if(half>=5)Rect(x+u,65-half,1,2*half-9,pale);
+                    }
+                    Dot(x,60,MarbleInk(2));
+                }
+
+                // Short brass registration marks at the two distant ends
+                // of the long archive. A traveller can cross both freely.
+                for(int i=0;i<2;i++)
+                {
+                    Start(QLeaf+8*i,19305+i,4,2);
+                    MarbleBed(false,64,48);
+                    int v=i==0?9:38,dir=i==0?1:-1;
+                    for(int n=4;n<60;n++)
+                    {
+                        int t=Math.Abs(n-32);
+                        Dot(n,v,patina);
+                        if(n%3!=0)Dot(n,v+dir*2,mid);
+                        if(t<17)Dot(n,v+dir*(19-t),mid);
+                        if(t<9)Dot(n,v+dir*(21-t),patina);
+                        if(t%6==0)Rect(n,v-2,1,4,pale);
+                        if(t<5)Rect(n,v+dir*7-t,1,t*2+1,mid);
+                    }
+                }
+            }
+
             void DrawQuillhold()
             {
                 for(int i=0;i<32;i++)
@@ -138,32 +220,8 @@ namespace CavesOfOoo.Rendering
                     Start(QSpill+i,18123+i);MarbleBed(true);
                     Start(QChalk+i,18210+i);LeadWalk(i,false);
                     Start(QStep+i,18241+i);LeadWalk(i,true);
-                    Start(QLeaf+i,18291+i);
-                    MarbleBed(false);
-                    if(i>=8)
-                    {
-                        Rect(6,0,5,24,LeafBlue(1));
-                        Rect(7,0,2,24,Docket(5));Rect(8,0,1,24,MarbleInk(6));
-                        if((i&7)==2)
-                        {
-                            Rect(5,8,7,8,LeafBlue(2));
-                            for(int n=0;n<7;n++)
-                            {
-                                int t=Math.Abs(n-3);
-                                Span(5+t,9+n,7-2*t,Docket(n<3?7:5));
-                            }
-                            Rect(7,11,3,3,LeafBlue(1));
-                        }
-                    }
-                    else
-                    {
-                        for(int j=0;j<10;j++)
-                        {
-                            int x=N(15),y=N(23);
-                            Span(x,y,2+N(3),MarbleInk(j%2==0?4:5));
-                        }
-                    }
                 }
+                ArchiveChart();
                 PlumeBed();
                 CopyFloor();
                 ArchiveFaces();

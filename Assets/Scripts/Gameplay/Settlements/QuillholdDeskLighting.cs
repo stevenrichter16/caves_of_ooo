@@ -97,18 +97,22 @@ namespace CavesOfOoo.Core
                 + "Choose Light from its item menu or, if equipped, from the desk.";
         }
 
-        internal static bool IsWorkFloor(Zone zone, int x, int y)
+        internal static float WorkFloorWeight(Zone zone, int x, int y)
         {
             if (zone?.ZoneID != QuillholdCompositionPlan.ZoneID || zone.GetCell(x, y) is not { IsInterior: true } cell
-                || cell.IsWall()) return false;
+                || cell.IsWall()) return 0;
             var manager = Manager(zone);
-            if (manager == null) return false;
+            if (manager == null) return 0;
+            // The real map still owns lamp light and area of effect. Keep
+            // full response under the desk and its chairs. Ease the authored
+            // marble out to its normal value before the last step of reach.
+            int min = Radius * Radius + 1;
             foreach (var site in Sites.GetValue(manager, world => new DeskSites(world)).Positions)
             {
                 int dx = x - site.X, dy = y - site.Y;
-                if (dx * dx + dy * dy <= Radius * Radius) return true;
+                min = System.Math.Min(min, dx * dx + dy * dy);
             }
-            return false;
+            return min switch { 0 or 1 => 1, 2 => .72f, 4 => .38f, 5 => .22f, 8 => .07f, 9 => .04f, _ => 0 };
         }
 
         internal static void InvalidateActive(SettlementManager settlement, string zoneId)
