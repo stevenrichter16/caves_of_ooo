@@ -82,7 +82,7 @@ namespace CavesOfOoo.Rendering
                 (player || view.Entity?.HasPart<MorrowfastResidentPart>()==true) &&
                 PeatWorksRelief.IsStillcord(_zone);
             bool guest = _zone?.ZoneID is FirstTentCompositionPlan.ZoneID or WellmeetCompositionPlan.ZoneID or
-                StillleafSaltVault.ZoneId && view.Entity!=null && view.Entity.BlueprintName!="MimicChest" && !view.Entity.HasTag("Flying") &&
+                StillleafSaltVault.ZoneId or LastCounterCompositionPlan.ZoneID && view.Entity!=null && view.Entity.BlueprintName!="MimicChest" && !view.Entity.HasTag("Flying") &&
                 BeatingRelief.HasShelters(_zone);
             if (!bounding && !player && !fold && !court && !guest && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode

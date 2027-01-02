@@ -38,6 +38,7 @@ namespace CavesOfOoo.Rendering
 
         int ShelterGround(SeenTerrain kind,int x,int y,int mask)
         {
+            if(counter)return kind==SeenTerrain.StoreFloor?CounterPaving(x,y):-1;
             if(vault)return kind==SeenTerrain.Sand?SaltYard(x,y):-1;
             if(firstTent)return OathGround(kind,x,y,mask);
             if(kind==SeenTerrain.GuestWall)return ClothForm(x,y,mask);
@@ -100,6 +101,7 @@ namespace CavesOfOoo.Rendering
 
         int ShelterFrames(int index,out float rate)
         {
+            if(counter){rate=0;return 1;}
             if(firstTent && index>=Pledge && index<=GuestPennon && (index-Pledge)%4==0)
             {
                 rate=4.1f+(index-Pledge)*.046f;

@@ -29,13 +29,14 @@ namespace CavesOfOoo.Rendering
         int shelterSeed;
 
         internal static bool HasShelters(Zone z) =>
-            z?.ZoneID is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID or StillleafSaltVault.ZoneId && SettlementSite(z);
+            z?.ZoneID is WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID or StillleafSaltVault.ZoneId
+                or LastCounterCompositionPlan.ZoneID && SettlementSite(z);
 
         void PrepareShelters(Zone z)
         {
             // Reuse one town page across an excursion. A change of town
             // or seed replaces it. An unrelated biome cannot read it.
-            if(!camp && !vault)return;
+            if(!camp && !vault && !counter)return;
             if(!HasShelters(z))
             {
                 DropShelters();
@@ -44,7 +45,8 @@ namespace CavesOfOoo.Rendering
             int worldSeed=WorldLocationContext.For(z).WorldSeed;
             if(shelterZone!=z.ZoneID || shelterSeed!=worldSeed)DropShelters();
             if(shelterSheet)return;
-            if(firstTent)SetOath(CourtFor(z));
+            if(counter)SetCounter(worldSeed);
+            else if(firstTent)SetOath(CourtFor(z));
             else if(!vault)SetWellmeet(worldSeed);
             shelterZone=z.ZoneID;
             shelterSeed=worldSeed;
@@ -57,7 +59,8 @@ namespace CavesOfOoo.Rendering
             drawing=shelterPixels;
             try
             {
-                if(vault)DrawVault(worldSeed);
+                if(counter)DrawCounter();
+                else if(vault)DrawVault(worldSeed);
                 else if(firstTent)DrawOath();else DrawWellmeet();
                 for(int j=0;j<PeatWorksFigures.ResidentCount;j++)
                     PeatWorksFigures.Draw(drawing,Width,ResidentStart+j,PeatWorksFigures.Watch+j,0);
@@ -65,7 +68,7 @@ namespace CavesOfOoo.Rendering
             finally { drawing=previous; }
             shelterSheet=new Texture2D(Width,height,TextureFormat.RGBA32,false)
             {
-                name=vault?"The Salt-Vault · index":firstTent?"First Tent · the oath":"Wellmeet · woven walls",filterMode=FilterMode.Point,
+                name=counter?"Last Counter · consignments":vault?"The Salt-Vault · index":firstTent?"First Tent · the oath":"Wellmeet · woven walls",filterMode=FilterMode.Point,
                 wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave
             };
             shelterSheet.SetPixelData(shelterPixels,0);
@@ -92,7 +95,7 @@ namespace CavesOfOoo.Rendering
             if(shelterArt[index])return shelterArt[index];
             var rect=new Rect(index%Columns*W,index/Columns*H,W,H);
             var piece=Sprite.Create(shelterSheet,rect,new Vector2(.5f,.5f),W,0,SpriteMeshType.FullRect);
-            piece.name=(vault?"Register ":"Felt ")+index;
+            piece.name=(counter?"Dispatch ":vault?"Register ":"Felt ")+index;
             piece.hideFlags=HideFlags.HideAndDontSave;
             return shelterArt[index]=piece;
         }

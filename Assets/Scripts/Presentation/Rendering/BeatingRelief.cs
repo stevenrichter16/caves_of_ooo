@@ -254,7 +254,7 @@ namespace CavesOfOoo.Rendering
                 })+mask;
         internal int MemoryFrame(SeenTerrain kind,int x,int y,int mask)
         {
-            if((camp || vault) && shelterSheet)
+            if((camp || vault || counter) && shelterSheet)
             {
                 int cloth=ShelterGround(kind,x,y,mask);
                 if(cloth>=0)return GuestMemory+cloth;
@@ -296,7 +296,7 @@ namespace CavesOfOoo.Rendering
             SeenTerrain.GuestRoom=>Join(Mat,x,y,mask),
             SeenTerrain.GuestWall=>Join(Indigo,x,y,mask),
             SeenTerrain.FrontierDust=>DustAt(x,y),
-            SeenTerrain.FreightLane=>FreightFrame(x,y,Join(Haul,x,y,mask)),
+            SeenTerrain.FreightLane=>FreightFrame(x,y),
             SeenTerrain.StoreFloor=>Join(Depot,x,y,mask),
             SeenTerrain.CounterWall=>Join(PostWall,x,y,mask),
             SeenTerrain.ArchiveFloor=>Join(Archive,x,y,mask),

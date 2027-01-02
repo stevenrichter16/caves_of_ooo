@@ -15,10 +15,10 @@ namespace CavesOfOoo.Rendering
 
         static int DustAt(int x,int y)=>Dust+x%8+(y%6)*8;
 
-        static int FreightFrame(int x,int y,int frame)
+        static int FreightFrame(int x,int y)
         {
             int i=x-37,j=y-11;
-            return (uint)i<7 && (uint)j<3?Landing+j*7+i:frame;
+            return (uint)i<7 && (uint)j<3?Landing+j*7+i:Haul+Math.Min(63,x);
         }
 
         int FrontierFloor(Zone z,Cell c,int x,int y)
@@ -35,7 +35,7 @@ namespace CavesOfOoo.Rendering
                 else if(vault)result=1;
                 // A scuffed freight lane across the common open approach of all
                 // three formations. It runs out under the notice. No route state.
-                else result=(y==12 && x<=56) || (Math.Abs(y-12)<=1 && Math.Abs(x-40)<=3) ? Haul:Dust;
+                else result=(y==12 && x<=postLine) || (Math.Abs(y-12)<=1 && Math.Abs(x-40)<=3) ? Haul:Dust;
             }
             return result;
         }
@@ -80,8 +80,10 @@ namespace CavesOfOoo.Rendering
                 int floor=Floor(z,x,y);
                 if(floor>0)
                 {
-                    int frame=floor==1?SandAt(x,y):floor==Dust?DustAt(x,y):GroundShape(z,x,y,floor);
+                    int frame=floor==1?SandAt(x,y):floor==Dust?DustAt(x,y):
+                        floor==Haul?FreightFrame(x,y):GroundShape(z,x,y,floor);
                     int slip=vault && shelterSheet && floor==1?SaltYard(x,y):-1;
+                    if(counter && shelterSheet && floor==Depot)slip=CounterPaving(x,y);
                     if(vault && shelterSheet && floor==1)
                     {
                         int door=flat.Owner?.BlueprintName!="Sand"?IndexDoor(z,x,y):-1;
@@ -94,7 +96,7 @@ namespace CavesOfOoo.Rendering
                             if(band>=0)slip=SlipDust+band;
                         }
                     }
-                    ground=slip>=0?ShelterPiece(slip):Get(floor==Haul?FreightFrame(x,y,frame):frame);
+                    ground=slip>=0?ShelterPiece(slip):Get(frame);
                     tint=bare || flat.AmbientBackdrop?light:tint*light;
                     kind=floor switch
                     {
@@ -118,6 +120,9 @@ namespace CavesOfOoo.Rendering
             var e=flat.Owner;
             if(e.HasTag("Item") || e.GetPart<PhysicsPart>() is not { InInventory:null,Equipped:null }
                 || e.GetPart<DestructiblePart>() is { Gone:true })return null;
+            if(counter && shelterSheet && !e.HasTag("Player") && string.IsNullOrEmpty(r.GlyphVariants) &&
+                FlatPixelFallbackCatalog.CurrentOwner(z,z.GetCell(x,y),e,out _) &&
+                DispatchBody(z,x,y,flat,r) is Tile distinct)return distinct;
             if(vault && shelterSheet && !e.HasTag("Player") && string.IsNullOrEmpty(r.GlyphVariants) &&
                 FlatPixelFallbackCatalog.CurrentOwner(z,z.GetCell(x,y),e,out _))
             {

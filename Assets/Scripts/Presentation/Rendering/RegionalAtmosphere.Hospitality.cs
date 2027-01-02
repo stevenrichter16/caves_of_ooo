@@ -37,7 +37,7 @@ namespace CavesOfOoo.Rendering
             int x=cell.X,y=cell.Y;
             switch(e.BlueprintName)
             {
-                case "SandstoneWall" when current.ZoneID==StillleafSaltVault.ZoneId &&
+                case "SandstoneWall" when current.ZoneID is (StillleafSaltVault.ZoneId or LastCounterCompositionPlan.ZoneID) &&
                     FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(e,x,y)>=0:
                     mark.g=8;
                     break;
@@ -59,7 +59,16 @@ namespace CavesOfOoo.Rendering
                 case "MarketStall" when render.RenderString=="=":
                     mark.g=6;
                     break;
-                case "Chair" when current.ZoneID==StillleafSaltVault.ZoneId && render.RenderString=="h":
+                case "LastCounterSign" when current.ZoneID==LastCounterCompositionPlan.ZoneID &&
+                        render.RenderString=="I" && render.ColorString=="&W" && render.RenderLayer==2 &&
+                        e.HasTag("Furniture") && string.IsNullOrEmpty(render.GlyphVariants):
+                    mark.g=9;
+                    break;
+                case "Oven" when current.ZoneID==LastCounterCompositionPlan.ZoneID && render.RenderString=="#":
+                case "AlchemyShelf" when current.ZoneID==LastCounterCompositionPlan.ZoneID && render.RenderString=="n":
+                    mark.g=6;
+                    break;
+                case "Chair" when current.ZoneID is (StillleafSaltVault.ZoneId or LastCounterCompositionPlan.ZoneID) && render.RenderString=="h":
                 case "Rock" when render.RenderString=="o":
                 case "WoodenBarrel" when render.RenderString=="0":
                 case "Crate" when render.RenderString=="0":
@@ -76,12 +85,19 @@ namespace CavesOfOoo.Rendering
                     break;
                 case "Campfire" when FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(e) &&
                         BeatingRelief.LiveCampfire(e):
-                    if(campLights.x<0)
+                    if(current.ZoneID==LastCounterCompositionPlan.ZoneID && cell.IsInterior)
+                    {
+                        // The bunk room has its own light. Keep the two
+                        // fires on the sand from reaching through walls.
+                        secondHearth.z=x*16+8;
+                        secondHearth.w=y*24+15;
+                    }
+                    else if(campLights.x<0)
                     {
                         campLights.x=x*16+8;
                         campLights.y=y*24+15;
                     }
-                    else if(current.ZoneID==FirstTentCompositionPlan.ZoneID)
+                    else if(current.ZoneID is FirstTentCompositionPlan.ZoneID or LastCounterCompositionPlan.ZoneID)
                         secondHearth=new Vector4(x*16+8,y*24+15,0,0);
                     break;
             }

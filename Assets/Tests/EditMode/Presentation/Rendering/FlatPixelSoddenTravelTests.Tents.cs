@@ -15,7 +15,8 @@ namespace CavesOfOoo.Tests
         {
             if(!t || !t.sprite)return false;
             var relief=Read(Read(p.Renderer,"_envSpriteRenderer"),"_beating");
-            string name=address==StillleafSaltVault.ZoneId?"The Salt-Vault · index":
+            string name=address==LastCounterCompositionPlan.ZoneID?"Last Counter · consignments":
+                address==StillleafSaltVault.ZoneId?"The Salt-Vault · index":
                 address==FirstTentCompositionPlan.ZoneID?"First Tent · the oath":"Wellmeet · woven walls";
             return t.sprite.texture==(Read(relief,"shelterSheet") as Texture2D) &&
                 t.sprite.texture.name==name && t.sprite.texture.filterMode==FilterMode.Point &&

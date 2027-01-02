@@ -244,7 +244,8 @@ namespace CavesOfOoo.Rendering
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
         internal const int TellChild=TeodraBody+1;
-        internal const int ResidentCount = TellChild-Watch+1;
+        internal const int Courier=TellChild+1;
+        internal const int ResidentCount = Courier-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -315,6 +316,8 @@ namespace CavesOfOoo.Rendering
                     render.RenderString=="@" && render.ColorString=="&W" &&
                     owner.GetPart<StillleafResidentPart>() is { ResidentId:"indexer" } file && file.ParentEntity==owner)
                     return TeodraBody;
+                if(zone.ZoneID==LastCounterCompositionPlan.ZoneID && render.RenderString=="@" &&
+                    owner.BlueprintName=="SaccharineEnvoy" && render.ColorString=="&Y")return Courier;
                 if(zone.ZoneID==FirstTentCompositionPlan.ZoneID && render.RenderString=="@")
                 {
                     if(owner.BlueprintName=="TentRightHost" && render.ColorString=="&y")
@@ -524,7 +527,7 @@ namespace CavesOfOoo.Rendering
                 RoadCoilBody=>RoadCoilArt, RoadMasterBody=>RoadMasterArt, CaravanCoatBody=>CaravanCoatArt,
                 OfferBody=>OfferArt, SteelyardBody=>SteelyardArt, DrawPotBody=>DrawPotArt, ScraperBody=>ScraperArt,
                 LoamBody=>LoamArt, ScrabbleBody=>ScrabbleArt,
-                ThresholdBody=>ThresholdArt, OathBody=>OathArt, SaltLedgerBody=>SaltLedgerArt, TeodraBody=>TeodraArt, TellChild=>Ellun,
+                ThresholdBody=>ThresholdArt, OathBody=>OathArt, SaltLedgerBody=>SaltLedgerArt, TeodraBody=>TeodraArt, TellChild=>Ellun, Courier=>CourierCoat,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -654,6 +657,7 @@ namespace CavesOfOoo.Rendering
             Build(SaltLedgerBody-Watch+1,"SaltMaster");
             Build(TeodraBody-Watch+1,StillleafSaltVault.IndexerBlueprint);
             Build(TellChild-Watch+1,"Villager");
+            Build(Courier-Watch+1,"SaccharineEnvoy");
             Build(LoamBody-Watch+1,"Villager");
             Build(ScrabbleBody-Watch+1,"DirtGnome");
             Build(OfferBody-Watch+1,"TentRightHost");

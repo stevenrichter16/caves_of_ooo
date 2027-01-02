@@ -10,35 +10,16 @@ namespace CavesOfOoo.Rendering
             frontierPixels=new UnityEngine.Color32[Width*H*rows];
             for(int k=0;k<64;k++)
             {
-                Start(PostWall+k);Bond(k%16,k/16,false);
+                Start(PostWall+k);DispatchWall(k%16,k/16);
                 Start(PaleWall+k);SaltCourse(k%16,k/16);
-                Start(Haul+k);Ruts(k%16);
+                Start(Haul+k);StoneLine(k,12,false);
                 Start(Depot+k);Setts(k%16,false);
                 Start(Archive+k);ArchivePavement(k%16,k/16);
             }
             for(int k=0;k<48;k++)
             {
                 Start(Dust+k);
-                int fx=k%8*W,fy=k/8*H;
-                for(int y=0;y<H;y++)
-                for(int x=0;x<W;x++)
-                {
-                    // Broad iron-red washes in the dust. Both axes wrap.
-                    double u=(x+fx)*Math.PI/64,v=(y+fy)*Math.PI/72;
-                    double s=Math.Sin(v*2+Math.Sin(u))+.6*Math.Cos(u*3+v)+.35*Math.Sin(v*5-u*2);
-                    Dot(x,y,Tone(0xc18a59,(int)(s*2)*3+N(5)-2));
-                }
-                for(int j=0;j<9;j++)
-                {
-                    int x=N(14),y=2+N(21);
-                    Bar(x,y,1+N(3),0xac714d);
-                    if(N(3)==0)Bar(x,y-1,1+N(2),0xdeaa6c);
-                }
-                if(k is 8 or 22 or 36)for(int j=0;j<4;j++)
-                {
-                    int x=3+N(9),y=9+N(6);
-                    Bar(x,y,3,0x86523f);Bar(x,y-1,2,0xe3ae72);Dot(x+2,y-1,0xad6346);
-                }
+                StoneLine(k%8,k/8,false,false);
             }
             for(int k=0;k<5;k++){Start(BankWell+k);Ring(k);}
             for(int k=0;k<4;k++)
@@ -53,59 +34,9 @@ namespace CavesOfOoo.Rendering
                 Start(Scorch+k);
                 for(int j=0;j<10;j++)Bar(1+N(12),6+N(12),1+N(4),j%3==0?0x5f4241:0x813c2b,170);
             }
-            for(int k=0;k<21;k++){Start(Landing+k);WellApron(k%7,k/7);}
+            for(int k=0;k<21;k++){Start(Landing+k);StoneLine(37+k%7,11+k/7,true);}
             for(int k=0;k<4;k++){Start(DoorFrame+k);FileDoor(k>=2,(k&1)!=0);}
             FrontierObjects();
-        }
-
-        void Ruts(int mask)
-        {
-            for(int y=0;y<H;y++)
-            for(int x=0;x<W;x++)
-            {
-                int d=Margin(mask,x,y);
-                int c=Mix(0xc18a59,0xe0b579,Math.Max(0,Math.Min(100,12+d*19+N(30))));
-                Dot(x,y,Tone(c,N(7)-3));
-            }
-            if((mask&10)!=0)
-                for(int y=6;y<20;y+=11)
-                {
-                    int a=(mask&8)!=0?0:4,b=(mask&2)!=0?16:12;
-                    for(int x=a;x<b;x++)
-                    {
-                        if(N(10)<2)continue;
-                        Dot(x,y,N(7)==0?0xd1995a:0xc48752);
-                        if(N(3)>0)Dot(x,y+1,0xf1c586);
-                    }
-                }
-            for(int j=0;j<9;j++)Bar(N(14),N(24),1+N(3),0xbd8555);
-        }
-
-        // Paired wheel marks break up on the trampled, salted landing.
-        // The pattern belongs to the floor and survives removal of the well.
-        void WellApron(int column,int row)
-        {
-            for(int y=0;y<H;y++)
-            for(int x=0;x<W;x++)
-            {
-                int u=column*W+x-56,v=row*H+y-36;
-                int d=Math.Abs(u)+2*Math.Abs(v);
-                int rise=Math.Max(Math.Abs(u)*2,Math.Max(3*Math.Abs(v),d+12));
-                int dirt=Math.Min(100,Math.Max(0,Math.Max(78-rise,24-2*Math.Abs(v))*5+N(15)));
-                int c=Mix(0xc18a59,0xe0b579,dirt);
-                if(Math.Abs(u)>=24 && Math.Abs(v) is 5 or 6 && N(4)>0)
-                    c=Math.Abs(v)==6?0xca915f:0xf3c784;
-                if(rise<=56)
-                {
-                    c=rise<37?0xc4976e:rise<=40?0xb97148:0xe7b678;
-                    if(rise is 55 or 56)c=0xb37b4e;
-                    if(rise is 52 or 53)c=0xffd591;
-                    if(rise>38 && (u==0 || v==0 || Math.Abs(u)==16 && Math.Abs(v)>10))
-                        c=0xad6a47;
-                }
-                Dot(x,y,Tone(c,N(10)-5));
-            }
-            for(int i=0;i<5;i++)Bar(N(14),N(24),1+N(3),0xba8251);
         }
 
         // A pale jamb frames an open, transparent gap. When closed the
@@ -209,15 +140,7 @@ namespace CavesOfOoo.Rendering
 
         void FrontierObjects()
         {
-            Start(Seal);Foot();
-            Box(3,2,3,20,Ink);Box(10,2,3,20,Ink);
-            Box(4,2,1,18,Terra);Box(11,2,1,18,Terra);
-            Box(0,3,16,13,Ink);Box(1,4,14,11,0xb93223);
-            Bar(1,3,14,Honey);Bar(2,2,12,Ink);
-            Box(2,5,12,9,0xddaa58);Box(3,5,10,8,Chalk);
-            Bar(4,6,7,Umber);Bar(4,8,8,Umber);Bar(4,10,4,Umber);
-            Box(9,11,4,4,0x8a2322);Box(10,10,2,7,0xc3331f);Dot(10,11,0xff8540);
-            Bar(2,17,5,Ink);Bar(3,18,3,0xf1ab45);
+            Start(Seal);Notice();
 
             Start(Freight);Foot();
             Box(0,6,16,15,Ink);Box(1,7,14,12,0x874229);

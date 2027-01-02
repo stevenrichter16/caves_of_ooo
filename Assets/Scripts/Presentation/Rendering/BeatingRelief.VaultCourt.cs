@@ -48,6 +48,16 @@ namespace CavesOfOoo.Rendering
             return -1;
         }
 
+        void TieSack()
+        {
+            Foot();
+            Box(3,10,10,12,Ink);Box(1,13,14,7,Ink);Box(5,8,6,5,Ink);
+            Box(2,13,12,6,Umber);Box(4,11,8,9,0xad7643);
+            Box(3,14,7,4,0xd89a54);Box(5,12,4,4,Straw);Bar(4,12,2,Chalk);
+            Box(4,5,8,4,Ink);Bar(5,7,6,0xd3944d);Bar(6,9,4,0xfdda86);
+            Bar(3,18,4,0xbb7c46);Box(11,15,1,4,0x824633);Dot(10,12,0x7d4034);
+        }
+
         void DrawVault(int worldSeed)
         {
             for(int y=1;y<=20;y++)
@@ -86,12 +96,7 @@ namespace CavesOfOoo.Rendering
             AtLoom(IndexBed);ArchivalBed();
             AtLoom(OpenFile);SaltFile(false);
             AtLoom(IndexAltar);GlovedOffering();
-            AtLoom(IndexSack);Foot();
-            Box(3,10,10,12,Ink);Box(1,13,14,7,Ink);Box(5,8,6,5,Ink);
-            Box(2,13,12,6,Umber);Box(4,11,8,9,0xad7643);
-            Box(3,14,7,4,0xd89a54);Box(5,12,4,4,Straw);Bar(4,12,2,Chalk);
-            Box(4,5,8,4,Ink);Bar(5,7,6,0xd3944d);Bar(6,9,4,0xfdda86);
-            Bar(3,18,4,0xbb7c46);Box(11,15,1,4,0x824633);Dot(10,12,0x7d4034);
+            AtLoom(IndexSack);TieSack();
             for(int i=0;i<2;i++)
             {
                 AtLoom(IndexSill+i);

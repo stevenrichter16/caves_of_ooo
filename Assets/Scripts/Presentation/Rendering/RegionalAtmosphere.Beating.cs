@@ -157,7 +157,7 @@ namespace CavesOfOoo.Rendering
             if (daylightMaterial)
             {
                 daylightMaterial.SetFloat(ShelterLighting,!feltTown?0:
-                    current.ZoneID==StillleafSaltVault.ZoneId?2:1);
+                    current.ZoneID==LastCounterCompositionPlan.ZoneID?3:current.ZoneID==StillleafSaltVault.ZoneId?2:1);
                 if(feltTown)
                 {
                     daylightMaterial.SetVector(FireAndLamp,campLights);
