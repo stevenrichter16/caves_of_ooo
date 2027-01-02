@@ -10,6 +10,7 @@ namespace CavesOfOoo.Rendering
         // offsets from the seeded plan. Never consult a hidden resident,
         // crate, remaining wall, message, water stock or light to draw it.
         int postLine=56;
+        const int SouthTurn=302, NorthTurn=480;
         const int CounterSpring=470, CounterAltar=472, CounterJars=473, PostBed=474, PostBox=476;
 
         void SetCounter(int worldSeed)
@@ -36,6 +37,22 @@ namespace CavesOfOoo.Rendering
             return (i==0?0:i==1?144:224)+v*(t.W-2)+u;
         }
 
+        // The east return has its short foot to the south. The long
+        // return of the stepped yard leaves its passable shoulder north.
+        // Reconstruct wear from the original layout even after a breach.
+        int WornTurn(int x,int y)
+        {
+            var post=shelters[0];
+            int east=post.X+post.W+1,west=post.X-1;
+            int col=x-east+6;
+            if((uint)col<12 && y is >=12 and <=14 && x<=postLine && (x<37 || x>43))
+                return SouthTurn+(y-12)*12+col;
+            col=x-west+6;
+            if(west>16 && (uint)col<12 && y is >=10 and <=12)
+                return NorthTurn+(y-10)*12+col;
+            return -1;
+        }
+
         void DrawCounter()
         {
             foreach(var t in shelters)
@@ -44,6 +61,14 @@ namespace CavesOfOoo.Rendering
             {
                 AtLoom(CounterPaving(t.X+i,t.Y+j));
                 CounterRoom(t,i-1,j-1);
+            }
+            for(int y=10;y<=14;y++)
+            for(int x=0;x<=postLine;x++)
+            {
+                int slot=WornTurn(x,y);
+                if(slot<0)continue;
+                AtLoom(slot);
+                StoneLine(x,y,false,true,slot>=NorthTurn?-1:1);
             }
             OutfitWellmeet();
             AtLoom(CounterSpring);Curb(false);
@@ -108,10 +133,22 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        int PostFurniture(Entity e,RenderPart r,int x,int y) => e.BlueprintName switch
+        {
+            "Bed" when r.RenderString=="=" && r.ColorString=="&W" &&
+                e.GetPart<BedPart>()?.ParentEntity==e => PostBed+(WorkAt(x,y)==2?1:0),
+            "Shrine" when r.RenderString=="_" && r.ColorString=="&Y" && r.RenderLayer==2 &&
+                e.GetPart<SanctuaryPart>()?.ParentEntity==e => CounterAltar,
+            "Chair" when r.RenderString=="h" && r.ColorString=="&w" => RushSeat,
+            _=>-1
+        };
+
         Tile DispatchBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
         {
             var e=flat.Owner;
             if(e.HasTag("Creature"))return ShelterBody(z,x,y,flat,r);
+            int settled=PostFurniture(e,r,x,y);
+            if(settled>=0)return ShelterPiece(settled);
             switch(e.BlueprintName)
             {
                 case "Well" when r.RenderString=="O" && !e.HasPart<WellSitePart>() &&
@@ -119,10 +156,6 @@ namespace CavesOfOoo.Rendering
                     var water=e.GetPart<LiquidPoolPart>();
                     if(water!=null && (water.ParentEntity!=e || water.LiquidId!="water"))return null;
                     return ShelterPiece(CounterSpring+((water?.Volume??well.Stock)==0?1:0));
-                case "Bed" when r.RenderString=="=" && r.ColorString=="&W" && e.GetPart<BedPart>()?.ParentEntity==e:
-                    return ShelterPiece(PostBed+(WorkAt(x,y)==2?1:0));
-                case "Shrine" when r.RenderString=="_" && r.ColorString=="&Y" && r.RenderLayer==2:
-                    return ShelterPiece(CounterAltar);
                 case "Crate" when r.RenderString=="0" && r.ColorString=="&y" && r.RenderLayer==1 &&
                         e.GetPart<ContainerPart>()?.ParentEntity==e:
                     return ShelterPiece(PostBox+(x+3*y)%4);
@@ -138,7 +171,7 @@ namespace CavesOfOoo.Rendering
                 case "WatchLantern" when r.RenderString=="!" && r.ColorString=="&K" && r.RenderLayer==1 &&
                         !e.HasPart<LanternSitePart>() && e.GetPart<LightSourcePart>()?.ParentEntity==e:
                     return ShelterPiece(Lantern+(PeatWorksRelief.WarmLamp(z,e,out _)?2:0));
-                case "Oven": case "WatchLantern": case "Chair": case "WoodenBarrel":
+                case "Oven": case "WatchLantern": case "WoodenBarrel":
                     return ShelterBody(z,x,y,flat,r);
                 default:return null;
             }

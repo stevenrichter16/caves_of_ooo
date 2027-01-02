@@ -76,7 +76,7 @@ namespace CavesOfOoo.Rendering
                     mark.g=7;
                     break;
                 case "WatchLantern" when render.RenderString=="!":
-                    mark.g=4;
+                    mark.g=current.ZoneID==LastCounterCompositionPlan.ZoneID?(byte)10:(byte)4;
                     if(PeatWorksRelief.WarmLamp(current,e,out _))
                     {
                         campLights.z=x*16+8;

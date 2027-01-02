@@ -29,11 +29,10 @@ namespace CavesOfOoo.Tests
                 if(name=="LastCounterSign") signs++;
                 if(name is "LastCounterSign" or "Rubble" or "SandstoneWall")
                     if(!DryArt(p.At(c.X,c.Y)))missing.Add(name);
-                // The private page is valid only under actual counter rooms
-                // and in the Salt-Vault. Open sand must still use the region.
+                // Only the resident page of this site may supplement
+                // the regional stone and sand.
                 var floor=p.GroundAt(c.X,c.Y);
-                if(!DryArt(floor) && ((id==LastCounterCompositionPlan.ZoneID && !c.IsInterior)
-                    || !TentArt(p,id,floor)))missing.Add("under "+name);
+                if(!DryArt(floor) && !TentArt(p,id,floor))missing.Add("under "+name);
             }
             Assert.AreEqual(before,zone.EntityVersion);
             Assert.Greater(walls,0);

@@ -123,6 +123,55 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(rug,p.GroundAt(10,3));
         }
 
+        [TestCase(39,5,"Shrine")]
+        [TestCase(10,3,"Bed")]
+        [TestCase(28,21,"Chair")]
+        public void OpenFittingsStayOnTheirOwnPixelsThroughAPassingWalker(int x,int y,string name)
+        {
+            using var p=new Paint(world,zone);
+            p.Step();
+            var target=zone.GetCell(x,y);
+            Assert.False(target.BlocksMovement());
+            var fixture=target.Objects.Single(e=>e.BlueprintName==name);
+            var picture=p.At(x,y);
+            Assert.True(TownTile(picture));
+            var walker=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(walker,x,y));
+            p.Dirty(x,y);p.Step();
+            Tile Under()=>p.Decoration.GetTile<Tile>(Paint.Position(x,y));
+            Assert.AreSame(picture,Under());
+            p.Renderer.MarkDirty("full");p.Step();
+            Assert.AreSame(picture,Under());
+            var face=fixture.GetPart<RenderPart>();
+            face.VisualVariant="foreign";
+            p.Dirty(x,y);p.Step();
+            Assert.AreNotSame(picture,Under());
+            face.VisualVariant=null;
+            Assert.True(zone.RemoveEntity(walker));
+            p.Dirty(x,y);p.Step();
+            Assert.AreSame(picture,p.At(x,y));
+            Assert.AreNotSame(picture,Under());
+        }
+
+        [Test] public void TheLoadingReturnRetainsItsWornTurnAfterABreach()
+        {
+            using var p=new Paint(world,zone);
+            p.Step();
+            var wall=zone.GetCell(32,12).Objects.Single(e=>e.BlueprintName=="SandstoneWall");
+            var foot=p.At(32,13);
+            var worn=p.GroundAt(32,14);
+            Assert.True(TownTile(worn));
+            Assert.True(zone.RemoveEntity(wall));
+            p.Dirty(32,12);p.Step();
+            Assert.AreNotSame(foot,p.At(32,13));
+            Assert.AreSame(worn,p.GroundAt(32,14));
+            var loose=p.At(32,13);
+            p.Renderer.MarkDirty("forced");p.Step();
+            Assert.AreSame(loose,p.At(32,13));
+            Assert.AreSame(worn,p.GroundAt(32,14));
+            Assert.False(zone.GetCell(32,12).BlocksMovement());
+        }
+
         [TestCase("SaccharineEnvoy")]
         [TestCase("Merchant")]
         [TestCase("Elder")]

@@ -83,7 +83,7 @@ namespace CavesOfOoo.Rendering
                     int frame=floor==1?SandAt(x,y):floor==Dust?DustAt(x,y):
                         floor==Haul?FreightFrame(x,y):GroundShape(z,x,y,floor);
                     int slip=vault && shelterSheet && floor==1?SaltYard(x,y):-1;
-                    if(counter && shelterSheet && floor==Depot)slip=CounterPaving(x,y);
+                    if(counter && shelterSheet)slip=floor==Depot?CounterPaving(x,y):WornTurn(x,y);
                     if(vault && shelterSheet && floor==1)
                     {
                         int door=flat.Owner?.BlueprintName!="Sand"?IndexDoor(z,x,y):-1;

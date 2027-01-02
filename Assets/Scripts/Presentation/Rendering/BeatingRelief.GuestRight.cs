@@ -47,24 +47,35 @@ namespace CavesOfOoo.Rendering
         }
 
         // Changing cell ownership starts the step, before the feet arrive.
-        // Keep the real walkable pennant planted on the existing lower layer.
+        // Keep walkable fittings planted on the existing lower layer.
         // A second prop, a spill or a hidden body retains ordinary priority.
-        internal void PoleBehindTraveler(Zone z,Cell cell,Entity actor,ref Tile tile,ref Color color)
+        internal void ShelterBehindTraveler(Zone z,Cell cell,Entity actor,ref Tile tile,ref Color color)
         {
-            if(!camp || !shelterSheet || cell.Level!=WalkLevel.Ground || !cell.ShowsOccupant(actor) ||
+            if((!camp && !counter) || !shelterSheet || cell.Level!=WalkLevel.Ground || !cell.ShowsOccupant(actor) ||
                 z.GetEntityCell(actor)!=cell || cell.GetTopVisibleObject()!=actor ||
                 z.TileState.Get(cell.X,cell.Y) is { IsEmpty:false })return;
-            Entity pole=null;
+            int resting=-1;
             foreach(var e in cell.Occupants)
             {
                 if(e==actor || !cell.ShowsOccupant(e) || e.HasTag("Terrain"))continue;
-                if(e.BlueprintName!="GuestClothPole" || pole!=null ||
-                    !FlatPixelSharedCampClothCatalog.CanonicalCloth(e) ||
-                    !FlatPixelFallbackCatalog.CurrentOwner(z,cell,e,out _))return;
-                pole=e;
+                if(resting>=0 || !FlatPixelFallbackCatalog.CurrentOwner(z,cell,e,out var r))return;
+                if(counter)
+                {
+                    if(e.HasTag("Item") || e.HasTag("Creature") || e.GetPart<PhysicsPart>() is not { Solid:false } ||
+                        e.GetPart<DestructiblePart>() is { Gone:true } or { HP:<=0 } ||
+                        !string.IsNullOrEmpty(r.VisualID) || !string.IsNullOrEmpty(r.VisualVariant) ||
+                        !string.IsNullOrEmpty(r.GlyphVariants))return;
+                    resting=PostFurniture(e,r,cell.X,cell.Y);
+                    if(resting<0)return;
+                }
+                else
+                {
+                    if(e.BlueprintName!="GuestClothPole" || !FlatPixelSharedCampClothCatalog.CanonicalCloth(e))return;
+                    resting=firstTent?OathFlag(cell.X,cell.Y):Unfurled;
+                }
             }
-            if(pole==null)return;
-            tile=ShelterPiece(firstTent?OathFlag(cell.X,cell.Y):Unfurled);
+            if(resting<0)return;
+            tile=ShelterPiece(resting);
             color=light;
         }
 

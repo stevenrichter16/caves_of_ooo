@@ -108,16 +108,43 @@ namespace CavesOfOoo.Rendering
             Bar(2,3,12,Straw);
         }
 
+        // A lean-to, a low table, two candle stubs and the existing bowl
+        // for offerings. The shrine has no exhausted or collected state.
         void LedgerStone()
         {
-            Foot();Box(1,15,14,7,Ink);Box(2,14,12,5,Umber);Bar(2,15,12,Honey);
-            Bar(2,20,12,0xbc8256);Bar(2,19,12,Ink);Box(4,10,8,7,Ink);
-            Box(5,11,6,5,0x977158);Bar(5,11,6,Straw);Bar(5,17,6,Straw);
-            Box(6,6,4,7,Ink);Box(5,4,6,5,Ink);Box(6,3,4,7,Ink);
-            Box(6,4,4,4,0xf6bb4e);Bar(7,3,2,Chalk);Box(7,5,2,2,0x873729);
-            Bar(7,8,2,Honey);Dot(7,9,Straw);
-            Box(1,12,2,4,0x943f29);Box(13,11,2,5,0x943f29);
-            Dot(2,12,Chalk);Dot(13,11,Chalk);
+            const int soot=0x251527;
+            Foot();
+            Box(1,7,14,12,soot);
+            Box(2,6,12,4,Umber);Box(3,8,10,9,0x472638);
+            for(int x=1;x<15;x+=12)
+            {
+                Box(x,6,2,14,0x843d2c);Box(x,7,1,12,0xb9703f);
+                Dot(x,8,Straw);Dot(x,17,0xf2be76);
+            }
+            for(int y=0;y<=6;y++)
+            {
+                int side=System.Math.Max(0,6-y);
+                Bar(side,y+1,16-2*side,soot);
+                if(y>0)Bar(side+1,y+1,14-2*side,y==5?0x9a4341:0x70233a);
+                if(y<6)
+                {
+                    Dot(side+1,y+1,0xefad55);Dot(14-side,y+1,0xbb783e);
+                }
+            }
+            Bar(1,6,14,Straw);Bar(1,7,14,0x67313a);Bar(5,6,5,Chalk);
+            Bar(6,4,4,Honey);Dot(7,3,Straw);
+            Box(0,15,16,6,Ink);Box(2,20,12,2,Ink);
+            Box(1,16,14,3,0x8b6b61);Bar(1,16,14,0xf3c991);
+            Bar(3,19,10,0x4b3542);Bar(3,20,10,0xc2956c);
+            for(int x=3;x<=12;x+=9)
+            {
+                int y=x==3?10:11;
+                Box(x,y,1,6,0xe0a46d);Dot(x,y-1,0xf59630);Dot(x,y,Chalk);Dot(x,y+1,Chalk);
+            }
+            Box(4,12,8,4,soot);Box(5,15,6,3,soot);
+            Bar(5,12,6,0xc78e4c);Bar(5,13,6,0x714145);
+            Bar(6,12,2,0xffed7f);Dot(9,13,0xffce39);
+            Bar(4,14,8,0xe7bc79);Bar(5,15,6,0xc58439);Bar(6,16,4,0x9c5029);
         }
     }
 }

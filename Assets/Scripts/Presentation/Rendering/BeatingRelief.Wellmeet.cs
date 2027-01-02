@@ -38,7 +38,12 @@ namespace CavesOfOoo.Rendering
 
         int ShelterGround(SeenTerrain kind,int x,int y,int mask)
         {
-            if(counter)return kind==SeenTerrain.StoreFloor?CounterPaving(x,y):-1;
+            if(counter)return kind switch
+            {
+                SeenTerrain.StoreFloor=>CounterPaving(x,y),
+                SeenTerrain.FreightLane or SeenTerrain.FrontierDust=>WornTurn(x,y),
+                _=>-1
+            };
             if(vault)return kind==SeenTerrain.Sand?SaltYard(x,y):-1;
             if(firstTent)return OathGround(kind,x,y,mask);
             if(kind==SeenTerrain.GuestWall)return ClothForm(x,y,mask);

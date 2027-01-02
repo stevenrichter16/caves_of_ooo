@@ -74,7 +74,7 @@ namespace CavesOfOoo.Rendering
 
         // The common 128 × 144 grain field repeats through the paved
         // stamps. At the far end the stone terminates abruptly in loose sand.
-        void StoneLine(int col,int row,bool apron,bool lane=true)
+        void StoneLine(int col,int row,bool apron,bool lane=true,int turn=0)
         {
             int sx=col%8*W,sy=row%6*H;
             for(int y=0;y<H;y++)
@@ -82,16 +82,42 @@ namespace CavesOfOoo.Rendering
             {
                 int i=sx+x,j=sy+y;
                 int grit=(i*4657+j*1877+i*j*59)%53;
-                int c=Tone(0xc98759,(grit%5)-2);
+                int c=Tone(0xc47f54,(grit%5)-2);
                 // Broken clusters of tiny windmarks, never regular footsteps.
                 int q=(i+j*27+(j%9)*31)%128;
                 if(q>42 && q<51 && j%13==4)c=Tone(c,3*(50-q));
                 if(q is 35 or 36 or 37 && j%11==3)c=0xae704b;
                 else if(q is 62 or 63 && j%8==2)c=0xe3a96a;
-                if(grit==18 && q%4==0)c=0xbc7a4c;
+                if(grit==18 && q%4==0)c=0xb7724a;
                 if(lane)
                 {
                     int u=(col-40)*W+x-8,v=(row-12)*H+y-12;
+                    int cut=0;
+                    if(turn!=0)
+                    {
+                        // Several old stones remain where feet went around
+                        // the return. Stagger their exposed corners so there
+                        // is no crisp kerb pointing into a masonry block.
+                        var post=shelters[0];
+                        int pier=turn>0?post.X+post.W+1:post.X-1;
+                        int dx=(col-pier)*W+x-8;
+                        int lift=turn<0?-2:post.Y==1?1:2;
+                        int limit=pier<37?36:postLine;
+                        int ramp=dx>0 && turn>0?Math.Min(65,(limit-pier)*W-11):65;
+                        int span=Math.Max(0,Math.Abs(dx)-18);
+                        int progress=Math.Min(ramp,span);
+                        double t=progress/(double)ramp;
+                        // The curve locates a drift, not a deformable tile.
+                        // The survivors are short straight stones or chips.
+                        int side=v-(int)Math.Round(lift*H*(1-t*t*(3-2*t)));
+                        cut=Math.Clamp((ramp+14-span)*5,0,100);
+                        if(cut>0)
+                        {
+                            int arc=ExposedChips(c,col*W+x,row*H+y,side,grit);
+                            if(cut==100){Dot(x,y,arc);continue;}
+                            c=Mix(c,arc,cut);
+                        }
+                    }
                     if(Math.Abs(v)<9)
                     {
                         int m=(v+8)/5;
@@ -101,15 +127,19 @@ namespace CavesOfOoo.Rendering
                         else if((v+8)%5==1 && v!=8)pale=Tone(pale,13);
                         if(v==8)pale=0x905841;
                         // The wheel yard erases most of the original setts.
-                        int wear=Math.Min(100,Math.Max(0,(34-col)*4));
-                        if(m==0 || m==2)wear=Math.Min(93,wear+9+grit%6);
-                        c=Mix(pale,c,wear);
+                        int wear=Math.Clamp((35-col)*4,0,99);
+                        int chip=(col*W+x+7*m)/13;
+                        if(m==0 || m==2)wear+=8+grit%6;
+                        int lost=(chip*129+37*m)%33;
+                        if(cut>0)wear+=cut;
+                        if(lost>18 && (v<=-6 || v>=6 || (step<=1 && m!=1)))wear+=lost+7;
+                        c=Mix(pale,c,Math.Min(100,wear));
                     }
                     if(apron)c=CompassRose(u,v,c);
                 }
                 Dot(x,y,c);
             }
-            if(!lane && (col+row*3)%9==2)
+            if((!lane || turn!=0 && row!=12) && (col+row*3)%9==2)
             {
                 int x=3+N(6),y=4+N(14);
                 Bar(x,y,3,0x95533b);Bar(x,y-1,2,0xe6a665);
@@ -118,28 +148,45 @@ namespace CavesOfOoo.Rendering
             }
         }
 
+        static int ExposedChips(int soil,int u,int v,int fromTrack,int grit)
+        {
+            int dist=Math.Abs(fromTrack);
+            if(dist>13)return soil;
+            int row=(v+1)/6;
+            int col=(u+row*3)/11, x=(u+row*3)%11,y=(v+1)%6;
+            int scatter=(col*89+row*71+col*row*7)%29;
+            int color=Tone(soil,Math.Max(0,8-dist/2));
+            int exposed=11-dist+(x-5)*(scatter%3-1)/2;
+            if(exposed<1 || scatter>21 || x<1 || x>9 || y<1 || y>4)return color;
+            if(y is (1 or 4) && x is (1 or 9))return color;
+            if(x+y>12-scatter%4 || x+y<scatter%5)return color;
+            int tile=y==4?0x9f5f40:y==1?0xf3bd77:0xdfaa71;
+            return Mix(color,tile,Math.Min(91,exposed*7+grit%7+10));
+        }
+
         static int CompassRose(int u,int v,int sand)
         {
             int a=Math.Abs(u),b=Math.Abs(v);
             int line=3*a+5*b;
-            int edge=Math.Max(Math.Max(3*a,5*b),line-64);
+            int edge=Math.Max(Math.Max(3*a,5*b),line-72);
             int c=sand;
             if(edge<=122)
             {
-                bool grout=b==0 || (a==0 && b>12) || (a>=12 && b>=5 && (3*a-5*b)%47==0);
-                c=edge>119?0x8b513b:edge>=115?0xf1bf81:edge>=91?0xe3a96e:
-                    edge>=88?0x854837:edge>=62?0x647768:0xb37958;
-                if(edge is >=64 and <88 && (a+b/2)%13==0)c=0x8e8b68;
-                if(edge<36)c=0xa36247;
-                if(grout)c=0x955f45;
+                int joint=3*a-5*b;
+                c=edge>119?0x8b513b:edge>=115?0xedb579:edge>=101?0xd79a60:
+                    edge>=98?0x754230:edge>=62?0x526c60:0xb77b55;
+                if(edge is >=65 and <97 && (joint+55)%89<42)c=0x748572;
+                if(edge<36)c=0x91563c;
+                if((a==0 || b==0 || joint%41 is >=-1 and <=1) && edge>42)c=0x85543c;
             }
-            if(line>=101 && line<=149)
+            if(line>=105 && line<=145)
             {
                 bool sun=(u<0)==(v>0);
-                c=line>=146 || line<106?0x77452f:line>=139?0xf8cf89:sun?0xeab477:0xc18857;
+                c=line>=142 || line<109?0x77452f:line>=136?0xf6c886:sun?0xe2aa6d:0xc78d57;
+                if((3*a-5*b+120)%38 is 1 or 2 or 3 && line<138)c=0x98593b;
                 if(a*b==0 || (a*3-b*5)%41==0)c=0x93543a;
             }
-            if((a*3+6*b<=148 && line>=107) || (a*10+5*b<=146 && line>=110))
+            if((a*3+7*b<=145 && line>=107) || (a*10+5*b<=146 && line>=110))
                 c=(u<0)==(v>0)?0xd89b54:0xffda8a;
             return c;
         }

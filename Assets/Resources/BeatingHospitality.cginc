@@ -13,8 +13,11 @@ half campCast(float2 p,float2 size,float t)
     if(kind==0 || max(sampleAt.a,sampleAt.r)<.5)return 0;
     float2 f=frac(p/float2(16,24))*float2(16,24);
     float dx=abs(f.x-8);
-    if(kind==9)
-        return (1-smoothstep(t>.51?6:1.5,t>.51?7.4:2.6,dx))*step(abs(f.y-20),3.8);
+    if(kind==9 || kind==10)
+    {
+        half halfWidth=t>.51?(kind==9?6:4):1.5;
+        return (1-smoothstep(halfWidth,halfWidth+1.2,dx))*step(abs(f.y-20),3.8);
+    }
     if(kind==8)return 1-smoothstep(7,8.5,dx);
     if(kind==2)return (1-smoothstep(4.1,6.3,abs(f.y-18)))*step(t,.92+.09*step(dx,3));
     if(kind==3)return 1-smoothstep(5.1,6.7,dx);
@@ -48,6 +51,14 @@ half4 shadeCamp(float2 uv,half4 here)
     half nearSet=max(campCast(p-.20*drift,size,.20),campCast(p-.43*drift,size,.43));
     half farSet=max(.91*campCast(p-.67*drift,size,.67),.76*campCast(p-.91*drift,size,.91));
     half shade=max(nearSet,farSet);
+    // Long masonry corners should end in a diagonal. Intermediate samples
+    // only along a projected edge, with the same disclosed caster test.
+    if(post && kind!=8 && shade<.98 && night<.87)
+    {
+        half nearEdge=max(campCast(p-.105*drift,size,.105),campCast(p-.32*drift,size,.32));
+        half farEdge=max(.95*campCast(p-.55*drift,size,.55),.83*campCast(p-.79*drift,size,.79));
+        shade=max(shade,max(nearEdge,farEdge));
+    }
     half air=(1-night*.61)*(1-.62*wet);
     float2 within=frac(p/float2(16,24))*float2(16,24);
     if(kind==8)
@@ -113,7 +124,7 @@ half4 shadeCamp(float2 uv,half4 here)
             half edge=1-smoothstep(.01,.05,abs(ridge-.57));
             light+=(half3(.24,.20,.15)*lee+half3(.079,.065,.047)*edge)*lay*air;
         }
-        light*=1-shade*half3(.41,.54,.35)*air;
+        light*=1-shade*half3(.48,.61,.39)*air;
     }
     else light*=1-shade*half3(.40,.44,.34)*air;
     // No source survives leaving sight or using up the real lamp.

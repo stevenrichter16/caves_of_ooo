@@ -24,7 +24,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [Sumphold](Sumphold/README.md) | 15.6 | Existing owners | Verified on feature/sumphold-polish |
 | [the Drowned Ledger](theDrownedLedger/README.md) | 17.5 | Existing owners | Verified on feature/drowned-ledger-polish |
 | [Slip](Slip/README.md) | 16.11 | Existing owners | Verified on feature/slip-polish |
-| the Last Counter | 18.18 | Existing owners | Baseline captured |
+| [the Last Counter](theLastCounter/README.md) | 18.18 | Existing owners | Verified on feature/last-counter-polish |
 | the Quiet's Door | 16.1 | Existing owners | Baseline captured |
 | Olderdeep | 4.6.2 | Catacomb village | Baseline captured |
 | Lampwell | 12.3.2 | Catacomb village | Baseline captured |
