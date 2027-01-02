@@ -179,6 +179,11 @@ namespace CavesOfOoo.Rendering
                     && owner.BlueprintName is "WellGroundMarker" or "OvenGroundMarker" or "LanternGroundMarker")
                 && owner.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 });
 
+        private static bool VialCabinet(Entity e,RenderPart face)
+            => face.RenderString=="n" && face.ColorString=="&G" &&
+                face.RenderLayer==1 && string.IsNullOrEmpty(face.BackgroundColor) &&
+                e.GetPart<PhysicsPart>()?.Solid==true && e.GetPart<ContainerPart>()?.ParentEntity==e;
+
         private int? Furniture(Entity q,RenderPart r,int x,int y)
         {
             int n=Pattern(x,y);

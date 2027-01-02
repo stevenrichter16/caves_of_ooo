@@ -177,6 +177,31 @@ namespace CavesOfOoo.Tests
             Assert.False(Shines());
         }
 
+        [Test] public void TheUncommonCabinetKeepsItsRealContainerAndPosition()
+        {
+            var map=OverworldZoneManager.CreateDetached(content.Factory,234,true);
+            var site=map.GetZone(Town);
+            map.SetActiveZone(site);
+            foreach(var c in site.Cells)c.IsVisible=c.Explored=true;
+            var shelf=site.GetAllEntities().Single(e=>e.BlueprintName=="AlchemyShelf");
+            var anchor=site.GetEntityCell(shelf);
+            var container=shelf.GetPart<ContainerPart>();
+            Assert.AreSame(shelf,container.ParentEntity);
+            using var p=new Paint(world,site);
+            p.Step();
+            var tile=p.At(anchor.X,anchor.Y);
+            Assert.True(TownTile(tile),tile?.name);
+            var face=shelf.GetPart<RenderPart>();
+            face.VisualVariant="foreign";p.Dirty(anchor.X,anchor.Y);p.Step();
+            Assert.AreNotSame(tile,p.At(anchor.X,anchor.Y));
+            face.VisualVariant=null;p.Dirty(anchor.X,anchor.Y);p.Step();
+            Assert.AreSame(tile,p.At(anchor.X,anchor.Y));
+            Assert.True(anchor.BlocksMovement());
+            Assert.AreSame(container,shelf.GetPart<ContainerPart>());
+            Assert.True(site.RemoveEntity(shelf));p.Dirty(anchor.X,anchor.Y);p.Step();
+            Assert.AreNotSame(tile,p.At(anchor.X,anchor.Y));
+        }
+
         [TestCase("PeatCutter")]
         [TestCase("Merchant")]
         [TestCase("Warden")]

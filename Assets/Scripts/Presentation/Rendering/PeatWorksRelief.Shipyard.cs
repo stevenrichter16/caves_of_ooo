@@ -50,6 +50,7 @@ namespace CavesOfOoo.Rendering
                 case "Bed" when face.RenderString=="=" && e.GetPart<BedPart>()?.ParentEntity==e:
                     return Yard.Bed+(n&3);
                 case "Chair" when face.RenderString=="h" && e.GetPart<ChairPart>()?.ParentEntity==e:return Art.TChair+(n&1);
+                case "AlchemyShelf" when VialCabinet(e,face):return Yard.Vials;
                 case "WoodenBarrel" when face.RenderString=="0" && e.GetPart<ContainerPart>()?.ParentEntity==e:return Art.TBarrel;
             }
             return null;

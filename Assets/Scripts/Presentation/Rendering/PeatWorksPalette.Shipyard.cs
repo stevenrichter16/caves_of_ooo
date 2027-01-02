@@ -15,7 +15,7 @@ namespace CavesOfOoo.Rendering
                 Combed=200, Broken=216, EndPlank=232, RaisedBow=248, Shaving=250,
                 Wall=352, Flags=416, Frames=422, Flat=460,
                 House=476, Pump=556, Bow=558, Rolls=560, Packing=561, Tin=563,
-                Bed=564, Watch=570, Earth=576, Span=23, Rise=11,
+                Bed=564, Watch=570, Vials=574, Earth=576, Span=23, Rise=11,
                 Work=Earth+Span*Rise, Bend=11*11,
                 Ring=Work+Bend*3, Court=9*7, Size=(Ring+Court+9+Columns-1)/Columns*Columns;
 
