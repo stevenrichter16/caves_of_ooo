@@ -13,7 +13,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [Sill](Sill/README.md) | 10.10 | Existing owners | Verified on feature/sill-polish |
 | [Gantry](Gantry/README.md) | 7.8 | Existing owners | Verified on feature/gantry-polish |
 | [Tine](Tine/README.md) | 13.7 | Existing owners | Verified on feature/tine-polish |
-| Cinderhold | 6.6 | Existing owners | Baseline captured |
+| [Cinderhold](Cinderhold/README.md) | 6.6 | Existing owners | Verified on feature/cinderhold-polish |
 | Posy | 5.9 | Existing owners | Baseline captured |
 | Marrowstye | 12.12 | Existing owners | Baseline captured |
 | Quillhold | 14.9 | Existing owners | Baseline captured |
