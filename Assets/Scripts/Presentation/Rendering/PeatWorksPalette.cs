@@ -356,10 +356,10 @@ namespace CavesOfOoo.Rendering
             Unity.Collections.NativeArray<byte> heights;
             private int bladeRoot = -1;
 
-            internal Painter(Color32[] buffer, bool evening, Unity.Collections.NativeArray<byte> heights = default)
+            internal Painter(Color32[] buffer, bool evening, Unity.Collections.NativeArray<byte> heights = default, int pageSize = Count)
             {
                 this.heights = heights;
-                pixels = buffer; dusk = evening; page = evening ? Count : 0;
+                pixels = buffer; dusk = evening; page = evening ? pageSize : 0;
                 g = dusk ? new[]{0x09292d,0x103938,0x154943,0x1c564a,0x24604d,0x33735a,0x5e975d,0xbbbe67}
                          : new[]{0x17382e,0x31502e,0x526e36,0x72863f,0x809246,0x92a04c,0xb3bc55,0xded875};
                 water = dusk ? new[]{0x051422,0x052637,0x083c4d,0x094a5c,0x115c6b,0x22808a,0x62bac1}

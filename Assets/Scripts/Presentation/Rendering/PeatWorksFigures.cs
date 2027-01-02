@@ -294,10 +294,11 @@ namespace CavesOfOoo.Rendering
         internal static int LocalBody(Zone zone, Entity owner)
         {
             if (zone?.ZoneID==MorrowfastSceneRuntime.ZoneID) return CourtBody(zone,owner);
+            bool settled=PeatWorksRelief.TownAt(zone)!=TownStyle.None;
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
             bool camp=zone?.ZoneID is DrownedLedgerCompositionPlan.ZoneID or PeatWorksRelief.QuietDoor;
-            if ((!quay && !herbs && !camp && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
+            if ((!settled && !quay && !herbs && !camp && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
                 || owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
                 || owner.GetPart<RenderPart>() is not { Visible:true } render
@@ -305,6 +306,24 @@ namespace CavesOfOoo.Rendering
                 || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
                 || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
                 || physics.ParentEntity!=owner) return 0;
+            if(settled)
+            {
+                if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(owner.BlueprintName=="Villager" && render.RenderString=="r" && render.ColorString=="&r")
+                    return LocalWrap;
+                if(render.RenderString=="@")
+                {
+                    switch(owner.BlueprintName)
+                    {
+                        case "Warden": return Watch;
+                        case "WellKeeper": return Dress;
+                        case "Farmer": return Herbalist;
+                        case "Tinker": return Dig;
+                        case "GleanersPorter": return Trade;
+                    }
+                }
+                return TownBody(owner,render);
+            }
             if (camp && !herbs)
             {
                 if (render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor)) return 0;

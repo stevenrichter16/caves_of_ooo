@@ -32,6 +32,7 @@ namespace CavesOfOoo.Rendering
         private readonly PeatWorksPalette atlas;
         private readonly BeatingRelief flats;
         private MemoryGrades saltMemory, groveMemory;
+        internal PeatWorksPalette.TownPage Town;
         private bool woodland;
         private bool Cave => atlas==null && flats==null;
         private bool changed, firstPass, legacy;
@@ -174,6 +175,15 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if(Town!=null) return surface switch
+            {
+                SeenTerrain.Grass=>PeatWorksPalette.SillTurf(x,y),
+                SeenTerrain.StoneFloor=>PeatWorksPalette.TFlag+(PeatWorksRelief.Pattern(x,y)&15),
+                SeenTerrain.StoneWall=>PeatWorksPalette.TWall+Connections(x,y,surface),
+                SeenTerrain.GuestWall=>PeatWorksPalette.TThatch+Connections(x,y,surface),
+                SeenTerrain.Canal=>PeatWorksPalette.TStream+(15^Connections(x,y,surface)),
+                _=>-1
+            };
             if(verge.Active) return surface==SeenTerrain.StoneFloor ? verge.Floor(x,y) : -1;
             if(summit!=Formation.None) return surface switch
             {
@@ -373,6 +383,7 @@ namespace CavesOfOoo.Rendering
                     }
                     var p = frame < 0 ? new Color32(47,58,67,255)
                         : flats!=null ? flats.MemoryPixel(frame,col,row)
+                        : Town!=null ? Town.Remember(frame,col,row)
                         : atlas==null ? CavePixel(frame,col,row) : atlas.MemoryPixel(frame,col,row);
                     // Compress warm material colors into a cool low-contrast range.
                     int grey = (p.r+2*p.g+p.b)/4;

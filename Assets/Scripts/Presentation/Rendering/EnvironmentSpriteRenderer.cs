@@ -1804,7 +1804,7 @@ namespace CavesOfOoo.Rendering
                                 baseTint = Color.white;
                             }
                             else if (!flat.LocalGround && ground!=flat.GroundTile &&
-                                (zone.ZoneID==MorrowfastSceneRuntime.ZoneID || zone.ZoneID==PeatWorksRelief.LampwellMouth))
+                                (_peatWorks.VillagePage || zone.ZoneID==MorrowfastSceneRuntime.ZoneID || zone.ZoneID==PeatWorksRelief.LampwellMouth))
                             {
                                 // A planter on masonry or a lip over turf replaces
                                 // the glyph backdrop. Light the disclosed ground.

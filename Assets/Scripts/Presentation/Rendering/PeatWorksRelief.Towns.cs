@@ -1,0 +1,224 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Art = CavesOfOoo.Rendering.PeatWorksPalette;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class PeatWorksRelief
+    {
+        private Art.TownPage town;
+        internal bool VillagePage => town!=null;
+        private readonly Texture2D sillWater=Resources.Load<Texture2D>(FlatPixelSillRiverCatalog.ResourcePath);
+        private readonly Texture2D sillWood=Resources.Load<Texture2D>(FlatPixelSillEnvelopeCatalog.ResourcePath);
+
+        // A graph loaded without a town, a renamed site or a stale zone
+        // retains the original material catalog. Do not construct settlement
+        // data from a paint, portrait, remembered cell or spectator.
+        internal static TownStyle TownAt(Zone zone)
+        {
+            if(zone?.ZoneID!=FlatPixelSillEnvelopeCatalog.ZoneID ||
+                !FlatPixelSillEnvelopeCatalog.IsSupportedZone(zone)) return TownStyle.None;
+            var registry=WorldLocationContext.For(zone).SettlementManager;
+            return registry!=null && registry.TryGetExistingSite(zone.ZoneID,
+                SettlementSiteDefinitions.MainWellSiteId,out var site) && site.SiteType==RepairableSiteType.Well
+                ?TownStyle.Sill:TownStyle.None;
+        }
+
+        private void PrepareTown(Zone zone)
+        {
+            var site=TownAt(zone);
+            if((town?.Style ?? TownStyle.None)!=site)
+            {
+                town?.Dispose();
+                town=site==TownStyle.None?null:new Art.TownPage(site);
+            }
+            town?.SetLight(Step);
+        }
+
+        private static int TownJoins(Zone zone,int x,int y,string name)
+        {
+            bool Join(int u,int v)
+            {
+                var q=VisibleSource(zone,u,v);
+                if(q?.BlueprintName!=name || q.GetPart<PhysicsPart>()?.Solid!=true)return false;
+                if(name is "StoneWall" or "VineWall")return FlatPixelSillEnvelopeCatalog.ForegroundFrame(q)>=0;
+                return q.GetPart<DestructiblePart>() is not ({Gone:true} or {HP:<=0});
+            }
+            return (Join(x,y-1)?1:0)|(Join(x+1,y)?2:0)|(Join(x,y+1)?4:0)|(Join(x-1,y)?8:0);
+        }
+
+        private static int RiverEdges(Zone zone,int x,int y)
+        {
+            // Use only observable, plain surface water. Hidden liquid,
+            // memory, spilled contents and hazards cannot grow a bank.
+            bool Wet(int u,int v)
+            {
+                var c=zone.GetCell(u,v);
+                if(c is not { IsVisible:true, Explored:true } || zone.TileState.Get(u,v) is {IsEmpty:false})
+                    return false;
+                return VisibleSource(zone,u,v,"WaterPuddle") is { } water &&
+                    water.GetPart<LiquidPoolPart>() is { Volume:>0 } pool && pool.ParentEntity==water;
+            }
+            return (Wet(x,y-1)?1:0)|(Wet(x+1,y)?2:0)|(Wet(x,y+1)?4:0)|(Wet(x-1,y)?8:0);
+        }
+
+        private int TownTurf(Zone zone,int x,int y)
+        {
+            int edge=RiverEdges(zone,x,y);
+            return edge==0?Art.SillTurf(x,y):Art.TShore+edge;
+        }
+
+        private static bool TownFixture(Zone zone,Entity owner,Cell cell,out RenderPart r)
+            => FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out r) &&
+                string.IsNullOrEmpty(r.VisualID) && string.IsNullOrEmpty(r.VisualVariant) &&
+                string.IsNullOrEmpty(r.GlyphVariants) && !owner.HasTag("Creature") &&
+                !owner.HasTag("Item") && !owner.HasTag("Player") &&
+                owner.GetPart<PhysicsPart>() is { Takeable:false, InInventory:null, Equipped:null } p &&
+                p.ParentEntity==owner && owner.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 });
+
+        private int? Furniture(Entity q,RenderPart r,int x,int y)
+        {
+            int n=Pattern(x,y);
+            return (q.BlueprintName,r.RenderString) switch
+            {
+                ("Chair","h")=>Art.TChair+(n&1),
+                ("Bed","=")=>Art.TBed+(n&3),
+                ("MarketStall","=")=>Art.TMarket+(n&3),
+                ("TinkersForge","n")=>Art.TAnvil,
+                ("AlchemyStill","&")=>Art.TStill,
+                ("WoodenBarrel","0")=>Art.TBarrel,
+                ("Crate",_) when q.HasPart<ContainerPart>()=>Art.TCase,
+                ("Sack","u") when q.HasPart<ContainerPart>()=>Art.TSack,
+                ("Chest","=") when q.HasPart<ContainerPart>()=>Art.TChest,
+                ("Shrine","_")=>Art.TVotive,
+                _=>null
+            };
+        }
+
+        private static int Repair(Zone zone,Entity q,string id)
+        {
+            if(q==null || q.GetProperty("SettlementId")!=zone.ZoneID ||
+                q.GetProperty("SettlementSiteId")!=id) return -1;
+            var registry=WorldLocationContext.For(zone)?.SettlementManager;
+            if(registry==null || !registry.TryGetExistingSite(zone.ZoneID,id,out var state))return -1;
+            if(q.BlueprintName=="Well")
+            {
+                var w=q.GetPart<WellSitePart>();
+                if(w==null || w.ParentEntity!=q || w.SettlementId!=zone.ZoneID || w.SiteId!=id ||
+                    !q.HasPart<WellPart>() || state.SiteType!=RepairableSiteType.Well || state.Stage!=w.VisualStage)
+                    return -1;
+            }
+            if(q.BlueprintName=="Oven")
+            {
+                var o=q.GetPart<OvenSitePart>();
+                if(o==null || o.ParentEntity!=q || o.SettlementId!=zone.ZoneID || o.SiteId!=id ||
+                    state.SiteType!=RepairableSiteType.HeatStone || state.Stage!=o.VisualStage) return -1;
+            }
+            if(q.BlueprintName=="WatchLantern")
+            {
+                var l=q.GetPart<LanternSitePart>();
+                if(l==null || l.ParentEntity!=q || l.SettlementId!=zone.ZoneID || l.SiteId!=id ||
+                    state.SiteType!=RepairableSiteType.LightBeacon || state.Stage!=l.VisualStage) return -1;
+            }
+            return state.Stage switch
+            {
+                RepairStage.Fouled=>0, RepairStage.TemporarilyPurified=>1,
+                RepairStage.StableRepair=>2,RepairStage.ImprovedWithCaretaker=>3,_=>-1
+            };
+        }
+
+        private int? SillFixture(Zone zone,Entity owner,int x,int y)
+        {
+            var cell=zone.GetCell(x,y);
+            if(!TownFixture(zone,owner,cell,out var render))return null;
+            int stage;
+            const string well=SettlementSiteDefinitions.MainWellSiteId;
+            const string oven=SettlementSiteDefinitions.VillageOvenSiteId;
+            const string lantern=SettlementSiteDefinitions.VillageLanternSiteId;
+            switch(owner.BlueprintName)
+            {
+                case "Well":
+                    stage=Repair(zone,owner,well);
+                    if(stage>=0 && render.RenderString=="O" && (x,y)==(40,12) &&
+                        render.ColorString==(stage==0?"&y":stage==1?"&W":stage==2?"&c":"&C"))
+                        return Art.TDraw+4*stage;
+                    return null;
+                case "Oven":
+                    stage=Repair(zone,owner,oven);
+                    return stage>=0 && render.RenderString=="#"?Art.TOven+stage:null;
+                case "WatchLantern":
+                    stage=Repair(zone,owner,lantern);
+                    return stage>=0 && render.RenderString=="!"?Art.TSignal+stage:null;
+                case "WellGroundMarker":
+                    int side=(x,y) switch { (40,11)=>0,(41,12)=>1,(40,13)=>2,(39,12)=>3,_=>-1 };
+                    if(side<0 || !owner.HasTag("WellGroundMarker") || render.RenderString!=".")return null;
+                    stage=Repair(zone,owner,well);
+                    if(stage<0)return null;
+                    return Art.TDais+4*stage+side;
+                case "OvenGroundMarker":
+                case "LanternGroundMarker":
+                    bool isLamp=owner.BlueprintName=="LanternGroundMarker";
+                    stage=Repair(zone,owner,isLamp?lantern:oven);
+                    return stage>=0&&owner.HasTag(owner.BlueprintName)?Art.TMat+stage+(isLamp?4:0):null;
+                case "VillageDoor":
+                    int slot=FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner);
+                    return slot is >=16 and <=19?Art.TDoor+slot-16:null;
+                case "Hedge":
+                    if(owner.GetPart<PhysicsPart>().Solid)
+                        return Art.THedge+TownJoins(zone,x,y,"Hedge");
+                    return null;
+                case "SpreadFieldGate":
+                    return Art.TGate+(owner.GetPart<PhysicsPart>().Solid?0:1);
+                case "VineWall":
+                case "StoneWall":
+                    int selected=FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner);
+                    if(selected<0)return null;
+                    int mask=TownJoins(zone,x,y,owner.BlueprintName);
+                    if(selected==8 && y==7 && x is 36 or 43 && (mask&1)!=0) return Art.TWood+mask;
+                    return (selected==8?Art.TWall:Art.TThatch)+mask+16*(Pattern(x,y)&1);
+            }
+            return Furniture(owner,render,x,y);
+        }
+
+        private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
+            ref Tile ground,ref Tile front,ref Tile detail)
+        {
+            var owner=flat.Owner;
+            var cell=zone.GetCell(x,y);
+            var seen=SeenTerrain.Unknown;
+            if(flat.LocalGround && Frame(ground,rooms,out int dry) && dry<8)
+            {
+                seen=dry<4?SeenTerrain.Grass:SeenTerrain.StoneFloor;
+                ground=town.Get(dry<4?TownTurf(zone,x,y):Art.TFlag+(Pattern(x,y)&15));
+            }
+            else if(flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water &&
+                Frame(ground,sillWater,out int edge) && edge<16)
+            {
+                seen=SeenTerrain.Canal;
+                ground=town.Get(Art.TownCurrent(x,y,edge));
+            }
+            else if(!flat.LocalGround && !flat.AmbientBackdrop &&
+                FlatPixelSillEnvelopeCatalog.TryGetDisclosedDryFloor(zone,x,y,out var floor))
+            {
+                bool stone=floor.BlueprintName=="StoneFloor";
+                seen=stone?SeenTerrain.StoneFloor:SeenTerrain.Grass;
+                ground=town.Get(stone?Art.TFlag+(Pattern(x,y)&15):TownTurf(zone,x,y));
+            }
+            if(front && owner!=null)
+            {
+                int resident=PeatWorksFigures.LocalBody(zone,owner);
+                if(owner.BlueprintName=="Player" && PlainForm(owner,"@")) front=At(Art.Traveler);
+                else if(resident!=0) front=At(Art.Residents+resident-PeatWorksFigures.Watch);
+                else if(SillFixture(zone,owner,x,y) is int slot)
+                {
+                    front=town.Get(slot);
+                    if(owner.BlueprintName=="StoneWall") seen=SeenTerrain.StoneWall;
+                    if(owner.BlueprintName=="VineWall") seen=SeenTerrain.GuestWall;
+                }
+            }
+            Fog?.Observe(x,y,seen);
+        }
+    }
+}

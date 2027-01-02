@@ -13,7 +13,7 @@ namespace CavesOfOoo.Rendering
         private readonly Texture2D travel = Resources.Load<Texture2D>(FlatPixelSoddenTravelCatalog.ResourcePath);
         private readonly Texture2D floor = Resources.Load<Texture2D>(FlatPixelCellarFloorCatalog.ResourcePath);
         private readonly PeatWorksPalette atlas = new PeatWorksPalette();
-        internal Texture2D BladeHeights => atlas.BladeHeights;
+        internal Texture2D BladeHeights => town?.HeightMap ?? atlas.BladeHeights;
         internal bool TryFooting(Tile tile, out DustSurface surface) => atlas.TryFooting(tile, out surface);
 
         // A cell can contribute slices to nine neighbors. Cache only the visual
@@ -154,6 +154,7 @@ namespace CavesOfOoo.Rendering
         internal void BeginFog(Zone zone, Transform grid, Entity viewer = null)
         {
             bellObserver = viewer;
+            PrepareTown(zone);
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             gorge=IsGorge(zone);
@@ -194,13 +195,14 @@ namespace CavesOfOoo.Rendering
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
             }
-            else if (zone.ZoneID==LampwellMouth || verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
+            else if (town!=null || zone.ZoneID==LampwellMouth || verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
+            Fog.Town=town;
             Fog.Begin(zone,markedGrove:FloorPrint?.Clearing.z>0);
         }
-        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
+        public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); town?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
 
         // Keep the disclosed board and pool connection masks, including board
         // overlays below an occupant and the distinction between drained and full.
@@ -270,7 +272,8 @@ namespace CavesOfOoo.Rendering
         internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
+            => town!=null ? town.Get(TownTurf(zone,x,y))
+                : At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
                 : verge.Active ? verge.Floor(x,y)
                 : summit!=Formation.None ? PeatWorksPalette.SummitFloor(x,y,summit==Formation.RimForest)
@@ -400,6 +403,12 @@ namespace CavesOfOoo.Rendering
             SummitGrass=false;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if (town!=null)
+            {
+                detailColor=Color.white;
+                PaintTown(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if (zone.ZoneID==LampwellMouth)
             {
                 detailColor=Color.white;
@@ -957,10 +966,12 @@ namespace CavesOfOoo.Rendering
             if (owner.BlueprintName=="ChoirTendril" && LivingWood)
                 return SpeakerPortrait(zone,owner,x,y);
             if (!ReferenceEquals(VisibleSource(zone,x,y),owner)) return null;
+            if (town!=null && TownAt(zone)==town.Style && SillFixture(zone,owner,x,y) is int part)
+                return town.Get(part).sprite;
             if (zone.ZoneID==LampwellMouth && LampwellBody(zone,x,y,owner) is int lamp)
                 return At(lamp).sprite;
-            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int town)
-                return At(town).sprite;
+            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int iron)
+                return At(iron).sprite;
             if (grove && zone==glade && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
                 && catalog.TryResolvePresentation(zone,x,y,out var subject)
                 && !subject.Remembered && subject.Owner==owner && (subject.NativeForeground || GroveProp(owner)))

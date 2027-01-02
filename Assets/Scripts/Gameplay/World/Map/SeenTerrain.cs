@@ -28,6 +28,7 @@ namespace CavesOfOoo.Core
             (SoddenDistrictPlan.WorksZoneID, "PeatWorks.SeenTerrain.v1"),
             (SoddenDistrictPlan.CrossingZoneID, "Cutbank.SeenTerrain.v1"),
             (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1"),
+            (SettlementSiteDefinitions.StartingVillageZoneId, "Sill.SeenTerrain.v1"),
             (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1"),
             (DrownedLedgerCompositionPlan.ZoneID, "DrownedLedger.SeenTerrain.v1")
         };
@@ -148,6 +149,11 @@ namespace CavesOfOoo.Core
                 else if (cave)
                 {
                     if ((SeenTerrain)b is not (SeenTerrain.StoneFloor or SeenTerrain.StoneWall or SeenTerrain.CaveBasin)) continue;
+                }
+                else if (zone.ZoneID==SettlementSiteDefinitions.StartingVillageZoneId)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Grass or SeenTerrain.StoneFloor or SeenTerrain.StoneWall
+                        or SeenTerrain.GuestWall or SeenTerrain.Canal)) continue;
                 }
                 else if (zone.ZoneID is SumpholdCompositionPlan.ZoneID or DrownedLedgerCompositionPlan.ZoneID)
                 {
