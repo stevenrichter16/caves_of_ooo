@@ -62,8 +62,9 @@ namespace CavesOfOoo.Rendering
 
         void WellClay(int dx,int dy)
         {
-            // Worn pear-shaped well mouth on the road. Small chips of
-            // pale clay only where buckets and feet meet the brick.
+            // Set the brick throat into the same packed road as its
+            // approaches. Keep the outer shoulder and the sand untouched.
+            Path(15,false);
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
@@ -91,18 +92,9 @@ namespace CavesOfOoo.Rendering
                     if(v<-8 && u is >=-11 and <10 && z is >23 and <=33 && N(42)<z-18)
                         s=0xbd8857;
                 }
-                else
-                {
-                    // Feet pack this plaza into the approaches. Break
-                    // its square south shoulder where it faces bare sand.
-                    int south=v+u/3+(v+64)%4+N(4);
-                    int edge=Math.Max(z-37,south-36);
-                    int weight=Math.Clamp(edge*5+Math.Abs(u+6)/2,0,100);
-                    s=Mix(0xc5915d,0xb57546,weight);
-                    if(z<36 && v>0)s=0xad7651;
-                    if(v>38 && Math.Abs(v+2*u-49)<2 && N(21)<13)s=0xd39963;
-                    if(N(144)<2)s=0xe4b675;
-                }
+                else if(z==34 && v>0)s=0xad7651;
+                else if(z<=35 && N(18)<3)s=0xe4b675;
+                else continue;
                 Dot(x,y,Tone(s,N(11)-5));
             }
         }

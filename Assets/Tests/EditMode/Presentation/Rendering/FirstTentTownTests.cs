@@ -29,6 +29,21 @@ namespace CavesOfOoo.Tests
 
         static bool TownTile(Tile t) => t && t.sprite && t.sprite.texture.name=="First Tent · the oath";
 
+        [Test]
+        public void ClayDoesNotReplaceTheShoulderOfTheRoad()
+        {
+            using var p=new Paint(world,zone);
+            p.Step();
+            foreach(int j in new[]{10,14})
+            for(int i=38;i<=42;i++)
+            {
+                var lane=p.GroundAt(i,j);
+                Assert.AreEqual("The Beating",lane.sprite.texture.name);
+                Assert.IsTrue(zone.GetCell(i,j).Objects.Any(o=>o.BlueprintName=="RoadStone"));
+            }
+            Assert.True(TownTile(p.GroundAt(40,11)));
+        }
+
         [TestCase(65)]
         [TestCase(3)]
         [TestCase(234)]

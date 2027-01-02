@@ -55,7 +55,9 @@ namespace CavesOfOoo.Rendering
             if(kind is not (SeenTerrain.Sand or SeenTerrain.GuestLane))return -1;
             int u=x-courtX,v=y-courtY;
             if(Math.Abs(u)<=5 && Math.Abs(v)<=4)return Council+(v+4)*11+u+5;
-            if(x>=38 && x<=42 && y>=10 && y<=14)return Sluice+(y-10)*5+x-38;
+            if(x>=38 && x<=42 && y>=11 && y<=13 &&
+                (kind==SeenTerrain.GuestLane || x==40 && y==12))
+                return Sluice+(y-11)*5+x-38;
             return -1;
         }
 
@@ -105,10 +107,10 @@ namespace CavesOfOoo.Rendering
                 AtLoom(Council+(v+4)*11+u+5);
                 ThreeLengths(u,v);
             }
-            for(int k=0;k<25;k++)
+            for(int k=0;k<15;k++)
             {
                 AtLoom(Sluice+k);
-                WellClay(k%5-2,k/5-2);
+                WellClay(k%5-2,k/5-1);
             }
             for(int i=0;i<16;i++)
             {
