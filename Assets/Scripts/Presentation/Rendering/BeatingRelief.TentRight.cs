@@ -118,9 +118,13 @@ namespace CavesOfOoo.Rendering
                 kind=floor==Lane?SeenTerrain.GuestLane:floor==Mat?SeenTerrain.GuestRoom:SeenTerrain.Sand;
                 int frame=floor==Mat?-1:CourtFrame(x,y);
                 if(frame<0) frame=floor==1?SandAt(x,y):GroundShape(zone,x,y,floor);
-                ground=Get(frame);
+                int mask=floor is Lane or Mat?(frame-floor)&15:0;
+                int cloth=shelterSheet?ShelterGround(kind,x,y,mask):-1;
+                ground=cloth<0?Get(frame):ShelterPiece(cloth);
                 tint=bare || flat.AmbientBackdrop?light:tint*light;
             }
+            if(shelterSheet && floor==1)
+                Saltwork(zone,x,y,flat,ref ground,ref tint);
             var body=Body(zone,x,y,flat);
             if(body)
             {
@@ -149,6 +153,11 @@ namespace CavesOfOoo.Rendering
             var e=flat.Owner;
             if(e.HasTag("Item") || e.GetPart<PhysicsPart>() is not {InInventory:null,Equipped:null}
                 || e.GetPart<DestructiblePart>() is { Gone:true })return null;
+            if(shelterSheet && Disclosed(z,x,y,e))
+            {
+                var image=WellmeetBody(z,x,y,flat,r);
+                if(image)return image;
+            }
             int v=Style(x,y)%4;
             switch(e.BlueprintName)
             {

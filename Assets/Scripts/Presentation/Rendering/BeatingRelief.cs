@@ -117,6 +117,7 @@ namespace CavesOfOoo.Rendering
             {
                 SelectGround(FlatPixelBeatingMaterialsCatalog.IsSupportedZone(zone));
                 EnterCamp(zone);
+                PrepareShelters(zone);
                 if (openFlats) imprint.Prepare(zone);
             }
             Fog.Begin(zone);
@@ -156,6 +157,7 @@ namespace CavesOfOoo.Rendering
         {
             Fog.Dispose();
             imprint.Dispose();
+            DropShelters();
             ReleasePolish();
             ReleaseTracks();
             if (saltFrames != null) foreach (var frame in saltFrames) Release(frame);
@@ -252,6 +254,11 @@ namespace CavesOfOoo.Rendering
                 })+mask;
         internal int MemoryFrame(SeenTerrain kind,int x,int y,int mask)
         {
+            if(shelterSheet)
+            {
+                int cloth=ShelterGround(kind,x,y,mask);
+                if(cloth>=0)return GuestMemory+cloth;
+            }
             if(camp && kind is SeenTerrain.Sand or SeenTerrain.GuestLane)
             {
                 int frame=CourtFrame(x,y);
@@ -301,6 +308,7 @@ namespace CavesOfOoo.Rendering
 
         internal Color32 MemoryPixel(int frame,int x,int y)
         {
+            if(frame>=GuestMemory)return LastCloth(frame,x,y);
             if(frame>=SpringMemory)return springPixels[y*Width+(frame-SpringMemory)*W+x];
             int index=(frame/Columns*H+y)*Width+frame%Columns*W+x;
             var p=frame<Frontier?pixels[index]:frontierPixels[index-Frontier/Columns*H*Width];
@@ -774,7 +782,7 @@ namespace CavesOfOoo.Rendering
                t==tiles[BrushFire+2] || t==tiles[BrushFire+3] || t==tiles[Cookfire+1]) return Color.white;
             var source=t.sprite.texture;
             if (source!=page && source!=polishedSheet && source!=saltSheet && source!=crossings &&
-                source!=encampments && source!=frontier && source!=retreat) return color;
+                source!=shelterSheet && source!=encampments && source!=frontier && source!=retreat) return color;
             return color*grade;
         }
     }

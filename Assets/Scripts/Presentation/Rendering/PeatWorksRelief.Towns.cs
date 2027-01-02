@@ -189,7 +189,7 @@ namespace CavesOfOoo.Rendering
             };
         }
 
-        private static int Repair(Zone zone,Entity q,string id)
+        internal static int Repair(Zone zone,Entity q,string id)
         {
             if(q==null || q.GetProperty("SettlementId")!=zone.ZoneID ||
                 q.GetProperty("SettlementSiteId")!=id) return -1;

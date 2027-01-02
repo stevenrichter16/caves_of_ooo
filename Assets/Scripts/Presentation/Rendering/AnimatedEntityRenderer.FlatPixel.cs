@@ -314,7 +314,7 @@ namespace CavesOfOoo.Rendering
                 return asset != null;
             }
             int body=PeatWorksFigures.LocalBody(_zone,owner);
-            if (body!=0 && PeatWorksRelief.Supports(_zone))
+            if (body!=0 && (PeatWorksRelief.Supports(_zone) || BeatingRelief.HasShelters(_zone)))
             {
                 _peatFigures ??= new PeatWorksFigures();
                 asset=_peatFigures.LocalAsset(body);

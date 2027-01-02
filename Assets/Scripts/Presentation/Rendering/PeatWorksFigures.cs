@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = CaravanCoatBody-Watch+1;
+        internal const int ResidentCount = ScraperBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -295,7 +295,7 @@ namespace CavesOfOoo.Rendering
         {
             if (zone?.ZoneID==MorrowfastSceneRuntime.ZoneID) return CourtBody(zone,owner);
             if (owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")) return 0;
-            bool settled=PeatWorksRelief.TownAt(zone)!=TownStyle.None;
+            bool settled=PeatWorksRelief.TownAt(zone)!=TownStyle.None || BeatingRelief.HasShelters(zone);
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
             bool camp=zone?.ZoneID is DrownedLedgerCompositionPlan.ZoneID or PeatWorksRelief.QuietDoor;
@@ -309,6 +309,13 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==WellmeetCompositionPlan.ZoneID && render.RenderString=="@")
+                {
+                    if(owner.BlueprintName=="TentRightHost" && render.ColorString=="&y")return OfferBody;
+                    if(owner.BlueprintName=="SaltMaster" && render.ColorString=="&W")return SteelyardBody;
+                    if(owner.BlueprintName=="WellKeeper" && render.ColorString=="&C")return DrawPotBody;
+                    if(owner.HasTag("SaltPanWorker") && IsMarketWorker(owner))return ScraperBody;
+                }
                 if(zone.ZoneID==TallyCompositionPlan.ZoneID && render.RenderString=="@")
                 {
                     if(owner.BlueprintName=="GleanersPorter" && render.ColorString=="&Y" &&
@@ -481,6 +488,7 @@ namespace CavesOfOoo.Rendering
                 FanCoifBody=>FanCoifArt, InkThresherBody=>InkThresherArt, ShrineWrapBody=>ShrineWrapArt,
                 MapSleeveBody=>MapSleeveArt,
                 RoadCoilBody=>RoadCoilArt, RoadMasterBody=>RoadMasterArt, CaravanCoatBody=>CaravanCoatArt,
+                OfferBody=>OfferArt, SteelyardBody=>SteelyardArt, DrawPotBody=>DrawPotArt, ScraperBody=>ScraperArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -585,6 +593,10 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(OfferBody-Watch+1,"TentRightHost");
+            Build(SteelyardBody-Watch+1,"SaltMaster");
+            Build(DrawPotBody-Watch+1,"WellKeeper");
+            Build(ScraperBody-Watch+1,"Creature");
             Build(RoadCoilBody-Watch+1,"GleanersPorter");
             Build(RoadMasterBody-Watch+1,"Quartermaster");
             Build(CaravanCoatBody-Watch+1,"Merchant");

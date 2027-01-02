@@ -1,0 +1,98 @@
+using System;
+using CavesOfOoo.Core;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace CavesOfOoo.Rendering
+{
+    internal sealed partial class BeatingRelief
+    {
+        static bool PanLip(Zone z,Cell c,Entity e) =>
+            e.BlueprintName=="SaltCrust" && e.HasTag("PanRim") &&
+            FlatPixelFallbackCatalog.CurrentOwner(z,c,e,out _) &&
+            FlatPixelBeatingMaterialsCatalog.OrdinaryGround(e);
+
+        static bool JoinsLip(Zone z,int x,int y)
+        {
+            if(z.GetCell(x,y) is not { IsVisible:true, Explored:true } c)return false;
+            foreach(var e in c.Occupants)
+                if(PanLip(z,c,e))return true;
+            return false;
+        }
+
+        void Saltwork(Zone z,int x,int y,in FlatPixelGreyboxCell flat,ref Tile ground,ref Color color)
+        {
+            if(flat.Remembered || z.GetCell(x,y) is not { IsVisible:true, Explored:true } c)return;
+            foreach(var e in c.Occupants)
+            {
+                if(!PanLip(z,c,e))continue;
+                int m=(JoinsLip(z,x,y-1)?1:0)|(JoinsLip(z,x+1,y)?2:0)
+                    |(JoinsLip(z,x,y+1)?4:0)|(JoinsLip(z,x-1,y)?8:0);
+                ground=ShelterPiece(SaltEdge+m);
+                color=light;
+                return;
+            }
+        }
+
+        Tile WellmeetBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
+        {
+            var q=flat.Owner;
+            if(!FlatPixelFallbackCatalog.CurrentOwner(z,z.GetCell(x,y),q,out _) ||
+                !string.IsNullOrEmpty(r.GlyphVariants))return null;
+            if(q.HasTag("Creature"))
+            {
+                int pose=PeatWorksFigures.LocalBody(z,q);
+                return pose<PeatWorksFigures.Watch?null:ShelterPiece(ResidentStart+pose-PeatWorksFigures.Watch);
+            }
+            int k;
+            switch(q.BlueprintName)
+            {
+                case "TentWall" when FlatPixelSharedCampClothCatalog.CanonicalCloth(q):
+                    return ShelterPiece(ClothForm(x,y,(Shape(z,x,y,Indigo)-Indigo)&15));
+                case "GuestClothPole" when FlatPixelSharedCampClothCatalog.CanonicalCloth(q):
+                    return ShelterPiece(Unfurled);
+                case "PanScales" when r.RenderString=="s" && q.GetPart<PlaceSiteObjectPart>()?.ParentEntity==q:
+                    k=r.ColorString switch { "&y"=>0,"&W"=>1,"&c"=>2,"&Y"=>3,_=>-1 };
+                    return k<0?null:ShelterPiece(Balance+k);
+                case "WellmeetGuestLocker" when r.RenderString=="=" && r.ColorString=="&w" &&
+                        q.GetPart<ContainerPart>()?.ParentEntity==q:
+                    return ShelterPiece(GuestChest);
+                case "BrinePool" when flat.NativeForeground && FlatPixelKitchenBrineCatalog.HasBrineBody(q) &&
+                        q.GetPart<EvaporationBedPart>() is {} bed && bed.ParentEntity==q && bed.Site==z.ZoneID &&
+                        bed.X==x && bed.Y==y:
+                    var state=z.TileState.Get(x,y);
+                    if(q.GetPart<LiquidPoolPart>().Volume==0)
+                        return state==null || state.IsEmpty?ShelterPiece(bed.Crusted?SaltCake:DryPan):null;
+                    return FlatPixelKitchenBrineCatalog.IsSoleLiveBrine(state)?ShelterPiece(Seawater):null;
+                case "Well" when r.RenderString=="O" && q.GetPart<WellPart>() is {} well && well.ParentEntity==q:
+                    var water=q.GetPart<LiquidPoolPart>();
+                    if(water!=null && (water.ParentEntity!=q || water.LiquidId!="water"))return null;
+                    bool dry=(water?.Volume??well.Stock)==0;
+                    if(!FlatPixelWellmeetWellCatalog.HasKnownRole(q))
+                        return ShelterPiece(Fresh+(dry?1:0));
+                    if(!flat.NativeForeground)return null;
+                    k=PeatWorksRelief.Repair(z,q,SettlementSiteDefinitions.MainWellSiteId);
+                    return k<0?null:ShelterPiece((dry?UsedBox:SpringBox)+k);
+                case "Rock" when FlatPixelBeatingMaterialsCatalog.ForegroundFrame(q,z.TileState.Get(x,y),x,y)>=0:
+                    return Get(Boulder+Style(x,y)%8);
+                case "Oven" when r.RenderString=="#":
+                    k=PeatWorksRelief.Repair(z,q,SettlementSiteDefinitions.VillageOvenSiteId);
+                    return k<0?null:ShelterPiece(Flue+k);
+                case "WatchLantern" when r.RenderString=="!":
+                    k=PeatWorksRelief.Repair(z,q,SettlementSiteDefinitions.VillageLanternSiteId);
+                    return k<0?null:ShelterPiece(Lantern+k);
+                case "Bed" when r.RenderString=="=" && r.ColorString=="&W" && q.GetPart<BedPart>()?.ParentEntity==q:
+                    int site=WorkAt(x,y);
+                    return site<0?null:ShelterPiece(BedRug+shelters[site].Job);
+                case "Chair" when r.RenderString=="h" && r.ColorString=="&w":
+                    return ShelterPiece(RushSeat);
+                case "Crate" when r.RenderString=="0" && r.ColorString=="&y" &&
+                    q.GetPart<ContainerPart>()?.ParentEntity==q:
+                    return ShelterPiece(Provision+(x+y)%4);
+                case "MarketStall" when r.RenderString=="=" && r.ColorString=="&y":
+                    return ShelterPiece(SaltTent);
+                default:return null;
+            }
+        }
+    }
+}
