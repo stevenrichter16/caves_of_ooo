@@ -161,6 +161,39 @@ namespace CavesOfOoo.Core
                     if ((SeenTerrain)b is not (SeenTerrain.Grass or SeenTerrain.StoneFloor or SeenTerrain.StoneWall
                         or SeenTerrain.GuestWall or SeenTerrain.Canal)) continue;
                 }
+                // Opt in only the static materials the named place can
+                // disclose. The generic peat limit would lose the town
+                // yard, roads and archive masonry on the first reload.
+                else if (zone.ZoneID == GantryCompositionPlan.ZoneID)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Grass or SeenTerrain.StoneFloor
+                        or SeenTerrain.StoneWall or SeenTerrain.GuestWall or SeenTerrain.QuayRoad)) continue;
+                }
+                else if (zone.ZoneID == TineCompositionPlan.ZoneID)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Yard or SeenTerrain.StoneFloor or SeenTerrain.Sandstone
+                        or SeenTerrain.QuayRoad or SeenTerrain.Canal or SeenTerrain.Duckboard)) continue;
+                }
+                else if (zone.ZoneID == CinderholdCompositionPlan.ZoneID)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Grass or SeenTerrain.StoneFloor
+                        or SeenTerrain.QuayRoad or SeenTerrain.Sandstone)) continue;
+                }
+                else if (zone.ZoneID == "Overworld.5.9.0")
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Yard or SeenTerrain.StoneFloor
+                        or SeenTerrain.GuestWall or SeenTerrain.Canal)) continue;
+                }
+                else if (zone.ZoneID == MarrowstyeCompositionPlan.ZoneID)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Yard or SeenTerrain.QuayRoad
+                        or SeenTerrain.StoneFloor or SeenTerrain.Sandstone)) continue;
+                }
+                else if (zone.ZoneID == QuillholdCompositionPlan.ZoneID)
+                {
+                    if ((SeenTerrain)b is not (SeenTerrain.Yard or SeenTerrain.QuayRoad
+                        or SeenTerrain.ArchiveFloor or SeenTerrain.ArchiveWall)) continue;
+                }
                 else if (zone.ZoneID is SumpholdCompositionPlan.ZoneID or DrownedLedgerCompositionPlan.ZoneID)
                 {
                     if (b > (byte)SeenTerrain.Sandstone || b is (byte)SeenTerrain.Mire or (byte)SeenTerrain.Grass
