@@ -182,8 +182,7 @@ namespace CavesOfOoo.Rendering
         {
             if (cell is not { Level:WalkLevel.Upper, IsVisible:true, Explored:true } ||
                 cell.ParentZone.GetCell(cell.X,cell.Y) is not { IsVisible:true, Explored:true } ||
-                owner?.GetPart<RenderPart>()?.Visible != true ||
-                cell.ParentZone.GetEntityCell(owner) != cell) return null;
+                !FlatPixelFallbackCatalog.CurrentOwner(cell.ParentZone,cell,owner,out _)) return null;
             if (owner.BlueprintName == plan.FloorID) return Floor(cell);
             if (owner.BlueprintName != plan.FixtureID) return null;
             int x = cell.X, y = cell.Y;

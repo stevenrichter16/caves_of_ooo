@@ -172,7 +172,7 @@ namespace CavesOfOoo.Rendering
                 bool awning = e.BlueprintName == plan.FixtureID;
                 if (!root && !awning && (plan != GroveVillage.Theatre || e.BlueprintName != plan.FloorID)) continue;
                 var c = current.GetEntityCell(e);
-                if (c == null || c.Level != WalkLevel.Ground || !c.IsVisible || !c.Explored ||
+                if (c == null || !c.IsVisible || !c.Explored ||
                     exposure[(Zone.Height-1-c.Y)*Zone.Width+c.X].a == 0 ||
                     !FlatPixelFallbackCatalog.CurrentOwner(current,c,e,out _) ||
                     e.GetPart<LightSourcePart>() is not { Enabled:true, Radius:>0, Intensity:>0 } lamp ||
@@ -180,6 +180,20 @@ namespace CavesOfOoo.Rendering
                 var mount = plan.Lamp(c.X,c.Y);
                 Vector2Int tip = plan == GroveVillage.Theatre ? FoldTip(c.X,c.Y) : new Vector2Int(mount.x,mount.y);
                 if (tip == default) continue;
+                if (c.Level == WalkLevel.Upper)
+                {
+                    if (plan != GroveVillage.Market || !awning ||
+                        !plan.RaisedCanopy(plan.Mark(c.X,c.Y)) ||
+                        !PeatWorksRelief.WarmLamp(current,e,out _) ||
+                        c.GetTopVisibleObject() != e ||
+                        current.GetCell(c.X,c.Y) is not { IsVisible:true, Explored:true } ||
+                        current.GetCell(c.X,c.Y-1) is not { IsVisible:true, Explored:true }) continue;
+                    tip.y -= ArchwayArt.Lift;
+                    int u=c.X*W+tip.x, v=c.Y*H+tip.y;
+                    sources.Add(new Source(u,v,(uint)(13*u+7*v),Detail.Gill,Flora.None));
+                    ProjectColumnLight(c,lamp,0u,tip);
+                    continue;
+                }
                 if (root || awning)
                 {
                     if (plan.Mark(c.X,c.Y) != (awning ? 'a' : '#') ||

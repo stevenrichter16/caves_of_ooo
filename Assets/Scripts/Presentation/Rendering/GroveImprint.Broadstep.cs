@@ -28,22 +28,63 @@ namespace CavesOfOoo.Rendering
             for (int u=0;u<Width;u++)
             {
                 int v = SweepCentre(u);
+                double edge=121+8*Sin(u*.029)+5*Sin(u*.017);
                 for (int j=-148;j<=148;j++)
-                    Mark(u,v+j,0xc9cc68, (int)(186*Clamp((134-Abs(j))*.015,0,1)));
-            }
-            // Three cuts in one pull. Keep the widths blunt and the
-            // spacing mechanically even at the end of the stroke.
-            foreach (int u in new[]{66,288,491,743,943,1154})
-            {
-                int v = SweepCentre(u)+N(28)-14;
-                for (int i=0;i<100;i++)
-                for (int t=-1;t<=1;t++)
                 {
-                    int j = (int)(t*i*.28);
-                    int x = u+i-50+j/3;
-                    int y = v-3*(i-50)/8+j;
-                    for (int k=-7;k<=7;k++)
-                        Mark(x,y+k,0x2b2d1e,225);
+                    int x=u+(j+160)/4;
+                    int n=(x/7*331+(v+j)/4*117) & 31;
+                    double amount=Clamp((edge-Abs(j)+N(7))*0.013,0,1);
+                    if(amount==0)continue;
+                    int tone=n%7==0 ? 0xc5bc60 : n%9==2 ? 0xc8c865 : 0xbfc15b;
+                    Mark(u,v+j,tone,(int)((198+n)*amount));
+                }
+                if (u % 5 == 0)
+                {
+                    int side=N(2)==0 ? -1 : 1;
+                    int v0=v+side*((int)edge-10+N(29));
+                    if (N(5)==1) Litter(u,v0,3,0xd4b369);
+                    if (N(7)==0) Patch(u,v0,6,2,0xe5d88e,153);
+                }
+            }
+            // The blunt marks are made on the diagonal in discrete pulls.
+            // The teeth splay slightly. Broken fibres soften the three tips.
+            Scar(57,8,78,21,0);
+            Scar(258,-10,105,28,1);
+            Scar(480,7,112,25,2);
+            Scar(759,0,119,34,3);
+            Scar(988,-9,93,27,4);
+            Scar(1174,3,105,23,5);
+
+            void Scar(int u,int shift,int length,int spread,int variant)
+            {
+                int v=SweepCentre(u)+shift;
+                double tilt=.34+.04*(variant%3);
+                for(int j=-84;j<=84;j++)
+                for(int i=-84;i<=84;i++)
+                {
+                    double along=.923*i-tilt*j, cross=.923*j+tilt*i;
+                    double t=(along+length*.51)/length;
+                    double heel=Pow((t-.16)*5.6,2)+Pow((cross+1)/13,2);
+                    double mask=Clamp((1-heel)*6,0,1);
+                    for(int n=-1;n<=1;n++)
+                    {
+                        double r=CrossWeight(t,cross,n);
+                        mask=Max(mask,r);
+                    }
+                    if(mask<=0 || N(23)==0 && mask<.65)continue;
+                    bool glint=mask<.15 && N(3)==0;
+                    int ink=glint ? 0xd1ca67 : mask<.5 ? 0x989d44 : 0x797e37;
+                    Mark(u+i,v+j,ink,151+N(44));
+                }
+
+                double CrossWeight(double t,double across,int tooth)
+                {
+                    double span=tooth==0 ? 1.04 : tooth<0 ? .93-.03*(variant%3) : .85+.03*(variant%3);
+                    double p=(t-.10)/(span-.10);
+                    if(p<=0 || p>=1)return 0;
+                    double w=(tooth==0?9.4:8.2)*Sqrt(4*p*(1-p));
+                    double d=Abs(across-(tooth*spread*(.08+.92*t)+2*Sin(t*4+variant)));
+                    return Clamp((w-d+.8)*.36,0,1);
                 }
             }
         }

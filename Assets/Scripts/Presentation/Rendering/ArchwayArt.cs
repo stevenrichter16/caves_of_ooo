@@ -90,7 +90,8 @@ namespace CavesOfOoo.Rendering
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
-            var materials=grove ? LoadTilesetPixels("living-banks") : null;
+            bool broadstep=grove && zone.ZoneID==BroadstepPlan.ZoneID && GroveVillage.Current(zone)==GroveVillage.Market;
+            var materials=grove && !broadstep ? LoadTilesetPixels("living-banks") : null;
             var surfaces=materials!=null ? GroveSurface.Map(zone,bank) : null;
             bool planted=zone.HasHoneyBank && TryHoneyBank(layout);
             int first=Zone.Width;
@@ -124,7 +125,8 @@ namespace CavesOfOoo.Rendering
                 else if(style!=0) surface.DrawHolloway(layout,x,y,style);
                 else if (fromTileset)
                 {
-                    if (materials!=null && entry.Value==UpperSupport.Solid)
+                    if (broadstep) surface.KeepTurf(layout,x,y);
+                    else if (materials!=null && entry.Value==UpperSupport.Solid)
                         surface.DressBank(materials,bank,surfaces[(x,y)],layout,x,y);
                     if (peat)
                     {

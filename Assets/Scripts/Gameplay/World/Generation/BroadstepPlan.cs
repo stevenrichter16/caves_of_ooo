@@ -85,6 +85,14 @@ namespace CavesOfOoo.Core
             _ => EntityVisualFacing.South
         };
 
+        // Pixel centres in the lower 16 by 24 slice. The lantern hangs
+        // two pixels above it. The renderer applies the deck lift.
+        internal override (int x,int y) Lamp(int x,int y) => (x,y) switch
+        {
+            (28,7) or (31,4) or (52,18) or (56,16) => (8,-2),
+            _ => default
+        };
+
         internal override bool Plant(GrovelandsCompositionPlan wood, int x, int y)
         {
             return (x,y) is (3,4) or (6,3) or (8,5) or (11,3) or (15,3) or (20,2)
