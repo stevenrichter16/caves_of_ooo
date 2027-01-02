@@ -123,6 +123,43 @@ namespace CavesOfOoo.Rendering
                 && (!actors || !actors.HasDisclosedMovingBodyAt(zone,x,y,owner));
         }
 
+        // A host walking under a scale beam or a low slung tent edge
+        // should not acquire a gold "cup" at eye level. Slide the pin
+        // along the nearest disclosed edge of clear sky. Both the corner
+        // and the shoulder below it must be free, including moving people.
+        // Keep the ordinary fallback in crowds, at stairs and on diagonals.
+        internal bool CampPin(Zone zone,Entity owner,int x,int y,Vector3 feet,float height,
+            Vector3 half,ref Vector3 anchor)
+        {
+            if(zone.ZoneID is not (WellmeetCompositionPlan.ZoneID or FirstTentCompositionPlan.ZoneID)
+                || Mathf.Abs(anchor.y-feet.y)>.001f || !BeatingRelief.HasShelters(zone))return false;
+            float travel=anchor.x-feet.x;
+            if(Mathf.Abs(travel)>1+Pixel)return false;
+            float shift=0;
+            if(Free(zone,x,y-1,owner))
+            {
+                // Center it over the moving head, constraining the edge
+                // touching the cell just left until there is room for it.
+                if(Mathf.Abs(travel)+half.x>.5f && !Free(zone,x+Math.Sign(travel),y-1,owner))
+                    shift=Mathf.Sign(travel)*(.5f-half.x)-travel;
+            }
+            else
+            {
+                int side=Mathf.Abs(travel)>Pixel?Math.Sign(travel):
+                    owner.GetPart<RenderPart>().VisualFacing==EntityVisualFacing.West?1:-1;
+                bool Clear(int dx)=>Free(zone,x+dx,y-1,owner) && Free(zone,x+dx,y,owner);
+                if(!Clear(side))
+                {
+                    if(Mathf.Abs(travel)>Pixel || !Clear(-side))return false;
+                    side=-side;
+                }
+                shift=side*Mathf.Max(0,.5f+half.x-side*travel);
+            }
+            anchor.x+=shift;
+            anchor.y+=height+half.y+Pixel-Mathf.Min(5*Pixel,Mathf.Abs(shift)*.4f);
+            return true;
+        }
+
         void Place(int index, Sprite pin, Zone zone, Cell cell, Entity owner)
         {
             if (pool.Count <= index)
@@ -149,20 +186,23 @@ namespace CavesOfOoo.Rendering
             Vector3 anchor = default;
             bool walking = actors && actors.TryGetWalkingAnchor(zone,owner,out anchor);
             if (!walking) anchor = feet;
-            if (!walking && Free(zone,x,y-1,owner))
-                anchor.y += height+pin.bounds.extents.y+Pixel;
-            else
+            if (!CampPin(zone,owner,x,y,feet,height,pin.bounds.extents,ref anchor))
             {
-                // Borrow only the near half of a free neighbor. In a crowd,
-                // use a smaller badge against the brim, clear of the face.
-                if (!walking && Free(zone,x+1,y,owner)) anchor.x += 10*Pixel;
-                else if (!walking && Free(zone,x-1,y,owner)) anchor.x -= 10*Pixel;
+                if (!walking && Free(zone,x,y-1,owner))
+                    anchor.y += height+pin.bounds.extents.y+Pixel;
                 else
                 {
-                    pin = pin==available ? smallOffer : smallActive;
-                    anchor.x += .5f-pin.bounds.extents.x;
+                    // Borrow only the near half of a free neighbor. In a crowd,
+                    // use a smaller badge against the brim, clear of the face.
+                    if (!walking && Free(zone,x+1,y,owner)) anchor.x += 10*Pixel;
+                    else if (!walking && Free(zone,x-1,y,owner)) anchor.x -= 10*Pixel;
+                    else
+                    {
+                        pin = pin==available ? smallOffer : smallActive;
+                        anchor.x += .5f-pin.bounds.extents.x;
+                    }
+                    anchor.y += height-pin.bounds.extents.y-Pixel;
                 }
-                anchor.y += height-pin.bounds.extents.y-Pixel;
             }
             if (cue.sprite != pin) cue.sprite = pin;
             anchor.z = -y*.001f-.5f;

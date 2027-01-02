@@ -122,6 +122,40 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(cask,p.At(7,23));
         }
 
+        [Test] public void WalkingOfferHugsTheHeadWithoutCoveringTheScales()
+        {
+            var host=zone.GetAllEntities().First(e=>e.BlueprintName=="TentRightHost");
+            var root=new UnityEngine.GameObject("offer at work");
+            try
+            {
+                var cues=root.AddComponent<FlatQuestCueLayer>();
+                var above=zone.GetCell(19,9);
+                if(!above.Objects.Any(e=>e.BlueprintName=="PanScales"))
+                    Assert.True(zone.AddEntity(content.Factory.CreateEntity("Crate"),19,9));
+                Assert.True(zone.MoveEntity(host,19,10));
+                host.GetPart<RenderPart>().VisualFacing=EntityVisualFacing.East;
+                var feet=new UnityEngine.Vector3(19.5f,21,0);
+                var half=new UnityEngine.Vector3(.25f,5/16f,0);
+                float last=18.5f;
+                for(int frame=0;frame<=16;frame++)
+                {
+                    var anchor=feet;
+                    anchor.x+=(frame-16)/16f;
+                    Assert.True(cues.CampPin(zone,host,19,10,feet,1.5f,half,ref anchor));
+                    Assert.LessOrEqual(anchor.x+half.x,19);
+                    Assert.That(anchor.x-last,Is.InRange(0f,1/16f));
+                    Assert.Greater(anchor.y,feet.y+1.5f);
+                    last=anchor.x;
+                }
+                zone.GetCell(18,9).IsVisible=false;
+                var moving=feet;
+                moving.x-=.5f;
+                Assert.False(cues.CampPin(zone,host,19,10,feet,1.5f,half,ref moving));
+                Assert.AreEqual(19,moving.x);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         [Test] public void NoHemFollowsTheTravelersSight()
         {
             using var p=new Paint(world,zone);
