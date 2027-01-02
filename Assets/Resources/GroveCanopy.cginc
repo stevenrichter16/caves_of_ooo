@@ -234,6 +234,16 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         half breakLight=max(pool,max(.72*field,.68*silver));
         openness=saturate(.21+.50*breakLight+.24*breeze-.24*cover-.34*cloud);
         shaft*=(.16+.92*breakLight)*(.62+.38*breeze);
+        if(_GroveRoom.w==1)
+        {
+            // A long slit through the high cloud, low across the
+            // pale wheel tracks. Separate smaller pools at the yards.
+            half run=1-smoothstep(12,88,abs(d.y+.14*d.x+(band-.5)*81));
+            half yard=1-smoothstep(20,176,abs(abs(reach)-367));
+            half sun=max(run*(.46+.54*breeze),yard*(.38+.46*crown));
+            openness=saturate(.13+.58*sun+.19*breeze-.24*cover-.24*cloud);
+            shaft*=.56+.52*sun;
+        }
     }
     return openness;
 }

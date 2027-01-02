@@ -17,6 +17,15 @@ namespace CavesOfOoo.Rendering
         // data from a paint, portrait, remembered cell or spectator.
         internal static TownStyle TownAt(Zone zone)
         {
+            if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
+                var context=WorldLocationContext.For(zone);
+                var map=context.WorldMap;
+                return context.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(7,8)==BiomeType.Spread && AreaCompositionScope.IsGantrySite(map.GetPOI(7,8))
+                    ?TownStyle.Gantry:TownStyle.None;
+            }
             if(zone?.ZoneID!=FlatPixelSillEnvelopeCatalog.ZoneID ||
                 !FlatPixelSillEnvelopeCatalog.IsSupportedZone(zone)) return TownStyle.None;
             var registry=WorldLocationContext.For(zone).SettlementManager;
@@ -33,6 +42,8 @@ namespace CavesOfOoo.Rendering
                 town?.Dispose();
                 town=site==TownStyle.None?null:new Art.TownPage(site);
             }
+            if(site==TownStyle.Gantry) PrepareGantry(zone);
+            else crossing=null;
             town?.SetLight(Step);
         }
 
@@ -187,6 +198,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
+            if(town.Style==TownStyle.Gantry)
+            {
+                PaintGantry(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             var owner=flat.Owner;
             var cell=zone.GetCell(x,y);
             var seen=SeenTerrain.Unknown;

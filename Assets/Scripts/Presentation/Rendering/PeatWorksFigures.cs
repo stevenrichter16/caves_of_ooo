@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = AshImp-Watch+1;
+        internal const int ResidentCount = ClothBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -317,6 +317,8 @@ namespace CavesOfOoo.Rendering
                 {
                     switch(owner.BlueprintName)
                     {
+                        case "GantryRegistrar" when render.ColorString=="&w": return RecordBody;
+                        case "TentRightHost" when render.ColorString=="&y": return ClothBody;
                         case "Weaponsmith" when render.ColorString=="&r": return Smith;
                         case "Armorer" when render.ColorString=="&w": return Plater;
                         case "Apothecary" when render.ColorString=="&G": return Herbalist;
@@ -398,6 +400,7 @@ namespace CavesOfOoo.Rendering
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
+                RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
                 _=>HouseholdRows(body) };
@@ -498,6 +501,8 @@ namespace CavesOfOoo.Rendering
             Build(Smith-Watch+1,"Weaponsmith");
             Build(Plater-Watch+1,"Armorer");
             Build(AshImp-Watch+1,"SootGremlin");
+            Build(RecordBody-Watch+1,"GantryRegistrar");
+            Build(ClothBody-Watch+1,"TentRightHost");
         }
 
         private void Build(int row,string name)

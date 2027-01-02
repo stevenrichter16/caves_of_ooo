@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Sill }
+    internal enum TownStyle : byte { None, Sill, Gantry }
 
     internal sealed partial class PeatWorksPalette
     {
@@ -73,7 +73,7 @@ namespace CavesOfOoo.Rendering
             {
                 if(tiles[frame]) return tiles[frame];
                 Tile tile;
-                int count=TownMotion(frame,out float rate);
+                int count=TownMotion(Style,frame,out float rate);
                 if(count>1)
                 {
                     var loop=ScriptableObject.CreateInstance<SeasonalStandTile>();
@@ -118,6 +118,7 @@ namespace CavesOfOoo.Rendering
                     CurrentLight();
                     SillBoughs();
                 }
+                else if(style==TownStyle.Gantry) DrawGantry();
             }
         }
     }

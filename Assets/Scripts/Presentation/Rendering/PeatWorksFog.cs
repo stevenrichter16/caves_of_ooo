@@ -175,6 +175,8 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if(Town?.Style==TownStyle.Gantry)
+                return PeatWorksPalette.GantryMemory(surface,x,y,Connections(x,y,surface));
             if(Town!=null) return surface switch
             {
                 SeenTerrain.Grass=>PeatWorksPalette.SillTurf(x,y),

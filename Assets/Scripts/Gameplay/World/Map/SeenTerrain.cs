@@ -29,6 +29,7 @@ namespace CavesOfOoo.Core
             (SoddenDistrictPlan.CrossingZoneID, "Cutbank.SeenTerrain.v1"),
             (SoddenDistrictPlan.StopZoneID, "DressingShelter.SeenTerrain.v1"),
             (SettlementSiteDefinitions.StartingVillageZoneId, "Sill.SeenTerrain.v1"),
+            (GantryCompositionPlan.ZoneID, "Gantry.SeenTerrain.v1"),
             (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1"),
             (DrownedLedgerCompositionPlan.ZoneID, "DrownedLedger.SeenTerrain.v1")
         };

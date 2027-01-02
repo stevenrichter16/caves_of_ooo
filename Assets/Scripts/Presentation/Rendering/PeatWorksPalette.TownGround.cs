@@ -11,9 +11,15 @@ namespace CavesOfOoo.Rendering
             TRun=96, TRiverGrass=112, TWall=128, TThatch=160, THedge=192,
             TDoor=208, TGate=212, TWood=216, TRoof=232, TGoods=256;
 
-        internal static int TownMotion(int i,out float speed)
+        internal static int TownMotion(TownStyle style,int i,out float speed)
         {
             speed=2.3f;
+            if(style==TownStyle.Gantry)
+            {
+                if(i>=GSail && i<GSail+24 && (i-GSail)%4==0){speed=3f;return 4;}
+                if(i==GPole){speed=3.6f;return 4;}
+                return 1;
+            }
             if(i>=TShoal && i<TShoal+108 && (i-TShoal)%4==0) { speed=4;return i==TShoal+44?1:4; }
             if(i>=TGleam && i<TGleam+24 && (i-TGleam)%4==0) { speed=2.1f;return 4; }
             if(i>=TRun && i<TRiverGrass && (i-TRun)%4==0)return 4;
