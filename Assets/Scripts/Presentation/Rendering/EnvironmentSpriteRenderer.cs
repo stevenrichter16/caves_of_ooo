@@ -1887,6 +1887,9 @@ namespace CavesOfOoo.Rendering
                         ClaimCell(pos, _struck.Tile, _struck.Before);
                         ApplyMeleeTile();
                     }
+                    else if (actorAccepted && outdoors && zone.ZoneID=="Overworld.5.9.0" &&
+                        _peatWorks!=null && _peatWorks.CoveredStudio(zone,cell,flat.Owner,ref detail,out var studio))
+                        ClaimCell(pos,studio,canopyTint);
                     else if (!actorAccepted && front != null)
                     {
                         bool replacedGlyph = !flat.NativeForeground && front != flat.ForegroundTile;

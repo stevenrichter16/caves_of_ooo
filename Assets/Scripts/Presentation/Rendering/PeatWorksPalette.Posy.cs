@@ -7,7 +7,7 @@ namespace CavesOfOoo.Rendering
     {
         internal const int PLawn=0, PSlate=32, PTwist=48, PFlow=112, PShore=176,
             PSort=192, PInserts=219, PGlaze=246, PDry=247, PLower=248, PWick=249, PExit=252,
-            PComb=336, PInlay=352;
+            PComb=336, PStep=337, PWell=338, PKiln=339, PInlay=352;
 
         internal static int PosySoil(int x,int y)
         {

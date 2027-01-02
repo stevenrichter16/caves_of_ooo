@@ -63,14 +63,14 @@ namespace CavesOfOoo.Rendering
                     int hue=style switch { 0=>0,1=>1,2=>4,_=>3 };
                     bool north=(n&1)!=0,east=(n&2)!=0,south=(n&4)!=0,west=(n&8)!=0;
                     bool corner=(north || south) && (east || west);
-                    int top=north?0:6,low=south?24:17,left=west?0:3,right=east?16:13;
+                    int top=north?0:4,low=south?24:17,left=west?0:1,right=east?16:15;
                     if(!south)
                     {
                         Span(left,21,right-left,Ink,134);Span(left,22,right-left,Ink,83);
                         Rect(left,13,right-left,8,Thyme(0));Span(left,18,right-left,Amber(1));
                     }
-                    if(north || south)Rect(2,top,12,low-top,Thyme(0));
-                    if(east || west)Rect(left,6,right-left,11,Thyme(0));
+                    if(north || south)Rect(0,top,16,low-top,Thyme(0));
+                    if(east || west)Rect(left,2,right-left,15,Thyme(0));
                     if(n==0)Rect(3,5,10,15,Thyme(0));
                     for(int pass=0;pass<2;pass++)
                     {
@@ -79,20 +79,33 @@ namespace CavesOfOoo.Rendering
                         int start=up?top:left,end=up?low:right;
                         for(int j=start;j<end;j++)
                         {
-                            int phase=j%8;
-                            int drift=2-Math.Abs(4-phase);
-                            int x=up?8:j,y=up?j:11;
+                            int phase=j%(up?24:16);
+                            int x=up?8:j,y=up?j:9;
                             void Cord(int k,int c) => Dot(up?x+k:x,up?y:y+k,c);
-                            Cord(-5,Thyme(3));Cord(-4,Thyme(5));Cord(4,Thyme(2));
-                            Cord(-drift+1,Amber(2)); Cord(-drift,Amber(4));
-                            Cord(drift+1,Thyme(1)); Cord(drift,Thyme(5));Cord(drift-1,Thyme(6));
-                            if(phase is 1 or 2)Cord(drift-1,Amber(6));
-                            if(phase is 3 or 4 or 7)Cord(-4,Thyme(6));
+                            int baseHue=N(3)==1?2:3;
+                            for(int k=-6;k<=6;k++)Cord(k,Thyme(k<0?baseHue:k>3?1:2));
+                            // Two hand-plaited runners. The dyed one
+                            // crosses the leaf and turns over at the seam.
+                            int a=up?phase*2/3:phase;
+                            int drift=4-Math.Abs(a-8);
+                            Cord(-6,Thyme(a<3 || a>13?4:5));
+                            Cord(-5,Thyme(a>3 && a<9?6:4));
+                            Cord(-drift+1,Amber(1));Cord(-drift,Amber(3));
+                            Cord(-drift-1,Amber(a>4 && a<10?6:4));
+                            Cord(drift+2,Thyme(0));Cord(drift+1,Thyme(2));Cord(drift,Thyme(5));
+                            Cord(drift-1,Thyme(a>8?6:4));
+                            if(a is 0 or 1 or 11 or 12)Cord(drift-1,Amber(6));
+                            if(a is 4 or 5 or 6 or 7 or 8)
+                            {
+                                Cord(4,Jewel(hue,0));Cord(3,Jewel(hue,2));
+                                Cord(2,Jewel(hue,a<6?3:1));
+                            }
                             if(!up && !south)
                             {
-                                Cord(5,Thyme(2));Cord(6,Thyme(4));
-                                if(phase<4)Cord(7,Thyme(4));
-                                if(phase==2)Cord(8,Thyme(5));
+                                Cord(6,Thyme(1));Cord(7,Thyme(3));Cord(8,Thyme(2));
+                                if(a<5 || a>12)Cord(9,Thyme(3));
+                                if(a<4)Cord(10,Thyme(4));
+                                if(a==1)Cord(11,Thyme(5));
                             }
                         }
                     }

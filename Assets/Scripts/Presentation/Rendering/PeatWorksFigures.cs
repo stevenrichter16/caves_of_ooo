@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = PointSmithBody-Watch+1;
+        internal const int ResidentCount = GarlanderBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,18 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID=="Overworld.5.9.0" && render.RenderString=="@")
+                {
+                    // The hermit and the baker own different marks and retain
+                    // their authored quest appearances.
+                    switch(owner.BlueprintName,render.ColorString)
+                    {
+                        case ("Elder","&M"): return CalyxBody;
+                        case ("Scribe","&M"): return PlumeBody;
+                        case ("Merchant","&W"): return PaletteBody;
+                        case ("Villager","&g"): return GarlanderBody;
+                    }
+                }
                 if(zone.ZoneID==CinderholdCompositionPlan.ZoneID && owner.BlueprintName=="Creature" &&
                     render.RenderString=="@" && render.ColorString=="&c" && owner.HasPart<BrainPart>() &&
                     owner.GetPart<LocalProducerPart>() is {Goods:"IronSpikeComponent"} job &&
@@ -428,6 +440,7 @@ namespace CavesOfOoo.Rendering
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
                 MeasureBody=>MeasureArt, FoundryHandBody=>FoundryHandArt, SlagCapBody=>SlagCapArt,
                 PointSmithBody=>PointSmithArt,
+                CalyxBody=>CalyxArt, PlumeBody=>PlumeArt, PaletteBody=>PaletteArt, GarlanderBody=>GarlanderArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -532,6 +545,10 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(CalyxBody-Watch+1,"Elder");
+            Build(PlumeBody-Watch+1,"Scribe");
+            Build(PaletteBody-Watch+1,"Merchant");
+            Build(GarlanderBody-Watch+1,"Villager");
             Build(PointSmithBody-Watch+1,"Creature");
             Build(MeasureBody-Watch+1,"ConcordFactor");
             Build(FoundryHandBody-Watch+1,"CinderholdWorkshopPorter");

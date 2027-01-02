@@ -91,7 +91,8 @@ namespace CavesOfOoo.Rendering
                 if(owner.BlueprintName=="WaterPuddle" &&
                     ((zone.ZoneID==WorldMap.StartingZoneID && PeatWorksRelief.TownAt(zone)==TownStyle.Sill &&
                       FlatPixelSillRiverCatalog.VisibleRiver(zone,cell.X,cell.Y)) ||
-                     (zone.ZoneID==TineCompositionPlan.ZoneID && PeatWorksRelief.TownAt(zone)==TownStyle.Tine &&
+                     (zone.ZoneID is TineCompositionPlan.ZoneID or "Overworld.5.9.0" &&
+                      PeatWorksRelief.TownAt(zone) is TownStyle.Tine or TownStyle.Posy &&
                       PeatWorksRelief.ShorePool(zone,cell.X,cell.Y))) &&
                     !owner.HasPart<RiverClayShelfPart>() && !owner.HasPart<RiverFrostLichenPart>())
                 {

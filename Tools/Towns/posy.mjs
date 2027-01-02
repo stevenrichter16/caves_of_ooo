@@ -157,8 +157,8 @@ function effigy(){
     }
     for(let [x,y,r,h]of [[195,43,10,1],[176,53,14,0],[154,70,11,5],[146,90,7,1],[137,82,5,0],
         [195,58,6,3],[164,52,6,1],[177,76,5,1],[162,156,7,1],[190,159,9,0],[202,173,5,4],[182,186,6,1],
-        [201,112,5,3],[203,128,4,4],[145,139,5,3],[138,111,6,1],[173,136,5,0],[167,89,4,3],[175,173,4,5],[187,137,4,4]])rose(x,y,r,hues[h],y/9);
-    line([[201,111],[201,121]],ochre[5]);chip(201,122,3,amber);
+        [201,112,4,3],[145,139,5,3],[138,111,6,1],[173,136,5,0],[167,89,4,3],[175,173,4,5]])rose(x,y,r,hues[h],y/9);
+    line([[201,115],[201,119]],ochre[4]);chip(201,120,2,hues[3]);
     let finger=[[239,177],[242,166,241,157],[241,150,248,145],[252,139,255,116,261,105],[264,104,265,109],
         [261,132],[271,130],[275,135,268,139],[273,141,270,144],[266,145],[268,149],[264,152],
         [262,161,255,165],[248,176]];
@@ -171,6 +171,42 @@ function effigy(){
     chip(248,165,3,hues[0]);
 }
 
+function scuff(){
+    // Shallow horizontal wear and strays of turf. Keep the eyelid,
+    // lips and fingertip readable while breaking the broad strokes.
+    const cut=(x,y)=>x>206 && y>64 && y<87 || x>230&&y>82&&y<110;
+    const gold=new Set([...amber,...ochre]);
+    for(let y=12;y<212;y++)for(let x=96;x<298;x++){
+        const c=s.get(x,y);
+        if(!gold.has(c) || cut(x,y)) continue;
+        let r=c>>16,g=c>>8&255,b=c&255;
+        const k=salt(x,y,208);
+        // Short laid courses rubbed back into the earth.
+        let grain=salt(floor((x+2*y)/5),y,52);
+        let factor=(grain%14===0?.66:grain%5===1?.92:.83)+(k%8===0?.06:0);
+        if(r>100)s.dot(x,y,(round(r*factor)<<16)|(round(g*(factor+.01))<<8)|round(b*factor+6));
+    }
+    const shoots=[[118,75],[130,105],[145,110],[152,121],[137,140],[163,144],
+        [165,124],[189,103],[181,93],[179,126],[191,137],[189,149],[201,157],[211,173],
+        [225,165],[229,191],[204,185],[187,196],[191,181],[216,94],[201,89],[209,122],
+        [228,114],[257,156],[240,175],[126,151],[259,126],[144,67],[218,54],[133,118]];
+    for(const [x,y] of shoots){
+        const k=salt(x,y,978),w=k%6+3;
+        for(let j=-3;j<w+1;j++){
+            let u=x+j,v=y+(j<2?0:1);
+            if(j<w-1)s.dot(u,v,-1);
+            if(j>0&&j<w-2)s.dot(u,v+1,-1);
+            if(j<1)s.dot(u,v-1,-1);
+        }
+        if(k%4!==1) {
+            s.line(x-1,y,x-3,y-2,0x25422b);
+            s.dot(x-3,y-3,0x688544);
+            s.line(x,y,x+1,y-3,0x2f552f);
+            s.dot(x+1,y-3,0x789746);
+            s.line(x+2,y,x+3,y-1,0x3f682b);
+        }
+    }
+}
 
 function fans(){
     for(let wing of [-1,1])for(let row=-1;row<=1;row++){
@@ -206,7 +242,7 @@ function fans(){
 }
 
 function arrange(){
-    bezel();effigy();fans();
+    bezel();effigy();scuff();fans();
     const bed=new Sheet(1280,480);
     // Tall outer circles unwind into the room approaches rather than
     // outlining a path. Alternating bands are deliberately left almost bare.
@@ -260,6 +296,33 @@ function arrange(){
     thread([[558,319],[517,386,624,466,703,428],[812,378,865,446,920,437]],5,1.32);
     thread([[939,390],[1000,370,1062,444,1120,463]],3,1.52);
     thread([[857,234],[894,266,930,261]],3,1.04);
+    // The workshop has a ground setting of its own. A worn oval of
+    // fitted chips around two working places, with an open low side.
+    const cx=625,cy=365;
+    for(let y=-34;y<=34;y++)for(let x=-48;x<=48;x++){
+        const d=Math.sqrt(x*x+2.13*y*y),r=salt(x,y,71),n=salt(floor(x/4),floor(y/3),20);
+        if(d<37&&n%9 && (r%15!==0 || d<25)){
+            let pal=[0x27372b,0x35372a,0x35372a,0x3e3827,0x343a2b,0x453827];
+            bed.dot(cx+x,cy+y,pal[(n+(r%14===0?2:0))%pal.length]);
+        }
+        if((d>36&&d<39||d>42&&d<44)&&n%13>1&&y<23){
+            const c=d>43||d<37?1:n%4===0?4:3;
+            bed.dot(cx+x,cy+y,ochre[c]);
+        }
+        if(d>33&&d<35&&r%8<3)bed.dot(cx+x,cy+y,ochre[4]);
+        if(d<28&&r%57===0)bed.dot(cx+x,cy+y,ochre[n%2+2]);
+    }
+    for(let h=0;h<6;h++){
+        const p=PI+(h-1)*.59+(h<3?0:PI-1.77);
+        const x=cx+round(44*cos(p)),y=cy+round(30*sin(p));
+        if(y>cy+22)continue;
+        bloom(bed,x,y,hues[h],h);
+        for(let v=-3;v<=3;v++){
+            const r=salt(h,v,13);
+            let u=x+(r%17)-8,z=y+(r%11)-5;
+            if(abs(x-u)>3)bed.dot(u,z,hues[h][3]);
+        }
+    }
     bed.stamp(s,448,0);
     return bed;
 }

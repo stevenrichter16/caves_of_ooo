@@ -271,7 +271,8 @@ namespace CavesOfOoo.Rendering
         // the lit footprint and any visible slices of its own light.
         internal bool IsLitFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.LitFooting);
         internal bool IsLampSlice(Tile tile, int slice) => !grove && atlas.IsLampSlice(tile, slice);
-        internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
+        internal bool IsActorFooting(TileBase tile) => tile && (tile == At(PeatWorksPalette.Footing) ||
+            town?.Style==TownStyle.Posy && tile==town.Get(PeatWorksPalette.PStep));
 
         internal Tile BareSoil(Zone zone,int x,int y)
             => town!=null && town.Style!=TownStyle.Cinderhold ? town.Get(TownUnderfoot(zone,x,y))

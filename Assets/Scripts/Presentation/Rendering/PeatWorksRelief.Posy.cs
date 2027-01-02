@@ -41,7 +41,7 @@ namespace CavesOfOoo.Rendering
                     well.ParentEntity==q:
                     var liquid=q.GetPart<LiquidPoolPart>();
                     if(liquid!=null && (liquid.ParentEntity!=q || liquid.LiquidId!="water"))return null;
-                    return (liquid?.Volume ?? well.Stock)==0?Art.PDry:Art.TSpring;
+                    return (liquid?.Volume ?? well.Stock)==0?Art.PDry:Art.PWell;
                 case "WatchLantern" when face.RenderString=="!" && q.GetPart<LightSourcePart>()?.ParentEntity==q:
                     return WarmLamp(zone,q,out _)?Art.PWick:Art.PComb;
                 case "VillageDoor":
@@ -50,10 +50,34 @@ namespace CavesOfOoo.Rendering
                 case "VineWall":
                     return FlatPixelSillEnvelopeCatalog.ForegroundFrame(q)==0
                         ?Art.PosyWeave(x,y,TownJoins(zone,x,y,"VineWall")):null;
-                case "Oven" when face.RenderString=="#":return Art.TOven+1;
+                case "Oven" when face.RenderString=="#":return Art.PKiln;
                 case "Chest":return null;
             }
             return Furniture(q,face,x,y);
+        }
+
+        // The actor uses its own renderer. Leave the real, walkable
+        // furniture on the just-vacated terrain layers until the feet
+        // cover it. No decoration survives the removal of its owner.
+        internal bool CoveredStudio(Zone zone,Cell cell,Entity actor,ref Tile detail,out Tile fixture)
+        {
+            fixture=null;
+            if(town?.Style!=TownStyle.Posy || !Fog.Tracks(zone) || actor==null ||
+                cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground } ||
+                cell.ParentZone!=zone || zone.GetEntityCell(actor)!=cell || detail!=town.Get(Art.PStep) ||
+                zone.TileState.Get(cell.X,cell.Y) is { IsEmpty:false })return false;
+            Entity station=null;
+            foreach(var q in cell.Occupants)
+            {
+                if(q==actor || q.BlueprintName=="Grass" || q.GetPart<RenderPart>() is not { Visible:true })continue;
+                if(station!=null || q.BlueprintName is not ("SortingFrame" or "SettingBench"))return false;
+                station=q;
+            }
+            if(station==null || PosyPiece(zone,station,cell.X,cell.Y) is not int slot)return false;
+            fixture=town.Get(slot);
+            detail=slot==Art.PGlaze ? null :
+                town.Get(Art.PInserts+Insert(station.GetPart<SortingFramePart>().Places,3));
+            return true;
         }
 
         private void PaintPosy(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
@@ -95,7 +119,7 @@ namespace CavesOfOoo.Rendering
                 }
             }
             if(!detail && IsActor(flat) && seen is SeenTerrain.Yard or SeenTerrain.StoneFloor)
-                detail=At(Art.Footing);
+                detail=town.Get(Art.PStep);
             Fog?.Observe(x,y,seen);
         }
     }
