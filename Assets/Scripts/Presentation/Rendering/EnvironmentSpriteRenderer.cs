@@ -1732,6 +1732,7 @@ namespace CavesOfOoo.Rendering
             paintedStand = default;
             int slot = pos.y * Zone.Width + x;
             Dust.Ground[slot] = DustSurface.None;
+            if (_peatWorks?.CourtShade is { } court) court[zoneY*Zone.Width+x]=false;
             Perf.CellsResolved++;
             // PASS 15 round 2 — FOG OF WAR. Unexplored cells are never
             // claimed. Remembered-not-visible cells claim TERRAIN ONLY,

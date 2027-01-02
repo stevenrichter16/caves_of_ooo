@@ -157,6 +157,9 @@ namespace CavesOfOoo.Rendering
             // The plan supplies the old traffic pattern only. Never restore an
             // object, material or current state from a construction plan.
             gorge=IsGorge(zone);
+            if (zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
+                CourtShade ??= new bool[Zone.Width*Zone.Height];
+            else CourtShade=null;
             slope=SlopeOf(zone);
             summit=SummitOf(zone);
             verge=OverwritVerge.For(zone);

@@ -57,6 +57,9 @@ namespace CavesOfOoo.Rendering
                 Raise(ref pixel.b, surface == GroveSurface.Grass ? 48 : 18);
                 switch (surface)
                 {
+                    case GroveSurface.Building:
+                        BuildingShadow(i % Zone.Width, i / Zone.Width);
+                        break;
                     case GroveSurface.Foliage:
                         Raise(ref pixel.a, 144);
                         break;
@@ -78,6 +81,22 @@ namespace CavesOfOoo.Rendering
         static void Raise(ref byte channel, int value)
         {
             if (value > channel) channel = (byte)value;
+        }
+
+        void BuildingShadow(int x, int y)
+        {
+            int i=y*Zone.Width+x;
+            Raise(ref grovePixels[i].a,224);
+            // Tilemap Y grows north. Daylight comes from upper left.
+            // The caster and closed cells receive no neighbour's umbra.
+            for(int dy=0;dy<=1;dy++)
+            for(int dx=0;dx<=1;dx++)
+            {
+                if(x+dx>=Zone.Width || y<dy) continue;
+                int k=i-dy*Zone.Width+dx;
+                if(groveNext[k] is GroveSurface.Closed or GroveSurface.Building) continue;
+                Raise(ref grovePixels[k].g,dy==0 ? 84 : dx==0 ? 168 : 96);
+            }
         }
 
         void BankMist(int x, int y)

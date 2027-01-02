@@ -206,7 +206,7 @@ namespace CavesOfOoo.Rendering
                 switch (surface)
                 {
                     case SeenTerrain.Grass: return PeatWorksPalette.CourtGrass(x,y);
-                    case SeenTerrain.StoneFloor: return PeatWorksPalette.CastFloor+(PeatWorksRelief.Pattern(x,y)&3);
+                    case SeenTerrain.StoneFloor: return PeatWorksPalette.MarketFloor(x,y);
                     case SeenTerrain.StoneWall: return PeatWorksPalette.MarketMasonry(x,y,Connections(x,y,surface));
                 }
             }

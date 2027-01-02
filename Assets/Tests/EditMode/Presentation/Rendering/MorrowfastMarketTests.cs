@@ -237,6 +237,71 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(east,paint.GroundAt(38,15));
         }
 
+        [Test] public void CounterKeepsItsBadgeAboveAReaderAndReleasesItWithTheRealPost()
+        {
+            using var paint=new Paint(world,zone);
+            var bank=zone.GetCell(22,14);
+            var post=bank.GetTopVisibleObject();
+            Assert.AreEqual(WestBankProduceOrderPart.PostID,post.ID);
+            paint.Step();
+            var sign=paint.At(22,13);
+            Assert.True(LocalArt(sign),"No carved bulb");
+            Assert.False(zone.GetCell(22,13).BlocksMovement());
+            var traveler=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(traveler,22,14));
+            paint.Dirty(22,14);
+            paint.Step();
+            Assert.AreSame(traveler,bank.GetTopVisibleObject());
+            Assert.AreSame(sign,paint.At(22,13));
+            Assert.True(zone.MoveEntity(traveler,22,13));
+            paint.Dirty(22,14); paint.Dirty(22,13); paint.Step();
+            Assert.AreNotSame(sign,paint.At(22,13));
+            Assert.True(zone.RemoveEntity(traveler));
+            paint.Dirty(22,13); paint.Step();
+            Assert.AreSame(sign,paint.At(22,13));
+            bank.IsVisible=false;
+            paint.Dirty(22,14); paint.Step();
+            Assert.AreNotSame(sign,paint.At(22,13));
+            bank.IsVisible=true;
+            paint.Dirty(22,14); paint.Step();
+            Assert.AreSame(sign,paint.At(22,13));
+            Assert.True(zone.RemoveEntity(post));
+            paint.Dirty(22,14); paint.Step();
+            Assert.AreNotSame(sign,paint.At(22,13));
+        }
+
+        [Test] public void CellarBarrelPaintsBothRowsOfASingleColumn()
+        {
+            // A one-column prop used to wrap back into the previous atlas row.
+            using var art=new PeatWorksPalette();
+            var vat=PeatWorksPalette.CourtVat;
+            for(int i=0;i<2;i++)
+            {
+                var point=art.MemoryPixel(vat+i,1,10);
+                Assert.AreNotEqual(art.MemoryPixel(0,1,10),point,"barrel "+i);
+            }
+            Assert.LessOrEqual(art.Get(vat).sprite.texture.height,16384);
+        }
+
+        [Test] public void ShadeFollowsTheVisibleStallThroughRemovalAndForcedRepaint()
+        {
+            using var paint=new Paint(world,zone);
+            var stall=MorrowfastSceneRuntime.FindOwner(zone,"provisioners-stall");
+            var src=zone.GetEntityCell(stall);
+            int key=src.Y*Zone.Width+src.X, slot=(Zone.Height-1-src.Y)*Zone.Width+src.X;
+            paint.Step();
+            Assert.True(paint.Environment.HasMarket(zone));
+            Assert.AreEqual(GroveSurface.Building,paint.Environment.GroveAt(zone,key,slot));
+            Assert.True(zone.RemoveEntity(stall));
+            paint.Dirty(src.X,src.Y);
+            paint.Step();
+            var result=paint.Environment.GroveAt(zone,key,slot);
+            Assert.AreNotEqual(GroveSurface.Building,result);
+            paint.Renderer.MarkDirty("market wall control");
+            paint.Step();
+            Assert.AreEqual(result,paint.Environment.GroveAt(zone,key,slot));
+        }
+
         [Test] public void StaleGraphAndForeignSiteKeepOriginalPresentation()
         {
             using var paint=new Paint(world,zone);

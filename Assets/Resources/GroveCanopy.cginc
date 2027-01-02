@@ -206,6 +206,21 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         shaft = ((.18+.49*ribbons)*raking + .22*edge*(1-cloud)+.15*glean)*(1-.90*seed);
         roof = half2(seed,glean);
     }
+    else if (_GroveRoom.z == 5)
+    {
+        // One break over the cistern, a much smaller one at the river.
+        // Fragment the light on the long approach rather than striping it.
+        float2 d = map - _GroveRoom.xy;
+        float path = d.x-.43*d.y-(fringe-.5)*48+36*rake;
+        half fall = 1-smoothstep(24,134,abs(path));
+        half run = 1-smoothstep(76,246,abs(d.y+10+(crown-.5)*70));
+        half court = fall*run;
+        half bank = 1-smoothstep(14,98,abs(path+300));
+        half joint = max(court,.64*bank*run);
+        half leaves = smoothstep(.39,.72,fringe*.49+crown*.51);
+        openness = saturate(.20+.43*joint+.23*leaves+.12*openness-.28*cover-.21*cloud);
+        shaft *= (.50+.58*joint)*(.79+.21*leaves);
+    }
     return openness;
 }
 #endif

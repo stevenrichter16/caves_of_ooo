@@ -1,4 +1,5 @@
 using System;
+using CavesOfOoo.Core;
 
 namespace CavesOfOoo.Rendering
 {
@@ -18,7 +19,26 @@ namespace CavesOfOoo.Rendering
             CourtSeat=CourtBed+1, CourtTable=CourtSeat+1, CourtDesk=CourtTable+1,
             CourtRest=CourtTable+2, CourtWinder=CourtTable+3, CourtHeater=CourtTable+4,
             CourtSkein=CourtHeater+1, CourtBook=CourtSkein+1, CourtPail=CourtBook+1,
-            CourtCask=CourtPail+1, CourtChest=CourtCask+1, CourtEnd=CourtChest+1;
+            CourtCask=CourtPail+1, CourtChest=CourtCask+1, CourtCrest=CourtChest+1, CourtBridge=CourtCrest+1,
+            CourtVerge=CourtBridge+6, CourtFlags=CourtVerge+24,
+            CourtEnd=CourtFlags+12;
+
+        internal static int MarketFloor(int x,int y)
+        {
+            int stone=PeatWorksRelief.Pattern(x,y)%4;
+            // Broad grey flags under the watch and archive. The family
+            // houses have warmer seams and a row of worn inlay at the sill.
+            bool sill=y==12 && x>=30 && x<=32 || y==19 && (x==30 || x==31 || x==51 || x==52);
+            return CourtFlags+(sill?8:y>6 ? 4:0)+stone;
+        }
+
+        internal static int MarketBoard(int x,int y,int mask)
+        {
+            if (x>=23 && x<=25 && y>=13 && y<=14
+                && mask==((x==23?2:x==24?10:8) | (y==13?4:1)))
+                return CourtBridge+3*(y-13)+x-23;
+            return BoardFrame(MorrowfastSceneRuntime.ZoneID,x,y,mask);
+        }
 
         internal static int CourtGrass(int x,int y)
         {
@@ -33,7 +53,34 @@ namespace CavesOfOoo.Rendering
                 x==27 && y>=15 && y<21) return CourtFoot+noise%6;
 
             int mask=CartWear(x,y);
-            return mask==0 ? CourtTurf+(noise&15) : CourtTrack+mask+16*(noise&1);
+            if (mask!=0) return CourtTrack+mask+16*(noise&1);
+
+            // Long broken ledges of flush shingle. None of these little
+            // markings grows above a boot or takes on a collectible's rim.
+            bool apron = x>=36 && x<=45 && (y>=8 && y<10 || y==14) ||
+                x>=43 && x<=44 && y>=10 && y<14 ||
+                x>=41 && x<=43 && y>=18 && y<=21 ||
+                x>=35 && x<=36 && y>=5 && y<9;
+            if(apron && (noise&3)!=0) return CourtFoot+noise%6;
+            int strip=PeatWorksRelief.Pattern((x+1+noise%2)/4,(y+(noise>>3&1))/3);
+            bool outlying=x<27 || x>=53 || y>21;
+            if(outlying)
+            {
+                // Broken islands of grit next to the bank and on the high
+                // eastern margin. Preserve stretches of quiet grass.
+                int bend = (x<27 ? x-21 : x-55);
+                int dy=y<12?y-4:y-20;
+                int ledge=2*bend+dy;
+                bool gravel=ledge*ledge+5*dy*dy<56+noise*2 || x>=61 && x<=73 &&
+                    2*(x-68)*(x-68)+6*(y-12)*(y-12)<26+noise;
+                if(gravel && (noise&3)!=0 || strip==12 && noise<16)
+                    return CourtVerge+(noise&7);
+            }
+            if ((strip&7)==1 || y==5 && x>40 && x<=44 || outlying && strip%5==1 && noise<17)
+                return CourtVerge+8+(noise&7);
+            if ((strip&3)==0 || outlying && (strip%5==2 || x>=22 && x<=26))
+                return CourtVerge+16+(noise&7);
+            return CourtTurf+(noise&15);
         }
 
         private static int CartWear(int x,int y)
@@ -57,7 +104,7 @@ namespace CavesOfOoo.Rendering
             private int Turf => dusk?0x13272c:0x37452a;
             private int CordClay => dusk?0x273039:0x544934;
             private int CordEarth => dusk?0x1e242e:0x403625;
-            private int Dust => dusk?0x41404a:0x8b6446;
+            private int Dust => dusk?0x38333e:0x765b3e;
 
             private void DrawStillcord()
             {
@@ -87,11 +134,19 @@ namespace CavesOfOoo.Rendering
                             Span(N(4),edge,11+N(4),N(5)==0?CordClay:CordEarth);
                         int split=5+N(5);
                         int h=6+N(4);
-                        Paver(0,0,split,h-1);
-                        Paver(split,0,16-split,h);
+                        if(i==2 || i==4) Paver(1,0,14,h);
+                        else
+                        {
+                            Paver(0,0,split,h-1);
+                            Paver(split,0,16-split,h);
+                        }
                         int cut=5+N(6);
-                        Paver(cut,h,16-cut,7);
-                        Paver(0,h-1,cut,8);
+                        if (i==1 || i==5 || i==7) Paver(1,h-1,14,8);
+                        else
+                        {
+                            Paver(cut,h,16-cut,7);
+                            Paver(i==3 ? 2:0,h-1,cut,8);
+                        }
                         if(i%3==0)Paver(2,h+7,13,15-h);
                         else
                         {
@@ -109,6 +164,34 @@ namespace CavesOfOoo.Rendering
                         StillcordWall(i,v);
                     }
                 }
+                StillcordVerge();
+                Start(CourtBridge,635,3,2);
+                // Boards run across the walking direction. The high rail
+                // carries the new lashings. Keep the near rim light enough
+                // against a moving heel.
+                for(int x=0;x<48;x+=6)
+                {
+                    Rect(x,4,6,40,wood[1]);Rect(x+1,5,5,39,wood[3]);
+                    Rect(x+1,5,1,38,wood[4]); Rect(x+3,8+N(7),1,7,wood[2]);
+                    Rect(x+1,25+N(4),3,6+N(5),wood[4]);Rect(x+2,23,2,6,wood[3]);
+                    Span(x+3,15+N(5),2,wood[2]);
+                    Rect(x+4,33+N(4),1,3,wood[2]);
+                    Dot(x+3,6,wood[1]); Dot(x+3,41,wood[1]);
+                }
+                Span(0,3,48,Ink);Span(0,4,48,wood[5]);Span(0,43,48,wood[5]);
+                Span(0,44,48,wood[3]);Span(0,45,48,wood[2]);Span(0,46,48,Ink);
+                for(int x=0;x<48;x++)
+                {
+                    int h=x<9||x>=39?0:x<16||x>=32?1:2;
+                    Dot(x,h,wood[4]); Dot(x,h+1,wood[1]);
+                }
+                for(int x=0;x<48;x+=44)
+                {
+                    Rect(x,0,4,8,Ink);Rect(x+1,1,2,6,wood[2]);
+                    Span(x,2,4,CordMint);Span(x,3,4,CordDark);
+                    Rect(x,39,4,8,Ink);Rect(x+1,40,2,5,wood[2]);
+                    Span(x,41,4,wood[5]);Span(x,42,4,CordDark);Span(x,43,4,CordMint);
+                }
                 Start(CourtGate,636,5,2); StillcordArch();
                 Start(CourtPool,637,4,5); StillcordCistern();
                 Start(CourtShop,638,4,5); StillcordCanopy(false);
@@ -122,6 +205,7 @@ namespace CavesOfOoo.Rendering
                     Start(CourtShutter+i,644); StillcordShutter(i==1);
                 }
                 MarketFittings();
+                Start(CourtCrest,645); BulbCrest();
                 Start(CourtCourier,646); PackCarrier();
                 for(int i=0;i<2;i++) for(int k=0;k<4;k++)
                 {
@@ -130,25 +214,111 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
+            private void StillcordVerge()
+            {
+                for(int i=0;i<24;i++)
+                {
+                    Start(CourtVerge+i,5065+i);
+                    StillcordGrass(i%10);
+                    int olive=dusk?0x202e32:0x4a4b2a;
+                    int umber=dusk?0x0e2227:0x2c3720;
+                    int color=i<8?CordClay:i<16?olive:umber;
+                    int x=4+N(8), y=8+N(9);
+                    for(int k=0;k<19;k++)
+                    {
+                        int l=x-8+N(12),h=y-8+N(15),w=3+N(7);
+                        Span(l,h,w,color);Span(l+1,h+1,w-2,color);
+                    }
+                    if(i<8)
+                    {
+                        // Flat chips, eroding into silt.
+                        for(int n=0;n<8;n++)
+                        {
+                            int l=x+N(15)-7,h=y+N(14)-7;
+                            if(n>4 && i%3==0) continue;
+                            Span(l,h,3,CordEarth);Span(l,h-1,2,Slate(3));
+                        }
+                        Paver(x-4,y-5,6+N(4),4+N(2));
+                        if(i%3==0)Paver(x-2,y+1,6,4);
+                    }
+                    else
+                    {
+                        int leaf=dusk?0x213937:0x596329;
+                        for(int k=0;k<4;k++)
+                        {
+                            int l=x+N(10)-5,h=y-5+N(10);
+                            Span(l-1,h+1,4,umber);
+                            Span(l-1,h,3,leaf);
+                            Dot(l-1,h-1,leaf);
+                        }
+                        if(i==9 || i==11 || i==15 || i==23)
+                        {
+                            bladeRoot=y;
+                            for(int k=-3;k<=3;k+=3)
+                            {
+                                int h=y-2-N(4);
+                                Stroke(x+k,y,x+k-1,h,leaf);
+                                Span(x+k-1,h-1,2,i==23?CordRed:dusk?0x78816a:0xbf8339);
+                                Dot(x+k-1,h-2,dusk?0x939480:0xeac673);
+                            }
+                            bladeRoot=-1;
+                        }
+                    }
+                }
+                for(int i=0;i<12;i++)
+                {
+                    Start(CourtFlags+i,5163+i);
+                    int seam=dusk?0x191824:0x403331;
+                    int mid=dusk?0x393846:i<4?0x686055:0x735942;
+                    int light=dusk?0x4e4956:i<4?0x837864:0x907254;
+                    int dark=dusk?0x2e2a34:i<4?0x585048:0x5e4939;
+                    Rect(0,0,16,24,seam);
+                    for(int y=0;y<24;y+=12)
+                    {
+                        int l=y==0?0:6;
+                        int baseColor=N(4)==0?dark:mid;
+                        Rect(0,y,16,11,baseColor);
+                        Span(0,y,16,light);Span(0,y+10,16,dark);
+                        Rect(l,y,1,11,seam);Rect(l+1,y+1,1,6,light);
+                        for(int k=0;k<3;k++)
+                        {
+                            int x=N(11), h=y+2+N(7);
+                            Span(x,h,2+N(3),dark);
+                            if(k==1)Span(x+1,h-1,2,mid);
+                        }
+                        Dot(l+1,y,baseColor);
+                    }
+                    if(i<8) continue;
+                    Span(0,16,16,seam);Span(0,17,16,CordDark);
+                    Span(0,18,16,dark);Span(0,19,16,light);
+                    Span(0,20,16,seam);
+                    for(int x=0;x<16;x+=8)
+                    {
+                        Span(x+2,18,3,light);
+                        Dot(x+3,17,i==10?dark:light);
+                    }
+                }
+            }
+
             private void StillcordGrass(int i)
             {
                 Rect(0,0,16,24,Turf);
                 // Keep the foot of a work site still. Only the tips respond to wind.
-                int deep=dusk?0x102128:0x2e3a26, warm=dusk?0x1b3134:0x464e2c;
+                int deep=dusk?0x102128:0x2e3a26, warm=dusk?0x182d31:0x424b2b;
                 for(int k=0;k<10;k++)
                 {
                     int x=N(16),y=N(24),c=k%3==1?deep:warm;
                     Span(x,y,2+N(5),c);
                     Span(x-2,y+1,2+N(4),c);
                 }
-                if(i<7)return;
+                if(i<10)return;
                 int u=3+N(9),v=6+N(14);
-                int lit=dusk?0x304743:0x6a6733;
+                int lit=dusk?0x29413c:0x636633;
                 Span(u-1,v,5,deep);
                 Span(u-3,v+1,4,deep);
                 Span(u-2,v-1,3,lit);
                 Dot(u-3,v,lit);
-                if(i<10)return;
+                if(i<12)return;
                 bladeRoot=v;
                 Rect(u,v-2,2,2,g[2]);
                 Dot(u-1,v-3,g[3]);
@@ -166,9 +336,9 @@ namespace CavesOfOoo.Rendering
             private void Paver(int x,int y,int w,int h)
             {
                 int baseColor=N(3);
-                int mid=dusk?baseColor==0?0x3d4450:baseColor==1?0x333844:0x383f48
-                    :baseColor==0?0x886f56:baseColor==1?0x695948:0x776552;
-                int lip=dusk?0x505261:0x9b8465;
+                int mid=dusk?baseColor==0?0x363b47:baseColor==1?0x303542:0x303940
+                    :baseColor==0?0x77634e:baseColor==1?0x695846:0x70604f;
+                int lip=dusk?0x434656:0x8c775c;
                 int a=1+N(2),b=1+N(2);
                 for(int j=0;j<h;j++)
                 {
@@ -192,11 +362,22 @@ namespace CavesOfOoo.Rendering
                     int d=dx*dx+dy*dy;
                     if((mask&(dx<0?8:2))!=0) d=Math.Min(d,dy*dy);
                     if((mask&(dy<0?1:4))!=0) d=Math.Min(d,dx*dx);
-                    if(d>50+N(41))continue;
-                    int color=d>42 ? (N(3)==0?Turf:CordClay) : N(6)==0 ? CordClay : Dust;
-                    if (d==16 && N(7)>0) color=dusk?0x282936:0x60452f;
-                    else if(d==9 && N(3)>0) color=dusk?0x50454e:0xa68157;
-                    else if(d<33 && N(10)==0) color=dusk?0x4e4650:0x977951;
+                    if(mask is 3 or 6 or 9 or 12)
+                    {
+                        // A wheel turns an arc. Never saw-cut a square elbow.
+                        int u=8-((mask&2)!=0?dx:-dx);
+                        int v=8-((mask&4)!=0?dy:-dy);
+                        if(v>=0 && u>=0)
+                        {
+                            int r=(int)Math.Round(Math.Sqrt(u*u+v*v))-8;
+                            d=r*r;
+                        }
+                    }
+                    if(d>30+N(42))continue;
+                    int color=d>31 ? CordClay : N(15)==0 ? CordClay : Dust;
+                    if(d==16 && N(6)>0) color=dusk?0x292733:0x58432f;
+                    else if(d==9 && N(4)>0) color=dusk?0x423841:0x886743;
+                    else if(d<29 && N(35)==0) color=dusk?0x403941:0x93714b;
                     Dot(x,y,color);
                 }
                 if(N(3)==1)Paver(3+N(6),7+N(6),5,4);
@@ -359,6 +540,10 @@ namespace CavesOfOoo.Rendering
                             int ray=(x+y/3+phase+2)%11;
                             if(y%5==2 && ray<6 && k==3)
                                 color=water[ray<2 ? 5 : 4];
+                            if((y==51+phase || y==67-phase) && x>=23-phase && x<27+phase)
+                                color=dusk?0x4ba5a9:0x96b78b;
+                            if(y==52+phase && x==25-phase)
+                                color=dusk?0x77bcc1:0xead485;
                             if((y==54+phase || y==61-phase) && x>27+phase && x<35+phase)
                                 color=water[x<30+phase?6:5];
                             if(y==64+phase && x>=24-phase && x<=27-phase)
@@ -695,24 +880,49 @@ namespace CavesOfOoo.Rendering
                 }
             }
 
+            // A punched copper bulb under a little drip board. The counter
+            // is a walkable signpost. Carry its crest one row up to leave
+            // the identifying mark above the person reading it.
+            private void BulbCrest()
+            {
+                Rect(5,17,6,7,Ink);
+                Rect(6,18,3,6,wood[2]); Rect(6,19,1,5,wood[4]);
+                Rect(1,6,14,14,Ink);
+                Rect(2,6,12,13,wood[3]);
+                Rect(3,7,10,11,wood[1]);
+                Span(3,3,10,Ink); Span(2,4,12,wood[4]);
+                Span(1,5,14,wood[3]); Span(0,6,16,Ink);
+                Span(1,6,14,wood[5]); Dot(3,6,Brass);
+                Stroke(4,8,7,11,CordMint,2);Span(5,8,2,CordMint);
+                Stroke(11,8,8,11,g[4],2); Span(9,9,2,CordMint);
+                Rect(5,11,6,5,CordRed); Span(4,12,8,CordRed);
+                Span(4,13,8,CordRed); Span(5,11,6,CordLight);
+                Span(4,12,5,CordLight); Span(7,16,2,Brass);
+                Span(5,12,2,wood[6]); Dot(5,13,Brass);
+                Span(2,18,12,wood[4]); Span(5,21,6,Brass);
+                Span(6,22,4,wood[1]); Dot(7,22,wood[4]);
+            }
+
             private void StillcordPost(bool fish)
             {
+                if(!fish)
+                {
+                    Rect(5,0,6,7,Ink);Rect(6,0,3,6,wood[2]);Rect(6,0,1,6,wood[4]);
+                    Rect(1,7,14,11,Ink); Rect(2,9,12,7,wood[2]);
+                    Rect(3,11,10,5,wood[1]); Rect(0,5,16,5,Ink);
+                    Rect(1,6,14,3,wood[3]); Span(1,6,14,wood[5]);
+                    Span(5,7,7,wood[4]); Span(2,13,12,wood[3]);
+                    Span(2,15,12,wood[4]); Rect(2,16,2,3,Ink);Rect(12,16,2,3,Ink);
+                    Rect(5,11,6,4,CordDark); Span(5,11,6,CordMint); Dot(7,13,Brass);
+                    return;
+                }
                 Rect(6,5,4,16,Ink);Rect(7,5,2,15,wood[3]);
                 Span(4,20,8,Ink);Span(5,19,6,wood[4]);
                 Rect(0,3,16,12,Ink); Rect(1,4,14,10,wood[2]);
-                Span(1,4,14,wood[5]);Rect(2,5,12,8,fish?CordDark:wood[1]);
-                if(fish)
-                {
-                    Span(7,7,4,CordMint);Rect(5,8,7,3,CordMint);
-                    Span(6,11,4,CordMint);Dot(10,9,Ink);
-                    Stroke(3,7,5,9,Brass);Stroke(3,11,5,9,Brass);
-                }
-                else
-                {
-                    Rect(5,8,6,4,Brass);Span(6,12,4,Brass);
-                    Span(5,9,4,CordLight);Span(6,10,3,CordRed);
-                    Stroke(4,5,7,7,CordMint,2);Stroke(11,5,8,7,g[5],2);
-                }
+                Span(1,4,14,wood[5]);Rect(2,5,12,8,CordDark);
+                Span(7,7,4,CordMint);Rect(5,8,7,3,CordMint);
+                Span(6,11,4,CordMint);Dot(10,9,Ink);
+                Stroke(3,7,5,9,Brass);Stroke(3,11,5,9,Brass);
             }
 
             private void StillcordMat(bool lifted)

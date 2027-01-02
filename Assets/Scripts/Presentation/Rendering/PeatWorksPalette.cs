@@ -527,7 +527,7 @@ namespace CavesOfOoo.Rendering
                 // Draw each tree once across its atlas slots, including trees
                 // whose nine slices straddle the end of a texture row.
                 int slot = frame;
-                if (across>1)
+                if (across>1 || down>1)
                 {
                     slot += y/H*across + x/W;
                     x %= W; y %= H;

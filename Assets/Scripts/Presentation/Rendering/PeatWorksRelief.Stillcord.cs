@@ -9,6 +9,10 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
+        // Contact shade follows submitted wall and canopy slices. Never
+        // infer an unseen owner from a floor plan. Coordinates are map order.
+        internal bool[] CourtShade { get; private set; }
+
         internal static bool IsStillcord(Zone zone)
         {
             if (zone?.ZoneID!=Scene.ZoneID || !FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
@@ -91,6 +95,18 @@ namespace CavesOfOoo.Rendering
 
         private static int? Footprint(Zone zone,int x,int y,Entity owner)
         {
+            if(x==22 && y==13 && owner?.BlueprintName=="TepuiStone"
+                && FlatPixelSettlementGroundCatalog.MorrowfastRole(owner)!=Scene.WallName
+                && zone.GetCell(22,14) is { IsVisible:true, Explored:true } bank)
+            {
+                var top=bank.GetTopVisibleObject();
+                foreach(var post in bank.Occupants)
+                    if(post.ID==WestBankProduceOrderPart.PostID &&
+                        (top==post || top?.BlueprintName=="Player" || top?.HasTag("Creature")==true) &&
+                        FlatPixelFallbackCatalog.CurrentOwner(zone,bank,post,out var render) &&
+                        render.RenderLayer==7 && MarketSubject(zone,post,22,14)==Art.CourtPost)
+                        return Art.CourtCrest;
+            }
             var piece=Market.At[y*Zone.Width+x];
             if(piece==null) return null;
             // Check the real, visible structure even when a passerby stands
@@ -179,6 +195,7 @@ namespace CavesOfOoo.Rendering
                 FlatPixelSettlementGroundCatalog.MorrowfastRole(owner)==Scene.WallName && Frame(front,rooms,out int brick) && brick==8)
             {
                 terrain=SeenTerrain.StoneWall;
+                CourtShade[y*Zone.Width+x]=true;
                 front=At(Art.MarketMasonry(x,y,Walls(zone,x,y)));
                 // Some stock is mounted on the inn wall. Preserve the brick
                 // behind it, including after that stock has been removed.
@@ -198,7 +215,7 @@ namespace CavesOfOoo.Rendering
                 }
                 else if(Frame(ground,rooms,out int slab) && slab>=4 && slab<8)
                 {
-                    ground=At(Art.CastFloor+(Pattern(x,y)&3));
+                    ground=At(Art.MarketFloor(x,y));
                     terrain=SeenTerrain.StoneFloor;
                 }
                 else if(Frame(ground,marketWater,out _))
@@ -208,7 +225,7 @@ namespace CavesOfOoo.Rendering
                     // current support, exposed banks and competing hazards.
                     if(Frame(detail,travel,out int mask) && mask<16)
                     {
-                        detail=At(Art.BoardFrame(Scene.ZoneID,x,y,mask));
+                        detail=At(Art.MarketBoard(x,y,mask));
                         terrain=SeenTerrain.Duckboard;
                         if(owner?.GetPart<MorrowfastPropPart>()?.ComponentId=="western-footbridge"
                             && Installed(zone,owner,"western-footbridge")) front=null;
@@ -216,7 +233,14 @@ namespace CavesOfOoo.Rendering
                 }
                 int? figure=terrain is SeenTerrain.Grass or SeenTerrain.StoneFloor ? Footprint(zone,x,y,owner) : null;
                 if(figure==null && front)figure=MarketSubject(zone,owner,x,y);
-                if(figure.HasValue)front=At(figure.Value);
+                if(figure.HasValue)
+                {
+                    front=At(figure.Value);
+                    int id=figure.Value;
+                    if(id>=Art.CourtPool && id<Art.CourtCrate || id>=Art.CourtBake && id<Art.CourtVat
+                        || id>=Art.CourtWake && id<Art.CourtFlowers || id==Art.CourtShutter)
+                        CourtShade[y*Zone.Width+x]=true;
+                }
             }
             else if(front && owner?.BlueprintName=="MorrowfastSceneProp")
             {
@@ -228,6 +252,7 @@ namespace CavesOfOoo.Rendering
                     foreach(var item in zone.GetCell(x,y).Occupants)
                     {
                         if(FlatPixelSettlementGroundCatalog.MorrowfastRole(item)!=Scene.WallName)continue;
+                        CourtShade[y*Zone.Width+x]=true;
                         ground=At(Art.MarketMasonry(x,y,Walls(zone,x,y)));
                         front=At(figure.Value);
                         break;

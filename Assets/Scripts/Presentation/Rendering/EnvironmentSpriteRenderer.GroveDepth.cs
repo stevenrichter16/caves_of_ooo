@@ -4,11 +4,15 @@ namespace CavesOfOoo.Rendering
 {
     internal enum GroveSurface : byte
     {
-        Closed, Ground, Grass, Water, Foliage, Tree, Crown, Elder
+        Closed, Ground, Grass, Water, Foliage, Tree, Crown, Elder, Building
     }
 
     public partial class EnvironmentSpriteRenderer
     {
+        internal bool HasMarket(Zone zone) => zone!=null && zone==foliageZone &&
+            _activeFog!=null && _activeFog==_peatWorks?.Fog && _peatWorks.CourtShade!=null &&
+            _activeFog.Tracks(zone) && PeatWorksRelief.IsStillcord(zone);
+
         internal GroveImprint GroveFloor => _peatWorks?.FloorPrint;
         // Only a published, current forest canvas can carry poses and
         // ground claims over a stair. Other levels keep their original path.
@@ -35,6 +39,8 @@ namespace CavesOfOoo.Rendering
                 return GroveSurface.Closed;
             if (leaves != null && !ReferenceEquals(leaves[key].Elder, null))
                 return GroveSurface.Elder;
+            if (_peatWorks?.CourtShade is { } court && court[key] && _activeFog==_peatWorks.Fog)
+                return GroveSurface.Building;
             var art = windArt[slot];
             if (art.g == Crown) return GroveSurface.Crown;
             if (art.g == Tree) return GroveSurface.Tree;
