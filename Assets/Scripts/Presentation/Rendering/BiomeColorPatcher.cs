@@ -91,7 +91,7 @@ namespace CavesOfOoo.Presentation.Rendering
         private static readonly BiomePalette NativeRuinPalette = new BiomePalette(
             BiomeType.Beating, Color.white, 12f, 0f, 0f);
 
-        // Gantry's authored timber, paving and grass keep their material hues.
+        // Sill, Gantry and Slip already hue timber, paving and grass by material.
         private static readonly BiomePalette NativeGantryPalette = new BiomePalette(
             BiomeType.Spread, Color.white, 5f, 0f, 0f);
         // Cinderhold's sandstone, stone interiors and packed roads already carry
@@ -251,7 +251,8 @@ namespace CavesOfOoo.Presentation.Rendering
             bool nativeGantry = currentBiome == BiomeType.Spread
                 && _zoneRendererRef != null && _zoneRendererRef.FlatPixelModeActive
                 && ReferenceEquals(_zoneRendererRef.CurrentZone, CurrentZone)
-                && (CavesOfOoo.Rendering.PeatWorksRelief.TownAt(CurrentZone) == CavesOfOoo.Rendering.TownStyle.Sill
+                && (CavesOfOoo.Rendering.PeatWorksRelief.TownAt(CurrentZone) is CavesOfOoo.Rendering.TownStyle.Sill
+                    or CavesOfOoo.Rendering.TownStyle.Slip
                     || CurrentZone?.ZoneID == GantryCompositionPlan.ZoneID
                 && CavesOfOoo.Rendering.FlatPixelSettlementGroundCatalog.IsSupportedZone(CurrentZone)
                 && AreaCompositionScope.IsGantrySite(currentManager.WorldMap.GetPOI(7, 8)));

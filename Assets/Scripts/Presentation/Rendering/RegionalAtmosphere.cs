@@ -182,7 +182,7 @@ namespace CavesOfOoo.Rendering
             bool wood = grove && vegetation;
             bool house = townLight && !hasDecks &&
                 current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID
-                    or TallyCompositionPlan.ZoneID or SumpholdCompositionPlan.ZoneID;
+                    or TallyCompositionPlan.ZoneID or SumpholdCompositionPlan.ZoneID or SlipEastLighting.ZoneId;
             if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
                 writingLight = CopyLampPositions(current);
             bool archiveRiver=feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
@@ -191,7 +191,8 @@ namespace CavesOfOoo.Rendering
             fenRoom=dig==null?Vector4.zero:new Vector4(dig.Rooms[0].X*W,
                 (dig.Rooms[1].DoorX+.5f)*W,(dig.Rooms[2].DoorX+.5f)*W,dig.Rooms[0].Width*W);
             bool yardWater=sillFord || dig!=null || house && current.ZoneID==SumpholdCompositionPlan.ZoneID ||
-                townLight && !hasDecks && current.ZoneID is TineCompositionPlan.ZoneID or "Overworld.5.9.0";
+                townLight && !hasDecks && current.ZoneID is TineCompositionPlan.ZoneID or "Overworld.5.9.0" or SlipEastLighting.ZoneId;
+            bool slip=house && current.ZoneID==SlipEastLighting.ZoneId;
             bool tallyHearth=house && current.ZoneID==TallyCompositionPlan.ZoneID;
             if(tallyHearth)writingLight=new Vector4(-128,-128,-128,-128);
             bool changed = false, any = false;
@@ -307,6 +308,17 @@ namespace CavesOfOoo.Rendering
                         if(archiveRiver && vegetation.ShowsWater(current,slot) &&
                             FlatPixelSillRiverCatalog.PermanentWater(current.TileState.Get(x,y)))
                             next.b=255;
+                    }
+                    if(slip && x is >=43 and <=49 && y is 10 or 14)
+                    {
+                        // Beside the road, not a blockade. A walker can stand
+                        // on a lamp. Let the real wick light the moving feet.
+                        foreach(var post in surface.Objects)
+                            if(PeatWorksRelief.EastLamp(current,surface,post,out bool lit) && lit)
+                            {
+                                streetLights.Add((surface,post.GetPart<LightSourcePart>(),8));
+                                break;
+                            }
                     }
                     ObserveSource(surface, owner, key, ref next);
                 }

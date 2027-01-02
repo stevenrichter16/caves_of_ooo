@@ -53,7 +53,7 @@ namespace CavesOfOoo.Rendering
                     Start(TOven+i,3431); BreadKiln(i);
                     Start(TSignal+i,3443); Beacon(i);
                     Start(THob+i,3456); FireStones(i);
-                    if(style is TownStyle.Sill or TownStyle.Posy) RiverStones(i);
+                    if(style is TownStyle.Sill or TownStyle.Posy or TownStyle.Slip) RiverStones(i);
                     if(i>1) continue;
                     Start(TChair+i,3462+i);
                     for(int x=3;x<=11;x+=8)

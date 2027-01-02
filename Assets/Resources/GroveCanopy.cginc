@@ -53,6 +53,15 @@ half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;
     float u=d.x-.43*d.y+38*low;
+    if(_GroveRoom.w==9)
+    {
+        // Light through the wicker comes in three close slits, the last
+        // barely open. Pin them to the walls. Let the sun drift outside.
+        float travel=abs(frac((u+.12*d.y)*.011)-.5)*92;
+        half cut=(1-smoothstep(1,13,travel))+.62*(1-smoothstep(1,7,abs(travel-17)));
+        half light=(1-smoothstep(-159,220,d.x));
+        return saturate(.18+.42*light+.51*cut)*(.97-.65*wet);
+    }
     if(_GroveRoom.w==8)
     {
         // Reflected light caught in the timber over the open fronts.
@@ -330,6 +339,15 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half lake=max(cut,split);
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
+        else if(_GroveRoom.w==9)
+        {
+            half east=smoothstep(-112,243,d.x+(fringe-.5)*74);
+            half wheel=1-smoothstep(12,124,abs(reach+12));
+            half hills=1-smoothstep(9,97,abs(reach+337-68*band));
+            half sun=max(wheel,hills)*(.64+.36*breeze);
+            openness=saturate(.42+.46*sun+.18*breeze-.30*cover-.33*cloud-.21*east);
+            shaft=shaft*(1-.74*east)+.40*sun*sun*(1-.81*cloud);
         }
         else if(_GroveRoom.w==8)
         {

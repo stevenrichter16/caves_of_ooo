@@ -14,8 +14,15 @@ namespace CavesOfOoo.Rendering
         internal static int TownMotion(TownStyle style,int i,out float speed)
         {
             speed=2.3f;
-            if(style is TownStyle.Sill or TownStyle.Posy && i==WaterBrazier+1)
+            if(style is TownStyle.Sill or TownStyle.Posy or TownStyle.Slip && i==WaterBrazier+1)
             { speed=6;return 3; }
+            if(style==TownStyle.Slip)
+            {
+                if(i==THob+1){speed=6;return 3;}
+                if(i==EastRoad.Wick || i==EastRoad.Beacon){speed=4;return 3;}
+                if(i>=EastRoad.Glint && i<EastRoad.Glint+32 && (i&3)==0){speed=2.3f;return 4;}
+                return 1;
+            }
             if(style==TownStyle.DrownedLedger)
             {
                 if(i==THob+1 || i==Archive.Fire+1){speed=6;return 3;}

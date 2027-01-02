@@ -1934,7 +1934,12 @@ namespace CavesOfOoo.Rendering
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
-                        var ink=FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
+                        // Slip has a painted cold lens and wick. Keep the
+                        // legacy lamp's .45 tint on the fallback icon only.
+                        var ink=zone.ZoneID==SlipEastLighting.ZoneId &&
+                            flat.Owner?.BlueprintName==SlipEastLighting.Blueprint &&
+                            front!=flat.ForegroundTile && HasTown(zone)
+                            ? Color.white : FlatForegroundTint(zone, x, zoneY, flat, replacedGlyph);
                         if (!ReferenceEquals(elderHere,null))
                         {
                             plants.g = 0;
@@ -1965,7 +1970,11 @@ namespace CavesOfOoo.Rendering
                     // Its new floor needs the same light as the neighboring bed.
                     bool rockBed = _activeRock!=null && ground!=flat.GroundTile;
                     bool recalled = rockBed && flat.Remembered;
-                    var groundColor = !recalled && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
+                    // A lit street throws one feathered pool through the
+                    // shared depth mask. Applying the legacy cell brightness
+                    // too would draw black steps even around an empty lamp.
+                    bool street=zone.ZoneID==SlipEastLighting.ZoneId && ground!=flat.GroundTile && HasTown(zone);
+                    var groundColor = !recalled && !street && _flatStateOwner != null && _flatStateOwner.CurrentZone == zone
                         ? _flatStateOwner.ResolveFlatGroundColor(baseTint, x, zoneY,
                             rockBed || bare || ground is OasisWaterTile || flat.LocalGround || flat.AmbientBackdrop, flat.Remembered)
                         : baseTint;

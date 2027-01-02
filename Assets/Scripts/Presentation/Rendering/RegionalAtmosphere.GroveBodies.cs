@@ -24,6 +24,7 @@ namespace CavesOfOoo.Rendering
                 QuillholdCompositionPlan.ZoneID=>6,
                 TallyCompositionPlan.ZoneID=>7,
                 SumpholdCompositionPlan.ZoneID=>8,
+                SlipEastLighting.ZoneId=>9,
                 GantryCompositionPlan.ZoneID=>1,
                 _=>0
             };

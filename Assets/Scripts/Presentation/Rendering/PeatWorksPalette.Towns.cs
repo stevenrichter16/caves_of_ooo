@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Tally, Quillhold, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry, Sumphold, DrownedLedger }
+    internal enum TownStyle : byte { None, Tally, Quillhold, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry, Sumphold, DrownedLedger, Slip }
 
     internal sealed partial class PeatWorksPalette
     {
@@ -36,6 +36,7 @@ namespace CavesOfOoo.Rendering
                     TownStyle.Tally=>XTallySize,
                     TownStyle.Sumphold=>Shipyard.Size,
                     TownStyle.DrownedLedger=>Archive.Size,
+                    TownStyle.Slip=>EastRoad.Size,
                     _=>StandardPage
                 };
                 int high=size/Columns*H;
@@ -123,6 +124,12 @@ namespace CavesOfOoo.Rendering
         {
             internal void DrawTown(TownStyle style)
             {
+                if(style==TownStyle.Slip)
+                {
+                    DrawTownGoods(style);
+                    DrawSlip();
+                    return;
+                }
                 if(style==TownStyle.DrownedLedger)
                 {
                     DrawTownGoods(style);

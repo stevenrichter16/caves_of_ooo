@@ -131,7 +131,7 @@ namespace CavesOfOoo.Rendering
         // actual beds and marks, never a second source or active terrain.
         private static bool SunkenMarker(Zone zone,Entity entity)
         {
-            if(zone.ZoneID is not (WorldMap.StartingZoneID or "Overworld.5.9.0" or DrownedLedgerCompositionPlan.ZoneID) ||
+            if(zone.ZoneID is not (WorldMap.StartingZoneID or "Overworld.5.9.0" or SlipEastLighting.ZoneId or DrownedLedgerCompositionPlan.ZoneID) ||
                 entity.HasPart<LiquidPoolPart>() || entity.HasPart<CultivatedSoilPart>() ||
                 entity.HasPart<TileStateSourcePart>()) return false;
             if(entity.HasPart<TriggerOnStepPart>())
@@ -145,6 +145,7 @@ namespace CavesOfOoo.Rendering
                     PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
             if(!ash)return false;
             if(zone.ZoneID=="Overworld.5.9.0")return PeatWorksRelief.TownAt(zone)==TownStyle.Posy;
+            if(zone.ZoneID==SlipEastLighting.ZoneId)return PeatWorksRelief.TownAt(zone)==TownStyle.Slip;
             return PeatWorksRelief.TownAt(zone)==TownStyle.DrownedLedger;
         }
 

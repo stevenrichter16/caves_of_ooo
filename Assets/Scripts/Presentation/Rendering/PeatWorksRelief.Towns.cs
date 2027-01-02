@@ -25,6 +25,17 @@ namespace CavesOfOoo.Rendering
                     !LairStacks.HasSavedColumn(ctx,zone.ZoneID)
                     ?(zone.ZoneID==Ledger?TownStyle.DrownedLedger:TownStyle.Sumphold):TownStyle.None;
             }
+            if(zone?.ZoneID==SlipEastLighting.ZoneId)
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
+                var ctx=WorldLocationContext.For(zone);
+                var map=ctx.WorldMap;
+                return ctx.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(16,11)==BiomeType.Spread &&
+                    map.GetPOI(16,11) is { Type:POIType.Village, Name:"Slip", Faction:"Villagers" } place &&
+                    string.IsNullOrEmpty(place.Profile) && !LairStacks.HasSavedColumn(ctx,zone.ZoneID)
+                    ?TownStyle.Slip:TownStyle.None;
+            }
             if(zone?.ZoneID==TineCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
@@ -138,6 +149,7 @@ namespace CavesOfOoo.Rendering
 
         private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
         {
+            TownStyle.Slip=>Art.EastRoad.Ground(x,y),
             TownStyle.DrownedLedger=>town.Bog(x,y),
             TownStyle.Sumphold=>town.YardEarth(x,y),
             TownStyle.Tine=>ShoreBed(zone,x,y),
@@ -151,6 +163,7 @@ namespace CavesOfOoo.Rendering
 
         private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
         {
+            TownStyle.Slip=>SlipFixture(zone,owner,x,y),
             TownStyle.DrownedLedger=>DigFixture(zone,owner,x,y),
             TownStyle.Sumphold=>YardFixture(zone,owner,x,y),
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
@@ -341,6 +354,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
+            if(town.Style==TownStyle.Slip)
+            {
+                PaintSlip(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if(town.Style==TownStyle.DrownedLedger)
             {
                 PaintArchive(zone,x,y,flat,ref ground,ref front,ref detail);

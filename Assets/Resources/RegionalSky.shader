@@ -179,6 +179,14 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                         light*=1.19;
                         shade*=1.12-.20*opening;
                     }
+                    else if(_GroveRoom.w==9)
+                    {
+                        half east=smoothstep(-102,258,p.x-_Air.w-_GroveRoom.x);
+                        ray=lerp(half3(1,.69,.24),ray,max(east,night+.60*wet*(1-night)));
+                        cool=lerp(half3(.013,.012,.029),half3(.019,.038,.05),east);
+                        light*=1.34-.65*east;
+                        shade*=1.06-.19*opening;
+                    }
                     else if(_GroveRoom.w==8)
                     {
                         // Warm exposed timbers, cool damp earth in the lee.
@@ -238,6 +246,15 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 if (_GroveRoom.z == 2) fog *= .34 + .41*wet;
                 half3 vapour = lerp(half3(.28,.45,.43),half3(.068,.20,.29),night);
                 vapour = lerp(vapour,ray,beam*.6);
+
+                if(_GroveRoom.z==6 && _GroveRoom.w==9)
+                {
+                    float2 at=p-_Air.w;
+                    half east=smoothstep(-45,306,at.x-_GroveRoom.x+49*(curl-.5));
+                    half veil=smoothstep(.35,.81,wisp*.71+.29*curl);
+                    fog+=east*veil*(.115+.062*wet+.025*night)*(1-.8*bark);
+                    vapour=lerp(vapour,lerp(half3(.50,.52,.53),half3(.13,.21,.29),night),east);
+                }
 
                 // The moving stem and its reflection share a 3/8 Hz pulse.
                 // Offset the pool towards the roots, keeping its centre clear.
@@ -455,7 +472,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     return linen(float2(q.x,size.y-q.y),step(.035,sampleCell.r));
                 }
                 UNITY_BRANCH
-                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w>=5 && _GroveRoom.w<=8))
+                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w>=5 && _GroveRoom.w<=9))
                 {
                     // Test the unfiltered cell centre first. Edge filtering is
                     // reserved for shadow softness on a disclosed floor.

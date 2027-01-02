@@ -32,6 +32,7 @@ namespace CavesOfOoo.Core
             (TineCompositionPlan.ZoneID, "Tine.SeenTerrain.v1"),
             (CinderholdCompositionPlan.ZoneID, "Cinderhold.SeenTerrain.v1"),
             ("Overworld.5.9.0", "Posy.SeenTerrain.v1"),
+            (SlipEastLighting.ZoneId, "Slip.SeenTerrain.v1"),
             (MarrowstyeCompositionPlan.ZoneID, "Marrowstye.SeenTerrain.v1"),
             (QuillholdCompositionPlan.ZoneID, "Quillhold.SeenTerrain.v1"),
             (TallyCompositionPlan.ZoneID, "Tally.SeenTerrain.v1"),
@@ -180,7 +181,7 @@ namespace CavesOfOoo.Core
                     if ((SeenTerrain)b is not (SeenTerrain.Grass or SeenTerrain.StoneFloor
                         or SeenTerrain.QuayRoad or SeenTerrain.Sandstone)) continue;
                 }
-                else if (zone.ZoneID == "Overworld.5.9.0")
+                else if (zone.ZoneID is "Overworld.5.9.0" or SlipEastLighting.ZoneId)
                 {
                     if ((SeenTerrain)b is not (SeenTerrain.Yard or SeenTerrain.StoneFloor
                         or SeenTerrain.GuestWall or SeenTerrain.Canal)) continue;
