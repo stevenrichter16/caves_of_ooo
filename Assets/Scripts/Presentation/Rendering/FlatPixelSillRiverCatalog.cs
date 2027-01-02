@@ -145,9 +145,7 @@ namespace CavesOfOoo.Rendering
                     PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
             if(!ash)return false;
             if(zone.ZoneID=="Overworld.5.9.0")return PeatWorksRelief.TownAt(zone)==TownStyle.Posy;
-            var ctx=WorldLocationContext.For(zone);
-            return PeatWorksRelief.Supports(zone) && ctx.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
-                !LairStacks.HasSavedColumn(ctx,zone.ZoneID);
+            return PeatWorksRelief.TownAt(zone)==TownStyle.DrownedLedger;
         }
 
         internal static bool VisibleRiver(Zone zone,int x,int y)

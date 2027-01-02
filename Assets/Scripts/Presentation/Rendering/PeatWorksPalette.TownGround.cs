@@ -16,6 +16,14 @@ namespace CavesOfOoo.Rendering
             speed=2.3f;
             if(style is TownStyle.Sill or TownStyle.Posy && i==WaterBrazier+1)
             { speed=6;return 3; }
+            if(style==TownStyle.DrownedLedger)
+            {
+                if(i==THob+1 || i==Archive.Fire+1){speed=6;return 3;}
+                if(i==Archive.Signal){speed=4;return 3;}
+                if(i==Archive.End || i==Archive.End+4){speed=1.85f;return 4;}
+                if(i<Archive.Street && (i&3)==0)return 4;
+                return 1;
+            }
             if(style==TownStyle.Sumphold)
             {
                 if(i==THob+1){speed=6;return 3;}

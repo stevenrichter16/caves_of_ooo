@@ -187,6 +187,7 @@ namespace CavesOfOoo.Rendering
             {
                 wornLanes=null;
                 PrepareDig(WorldLocationContext.For(zone).WorldSeed);
+                if(town?.Style==TownStyle.DrownedLedger)town.Dig=digLayout;
             }
             else if (zone.ZoneID == SumpholdCompositionPlan.ZoneID)
             {

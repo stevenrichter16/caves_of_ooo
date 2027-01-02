@@ -194,9 +194,9 @@ namespace CavesOfOoo.Rendering
 
             // A low stone crown holds the real embers above the water.
             // Broken reflected light below, with no dry pad or plank.
-            void RiverStones(int i)
+            void RiverStones(int i,int first=WaterBrazier)
             {
-                Start(WaterBrazier+i,3457);
+                Start(first+i,3457);
                 Span(2,16,12,0x051825,171);Span(4,18,6,0x051825,152);
                 Rect(2,11,12,4,Granite(0));Rect(3,10,10,6,Ink);
                 for(int k=0;k<3;k++)

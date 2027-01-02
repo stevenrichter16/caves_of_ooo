@@ -187,7 +187,10 @@ namespace CavesOfOoo.Rendering
                 writingLight = CopyLampPositions(current);
             bool archiveRiver=feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
             bool sillFord=townLight && !hasDecks && current.ZoneID==WorldMap.StartingZoneID;
-            bool yardWater=sillFord || house && current.ZoneID==SumpholdCompositionPlan.ZoneID ||
+            var dig=surfaces && !hasDecks ? vegetation.DigAt(current) : null;
+            fenRoom=dig==null?Vector4.zero:new Vector4(dig.Rooms[0].X*W,
+                (dig.Rooms[1].DoorX+.5f)*W,(dig.Rooms[2].DoorX+.5f)*W,dig.Rooms[0].Width*W);
+            bool yardWater=sillFord || dig!=null || house && current.ZoneID==SumpholdCompositionPlan.ZoneID ||
                 townLight && !hasDecks && current.ZoneID is TineCompositionPlan.ZoneID or "Overworld.5.9.0";
             bool tallyHearth=house && current.ZoneID==TallyCompositionPlan.ZoneID;
             if(tallyHearth)writingLight=new Vector4(-128,-128,-128,-128);
@@ -215,6 +218,17 @@ namespace CavesOfOoo.Rendering
                     Exposed(current,current.GetCell(x,y,WalkLevel.Upper),false)) next.r=Raised;
                 // A river can undercut the lower row of a Sill room. Keep
                 // foot contact without opening the roof to rain or sunlight.
+                if(dig!=null && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
+                {
+                    // The fen reserves 255 for water. Low values mark
+                    // disclosed, covered floor and its furniture only.
+                    var room=vegetation.GroveAt(current,key,slot);
+                    if(room is GroveSurface.Building or GroveSurface.Ground)
+                    {
+                        next.r=room==GroveSurface.Building?(byte)12:(byte)6;
+                        any=true;
+                    }
+                }
                 if(sillFord && !open && cell is { IsVisible:true, Explored:true, IsInterior:true } &&
                     vegetation.ShowsWater(current,slot))
                 {

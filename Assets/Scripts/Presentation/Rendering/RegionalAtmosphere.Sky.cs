@@ -18,6 +18,8 @@ namespace CavesOfOoo.Rendering
         bool maskDirty;
         static readonly int Clock = Shader.PropertyToID("_Seconds");
         static readonly int GroveLight = Shader.PropertyToID("_GroveLight");
+        Vector4 fenRoom;
+        static readonly int FenRoom=Shader.PropertyToID("_FenRoom");
         static readonly int FenLight = Shader.PropertyToID("_FenLight");
         static readonly int Wind = Shader.PropertyToID("_Wind");
         Color32[] columnLight;
@@ -315,6 +317,7 @@ namespace CavesOfOoo.Rendering
                 skyMaterial.SetVector(GroveLight, Vector4.zero);
             }
             if (mode != Sky.Fen) skyMaterial.SetVector(FenLight, Vector4.zero);
+            skyMaterial.SetVector(FenRoom,mode==Sky.Fen?fenRoom:Vector4.zero);
             if (lit) strength = 1;
             else skyMaterial.SetVector(Wind, new Vector4(breeze.x, breeze.y, 0, 0));
             mask.filterMode = lit ? FilterMode.Bilinear : FilterMode.Point;

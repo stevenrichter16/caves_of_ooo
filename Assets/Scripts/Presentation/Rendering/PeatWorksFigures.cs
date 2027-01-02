@@ -307,7 +307,7 @@ namespace CavesOfOoo.Rendering
                 || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
                 || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
                 || physics.ParentEntity!=owner) return 0;
-            if(settled && !quay)
+            if(settled && !quay && zone.ZoneID!=DrownedLedgerCompositionPlan.ZoneID)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
                 if(zone.ZoneID==StillleafSaltVault.ZoneId &&

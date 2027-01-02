@@ -7,13 +7,14 @@ namespace CavesOfOoo.Rendering
         const string Ledger=DrownedLedgerCompositionPlan.ZoneID;
         int[] excavation;
         int excavationSeed;
+        DrownedLedgerCompositionPlan digLayout;
 
         // Cache only a trace of past traffic. Never use the construction
         // plan to reconstruct a deck, a visible building or a current route.
         void PrepareDig(int seed)
         {
             if (excavation!=null && seed==excavationSeed) return;
-            var plan=DrownedLedgerCompositionPlan.Create(Ledger,seed);
+            var plan=digLayout=DrownedLedgerCompositionPlan.Create(Ledger,seed);
             excavation??=new int[Zone.Width*Zone.Height];
             for(int y=0;y<Zone.Height;y++)
             for(int x=0;x<Zone.Width;x++)

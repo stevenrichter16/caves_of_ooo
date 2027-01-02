@@ -11,6 +11,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
         _GroveRoof ("Roof silhouette", 2D) = "black" {}
         _GroveDepth ("Canopy, shadow, damp ground and bark", 2D) = "black" {}
         _GroveDrift ("Continuous wind travel", Vector) = (0,0,0,0)
+        _FenRoom ("Reading tent, supply room, bunk room and width", Vector) = (0,0,0,0)
         _FenLight ("Nightfall, setting sun, mist travel XY", Vector) = (0,0,0,0)
         _Wind ("Direction and cloud cover", Vector) = (-1,0,0,0)
         _ArchiveWater ("Salt-Vault waterline", Float) = 0
@@ -28,7 +29,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             #pragma fragment frag
             #include "UnityCG.cginc"
             sampler2D _MainTex, _Grain, _GroveDepth;
-            float4 _GroveDrift, _GroveRoom;
+            float4 _GroveDrift, _GroveRoom, _FenRoom;
             float4 _MainTex_TexelSize, _Air, _Wind, _GroveLight, _FenLight;
             #include "GroveCanopy.cginc"
             float _Seconds, _ArchiveWater;
@@ -394,10 +395,65 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 return half4(tint,saturate(opacity)*lerp(.4,1,edge));
             }
 
+            // One diffuse opening in wet linen over the two felt leaves,
+            // then the narrow high windows of storage and the bunk house.
+            // Pin the shape to room coordinates. It never follows the camera.
+            half4 linen(float2 at, half fixture)
+            {
+                half night=_FenLight.x;
+                half rain=_Wind.z;
+                half amber=4*night*(1-night);
+                half sky = (1-.78*rain)*(1-.84*night);
+                float side=lerp(-.30,.45,_FenLight.y);
+                float2 local=at-float2(_FenRoom.x,72);
+                half light=0,shadow=0,soft=0;
+                if(at.x<_FenRoom.y-112)
+                {
+                    float across=local.x+local.y*side;
+                    float fall=smoothstep(4,42,local.y)*(1-smoothstep(126,161,local.y));
+                    float2 q=(local-float2(150,87))/float2(147,104);
+                    soft=saturate(1-dot(q,q));
+                    float high=abs(across-164);
+                    float cut=1-smoothstep(25,49,high);
+                    float trim=1-smoothstep(4,10,abs(across-223));
+                    half band=lerp(.72,1,field(at*.005,_FenLight.zw*.003));
+                    light=(cut*.205+trim*.10)*fall*band;
+                    shadow=.10+(1-soft)*.30-.16*cut*fall*sky;
+                }
+                else
+                {
+                    bool bunk=at.x>_FenRoom.z-100;
+                    float2 q=at-float2(bunk?_FenRoom.z:_FenRoom.y,bunk?144:132);
+                    float proj=q.x+side*q.y-9;
+                    half slit=1-smoothstep(6,18,abs(abs(proj)-13));
+                    float2 offset=q/float2(104,79);
+                    soft=saturate(1-dot(offset,offset));
+                    light=(.04+.16*slit)*soft;
+                    shadow=.07+.20*(1-soft);
+                }
+                half tint=(light+.055*soft)*sky*(1-.63*fixture);
+                half dark=saturate(shadow+.04*rain)*(1-.38*night)*(1-.72*tint);
+                half moon=soft*night*.070;
+                half3 warm=lerp(half3(1,.84,.55),half3(1,.52,.24),amber);
+                half3 cool=half3(.022,.026,.055);
+                half opacity=tint+dark+moon;
+                return half4((cool*dark+warm*tint+half3(.25,.57,.73)*moon)/max(.001,opacity),opacity);
+            }
+
             half4 frag(Output i):SV_Target
             {
                 float2 cell = (floor(i.uv*_MainTex_TexelSize.zw)+.5)*_MainTex_TexelSize.xy;
                 half4 sampleCell = tex2D(_MainTex,cell);
+                UNITY_BRANCH
+                if(_Air.x==5 && _FenRoom.w>0 && sampleCell.a<.5)
+                {
+                    // Unfiltered exposure first. A covered cell has no air.
+                    // Neither a blank slot nor a pool may receive this light.
+                    clip(min(sampleCell.r-.01,.08-sampleCell.r));
+                    float2 size=_MainTex_TexelSize.zw*float2(16,24);
+                    float2 q=floor(i.uv*size)+.5;
+                    return linen(float2(q.x,size.y-q.y),step(.035,sampleCell.r));
+                }
                 UNITY_BRANCH
                 if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w>=5 && _GroveRoom.w<=8))
                 {

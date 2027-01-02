@@ -160,6 +160,30 @@ namespace CavesOfOoo.Rendering
             return true;
         }
 
+        // During a stride the interpolated head can cross a corner before
+        // its feet. Test the actual badge rectangle against disclosed cells.
+        // Preserve the small fallback where a neighbour or its readout wins.
+        internal bool OpenPin(Zone zone,Entity owner,int x,int y,Vector3 feet,float height,
+            Vector3 half,Vector3 anchor)
+        {
+            if(height<=0 || zone.ZoneID!=DrownedLedgerCompositionPlan.ZoneID ||
+                PeatWorksRelief.TownAt(zone)!=TownStyle.DrownedLedger)return false;
+            float dx=anchor.x-feet.x+.5f,dy=anchor.y-feet.y+height+Pixel;
+            if(Mathf.Abs(dx-.5f)>1+Pixel || Mathf.Abs(dy-height-Pixel)>height+Pixel)return false;
+            int l=Mathf.FloorToInt(dx-half.x),r=Mathf.CeilToInt(dx+half.x);
+            int low=Mathf.FloorToInt(dy/height),high=Mathf.CeilToInt((dy+2*half.y)/height);
+            for(int j=low;j<high;j++)
+            for(int i=l;i<r;i++)
+            {
+                if(i==0 && j==0)
+                {
+                    if(Body(zone,owner)!=zone.GetCell(x,y) || effects?.HasReadoutAt(zone,x,y)==true)return false;
+                }
+                else if(!Free(zone,x+i,y-j,owner))return false;
+            }
+            return true;
+        }
+
         void Place(int index, Sprite pin, Zone zone, Cell cell, Entity owner)
         {
             if (pool.Count <= index)
@@ -188,7 +212,7 @@ namespace CavesOfOoo.Rendering
             if (!walking) anchor = feet;
             if (!CampPin(zone,owner,x,y,feet,height,pin.bounds.extents,ref anchor))
             {
-                if (!walking && Free(zone,x,y-1,owner))
+                if (walking?OpenPin(zone,owner,x,y,feet,height,pin.bounds.extents,anchor):Free(zone,x,y-1,owner))
                     anchor.y += height+pin.bounds.extents.y+Pixel;
                 else
                 {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using CavesOfOoo.Core;
 using CavesOfOoo.Rendering;
 using NUnit.Framework;
@@ -240,6 +241,12 @@ namespace CavesOfOoo.Tests
             zone=manager.GetZone(Ledger);manager.SetActiveZone(zone);Reveal(zone);
             using var paint=new Paint(world,zone);
             paint.Step();
+            // A populated dig uses its own sheet. Shared actors and the
+            // pollards remain on the original Peat Works page.
+            bool Local(UnityEngine.Tilemaps.Tile t)=>t && t.sprite && t.sprite.texture.name=="Town · DrownedLedger";
+            bool DigArt(UnityEngine.Tilemaps.Tile t)=>Local(t) || PeatArt(t);
+            var table=zone.GetEntityCell(zone.GetAllEntities().Single(e=>e.BlueprintName=="ReadingTable"));
+            Assert.True(Local(paint.At(table.X,table.Y)));
             var todo=new HashSet<string>{"RecensionScribe","Scribe","CurationSorter","PreFellingBody","SurveyStake","ReadingTable",
                 "TentWall","SandstoneWall","PeatBank","Duckboard","Well","DeadTree","Reeds","Chair","WatchLantern","Elder","Merchant","Quartermaster","Villager","VillageChild","Innkeeper","SurveyLine","Oven","Campfire"};
             var missing=new SortedSet<string>();
@@ -250,8 +257,8 @@ namespace CavesOfOoo.Tests
                 var name=zone.GetCell(x,y).GetTopVisibleObject()?.BlueprintName;
                 if (name==null) continue;
                 present.Add(name);
-                if (todo.Contains(name) && !PeatArt(paint.At(x,y))) missing.Add(name);
-                if (!PeatArt(paint.GroundAt(x,y))) missing.Add("under "+name);
+                if (todo.Contains(name) && !DigArt(paint.At(x,y))) missing.Add(name);
+                if (!DigArt(paint.GroundAt(x,y))) missing.Add("under "+name);
             }
             TestContext.Out.WriteLine(string.Join(", ",present));
             Assert.Contains("ReadingTable",new List<string>(present));

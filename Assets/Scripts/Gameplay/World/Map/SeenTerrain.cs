@@ -202,8 +202,9 @@ namespace CavesOfOoo.Core
                 }
                 else if (zone.ZoneID is SumpholdCompositionPlan.ZoneID or DrownedLedgerCompositionPlan.ZoneID)
                 {
-                    if (b > (byte)SeenTerrain.Sandstone || b is (byte)SeenTerrain.Mire or (byte)SeenTerrain.Grass
-                        or (byte)SeenTerrain.Track or (byte)SeenTerrain.StoneWall) continue;
+                    bool readingCloth=zone.ZoneID==DrownedLedgerCompositionPlan.ZoneID && b==(byte)SeenTerrain.GuestWall;
+                    if (!readingCloth && (b > (byte)SeenTerrain.Sandstone || b is (byte)SeenTerrain.Mire or (byte)SeenTerrain.Grass
+                        or (byte)SeenTerrain.Track or (byte)SeenTerrain.StoneWall)) continue;
                 }
                 else if (b==(byte)SeenTerrain.PeatShelf)
                 {

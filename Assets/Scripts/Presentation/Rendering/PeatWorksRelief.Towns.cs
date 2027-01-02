@@ -17,12 +17,13 @@ namespace CavesOfOoo.Rendering
         // data from a paint, portrait, remembered cell or spectator.
         internal static TownStyle TownAt(Zone zone)
         {
-            if(zone?.ZoneID==SumpholdCompositionPlan.ZoneID)
+            if(zone?.ZoneID is SumpholdCompositionPlan.ZoneID or Ledger)
             {
                 if(!SupportsSodden(zone))return TownStyle.None;
                 var ctx=WorldLocationContext.For(zone);
                 return ctx.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
-                    !LairStacks.HasSavedColumn(ctx,zone.ZoneID)?TownStyle.Sumphold:TownStyle.None;
+                    !LairStacks.HasSavedColumn(ctx,zone.ZoneID)
+                    ?(zone.ZoneID==Ledger?TownStyle.DrownedLedger:TownStyle.Sumphold):TownStyle.None;
             }
             if(zone?.ZoneID==TineCompositionPlan.ZoneID)
             {
@@ -137,6 +138,7 @@ namespace CavesOfOoo.Rendering
 
         private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
         {
+            TownStyle.DrownedLedger=>town.Bog(x,y),
             TownStyle.Sumphold=>town.YardEarth(x,y),
             TownStyle.Tine=>ShoreBed(zone,x,y),
             TownStyle.Posy=>Art.PosySoil(x,y),
@@ -149,6 +151,7 @@ namespace CavesOfOoo.Rendering
 
         private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
         {
+            TownStyle.DrownedLedger=>DigFixture(zone,owner,x,y),
             TownStyle.Sumphold=>YardFixture(zone,owner,x,y),
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
             TownStyle.Cinderhold=>ShiftProp(zone,owner,x,y),
@@ -259,7 +262,8 @@ namespace CavesOfOoo.Rendering
                     !WorldResourceActions.DisclosedGroundOccupant(item,zone,cell))continue;
                 if(RiverStump(zone,item))return town.Get(Art.TWaterRoot);
                 if(FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(item))
-                    return town.Get(Art.WaterBrazier+(BeatingRelief.LiveCampfire(item)?1:0));
+                    return town.Get((town.Style==TownStyle.DrownedLedger?Art.Archive.Fire:Art.WaterBrazier)+
+                        (BeatingRelief.LiveCampfire(item)?1:0));
             }
             return null;
         }
@@ -337,6 +341,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
+            if(town.Style==TownStyle.DrownedLedger)
+            {
+                PaintArchive(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if(town.Style==TownStyle.Sumphold)
             {
                 PaintShipyard(zone,x,y,flat,ref ground,ref front,ref detail);

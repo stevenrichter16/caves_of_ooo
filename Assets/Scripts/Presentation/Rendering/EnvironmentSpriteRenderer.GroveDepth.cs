@@ -13,6 +13,8 @@ namespace CavesOfOoo.Rendering
             _activeFog!=null && _activeFog==_peatWorks?.Fog && _peatWorks.VillagePage &&
             _activeFog.Tracks(zone);
 
+        internal DrownedLedgerCompositionPlan DigAt(Zone zone) => HasTown(zone)?_peatWorks.ActiveDig:null;
+
         internal bool HasMarket(Zone zone) => zone!=null && zone==foliageZone &&
             _activeFog!=null && _activeFog==_peatWorks?.Fog && _peatWorks.CourtShade!=null &&
             _activeFog.Tracks(zone) && PeatWorksRelief.IsStillcord(zone);

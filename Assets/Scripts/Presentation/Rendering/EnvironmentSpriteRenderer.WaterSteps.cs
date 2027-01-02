@@ -43,7 +43,8 @@ namespace CavesOfOoo.Rendering
             => zone == foliageZone && RenderingEnabled && FlatPixelGreyboxEnabled && WetSlot(slot);
 
         private bool AtVillageFord => foliageZone?.ZoneID is WorldMap.StartingZoneID or
-            TineCompositionPlan.ZoneID or SumpholdCompositionPlan.ZoneID or "Overworld.5.9.0" && HasTown(foliageZone) ||
+            TineCompositionPlan.ZoneID or SumpholdCompositionPlan.ZoneID or DrownedLedgerCompositionPlan.ZoneID
+            or "Overworld.5.9.0" && HasTown(foliageZone) ||
             foliageZone?.ZoneID==StillleafSaltVault.ZoneId && DrawingFlats && BeatingRelief.HasShelters(foliageZone);
 
         internal bool WaitingForWaterStep(Entity walker, Cell cell, AnimatedEntityRenderer actors)
