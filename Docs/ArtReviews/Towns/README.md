@@ -17,7 +17,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [Posy](Posy/README.md) | 5.9 | Existing owners | Verified on feature/posy-polish |
 | [Marrowstye](Marrowstye/README.md) | 12.12 | Existing owners | Verified on feature/marrowstye-polish |
 | [Quillhold](Quillhold/README.md) | 14.9 | Existing owners | Verified on feature/quillhold-polish |
-| Tally | 10.14 | Existing owners | Baseline captured |
+| [Tally](Tally/README.md) | 10.14 | Existing owners | Verified on feature/tally-polish |
 | Wellmeet | 8.16 | Existing owners | Baseline captured |
 | the First Tent | 5.17 | Existing owners | Baseline captured |
 | the Salt-Vault | 15.15 | Existing owners | Baseline captured |
