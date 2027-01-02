@@ -7,6 +7,59 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class BeatingRelief
     {
+        // The raised end of the axle projects away from the main rope.
+        // Let the water read through a five-pixel opening. Keep a dry
+        // well legible independently of the one still giving water.
+        const int Lift=576;
+
+        void RopeWell(bool guest,bool empty)
+        {
+            Foot();
+            for(int i=0;i<8;i++)
+            {
+                int x=i==0 || i==7?3:i==1?1:0;
+                Bar(x,14+i,16-2*x,GoatFelt);
+                if(i==0 || i==7)continue;
+                int a=guest?0xb36235:0xa86148;
+                Bar(x+1,14+i,14-2*x,a);
+                Bar(11,14+i,4-x,0x773728);
+                if(i>=3 && i%3==0)Bar(x+1,14+i,14-2*x,0x592927);
+                else for(int k=3-i/3;k<15;k+=6)
+                {
+                    Dot(k,14+i,0x633333);
+                    Dot(k+1,14+i,0xd18d4e);
+                }
+            }
+            Box(1,10,14,7,GoatFelt);
+            Bar(3,9,9,Ink);Bar(2,10,11,SunCord);
+            Box(2,12,12,4,0x120e1c);
+            Bar(1,11,2,0xf4bc7a);Bar(13,11,2,0x9b643b);
+            Bar(1,16,14,0xffe1a3);Bar(3,17,10,0xe2a050);
+            Dot(8,16,0x9c5339);
+            if(!empty)
+            {
+                Bar(3,13,10,0x174451);Bar(2,14,12,0x207981);
+                Bar(3,15,10,0x2c9096);Bar(4,15,4,0x84d9cf);
+                Dot(9,14,0x6ad4c9);
+            }
+            Box(1,3,3,11,GoatFelt);Box(2,4,1,10,Honey);
+            Box(11,3,3,11,GoatFelt);Box(12,4,1,9,Rawhide);
+            Bar(0,3,14,Ink);Bar(1,2,12,GoatFelt);
+            Bar(1,3,11,guest?0xde7c42:0xc74b26);
+            Bar(0,4,15,0x62301e);Bar(1,5,13,GoatFelt);
+            Box(6,1,3,5,0x703328);
+            for(int j=1;j<6;j+=2)Bar(6,j,3,SunCord);
+            Box(7,6,1,6,GoatFelt);Box(8,6,1,6,0xdca154);
+            Bar(7,12,2,0x97441f);Dot(2,2,Linen);Dot(12,2,Linen);
+            Box(14,1,2,7,GoatFelt);Box(14,2,1,5,0xd6832f);
+            Bar(13,7,3,GoatFelt);Bar(14,7,2,Linen);Bar(13,8,3,Ink);
+            Bar(1,9,3,guest?Aqua:0xe85d34);
+            if(guest)
+            {
+                Bar(2,18,12,Deep);Bar(4,18,3,Aqua);
+            }
+        }
+
         void WellClay(int dx,int dy)
         {
             // Worn pear-shaped well mouth on the road. Small chips of
@@ -40,7 +93,14 @@ namespace CavesOfOoo.Rendering
                 }
                 else
                 {
+                    // Feet pack this plaza into the approaches. Break
+                    // its square south shoulder where it faces bare sand.
+                    int south=v+u/3+(v+64)%4+N(4);
+                    int edge=Math.Max(z-37,south-36);
+                    int weight=Math.Clamp(edge*5+Math.Abs(u+6)/2,0,100);
+                    s=Mix(0xc5915d,0xb57546,weight);
                     if(z<36 && v>0)s=0xad7651;
+                    if(v>38 && Math.Abs(v+2*u-49)<2 && N(21)<13)s=0xd39963;
                     if(N(144)<2)s=0xe4b675;
                 }
                 Dot(x,y,Tone(s,N(11)-5));

@@ -8,6 +8,19 @@ namespace CavesOfOoo.Tests
 {
     public sealed partial class FlatPixelSoddenTravelTests
     {
+        // Tent towns use the regular desert ground and one additional
+        // point-filtered page for the actual site. Verify the page owned
+        // by this renderer, rather than accepting any custom texture.
+        static bool TentArt(Paint p,string address,UnityEngine.Tilemaps.Tile t)
+        {
+            if(!t || !t.sprite)return false;
+            var relief=Read(Read(p.Renderer,"_envSpriteRenderer"),"_beating");
+            string name=address==FirstTentCompositionPlan.ZoneID?"First Tent · the oath":"Wellmeet · woven walls";
+            return t.sprite.texture==(Read(relief,"shelterSheet") as Texture2D) &&
+                t.sprite.texture.name==name && t.sprite.texture.filterMode==FilterMode.Point &&
+                t.sprite.rect.width==16 && t.sprite.rect.height==24;
+        }
+
         [Test] public void GuestScalesUseAllThreePublishedConditionsAndYieldToOtherArt()
         {
             zone=Attach(WellmeetCompositionPlan.ZoneID);
@@ -19,12 +32,12 @@ namespace CavesOfOoo.Tests
             {
                 scale.ColorString=cue;
                 p.Dirty(X,Y);p.Step();
-                Assert.True(DryArt(p.At(X,Y)));
+                Assert.True(TentArt(p,zone.ZoneID,p.At(X,Y)));
                 Assert.True(seen.Add(p.At(X,Y)));
             }
             scale.VisualVariant="custom";
             p.Dirty(X,Y);p.Step();
-            Assert.False(DryArt(p.At(X,Y)));
+            Assert.False(DryArt(p.At(X,Y)) || TentArt(p,zone.ZoneID,p.At(X,Y)));
         }
 
         [Test] public void GuestSheetsAreBuiltOnDemandAndReleasedTogether()
@@ -65,11 +78,11 @@ namespace CavesOfOoo.Tests
             using var p=new Paint(world,zone);
             p.Step();
             var end=p.At(X,Y);
-            Assert.True(DryArt(end));
+            Assert.True(TentArt(p,id,end));
             var east=Add("TentWall",X+1,Y);
             p.Dirty(X+1,Y);p.Step();
             var linked=p.At(X,Y);
-            Assert.True(DryArt(linked));
+            Assert.True(TentArt(p,id,linked));
             Assert.AreNotSame(end,linked);
             zone.GetCell(X+1,Y).IsVisible=false;
             p.Dirty(X+1,Y);p.Step();
@@ -83,7 +96,7 @@ namespace CavesOfOoo.Tests
             Assert.True(DryArt(p.GroundAt(X+1,Y)));
             wall.GetPart<RenderPart>().VisualID="different";
             p.Dirty(X,Y);p.Step();
-            Assert.False(DryArt(p.At(X,Y)));
+            Assert.False(DryArt(p.At(X,Y)) || TentArt(p,zone.ZoneID,p.At(X,Y)));
         }
 
         [TestCase(WellmeetCompositionPlan.ZoneID)]
@@ -107,8 +120,8 @@ namespace CavesOfOoo.Tests
                 if(name=="Well")wells++;
                 if(name is "GuestClothPole" or "TentWall" or "Well" or "WellGroundMarker"
                     or "TentRightHost" or "SaltMaster" or "PanScales" or "WellmeetGuestLocker")
-                    if(!DryArt(paint.At(x,y)))missing.Add(name);
-                if(!DryArt(paint.GroundAt(x,y)))missing.Add("under "+name);
+                    if(name=="WellGroundMarker" ? !DryArt(paint.At(x,y)) : !TentArt(paint,id,paint.At(x,y)))missing.Add(name);
+                if(!DryArt(paint.GroundAt(x,y)) && !TentArt(paint,id,paint.GroundAt(x,y)))missing.Add("under "+name);
             }
             Assert.AreEqual(version,zone.EntityVersion);
             Assert.AreEqual(2,wells);

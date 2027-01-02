@@ -254,7 +254,7 @@ namespace CavesOfOoo.Rendering
                 })+mask;
         internal int MemoryFrame(SeenTerrain kind,int x,int y,int mask)
         {
-            if(shelterSheet)
+            if(camp && shelterSheet)
             {
                 int cloth=ShelterGround(kind,x,y,mask);
                 if(cloth>=0)return GuestMemory+cloth;

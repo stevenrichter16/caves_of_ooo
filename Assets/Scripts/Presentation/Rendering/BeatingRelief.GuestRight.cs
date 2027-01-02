@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
     {
         // The fixed ground tint already includes day and night. Stacking
         // the fallback light on it draws a dark square around a remote pan.
-        internal bool IsSaltworksTile(Tile tile) => shelterSheet && tile && tile.sprite &&
+        internal bool IsSaltworksTile(Tile tile) => camp && shelterSheet && tile && tile.sprite &&
             tile.sprite.texture==shelterSheet;
 
         static bool DisclosedPan(Zone z,int x,int y,in FlatPixelGreyboxCell flat) =>
@@ -44,6 +44,28 @@ namespace CavesOfOoo.Rendering
                 color=light;
                 return;
             }
+        }
+
+        // Changing cell ownership starts the step, before the feet arrive.
+        // Keep the real walkable pennant planted on the existing lower layer.
+        // A second prop, a spill or a hidden body retains ordinary priority.
+        internal void PoleBehindTraveler(Zone z,Cell cell,Entity actor,ref Tile tile,ref Color color)
+        {
+            if(!camp || !shelterSheet || cell.Level!=WalkLevel.Ground || !cell.ShowsOccupant(actor) ||
+                z.GetEntityCell(actor)!=cell || cell.GetTopVisibleObject()!=actor ||
+                z.TileState.Get(cell.X,cell.Y) is { IsEmpty:false })return;
+            Entity pole=null;
+            foreach(var e in cell.Occupants)
+            {
+                if(e==actor || !cell.ShowsOccupant(e) || e.HasTag("Terrain"))continue;
+                if(e.BlueprintName!="GuestClothPole" || pole!=null ||
+                    !FlatPixelSharedCampClothCatalog.CanonicalCloth(e) ||
+                    !FlatPixelFallbackCatalog.CurrentOwner(z,cell,e,out _))return;
+                pole=e;
+            }
+            if(pole==null)return;
+            tile=ShelterPiece(firstTent?OathFlag(cell.X,cell.Y):Unfurled);
+            color=light;
         }
 
         Tile ShelterBody(Zone z,int x,int y,in FlatPixelGreyboxCell flat,RenderPart r)
@@ -88,7 +110,10 @@ namespace CavesOfOoo.Rendering
                     if(water!=null && (water.ParentEntity!=q || water.LiquidId!="water"))return null;
                     bool dry=(water?.Volume??well.Stock)==0;
                     if(!FlatPixelWellmeetWellCatalog.HasKnownRole(q))
+                    {
+                        if(firstTent)return ShelterPiece(Lift+(x==40 && y==12?2:0)+(dry?1:0));
                         return ShelterPiece(Fresh+(dry?1:0));
+                    }
                     if(!flat.NativeForeground)return null;
                     k=PeatWorksRelief.Repair(z,q,SettlementSiteDefinitions.MainWellSiteId);
                     return k<0?null:ShelterPiece((dry?UsedBox:SpringBox)+k);

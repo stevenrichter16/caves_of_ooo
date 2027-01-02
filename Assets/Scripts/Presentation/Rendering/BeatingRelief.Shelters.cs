@@ -33,6 +33,9 @@ namespace CavesOfOoo.Rendering
 
         void PrepareShelters(Zone z)
         {
+            // Reuse one town page across an excursion. A change of town
+            // or seed replaces it. An unrelated biome cannot read it.
+            if(!camp)return;
             if(!HasShelters(z))
             {
                 DropShelters();

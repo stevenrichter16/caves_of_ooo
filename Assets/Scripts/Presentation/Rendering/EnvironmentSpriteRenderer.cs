@@ -1787,7 +1787,10 @@ namespace CavesOfOoo.Rendering
                                 bare=true;
                             _beating.GroundLight(x,zoneY,flat,ground,ref detail,ref canopyTint);
                             if (!detail && !flat.Remembered && cell.Objects.Count>=3 && Walker(flat.Owner))
+                            {
                                 _beating.BeddingAtFeet(zone,cell,flat.Owner,ref detail,ref canopyTint);
+                                if(!detail)_beating.PoleBehindTraveler(zone,cell,flat.Owner,ref detail,ref canopyTint);
+                            }
                             if (!detail && !flat.Remembered && ground is BeatingFloorTile &&
                                 (flat.Owner?.BlueprintName=="Sand" || Walker(flat.Owner)) &&
                                 _beating.SandAtFeet(zone,cell,ref detail,ref canopyTint))

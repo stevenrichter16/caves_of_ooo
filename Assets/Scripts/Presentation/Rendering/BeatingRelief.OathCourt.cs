@@ -136,6 +136,10 @@ namespace CavesOfOoo.Rendering
                 TentFloor(room,i,j);
             }
             OutfitWellmeet();
+            for(int i=0;i<4;i++)
+            {
+                AtLoom(Lift+i);RopeWell(i<2,i%2==1);
+            }
         }
 
         // Three lengths joined and repaired at different times. Only the
@@ -146,74 +150,92 @@ namespace CavesOfOoo.Rendering
             for(int y=0;y<H;y++)
             for(int x=0;x<W;x++)
             {
-                int u=dx*16+x-8,v=dy*24+y-12;
+                int u=dx*W+x-8,v=dy*H+y-12;
                 int band=u<-33?-1:u>33?1:0;
-                int a=Math.Abs(u),b=Math.Abs(v+band*3),d=78-a,h=94-b;
-                int field=band<0?0xb26536:band==0?0xc7915d:0xad6039;
+                int a=Math.Abs(u),b=Math.Abs(v),d=78-a,h=94-b;
+                int baseWool=band<0?0x9e512d:band==0?0xd19b61:0x984b30;
                 int tone=0xbe8253;
+                // Sand rolls over the south-west corner. The pads in the
+                // thread are worn perpendicular to the route between wells.
+                int drift=Math.Min((u+76)*2+94-v+(u+81)%7,(u+78)*3+(102-v)/2+2);
+                int line=Math.Abs(v+6-(u+77)/14);
                 if(d<0 || h<0)
                 {
-                    int length=d<0?d:h;
-                    int t=d<0?b:a;
-                    bool end=d<0?h>=0:d>=0;
-                    bool strand=end && t%3!=1 && length>=-3-(t*7+41)%5;
-                    if(length>=-2 && (u>0 || v>0))tone=0x875135;
-                    if(strand)
-                        tone=t%3==0?0xd7a366:0xf8dba5;
-                    else if(end && t%9==2 && length==-3)tone=0x7b4030;
-                    else if(length<-1 && N(12)<4)tone=0xc18755;
-                    Dot(x,y,Tone(tone,N(11)-5));
-                    continue;
-                }
-                int edge=Math.Min(h,d);
-                int warp=94+v+band*3;
-                int seam=Math.Abs(a-33);
-                tone=field;
-                if(d>12 && h>12)
-                {
-                    if(warp%4==0)tone=Tone(tone,-6);
-                    if((u+81)%7==0 && N(4)==0)tone=Tone(tone,7);
-                    if(band!=0)
+                    bool side=d<0;
+                    int t=side?v+110:u+90;
+                    int r=side?-d:-h;
+                    int run=(t*5+t/9*31)%13;
+                    int style=(t/6+t/39*3)%6;
+                    int tufts=style==0?1:style==1?2:style<4?3:4;
+                    if((side?h:d)>0)
                     {
-                        int j=(warp+14)%36;
-                        int z=a-44;
-                        if(z==0 || z==18)tone=0x874633;
-                        if(z==1 || z==17)tone=0xe18e49;
-                        if(j is 3 or 29 && z>2 && z<16)tone=0x89332d;
-                        if(j is >=9 and <22 && z is >=5 and <=13)
-                        {
-                            int s=(j-9)/5;
-                            if(j%5 is 0 or 1)
-                                tone=z>6 && z<12?(s==1?0x45233a:0x812e32):0xeaa459;
-                        }
+                        // Half of the short threads are pressed into the
+                        // sand. No stakes across the two open sides.
+                        int n=tufts+run%3-(side?2:0);
+                        if(side && line<20)n-=3;
+                        if(r<=2 && (u>0 || v>0))tone=0x99532e;
+                        if(r==1)tone=0xae7041;
+                        if(r<=n && (t+run/2)%7>1 && drift>18)
+                            tone=t%3==0 || run<5?0xeac389:0xb07843;
                     }
-                    else if(a>26 && h>17)
-                        tone=a==30?0xe2a85e:a==29?0x9e533e:tone;
-                    if(seam<=1)
-                        tone=seam==0?0x6b3135:warp%5<2?0xf3be78:0x9e5b3c;
-                    if((u is >-62 and <-39 && v is >30 and <44) ||
-                       (u is >42 and <60 && v is >-61 and <-43))
-                        tone=N(9)>2?0xc98253:0xe0955f;
+                    if(N(12)<4)tone=Tone(tone,N(11)-5);
                 }
                 else
                 {
-                    int t=h<d?u+82:warp;
-                    tone=edge switch
+                    int edge=Math.Min(h,d), warp=94+v, seam=Math.Abs(a-33);
+                    if(edge>12)
                     {
-                        0 or 2=>0x5c2632,1=>0xf6cc8a,3 or 11=>0xb05336,
-                        12=>0x662538,_=>0x8b2d2b
-                    };
-                    int rung=(t+2)%24;
-                    if(edge>4 && edge<10 && Math.Max(d,h)>14)
+                        tone=baseWool;
+                        if((warp+band)%4==0)tone=Tone(tone,-7);
+                        if((u+81)%7==0 && N(4)==0)tone=Tone(tone,7);
+                        if(band!=0)
+                        {
+                            int j=(warp+14)%36,z=a-44;
+                            if(z==0 || z==18)tone=0x692731;
+                            if(z==1 || z==17)tone=0xd68149;
+                            if(j is 3 or 29 && z>2 && z<16)tone=0x743134;
+                            int dot=Math.Abs(z-9)+Math.Abs(j-16)/2;
+                            if(dot<=6)
+                                tone=dot>=5?0xc47542:dot>=3?0x6d2831:dot==2?0xd48855:0x3a243a;
+                        }
+                        else if(a>26 && h>17)
+                            tone=a==30?0xe2a85e:a==29?0x9e533e:tone;
+                        if(seam<=1)
+                            tone=seam==0?0x732d2c:warp%5<2?0xe69c58:0x945236;
+                        // Darned over the original design. Preserve enough of
+                        // the buried motif to avoid a bright square of paving.
+                        int i=u<0?u+59:56-u, jx=u<0?v-32:v+59;
+                        if(i>=0 && i<14 && jx>=0 && jx<11 && i+jx>1 && i+jx<22)
+                        {
+                            bool hem=jx==0 || jx==10 || i==0 || i==13;
+                            if(hem)tone=(i+jx)%3==0?0xe2a560:0x6e3629;
+                            else tone=Mix(tone,(i+jx)%4==0?0xae5a31:0x81342a,72);
+                        }
+                    }
+                    else
                     {
-                        if(rung is 2 or 5 or 8)tone=rung==5?0xfae09e:0xd78a4e;
-                        if(rung>13 && rung<20 && edge is >5 and <9)
-                            tone=rung==14 || rung==19?0xd58a44:0x32223a;
+                        int t=h<d?u+82:warp;
+                        tone=edge switch
+                        {
+                            0 or 2=>0x5c2632,1=>0xdf9c60,3 or 11=>0x9e3e2b,
+                            12=>0x662538,_=>0x83202b
+                        };
+                        int rung=(t+2)%24;
+                        if(edge>4 && edge<10 && Math.Max(d,h)>14)
+                        {
+                            if(rung is 2 or 5 or 8)tone=rung==5?0xeebe81:0xd78a4e;
+                            if(rung>13 && rung<20 && edge is >5 and <9)
+                                tone=rung==14 || rung==19?0xd58a44:0x32223a;
+                        }
+                    }
+                    int wear= Math.Max(0,17-line);
+                    if(wear>0)tone=Mix(tone,0xe2aa6b,N(9)+wear*(a>57?3:1));
+                    if(drift<36)
+                    {
+                        if(drift<24 || N(24)>drift-17)tone=drift<23?0xc58855:0xa45334;
+                        if(drift is >=17 and <22)tone=0xedb875;
                     }
                 }
-                // A broad, scuffed path at foot level, all on the same cloth.
-                int polished=13-Math.Abs(v+9-(u+80)/11);
-                if(polished>0)tone=Mix(tone,0xe2aa6b,N(11)+polished*2);
                 Dot(x,y,Tone(tone,N(11)-5));
             }
         }
