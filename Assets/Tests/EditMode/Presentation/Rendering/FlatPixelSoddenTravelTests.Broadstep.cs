@@ -105,6 +105,57 @@ namespace CavesOfOoo.Tests
             Assert.False(deck.GetSprite(pos));
         }
 
+        [TestCase(41,19,1,0)]
+        [TestCase(8,11,1,0)]
+        [TestCase(33,9,0,-1)]
+        [TestCase(62,20,0,-1)]
+        public void BroadstepCameraTravelsOneCellInEachDirectionWithoutTheStairLift(int x,int y,int dx,int dy)
+        {
+            LoadMarket();
+            var player=Add("Player",x,y);
+            using var paint=new Paint(world,zone);
+            var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+            var map=paint.Renderer.GetComponent<Tilemap>();
+            map.layoutGrid.cellSize=new Vector3(1,1.5f,1);
+            var actors=new GameObject("Follow the treads").AddComponent<AnimatedEntityRenderer>();
+            try
+            {
+                actors.Init((_,__,___)=>Color.white,map);
+                actors.SetFlatPixelMode(true);
+                actors.SetZone(zone);
+                env.SetFlatActorObserver(actors.ObserveFlatCell);
+                paint.Step();
+                actors.CompleteFlatCellPass();
+                Assert.True(actors.NearbyBody(zone,player));
+                foreach (int sign in new[]{1,-1})
+                {
+                    Assert.True(MovementSystem.TryMove(player,zone,sign*dx,sign*dy));
+                    Assert.AreEqual(sign==1?WalkLevel.Upper:WalkLevel.Ground,zone.LevelOf(player));
+                    var expected=new Vector3(-dx*sign,dy*sign*1.5f,0);
+                    Assert.Less(Vector3.Distance(expected,actors.CameraOffset(zone,player)),.001f);
+                    float prior=expected.magnitude;
+                    bool between=false;
+                    for(int n=0; n<24; n++)
+                    {
+                        actors.AdvancePresentation(1f/60);
+                        var delta=actors.CameraOffset(zone,player);
+                        Assert.Less(Vector3.Cross(expected,delta).magnitude,.001f);
+                        Assert.GreaterOrEqual(Vector3.Dot(expected,delta),-.001f);
+                        Assert.LessOrEqual(delta.magnitude,prior+.001f);
+                        between|=delta.magnitude>.08f && delta.magnitude<expected.magnitude-.08f;
+                        prior=delta.magnitude;
+                    }
+                    Assert.True(between);
+                    Assert.AreEqual(Vector3.zero,actors.CameraOffset(zone,player));
+                }
+            }
+            finally
+            {
+                env.SetFlatActorObserver(null);
+                Object.DestroyImmediate(actors.gameObject);
+            }
+        }
+
         [Test]
         public void BroadstepEachLightFollowsTheDisclosedUpperLampAndStopsOnRemoval()
         {

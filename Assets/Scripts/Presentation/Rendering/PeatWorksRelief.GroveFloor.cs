@@ -422,9 +422,11 @@ namespace CavesOfOoo.Rendering
                         ? PairedColumn(zone,x,y) ?? PeatWorksPalette.Pillar+form*PeatWorksPalette.PulseFrames
                         : PeatWorksPalette.ColdPillar+form;
                 case "GroveSeep":
-                    if (GroveVillage.For(zone.ZoneID) != null && FloorPrint?.Clearing is { z:3, w:3 }
+                    // The owner and the built settlement choose the spring.
+                    // Changing its canopy or hour must never replace the basin.
+                    if (GroveVillage.Current(zone) != null
                         && FlatPixelGroveVillageCatalog.SpringState(zone.GetCell(x,y),owner) >= 0)
-                        return null; // Already dressed as the spring between roots.
+                        return null; // The village sheet has already dressed it.
                     if(owner.GetPart<LiquidPoolPart>() is not { } source)return null;
                     if (inWater && UseSourceBowl)
                         return source.Volume>0 ? PeatWorksPalette.RisingWater : PeatWorksPalette.StillWater;

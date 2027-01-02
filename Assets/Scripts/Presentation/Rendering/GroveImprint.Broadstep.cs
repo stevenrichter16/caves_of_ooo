@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         {
             GreatFan = default;
             if (shelves != null) System.Array.Clear(shelves,0,shelves.Length);
-            Clearing = new Vector4(648,300,3,3);
+            Clearing = new Vector4(648,300,3,4);
             Canopy = new byte[Zone.Width*Zone.Height];
             RayFilter = .44f;
             for (int x=0;x<Zone.Width;x++)

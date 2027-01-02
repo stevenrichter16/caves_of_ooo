@@ -81,7 +81,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 // An adjacent pose must not erase a highlight.
                 float2 sheet = _MainTex_TexelSize.zw;
                 if ((sheet.x == 64 && (sheet.y == 384 || sheet.y == 96)) ||
-                    (_GroveRoom.w == 3 && _GroveRoom.z == 3 && sheet.x == 512))
+                    (_GroveRoom.w >= 3 && _GroveRoom.z == 3 && sheet.x == 512))
                 {
                     float2 at = floor(frac(i.uv*sheet/float2(16,24))*float2(16,24));
                     float column = across.x < 0 ? 15-at.x : at.x;
@@ -104,7 +104,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 half pigment = smoothstep(.022,.25,value)*(1-smoothstep(.69,.98,value));
                 half3 bounce = rim * (.012+night*.012) * half3(.36,.69,1);
                 bounce += gold*sun*(.063*rim+.095*pigment);
-                if (_GroveRoom.z == 3 && _GroveRoom.w == 3 && local.r > .5/255)
+                if (_GroveRoom.z == 3 && _GroveRoom.w >= 3 && local.r > .5/255)
                 {
                     half3 tint;
                     float2 delta;

@@ -135,7 +135,26 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             + .6*slip)*(1-.84*plate);
         shaft = ((.31 + .36*shaft)*wash*(1-.79*cloud)+.45*slip)*(1-.81*plate);
         roof = half2(plate,slip);
-        if (_GroveRoom.w == 3)
+        if (_GroveRoom.w == 4)
+        {
+            // Broadstep. A long rift in the crown follows the sweep between
+            // two facing banks. Light enters through the gap in unequal fans,
+            // catching a wheel and then the heel of the opposite rake mark.
+            float along=d.x-.36*d.y;
+            float centre=d.y+.375*clamp(d.x,-528,528);
+            half open=1-smoothstep(30,129,abs(centre+24*rake+28*(fringe-.5)));
+            float sweep=along-92*rake+9*(fringe-.5);
+            half first=1-smoothstep(6,137,abs(sweep-88));
+            half pair=1-smoothstep(12,96,abs(sweep+279));
+            half east=1-smoothstep(21,97,abs(sweep-452));
+            half split=smoothstep(.24,.83,slit*.81+band*.19);
+            half beam=(first+.82*pair+.62*east)*(.19+.81*open) *
+                (1-.81*cloud)*(1-.94*plate);
+            openness=saturate(.45*openness+.44*open+.15*slip+beam*(.47+.38*split));
+            shaft=.29*shaft+beam*(.10+.63*split+.67*smoothstep(.64,.89,slit));
+            roof.y=slip*(.36+.48*open);
+        }
+        else if (_GroveRoom.w == 3)
         {
             // A high gap passes over the apron of the theatre. The long
             // walk goes out of that light twice, catching smaller breaks
