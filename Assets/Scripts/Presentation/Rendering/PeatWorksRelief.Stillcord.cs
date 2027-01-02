@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksRelief
     {
-        private static bool IsStillcord(Zone zone)
+        internal static bool IsStillcord(Zone zone)
         {
             if (zone?.ZoneID!=Scene.ZoneID || !FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return false;
             var map=WorldLocationContext.For(zone).WorldMap;
@@ -128,14 +128,12 @@ namespace CavesOfOoo.Rendering
                 if((x,y)==(26,15) && owner.ID=="morrowfast-west-bridge-loading-point"
                     && owner.GetPart<MerchantPickupHandoffPart>()?.ParentEntity==owner) return Art.CourtPost+1;
             }
+            int face=PeatWorksFigures.LocalBody(zone,owner);
+            if(face!=0)return Art.Residents+face-PeatWorksFigures.Watch;
             if(owner.HasTag("Creature") && owner.HasPart<BrainPart>() && PlainForm(owner,"@"))
             {
                 if(owner.BlueprintName=="GleanersPorter" && owner.ID==WestBankProduceCourierPart.CourierId
                     && owner.GetPart<WestBankProduceCourierPart>()?.ParentEntity==owner) return Art.CourtCourier;
-                if(owner.BlueprintName=="MorrowfastNemm" && Scene.FindOwner(zone,"north-guard-west")==owner)
-                    return Art.CourtGuards;
-                if(owner.BlueprintName=="MorrowfastHesta" && Scene.FindOwner(zone,"north-guard-east")==owner)
-                    return Art.CourtGuards+1;
             }
             if(owner.BlueprintName!="MorrowfastSceneProp" || owner.GetPart<MorrowfastPropPart>() is not { } prop
                 || prop.ParentEntity!=owner || string.IsNullOrEmpty(prop.ComponentId))return null;

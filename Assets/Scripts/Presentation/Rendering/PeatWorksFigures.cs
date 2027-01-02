@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = Sorter-Watch+1;
+        internal const int ResidentCount = LastGuest-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -293,6 +293,7 @@ namespace CavesOfOoo.Rendering
 
         internal static int LocalBody(Zone zone, Entity owner)
         {
+            if (zone?.ZoneID==MorrowfastSceneRuntime.ZoneID) return CourtBody(zone,owner);
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
             bool camp=zone?.ZoneID is DrownedLedgerCompositionPlan.ZoneID or PeatWorksRelief.QuietDoor;
@@ -356,7 +357,8 @@ namespace CavesOfOoo.Rendering
                 'm' => 0xabbcc4, 's' => 0xc87e53, 'h' => 0xffca88,
                 'w' => 0xffefc8, 'i' => 0xd4c6a1, 'l' => 0x8e8781,
                 't' => 0x12454e, 'a' => 0x138476, 'c' => 0x5cd3ac,
-                'p' => 0x995784, 'u' => 0x482d53, _ => 0
+                'p' => 0x995784, 'u' => 0x482d53,
+                'L' => 0x617235, 'j' => 0x38492f, 'J' => 0xbed258, _ => 0
             };
             return new Color32((byte)(color>>16),(byte)(color>>8),(byte)color,255);
         }
@@ -371,6 +373,7 @@ namespace CavesOfOoo.Rendering
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
+                >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
                 _=>HouseholdRows(body) };
             for(int row=0;row<rows.Length;row++)
             {
@@ -458,6 +461,7 @@ namespace CavesOfOoo.Rendering
             Build(Herbalist-Watch+1,"JungleHermit");
             Build(Reader-Watch+1,"RecensionScribe");
             Build(Sorter-Watch+1,"CurationSorter");
+            for (int i=0;i<CourtNames.Length;i++) Build(FirstWatcher+i-Watch+1,CourtNames[i]);
         }
 
         private void Build(int row,string name)

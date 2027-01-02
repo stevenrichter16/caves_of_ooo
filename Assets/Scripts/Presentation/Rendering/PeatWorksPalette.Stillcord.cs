@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
             CourtGate=CourtWall+32, CourtPool=CourtGate+10, CourtShop=CourtPool+20,
             CourtKitchen=CourtShop+20, CourtCart=CourtKitchen+20, CourtCrate=CourtCart+8,
             CourtPost=CourtCrate+2, CourtMat=CourtPost+2, CourtShutter=CourtMat+2,
-            CourtGuards=CourtShutter+2, CourtCourier=CourtGuards+2,
+            CourtCourier=CourtShutter+2,
             CourtWake=CourtCourier+1, CourtFlowers=CourtWake+8,
             CourtHerbs=CourtFlowers+6, CourtWork=CourtHerbs+4, CourtBake=CourtWork+4,
             CourtVat=CourtBake+6, CourtRange=CourtVat+2, CourtBed=CourtRange+2,
@@ -54,8 +54,10 @@ namespace CavesOfOoo.Rendering
             private int CordDark => dusk?0x1b4f53:0x196464;
             private int CordRed => dusk?0x96434a:0xb54d39;
             private int CordLight => dusk?0xdf8560:0xf09358;
-            private int Turf => dusk?0x142d32:0x425736;
-            private int Dust => dusk?0x423b3d:0x93734d;
+            private int Turf => dusk?0x13272c:0x37452a;
+            private int CordClay => dusk?0x273039:0x544934;
+            private int CordEarth => dusk?0x1e242e:0x403625;
+            private int Dust => dusk?0x41404a:0x8b6446;
 
             private void DrawStillcord()
             {
@@ -66,23 +68,36 @@ namespace CavesOfOoo.Rendering
                     if(i<6)
                     {
                         Start(CourtFoot+i,6245+i);
-                        StillcordGrass(0);
-                        for(int k=0;k<25;k++)
+                        StillcordGrass(i);
+                        for(int k=0;k<17;k++)
                         {
-                            int x=N(14), y=N(23);
-                            Span(x,y,1+N(5),dusk?0x343638:0x706640);
-                            if(k%4==0) Span(x,y+1,2,Dust);
+                            int x=N(13),y=N(22);
+                            Span(x,y,2+N(4),k%3==0?CordClay:CordEarth);
+                            if(k%4==0)Span(x,y-1,2,Dust);
                         }
+                        if(i!=4) Paver(1+N(3),N(7),7+N(3),4+N(2));
+                        if(i==1||i==4||i==5) Paver(4+N(4),13+N(6),5+N(3),4);
                     }
                     if(i<8)
                     {
                         Start(CourtStone+i,6540+i);
-                        StillcordGrass(0);
-                        for(int row=0;row<3;row++)
+                        StillcordGrass(i);
+                        // Clusters of river stones bedded in the earth.
+                        for(int edge=0;edge<24;edge++)
+                            Span(N(4),edge,11+N(4),N(5)==0?CordClay:CordEarth);
+                        int split=5+N(5);
+                        int h=6+N(4);
+                        Paver(0,0,split,h-1);
+                        Paver(split,0,16-split,h);
+                        int cut=5+N(6);
+                        Paver(cut,h,16-cut,7);
+                        Paver(0,h-1,cut,8);
+                        if(i%3==0)Paver(2,h+7,13,15-h);
+                        else
                         {
-                            int gap=4+N(9);
-                            Paver(-1,row*8,gap,6+N(2));
-                            Paver(gap,row*8,16-gap,6+N(2));
+                            int mid=6+N(4);
+                            Paver(1,h+7,mid-1,16-h);
+                            Paver(mid,h+7,16-mid,16-h);
                         }
                     }
                     for(int v=0;v<2;v++)
@@ -105,268 +120,567 @@ namespace CavesOfOoo.Rendering
                     Start(CourtPost+i,642); StillcordPost(i==1);
                     Start(CourtMat+i,643); StillcordMat(i==1);
                     Start(CourtShutter+i,644); StillcordShutter(i==1);
-                    Start(CourtGuards+i,645); StillcordGuard(i==1);
                 }
                 MarketFittings();
                 Start(CourtCourier,646); PackCarrier();
                 for(int i=0;i<2;i++) for(int k=0;k<4;k++)
                 {
                     Start(CourtWake+i*4+k,850+i);
-                    Rect(0,0,16,24,water[2]);
-                    for(int j=0;j<18;j++) Span(N(15),N(24),1+N(5),water[3]);
-                    int phase=(i+k)%4;
-                    Span(2+phase,8,4,water[4]);
-                    Span(6+phase,10,3,water[phase==1?6:5]);
-                    Span(7-phase,18,4,water[4]);
+                    StillWaterStrip(16+i*16,48,16,24,k);
                 }
             }
 
             private void StillcordGrass(int i)
             {
                 Rect(0,0,16,24,Turf);
-                for(int j=0;j<30;j++)
-                    Span(N(16),N(24),1+N(6),dusk?0x183336:0x475b38);
-                if(i<10) return;
-                int x=3+N(8),y=6+N(16);
-                Span(x-2,y+1,7,g[1]);
-                bladeRoot=y;
-                for(int k=0;k<5;k++)
+                // Keep the foot of a work site still. Only the tips respond to wind.
+                int deep=dusk?0x102128:0x2e3a26, warm=dusk?0x1b3134:0x464e2c;
+                for(int k=0;k<10;k++)
                 {
-                    int dy=1+N(4);
-                    Rect(x-2+k,y-dy+1,1,dy,g[2]);
-                    Dot(x-3+k,y-dy,g[3]);
+                    int x=N(16),y=N(24),c=k%3==1?deep:warm;
+                    Span(x,y,2+N(5),c);
+                    Span(x-2,y+1,2+N(4),c);
                 }
-                if(i==15){Dot(x,y-4,CordLight);Dot(x+2,y-2,CordRed);}
+                if(i<7)return;
+                int u=3+N(9),v=6+N(14);
+                int lit=dusk?0x304743:0x6a6733;
+                Span(u-1,v,5,deep);
+                Span(u-3,v+1,4,deep);
+                Span(u-2,v-1,3,lit);
+                Dot(u-3,v,lit);
+                if(i<10)return;
+                bladeRoot=v;
+                Rect(u,v-2,2,2,g[2]);
+                Dot(u-1,v-3,g[3]);
+                Dot(u+1,v-1,g[3]);
+                Stroke(u,v,u+2,v-3,g[2]);
+                if (i==12 || i==15)
+                {
+                    Span(u+1,v-4,2,g[4]);
+                    Dot(u-1,v-3,i==12?wood[4]:CordRed);
+                    Dot(u-3,v-4,lit);
+                }
                 bladeRoot=-1;
             }
 
             private void Paver(int x,int y,int w,int h)
             {
-                int col=dusk?0x394b50:0x86856b;
-                Rect(x+1,y+1,w-1,h,stone[1]);
-                Rect(x+1,y,w-1,h,col);
-                Span(x+1,y,w-2,dusk?0x536266:0xa5a086);
-                Dot(x+1,y,Turf);
-                Dot(x+w-1,y+h-1,stone[2]);
-                if(N(3)==0) Span(x+2,y+3,2,stone[3]);
+                int baseColor=N(3);
+                int mid=dusk?baseColor==0?0x3d4450:baseColor==1?0x333844:0x383f48
+                    :baseColor==0?0x886f56:baseColor==1?0x695948:0x776552;
+                int lip=dusk?0x505261:0x9b8465;
+                int a=1+N(2),b=1+N(2);
+                for(int j=0;j<h;j++)
+                {
+                    int l=j==0?a:j==h-1?b:0;
+                    int r=j==0?b:j==h-1?a:0;
+                    int count=w-l-r-1;
+                    Span(x+l,y+j,count,j==0?lip:j==h-1?CordClay:mid);
+                }
+                Span(x+1,y+1,a,lip);
+                if(N(5)<2)Span(x+w/2,y+h/2,2,baseColor==0?CordClay:lip);
+                if(N(5)==1)Dot(x,y+h-2,g[2]);
             }
 
-            // Distance to the centre line of the worn cart lane. Both
-            // wheel tracks bend around the same corners without tile caps.
             private void Traction(int mask)
             {
-                for(int y=0;y<24;y++) for(int x=0;x<16;x++)
+                // Scuffs are interrupted where a wheel has ridden over gravel.
+                // The two worn bands follow curves through the right-angle bends.
+                for (int y=0;y<24;y++) for (int x=0;x<16;x++)
                 {
                     int dx=x-8,dy=y-12;
                     int d=dx*dx+dy*dy;
                     if((mask&(dx<0?8:2))!=0) d=Math.Min(d,dy*dy);
                     if((mask&(dy<0?1:4))!=0) d=Math.Min(d,dx*dx);
-                    if(d>56+N(11))continue;
-                    int color=d>=46 ? (dusk?0x303736:0x706741) : Dust;
-                    if (d==16 && N(10)>0) color=dusk?0x2d2c35:0x674d36;
-                    else if(d==9 && N(3)>0) color=dusk?0x534441:0xa78759;
-                    else if(N(14)==0) color=dusk?0x493f41:0x9e7a51;
+                    if(d>50+N(41))continue;
+                    int color=d>42 ? (N(3)==0?Turf:CordClay) : N(6)==0 ? CordClay : Dust;
+                    if (d==16 && N(7)>0) color=dusk?0x282936:0x60452f;
+                    else if(d==9 && N(3)>0) color=dusk?0x50454e:0xa68157;
+                    else if(d<33 && N(10)==0) color=dusk?0x4e4650:0x977951;
                     Dot(x,y,color);
+                }
+                if(N(3)==1)Paver(3+N(6),7+N(6),5,4);
+            }
+
+            // Heavy capped stone. The wall top continues across exposed joins,
+            // an open end has one vertical seam of reflected light.
+            private int Slate(int value) => value switch
+            {
+                0 => dusk?0x101825:0x211d23,
+                1 => dusk?0x1b2330:0x393036,
+                2 => dusk?0x303342:0x56474a,
+                3 => dusk?0x444556:0x766459,
+                4 => dusk?0x585c6c:0x9d876c,
+                5 => dusk?0x787d87:0xc5ad82,
+                _ => dusk?0xaab3b0:0xe4cb91
+            };
+
+            private void Coping(int x,int y,int width,int height,int lit)
+            {
+                Rect(x,y,width-1,height-1,Slate(lit));
+                Span(x+1,y,width-3,Slate(lit+1));
+                Span(x+1,y+1,1+N(2),Slate(lit+1));
+                Span(x+1,y+height-2,width-2,Slate(lit-1));
+                Rect(x+width-2,y+1,1,height-2,Slate(lit-1));
+                Dot(x,y,Slate(1));
+                Dot(x+width-2,y,Slate(1));
+                Dot(x,y+height-2,Slate(1));
+                if(width>5)
+                {
+                    Dot(x+1,y,Slate(lit+2));
+                    if(N(4)==1)Span(x+3,y+2,2,Slate(lit-1));
                 }
             }
 
             private void StillcordWall(int mask,int v)
             {
                 bool n=(mask&1)!=0,e=(mask&2)!=0,s=(mask&4)!=0,w=(mask&8)!=0;
-                int a=w?0:1,b=e?16:15,h=s?24:13;
-                Rect(0,0,16,24,Ink);
-                Rect(a,n?0:1,b-a,h-(n?0:1),stone[2]);
-                for(int y=n?0:1;y<h;y++)
-                {
-                    int shade=(y+v*4)%8;
-                    for(int x=a;x<b;x++) Dot(x,y,stone[shade==0?2:N(8)==0?4:3]);
-                    if(!w) {Dot(a,y,stone[1]);Dot(a+1,y,stone[4]);}
-                    if(!e) Dot(b-1,y,stone[1]);
-                }
-                if(!n)Span(a,1,b-a,stone[5]);
+                int a=w?0:1,b=e?16:15;
+                int width=b-a+(e?0:1);
+                Rect(0,0,16,24,Slate(0));
                 if(!s)
                 {
-                    Rect(a,12,b-a,11,stone[1]);
-                    for(int y=14;y<22;y++) if(y!=18)
-                    {
-                        int joint=(v*5+(y>18?0:8))%16;
-                        for(int x=a;x<b;x++)if(x!=joint)
-                            Dot(x,y,stone[y==14||y==19?3:2]);
-                    }
-                    Span(a,11,b-a,stone[5]);Span(a,12,b-a,CordDark);
-                    if(v==1) {Span(a+2,10,6,g[2]);Rect(a+2,11,2,3,g[1]);Dot(a+3,11,g[4]);}
+                    // Shadow under the projecting course. Stone faces are cooler.
+                    int cut=v==0?6:10;
+                    Coping(a,14,cut-a,5,2);
+                    Coping(cut,14,b-cut,5,2);
+                    Coping(a,19,width,5,2);
+                }
+                if(s)
+                {
+                    int start=n?0:1;
+                    Coping(a,start,width,8-start,v==1?3:4);
+                    Coping(a,8,width,8,3);
+                    Coping(a,16,width,8,v==1?4:3);
+                }
+                else
+                {
+                    int cut=v==0?9:7;
+                    Coping(a,n?0:1,cut-a,n?12:11,4);
+                    Coping(cut,n?0:1,width+a-cut,n?12:11,3);
+                    Span(a+1,11,b-a-2,Slate(2));
+                }
+                if(!w)Rect(a,2,1,s?22:9,Slate(4));
+                if(!e)Rect(b-1,2,1,s?22:9,Slate(1));
+                if(v==1 || !n&&!s&&w!=e)
+                {
+                    int x=v==1?2:8,y=s?7:10;
+                    Span(x,y,7,g[1]);
+                    Span(x+1,y-1,4,g[3]);
+                    Span(x+3,y-2,4,g[2]);
+                    Rect(x+2,y+1,2,2,g[1]);
+                    Dot(x+2,y,g[4]);
+                    Dot(x+5,y-2,g[4]);
+                    Dot(x+2,y+2,g[2]);
+                }
+            }
+
+            private void Binding(int x,int y,int width)
+            {
+                Rect(x,y,width,5,Ink);
+                for(int i=0;i<width-2;i++)
+                {
+                    int rise=i%3;
+                    int col=i<width/2?5:3;
+                    Rect(x+i+1,y+2-(rise/2),1,2,wood[col-1]);
+                    Dot(x+i+1,y+1+rise/2,wood[col]);
                 }
             }
 
             private void StillcordArch()
             {
-                // Two solid feet, an open road and one hanging knot.
-                foreach(int x in new[]{3,67})
+                // The small wrapped bell in the middle is the one the watch can ring.
+                // Only the feet are solid. The centre of the beam hangs above the path.
+                Rect(5,2,70,7,Ink);
+                Rect(6,3,68,4,wood[2]);
+                Span(8,3,62,wood[4]); Span(25,4,29,wood[3]);
+                Span(10,6,35,wood[1]); Span(52,4,14,wood[4]);
+                foreach (int x in new[]{0,64})
                 {
-                    Rect(x-1,3,12,19,Ink); Rect(x+1,3,8,18,wood[2]);
-                    Rect(x+2,4,2,14,wood[4]); Rect(x+5,6,2,12,wood[3]);
-                    Rect(x-2,18,14,6,stone[0]); Rect(x-1,19,12,3,stone[3]);
-                    Span(x-1,18,12,stone[5]);Rect(x+1,11,8,3,CordMint);
-                    Span(x+1,12,8,CordDark);
+                    Rect(x+1,1,14,22,Ink);
+                    Rect(x+2,2,12,19,wood[1]);
+                    Rect(x+4,2,9,17,wood[2]);Rect(x+5,2,4,17,wood[3]);
+                    Rect(x+5,4,2,12,wood[4]);
+                    Binding(x+1,6,14);Binding(x+1,14,14);
+                    Rect(x,18,16,6,Slate(0));
+                    Coping(x+1,19,15,5,3);
+                    Coping(x+1,0,15,6,4);
+                    Span(x+2,8,8,CordMint);Span(x+4,9,4,CordDark);
                 }
-                for(int x=0;x<80;x++)
+                for (int i=-1;i<=1;i++)
                 {
-                    int y=2+Math.Min(4,Math.Abs(40-x)/8);
-                    Rect(x,y,1,8,Ink); Dot(x,y+1,Brass);
-                    Dot(x,y+2,wood[3]); Dot(x,y+3,wood[2]); Dot(x,y+4,CordDark);
-                    Dot(x,y+5,CordMint);
+                    int x=40+14*i,y=i==0?19:14;
+                    Binding(x-3,2,7);
+                    Rect(x-1,7,3,y-4,Ink);
+                    Rect(x,7,1,y-6,wood[4]);
+                    Rect(x-3,y-3,7,8,Ink);
+                    Rect(x-4,y+1,9,5,Ink);
+                    Rect(x-2,y-2,5,5,Bronze);
+                    Rect(x-1,y-2,2,4,Brass);
+                    Span(x-3,y+2,7,Bronze);
+                    Span(x-3,y+3,7,Brass);
+                    Dot(x-1,y+2,wood[6]);Dot(x,y+5,Brass);
+                    if(i!=0)continue;
+                    Rect(x-2,y+5,5,4,Ink);
+                    Rect(x-1,y+5,3,3,CordDark);Span(x-1,y+5,2,CordMint);
+                    Stroke(x-3,y,x+3,y-2,CordDark,2);
+                    Span(x-3,y-1,4,CordMint);
                 }
-                for(int x=15;x<68;x+=7)
+            }
+
+            // The narrow neck of the basin leaves the four corner cells
+            // walkable. Both changing water strips share this coordinate space.
+            private int CisternEdge(int y)
+            {
+                int curve=y<46?46-y:Math.Max(0,y-66);
+                int cellLimit=y<24 || y>=96 ? 16 : 1;
+                return Math.Max(cellLimit,1+curve*curve/54);
+            }
+
+            private void StillWaterStrip(int origin,int row,int width,int height,int phase)
+            {
+                for (int j=0;j<height;j++)
                 {
-                    int y=10+N(4);
-                    Rect(x,y-2,2,6,wood[1]);Rect(x-1,y+2,4,6,Ink);
-                    Rect(x,y+2,2,5,x%2==1?CordRed:CordDark);
-                    Span(x,y+2,2,Brass);Dot(x,y+5,CordMint);
+                    int y=row+j;
+                    int edge=CisternEdge(y)+9;
+                    for(int i=0;i<width;i++)
+                    {
+                        int x=origin+i;
+                        int depth=Math.Min(x-edge,63-x-edge);
+                        if(depth<0) continue;
+                        int k=Math.Min(3,Math.Max(0,Math.Min(depth,y-27))/4);
+                        int reflection=(x+2*y+phase)/6;
+                        if (k>0 && reflection%9==1) k--;
+                        if (k>1 && (x<18 || (x-y/2+13)%14<3)) k--;
+                        int color=water[k];
+                        if(y%7==2 && (x+phase+y/3)%17<6) color=water[Math.Min(k+1,4)];
+                        if(y>=48 && y<72)
+                        {
+                            int ray=(x+y/3+phase+2)%11;
+                            if(y%5==2 && ray<6 && k==3)
+                                color=water[ray<2 ? 5 : 4];
+                            if((y==54+phase || y==61-phase) && x>27+phase && x<35+phase)
+                                color=water[x<30+phase?6:5];
+                            if(y==64+phase && x>=24-phase && x<=27-phase)
+                                color=dusk?water[5]:0x8a925d;
+                        }
+                        Dot(i,j,color);
+                    }
                 }
-                for(int side=-1;side<=1;side+=2)
-                {
-                    Stroke(40,6,40+side*6,12,wood[1],2);
-                    Stroke(40+side*6,12,40,20,Brass,2);
-                    Stroke(40+side*4,18,40+side*4,28,CordRed,2);
-                    Dot(40+side*4,28,Brass);
-                }
-                Rect(38,10,5,6,Brass);Rect(39,11,3,4,CordDark);
-                Rect(39,20,3,8,wood[1]);Span(39,24,3,Brass);
             }
 
             private void StillcordCistern()
             {
-                // Octagonal stone ring and bronze draw gear. Cut corners
-                // match the four missing tiles of the blocking footprint.
-                for(int y=0;y<120;y++)
+                for(int y=12;y<114;y++)
                 {
-                    int edge=y<24 ? 16+Math.Max(0,9-y) :
-                        y<32 ? 32-y : y<87 ? 1 :
-                        y<96 ? y-86 : 16+Math.Max(0,y-110);
+                    int edge=CisternEdge(y>102?102:y);
+                    if(y>103)edge+= (y-103)*(y-103)/15;
+                    if(edge>=32) continue;
+                    Span(edge,y,64-2*edge,Slate(0));
+                    for(int x=edge+1;x<63-edge;x++)
+                    {
+                        int d=Math.Min(x-edge,63-x-edge);
+                        int k=y>100 ? 1 : d==1 ? 4 : d<9 ? 3 : 1;
+                        if(y>=95)
+                        {
+                            if(y==95||y>=112|| (x+4*(y/6))%10==0)k=0;
+                            else k=y%6==0?3:y%6==5?1:2;
+                        }
+                        Dot(x,y,Slate(k));
+                    }
+                }
+                // Worn stones make a broad ring around a dark well of water.
+                for(int y=16;y<103;y++)
+                {
+                    int edge=CisternEdge(y);
+                    for(int side=0;side<2;side++)
+                    {
+                        int x=side==0?edge+1:63-edge-8;
+                        int joint=(y+(side==0?4:2))%11;
+                        int value=(y/11+side)%3==0?4:3;
+                        Span(x,y,8,Slate(joint==0?1:joint==1?5:value));
+                        if(joint>1)
+                        {
+                            Dot(x,y,Slate(side==0 ? 5 : 4));
+                            Dot(x+7,y,Slate(2));
+                            if(joint==10)Span(x,y,8,Slate(2));
+                            if(joint==2)Span(x+1,y,2,Slate(5));
+                        }
+                    }
+                }
+                for(int j=0;j<3;j++)
+                {
+                    Coping(17+10*j,15,10,10,3+(j==0?1:0));
+                    Coping(17+10*j,95,11,10,3+(j==1?1:0));
+                }
+                // Work the broad shoulders at the stair-step in the mask.
+                for(int side=0;side<2;side++)
+                {
+                    int u=side==0?11:43;
+                    Coping(u,24,11,7,3);
+                    Coping(u,90,11,6,3);
+                    for (int t=0;t<4;t++)
+                    {
+                        int v=32+N(55);
+                        int x=side==0 ? CisternEdge(v)+3:58-CisternEdge(v);
+                        Span(x-2,v,6,g[1]);Span(x-2,v-1,3,g[3]);
+                        Dot(x+2,v,g[2]);Dot(x+1,v+1,g[1]);
+                    }
+                }
+                // Spill on the inside of the stone. Keep the live two-cell
+                // wake independent of the still windlass and the separate pail.
+                for(int y=26;y<93;y++)
+                {
+                    int u=CisternEdge(y)+8;
+                    Span(u,y,64-2*u,water[1]);
+                }
+                for(int y=27;y<93;y++)
+                {
+                    int edge=CisternEdge(y)+9;
                     for(int x=edge;x<64-edge;x++)
                     {
                         int d=Math.Min(x-edge,63-edge-x);
-                        int ink=stone[2];
-                        if(y<9)ink=stone[4];
-                        if(y>83)ink=stone[y>114?1:(y/6)%2==0?2:3];
-                        if(d==0||y==0||y==119)ink=Ink;
-                        else if(d==1 || y==1 || y==83)ink=stone[5];
-                        else if((d<9 || y>85) && (y%7==0 || (x+y/7*6)%17==0))ink=stone[1];
-                        else if(N(11)==0) ink=stone[3];
-                        Dot(x,y,ink);
+                        int k=Math.Min(3,Math.Min(d,y-27)/4);
+                        if((x-y/2+13)%14<3 && k>1)k--;
+                        if(y>84) k=Math.Max(1,k-1);
+                        Dot(x,y,water[k]);
                     }
+                    if(y%5==0)Span(edge+N(3),y,2+N(3),water[3]);
+                    if(y%11==7)Span(44-N(6),y,4,y>83 ? water[2]:water[4]);
                 }
-                for(int y=8;y<=94;y++)
+                // Offset winder above the rear rim, a handle on the left.
+                Rect(23,3,7,36,Ink);Rect(24,4,5,33,wood[2]);
+                Rect(24,4,2,31,wood[4]);
+                Rect(35,7,7,29,Ink);Rect(36,8,4,26,wood[2]);
+                Rect(36,8,1,25,wood[3]);
+                Binding(22,28,9);Binding(35,24,8);
+                Rect(17,4,30,7,Ink);Rect(18,5,28,4,wood[3]);
+                Span(18,5,26,wood[5]);Span(26,8,19,wood[2]);
+                for(int x=25;x<37;x+=2)
                 {
-                    int edge=y<24 ? 21 : y<36 ? 36-y+9 : y<78 ? 8 : 8+(y-78)*3/4;
-                    Span(edge-2,y,68-edge*2,stone[5]);Span(edge,y,64-edge*2,stone[1]);
-                    if(y is <13 or >89)continue;
-                    Span(edge+1,y,62-edge*2,CordDark);
-                    Span(edge+2,y,60-edge*2,water[y<19||y>86 ? 1:2]);
-                    if(y%5==1)Span(edge+3+N(8),y,3+N(4),water[4]);
+                    Rect(x,2,2,11,wood[1]);Rect(x,3,1,9,wood[4]);
+                    Rect(x,4,1,4,wood[6]);
                 }
-                for(int x=7;x<=51;x+=44)
+                Rect(18,6,3,10,Ink); Rect(19,7,1,8,Bronze);
+                Span(17,14,5,wood[4]);Span(17,15,6,Ink);
+                Rect(32,12,3,26,Ink);
+                Rect(33,11,1,27,wood[4]);
+                for(int y=15;y<=34;y+=4)Dot(33,y,wood[6]);
+                Rect(28,36,11,11,Ink);Rect(29,37,9,8,wood[2]);
+                Rect(30,38,2,6,wood[4]);Rect(33,39,1,4,wood[3]);
+                Span(29,38,9,wood[5]);Span(29,39,9,Ink);
+                Span(29,44,9,Slate(4));Span(30,43,3,Slate(5));
+                Span(31,47,5,water[4]);
+            }
+
+            // Three weights of dye plus one bleached fold. Violet belongs to
+            // the Second Bowl. The Long Loop mends green cloth with ochre.
+            private int Stitch(bool cook,bool patch,int tone)
+            {
+                if(patch)return tone switch
                 {
-                    Rect(x-1,29,8,23,Ink);Rect(x,29,6,21,wood[2]);
-                    Rect(x+1,30,2,20,wood[4]);Span(x,43,6,Brass);
-                }
-                Rect(4,30,56,6,Ink);Rect(5,31,54,3,wood[3]);Span(7,31,50,wood[5]);
-                for(int x=25;x<=37;x+=2)
+                    0 => dusk?0x53303b:0x795037,
+                    1 => dusk?0x845044:0xb47a45,
+                    2 => dusk?0xb57e62:0xe0a853,
+                    _ => dusk?0xe2ab73:0xffdb8c
+                };
+                if(cook)return tone switch
                 {
-                    Rect(x-1,28,3,11,wood[1]);Rect(x,29,1,9,wood[5]);
-                }
-                Rect(38,34,1,10,Brass);Rect(35,40,7,6,Ink);Rect(36,41,5,4,wood[4]);
-                Span(35,42,7,stone[2]);Span(36,41,5,Brass);
-                Rect(27,95,10,19,stone[0]);Rect(28,95,8,18,CordDark);
-                Span(28,98,8,CordMint); Rect(30,102,4,5,Bronze);Span(30,102,4,Brass);
-                for(int i=0;i<22;i++)
+                    0 => dusk?0x251e3d:0x422338,
+                    1 => dusk?0x543852:0x723453,
+                    2 => dusk?0x885073:0xa85a75,
+                    _ => dusk?0xb0849a:0xd08388
+                };
+                return tone switch
                 {
-                    int x=i%2==0?3+N(9):51+N(9),y=40+N(44);
-                    Span(x,y,3,g[1]);Dot(x+1,y,g[3]);
-                }
+                    0 => dusk?0x11222f:0x193338,
+                    1 => dusk?0x1b4246:0x2a5145,
+                    2 => dusk?0x346565:0x527558,
+                    _ => dusk?0x689487:0x9eaa6e
+                };
             }
 
             private void StillcordCanopy(bool food)
             {
-                int w=food?48:64, hem=food?66:57, table=food?90:76;
-                int cloth=food?CordRed:CordDark,light=food?CordLight:wood[4];
-                // Leave the vendor's standing place and both approaches open.
-                Rect(2,4,w-4,table+13,Ink);
-                Rect(4,7,w-8,table+7,wood[1]);
-                Rect(4,hem,w-8,table-hem,wood[0]);
-                for(int x=0;x<w;x++)
+                int width=food?48:64, hem=food?56:49, table=food?84:74;
+                // Recess the counter. The shopkeeper stands to the open side.
+                for(int y=table-2;y<=table+18;y++)
+                    Span(3+(y-table+2)/6,y,width-8,Slate(0),140);
+                Rect(4,15,width-8,table-8,wood[1]);
+                Rect(6,hem,width-12,table-hem,wood[0]);
+                Rect(8,hem+3,width-16,table-hem-8,Ink);
+                Span(6,table-13,width-12,wood[2]);
+                Span(6,table-12,width-12,wood[1]);
+                for(int x=2;x<width;x+=width-10)
                 {
-                    int fold=x%8;
-                    int lip=hem-(Math.Abs(fold-4)/2);
-                    int a=x%16<8?cloth:light;
-                    if(fold==0)a=food?0x7b3034:0x124344;
-                    int top=2+Math.Abs(x-w/2)/5;
-                    Rect(x,top,1,lip+4-top,Ink);
-                    Rect(x,top+2,1,lip-top,a);
-                    Dot(x,top+1,wood[5]); Dot(x,lip-2,Brass);
-                    Dot(x,lip-5,wood[1]); Dot(x,lip-6,wood[4]);
-                    if(fold==2)Rect(x,top+5,1,lip-top-16,x%16<8?light:wood[5]);
+                    Rect(x,8,6,table+9,Ink);
+                    Rect(x+1,9,4,table+6,wood[2]);
+                    Rect(x+1,9,2,table+6,wood[3]);
+                    Rect(x+1,hem+7,1,table-hem-5,wood[5]);
+                    Binding(x,hem+5,6); Binding(x,table+7,6);
                 }
-                for(int x=2;x<w;x+=w-9)
+                // One roof at full width, with a shallow belly between pegs.
+                // Use broad triangular folds along the weight of each seam.
+                int panels=food?5:6;
+                int Hem(int x) => hem+3-(x-width/2)*(x-width/2)*12/(width*width);
+                for(int x=0;x<width;x++)
                 {
-                    Rect(x,hem,5,table-hem+13,Ink);Rect(x+1,hem,3,table-hem+10,wood[3]);
-                    Rect(x+1,hem+2,1,table-hem+6,wood[5]);Span(x,hem+3,5,Brass);
-                }
-                for(int y=19;y<=hem-12;y+=17)
-                {
-                    Span(0,y,w,wood[1]);Span(0,y+1,w,wood[4]);Dot(4,y,Brass);
-                    Dot(w-4,y,Brass);
-                }
-                Rect(1,table,w-2,15,Ink);Rect(2,table+1,w-4,11,wood[2]);
-                Span(1,table+1,w-2,wood[5]); Span(2,table+5,w-4,wood[1]);
-                for(int x=6;x<w-7;x+=12)
-                {
-                    Rect(x,table-5,10,5,wood[2]);Span(x,table-4,10,wood[5]);
-                    for(int i=0;i<4;i++)
+                    int lip=Hem(x);
+                    int ridge=food?10+Math.Abs(x-31)/5:6+Math.Abs(x-24)/4;
+                    Rect(x,ridge,1,lip+9-ridge,Ink);
+                    for(int y=ridge+2;y<=lip;y++)
                     {
-                        int j=x+2*i,y=table-6-N(3);
-                        Rect(j,y,3,3,food?CordRed:g[3]);Dot(j,y,food?Brass:g[5]);
+                        int scaled=100*panels*x/width + (x-width/2)*(hem-y)/30;
+                        scaled=Math.Max(0,Math.Min(100*panels-1,scaled));
+                        int u=scaled%100,strip=scaled/100;
+                        bool ochre=food?strip==2:strip==1||strip==4;
+                        int light=u<14 ? 3:u>86?1:2;
+                        if((y-ridge<3||y>=lip-5)&&light>0)light--;
+                        if(y>lip-4 && u>65)light=0;
+                        if(u>31 && u<33+(hem-y)/4 && (x+5*strip)%3==1)light=3;
+                        if(N(65)==0 && light>1)light--;
+                        Dot(x,y,Stitch(food,ochre,light));
                     }
+                    Dot(x,ridge+1,wood[5]);
+                    Dot(x,lip,wood[6]);
+                    int s=panels*x*100/width,index=s/100,pleat=Math.Abs(s%100-50)/18;
+                    bool amber=food ? index==2:index==1||index==4;
+                    for(int y=lip+2;y<=lip+6-pleat;y++) Dot(x,y,Stitch(food,amber,s%100>76?0:1));
+                    Dot(x,lip+6-pleat,wood[4]);Dot(x,lip+7-pleat,Ink);
+                    if(pleat>0)Span(x,lip+8,1,Ink,92);
+                }
+                // Salvaged patch with three large thread catches.
+                int px=food?5:33,py=food?22:16;
+                Rect(px-1,py,10,11,Stitch(food,false,0));
+                Rect(px,py-1,9,10,Stitch(food,false,1));
+                Span(px+1,py,7,Stitch(food,false,2));
+                for (int y=py;y<py+10;y+=3)
+                    Span(px-1,y,2,wood[5]);
+                for(int x=2;x<width;x+=width-9)
+                {
+                    Rect(x,5,5,13,Ink);Rect(x+1,6,3,11,wood[2]);
+                    Span(x+1,6,3,wood[5]);Binding(x-1,12,7);
+                }
+                for(int i=0;i<=1;i++)
+                {
+                    int x=i==0?6:width-8;
+                    int bottom=Hem(x)+5;
+                    Rect(x-1,bottom-1,3,7,wood[1]);
+                    Rect(x,bottom,1,4,wood[4]);
+                    Dot(x,bottom+4,Brass);
                 }
                 if(food)
                 {
-                    Rect(7,104,34,11,Ink);Rect(8,105,32,8,wood[2]);
-                    for(int i=0;i<4;i++)Span(10+i*8,107,5,wood[4]);
-                    for(int x=49;x<=58;x+=9)
+                    // The returned tent wing is confined to two side cells.
+                    Rect(48,26,14,43,Ink);Rect(49,27,11,40,wood[2]);
+                    for(int x=50;x<=59;x++)
                     {
-                        Rect(x,26,5,44,Ink);Rect(x+1,27,3,42,wood[3]);
-                        Rect(x+2,30,1,37,wood[5]);Span(x,62,5,Brass);
+                        int y=27+(x-50)/2;
+                        Rect(x,y,1,52-y,Stitch(true,false,x%5==0?1:2));
+                        Dot(x,y,wood[5]);Dot(x,51,wood[5]);
                     }
-                    Rect(48,28,16,8,CordRed);Span(48,29,16,Brass);
+                    Rect(51,53,7,11,wood[0]);Binding(56,62,6);
+                }
+                Rect(1,table-2,width-2,16,Ink);
+                Rect(2,table-1,width-4,13,wood[1]);
+                for(int x=3;x<width-6;x+=7)
+                {
+                    Rect(x,table+4,6,7,wood[2]);Span(x,table+4,5,wood[3]);
+                    Dot(x+1,table+6,wood[4]);
+                }
+                Rect(2,table,width-4,3,wood[3]);Span(3,table,width-7,wood[5]);
+                Span(3,table+12,width-6,wood[3]);
+                if(food)
+                {
+                    Span(4,table+1,12,wood[4]);Span(6,table+1,6,wood[5]);
+                    for(int i=0;i<3;i++)
+                    {
+                        int x=6+12*i;
+                        Rect(x+2,table-6,7,6,Ink);
+                        Rect(x+3,table-3,6,3,Stitch(false,false,1));
+                        Rect(x+1,table-4,10,2,Stitch(false,false,3));
+                        Span(x,table-5,12,Ink);
+                        for(int k=0;k<4;k++)
+                        {
+                            int v=table-6-N(i==1?6:3);
+                            Rect(x+2+2*k,v,2,table-5-v,i==1?CordRed:g[3]);
+                            Dot(x+2+2*k,v,i==1?CordLight:g[5]);
+                        }
+                        Dot(x+3,table-4,wood[6]);
+                    }
+                    // A narrow rest, with ground left free in front.
+                    Rect(8,104,31,10,Ink);
+                    Rect(9,105,29,6,wood[2]);Span(10,105,27,wood[4]);
+                    Span(10,108,27,wood[1]);Span(10,109,19,wood[3]);
+                    Rect(11,111,4,4,Ink);Rect(32,111,4,4,Ink);
                 }
                 else
                 {
-                    Rect(49,96,14,18,Ink);Rect(50,97,12,15,wood[2]);
-                    Rect(51,97,10,11,cloth);Span(51,99,10,Brass);
-                    Rect(54,101,4,4,light);
+                    for(int i=0;i<2;i++)
+                    {
+                        int x=8+i*11,y=table-10-i*3;
+                        Rect(x+2,y-3,6,6,Ink);
+                        Rect(x+3,y-2,4,5,wood[4]);
+                        Rect(x,y+2,10,table-y-1,Ink);
+                        Rect(x+1,y+3,8,table-y-3,wood[2]);
+                        Rect(x+2,y+3,3,table-y-5,wood[3]);
+                        Span(x+1,y+3,7,wood[4]);
+                        Span(x+2,y+5,2,wood[6]);
+                    }
+                    Coil(40,table-6,8);
+                    Rect(50,table-7,6,6,wood[3]);Span(50,table-7,6,Brass);
+                    // The actual customer-facing anchor is south of the table.
+                    Rect(49,96,14,13,Ink);Rect(50,96,12,11,wood[2]);
+                    Rect(51,97,10,8,CordDark);Span(51,104,10,CordMint);
+                    Span(50,96,11,wood[4]);Dot(53,99,Brass);
                 }
+            }
+
+            private void Coil(int x,int y,int r)
+            {
+                for(int j=-r;j<=r;j++) for(int i=-r;i<=r;i++)
+                {
+                    int amount=i*i+j*j*2;
+                    if(amount>r*r)continue;
+                    int band=(int)Math.Sqrt(amount);
+                    Dot(x+i,y+j,band==r||band<2?Ink:wood[Math.Min(5,band%3+(j<=0?3:1))]);
+                }
+                Stroke(x-r+1,y+2,x+r-1,y-2,wood[1],2);
+                Stroke(x-r+1,y+1,x+r-1,y-3,wood[4]);
             }
 
             private void StillcordCart()
             {
-                Rect(20,5,8,22,Ink);Rect(21,6,6,21,wood[3]);Span(21,9,6,Brass);
-                Rect(3,24,26,48,Ink);Rect(5,25,22,43,wood[2]);
-                for(int x=6;x<26;x+=4)Rect(x,25,1,42,wood[4]);
-                for(int x=0;x<32;x+=26)
+                // Offset boards, one open coil and a folded pair of tools.
+                for(int x=17;x<29;x+=6)
                 {
-                    Rect(x,37,6,25,Ink);Rect(x+1,38,4,22,stone[2]);
-                    Rect(x+1,45,3,5,Bronze);
+                    Rect(x-1,7,5,78,Ink);Rect(x,9,3,74,wood[2]);
+                    Rect(x,12,1,70,wood[4]);Binding(x-1,76,5);
                 }
-                Rect(4,48,24,5,wood[1]);Span(4,48,24,wood[5]);
-                for(int x=7;x<22;x+=5)
+                Span(16,85,13,Slate(0),105);
+                Rect(3,24,26,46,Ink);Rect(4,25,23,43,wood[2]);
+                for(int i=0;i<4;i++)
                 {
-                    Rect(x,26,4,36,wood[3]);Rect(x,26,1,36,wood[5]);
-                    Span(x,26,4,wood[6]);Span(x,58,4,wood[1]);
+                    int x=5+i*5,y=27+N(5);
+                    Rect(x,y,5,64-y,wood[1]);
+                    Rect(x,y,4,63-y,wood[3]);Rect(x,y,1,57-y,wood[4]);
+                    Span(x,y,4,wood[6]);Span(x,62,4,wood[2]);
                 }
-                Rect(6,33,19,3,CordDark);Span(6,34,19,CordMint);
-                Rect(6,51,19,3,CordDark);Span(6,52,19,CordMint);
-                Rect(18,67,4,18,Ink);Rect(19,67,2,16,wood[4]);
-                Rect(26,67,4,18,Ink);Rect(27,67,2,16,wood[4]);
+                for(int x=0;x<=26;x+=26)
+                {
+                    Rect(x,39,6,21,Ink);Rect(x+1,40,4,18,wood[1]);
+                    Rect(x+1,40,1,11,wood[4]);Rect(x+2,43,2,6,wood[3]);
+                    Rect(x+1,47,4,4,Slate(3));Span(x+2,48,2,Slate(5));
+                }
+                Coil(14,36,9);
+                Rect(5,48,22,17,Ink);
+                Rect(6,49,20,14,wood[2]);
+                Rect(7,50,18,11,wood[0]);
+                Stroke(9,51,13,60,wood[4],2);
+                Rect(7,51,6,4,Slate(3));Span(7,51,6,Slate(5));
+                Rect(17,51,6,9,CordDark);Rect(18,52,4,6,CordMint);
+                Span(16,55,7,wood[4]);Span(6,61,19,wood[5]);
+                Binding(7,64,18);
             }
 
             private void StillcordPacking()
@@ -459,8 +773,15 @@ namespace CavesOfOoo.Rendering
                     Rect(1,y,30,6,wood[3]);Span(1,y,30,wood[5]);
                     Span(8+N(13),y+4,6,wood[2]);Dot(3,y+2,stone[4]);Dot(28,y+2,stone[4]);
                 }
-                for(int x=4;x<=24;x+=5) {Rect(x,10,3,16,wood[1]);Rect(x+1,9,2,15,wood[6]);}
-                Span(3,14,25,CordDark);Span(3,15,25,CordMint);
+                // Leave a clean working area to the right of the coil.
+                Coil(10,14,8);
+                Stroke(9,19,5,29,wood[1],3);
+                Stroke(10,19,6,29,wood[5]);
+                Stroke(14,28,23,22,wood[1],3);
+                Stroke(14,27,23,21,wood[5]);
+                Rect(21,19,4,7,Ink);Rect(22,20,2,5,Slate(4));
+                Rect(22,6,7,8,Ink);Rect(23,7,5,6,CordDark);
+                Span(23,7,5,CordMint);Span(23,9,5,Ink);Dot(24,10,CordMint);
 
                 Start(CourtBake,924,2,3);
                 Rect(11,0,10,18,Ink);Rect(12,1,8,16,stone[3]);
@@ -473,17 +794,29 @@ namespace CavesOfOoo.Rendering
                     {
                         int k=(y-9)%6;
                         bool gap=k==0 || (x+y/6*6)%12==1;
-                        int c=gap ? wood[1] : k==1 ? wood[5] : y>=44 ? wood[2] : wood[3];
+                        int c=Slate(gap ? 0 : k==1 ? 4 : y>=44 ? 2 : 3);
                         Dot(x,y,c);
                     }
                 }
+                // A cool turf-backed oven. The stone lip shades the
+                // mouth even at noon. The actual stove is a separate owner.
+                for(int x=3;x<29;x++)
+                {
+                    int y=9+(x-16)*(x-16)/13;
+                    Rect(x,y,1,5+N(6),g[1]);Rect(x,y,1,3+N(3),g[2]);
+                    Dot(x,y,g[N(2)+3]);
+                    if(x%7==0)Rect(x,y+5,1,5,g[2]);
+                }
+                Coping(11,1,10,7,3);Coping(8,0,16,4,4);
                 for(int y=30;y<50;y++)
                 {
                     int rim=y<39?(39-y)*(39-y)/12:0;
-                    Span(3+rim,y,26-2*rim,stone[2]); Span(5+rim,y,22-2*rim,stone[4]);
+                    Span(3+rim,y,26-2*rim,Slate(1)); Span(5+rim,y,22-2*rim,Slate(4));
                     if(y>32)Span(7+rim,y,18-2*rim,Ink);
                 }
-                Rect(0,49,32,6,stone[1]);Span(1,49,30,stone[5]);Span(1,50,30,stone[3]);
+                Rect(1,48,30,7,Slate(0));
+                Coping(1,49,16,5,4);Coping(17,49,15,5,4);
+                Span(8,46,16,Slate(1));Span(13,46,9,Slate(2));
                 Rect(2,61,28,8,Ink);
                 for(int x=4;x<28;x+=6)
                 {
@@ -566,38 +899,17 @@ namespace CavesOfOoo.Rendering
                     }
                 }
                 Start(CourtPail,938);
-                Rect(3,6,10,14,Ink);Rect(4,7,8,6,stone[2]);Rect(5,12,6,7,wood[3]);
-                Span(4,12,8,stone[4]);Span(4,17,8,stone[3]);Dot(4,13,Brass);
+                Span(2,21,13,Ink,117);
+                Rect(3,6,10,14,Ink);Rect(4,7,8,6,Slate(3));Rect(4,11,8,8,wood[2]);
+                Rect(5,12,2,7,wood[4]);Rect(9,12,1,6,wood[3]);
+                Span(4,11,8,Slate(4));Span(4,17,8,Slate(3));Dot(5,12,Brass);
+                Span(5,8,6,Ink);Span(7,5,5,wood[6]);Span(6,17,5,Slate(5));
                 Start(CourtCask,939);
                 Rect(0,6,16,13,Ink);Rect(1,7,14,11,wood[2]);Span(1,9,14,wood[4]);
                 Span(1,14,14,wood[3]);Rect(2,7,2,11,stone[3]);Rect(11,7,2,11,stone[3]);
                 Start(CourtChest,940);
                 Rect(0,5,16,16,Ink);Rect(1,6,14,13,wood[2]);Span(1,6,14,wood[5]);Span(1,12,14,Ink);
                 Rect(2,6,2,13,stone[3]);Rect(12,6,2,13,stone[3]);Rect(6,11,4,5,Brass);Dot(7,13,Ink);
-            }
-
-            private void StillcordGuard(bool captain)
-            {
-                int cloth=captain?CordRed:CordDark, trim=captain?Brass:CordMint;
-                Span(2,22,12,Ink,155);
-                Rect(3,16,4,6,Ink);Rect(9,16,4,6,Ink);
-                Rect(3,8,10,10,Ink);Rect(4,9,8,8,cloth);
-                Rect(2,10,12,5,Ink);Rect(3,10,10,3,stone[3]);
-                Span(4,10,8,stone[5]);Span(4,15,8,wood[1]);Dot(8,15,Brass);
-                Stroke(captain?11:4,9,captain?5:10,16,trim,2);
-                Rect(4,2,8,8,Ink);Rect(5,4,6,4,wood[captain?3:4]);
-                Dot(6,6,Ink);Dot(9,6,Ink);Span(4,7,8,cloth);Span(5,8,6,trim);
-                Rect(4,2,8,3,stone[2]);Span(5,2,6,stone[5]);Span(3,4,10,trim);
-                if(captain)
-                {
-                    Rect(7,0,2,4,CordRed);
-                    Rect(0,5,2,17,Ink);Rect(1,6,1,15,wood[4]);Rect(0,2,2,4,stone[5]);
-                }
-                else
-                {
-                    Rect(11,13,5,6,Ink);Rect(12,14,3,4,Bronze);
-                    Span(11,16,5,CordMint);Span(11,18,5,Brass);
-                }
             }
         }
     }

@@ -57,7 +57,13 @@ namespace CavesOfOoo.Rendering
                 new(7,10,13,0xc87e53), new(6,9,5,0xc87e53),
                 new(6,9,5,0xc87e53), new(6,9,4,0xc87e53),
                 new(6,10,8,0xa76543), new(6,9,8,0xb7754e),
-                new(7,10,7,0xb7754e)
+                new(7,10,7,0xb7754e),
+                // Stillcord residents, in CourtRows order. Keep the eye
+                // pairs clear of the cord, spear, quill and hat brim.
+                new(6,9,7,0xc87e53), new(8,11,7,0xc87e53),
+                new(9,12,8,0xc87e53), new(7,10,6,0xc87e53),
+                new(7,10,6,0xc87e53), new(7,10,7,0xc87e53),
+                new(7,10,9,0xc87e53), new(9,12,8,0xc87e53)
             };
             Register(moving?Walking:Relief,moving?0:PeatWorksPalette.Traveler,traveler);
             if(moving) Register(Walking,PeatWorksFigures.StairRow,new Lid(6,9,6,0x221829,1,2));
@@ -75,8 +81,6 @@ namespace CavesOfOoo.Rendering
             if (!moving)
             {
                 // Traveling people, amphibians, side views and field workers.
-                Face(Relief,6,9,6,0x996138,PeatWorksPalette.CourtGuards);
-                Face(Relief,6,9,6,0x855234,PeatWorksPalette.CourtGuards+1);
                 Face(Relief,10,-1,7,0x835733,PeatWorksPalette.CourtCourier);
                 Face(Relief,10,-1,7,0x835733,PeatWorksPalette.YardPorter);
                 Face(Relief,10,-1,10,0x772825,PeatWorksPalette.Snake);

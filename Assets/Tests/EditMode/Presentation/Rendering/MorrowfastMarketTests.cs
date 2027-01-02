@@ -44,6 +44,12 @@ namespace CavesOfOoo.Tests
 
         [TestCase(37,3)]
         [TestCase(42,3)]
+        [TestCase(48,9)]
+        [TestCase(35,13)]
+        [TestCase(32,21)]
+        [TestCase(47,20)]
+        [TestCase(37,14)]
+        [TestCase(38,22)]
         [TestCase(16,14)]
         public void WorkersHaveNewArtButNoPaintedStandIns(int x,int y)
         {
@@ -55,6 +61,51 @@ namespace CavesOfOoo.Tests
             paint.Dirty(x,y);
             paint.Step();
             Assert.False(LocalArt(paint.At(x,y)));
+        }
+
+        [Test] public void MorrowfastPeopleUseEightMovingPosesAndRetireWithTheirOwners()
+        {
+            using var figures=new PeatWorksFigures();
+            var poses=new System.Collections.Generic.HashSet<UnityEngine.Rect>();
+            foreach(string id in MorrowfastContent.ResidentIds)
+            {
+                var worker=MorrowfastSceneRuntime.FindOwner(zone,id);
+                var cell=zone.GetEntityCell(worker);
+                Assert.NotNull(cell,id);
+                int body=PeatWorksFigures.LocalBody(zone,worker);
+                Assert.AreNotEqual(0,body,id);
+                var art=figures.LocalAsset(body);
+                var idle=art.GetFrame(EntityVisualState.Idle,EntityVisualFacing.East,0);
+                Assert.AreNotSame(idle,art.GetFrame(EntityVisualState.Walk,EntityVisualFacing.East,0));
+                Assert.AreNotSame(idle,art.GetFrame(EntityVisualState.Hurt,EntityVisualFacing.East,0));
+                Assert.AreEqual(new UnityEngine.Vector2(16,24),idle.rect.size);
+                Assert.True(poses.Add(idle.rect),id);
+                var r=worker.GetPart<RenderPart>();
+                string previous=r.VisualID;
+                r.VisualID="custom";
+                Assert.AreEqual(0,PeatWorksFigures.LocalBody(zone,worker));
+                r.VisualID=previous;
+                var person=worker.GetPart<MorrowfastResidentPart>();
+                person.ResidentId="unknown";
+                Assert.AreEqual(0,PeatWorksFigures.LocalBody(zone,worker));
+                person.ResidentId=id;
+                Assert.AreEqual(body,PeatWorksFigures.LocalBody(zone,worker));
+                Assert.True(zone.RemoveEntity(worker));
+                Assert.AreEqual(0,PeatWorksFigures.LocalBody(zone,worker));
+            }
+        }
+
+        [Test] public void MorrowfastFootingStopsAtFogWallsAndTheBridge()
+        {
+            var person=MorrowfastSceneRuntime.FindOwner(zone,"north-guard-east");
+            Assert.True(AnimatedEntityRenderer.OnStillcordFloor(zone,42,3,person));
+            var stone=zone.GetCell(42,3);
+            stone.IsVisible=false;
+            Assert.False(AnimatedEntityRenderer.OnStillcordFloor(zone,42,3,person));
+            stone.IsVisible=true;
+            Assert.False(AnimatedEntityRenderer.OnStillcordFloor(zone,37,3,person));
+            Assert.False(AnimatedEntityRenderer.OnStillcordFloor(zone,24,14,person));
+            Assert.False(AnimatedEntityRenderer.OnStillcordFloor(zone,33,13,person));
         }
 
         [Test] public void ArchStaysUpWhenSomeoneWalksThroughAndRetiresWhenHidden()

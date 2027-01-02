@@ -9,7 +9,7 @@ namespace CavesOfOoo.Rendering
         private const float ContactShadowOpacity = .18f;
         private static readonly Vector3 ContactShadowOffset = new Vector3(1f / 16f, 2f / 16f, 0f);
 
-        /// <summary>Contact on disclosed raised terrain, steps, the Sill and forest villages.</summary>
+        /// <summary>Contact on disclosed raised terrain, steps, the Sill and forest villages including Morrowfast.</summary>
         public bool FlatContactShadowEnabled
         {
             get => _flatContactShadowEnabled;
@@ -41,6 +41,22 @@ namespace CavesOfOoo.Rendering
             if (view.Shadow.enabled != show) view.Shadow.enabled = show;
         }
 
+        internal static bool OnStillcordFloor(Zone zone, int x, int y, Entity actor)
+        {
+            if (zone?.ZoneID!=MorrowfastSceneRuntime.ZoneID ||
+                zone.GetCell(x,y) is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground } c ||
+                zone.TileState.Get(x,y) is { IsEmpty:false }) return false;
+            bool dry = false;
+            foreach(var o in c.Occupants)
+            {
+                if(o==actor || o.GetPart<RenderPart>() is not { Visible:true }) continue;
+                if(dry || FlatPixelSettlementGroundCatalog.MorrowfastRole(o) is not
+                    (MorrowfastSceneRuntime.GroundName or MorrowfastSceneRuntime.FloorName)) return false;
+                dry=true;
+            }
+            return dry;
+        }
+
         private bool ShouldShowFlatShadow(EntityView view, Cell validatedCell)
         {
             // Ordinary grounded creatures have no shadow pass. A bounding
@@ -48,7 +64,10 @@ namespace CavesOfOoo.Rendering
             bool bounding = view.IsMoving && view.Stride.Bounds;
             bool player = view.Entity?.BlueprintName == "Player" && view.Entity.HasTag("Player");
             bool fold = GroveVillage.Current(_zone) is { } village && (player || GroveVillage.Home(view.Entity) == village);
-            if (!bounding && !player && !fold && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
+            bool court = _zone?.ZoneID==MorrowfastSceneRuntime.ZoneID &&
+                (player || view.Entity?.HasPart<MorrowfastResidentPart>()==true) &&
+                PeatWorksRelief.IsStillcord(_zone);
+            if (!bounding && !player && !fold && !court && _zone?.UpperLayout == null && !view.ShadowStretched) return false;
             if (!_flatContactShadowEnabled || !view.Flat || view.Dying || !_flatPixelMode
                 || !_presentationVisible || !enabled || _worldTilemap == null || _flatMaterial == null
                 || !view.Root.activeInHierarchy || !view.Body.enabled || !(view.Body.color.a > 0f)) return false;
@@ -75,7 +94,7 @@ namespace CavesOfOoo.Rendering
                 if (!shadow.localScale.Equals(scale)) shadow.localScale = scale;
                 view.ShadowStretched = bounding;
             }
-            if (!fold && ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone))) return false;
+            if (!fold && !court && ((!bounding && !player) || !FlatPixelSillEnvelopeCatalog.IsSupportedZone(_zone))) return false;
             if (validatedCell != null
                 ? validatedCell.X != view.CellX || validatedCell.Y != view.CellY
                 : !TryFlatOwnerAt(view.Entity, view.CellX, view.CellY, false, out _)) return false;
@@ -93,8 +112,9 @@ namespace CavesOfOoo.Rendering
             if (min.x > max.x || min.y > max.y || max.x - min.x > 1 || max.y - min.y > 1) return false;
             for (int y = min.y; y <= max.y; y++)
                 for (int x = min.x; x <= max.x; x++)
-                    if (!(fold
-                        ? FlatPixelGroveVillageCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
+                    if (!(court
+                        ? OnStillcordFloor(_zone,x,Zone.Height-1-y,view.Entity)
+                        : fold ? FlatPixelGroveVillageCatalog.ReceivesContact(_zone, x, Zone.Height - 1 - y, view.Entity)
                         : FlatPixelSillEnvelopeCatalog.CanReceiveContactShadow(_zone, x, Zone.Height - 1 - y, view.Entity))) return false;
             return true;
         }
