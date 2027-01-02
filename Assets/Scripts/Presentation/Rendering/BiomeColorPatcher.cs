@@ -251,9 +251,10 @@ namespace CavesOfOoo.Presentation.Rendering
             bool nativeGantry = currentBiome == BiomeType.Spread
                 && _zoneRendererRef != null && _zoneRendererRef.FlatPixelModeActive
                 && ReferenceEquals(_zoneRendererRef.CurrentZone, CurrentZone)
-                && CurrentZone?.ZoneID == GantryCompositionPlan.ZoneID
+                && (CavesOfOoo.Rendering.PeatWorksRelief.TownAt(CurrentZone) == CavesOfOoo.Rendering.TownStyle.Sill
+                    || CurrentZone?.ZoneID == GantryCompositionPlan.ZoneID
                 && CavesOfOoo.Rendering.FlatPixelSettlementGroundCatalog.IsSupportedZone(CurrentZone)
-                && AreaCompositionScope.IsGantrySite(currentManager.WorldMap.GetPOI(7, 8));
+                && AreaCompositionScope.IsGantrySite(currentManager.WorldMap.GetPOI(7, 8)));
             bool nativeCinderhold = currentBiome == BiomeType.Grovelands
                 && _zoneRendererRef != null && _zoneRendererRef.FlatPixelModeActive
                 && ReferenceEquals(_zoneRendererRef.CurrentZone, CurrentZone)

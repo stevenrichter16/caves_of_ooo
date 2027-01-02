@@ -77,6 +77,7 @@ namespace CavesOfOoo.Rendering
                     if (vegetation.GroveFloor is { Clearing: { z: > 0 } })
                         travel.w=GroveImprint.LowSun(tick);
                 }
+                if(townLight) travel.w=GroveImprint.LowSun(tick);
                 skyMaterial.SetVector(GroveLight, light);
                 skyMaterial.SetVector(GroveDrift, travel);
                 if (region == BiomeType.Grovelands && vegetation && vegetation.TrunkLight is Material bark)
@@ -273,6 +274,7 @@ namespace CavesOfOoo.Rendering
                 BiomeType.Sodden => Sky.Fen,
                 BiomeType.Beating when openDesert => Sky.OpenDesert,
                 BiomeType.Beating when !raining => Sky.Dust,
+                BiomeType.Spread when townLight => Sky.Shafts,
                 BiomeType.Grovelands => Sky.Shafts,
                 BiomeType.Stump when mountain == StumpBand.Summit => Sky.Cloud,
                 BiomeType.Stump when mountain == StumpBand.Foothills => Sky.Mist,

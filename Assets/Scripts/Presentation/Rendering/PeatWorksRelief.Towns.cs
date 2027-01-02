@@ -11,7 +11,6 @@ namespace CavesOfOoo.Rendering
         private Art.TownPage town;
         internal bool VillagePage => town!=null;
         private readonly Texture2D sillWater=Resources.Load<Texture2D>(FlatPixelSillRiverCatalog.ResourcePath);
-        private readonly Texture2D sillWood=Resources.Load<Texture2D>(FlatPixelSillEnvelopeCatalog.ResourcePath);
 
         // A graph loaded without a town, a renamed site or a stale zone
         // retains the original material catalog. Do not construct settlement
@@ -53,20 +52,15 @@ namespace CavesOfOoo.Rendering
         {
             // Use only observable, plain surface water. Hidden liquid,
             // memory, spilled contents and hazards cannot grow a bank.
-            bool Wet(int u,int v)
-            {
-                var c=zone.GetCell(u,v);
-                if(c is not { IsVisible:true, Explored:true } || zone.TileState.Get(u,v) is {IsEmpty:false})
-                    return false;
-                return VisibleSource(zone,u,v,"WaterPuddle") is { } water &&
-                    water.GetPart<LiquidPoolPart>() is { Volume:>0 } pool && pool.ParentEntity==water;
-            }
+            bool Wet(int u,int v) => FlatPixelSillRiverCatalog.VisibleRiver(zone,u,v);
             return (Wet(x,y-1)?1:0)|(Wet(x+1,y)?2:0)|(Wet(x,y+1)?4:0)|(Wet(x-1,y)?8:0);
         }
 
         private int TownTurf(Zone zone,int x,int y)
         {
             int edge=RiverEdges(zone,x,y);
+            if(edge==4 && Art.TownGrain(x/3,y)%4==0 && x is not (40 or 41))
+                return Art.TRush+(Art.TownGrain(x,y)&3);
             return edge==0?Art.SillTurf(x,y):Art.TShore+edge;
         }
 
@@ -75,8 +69,10 @@ namespace CavesOfOoo.Rendering
                 string.IsNullOrEmpty(r.VisualID) && string.IsNullOrEmpty(r.VisualVariant) &&
                 string.IsNullOrEmpty(r.GlyphVariants) && !owner.HasTag("Creature") &&
                 !owner.HasTag("Item") && !owner.HasTag("Player") &&
-                owner.GetPart<PhysicsPart>() is { Takeable:false, InInventory:null, Equipped:null } p &&
-                p.ParentEntity==owner && owner.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 });
+                (owner.GetPart<PhysicsPart>() is { Takeable:false, InInventory:null, Equipped:null } p &&
+                    p.ParentEntity==owner || !owner.HasPart<PhysicsPart>() && owner.HasTag(owner.BlueprintName)
+                    && owner.BlueprintName is "WellGroundMarker" or "OvenGroundMarker" or "LanternGroundMarker")
+                && owner.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 });
 
         private int? Furniture(Entity q,RenderPart r,int x,int y)
         {
@@ -155,7 +151,8 @@ namespace CavesOfOoo.Rendering
                     int side=(x,y) switch { (40,11)=>0,(41,12)=>1,(40,13)=>2,(39,12)=>3,_=>-1 };
                     if(side<0 || !owner.HasTag("WellGroundMarker") || render.RenderString!=".")return null;
                     stage=Repair(zone,owner,well);
-                    if(stage<0)return null;
+                    if(stage<0 || VisibleSource(zone,40,12,"Well") is not { BlueprintName:"Well" } draw ||
+                        Repair(zone,draw,well)!=stage) return null;
                     return Art.TDais+4*stage+side;
                 case "OvenGroundMarker":
                 case "LanternGroundMarker":
@@ -170,13 +167,18 @@ namespace CavesOfOoo.Rendering
                         return Art.THedge+TownJoins(zone,x,y,"Hedge");
                     return null;
                 case "SpreadFieldGate":
-                    return Art.TGate+(owner.GetPart<PhysicsPart>().Solid?0:1);
+                    if(owner.GetPart<DoorPart>() is not { } gate || gate.ParentEntity!=owner || render.RenderString!=(gate.IsClosed?"+":"/")) return null;
+                    int direction=VisibleSource(zone,x,y-1)?.BlueprintName=="Hedge" ||
+                        VisibleSource(zone,x,y+1)?.BlueprintName=="Hedge" ? 2:0;
+                    return Art.TGate+direction+(gate.IsClosed?0:1);
                 case "VineWall":
                 case "StoneWall":
                     int selected=FlatPixelSillEnvelopeCatalog.ForegroundFrame(owner);
                     if(selected<0)return null;
                     int mask=TownJoins(zone,x,y,owner.BlueprintName);
-                    if(selected==8 && y==7 && x is 36 or 43 && (mask&1)!=0) return Art.TWood+mask;
+                    if(selected==8 && y==7 && x is 36 or 43 && mask!=0) return Art.TCarved+(x==43?1:0);
+                    if(selected==8 && y==4 && x is 36 or 43 && (mask&4)!=0) return Art.TPorch+(x==43?3:0);
+                    if(selected!=8 && (mask&10)!=0 && (mask&1)==0)return Art.TReedCap+mask;
                     return (selected==8?Art.TWall:Art.TThatch)+mask+16*(Pattern(x,y)&1);
             }
             return Furniture(owner,render,x,y);
@@ -199,6 +201,12 @@ namespace CavesOfOoo.Rendering
                 seen=SeenTerrain.Canal;
                 ground=town.Get(Art.TownCurrent(x,y,edge));
             }
+            else if(flat.LocalGround && flat.GroundKind==FlatPixelGreyboxGround.Water &&
+                FlatPixelSillRiverCatalog.BankStrip(ground) is int bar && bar>=0)
+            {
+                seen=SeenTerrain.Canal;
+                ground=town.Get(Art.TShoal+bar*4);
+            }
             else if(!flat.LocalGround && !flat.AmbientBackdrop &&
                 FlatPixelSillEnvelopeCatalog.TryGetDisclosedDryFloor(zone,x,y,out var floor))
             {
@@ -206,17 +214,46 @@ namespace CavesOfOoo.Rendering
                 seen=stone?SeenTerrain.StoneFloor:SeenTerrain.Grass;
                 ground=town.Get(stone?Art.TFlag+(Pattern(x,y)&15):TownTurf(zone,x,y));
             }
+            else if(!flat.LocalGround && !flat.AmbientBackdrop &&
+                cell is {IsVisible:true,Explored:true} && zone.TileState.Get(x,y) is not {IsEmpty:false})
+            {
+                // These marks *are* the wearing surface. Keep its footing
+                // underneath a visitor as well as underneath the equipment.
+                foreach(var mark in cell.Occupants)
+                {
+                    if(mark.BlueprintName is not ("WellGroundMarker" or "OvenGroundMarker" or "LanternGroundMarker")
+                        || !mark.HasTag(mark.BlueprintName) || !TownFixture(zone,mark,cell,out _)
+                        || mark.GetProperty("SettlementId")!=zone.ZoneID)continue;
+                    ground=town.Get(Art.SillTurf(x,y));
+                    break;
+                }
+            }
             if(front && owner!=null)
             {
                 int resident=PeatWorksFigures.LocalBody(zone,owner);
                 if(owner.BlueprintName=="Player" && PlainForm(owner,"@")) front=At(Art.Traveler);
                 else if(resident!=0) front=At(Art.Residents+resident-PeatWorksFigures.Watch);
+                else if(owner.BlueprintName=="SillSettlingDeposit" && FlatPixelSillRiverCatalog.BankStrip(front) is int pocket &&
+                    pocket is >=9 and <=11) front=town.Get(Art.TShoal+pocket*4);
                 else if(SillFixture(zone,owner,x,y) is int slot)
                 {
                     front=town.Get(slot);
+                    if(owner.GetPart<PhysicsPart>()?.Solid==true &&
+                        owner.BlueprintName is "StoneWall" or "VineWall" or "Well" or "Oven" or "MarketStall" or "Hedge")
+                        CourtShade[y*Zone.Width+x]=true;
                     if(owner.BlueprintName=="StoneWall") seen=SeenTerrain.StoneWall;
                     if(owner.BlueprintName=="VineWall") seen=SeenTerrain.GuestWall;
                 }
+            }
+            if(y==4 && !front && !detail && x is 37 or 38 or 41 or 42 && seen==SeenTerrain.Grass &&
+                owner?.BlueprintName=="Grass" && zone.TileState.Get(x,y) is not {IsEmpty:false})
+            {
+                int root=x<=38?36:43, part=Math.Abs(x-root);
+                if(VisibleSource(zone,root,4,"StoneWall") is {BlueprintName:"StoneWall"} anchor &&
+                    SillFixture(zone,anchor,root,4)==Art.TPorch+(root==43?3:0) &&
+                    (part==1 || VisibleSource(zone,(root+x)/2,4)?.BlueprintName=="Grass" &&
+                        zone.TileState.Get((root+x)/2,4) is not {IsEmpty:false}))
+                    front=town.Get(Art.TPorch+(root==43?3:0)+part);
             }
             Fog?.Observe(x,y,seen);
         }

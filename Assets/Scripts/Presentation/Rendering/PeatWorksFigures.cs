@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = LastGuest-Watch+1;
+        internal const int ResidentCount = AshImp-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -294,12 +294,12 @@ namespace CavesOfOoo.Rendering
         internal static int LocalBody(Zone zone, Entity owner)
         {
             if (zone?.ZoneID==MorrowfastSceneRuntime.ZoneID) return CourtBody(zone,owner);
+            if (owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")) return 0;
             bool settled=PeatWorksRelief.TownAt(zone)!=TownStyle.None;
             bool quay = zone?.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool herbs=owner?.BlueprintName=="JungleHermit" && !quay && PeatWorksRelief.Supports(zone);
             bool camp=zone?.ZoneID is DrownedLedgerCompositionPlan.ZoneID or PeatWorksRelief.QuietDoor;
             if ((!settled && !quay && !herbs && !camp && !SoddenDistrictPlan.IsSupportedZone(zone?.ZoneID))
-                || owner==null || !owner.HasTag("Creature") || owner.HasTag("Player") || owner.HasTag("Item")
                 || owner.SpatialZone != zone
                 || owner.GetPart<RenderPart>() is not { Visible:true } render
                 || render.ParentEntity != owner || !string.IsNullOrEmpty(render.VisualID)
@@ -311,10 +311,16 @@ namespace CavesOfOoo.Rendering
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
                 if(owner.BlueprintName=="Villager" && render.RenderString=="r" && render.ColorString=="&r")
                     return LocalWrap;
+                if(owner.BlueprintName=="SootGremlin" && render.RenderString=="s" && render.ColorString=="&K")
+                    return AshImp;
                 if(render.RenderString=="@")
                 {
                     switch(owner.BlueprintName)
                     {
+                        case "Weaponsmith" when render.ColorString=="&r": return Smith;
+                        case "Armorer" when render.ColorString=="&w": return Plater;
+                        case "Apothecary" when render.ColorString=="&G": return Herbalist;
+                        case "Provisioner" when render.ColorString=="&Y": return Dealer;
                         case "Warden": return Watch;
                         case "WellKeeper": return Dress;
                         case "Farmer": return Herbalist;
@@ -392,6 +398,7 @@ namespace CavesOfOoo.Rendering
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
+                AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
                 _=>HouseholdRows(body) };
             for(int row=0;row<rows.Length;row++)
@@ -410,7 +417,14 @@ namespace CavesOfOoo.Rendering
                     if(pose==3) dx=row<12?1:row>=18?-1:0;
                     if(pose==4 && row<15) { dx=-1; y+=2; }
                 }
-                if (body>=Watch)
+                if (body==AshImp)
+                {
+                    if (pose==1 && row>=20) dx=row==22?1:0;
+                    if (pose==2 && row<19) y++;
+                    if (pose==3) dx=row<18?2:1;
+                    if (pose==4 && row<18) { dx=-1; y++; }
+                }
+                else if (body>=Watch)
                 {
                     if ((pose==1 || pose==2) && row>=19 && row<23)
                         line=(pose==1 ? WideStep : CloseStep)[row-19];
@@ -423,7 +437,7 @@ namespace CavesOfOoo.Rendering
             bool small=body==Youth || body==YouthCap;
             if (body>=Watch && pose==3)
             {
-                int lift=small?4:0;
+                int lift=body==AshImp?6:small?4:0;
                 for (int x=9;x<16;x++)
                 {
                     Dot(x,11+lift,'#'); Dot(x,14+lift,'#');
@@ -443,7 +457,7 @@ namespace CavesOfOoo.Rendering
             }
             if((body==0 || body>=Watch) && pose==4)
             {
-                int spark=small?8:0;
+                int spark=body==AshImp?6:small?8:0;
                 Dot(10,3+spark,'o');Dot(12,5+spark,'f');Dot(14,4+spark,'r');
             }
         }
@@ -481,6 +495,9 @@ namespace CavesOfOoo.Rendering
             Build(Reader-Watch+1,"RecensionScribe");
             Build(Sorter-Watch+1,"CurationSorter");
             for (int i=0;i<CourtNames.Length;i++) Build(FirstWatcher+i-Watch+1,CourtNames[i]);
+            Build(Smith-Watch+1,"Weaponsmith");
+            Build(Plater-Watch+1,"Armorer");
+            Build(AshImp-Watch+1,"SootGremlin");
         }
 
         private void Build(int row,string name)

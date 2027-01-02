@@ -221,6 +221,20 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
         openness = saturate(.20+.43*joint+.23*leaves+.12*openness-.28*cover-.21*cloud);
         shaft *= (.50+.58*joint)*(.79+.21*leaves);
     }
+    else if (_GroveRoom.z == 6)
+    {
+        // A slow, broken cloud on the river plain. The rabbit runs sit
+        // in the morning light. The court catches the sun by noon.
+        float2 d=map-_GroveRoom.xy;
+        float reach=d.x-.53*d.y+(fringe-.5)*45+99*rake;
+        half pool=1-smoothstep(15,148,abs(reach));
+        half breeze=smoothstep(.32,.65,.54*fringe+.46*crown);
+        half field=1-smoothstep(13,141,abs(reach+260-52*band));
+        half silver=1-smoothstep(12,74,abs(reach-161));
+        half breakLight=max(pool,max(.72*field,.68*silver));
+        openness=saturate(.21+.50*breakLight+.24*breeze-.24*cover-.34*cloud);
+        shaft*=(.16+.92*breakLight)*(.62+.38*breeze);
+    }
     return openness;
 }
 #endif

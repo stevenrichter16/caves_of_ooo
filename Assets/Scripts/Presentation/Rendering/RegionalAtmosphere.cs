@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
         BiomeType region;
         StumpBand mountain;
         DayBand band;
-        bool raining, active, outside;
+        bool raining, active, outside, townLight;
         int window;
         long lastFrame;
         double seconds;
@@ -107,7 +107,7 @@ namespace CavesOfOoo.Rendering
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
-            if (sky && sky.enabled && (openDesert || region is BiomeType.Grovelands or BiomeType.Sodden))
+            if (sky && sky.enabled && (townLight || openDesert || region is BiomeType.Grovelands or BiomeType.Sodden))
                 SetSkyLight(tick);
 
             if (sky && sky.enabled) skyMaterial.SetFloat(Clock, (float)seconds);
@@ -155,7 +155,8 @@ namespace CavesOfOoo.Rendering
             sources.Clear();
             openDesert=region==BiomeType.Beating && vegetation && vegetation.DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
-            bool grove = region == BiomeType.Grovelands;
+            townLight = region == BiomeType.Spread && vegetation && vegetation.HasTown(current);
+            bool grove = townLight || region == BiomeType.Grovelands;
             if (grove)
             {
                 ClearColumnLight();

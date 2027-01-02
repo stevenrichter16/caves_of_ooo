@@ -55,10 +55,10 @@ namespace CavesOfOoo.Rendering
 
         // Each horizontal run is drawn in a single 48 px coordinate space before
         // slicing. The water curls round low clay and pebbles, with no cliff face.
-        void DrawBanks()
+        const int poses=4, strips=9, width=48*poses, height=24*strips;
+        internal static Color32[] BankPixels()
         {
-            const int poses=4, strips=9, width=48*poses, height=24*strips;
-            const int waterColor=0x0c4344, ripple=0x197260, wash=0x388872, foam=0x91ce99;
+            const int waterColor=0x093947, ripple=0x14525a, wash=0x32716b, foam=0x91ce99;
             const int dark=0x62332b, iron=0xa44927, terra=0xd2763e, ochre=0xf1ab55, sun=0xffda86;
             var pixels=new Color32[width*height];
             int start=0;
@@ -88,7 +88,8 @@ namespace CavesOfOoo.Rendering
                     for (int k=0;k<3;k++)
                     {
                         int left=16*k;
-                        for (int y=0;y<24;y++) Bar(left,y,16,0x344639);
+                        for (int y=0;y<24;y++) Bar(left,y,16,0x405525);
+                        Bar(left+1,7,8,0x364924);Bar(left+11,18,3,0x4e6029);
                         Bar(left+2,8,12,0x253b2a);
                         for(int y=9;y<=16;y++)
                         {
@@ -162,7 +163,10 @@ namespace CavesOfOoo.Rendering
                     }
                     continue;
                 }
-                Bar(0,0,48,0x294935);
+                // Keep a dark through-line behind the clay, even when only
+                // the centre of this three-cell bar is visible.
+                for(int y=0;y<6;y++)Bar(0,y,48,0x082f38);
+                Bar(7+f,15,9,0x105158);Bar(31+f,20,8,0x105158);
                 bool wet=phase==0 || phase>=4;
                 for(int x=2;x<46;x++)
                 {
@@ -283,6 +287,19 @@ namespace CavesOfOoo.Rendering
                 Bar(18+wave,18,4,0x0b564c);Dot(21+wave,18,ripple);
                 Bar(37+wave,10,3,ripple);Dot(38+wave,10,wash);
             }
+            return pixels;
+        }
+
+        internal static int BankStrip(Tile tile)
+        {
+            if(tile is not SeasonalStandTile || !tile.sprite || tile.sprite.texture.name!="Sill shallows")return -1;
+            var rect=tile.sprite.rect;
+            return 3*((int)rect.y/24)+(int)rect.x/16;
+        }
+
+        void DrawBanks()
+        {
+            var pixels=BankPixels();
             banksSheet=new Texture2D(width,height,TextureFormat.RGBA32,false)
             {
                 name="Sill shallows", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,

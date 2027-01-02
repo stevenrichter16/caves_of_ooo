@@ -14,23 +14,36 @@ namespace CavesOfOoo.Rendering
         internal static int TownMotion(int i,out float speed)
         {
             speed=2.3f;
+            if(i>=TShoal && i<TShoal+108 && (i-TShoal)%4==0) { speed=4;return i==TShoal+44?1:4; }
+            if(i>=TGleam && i<TGleam+24 && (i-TGleam)%4==0) { speed=2.1f;return 4; }
             if(i>=TRun && i<TRiverGrass && (i-TRun)%4==0)return 4;
             if(i>=TDraw && i<TDraw+16 && (i-TDraw)%4==0) { speed=2;return 4; }
             return 1;
         }
 
+        internal static int TownGrain(int x,int y)
+        {
+            unchecked
+            {
+                uint n=(uint)x*0x6a5d39e9u ^ (uint)y*0x098ecbafu;
+                n^=n>>16;
+                n*=0x582be731u;
+                return (int)((n^(n>>16))&31u);
+            }
+        }
+
         internal static int SillTurf(int x,int y)
         {
-            int n=PeatWorksRelief.Pattern(x,y), strip=PeatWorksRelief.Pattern((x+(n&1))/5,(y+1)/4);
+            int n=TownGrain(x,y), strip=TownGrain((x+(n&1))/5,(y+1)/4);
             int a=x-40,b=y-12;
             int d=3*a*a+6*b*b;
-            if(d<24)return TStep+(n&3);
-            if(d<71+n || y>=5 && y<11 && Math.Abs(x-40+(y>7?1:0))<=1)
+            if(d<27 || x>=38 && x<=40 && y>=7 && y<=9)return TStep+(n&3);
+            if(d<59+n || y>=5 && y<11 && Math.Abs(x-40+(y>7?1:0))<=1)
                 return TStep+4+(n&3);
             bool reach=x>=30 && x<39 && y==10 || x>40 && x<49 && (y==11||y==12) ||
                 x>=36 && x<=40 && y==15 || y>13 && y<=18 && x==41 ||
                 y==7 && (x==37||x==42);
-            if(reach && (n&7)!=0 || d<105+n && (n&1)==0)return TStep+8+(n&7);
+            if(reach && (n&7)!=0 || d<82+n && (n&1)==0)return TStep+8+(n&7);
             if((strip&3)==0 && n<20)return TGrass+8+(n&7);
             if((strip&3)==2 && n>5)return TGrass+16+(n&7);
             if(n==4 || n==11 || n==26 || n>27 && (strip&1)==1)return TGrass+24+(strip&7);
@@ -40,8 +53,12 @@ namespace CavesOfOoo.Rendering
         internal static int TownCurrent(int x,int y,int dryEdges)
         {
             if(dryEdges!=0)return TStream+dryEdges;
-            int n=PeatWorksRelief.Pattern(x,y);
-            return TRun+(n&3)*4;
+            // Catch broken ribbons of sky in shallow vertical runs.
+            int u=(x+4+(y-20)/3)%17;
+            int n=TownGrain(x,y);
+            if((u<=1 || u==2 && n<14) && y>=20)
+                return TGleam+4*(2*(y%3)+(u==0?0:1));
+            return n>=16?TStream:TRun+(n%4)*4;
         }
 
         private sealed partial class Painter
@@ -55,7 +72,7 @@ namespace CavesOfOoo.Rendering
                 };
                 return light switch
                 {
-                    0=>0x25331b,1=>0x364924,2=>0x405525,3=>0x4e6029,
+                    0=>0x25331b,1=>0x32472b,2=>0x41552d,3=>0x4c602e,
                     4=>0x60702c,5=>0x8a9033,_=>0xc2b746
                 };
             }
@@ -69,7 +86,7 @@ namespace CavesOfOoo.Rendering
                 };
                 return v switch
                 {
-                    0=>0x473729,1=>0x604832,2=>0x785837,3=>0x936c43,
+                    0=>0x473729,1=>0x604836,2=>0x765638,3=>0x856643,
                     4=>0xb28b54,_=>0xd6ac69
                 };
             }
@@ -90,12 +107,13 @@ namespace CavesOfOoo.Rendering
                     SheepMeadow(i%6);
                     RiverBank(i);
                     Start(TStream+i,5123+i);
-                    River(i,0,0);
+                    River(i,-1,0);
                     Start(TRun+i,8132+i/4);
                     River(0,i/4,i%4);
                     Start(TRiverGrass+i,7514+i);
                     SheepMeadow(i%6);
-                    int u=5+N(7), v=13+N(11);
+                    RiverBank(4);
+                    int u=5+N(7), v=18+N(4);
                     for(int k=0;k<9;k++)
                     {
                         int x=u-5+N(11);
@@ -147,23 +165,25 @@ namespace CavesOfOoo.Rendering
             {
                 // Dirt gathers between broad heel-polished patches in the
                 // centre. Further out it survives only as separate steps.
-                int spots=i<4?37:i<8?21:8;
+                if(i<4)Rect(0,0,16,24,DustRoad(2));
+                int spots=i<4?6:i<8?13:3;
                 for(int n=0;n<spots;n++)
                 {
-                    int x=N(20)-5,y=N(25)-1,w=4+N(8);
-                    int c=DustRoad(i<4?2+N(2):1+N(2));
-                    Span(x,y,w,c);Span(x+1,y+1,w,c);Span(x+3,y+2,w-4,c);
+                    int x=N(19)-4,y=N(25)-1,w=5+N(10);
+                    int c=DustRoad(i<4?3:2+N(2));
+                    Span(x,y,w,c);Span(x+1,y+1,w,c);
+                    Span(x-1,y+2,w-2,c);Span(x+3,y+3,w-5,c);
                 }
-                for(int k=0;k<(i<4?6:i<8?4:2);k++)
+                if(i>=10)return;
+                for(int k=0;k<(i<4?2:1);k++)
                 {
-                    int w=4+N(7), x=N(16-w), y=2+N(18);
-                    int h=i<8?3+N(3):2;
-                    int face=DustRoad(2+N(2));
-                    Span(x+1,y-1,w-2,DustRoad(4));
-                    Rect(x,y,w,h-1,face);
-                    Span(x+1,y+h-1,w-2,DustRoad(1));
-                    Span(x+1,y,1+N(3),DustRoad(4));
-                    Dot(x+w-1,y+h-2,DustRoad(2));
+                    int w=6+N(6), x=N(16-w), y=2+N(6)+k*10;
+                    int face=DustRoad(3);
+                    Span(x+1,y-1,w-2,i==0?DustRoad(3):DustRoad(4));
+                    Rect(x,y,w,3,face);
+                    Span(x+1,y+3,w-2,DustRoad(1));
+                    Span(x+1,y+2,w-2,face);
+                    Dot(x+w-1,y+2,DustRoad(2));
                 }
             }
 
@@ -210,10 +230,10 @@ namespace CavesOfOoo.Rendering
             {
                 int deep=dusk?0x0b1a2c:0x082f38;
                 int bed=dusk?0x102535:0x093947;
-                int sky=dusk?0x113343:0x105158;
+                int sky=dusk?0x113343:0x0f494f;
                 int ray=dusk?0x357989:0x458885;
                 Rect(0,0,16,24,bed);
-                for(int n=0;n<10;n++)
+                for(int n=0;n<(mask==0?6:4);n++)
                 {
                     int x=N(21)-5,y=N(24);
                     int length=2+N(10);
@@ -232,18 +252,11 @@ namespace CavesOfOoo.Rendering
                     Span(0,8,4,sky);
                 }
                 if((mask&4)!=0){Span(0,23,16,deep);Span(0,22,9,sky);}
-                if(mask!=0)return;
+                if(mask!=0 || kind<0)return;
                 int y0=kind==0?12:kind==1?7:kind==2?15:4;
                 int x0=kind==1?7:2;
                 Span(x0+phase,y0,6,sky);
-                Span(x0+2-phase/2,y0+1,3,ray);
-                if(kind==0)
-                {
-                    int gold=dusk?0x73afbf:0xe7ad59;
-                    Span(5-phase,y0-4,6,ray);Span(7-phase,y0-4,3,gold);
-                    Span(9-phase,y0,2+phase,dusk?0x97c0c5:0xf4d187);
-                    Span(4+phase,y0+3,4,ray);
-                }
+                if(kind!=2)Span(x0+2-phase/2,y0+1,kind==1?2:3,kind==0?ray:sky);
             }
         }
     }

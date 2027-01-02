@@ -9,6 +9,10 @@ namespace CavesOfOoo.Rendering
 
     public partial class EnvironmentSpriteRenderer
     {
+        internal bool HasTown(Zone zone) => zone!=null && zone==foliageZone &&
+            _activeFog!=null && _activeFog==_peatWorks?.Fog && _peatWorks.VillagePage &&
+            _activeFog.Tracks(zone);
+
         internal bool HasMarket(Zone zone) => zone!=null && zone==foliageZone &&
             _activeFog!=null && _activeFog==_peatWorks?.Fog && _peatWorks.CourtShade!=null &&
             _activeFog.Tracks(zone) && PeatWorksRelief.IsStillcord(zone);

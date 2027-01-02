@@ -112,7 +112,12 @@ namespace CavesOfOoo.Rendering
                 DrawTownGround(style);
                 DrawTownWalls(style);
                 DrawTownGoods(style);
-                DrawSill();
+                if(style==TownStyle.Sill)
+                {
+                    DrawSill();
+                    CurrentLight();
+                    SillBoughs();
+                }
             }
         }
     }

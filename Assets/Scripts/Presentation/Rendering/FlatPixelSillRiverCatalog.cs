@@ -67,7 +67,7 @@ namespace CavesOfOoo.Rendering
                 if (owner.BlueprintName == "WaterPuddle")
                 { if (actual != null || !OrdinaryPool(owner)) return false; actual = owner; }
                 else if (substrate(owner)) { }
-                else if (CompetingGround(owner)) return false;
+                else if (CompetingGround(owner) && !SunkenMarker(zone,owner)) return false;
             }
             if (actual == null) return false;
             if (frozen)
@@ -124,6 +124,36 @@ namespace CavesOfOoo.Rendering
             foreach(var owner in cell.Objects)
                 if(owner.GetPart<RiverIcePart>()?.At(cell.ParentZone,cell)==true)return true;
             return false;
+        }
+
+        // A legal village-scatter marker can sit on a puddle at Sill.
+        // It changes neither the bed nor the water content. Still refuse
+        // mixed liquids, hidden owners, ice changes and unrelated terrain.
+        private static bool SunkenMarker(Zone zone,Entity entity)
+            => zone.ZoneID==WorldMap.StartingZoneID &&
+                entity.BlueprintName is "CampfireGroundMarker" or "OvenGroundMarker" or "LanternGroundMarker" &&
+                entity.HasTag(entity.BlueprintName) && entity.GetPart<RenderPart>() is {RenderLayer:0} &&
+                !entity.HasPart<LiquidPoolPart>() && !entity.HasPart<TriggerOnStepPart>() &&
+                !entity.HasPart<CultivatedSoilPart>() && !entity.HasPart<TileStateSourcePart>() &&
+                PeatWorksRelief.TownAt(zone)==TownStyle.Sill;
+
+        internal static bool VisibleRiver(Zone zone,int x,int y)
+        {
+            var c=zone.GetCell(x,y);
+            if(c is not {IsVisible:true,Explored:true} || c.ParentZone!=zone ||
+                !PermanentWater(zone.TileState.Get(x,y))) return false;
+            bool pool=false;
+            foreach (var owner in c.Occupants)
+            {
+                if (!Placed(zone,c,owner) || !VisiblePhysicalOwner(owner)) continue;
+                if (owner.BlueprintName=="WaterPuddle")
+                {
+                    if(pool || !OrdinaryPool(owner))return false;
+                    pool=true;
+                }
+                else if(!OrdinaryGrass(owner) && CompetingGround(owner) && !SunkenMarker(zone,owner)) return false;
+            }
+            return pool;
         }
 
         static bool PermanentWater(ZoneTileState.TileState state)

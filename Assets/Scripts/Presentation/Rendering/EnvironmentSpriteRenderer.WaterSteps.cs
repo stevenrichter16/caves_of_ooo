@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
         struct WaterContact
         {
             internal int Slot;
-            internal float Start, Size;
+            internal float Start, Size, Lead;
             internal Vector2 Feet;
             internal Entity Walker;
             internal AnimatedEntityRenderer Actors;
@@ -44,13 +44,14 @@ namespace CavesOfOoo.Rendering
 
         internal bool WaitingForWaterStep(Entity walker, Cell cell, AnimatedEntityRenderer actors)
         {
-            if (!DrawingOpenFlats || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
+            bool ford=foliageZone?.ZoneID==WorldMap.StartingZoneID && HasTown(foliageZone);
+            if ((!DrawingOpenFlats && !ford) || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
                 || walker.HasTag("Flying") || cell.ParentZone!=foliageZone || foliageZone.GetEntityCell(walker)!=cell)
                 return false;
             int slot=(Zone.Height-1-cell.Y)*Zone.Width+cell.X;
             // FX drain before the destination is repainted. Both the bare wet
             // tile and its occupied version describe the same visible pool.
-            return WetSlot(slot) && BeforePlant(walker,actors,slot);
+            return WetSlot(slot) && BeforePlant(walker,actors,slot,ford ? .038f : 0);
         }
 
         void WaterStep(Entity actor, int source, int destination, int dx, int dy, AnimatedEntityRenderer actors)
@@ -63,6 +64,11 @@ namespace CavesOfOoo.Rendering
             // A planted foot presses just behind the centre. A departing
             // foot pulls a smaller eddy towards the bank as it lifts.
             feet += new Vector2(dx,dy) * (leaving ? 2 : -1);
+            // At the low lip in Sill the toes break the water before the
+            // heel plants. Leave a single ring where the foot entered.
+            bool entry=!leaving && !WetSlot(source) && foliageZone?.ZoneID==WorldMap.StartingZoneID &&
+                HasTown(foliageZone);
+            if(entry) feet+=new Vector2(-4*dx,dy<0?14:dy>0?-2:0);
             if (stepCount == MaxWaterSteps)
             {
                 stepCount--;
@@ -70,7 +76,7 @@ namespace CavesOfOoo.Rendering
             }
             steps[stepCount++] = new WaterContact
             {
-                Slot = slot, Feet = feet, Size = (small ? .72f : 1f) * (leaving ? .68f : 1f),
+                Slot = slot, Feet = feet, Lead = entry ? .038f : 0, Size = (small ? .72f : 1f) * (leaving ? .68f : 1f),
                 Walker = leaving ? null : actor, Actors = actors, Start = -1
             };
         }
@@ -97,7 +103,7 @@ namespace CavesOfOoo.Rendering
                 if (!WetSlot(step.Slot)) continue;
                 if (step.Start < 0)
                 {
-                    if (BeforePlant(step.Walker, step.Actors, step.Slot))
+                    if (BeforePlant(step.Walker, step.Actors, step.Slot, step.Lead))
                     {
                         if ((windArt[step.Slot].b & WetFeet)!=0)
                             landings[arrivals++]=new Vector4(step.Slot, -1, 0, 0);

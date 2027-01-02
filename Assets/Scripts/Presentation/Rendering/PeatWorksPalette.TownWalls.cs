@@ -234,6 +234,18 @@ namespace CavesOfOoo.Rendering
             void SheepGate(int i)
             {
                 bool open=(i&1)!=0;
+                if(i>=2)
+                {
+                    for(int v=0;v<24;v+=17)
+                    {
+                        Rect(5,v,6,7,wood[0]);Rect(6,v,4,6,wood[4]);
+                        Span(6,v+1,4,wood[5]);Span(5,v+3,6,wood[1]);
+                    }
+                    if(open){Span(10,5,6,wood[3]);Span(11,6,5,wood[5]);return;}
+                    Rect(5,5,6,14,wood[0]);Rect(6,5,2,13,wood[4]);
+                    Rect(9,6,1,12,wood[3]);Span(5,11,6,wood[5]);Dot(7,10,Brass);
+                    return;
+                }
                 for(int x=0;x<=13;x+=13)
                 {
                     Rect(x,3,3,16,wood[0]);Rect(x+1,4,1,13,wood[4]);

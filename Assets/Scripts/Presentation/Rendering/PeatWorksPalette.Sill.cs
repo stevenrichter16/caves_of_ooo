@@ -42,6 +42,21 @@ namespace CavesOfOoo.Rendering
                             int u=side==1?2:10;
                             Span(u,v-2,4,Granite(2));Span(u+1,v-3,3,Granite(4));
                             Span(u,v+7,3,Granite(3));
+                            // Two stone shoes support the heavy rim. Their
+                            // bevels turn back to the real, solid centre.
+                            int start=side==1?0:12;
+                            Rect(start,13,4,6,Granite(0));
+                            Span(start,12,4,Granite(4));
+                            Span(start,13,4,Granite(6));
+                            Span(start,14,4,Granite(5));
+                            Span(start,15,4,Granite(3));
+                            Span(start,17,4,Granite(2));
+                            if(side==3)
+                            {
+                                Rect(7,14,5,7,wood[0]);Rect(8,14,3,6,wood[4]);
+                                Span(7,14,5,wood[6]);Span(7,17,5,wood[1]);
+                                Span(7,19,5,wood[2]);
+                            }
                         }
                         if(state==3)Dot(l+3,v+2,CordMint);
                     }
@@ -61,6 +76,8 @@ namespace CavesOfOoo.Rendering
             void StoneRing(int state,bool lift,int phase=0)
             {
                 int metal=state>1?CordMint:Brass;
+                Span(0,19,16,Ink);Span(1,21,14,Ink);
+                Span(3,22,11,Granite(1));
                 if(lift)
                 {
                     for(int x=0;x<=12;x+=12)
@@ -74,7 +91,10 @@ namespace CavesOfOoo.Rendering
                     Stroke(0,4,13,1,Ink,2);Stroke(0,6,13,3,Ink,2);
                     Stroke(0,5,13,2,wood[5],2);Stroke(0,6,13,3,wood[2],2);
                     Rect(6,3,5,6,Ink);Rect(7,4,3,4,metal);
-                    Span(8,5,2,wood[2]);Rect(8,8,1,6,wood[5]);
+                    Span(8,5,2,wood[2]);Rect(7,8,2,6,wood[1]);Rect(8,8,1,6,wood[5]);
+                    Span(1,4,4,Brass);Span(10,2,4,Brass);
+                    Rect(0,9,4,3,wood[0]);Span(0,10,4,CordRed);
+                    Rect(12,7,4,3,wood[0]);Span(12,8,4,CordRed);
                 }
                 Rect(2,12,12,10,Granite(0));
                 Rect(0,14,16,6,Granite(0));
@@ -87,7 +107,7 @@ namespace CavesOfOoo.Rendering
                 Rect(3,15,10,2,waterLine);
                 Span(3+phase,16,3,state==0?WarmGrass(5):state==1?Granite(6):water[6]);
                 Span(10-phase,15,2,state==0?WarmGrass(3):water[4]);
-                Span(2,17,12,Granite(5));Span(4,18,8,Granite(4));Span(3,20,10,Granite(3));
+                Span(2,17,12,Granite(6));Span(4,18,8,Granite(5));Span(3,20,10,Granite(3));
                 for(int i=1;i<14;i+=5) Dot(i,17,Granite(2));
                 if(state<2)
                 {

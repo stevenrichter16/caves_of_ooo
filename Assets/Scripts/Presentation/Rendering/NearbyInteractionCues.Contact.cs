@@ -77,6 +77,18 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out var render)
                 && !OpenGround(owner,render))
             {
+                // The ford is one continuous surface. Its ordinary pools
+                // mark the boundary once, never a grid around a swimmer.
+                // Keep distinct stocks, items and hazards individually legible.
+                if(zone.ZoneID==WorldMap.StartingZoneID && owner.BlueprintName=="WaterPuddle" &&
+                    PeatWorksRelief.TownAt(zone)==TownStyle.Sill &&
+                    FlatPixelSillRiverCatalog.VisibleRiver(zone,cell.X,cell.Y) &&
+                    !owner.HasPart<RiverClayShelfPart>() && !owner.HasPart<RiverFrostLichenPart>())
+                {
+                    if(Water(zone,here))return false;
+                    result=new Contact(cell,null,Shape.Shore);
+                    return true;
+                }
                 var shape=owner.BlueprintName=="Tree" ? Shape.Tree
                     : owner.HasTag("Wall") ? Shape.Wall : Shape.Body;
                 result=new Contact(cell,owner,shape);

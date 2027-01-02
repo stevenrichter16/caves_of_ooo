@@ -156,6 +156,14 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     shade=min(.64,.50-.46*opening+.13*forest.r+.36*shadow)*(1-.42*bark)*(1-.35*night);
                     ray=lerp(half3(1,.68,.24),ray,night+.64*wet*(1-night));
                 }
+                else if (_GroveRoom.z == 6)
+                {
+                    cool=half3(.002,.010,.027);
+                    light=(.013*opening+.139*beam+.039*fleck)*clear*(1-.82*bark);
+                    light+=.021*night*opening*(1-wet)*(1-shadow);
+                    shade=saturate(.48-.48*opening+.38*shadow+.10*forest.r)*(1-.44*bark)*(1-.31*night);
+                    ray=lerp(half3(1,.77,.40),ray,night+.66*wet*(1-night));
+                }
                 // The early opening leaves cool air along the floor.
                 // Sunset sinks into the warmer underside of the leaves.
                 half lowSun = _GroveDrift.w*(1-wet);

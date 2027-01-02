@@ -1628,6 +1628,9 @@ namespace CavesOfOoo.Rendering
                 int cy = key / Zone.Width;
                 if (SurfaceReliefActive && zone.ZoneID==MorrowfastSceneRuntime.ZoneID)
                     PeatWorksRelief.MarketDependents(key,_incrScratch);
+                if(zone.ZoneID==WorldMap.StartingZoneID && SurfaceReliefActive && _peatWorks?.VillagePage==true &&
+                    cy is 4 or 5 && cx is 36 or 43)
+                    _incrScratch.Add(4*Zone.Width+(cx==36?38:41));
                 // Two trees can share the gap halfway between them. If one
                 // loses its crown, refresh the existing opposing profile too.
                 if(sameSurface && _peatWorks?.PaintingGrove==true && _activeFog==_peatWorks.Fog

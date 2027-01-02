@@ -17,7 +17,8 @@ namespace CavesOfOoo.Rendering
         {
             var floor = vegetation ? vegetation.GroveFloor : null;
             receiver.SetTexture(GroveRoof, floor?.Roof);
-            receiver.SetVector(GroveRoom, vegetation && vegetation.HasMarket(current)
+            receiver.SetVector(GroveRoom, townLight ? new Vector4(648,300,6,0)
+                : vegetation && vegetation.HasMarket(current)
                 ? new Vector4(656,300,5,0) : floor?.Clearing ?? Vector4.zero);
         }
 
