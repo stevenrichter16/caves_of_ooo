@@ -1,3 +1,5 @@
+using System;
+
 namespace CavesOfOoo.Rendering
 {
     // A low iron town between the warm cartway and green forest shoulders.
@@ -21,7 +23,7 @@ namespace CavesOfOoo.Rendering
         internal static int HaulFrame(int x, int y)
         {
             // Only an actual road tile may carry the two parallel wheel ruts.
-            bool main = y==12 && (x<35 || x>45);
+            bool main = y==12 && (x<32 || x>46);
             return (main ? Ruts : CoalDust) + (PeatWorksRelief.Pattern(x,y)&7);
         }
 
@@ -38,66 +40,26 @@ namespace CavesOfOoo.Rendering
                 for (int i=0;i<16;i++)
                 {
                     Start(IronLawn+i,513+i);
-                    Rect(0,0,16,24,dusk?0x15292c:0x3d4c2c);
-                    for(int j=0;j<19;j++)
-                        Span(N(16),N(24),1+N(4),dusk?0x1a3031:0x42512e);
-                    int u=2+N(11),v=5+N(14);
-                    if (i>=12)
-                    {
-                        Span(u-1,v+1,5,g[0]);
-                        for(int j=0;j<4;j++)
-                        {
-                            int dy=1+N(3);
-                            Rect(u+j,v-dy+1,1,dy,g[1]);
-                            Dot(u+j-1,v-dy,g[2]);
-                        }
-                    }
-                    else if(i==3 || i==9)
-                    {
-                        Span(u,v,4,dusk?0x142324:0x303c25);
-                        Span(u+1,v-1,2,dusk?0x394042:0x716846);
-                        Dot(u+4,v+1,dusk?0x363835:0x66593a);
-                    }
+                    FurnaceLawn(i);
                 }
                 for(int i=0;i<8;i++)
+                for(int wheel=0;wheel<2;wheel++)
                 {
-                    for(int wheel=0;wheel<2;wheel++)
-                    {
-                        Start((wheel==1?Ruts:CoalDust)+i,552+i);
-                        // Sparse slag chips and packed warm dust. No border
-                        // around each cell, including the loading apron.
-                        Rect(0,0,16,24,dusk?0x342e34:0x765138);
-                        for(int n=0;n<25;n++)
-                            Span(N(16),N(24),1+N(6),dusk?0x393138:0x7d583d);
-                        for(int n=0;n<1+i%4;n++)
-                        {
-                            int x=N(14),y=N(23);
-                            Span(x,y+1,2,dusk?0x26252c:0x624634);
-                            Dot(x,y,dusk?0x4c3a40:0x976946);
-                        }
-                        if(wheel==0) continue;
-                        for(int y=5;y<20;y+=13)
-                        {
-                            Span(0,y,16,dusk?0x27232b:0x553b2d);
-                            Span(0,y+1,16,dusk?0x43343c:0x936541);
-                            int gap=N(10), worn=1+N(5);
-                            Span(gap,y,worn,dusk?0x302b32:0x684835);
-                            Span(gap,y+1,worn,dusk?0x393038:0x7d563d);
-                        }
-                    }
+                    Start((wheel==1?Ruts:CoalDust)+i,552+i);
+                    OreDust(i,wheel!=0);
                 }
 
                 for(int i=0;i<4;i++)
                 {
                     Start(CastFloor+i,580+i);
-                    Rect(0,0,16,24,stone[1]);
+                    Rect(0,0,16,24,ScaleIron(2));
                     for(int y=0;y<24;y+=8)
                     {
                         int joint=2+N(12);
                         for(int v=1;v<8;v++)
                             for(int x=0;x<16;x++)
-                                if(x!=joint) Dot(x,y+v,dusk?(v==1?0x3c4148:0x343a41):(v==1?0x646454:0x565849));
-                        Span(N(14),y+3+N(4),2,stone[2]);
+                                if(x!=joint) Dot(x,y+v,ScaleIron(v==1?4:3));
+                        Span(N(14),y+3+N(4),2,ScaleIron(i==1?2:4));
                     }
                 }
                 for(int v=0;v<2;v++) for(int mask=0;mask<16;mask++)
@@ -169,37 +131,67 @@ namespace CavesOfOoo.Rendering
             // at the hinge. The working beam drives its piston through a stroke.
             private void Pump(int phase)
             {
-                int edge=stone[0], b=Bronze, light=Brass;
-                Span(0,22,16,Ink); Rect(2,18,12,4,edge);Span(3,18,10,stone[4]);
-                Rect(3,19,10,2,stone[2]);Dot(5,20,b);Dot(11,20,b);
-                Rect(2,11,6,8,Ink);Rect(3,12,4,5,stone[3]);Span(3,13,4,b);
-                Rect(9,5,5,13,Ink);Rect(10,6,3,11,wood[2]);Rect(10,7,1,10,wood[4]);
-                int shift=phase==2?-2:phase==4?2:0;
-                Rect(4,5+shift,2,7-shift,edge);Rect(4,7+shift,1,4-shift,stone[5]);
+                // Five-foot oak beam and black leather binding.
+                // The first stroke draws black water. Never show a drop
+                // before the site's own public repair has succeeded.
+                Shadow();
+                int shift=phase switch {2=>-2,4=>2,_=>0};
+                for(int h=-1;h<=1;h+=2)
+                {
+                    int x=h>0?12:4;
+                    Stroke(x-1,20,8,7,ScaleIron(0),3);
+                    Stroke(x,19,9,7,ScaleIron(4));
+                }
+                Rect(1,16,14,6,ScaleIron(0));Rect(3,15,10,8,ScaleIron(0));
+                Rect(2,17,12,4,ScaleIron(3));Span(2,17,12,ScaleIron(5));
+                Span(4,21,8,ScaleIron(2));
+                for(int x=3;x<14;x+=4) {Rect(x,16,2,6,ScaleIron(1));Dot(x,17,Bronze);Dot(x,20,ScaleIron(6));}
+                Rect(6,9,5,9,Ink);Rect(7,10,3,6,ScaleIron(3));Rect(7,10,1,6,ScaleIron(5));
+                Rect(6,12,5,2,Bronze); Rect(6,13,5,1,Fired(3));
+                Rect(12,9,2,9,Ink);Rect(12,12,1,5,ScaleIron(5));
+                Rect(1,4+shift,3,9,Ink);Rect(2,5+shift,1,7,ScaleIron(5));
                 for(int x=0;x<16;x++)
                 {
-                    if(phase==0 && (x==6||x==7))continue;
-                    int y=5+(phase==0&&x<6?4-x/2:shift*(10-x)/7);
-                    Rect(x,y-1,1,4,Ink);Dot(x,y,b);Dot(x,y+1,wood[2]);
+                    if(phase==0 && x is 5 or 6)continue;
+                    int y=3+x/4+(phase==0&&x<=4?6-x/2:shift*(10-x)/9);
+                    Rect(x,y-1,1,5,Ink);Dot(x,y,wood[5]);Dot(x,y+1,wood[3]);Dot(x,y+2,wood[2]);
                 }
-                Rect(9,3,5,6,Ink);Rect(10,4,3,4,b);Dot(11,5,light);Dot(11,6,stone[1]);
-                if (phase==0) {Dot(6,6,0xff8047); Dot(7,4,0xffc157);}
-                if (phase==1) {Rect(5,3,3,6,wood[3]);Span(5,4,3,light);Span(5,7,3,light);}
-                Rect(0,15,4,3,Ink);Span(0,15,4,b);
-                if(phase>=2) Dot(1,18+(phase%3),0x83d5d4);
+                Rect(7,5,5,6,Ink);Rect(8,5,3,5,ScaleIron(3));
+                Span(8,5,3,ScaleIron(5));Dot(9,7,Brass);
+                if(phase==0)
+                {
+                    Dot(4,9,wood[6]);Dot(7,4,wood[6]);
+                    Stroke(6,6,5,14,Ink);Stroke(8,8,6,12,Fired(0));
+                }
+                if(phase==1)
+                {
+                    Rect(4,3,4,6,Fired(3));Rect(5,3,2,5,Fired(5));Span(5,4,3,Fired(7));
+                    Dot(6,6,Fired(2));Dot(5,7,Fired(2));
+                }
+                Rect(0,12,5,3,Ink);Span(0,12,5,ScaleIron(5));Dot(1,13,Bronze);
+                if(phase>=2)
+                {
+                    Span(2,5+shift,3,Bronze);
+                    Dot(0,15+phase%4,Fresh(0));Dot(1,15+phase%4,Fresh(5));
+                }
             }
 
             private void EmberTuft(int phase)
             {
-                Span(1,21,14,Ink);Rect(2,16,12,5,g[0]);
-                for(int x=1;x<15;x+=3)
+                // Three fleshy cushions of moss share the same dark root.
+                // Stagger the bright tips rather than flickering flame shapes.
+                Shadow();Span(1,20,14,g[0]);Span(3,21,10,g[1]);
+                for(int i=0;i<3;i++)
                 {
-                    int y=14+N(6);
-                    Rect(x,y,2,4,g[1]);Dot(x,y,g[4]);
-                    int h=4+N(4);
-                    Rect(x,y-h+1,3,h,0x732933);Rect(x+1,y-h,2,h-1,0xce3c22);
-                    Dot(x+1,y-h,0xffac32);Dot(x+2,y-h+1,0xfb6c25);
-                    if(x/3%3==phase) Dot(x+1,y-h-1,0xffed83);
+                    int u=i==0?8:i==1?4:11, v=i==0?10:i==1?14:15;
+                    Rect(u-3,v-1,6,6,g[0]);Span(u-2,v-2,4,g[0]);
+                    Span(u-4,v+2,8,g[0]);Span(u-2,v+5,4,g[1]);
+                    Rect(u-3,v+1,6,3,0x7a262c);Span(u-2,v+4,3,0x692c29);
+                    Span(u-2,v-1,4,0xd94e28);Span(u-2,v,5,0xdc4022);
+                    Span(u-3,v+1,3,0xf98021);Span(u-2,v,2,0xffbf47);
+                    Dot(u-1,v-1,0xf88521);Dot(u+1,v+1,0xe86d29);
+                    Dot(u-2,v+3,g[4]);Dot(u+1,v+4,g[3]);
+                    if(i==phase)Dot(u,v,0xffeb7a);
                 }
             }
 
@@ -220,17 +212,24 @@ namespace CavesOfOoo.Rendering
 
             private void SmithHearth(int pose)
             {
-                Rect(1,6,14,17,Ink);Rect(2,7,12,14,stone[2]);
-                Rect(2,1,5,7,Ink);Rect(3,2,3,5,stone[3]);Span(2,1,5,stone[4]);
-                Span(1,7,14,stone[4]);Span(3,8,10,stone[3]);
-                Rect(4,10,8,8,Ink);Rect(5,9,6,9,Ink);
-                for(int x=5;x<=10;x++)
+                Shadow();
+                Rect(0,3,16,17,ScaleIron(0));Rect(3,0,10,5,ScaleIron(0));
+                Rect(4,0,8,3,ScaleIron(2));Span(4,1,8,ScaleIron(4));
+                Rect(1,5,14,13,Fired(3));Span(1,4,14,Bronze);
+                Span(1,7,14,Fired(1));Span(1,11,14,Fired(1));Span(1,15,14,Fired(1));
+                Rect(3,8,10,9,Fired(1)); Rect(5,6,6,10,Fired(1));
+                Span(5,5,6,Fired(6));Span(3,6,2,Fired(5));Span(11,6,2,Fired(5));
+                for(int x=3;x<=12;x++)
                 {
-                    int h=2+(x+pose*3)%4;
-                    Rect(x,17-h,1,h+1,0xba3d20);Rect(x,19-h,1,h,0xff9c29);
-                    Dot(x,17,0xffed74);
+                    int h=Math.Max(2,6-Math.Abs(8-x)+(pose*3+x*x+2*x)%4);
+                    Rect(x,16-h,1,h+1,0x992921);Rect(x,18-h,1,h,0xf56b1a);
+                    for(int k=0;k<Math.Max(1,h/2);k++)Dot(x,16-k,0xffc747);
+                    if(h>=6)Dot(x,16,0xffef9f);
+                    if(pose==2 && x==7)Dot(x,6,Fired(7));
                 }
-                Span(2,18,12,wood[4]);Span(2,19,12,wood[1]);
+                Span(0,17,16,Fired(4));Span(2,17,12,0xff9c37);Span(3,18,10,Fired(3));
+                Rect(1,19,14,3,ScaleIron(0));Span(1,19,14,ScaleIron(4));
+                for(int j=0;j<3;j++)Dot(3+5*j,20,Fired(6));
             }
         }
     }

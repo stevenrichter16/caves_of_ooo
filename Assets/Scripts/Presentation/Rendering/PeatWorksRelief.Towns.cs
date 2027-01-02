@@ -26,6 +26,8 @@ namespace CavesOfOoo.Rendering
                     map.GetBiome(13,7)==BiomeType.Spread && AreaCompositionScope.IsTineSite(map.GetPOI(13,7))
                     ?TownStyle.Tine:TownStyle.None;
             }
+            if(zone?.ZoneID==CinderholdCompositionPlan.ZoneID)
+                return IsIronTown(zone)?TownStyle.Cinderhold:TownStyle.None;
             if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
@@ -55,6 +57,8 @@ namespace CavesOfOoo.Rendering
             else crossing=null;
             if(site==TownStyle.Tine)PrepareTine(zone);
             else lakeside=null;
+            if(site==TownStyle.Cinderhold)PrepareIronTown(zone);
+            else foundry=null;
             town?.SetLight(Step);
         }
 
@@ -88,6 +92,7 @@ namespace CavesOfOoo.Rendering
         private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
         {
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
+            TownStyle.Cinderhold=>ShiftProp(zone,owner,x,y),
             TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
             TownStyle.Sill=>SillFixture(zone,owner,x,y),
             _=>null

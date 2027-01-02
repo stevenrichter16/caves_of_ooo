@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = ShoreBody-Watch+1;
+        internal const int ResidentCount = PointSmithBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,19 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==CinderholdCompositionPlan.ZoneID && owner.BlueprintName=="Creature" &&
+                    render.RenderString=="@" && render.ColorString=="&c" && owner.HasPart<BrainPart>() &&
+                    owner.GetPart<LocalProducerPart>() is {Goods:"IronSpikeComponent"} job &&
+                    job.ParentEntity==owner)return PointSmithBody;
+                if(zone.ZoneID==CinderholdCompositionPlan.ZoneID && render.RenderString=="@")
+                {
+                    if(owner.BlueprintName=="ConcordFactor" && render.ColorString=="&W" &&
+                        owner.HasPart<BrainPart>())return MeasureBody;
+                    if(owner.BlueprintName==CinderholdCompositionPlan.WorkshopPorter &&
+                        render.ColorString=="&Y" && owner.GetPart<LocalPorterPart>()?.ParentEntity==owner)
+                        return FoundryHandBody;
+                    if(owner.BlueprintName=="Villager" && render.ColorString=="&g" && Alternate(owner))return SlagCapBody;
+                }
                 if(owner.BlueprintName=="Villager" && render.RenderString=="c" && render.ColorString=="&w" &&
                     owner.GetPart<ConversationPart>() is {ConversationID:"Crunchy_Quest"} belis &&
                     belis.ParentEntity==owner)return ShoreBody;
@@ -413,6 +426,8 @@ namespace CavesOfOoo.Rendering
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
+                MeasureBody=>MeasureArt, FoundryHandBody=>FoundryHandArt, SlagCapBody=>SlagCapArt,
+                PointSmithBody=>PointSmithArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -517,6 +532,10 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(PointSmithBody-Watch+1,"Creature");
+            Build(MeasureBody-Watch+1,"ConcordFactor");
+            Build(FoundryHandBody-Watch+1,"CinderholdWorkshopPorter");
+            Build(SlagCapBody-Watch+1,"Villager");
         }
 
         private void Build(int row,string name)

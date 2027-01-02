@@ -10,7 +10,7 @@ namespace CavesOfOoo.Rendering
 
         // A saved lair, renamed site or stale zone must keep the original renderer.
         internal static bool Supports(Zone zone)
-            => TownAt(zone)!=TownStyle.None || IsStillcord(zone) || IsIronTown(zone) || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone)
+            => TownAt(zone)!=TownStyle.None || IsStillcord(zone) || FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone) || SupportsSodden(zone)
                 || FlatPixelSpreadEnvironmentCatalog.IsSupportedZone(zone) || IsGorge(zone) || IsSlope(zone) || SummitOf(zone)!=Formation.None
                 || OverwritVerge.Supports(zone) || IsLampwellMouth(zone);
 

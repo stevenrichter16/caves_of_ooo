@@ -256,6 +256,17 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
         }
+        else if(_GroveRoom.w==3)
+        {
+            // Low light follows the loaded side of the yard, crossing
+            // the old cart ruts. A cooler pocket separates the bunkhouses.
+            half lift=1-smoothstep(12,118,abs(reach+119));
+            half apron=1-smoothstep(6,102,abs(reach-211+40*band));
+            half dust=saturate(1-abs(.0024*d.x-.005*d.y));
+            half door=max(lift,apron*.83);
+            openness=saturate(.19+.54*door+.16*breeze-.33*cover-.29*cloud);
+            shaft=shaft*.76+.37*door*(.43+.57*fringe)*dust*(1-.82*cloud);
+        }
     }
     return openness;
 }

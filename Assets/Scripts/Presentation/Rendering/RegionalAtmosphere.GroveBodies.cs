@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
             => zoneId switch
             {
                 TineCompositionPlan.ZoneID=>2,
+                CinderholdCompositionPlan.ZoneID=>3,
                 GantryCompositionPlan.ZoneID=>1,
                 _=>0
             };

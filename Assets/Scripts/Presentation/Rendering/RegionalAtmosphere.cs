@@ -155,7 +155,8 @@ namespace CavesOfOoo.Rendering
             sources.Clear();
             openDesert=region==BiomeType.Beating && vegetation && vegetation.DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
-            townLight = region == BiomeType.Spread && vegetation && vegetation.HasTown(current);
+            townLight = (region == BiomeType.Spread || current.ZoneID==CinderholdCompositionPlan.ZoneID)
+                && vegetation && vegetation.HasTown(current);
             bool grove = townLight || region == BiomeType.Grovelands;
             if (grove)
             {

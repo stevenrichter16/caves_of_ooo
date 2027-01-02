@@ -1,6 +1,7 @@
 using CavesOfOoo.Core;
 using UnityEngine;
 using UnityEngine.Tilemaps;
+using Art = CavesOfOoo.Rendering.PeatWorksPalette;
 
 namespace CavesOfOoo.Rendering
 {
@@ -46,9 +47,10 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<PlaceSiteObjectPart>() is { Place:"Cinderhold", SiteId:"Pump" } pump
                     && pump.ParentEntity==owner => PumpFrame(zone),
                 CinderholdCompositionPlan.FireMossPatch when !physics.Solid && PlainForm(owner,"%")
-                    && owner.GetPart<HarvestablePart>() is { YieldBlueprint:"FireMoss" } herb
+                    && owner.GetPart<HarvestablePart>() is { YieldBlueprint:"FireMoss", Harvested:false } herb
                     && herb.ParentEntity==owner => PeatWorksPalette.HearthMoss,
-                "TinkersForge" when PlainForm(owner,"n") && owner.GetPart<ForgePart>()?.ParentEntity==owner
+                "TinkersForge" when PlainForm(owner,"n") && owner.GetPart<ForgePart>()?.ParentEntity==owner &&
+                    StationReadiness.Evaluate(owner,zone,"forge",out _)
                     => PeatWorksPalette.ShopForge,
                 "SmithAnvil" when PlainForm(owner,"n") => PeatWorksPalette.IronAnvil,
                 _ => QuayProp(zone,owner)
@@ -86,18 +88,38 @@ namespace CavesOfOoo.Rendering
                     PlainForm(owner,"#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(owner,x,y)>=0)
                 {
                     terrain=SeenTerrain.Sandstone;
-                    front=At(PeatWorksPalette.Ashlar(x,y,Walls(zone,x,y)));
+                    int links=Walls(zone,x,y);
+                    int extra=FoundryMasonry(x,y,links);
+                    front=extra>=0 ? town.Get(extra) : At(Art.Ashlar(x,y,links));
+                    CourtShade[y*Zone.Width+x]=true;
                 }
                 else if (owner.BlueprintName=="Player" && PlainForm(owner,"@"))
                     front=At(PeatWorksPalette.Traveler);
                 else if (owner.BlueprintName=="SariSnake" && PlainForm(owner,"s"))
                     front=At(PeatWorksPalette.Snake);
+                else if (PeatWorksFigures.LocalBody(zone,owner) is int body && body!=0)
+                    front=At(Art.Residents+body-PeatWorksFigures.Watch);
+                else if (ShiftProp(zone,owner,x,y) is int shift)
+                {
+                    front=town.Get(shift);
+                    if(owner.GetPart<PhysicsPart>()?.Solid==true)CourtShade[y*Zone.Width+x]=true;
+                }
                 else if (TownSubject(zone,owner) is int subject)
+                {
                     front=At(subject);
+                    if(owner.BlueprintName is "MinePump" or "TinkersForge" or "SmithAnvil")
+                        CourtShade[y*Zone.Width+x]=true;
+                }
             }
 
             Fog?.Observe(x,y,terrain);
             if (detail || terrain is SeenTerrain.Unknown or SeenTerrain.Sandstone) return;
+            if(zone.TileState.Get(x,y) is not {IsEmpty:false})
+            {
+                if(terrain==SeenTerrain.QuayRoad)detail=town.Get(Haulage(zone,x,y));
+                if(terrain==SeenTerrain.StoneFloor)detail=WorkshopFloor(zone,x,y,owner);
+            }
+            if (detail!=null)return;
             if (IsActor(flat)) { detail=At(PeatWorksPalette.Footing); return; }
             if (!Evening) return;
             for (int dy=-1;dy<=1;dy++)

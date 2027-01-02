@@ -199,7 +199,9 @@ namespace CavesOfOoo.Rendering
             else if (wornLanes?.ZoneID != zone.ZoneID)
                 wornLanes = SoddenDistrictPlan.Create(zone.ZoneID, WorldLocationContext.For(zone).WorldSeed);
             Fog ??= new PeatWorksFog(grid,atlas);
-            Fog.Town=town;
+            // Cinderhold keeps its original base atlas for remembered
+            // stone, grass and hauling roads. The workshop page holds live details.
+            Fog.Town=town?.Style==TownStyle.Cinderhold ? null : town;
             Fog.Begin(zone,markedGrove:FloorPrint?.Clearing.z>0);
         }
         public void Dispose() { ReedNurseryPart.Emerged-=Splash; Fog?.Dispose(); town?.Dispose(); ReleaseElders(); forestBed.Dispose(); atlas.Dispose(); }
@@ -272,7 +274,7 @@ namespace CavesOfOoo.Rendering
         internal bool IsActorFooting(TileBase tile) => tile && tile == At(PeatWorksPalette.Footing);
 
         internal Tile BareSoil(Zone zone,int x,int y)
-            => town!=null ? town.Get(TownUnderfoot(zone,x,y))
+            => town!=null && town.Style!=TownStyle.Cinderhold ? town.Get(TownUnderfoot(zone,x,y))
                 : At(zone.ZoneID==MorrowfastSceneRuntime.ZoneID ? PeatWorksPalette.CourtGrass(x,y)
                 : zone.ZoneID==CinderholdCompositionPlan.ZoneID ? PeatWorksPalette.ShoulderFrame(x,y)
                 : verge.Active ? verge.Floor(x,y)
@@ -403,6 +405,11 @@ namespace CavesOfOoo.Rendering
             SummitGrass=false;
             BranchAlpha=IsActor(flat) ? .84f : 1f;
             WatchRow=0;
+            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID)
+            {
+                PaintIronTown(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
+                return;
+            }
             if (town!=null)
             {
                 detailColor=Color.white;
@@ -443,11 +450,6 @@ namespace CavesOfOoo.Rendering
             {
                 detailColor=Color.white;
                 PaintStillcord(zone,x,y,flat,ref ground,ref front,ref detail);
-                return;
-            }
-            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID)
-            {
-                PaintIronTown(zone,x,y,flat,ref ground,ref front,ref detail,out detailColor);
                 return;
             }
             if (fields)
@@ -970,6 +972,8 @@ namespace CavesOfOoo.Rendering
                 return town.Get(part).sprite;
             if (zone.ZoneID==LampwellMouth && LampwellBody(zone,x,y,owner) is int lamp)
                 return At(lamp).sprite;
+            if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && PeatWorksFigures.LocalBody(zone,owner) is int worker && worker!=0)
+                return At(PeatWorksPalette.Residents+worker-PeatWorksFigures.Watch).sprite;
             if (zone.ZoneID==CinderholdCompositionPlan.ZoneID && TownSubject(zone,owner) is int iron)
                 return At(iron).sprite;
             if (grove && zone==glade && FlatPixelGrovelandsMaterialsCatalog.IsSupportedZone(zone)
