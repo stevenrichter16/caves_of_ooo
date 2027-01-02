@@ -14,11 +14,19 @@ namespace CavesOfOoo.Rendering
         static readonly int GroveRoof = Shader.PropertyToID("_GroveRoof");
         static readonly int GroveRoom = Shader.PropertyToID("_GroveRoom");
 
+        private static int VillageLight(string zoneId)
+            => zoneId switch
+            {
+                TineCompositionPlan.ZoneID=>2,
+                GantryCompositionPlan.ZoneID=>1,
+                _=>0
+            };
+
         void BindRoof(Material receiver)
         {
             var floor = vegetation ? vegetation.GroveFloor : null;
             receiver.SetTexture(GroveRoof, floor?.Roof);
-            receiver.SetVector(GroveRoom, townLight ? new Vector4(648,300,6,current.ZoneID==GantryCompositionPlan.ZoneID?1:0)
+            receiver.SetVector(GroveRoom, townLight ? new Vector4(648,300,6,VillageLight(current.ZoneID))
                 : vegetation && vegetation.HasMarket(current)
                 ? new Vector4(656,300,5,0) : floor?.Clearing ?? Vector4.zero);
         }

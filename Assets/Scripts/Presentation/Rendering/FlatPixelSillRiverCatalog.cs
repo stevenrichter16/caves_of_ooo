@@ -158,7 +158,7 @@ namespace CavesOfOoo.Rendering
             return pool;
         }
 
-        static bool PermanentWater(ZoneTileState.TileState state)
+        internal static bool PermanentWater(ZoneTileState.TileState state)
         {
             if (state?.Coatings == null || state.Coatings.Count != 1) return false;
             var coating = state.Coatings[0];

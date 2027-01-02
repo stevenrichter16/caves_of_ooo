@@ -1910,8 +1910,10 @@ namespace CavesOfOoo.Rendering
         {
             if (!_fishMarks.TryGetValue(cell, out var activity)) return false;
             bool thin = activity == FishPond.Activity.Thin;
-            if (FlatPixelModeActive && CurrentZone.ZoneID == WorldMap.StartingZoneID
-                && cell.Y == RiverClayShelfPart.BankY)
+            if (FlatPixelModeActive && ((CurrentZone.ZoneID == WorldMap.StartingZoneID
+                && cell.Y == RiverClayShelfPart.BankY) ||
+                (CurrentZone.ZoneID==TineCompositionPlan.ZoneID &&
+                 PeatWorksRelief.TownAt(CurrentZone)==TownStyle.Tine)))
             {
                 _sillFishing ??= new SillFishingArt();
                 _tileStateTilemap.SetTile(position, _sillFishing.School(cell.X,thin));

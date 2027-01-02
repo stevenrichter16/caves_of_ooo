@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = ClothBody-Watch+1;
+        internal const int ResidentCount = ShoreBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,9 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(owner.BlueprintName=="Villager" && render.RenderString=="c" && render.ColorString=="&w" &&
+                    owner.GetPart<ConversationPart>() is {ConversationID:"Crunchy_Quest"} belis &&
+                    belis.ParentEntity==owner)return ShoreBody;
                 if(owner.BlueprintName=="Villager" && render.RenderString=="c" && render.ColorString=="&m" &&
                     owner.GetPart<ConversationPart>() is {ConversationID:"CandyCitizen"} citizen &&
                     citizen.ParentEntity==owner)
@@ -410,7 +413,7 @@ namespace CavesOfOoo.Rendering
             }
             var rows=body switch { 1=>Maw, 2=>Bands, Watch=>Watcher, Dress=>Keeper, Trade=>Wayfarer,
                 Dig=>Cutter, Shop=>Shopkeeper, Herbalist=>Gatherer, Reader=>Copyist, Sorter=>Custodian,
-                RecordBody=>RecordArt, ClothBody=>HostClothArt,
+                ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
                 _=>HouseholdRows(body) };
@@ -513,6 +516,7 @@ namespace CavesOfOoo.Rendering
             Build(AshImp-Watch+1,"SootGremlin");
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
+            Build(ShoreBody-Watch+1,"Villager");
         }
 
         private void Build(int row,string name)

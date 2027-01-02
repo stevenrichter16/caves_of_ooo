@@ -247,6 +247,15 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             shaft*=.76+.51*sun;
             shaft+=.32*sun*sun*(.52+.48*fringe)*(1-.68*cloud);
         }
+        else if(_GroveRoom.w==2)
+        {
+            // Shore light comes down the long way across the lake.
+            half cut=1-smoothstep(12,122,abs(reach+125));
+            half split=1-smoothstep(14,143,abs(reach-322+42*band));
+            half lake=max(cut,split);
+            openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
+            shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
     }
     return openness;
 }

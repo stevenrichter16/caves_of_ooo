@@ -168,6 +168,12 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                         light*=1.19;
                         shade*=1.12-.20*opening;
                     }
+                    else if(_GroveRoom.w==2)
+                    {
+                        ray=lerp(half3(.99,.86,.55),ray,night+.67*wet*(1-night));
+                        cool=half3(.002,.022,.028);
+                        light*=1.11;
+                    }
                 }
                 // The early opening leaves cool air along the floor.
                 // Sunset sinks into the warmer underside of the leaves.
@@ -196,7 +202,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 // Offset the pool towards the roots, keeping its centre clear.
                 half3 lamp = 0;
                 float2 local = (uv-cell)*_MainTex_TexelSize.zw;
-                bool street = _GroveRoom.z == 6 && _GroveRoom.w == 1;
+                bool street = _GroveRoom.z == 6 && _GroveRoom.w >= 1;
                 bool fold = (_GroveRoom.z == 3 && _GroveRoom.w >= 3) || street;
                 half localLight = fold ? 0 : exposure.r;
                 // Only a lit cell can receive the offset pool. Avoid its four

@@ -17,6 +17,15 @@ namespace CavesOfOoo.Rendering
         // data from a paint, portrait, remembered cell or spectator.
         internal static TownStyle TownAt(Zone zone)
         {
+            if(zone?.ZoneID==TineCompositionPlan.ZoneID)
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
+                var context=WorldLocationContext.For(zone);
+                var map=context.WorldMap;
+                return context.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(13,7)==BiomeType.Spread && AreaCompositionScope.IsTineSite(map.GetPOI(13,7))
+                    ?TownStyle.Tine:TownStyle.None;
+            }
             if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
@@ -44,6 +53,8 @@ namespace CavesOfOoo.Rendering
             }
             if(site==TownStyle.Gantry) PrepareGantry(zone);
             else crossing=null;
+            if(site==TownStyle.Tine)PrepareTine(zone);
+            else lakeside=null;
             town?.SetLight(Step);
         }
 
@@ -69,12 +80,14 @@ namespace CavesOfOoo.Rendering
 
         private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
         {
+            TownStyle.Tine=>ShoreBed(zone,x,y),
             TownStyle.Gantry=>Art.CrossTurf(x,y),
             _=>TownTurf(zone,x,y)
         };
 
         private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
         {
+            TownStyle.Tine=>LakeProp(zone,owner,x,y),
             TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
             TownStyle.Sill=>SillFixture(zone,owner,x,y),
             _=>null
@@ -211,6 +224,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
+            if(town.Style==TownStyle.Tine)
+            {
+                PaintTine(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if(town.Style==TownStyle.Gantry)
             {
                 PaintGantry(zone,x,y,flat,ref ground,ref front,ref detail);

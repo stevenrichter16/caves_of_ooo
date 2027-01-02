@@ -245,7 +245,7 @@ namespace CavesOfOoo.Rendering
                     && owner.GetPart<FuelPart>() is { IsExhausted: false } => Detail.Sparks,
                 _ => Detail.None
             };
-            if(townLight && current.ZoneID==GantryCompositionPlan.ZoneID && cell.Level==WalkLevel.Ground &&
+            if(townLight && VillageLight(current.ZoneID)>0 && cell.Level==WalkLevel.Ground &&
                 (kind==Detail.Sparks || owner.BlueprintName=="WatchLantern") &&
                 FlatPixelFallbackCatalog.CurrentOwner(current,cell,owner,out _) &&
                 owner.GetPart<DestructiblePart>() is not ({Gone:true} or {HP:<=0}) &&
