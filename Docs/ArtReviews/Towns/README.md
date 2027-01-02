@@ -7,7 +7,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | Place | Surface | Scope | Review |
 | --- | --- | --- | --- |
 | [Earfold](../Earfold/README.md) | 7.5 | New physical settlement | Verified on feature/earfold-village |
-| [Loose End](LooseEnd/README.md) | 4.8 | New physical settlement | Checking feature/loose-end-village |
+| [Loose End](LooseEnd/README.md) | 4.8 | New physical settlement | Verified on feature/loose-end-village |
 | Broadstep | 1.7 | New physical settlement | Baseline captured |
 | Morrowfast | 3.6 | Existing owners | Baseline captured |
 | Sill | 10.10 | Existing owners | Baseline captured |
@@ -26,9 +26,9 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | Slip | 16.11 | Existing owners | Baseline captured |
 | the Last Counter | 18.18 | Existing owners | Baseline captured |
 | the Quiet's Door | 16.1 | Existing owners | Baseline captured |
-| Olderdeep | 4.6.2 | Catacomb village | Verify underground |
-| Lampwell | 12.3.2 | Catacomb village | Verify underground |
-| Spivenor | 16.4.2 | Catacomb village | Verify underground |
+| Olderdeep | 4.6.2 | Catacomb village | Baseline captured |
+| Lampwell | 12.3.2 | Catacomb village | Baseline captured |
+| Spivenor | 16.4.2 | Catacomb village | Baseline captured |
 
 Intake includes the game's authored surface villages, the two requested fieldbook sites and the three underground village addresses from the installation census. Drawshore and Throughbole remain proposals. A verified candidate still awaits the player's judgment.
 
