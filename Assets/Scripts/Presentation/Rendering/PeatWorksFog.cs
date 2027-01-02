@@ -181,6 +181,8 @@ namespace CavesOfOoo.Rendering
                 return PeatWorksPalette.PosyMemory(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Marrowstye)
                 return Town.IntakeMaterial(surface,x,y,Connections(x,y,surface));
+            if(Town?.Style==TownStyle.Quillhold)
+                return Town.ArchiveFloor(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Gantry)
                 return PeatWorksPalette.GantryMemory(surface,x,y,Connections(x,y,surface));
             if(Town!=null) return surface switch

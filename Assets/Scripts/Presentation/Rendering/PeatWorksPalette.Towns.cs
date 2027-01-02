@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry }
+    internal enum TownStyle : byte { None, Quillhold, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry }
 
     internal sealed partial class PeatWorksPalette
     {
@@ -137,6 +137,12 @@ namespace CavesOfOoo.Rendering
                 {
                     DrawTownGoods(style);
                     DrawMarrowstye();
+                    return;
+                }
+                if(style==TownStyle.Quillhold)
+                {
+                    DrawTownGoods(style);
+                    DrawQuillhold();
                     return;
                 }
                 DrawTownGround(style);

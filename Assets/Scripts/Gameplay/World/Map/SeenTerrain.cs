@@ -33,6 +33,7 @@ namespace CavesOfOoo.Core
             (CinderholdCompositionPlan.ZoneID, "Cinderhold.SeenTerrain.v1"),
             ("Overworld.5.9.0", "Posy.SeenTerrain.v1"),
             (MarrowstyeCompositionPlan.ZoneID, "Marrowstye.SeenTerrain.v1"),
+            (QuillholdCompositionPlan.ZoneID, "Quillhold.SeenTerrain.v1"),
             (GantryCompositionPlan.ZoneID, "Gantry.SeenTerrain.v1"),
             (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1"),
             (DrownedLedgerCompositionPlan.ZoneID, "DrownedLedger.SeenTerrain.v1")

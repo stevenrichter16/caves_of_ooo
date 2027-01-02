@@ -170,7 +170,8 @@ namespace CavesOfOoo.Rendering
             bool summit = mountain == StumpBand.Summit;
             bool surfaces = fen && vegetation;
             bool wood = grove && vegetation;
-            bool house = townLight && current.ZoneID==MarrowstyeCompositionPlan.ZoneID && !hasDecks;
+            bool house = townLight && !hasDecks &&
+                current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)

@@ -34,6 +34,17 @@ half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;
     float u=d.x-.43*d.y+38*low;
+    if(_GroveRoom.w==6)
+    {
+        // Window light stays low on the paper. Supplied desk lamps own
+        // the warmer, local pool, including in daytime.
+        half outer=1-smoothstep(16,123,abs(abs(u-75)-338));
+        half middle=1-smoothstep(3,47,abs(abs(u)-249));
+        half fine=1-smoothstep(3,12,abs(abs(u+31)-281));
+        float2 along=float2(p.x-.43*p.y,p.y);
+        half dust=tex2D(_Grain,(along*float2(.13,.018)-drift*.011)/64).g;
+        return saturate(.63*outer+.49*middle+.28*fine)*(.64+.36*dust)*(1-.71*wet);
+    }
     float slot=min(abs(abs(u+193)-80),abs(u-321));
     half upper=1-smoothstep(-86,49,d.y);
     half hall=1-smoothstep(9,68,slot);
@@ -275,6 +286,19 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half lake=max(cut,split);
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
+        else if(_GroveRoom.w==6)
+        {
+            // Two cool pools leave the ink well dark. One long opening
+            // skims the planted edge and breaks at the public avenue.
+            half spine=1-smoothstep(20,129,abs(reach+83));
+            half row=1-smoothstep(6,76,abs(d.y-19+.05*d.x));
+            half edge=1-smoothstep(4,27,abs(reach+82-34*band));
+            half west=1-smoothstep(5,151,abs(reach+391));
+            half east=1-smoothstep(4,168,abs(reach-297));
+            half breakSky=max(spine,max(.64*west,.65*east))*(.51+.49*breeze);
+            openness=saturate(.17+.50*breakSky+.13*row+.13*breeze-.26*cover-.25*cloud);
+            shaft=shaft*.48+(.47*edge+.36*breakSky+.18*row)*(.70+.30*fringe)*(1-.86*cloud);
         }
         else if(_GroveRoom.w==5)
         {

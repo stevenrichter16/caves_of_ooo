@@ -168,6 +168,13 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                         light*=1.19;
                         shade*=1.12-.20*opening;
                     }
+                    else if(_GroveRoom.w==6)
+                    {
+                        cool=half3(.008,.015,.032);
+                        light*=1.26;
+                        shade*=1.13-.23*opening;
+                        ray=lerp(half3(1,.89,.66),ray,night+.7*wet*(1-night));
+                    }
                     else if(_GroveRoom.w==5)
                     {
                         ray=lerp(half3(1,.83,.50),ray,night+.64*wet*(1-night));
@@ -335,7 +342,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 cell = (floor(i.uv*_MainTex_TexelSize.zw)+.5)*_MainTex_TexelSize.xy;
                 half4 sampleCell = tex2D(_MainTex,cell);
                 UNITY_BRANCH
-                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && _GroveRoom.w==5)
+                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w==5 || _GroveRoom.w==6))
                 {
                     // Test the unfiltered cell centre first. Edge filtering is
                     // reserved for shadow softness on a disclosed floor.

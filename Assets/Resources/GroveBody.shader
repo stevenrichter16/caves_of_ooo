@@ -76,7 +76,7 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 if (local.a < .5)
                 {
                     UNITY_BRANCH
-                    if(_GroveRoom.z==6 && _GroveRoom.w==5 && tex2D(_GroveDepth,cell).r>.98)
+                    if(_GroveRoom.z==6 && (_GroveRoom.w==5 || _GroveRoom.w==6) && tex2D(_GroveDepth,cell).r>.98)
                     {
                         float2 at=float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y);
                         half hit=HallWindows(at+_Seed,at,_GroveDrift.xy,_GroveDrift.w,_Wind.z);

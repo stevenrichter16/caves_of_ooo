@@ -243,7 +243,7 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = CureSplitBody-Watch+1;
+        internal const int ResidentCount = ShrineWrapBody-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -309,6 +309,17 @@ namespace CavesOfOoo.Rendering
             if(settled)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
+                if(zone.ZoneID==QuillholdCompositionPlan.ZoneID)
+                {
+                    if(render.RenderString=="@" && owner.BlueprintName=="Scribe" && render.ColorString=="&M")
+                        return FanCoifBody;
+                    if(owner.HasTag("InkMaker") && IsMarketWorker(owner))return InkThresherBody;
+                    if(render.RenderString=="p" && owner.BlueprintName=="Villager" && render.ColorString=="&w"
+                        && owner.GetPart<ConversationPart>() is { ConversationID:"Pilgrim_Quest" } pilgrim
+                        && pilgrim.ParentEntity==owner
+                        && owner.GetPart<CavesOfOoo.Storylets.QuestBeaconPart>() is { Quest:"HiddenShrine" } quest
+                        && quest.ParentEntity==owner)return ShrineWrapBody;
+                }
                 if(zone.ZoneID==MarrowstyeCompositionPlan.ZoneID)
                 {
                     if(owner.BlueprintName=="FilerClerk" && render.ColorString=="&C" &&
@@ -455,6 +466,7 @@ namespace CavesOfOoo.Rendering
                 PointSmithBody=>PointSmithArt,
                 CalyxBody=>CalyxArt, PlumeBody=>PlumeArt, PaletteBody=>PaletteArt, GarlanderBody=>GarlanderArt,
                 KeeperOfSaltBody=>KeeperOfSaltArt, CounterfoilBody=>CounterfoilArt, ClerkSealBody=>ClerkSealArt, CureSplitBody=>CureSplitArt,
+                FanCoifBody=>FanCoifArt, InkThresherBody=>InkThresherArt, ShrineWrapBody=>ShrineWrapArt,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -559,6 +571,9 @@ namespace CavesOfOoo.Rendering
             Build(RecordBody-Watch+1,"GantryRegistrar");
             Build(ClothBody-Watch+1,"TentRightHost");
             Build(ShoreBody-Watch+1,"Villager");
+            Build(FanCoifBody-Watch+1,"Scribe");
+            Build(InkThresherBody-Watch+1,"Creature");
+            Build(ShrineWrapBody-Watch+1,"Villager");
             Build(KeeperOfSaltBody-Watch+1,"CurationIntakeFiler");
             Build(CounterfoilBody-Watch+1,"CurationJuniorIndexer");
             Build(ClerkSealBody-Watch+1,"FilerClerk");

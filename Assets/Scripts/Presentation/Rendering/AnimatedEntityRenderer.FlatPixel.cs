@@ -313,18 +313,18 @@ namespace CavesOfOoo.Rendering
                 asset = _garland.Body(owner.BlueprintName);
                 return asset != null;
             }
-            if (PeatWorksFigures.IsOilStrainer(owner) || PeatWorksFigures.IsMarketWorker(owner))
-            {
-                _peatFigures ??= new PeatWorksFigures();
-                asset = _peatFigures.LocalAsset(owner.HasTag("MeatCurer") ? PeatWorksFigures.Shop
-                    : owner.HasTag("SaltPanWorker") ? PeatWorksFigures.Dig : PeatWorksFigures.Dress);
-                return true;
-            }
             int body=PeatWorksFigures.LocalBody(_zone,owner);
             if (body!=0 && PeatWorksRelief.Supports(_zone))
             {
                 _peatFigures ??= new PeatWorksFigures();
                 asset=_peatFigures.LocalAsset(body);
+                return true;
+            }
+            if (PeatWorksFigures.IsOilStrainer(owner) || PeatWorksFigures.IsMarketWorker(owner))
+            {
+                _peatFigures ??= new PeatWorksFigures();
+                asset = _peatFigures.LocalAsset(owner.HasTag("MeatCurer") ? PeatWorksFigures.Shop
+                    : owner.HasTag("SaltPanWorker") ? PeatWorksFigures.Dig : PeatWorksFigures.Dress);
                 return true;
             }
             return _flatPatchbearerMotionCatalog != null && _flatPatchbearerMotionCatalog.TryGetAsset(_zone, owner, out asset);
