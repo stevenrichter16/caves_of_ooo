@@ -414,11 +414,11 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     float2 q=(local-float2(150,87))/float2(147,104);
                     soft=saturate(1-dot(q,q));
                     float high=abs(across-164);
-                    float cut=1-smoothstep(25,49,high);
+                    float cut=1-smoothstep(18,39,high);
                     float trim=1-smoothstep(4,10,abs(across-223));
                     half band=lerp(.72,1,field(at*.005,_FenLight.zw*.003));
-                    light=(cut*.205+trim*.10)*fall*band;
-                    shadow=.10+(1-soft)*.30-.16*cut*fall*sky;
+                    light=(cut*.094+trim*.068)*fall*band;
+                    shadow=.10+(1-soft)*.34-.12*cut*fall*sky;
                 }
                 else
                 {
@@ -431,7 +431,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                     light=(.04+.16*slit)*soft;
                     shadow=.07+.20*(1-soft);
                 }
-                half tint=(light+.055*soft)*sky*(1-.63*fixture);
+                half tint=(light+.019*soft)*sky*(1-.48*fixture)*.72;
                 half dark=saturate(shadow+.04*rain)*(1-.38*night)*(1-.72*tint);
                 half moon=soft*night*.070;
                 half3 warm=lerp(half3(1,.84,.55),half3(1,.52,.24),amber);

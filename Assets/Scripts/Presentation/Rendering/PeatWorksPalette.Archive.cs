@@ -10,19 +10,31 @@ namespace CavesOfOoo.Rendering
         internal static class Archive
         {
             internal const int Sedge=0, Street=32, Pool=80, Board=144, CanalDeck=176,
-                Edge=208, Weathered=240,
+                Snag=192, Edge=208, Weathered=240,
                 // Slots 256 through 288 are shared fixtures.
                 Stair=289, Ticket=290, Reading=293, Staff=294, Line=297,
                 Fire=300, Signal=306, Circle=310, Salver=312, Offering=316,
                 Caddy=317, Canvas=320, Pleat=352, Fold=368, Rope=384,
                 End=400, Basalt=416, Cornice=480, Gable=504, Plinth=512,
                 Floor=528, Row=18, Blanket=Floor+Row*6, Window=Blanket+11*5,
-                Flats=736, Breadth=21, Tall=10,
-                Size=(Flats+Breadth*Tall+Columns-1)/Columns*Columns;
+                DuckRun=731, Flats=768, Breadth=21, Tall=10,
+                Nose=Flats+Breadth*Tall,Tread=Nose+6,
+                Size=(Tread+45+Columns-1)/Columns*Columns;
 
             internal static int Bed(int x,int y,int edge) => Pool+(edge&15)+16*(TownGrain(x,y)&3);
             internal static int Crossing(int x,int y,int mask)
-                => mask==5 ? CanalDeck+(TownGrain(x,y)&15) : Board+mask+16*(TownGrain(x,y)&1);
+                => mask switch
+                {
+                    6 when x==29=>Nose,
+                    14 when x==30=>Nose+1,
+                    12 when x==31=>Nose+2,
+                    3 when x==29=>Nose+3,
+                    11 when x==30=>Nose+4,
+                    9 when x==31=>Nose+5,
+                    5=>CanalDeck+(TownGrain(x,y)&15),
+                    7 or 13 or 15=>DuckRun+(y%12)*3+(mask==7?0:mask==15?1:2),
+                    _=>Board+mask+16*(TownGrain(x,y)&1)
+                };
             internal static int Scarp(int x,int y,int mask)
                 => mask==10 ? Weathered+(x&15): Edge+mask+16*(TownGrain(x,y)&1);
         }
@@ -33,6 +45,8 @@ namespace CavesOfOoo.Rendering
 
             internal int Bog(int x,int y)
             {
+                if(Dig!=null && x is >=36 and <=44 && y is >=10 and <=14)
+                    return Archive.Tread+(x-36)+(y-10)*9;
                 if(Dig!=null && Dig.IsApproach(x,y))
                 {
                     int mask=(Dig.IsApproach(x,y-1)?1:0)|(Dig.IsApproach(x+1,y)?2:0)|

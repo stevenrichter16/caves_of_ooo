@@ -41,6 +41,10 @@ namespace CavesOfOoo.Rendering
                     Start(Archive.CanalDeck+i,15843+i);
                     PegWalk(5,i);
                 }
+                CutYard();
+                CutEnds();
+                BogDeck();
+                RaisedSnags();
                 Start(Archive.Weathered,14253,16);
                 Breach(10,16);
             }
@@ -92,7 +96,7 @@ namespace CavesOfOoo.Rendering
                         Span(u,v,1+N(12),j%5==0?Stipple(BogFelt(5),sky,14):BogFelt(2+N(2)));
                     }
                 }
-                for(int i=0;i<15;i++)
+                for(int i=0;i<25;i++)
                 {
                     int x=15+N(width-30),y=14+N(height-16);
                     for(int j=0;j<6;j++)
@@ -105,10 +109,10 @@ namespace CavesOfOoo.Rendering
                             int dx=2*n+N(2),h=2+N(5);
                             Stroke(u,v-1,u+dx,v-h,BogFelt(5+N(2)));
                             Dot(u+dx,v-h,BogFelt(7+N(2)));
-                            if(i%3==0 && j%2==0 && h>=5)
+                            if(i%2==0 && j%2==0 && h>=4)
                             {
                                 Stroke(u,v,u+dx,v-h-3,BogFelt(8));
-                                Dot(u+dx,v-h-4,Flax(7));Dot(u+dx,v-h-3,Flax(5));
+                                Dot(u+dx,v-h-4,Flax(7));Span(u+dx,v-h-3,2,Flax(5));
                             }
                         }
                         bladeRoot=-1;
@@ -250,11 +254,12 @@ namespace CavesOfOoo.Rendering
                 int drop=0;
                 for(int x=l;x<r;x++)
                 {
-                    int len=2+(int)(1.7+1.5*Math.Cos(x*.23))+N(2);
-                    if(N(16)==0)drop=5+N(6);
+                    int len=2+(int)(2.3+1.8*Math.Cos(x*.23))+N(2);
+                    if(N(14)==0)drop=5+N(7);
                     for(int y=0;y<len+drop;y++)
                         Dot(x,y,y==0?BogFelt(2):y==1?BogFelt(8+N(2)):y==2?BogFelt(7):BogFelt(3+N(4)));
                     drop=Math.Max(0,drop-4);
+                    if(drop>0)Dot(x,len+drop/2,BogFelt(8));
                     if(N(5)==0)Dot(x,len-1,BogFelt(9));
                     if(N(9)==0)Span(x,22,2,Tea(4));
                 }

@@ -39,6 +39,7 @@ namespace CavesOfOoo.Rendering
                 {
                     case "TentWall":return town.ReadingCloth(x,y,(existing-Art.Canvas)&15,existing-Art.Canvas>=16);
                     case "ReadingTable":return Dig.Reading;
+                    case "DeadTree":return Dig.Snag+1+2*((x+y)&3);
                 }
             }
             if(!TownFixture(z,e,cell,out _))return null;
@@ -134,6 +135,12 @@ namespace CavesOfOoo.Rendering
                 seen=SeenTerrain.Duckboard;
                 detail=town.Get(Dig.Crossing(x,y,BoardMask(z,x,y)));
             }
+            // The bleached prong stops at a fog boundary, reed or person.
+            // It is a single cell taller and is dirtied with its own root.
+            if(!front && !detail && seen==SeenTerrain.Yard && e?.BlueprintName=="Floor" &&
+                VisibleSource(z,x,y+1,"DeadTree") is { BlueprintName:"DeadTree" } root &&
+                LedgerProp(z,root,x,y+1) is int && z.TileState.Get(x,y) is not { IsEmpty:false })
+                detail=town.Get(Dig.Snag+2*((x+y+1)&3));
             if(!detail && seen is SeenTerrain.Yard or SeenTerrain.StoneFloor or SeenTerrain.QuayRoad)
                 detail=DigUnderfoot(z,z.GetCell(x,y),e);
             if(seen==SeenTerrain.Canal && !front && !detail)detail=FordDetail(z,z.GetCell(x,y),e);

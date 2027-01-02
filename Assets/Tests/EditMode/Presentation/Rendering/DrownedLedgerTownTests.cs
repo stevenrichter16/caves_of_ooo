@@ -133,21 +133,37 @@ namespace CavesOfOoo.Tests
             var render=e.GetPart<RenderPart>();
             using var p=new Paint(world,zone);
             var conditions=new System.Collections.Generic.HashSet<Tile>();
-            var site=WorldLocationContext.For(zone).SettlementManager.GetSite(Town,e.GetPart<PlaceSiteObjectPart>().SiteId);
-            Assert.NotNull(site);
-            foreach(var stage in new[]{RepairStage.Fouled,RepairStage.TemporarilyPurified,RepairStage.StableRepair})
+            // Render publishes from the active game's settlement manager.
+            // Bind this isolated fixture and put the prior graph back even
+            // when an assertion about one of the three frames fails.
+            var previous=SettlementManager.Current;
+            manager.SettlementManager.Activate();
+            try
             {
-                site.Stage=stage;
+                var site=manager.SettlementManager.GetSite(Town,e.GetPart<PlaceSiteObjectPart>().SiteId);
+                Assert.NotNull(site);
+                foreach(var stage in new[]{RepairStage.Fouled,RepairStage.TemporarilyPurified,RepairStage.StableRepair})
+                {
+                    site.Stage=stage;
+                    var look=GameEvent.New("Render");
+                    look.SetParameter("ColorString","&K");
+                    e.FireEvent(look);
+                    p.Dirty(40,15);p.Step();
+                    var t=p.At(40,15);
+                    Assert.True(TownTile(t),stage.ToString());
+                    Assert.True(conditions.Add(t),stage+" "+render.ColorString+" "+t.name);
+                    p.Renderer.MarkDirty("compare");p.Step();
+                    Assert.AreSame(t,p.At(40,15));
+                }
+                render.VisualID="not-the-line";
                 p.Dirty(40,15);p.Step();
-                var t=p.At(40,15);
-                Assert.True(TownTile(t),stage.ToString());
-                Assert.True(conditions.Add(t),stage+" "+render.ColorString+" "+t.name);
-                p.Renderer.MarkDirty("compare");p.Step();
-                Assert.AreSame(t,p.At(40,15));
+                Assert.False(conditions.Contains(p.At(40,15)));
             }
-            render.VisualID="not-the-line";
-            p.Dirty(40,15);p.Step();
-            Assert.False(conditions.Contains(p.At(40,15)));
+            finally
+            {
+                if(previous==null)SettlementManager.ResetCurrent();
+                else previous.Activate();
+            }
         }
 
         [TestCase(15,15,"PreFellingBody")]
@@ -224,6 +240,32 @@ namespace CavesOfOoo.Tests
                 Assert.True(layer.OpenPin(zone,speaker,26,13,feet,1.5f,half,feet));
             }
             finally {UnityEngine.Object.DestroyImmediate(root);}
+        }
+
+        [Test] public void TheUpperProngNeedsBothTheVisibleRootAndAClearCell()
+        {
+            const int x=50,y=20;
+            var root=zone.GetCell(x,y);
+            var tree=root.Objects.Single(e=>e.BlueprintName=="DeadTree");
+            var p0=zone.GetCell(x,y-1);
+            using var p=new Paint(world,zone);p.Step();
+            Tile Prong()=>p.Decoration.GetTile<Tile>(Paint.Position(x,y-1));
+            var top=Prong();
+            Assert.True(TownTile(top));
+            Assert.True(TownTile(p.At(x,y)));
+            Assert.False(p0.BlocksMovement());
+            var visitor=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(visitor,x,y-1));
+            p.Dirty(x,y-1);p.Step();Assert.AreNotSame(top,Prong());
+            Assert.True(zone.RemoveEntity(visitor));
+            p.Dirty(x,y-1);p.Step();Assert.AreSame(top,Prong());
+            root.IsVisible=false;
+            p.Dirty(x,y);p.Step();Assert.AreNotSame(top,Prong());
+            root.IsVisible=true;
+            p.Dirty(x,y);p.Step();Assert.AreSame(top,Prong());
+            Assert.True(zone.RemoveEntity(tree));
+            p.Dirty(x,y);p.Step();Assert.AreNotSame(top,Prong());
+            p.Renderer.MarkDirty("replay");p.Step();Assert.AreNotSame(top,Prong());
         }
 
         [TestCase("RecensionScribe")]

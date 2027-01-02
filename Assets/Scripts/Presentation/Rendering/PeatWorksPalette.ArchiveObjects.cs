@@ -37,21 +37,25 @@ namespace CavesOfOoo.Rendering
                     n==2?(dusk?0x405063:0x51424a):(dusk?0x455269:0x405352);
                 int highlight=Stipple(coat,Flax(8),9);
                 Span(1,20,14,Ink,117);
-                Rect(0,7,16,12,Ink);Span(1,6,14,Ink);
+                // Light catches the folds and drops off the ends. Do not
+                // enclose the silhouette in a frame that reads as a box.
+                Rect(0,7,16,11,Ink);Span(1,6,9,Ink);
                 Rect(0,8,16,9,cloth);Rect(1,7,14,9,clothLight);
-                Span(1,17,14,edge);Span(0,15,16,cloth);
-                Span(1,16,5,edge);Span(1,7,5,Flax(9));
+                Span(1,16,14,edge);Span(0,15,16,cloth);
+                Span(4,17,9,edge);Span(4,18,6,Flax(3));
+                Span(7,18,3,Flax(5));Span(3,16,3,Flax(9));Span(1,7,5,Flax(9));
                 // Three foreshortenings. Even in profile leave air between
                 // the rounded skull, folded arms and raised toes.
                 string body=n switch
                 {
-                    0=>"..##............"+
-                       ".#ss#...##......"+
-                       "#sbs##.#ss#...##"+
-                       "#rbsb#hggg####b#"+
-                       "#rrr#gagggbbbbr#"+
-                       ".####agsbbggbbr#"+
-                       "...#############",
+                    0=>"..###..........."+
+                       ".#ssh#..##......"+
+                       "#rssbs##ss#...##"+
+                       "#r#ss#hagsh###b#"+
+                       "#rrbs#gaagbbbbb#"+
+                       ".#rr#gaagbbbbbr#"+
+                       "..###gbbs#gggbr#"+
+                       "....############",
                     1=>"..##............"+
                        ".#ss#..##.....#."+
                        "#s#ss##ss#....##"+
@@ -76,11 +80,11 @@ namespace CavesOfOoo.Rendering
                         's'=>skin,'g'=>coat,'h'=>Flax(7),'a'=>highlight,
                         'b'=>Flax(2),'r'=>Flax(1),_=>Ink
                     };
-                    Dot(i%16,8+(n==1?1:0)+i/16,color);
+                    Dot(i%16,7+(n==1?1:0)+i/16,color);
                 }
                 // A single thread matches the tags on the strapped cases.
-                Rect(10,16,4,4,Flax(0));Rect(11,16,2,3,Flax(8));
-                Span(11,17,2,RedTag(2));
+                Rect(10,16,4,5,Flax(0));Rect(11,16,2,4,Flax(8));
+                Span(11,18,2,RedTag(2));Dot(10,15,Flax(5));
             }
 
             void FolioDesk()

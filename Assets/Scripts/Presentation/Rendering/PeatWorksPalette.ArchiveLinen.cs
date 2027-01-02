@@ -121,7 +121,12 @@ namespace CavesOfOoo.Rendering
                     int fold=(x+2)%6;
                     int tint=fold==0?2:fold<3?4:fold==4?3:5;
                     if(x==l && !west || x==r-1 && !east)tint=1;
-                    if(!down && !up)tint-=1;
+                    if(!down && !up)
+                    {
+                        // The seams cast one broad shadow instead of a
+                        // separate dark vertical next to every pale thread.
+                        tint=((x+1)%11) switch {0=>2,1 or 2 or 3=>3,4=>5,_=>4};
+                    }
                     Rect(x,top+1,1,bottom-top-4,Flax(tint));
                     Dot(x,top+1,Flax(6));
                 }
@@ -133,7 +138,7 @@ namespace CavesOfOoo.Rendering
                 }
                 if(!down)
                 {
-                    Span(l,bottom-3,r-l,Flax(5));
+                    Span(l,bottom-3,r-l,Flax(4));
                     Span(l,bottom-2,r-l,Flax(2));
                 }
                 if(west!=east || up!=down)
