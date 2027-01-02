@@ -56,6 +56,8 @@ The [day](Evidence/theatre.png), [night](Evidence/theatreNight.png) and [rain](E
 
 The study build uses a separate player profile. It starts a new game here to check this village, omitting a general tutorial hint about jobs in villages just for the preview. The normal game start, quest log and tutorial are unchanged. The stills and travel checks used a private controller to choose marks or send ordinary inputs.
 
+The [four input traces](Journeys.tsv) start independently with New Game. Replay the inputs in column order down each trace. Follow W, A, S, D as directions. After C, the next direction selects the target. The recorder queried actions from the standing cell and checked the original IDs and homes at each cast check. Only the row marked Prime edits the water supply.
+
 | Seed 65 route | In-game observation at 1920×1080 |
 | --- | --- |
 | Step (37,11), F5, move away, F6 | Returned to the boards at tick 50. Walked onto the west mat at (20,13) and out through the south cut. |

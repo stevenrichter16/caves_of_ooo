@@ -21,3 +21,34 @@ The [render cases](../../../Assets/Tests/EditMode/Presentation/Rendering/FlatPix
 Across the broad run and a targeted replay, 2,279 of 2,282 distinct cases passed, three were inconclusive, none were skipped and no failures remain. The [test counts](Checks.tsv) count a repeated case once, using its replay result. The first run passed 2,277. Its two failures were Morrowfast source comparisons for Farra and Edden. The isolated player checkout had omitted the original ArtSource PNGs. Restored them from Git and checked their hashes against intake. All three Morrowfast derived actor cases passed on replay. Three existing Sodden allocation tests at (15,7), (16,7) and (17,7) could not detect the test allocation itself in Unity. Their memory budget remains unverified.
 
 Of the above total, 2,266 passed cases belong to repository fixtures, including all 25 new Earfold cases. The other thirteen are verification-only cases. Three load old saves. One compares worlds. Nine rerun the underlying existing Fruiting Wall checks in the temporary census fixture. No result here certifies unselected EditMode or PlayMode suites.
+
+## Walking and relighting
+
+These are standalone timings on the M5 at 1920×1080 and 120 Hz with vertical sync. Two fresh launches per revision, eight routes per launch, 28 movements per route. The control for performance is an earlier **working Earfold**, before the village-specific changes to the light pass and simple moss inspection. There was no village here at design intake. The final revision also includes two native art refinements since the intermediate build. See [individual and pooled results](Walks.tsv). Units are milliseconds. Percentiles use nearest rank. The median of a pair is their midpoint.
+
+Each run checked the seed, route, start camera and weather against the control, plus every accepted step, coordinate, elevation and tick. The timed CSV only supplies the camera at the start of each route. A separate deterministic playback checks its movement frame by frame. The same probe hash was used throughout (`3ba5c7a4b909dd79115b8424883b773e8d53c8567161cb3c7f7376f07de749f7`). Camera size 14.3438, Flat16x24, HUD and ordinary sight. Each player ran alone. Excluded all movie, pixel comparison and forced-paint work from the frame totals.
+
+Entry counts the first presented study frame in each fresh player, before the idle warm-up. It excludes the launch to the game picker. Later route changes are internal reframes. A movement frame is the first frame with the new cell and turn. Idle, total walk, movement frames and the three light changes on each dusk walk are shown separately. Movement and light samples are subsets of the walk.
+
+[Forced redraws](Repaint.tsv) agreed across 5,544,000 tile comparisons on 224 moves. A separate Metal check compared the cached result to the forced result at 160 time boundaries and 240 samples along the route. Across 829,440,000 pixel pairs there were no changed or unstable pixels. Each sample also checked the map layers and fog. This establishes equivalence to that revision's full repaint at those samples. The visual and collision checks above are independent.
+
+| Revision | Phase | Frames | Median | p95 | p99 | Worst | Over 16.67 | Over 33.33 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 60eb9ac26 | First entry | 2 | 340.735 | 357.811 | 357.811 | 357.811 | 2 | 2 |
+| 50bb66d07 | First entry | 2 | 324.908 | 325.038 | 325.038 | 325.038 | 2 | 2 |
+| 60eb9ac26 | Idle | 5764 | 8.328 | 9.023 | 9.379 | 16.871 | 1 | 0 |
+| 50bb66d07 | Idle | 5761 | 8.328 | 9.085 | 9.425 | 14.364 | 0 | 0 |
+| 60eb9ac26 | Whole walk | 12375 | 8.333 | 9.428 | 22.252 | 75.249 | 294 | 8 |
+| 50bb66d07 | Whole walk | 12394 | 8.335 | 9.521 | 21.779 | 44.230 | 277 | 1 |
+| 60eb9ac26 | Movement | 448 | 16.779 | 24.864 | 74.795 | 75.249 | 293 | 8 |
+| 50bb66d07 | Movement | 448 | 16.775 | 23.297 | 25.235 | 44.230 | 275 | 1 |
+| 60eb9ac26 | Dusk thresholds | 6 | 74.890 | 75.249 | 75.249 | 75.249 | 6 | 6 |
+| 50bb66d07 | Dusk thresholds | 6 | 21.828 | 22.685 | 22.685 | 22.685 | 5 | 0 |
+
+[The camera comparison](Camera.tsv) matched at all 5,440 frames. The two players agreed on all 224 movements, positions, levels, ticks, weather, viewport sizes, world camera coordinates and zoom values in that separate replay.
+
+The big change was the tail of the distribution. At ticks 6055, 6155 and 6255 on the rainy apron the old player repainted all 2,000 cells. The new pass changed light on the cached surface and all six replays were under 23 ms. The median step was essentially unchanged. The 44.23 ms outlier was the first movement at (74,11), tick 3020. Its turn processing alone took 10.84 ms, with 7.15 ms measured inside the zone renderer. The first trip onto the seep at (8,19), tick 9270 also reached 33.13 ms. The repeat launch peaked at 30.31 ms.
+
+**Still short of a locked 60 fps.** The 16.67 ms threshold falls very close to two display refreshes. Count all misses, even narrow ones. An intermediate revision at `a18d43e1d` recorded only 142 misses in 448 steps. The final art-only changes were followed by 275. Launch variability is large. These data support a reduction in large stalls. They are weak evidence for a change in the median. Neither the frame rate of the movie nor this test on one Mac predicts performance on a different device.
+
+The console still reports the out-of-bounds legacy sprite rectangle on `sinkhole-lip.png` during import. It is also present on the design source. Some private players emitted a ComputeBuffer disposal warning at process exit. The same message appears in pre-village play studies. The resource owner behind that message has not been isolated.

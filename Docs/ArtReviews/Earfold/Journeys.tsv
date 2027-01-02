@@ -1,0 +1,76 @@
+start	inputs	event	zone	x	y	tick	visible	residents
+cast	-	New	Overworld.7.5.0	40	12	10	2000	11
+cast	W	EarfoldFloor verbs Examine	Overworld.7.5.0	40	11	20	2000	11
+cast	-	EarfoldFixture verbs Examine	Overworld.7.5.0	40	11	20	2000	11
+cast	AAA	EarfoldFloor verbs Examine	Overworld.7.5.0	37	11	50	2000	11
+cast	-	EarfoldDema verbs Examine	Overworld.7.5.0	37	11	50	2000	11
+cast	-	image dema	Overworld.7.5.0	37	11	50	2000	11
+cast	SDDDDDDDDDS	EarfoldFloor verbs Examine	Overworld.7.5.0	46	13	160	2000	11
+cast	-	EarfoldPatron verbs Examine	Overworld.7.5.0	46	13	160	2000	11
+cast	-	image visitor	Overworld.7.5.0	46	13	160	2000	11
+cast	WAAAAAAAAAAAAAAAAAAAA	EarfoldFloor verbs Examine	Overworld.7.5.0	26	12	370	2000	11
+cast	-	EarfoldOrrel verbs Examine	Overworld.7.5.0	26	12	370	2000	11
+cast	-	image bench	Overworld.7.5.0	26	12	370	2000	11
+cast	AAAAASA	image west	Overworld.7.5.0	20	13	440	2000	11
+cast	DWDDDDDDDDDSSSSSAAA	EarfoldPell verbs Examine	Overworld.7.5.0	27	17	630	2000	11
+cast	-	image pell	Overworld.7.5.0	27	17	630	2000	11
+cast	SSAAAAAAWAAWAAWAAWWWWWAAAAA	EarfoldVett verbs Examine	Overworld.7.5.0	10	11	900	2000	11
+cast	-	image wash	Overworld.7.5.0	10	11	900	2000	11
+cast	DDDDDWWWWDDDDDDDW	EarfoldFloor verbs Examine	Overworld.7.5.0	22	6	1070	2000	11
+cast	-	EarfoldDrumMaker verbs Examine	Overworld.7.5.0	22	6	1070	2000	11
+cast	-	image hoop	Overworld.7.5.0	22	6	1070	2000	11
+cast	DDDDDDDDDDDDDDDDDDDDDDDDDDDW	EarfoldFloor verbs Examine	Overworld.7.5.0	49	5	1350	2000	11
+cast	-	EarfoldIlt verbs Examine	Overworld.7.5.0	49	5	1350	2000	11
+cast	-	image blanket	Overworld.7.5.0	49	5	1350	2000	11
+cast	SSDDDDDDSSDDDDD	EarfoldTav verbs Examine	Overworld.7.5.0	60	9	1500	2000	11
+cast	-	image pole	Overworld.7.5.0	60	9	1500	2000	11
+cast	SSDDDDDDDDDDDDDDDDDSSSSSSSDDDA	Check cast True	Overworld.7.5.0	79	18	1800	2000	11
+cast	-	image back	Overworld.7.5.0	79	18	1800	2000	11
+cast	-	COMPLETE	Overworld.7.5.0	79	18	1800	2000	11
+spring	-	New	Overworld.7.5.0	40	12	10	2000	11
+spring	AAAAAAAAAASSSSSSSDDDSSDDDD	EarfoldWarden verbs Examine	Overworld.7.5.0	37	21	270	2000	11
+spring	-	image guard	Overworld.7.5.0	37	21	270	2000	11
+spring	SDDDDDDDDDDDDDDDDDDDDDDDW	EarfoldFloor verbs Examine	Overworld.7.5.0	60	21	520	2000	11
+spring	-	EarfoldCook verbs Examine	Overworld.7.5.0	60	21	520	2000	11
+spring	-	image dishes	Overworld.7.5.0	60	21	520	2000	11
+spring	SAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA	EarfoldCopyist verbs Examine	Overworld.7.5.0	12	22	1010	2000	11
+spring	-	image ink	Overworld.7.5.0	12	22	1010	2000	11
+spring	AAAAWW	Water 40	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	GroveSeep verbs DrawWaterAtWell,Examine	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	image seep	Overworld.7.5.0	8	20	1070	2000	11
+spring	CW	image draw	Overworld.7.5.0	8	20	1070	2000	11
+spring	[Enter]	Water 39	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	image drink	Overworld.7.5.0	8	20	1070	2000	11
+spring	[F5]SS[F6]	Water 39	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	Prime 1	Overworld.7.5.0	8	20	1070	2000	11
+spring	CW[Enter]	Water 0	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	image dry	Overworld.7.5.0	8	20	1070	2000	11
+spring	[F5]SS[F6]	Water 0	Overworld.7.5.0	8	20	1070	2000	11
+spring	-	image stillEmpty	Overworld.7.5.0	8	20	1070	2000	11
+spring	W	image over	Overworld.7.5.0	8	19	1080	2000	11
+spring	SSSDDDDDDDDDDDDDDDDDDDDDDDDDWWWAAAWWWWWDWDDDDDDDDDW	Check cast True	Overworld.7.5.0	40	12	1590	2000	11
+spring	-	image return	Overworld.7.5.0	40	12	1590	2000	11
+spring	-	COMPLETE	Overworld.7.5.0	40	12	1590	2000	11
+step	-	New	Overworld.7.5.0	40	12	10	2000	11
+step	AAAW	EarfoldFloor verbs Examine	Overworld.7.5.0	37	11	50	2000	11
+step	-	EarfoldDema verbs Examine	Overworld.7.5.0	37	11	50	2000	11
+step	-	image first	Overworld.7.5.0	37	11	50	2000	11
+step	[F5]SAA[F6]	Check cast True	Overworld.7.5.0	37	11	50	2000	11
+step	-	image saved	Overworld.7.5.0	37	11	50	2000	11
+step	SAAAAAAAAAAAAAAAASA	image mat	Overworld.7.5.0	20	13	240	2000	11
+step	DWDDDDDDDDDSSSSSSSDDDSSS	image jamb	Overworld.7.5.0	33	22	480	2000	11
+step	DDDDDDDDDDDDDDSSS	image other	Overworld.7.6.0	47	0	650	1350	0
+step	W	Check cast True	Overworld.7.5.0	47	24	660	2000	11
+step	-	image back	Overworld.7.5.0	47	24	660	2000	11
+step	-	COMPLETE	Overworld.7.5.0	47	24	660	2000	11
+border	-	New	Overworld.7.5.0	40	12	10	2000	11
+border	SAAAAAAAAASASSSSSDDDSSSAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWWWWWWWWWWWWWWWA	image west	Overworld.7.5.0	0	7	720	2000	11
+border	A	image acrossW	Overworld.6.5.0	79	7	730	959	0
+border	D	Check cast True	Overworld.7.5.0	0	7	740	2000	11
+border	-	image back	Overworld.7.5.0	0	7	740	2000	11
+border	DWWWWWWDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDW	image north	Overworld.7.5.0	61	0	1420	2000	11
+border	W	image acrossN	Overworld.7.4.0	61	24	1430	1525	0
+border	[F5]W[F6]	image restored	Overworld.7.4.0	61	24	1430	1525	0
+border	S	Check cast True	Overworld.7.5.0	61	0	1440	2000	11
+border	-	image return	Overworld.7.5.0	61	0	1440	2000	11
+border	-	COMPLETE	Overworld.7.5.0	61	0	1440	2000	11
