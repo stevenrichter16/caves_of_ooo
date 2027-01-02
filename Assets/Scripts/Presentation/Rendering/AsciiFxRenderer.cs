@@ -627,6 +627,14 @@ namespace CavesOfOoo.Rendering
             // recipient. Never switch sides to evade an intervening body.
             if (CompactReadouts && lane>=EventTextLanes && (text.Below || text.BaseY>=(text.Raised?1:0)+EventTextLanes))
                 return false;
+            // A wader's animated hood can overhang the row above by one
+            // pixel on landing. Keep a placed water receipt in its clear
+            // lane. Other bodies, fog, and the initial placement still veto.
+            var overhang = CompactReadouts && text.WetStep &&
+                text.Lane==0 && lane==0 && !text.Below && text.Anchor!=null &&
+                _currentZone.ZoneID==TineCompositionPlan.ZoneID &&
+                _currentZone.GetEntityCell(text.Anchor)==text.OriginCell
+                    ? text.Anchor : null;
             text.Lane = lane;
             int row = EventTextRow(text);
             if (row < 0 || row >= Zone.Height) return false;
@@ -634,7 +642,7 @@ namespace CavesOfOoo.Rendering
             // Only inspect its bounded candidate span, after the cell's fog
             // gate; hidden actors must not influence otherwise identical layout.
             for (int x = text.StartX; x < text.StartX + text.Width; x++)
-                if (HasDisclosedActorAt(x,row,null)
+                if (HasDisclosedActorAt(x,row,overhang)
                     || CompactReadouts && PeatWorksRelief.CoversLandmark(_currentZone,x,row)) return false;
             // A clear row can still imply the wrong recipient if another actor
             // lies between it and the owner. Check the whole glyph span, in

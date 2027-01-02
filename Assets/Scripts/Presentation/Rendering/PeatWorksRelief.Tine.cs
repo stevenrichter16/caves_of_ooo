@@ -31,7 +31,7 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
-        private static bool ShorePool(Zone zone,int x,int y)
+        internal static bool ShorePool(Zone zone,int x,int y)
         {
             var c=zone.GetCell(x,y);
             if(c is not {IsVisible:true,Explored:true} || !FlatPixelSillRiverCatalog.PermanentWater(zone.TileState.Get(x,y)))return false;
@@ -69,6 +69,11 @@ namespace CavesOfOoo.Rendering
                 FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(q))
                 return Art.THob+(q.GetPart<ThermalPart>().IsAflame &&
                     !q.GetPart<FuelPart>().IsExhausted ? 1:0);
+            if(bp=="Reeds" && TineCompositionBuilder.Valid(q,bp) &&
+                FlatPixelFallbackCatalog.CurrentOwner(zone,zone.GetCell(x,y),q,out var stalk) &&
+                string.IsNullOrEmpty(stalk.VisualID) && string.IsNullOrEmpty(stalk.VisualVariant) &&
+                (string.IsNullOrEmpty(stalk.GlyphVariants)||stalk.GlyphVariants=="|!"))
+                return Art.LReed+(n&7);
             if(!TownFixture(zone,q,zone.GetCell(x,y),out var r))return null;
             switch(bp)
             {
@@ -101,10 +106,10 @@ namespace CavesOfOoo.Rendering
                     return Art.LDraw+((liquid?.Volume ?? w.Stock)==0?1:0);
                 case "TinkersForge":
                     return r.RenderString=="n" && q.HasPart<ForgePart>()?Art.TAnvil:null;
-                case "Reeds": return TineCompositionBuilder.Valid(q,bp)?Art.LReed+(n&7):null;
                 case "Bush": return TineCompositionBuilder.Valid(q,bp)?Art.LBush+(n&3):null;
                 case "Tree": return TineCompositionBuilder.Valid(q,bp)?Art.LWillow+(n&3):null;
-                case "BoatFrame": return TineCompositionBuilder.Valid(q,bp)?Art.LHull+HullIndex(x,y):null;
+                case "BoatFrame": return TineCompositionBuilder.Valid(q,bp)?
+                    (lakeside.FormationName=="EasternCove"?Art.LKeel:Art.LHull)+HullIndex(x,y):null;
                 case "Oven":return r.RenderString=="#"?Art.TOven+1:null;
                 case "WatchLantern":return r.RenderString=="!" && q.HasPart<LightSourcePart>()?
                     Art.TSignal+(WarmLamp(zone,q,out _)?2:0):null;
@@ -155,14 +160,22 @@ namespace CavesOfOoo.Rendering
             }
 
             bool boardFace=q?.BlueprintName=="Duckboard" && Frame(front,travel,out _);
-            bool covered=Frame(detail,travel,out int coveredSlot) && coveredSlot<16;
+            // Settlement boards normally arrive as foreground. A moving actor
+            // or loose item becomes foreground instead. Recover only the
+            // disclosed, intact planks, never a board from the original plan.
+            bool covered=Frame(detail,travel,out int coveredSlot) && coveredSlot<16 ||
+                !detail && FlatPixelSoddenTravelCatalog.BoardCover(q) &&
+                FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,zone.GetCell(x,y),q,out _);
             if((boardFace||covered) && RealSlip(zone,x,y))
             {
                 // Never take the target off a board. Keep the dry planks
                 // in the same layer as the original underfoot material.
                 int mask=(RealSlip(zone,x,y-1)?1:0)|(RealSlip(zone,x+1,y)?2:0)|
                     (RealSlip(zone,x,y+1)?4:0)|(RealSlip(zone,x-1,y)?8:0);
-                var part=town.Get(Art.LPlank+16*(Art.TownGrain(x,y)&1)+mask);
+                bool across=lakeside.FormationName=="EasternCove";
+                bool second=across ? y>=Zone.Height/2 : x>=Zone.Width/2;
+                int basePart=across?Art.LCross:second?Art.LPitch:Art.LPlank;
+                var part=town.Get(basePart+16*(Art.TownGrain(x,y)&1)+mask);
                 seen=SeenTerrain.Duckboard;
                 if(covered)detail=part;
                 if(boardFace)front=part;
@@ -181,11 +194,32 @@ namespace CavesOfOoo.Rendering
                 }
                 else if(q.BlueprintName=="StairsDown" && QuayProp(zone,q) is int step)front=At(step);
             }
-            if(!front && !detail && q?.BlueprintName is ("Floor" or "RoadStone"))
+            if(!detail && !boardFace && !covered)
             {
-                int extra=LakeOverhang(zone,x,y);
-                if(extra>=0)front=town.Get(extra);
+                if(shoreClear(q,front))
+                {
+                    int extra=LakeOverhang(zone,x,y);
+                    if(extra>=0)
+                    {
+                        if(!front)front=town.Get(extra);
+                        else detail=town.Get(extra);
+                    }
+                }
+                // Uprights sit on the end planks. Their upper portions
+                // occupy a few pixels of the visible water beyond.
+                else if(!front && q?.BlueprintName=="WaterPuddle" && seen==SeenTerrain.Canal &&
+                    lakeside.FormationName=="NorthernInlet" && lakeside.ObjectAt(x,y+1)=="Duckboard" &&
+                    RealSlip(zone,x,y+1))
+                {
+                    bool left=lakeside.ObjectAt(x-1,y+1)!="Duckboard";
+                    bool right=lakeside.ObjectAt(x+1,y+1)!="Duckboard";
+                    if(left!=right)detail=town.Get(Art.LTie+(left?0:1)+(x>=Zone.Width/2?2:0));
+                }
             }
+
+            static bool shoreClear(Entity owner,Tile face) => !face &&
+                owner?.BlueprintName is ("Floor" or "RoadStone") ||
+                FlatPixelSoddenTravelCatalog.BoardCover(owner);
             Fog?.Observe(x,y,seen);
         }
 
@@ -203,14 +237,17 @@ namespace CavesOfOoo.Rendering
 
         private int LakeOverhang(Zone zone,int x,int y)
         {
-            if(zone.TileState.Get(x,y) is {IsEmpty:false})return -1;
+            if(lakeside.FormationName=="EasternCove" || zone.TileState.Get(x,y) is {IsEmpty:false})return -1;
             for(int i=0;i<lakeside.Profile.Count;i++)
             {
                 var b=lakeside.Profile[i];
                 if(b.Blueprint!="BoatFrame" || b.Y!=y || Math.Abs(x-b.X)!=1)continue;
                 if(VisibleSource(zone,b.X,b.Y) is not {BlueprintName:"BoatFrame"} frame ||
                     !TineCompositionBuilder.Valid(frame,"BoatFrame"))continue;
-                return Art.LWing+2*(i&1)+(x<b.X?0:1);
+                int offset=2*(i&1)+(x<b.X?0:1);
+                bool south=lakeside.FormationName=="SouthernReach";
+                if(RealSlip(zone,x,y+(south?1:-1)))return Art.LFoot+offset+(south?4:0);
+                return Art.LWing+offset;
             }
             return -1;
         }

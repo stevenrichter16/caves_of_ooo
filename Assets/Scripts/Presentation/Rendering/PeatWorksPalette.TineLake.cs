@@ -11,15 +11,15 @@ namespace CavesOfOoo.Rendering
             LWall=160, LPlank=176, LReed=208, LRoom=216, LMat=232,
             LCatch=336, LPapers=347, LWeave=356, LLintel=363,
             LBush=369, LWillow=373, LHull=377, LWing=379, LDraw=383,
-            LTrap=385, LCoin=388, LTablet=389;
+            LTrap=385, LCoin=388, LTablet=389, LPitch=390, LCross=422, LTie=454, LFoot=458, LKeel=466;
 
         internal static int TineSilt(int x,int y)
         {
             int n=TownGrain(x,y);
             // Long broken bars, left behind when the lake drew back.
             int bar=TownGrain((x+y/3)/4,(y+(x+7)/11)/3);
-            if(bar<8 && n<19)return LSilt+8+(n&3);
-            if(bar>=27 && n<16 || (bar==16 && n<6))return LSilt+12+(n&3);
+            if(bar<9 && n<14)return LSilt+8+(n&3);
+            if(bar>=26 && n<17 || (bar==16 && n<6))return LSilt+12+(n&3);
             return LSilt+(n&7);
         }
 
@@ -86,7 +86,9 @@ namespace CavesOfOoo.Rendering
                     {
                         Start(LTrack+i+16*j,4488+i+16*j); LakeEarth(i&7);
                         ShoreLane(i,j);
-                        Start(LPlank+i+16*j,4508+i+16*j); Slipway(i,j);
+                        Start(LPlank+i+16*j,4508+i+16*j); Slipway(i,j,false);
+                        Start(LPitch+i+16*j,4560+i+16*j); Slipway(i,j,true);
+                        Start(LCross+i+16*j,4891+i+16*j); CrossPlanks(i,j);
                     }
                     Start(LRoom+i,4588+i); StrandFlags(i/4,i%4);
                     Start(LWall+i,4622+i); ShoreBrick(i);
@@ -108,17 +110,18 @@ namespace CavesOfOoo.Rendering
 
             void LakeEarth(int mode)
             {
-                Rect(0,0,16,24,Strand(mode==7||mode==2?3:2));
-                for(int i=0;i<18;i++)
+                Rect(0,0,16,24,Strand(2));
+                for(int i=0;i<11;i++)
                 {
                     int x=N(19)-3,y=N(25),w=2+N(10);
-                    int value=i%4==0?4:i%3==0?2:3;
-                    Span(x,y,w,Strand(value)); Span(x-2,y+1,w-1,Strand(value));
+                    int value=i%5==0?2:3;
+                    Rect(x,y,w,2,Strand(value)); Span(x-2,y+2,w-1,Strand(value));
+                    if(i%4==3)Span(x,y+2,w-3,Strand(4));
                 }
                 int u=4+N(9),v=10+N(12);
                 if(mode<8)
                 {
-                    if(mode%3==0)
+                    if(mode%4==0)
                     {
                         Span(u-1,v,4,Strand(1));Span(u-1,v-1,3,Strand(5));
                         Dot(u-3,v+1,Strand(5));Dot(u,v+1,Strand(3));
@@ -144,7 +147,7 @@ namespace CavesOfOoo.Rendering
                 }
                 // Flat, low shells in a receding windrow. Never use the
                 // round gold spot that belongs to the loose name-token.
-                int count=2+(mode-12)*2;
+                int count=4+(mode-12)*2;
                 for(int j=0;j<count;j++)
                 {
                     int x=N(16),y=v-x/3+N(4),w=1+N(3);
@@ -158,50 +161,62 @@ namespace CavesOfOoo.Rendering
             {
                 // Two passing lanes merge at a slip. A one-cell path only
                 // wears through at the centre, where the loads are dragged.
+                // Erode from the grass, keeping both sides of a broad
+                // road connected. Never draw a row of rungs across traffic.
                 for(int y=0;y<24;y++)
                 for(int x=0;x<16;x++)
                 {
-                    int d=Math.Min(Math.Abs(2*x-15),Math.Abs(2*y-23));
-                    int u=Math.Abs(2*x-15),t=Math.Abs(2*y-23);
-                    int width=25;
-                    if((links&(y<12?1:4))!=0)width=u;
-                    if((links&(x<8?8:2))!=0)width=Math.Min(width,t);
-                    if(links==15)width=Math.Min(6,d);
-                    if(links==0)width=(t+u)/2;
-                    if(width>14+N(4))continue;
-                    int c=width<7?5:width<13?4:3;
-                    if(N(9)==0)c++;
-                    Dot(x,y,Strand(c));
+                    int rim=20;
+                    if((links&1)==0)rim=Math.Min(rim,y);
+                    if((links&2)==0)rim=Math.Min(rim,(15-x)*3/2);
+                    if((links&4)==0)rim=Math.Min(rim,23-y);
+                    if((links&8)==0)rim=Math.Min(rim,x*3/2);
+                    if(rim<1+N(3))continue;
+                    int drift=N(4);
+                    int value=rim<5+drift?3:rim<8+drift?4:5;
+                    if((links&5)==5 && (links&10)==0 && rim>6)value=5;
+                    Dot(x,y,Strand(value));
                 }
-                if(links==10||links==15)
+                for(int j=0;j<6;j++)
                 {
-                    for(int i=0;i<=1;i++)
+                    int u=N(16)-3,h=N(13)+5;
+                    int tone=N(3)==0?6:4;
+                    int worn=2+N(9);
+                    if((links&10)==0 && (j&1)==0)continue;
+                    if((links&10)==0)
                     {
-                        int y=6+10*i+v;
-                        Span(N(6),y,8+N(6),Strand(4));Span(N(5),y-1,6,Strand(5));
+                        int width=1+N(3);
+                        int x=5+N(6);
+                        Span(x,h,width,Strand(tone));Dot(x+1,h-1,Strand(5));
+                        continue;
                     }
+                    Span(u,h,worn,Strand(tone));Span(u+3,h-1,4,Strand(5));
                 }
-                int a=2+N(10),b=N(8)+8;
-                Span(a,b,4,Strand(4));Span(a+1,b-1,3,Strand(6));Dot(a-2,b,Strand(6));
+                if(v==1 && N(5)>1)
+                {
+                    int u=N(12)+1,h=9+N(7);
+                    Span(u,h,3,Strand(7));Dot(u+3,h+1,Strand(6));
+                    Dot(u-1,h+2,Strand(4));Dot(u+5,h+2,Strand(6));
+                }
             }
 
             void LakeSkin(int mask,int n,int phase)
             {
-                int baseTone=n>=20?3:2;
+                int baseTone=2;
                 Rect(0,0,16,24,Fresh(baseTone));
                 for(int j=0;j<15;j++)
                 {
                     int x=N(17)-6,y=N(25),w=5+N(12);
-                    int step=j%3==0?1:0;
+                    int step=j%(n>=20?3:6)==0?1:0;
                     Span(x,y,w,Fresh(baseTone+step));Span(x+1,y+1,w-2,Fresh(baseTone+step));
                 }
                 for(int j=0;j<3;j++)
                 {
                     int v=(phase+n+2*j)%4;
                     int x=N(21)-3,y=3+N(18),count=N(5)+(v==2?5:2);
-                    Span(x+v-2,y,count,Fresh(j==0?baseTone+1:baseTone+2));
+                    Span(x+v-2,y,count,Fresh(j<2 || n<=16 ? baseTone+1:baseTone+2));
                     if(j==1 && n%3==1) Span(x-4+v,y+1,3,Fresh(3));
-                    if(j==2 && (n==19||n==21||n==23))
+                    if(j==2 && (n==21||n==23))
                     {
                         int t=v==2?7:v==0?5:6;
                         Span(x-4+v,y+3,count,Fresh(t));

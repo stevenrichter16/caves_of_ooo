@@ -44,7 +44,7 @@ namespace CavesOfOoo.Rendering
 
         internal bool WaitingForWaterStep(Entity walker, Cell cell, AnimatedEntityRenderer actors)
         {
-            bool ford=foliageZone?.ZoneID==WorldMap.StartingZoneID && HasTown(foliageZone);
+            bool ford=(foliageZone?.ZoneID==WorldMap.StartingZoneID || foliageZone?.ZoneID==TineCompositionPlan.ZoneID) && HasTown(foliageZone);
             if ((!DrawingOpenFlats && !ford) || walker==null || cell is not { IsVisible:true, Explored:true, Level:WalkLevel.Ground }
                 || walker.HasTag("Flying") || cell.ParentZone!=foliageZone || foliageZone.GetEntityCell(walker)!=cell)
                 return false;
@@ -64,9 +64,9 @@ namespace CavesOfOoo.Rendering
             // A planted foot presses just behind the centre. A departing
             // foot pulls a smaller eddy towards the bank as it lifts.
             feet += new Vector2(dx,dy) * (leaving ? 2 : -1);
-            // At the low lip in Sill the toes break the water before the
+            // At the low river and lake edges the toes break the water before the
             // heel plants. Leave a single ring where the foot entered.
-            bool entry=!leaving && !WetSlot(source) && foliageZone?.ZoneID==WorldMap.StartingZoneID &&
+            bool entry=!leaving && !WetSlot(source) && (foliageZone?.ZoneID==WorldMap.StartingZoneID || foliageZone?.ZoneID==TineCompositionPlan.ZoneID) &&
                 HasTown(foliageZone);
             if(entry) feet+=new Vector2(-4*dx,dy<0?15:dy>0?-2:0);
             if (stepCount == MaxWaterSteps)

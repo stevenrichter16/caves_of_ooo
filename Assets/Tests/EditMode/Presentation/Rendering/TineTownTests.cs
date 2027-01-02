@@ -64,6 +64,8 @@ namespace CavesOfOoo.Tests
             p.Dirty(31,8);p.Step();
             var held=p.Decoration.GetTile<Tile>(Paint.Position(31,8));
             Assert.AreSame(face,held,"Planks underfoot");
+            Assert.False(NearbyInteractionCues.TryContact(zone,zone.GetCell(31,8),walker,32,8,out _),
+                "A continuous deck is not a grid of adjacent targets.");
             Assert.True(zone.RemoveEntity(walker));
             p.Dirty(31,8);p.Step();
             Assert.AreSame(face,p.At(31,8));
@@ -77,6 +79,17 @@ namespace CavesOfOoo.Tests
             root.IsVisible=true;
             p.Dirty(32,8);p.Step();
             Assert.AreSame(face,p.At(31,8));
+        }
+
+        [Test] public void AStepOntoThePierStillReads()
+        {
+            var walker=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(walker,30,12));
+            var here=zone.GetCell(30,12);
+            Assert.True(NearbyInteractionCues.TryContact(zone,here,walker,30,11,out var board));
+            Assert.AreEqual("Duckboard",board.Owner.BlueprintName);
+            Assert.True(NearbyInteractionCues.TryContact(zone,here,walker,31,12,out var hull));
+            Assert.AreEqual("BoatFrame",hull.Owner.BlueprintName);
         }
 
         [Test] public void AFrameDoesNotLeaveItsProwBehind()
@@ -95,6 +108,29 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.RemoveEntity(bearer.GetTopVisibleObject()));
             p.Dirty(63,12);p.Step();
             Assert.False(TownTile(p.At(62,12)));
+        }
+
+        [TestCase(234,52,6,53,6,52,5)]
+        [TestCase(1729,31,13,31,14,32,13)]
+        public void RotatedPiersStayDryAndTheFrameLeavesWithItsRoot(int seed,int x,int y,
+            int u,int v,int sideX,int sideY)
+        {
+            var game=OverworldZoneManager.CreateDetached(content.Factory,seed,true);
+            var at=game.GetZone(Town);
+            game.SetActiveZone(at);
+            foreach(var c in at.Cells)c.IsVisible=c.Explored=true;
+            var root=at.GetCell(x,y).GetTopVisibleObject();
+            Assert.AreEqual("BoatFrame",root.BlueprintName);
+            using var p=new Paint(world,at);
+            p.Step();
+            var board=p.At(u,v);
+            Assert.True(TownTile(board));
+            Assert.True(TownTile(p.At(x,y)));
+            Assert.False(p.Environment.ShowsWater(at,(Zone.Height-1-v)*Zone.Width+u));
+            Assert.True(at.RemoveEntity(root));
+            p.Dirty(x,y);p.Step();
+            Assert.AreSame(board,p.At(u,v));
+            Assert.False(TownTile(p.At(sideX,sideY)));
         }
 
         [Test] public void WellWeirAndDryBoardsFollowTheirSources()

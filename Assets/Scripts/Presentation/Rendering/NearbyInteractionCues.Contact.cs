@@ -77,12 +77,22 @@ namespace CavesOfOoo.Rendering
                 && FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out var render)
                 && !OpenGround(owner,render))
             {
+                // Show the first step from land or water. Once on a pier,
+                // avoid a box around every intact board of the same deck.
+                if(owner.BlueprintName=="Duckboard" && zone.ZoneID==TineCompositionPlan.ZoneID &&
+                    PeatWorksRelief.TownAt(zone)==TownStyle.Tine &&
+                    FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,cell,owner,out _) &&
+                    FlatPixelSoddenTravelCatalog.IsDisclosedBoard(zone,here,player,out _))
+                    return false;
+
                 // The ford is one continuous surface. Its ordinary pools
                 // mark the boundary once, never a grid around a swimmer.
                 // Keep distinct stocks, items and hazards individually legible.
-                if(zone.ZoneID==WorldMap.StartingZoneID && owner.BlueprintName=="WaterPuddle" &&
-                    PeatWorksRelief.TownAt(zone)==TownStyle.Sill &&
-                    FlatPixelSillRiverCatalog.VisibleRiver(zone,cell.X,cell.Y) &&
+                if(owner.BlueprintName=="WaterPuddle" &&
+                    ((zone.ZoneID==WorldMap.StartingZoneID && PeatWorksRelief.TownAt(zone)==TownStyle.Sill &&
+                      FlatPixelSillRiverCatalog.VisibleRiver(zone,cell.X,cell.Y)) ||
+                     (zone.ZoneID==TineCompositionPlan.ZoneID && PeatWorksRelief.TownAt(zone)==TownStyle.Tine &&
+                      PeatWorksRelief.ShorePool(zone,cell.X,cell.Y))) &&
                     !owner.HasPart<RiverClayShelfPart>() && !owner.HasPart<RiverFrostLichenPart>())
                 {
                     if(Water(zone,here))return false;
