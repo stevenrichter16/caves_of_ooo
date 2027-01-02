@@ -61,8 +61,9 @@ namespace CavesOfOoo.Rendering
 
             internal int HaulingLine(int x,int y,int joins)
             {
-                if(x is >=36 and <=44 && y==12)
-                    return Shipyard.Ring+Shipyard.Court+x-36;
+                if(x is >=36 and <=44 && y is >=9 and <=15)
+                    return y==12 ? Shipyard.Ring+Shipyard.Court+x-36
+                        : Shipyard.Ring+(y-9)*9+x-36;
                 return Shipyard.Haul+16*(TownGrain(x,y)&1)+(joins&15);
             }
 

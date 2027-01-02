@@ -166,21 +166,30 @@ namespace CavesOfOoo.Rendering
             void YardWell(bool dry)
             {
                 Shadow();
-                Rect(1,10,14,10,YardLoam(0));Rect(3,9,10,13,YardLoam(0));
+                // Broad, elliptical mouth and an open lifting frame.
+                // The rope ends over the water. An empty well loses the
+                // reflected strip inside the lip, never the stone course.
+                Rect(1,11,14,9,YardLoam(0));Rect(3,9,10,13,YardLoam(0));
                 Rect(2,12,12,7,DockStone(3));Rect(4,12,8,9,DockStone(4));
-                Span(3,16,10,DockStone(0));Span(5,19,6,DockStone(1));
-                Span(2,11,12,DockStone(5));Span(3,10,9,DockStone(4));
-                Rect(3,12,10,3,YardLoam(0));Span(4,14,8,dry?YardLoam(1):Tea(5));
-                if(!dry){Span(4,13,5,Tea(4));Span(5,14,4,Tea(7));}
-                Span(3,15,10,DockStone(6));Span(4,17,1,DockStone(5));Span(9,17,1,DockStone(2));
-                for(int j=1;j<15;j+=11)
+                Span(2,17,12,DockStone(1));Span(4,19,8,DockStone(2));
+                Span(3,10,10,DockStone(5));Span(5,9,6,DockStone(6));
+                Rect(3,11,10,4,YardLoam(0));
+                if(!dry){Span(4,13,8,Tea(4));Span(4,14,7,Tea(6));Span(5,14,3,Tea(7));}
+                Span(2,14,2,DockStone(6));Span(12,14,2,DockStone(5));
+                Span(3,15,10,DockStone(6));Span(4,16,7,DockStone(5));
+                Rect(4,17,1,2,DockStone(5));Rect(9,18,1,2,DockStone(1));
+                Dot(7,16,DockStone(2));Dot(5,20,DockStone(5));
+                for(int j=0;j<=13;j+=13)
                 {
-                    Rect(j,3,3,15,YardLoam(0));Rect(j+1,4,1,12,wood[3]);Dot(j+1,12,wood[5]);
+                    Rect(j,1,3,16,YardLoam(0));
+                    Rect(j+1,2,1,13,wood[3]);Dot(j+1,12,wood[5]);
+                    Stroke(j+1,8,j==0?5:10,4,YardLoam(0),2);
+                    Stroke(j+1,7,j==0?5:10,3,wood[3]);
                 }
-                Rect(0,2,16,4,YardLoam(0));Span(1,3,14,wood[4]);Span(1,4,14,wood[2]);
-                Rect(6,2,4,5,wood[1]);Span(7,3,2,wood[5]);Rect(8,5,1,5,wood[5]);
-                Rect(6,8,5,5,YardLoam(0));Span(7,8,3,wood[5]);Span(7,10,3,wood[3]);Span(7,11,3,wood[4]);
-                Dot(2,3,wood[6]);Dot(13,3,wood[6]);
+                Rect(0,1,16,4,YardLoam(0));Span(1,2,14,wood[5]);Span(1,3,14,wood[2]);
+                Rect(7,4,2,7,YardLoam(0));Rect(7,4,1,7,wood[6]);
+                Span(6,10,4,YardLoam(0));Span(7,11,2,wood[3]);Span(7,9,2,wood[4]);
+                Dot(1,3,wood[6]);Dot(14,3,wood[6]);
             }
         }
     }

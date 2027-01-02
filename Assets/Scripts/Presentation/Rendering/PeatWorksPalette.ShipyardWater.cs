@@ -44,11 +44,70 @@ namespace CavesOfOoo.Rendering
                        (banks&4)!=0 && y>=21 || (banks&8)!=0 && x<=2)
                         Span(x,y,1+N(3),Wattle(2+N(2)));
                 }
+                // A drift catches against one edge. Keep its wet glints
+                // horizontal, even beside a vertical bank. The dry mask only
+                // describes unambiguous banks currently disclosed to sight.
                 if((banks&1)!=0)
                 {
-                    // Flecks of gold never form a continuous second shore.
-                    int x=look*3;
-                    Span(x,6,4,Tea(4));Span(x+1,5,2,Tea(5));Span(x+3,9,4,Tea(4));
+                    for(int i=0;i<22;i++)
+                    {
+                        int y=N(4),x=N(16);
+                        Span(x,y,1+N(5),y==0?YardLoam(1):Tea(i%5==0?3:1));
+                    }
+                    if(look!=2)
+                    {
+                        int offset=look==0?1:look==1?-4:6;
+                        for(int j=0;j<18;j++)
+                        {
+                            int v=N(6);
+                            int x=offset+N(11)-v/2;
+                            int c=j%5==0?Wattle(3):Wattle(1+N(2));
+                            Span(x,2+v/2,1+N(4),c);
+                            if(j%6==2)Span(x+1,5+v,2,Tea(5));
+                            if(j%5==1)Dot(x+1,2+v/2,Wattle(4));
+                        }
+                    }
+                    Span(look*3,6,4,Tea(4));Span(look*3+3,9,4,Tea(4));
+                }
+                if((banks&4)!=0)
+                {
+                    for(int j=0;j<6;j++)
+                    {
+                        int x=N(14),y=21+N(3);
+                        Span(x,y,1+N(4),j==2?Tea(5):Tea(2));
+                    }
+                }
+                if((banks&8)!=0)Swash(0,1,look);
+                if((banks&2)!=0)Swash(15,-1,look==1?3:look==3?1:look);
+            }
+
+            void Swash(int start,int dir,int look)
+            {
+                int root=look==0?4:look==1?16:look==2?10:20;
+                for(int y=0;y<24;y++)
+                {
+                    int clump=Math.Max(0,7-Math.Abs(y-root));
+                    int v=(clump+N(6))/3;
+                    for(int i=0;i<v;i++)
+                    {
+                        int c=i==0?(clump>1?Wattle(2):YardLoam(2)):Tea(1);
+                        if(clump>4 && N(4)==0)c=Wattle(3);
+                        Dot(start+dir*i,y,c);
+                    }
+                    if(v>1 && y%2==0)
+                    {
+                        int x=start+dir*(v+N(2));
+                        int length=1+N(v+1);
+                        Span(dir>0?x:x-length+1,y,length,Tea(3+N(2)));
+                    }
+                }
+                if(look==2)return;
+                for(int j=0;j<3+look;j++)
+                {
+                    int y=root+N(9)-4,x=start+dir*N(4);
+                    Dot(x,y,Wattle(3+N(2)));
+                    Dot(x-dir,y+1,Wattle(1));
+                    if(j==1)Span(x+dir,y+2,2,Tea(6));
                 }
             }
 

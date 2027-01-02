@@ -231,6 +231,20 @@ namespace CavesOfOoo.Rendering
                         color=Stipple(YardLoam(k+sun),YardLoam(4),N(8));
                     }
                     if(r>34 && r<38 && N(4)!=0)color=YardLoam(r==37?6:3);
+                    if(Math.Abs(v)>23 && Math.Abs(u)<6 && v<0)
+                    {
+                        int j=(y+(u<0?0:5))%13;
+                        color=Stipple(YardLoam(j==0?3:u is -5 or 0?7:u==4?4:6),YardLoam(4),N(17));
+                    }
+                    if(r>10 && r<28)
+                    {
+                        int seg=(int)(Math.Atan2(v*1.41,u)*124)+(r<18?0:15)+400;
+                        int join=seg%49;
+                        int k=r==11 || r==18 || r==27 || join<4?1
+                            :r==12 || r==19 || join<8?5:r>24?2:3;
+                        if(v<-3 && k==3)k++;
+                        color=Stipple(DockStone(k),YardLoam(4),N(10));
+                    }
                     if(cut!=0 && Math.Abs(u)>34 && Math.Abs(v)<6)
                     {
                         int j=(x+(v<0?0:6))%13;
