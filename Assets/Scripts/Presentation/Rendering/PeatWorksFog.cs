@@ -183,6 +183,8 @@ namespace CavesOfOoo.Rendering
                 return Town.IntakeMaterial(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Quillhold)
                 return Town.ArchiveFloor(surface,x,y,Connections(x,y,surface));
+            if(Town?.Style==TownStyle.Tally)
+                return Town.TallyMaterial(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Gantry)
                 return PeatWorksPalette.GantryMemory(surface,x,y,Connections(x,y,surface));
             if(Town!=null) return surface switch

@@ -56,6 +56,15 @@ namespace CavesOfOoo.Rendering
                     map.GetBiome(14,9)==BiomeType.Spread && AreaCompositionScope.IsQuillholdSite(map.GetPOI(14,9)) && !LairStacks.HasSavedColumn(context,zone.ZoneID)
                     ?TownStyle.Quillhold:TownStyle.None;
             }
+            if(zone?.ZoneID==TallyCompositionPlan.ZoneID)
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
+                var context=WorldLocationContext.For(zone);
+                var map=context.WorldMap;
+                return context.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(10,14)==BiomeType.Spread && AreaCompositionScope.IsTallySite(map.GetPOI(10,14))
+                    ?TownStyle.Tally:TownStyle.None;
+            }
             if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
@@ -90,6 +99,7 @@ namespace CavesOfOoo.Rendering
 
             if(site==TownStyle.Marrowstye)town.SetIntake(WorldLocationContext.For(zone).WorldSeed);
             if(site==TownStyle.Quillhold)town.SetArchive(WorldLocationContext.For(zone).WorldSeed);
+            if(site==TownStyle.Tally)town.SetExchange(WorldLocationContext.For(zone).WorldSeed);
             town?.SetLight(Step);
         }
 
@@ -99,6 +109,8 @@ namespace CavesOfOoo.Rendering
             {
                 var q=VisibleSource(zone,u,v);
                 if(q?.BlueprintName!=name || q.GetPart<PhysicsPart>()?.Solid!=true)return false;
+                if(name=="TentWall" && zone.ZoneID==TallyCompositionPlan.ZoneID)
+                    return FlatPixelSharedCampClothCatalog.CanonicalCloth(q);
                 if(name==QuillholdCompositionPlan.WallBlueprint)
                     return PlainForm(q,"#") && q.GetPart<RenderPart>().ColorString=="&c" && QuillholdCompositionBuilder.Valid(q,name);
                 if(name=="SandstoneWall")return PlainForm(q,"#") && FlatPixelBeatingMaterialsCatalog.SandstoneWallFrame(q,u,v)>=0;
@@ -122,6 +134,7 @@ namespace CavesOfOoo.Rendering
             TownStyle.Posy=>Art.PosySoil(x,y),
             TownStyle.Marrowstye=>Art.MarrowYard(x,y),
             TownStyle.Quillhold=>Art.QuillholdSoil(x,y),
+            TownStyle.Tally=>Art.TallySoil(x,y),
             TownStyle.Gantry=>Art.CrossTurf(x,y),
             _=>TownTurf(zone,x,y)
         };
@@ -133,6 +146,7 @@ namespace CavesOfOoo.Rendering
             TownStyle.Posy=>PosyPiece(zone,owner,x,y),
             TownStyle.Marrowstye=>IntakeProp(zone,owner,x,y),
             TownStyle.Quillhold=>QuillProp(zone,owner,x,y),
+            TownStyle.Tally=>TallyProp(zone,owner,x,y),
             TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
             TownStyle.Sill=>SillFixture(zone,owner,x,y),
             _=>null
@@ -287,6 +301,11 @@ namespace CavesOfOoo.Rendering
             if(town.Style==TownStyle.Quillhold)
             {
                 PaintQuillhold(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
+            if(town.Style==TownStyle.Tally)
+            {
+                PaintTally(zone,x,y,flat,ref ground,ref front,ref detail);
                 return;
             }
             if(town.Style==TownStyle.Gantry)

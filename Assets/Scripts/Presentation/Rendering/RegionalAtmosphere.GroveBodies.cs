@@ -22,6 +22,7 @@ namespace CavesOfOoo.Rendering
                 "Overworld.5.9.0"=>4,
                 MarrowstyeCompositionPlan.ZoneID=>5,
                 QuillholdCompositionPlan.ZoneID=>6,
+                TallyCompositionPlan.ZoneID=>7,
                 GantryCompositionPlan.ZoneID=>1,
                 _=>0
             };

@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Quillhold, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry }
+    internal enum TownStyle : byte { None, Tally, Quillhold, Marrowstye, Posy, Cinderhold, Tine, Sill, Gantry }
 
     internal sealed partial class PeatWorksPalette
     {
@@ -28,9 +28,14 @@ namespace CavesOfOoo.Rendering
             internal TownPage(TownStyle style)
             {
                 Style=style;
-                // Only the occupied slices of the Posy garden extend the
-                // page. Other settlements retain the same allocation.
-                int size=style==TownStyle.Posy ? PInlay+(PosyBedLayout.PageHeight/H)*Columns : StandardPage;
+                // Only the occupied slices of the garden and the two
+                // possible surfaces of the exchange extend their pages.
+                int size=style switch
+                {
+                    TownStyle.Posy=>PInlay+(PosyBedLayout.PageHeight/H)*Columns,
+                    TownStyle.Tally=>XTallySize,
+                    _=>StandardPage
+                };
                 int high=size/Columns*H;
                 frames=new Sprite[size];
                 tiles=new Tile[size];
@@ -143,6 +148,12 @@ namespace CavesOfOoo.Rendering
                 {
                     DrawTownGoods(style);
                     DrawQuillhold();
+                    return;
+                }
+                if(style==TownStyle.Tally)
+                {
+                    DrawTownGoods(style);
+                    DrawTally();
                     return;
                 }
                 DrawTownGround(style);

@@ -16,3 +16,7 @@ Use a fresh isolated map and an existing save for verification. Check the page i
 ## Posy
 
 Run `node Tools/Towns/posy.mjs --check` to verify the native inlay and its map or omit `--check` to regenerate both. Set PROOF to a private directory for the continuous 80 by 20 lawn before clipping. The layout is sparse. Live grass receives those pieces at the same scale and the rest of the page remains available for occupations and water. Empty portions of the plate are transparent. The source texture is readable, uncompressed, point sampled and stays outside the ordinary sprite atlas. The runtime makes its own 16 by 24 sprites from the light endpoints. Keep the registration order in PosyBedLayout and posy-beds.png together.
+
+## Tally
+
+Use `node Tools/Towns/tally.mjs --check` to check the road scales. Omit the flag to regenerate the 432×360 transparent source. Keep it readable, point sampled and RGBA32. The site painter gives the two live surfaces different wear at the same pixel coordinates and slices both along the existing 16×24 grid. Cloth, poles, rugs, fixtures and bodies each have a separate owner. The gilding contains no gameplay labels.

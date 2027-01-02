@@ -171,7 +171,8 @@ namespace CavesOfOoo.Rendering
             bool surfaces = fen && vegetation;
             bool wood = grove && vegetation;
             bool house = townLight && !hasDecks &&
-                current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID;
+                current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID
+                    or TallyCompositionPlan.ZoneID;
             if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
                 writingLight = CopyLampPositions(current);
             bool changed = false, any = false;

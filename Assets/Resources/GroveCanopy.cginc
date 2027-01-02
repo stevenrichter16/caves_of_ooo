@@ -45,6 +45,19 @@ half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;
     float u=d.x-.43*d.y+38*low;
+    if(_GroveRoom.w==7)
+    {
+        // Daylight falls through spaces between panels. Stagger the
+        // seams so the side facing the sun has the wider patches.
+        float weave=abs(u)-319;
+        half high=smoothstep(-137,56,d.y);
+        float fold=weave-lerp(47,-59,high);
+        half slit=1-smoothstep(4,23,abs(abs(fold+3)-64));
+        half rim=1-smoothstep(2,11,abs(fold-39));
+        half sun=1-smoothstep(13,107,abs(fold-81));
+        half grain=tex2D(_Grain,(float2(p.x-.43*p.y,p.y)*float2(.11,.018)-drift*.016)/64).g;
+        return saturate(.51*sun+.85*slit+.67*rim+.06)*(.81+.19*grain)*(1-.88*wet);
+    }
     if(_GroveRoom.w==6)
     {
         // Window light stays low on the paper. Supplied desk lamps own
@@ -297,6 +310,18 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half lake=max(cut,split);
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
+        else if(_GroveRoom.w==7)
+        {
+            // The worn rim is brightest towards the west. Leave the
+            // well in the lee and break the right edge in small glints.
+            float2 lens=float2(d.x+107-.37*d.y,1.31*d.y-11);
+            half sunGate=1-smoothstep(3,144,abs(reach-292));
+            half west=1-smoothstep(24,177,length(lens));
+            half fork=1-smoothstep(5,26,abs(abs(reach+91)-59+15*band));
+            half path=1-smoothstep(16,98,abs(d.y-37+.064*d.x));
+            openness=saturate(.24+.31*west+.25*path+.28*sunGate+.11*breeze-.21*cover-.26*cloud);
+            shaft=shaft*.48+(.58*west+.28*fork+.29*sunGate)*(.63+.37*fringe)*(1-.86*cloud);
         }
         else if(_GroveRoom.w==6)
         {
