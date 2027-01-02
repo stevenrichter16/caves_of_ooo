@@ -28,6 +28,26 @@ half FoldLamp(half3 code, float2 within, float2 map, float seconds, out half3 co
 // Native, north-down coordinates shared by the ground and character shaders.
 // Trunks anchor the canopy. Passing banks of cloud travel much faster than
 // individual leaves and can extinguish an entire patch of sunlight.
+// The same pair of high narrow windows crosses shoulders and stone.
+// Map Y grows downwards. This is indirect indoor light only.
+half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
+{
+    float2 d=map-_GroveRoom.xy;
+    float u=d.x-.43*d.y+38*low;
+    float slot=min(abs(abs(u+193)-80),abs(u-321));
+    half upper=1-smoothstep(-86,49,d.y);
+    half hall=1-smoothstep(9,68,slot);
+    half thin=(1-smoothstep(4,14,abs(slot-21)))*.56+(1-smoothstep(2,6,slot))*.44;
+    half door=(1-smoothstep(14,55,abs(d.x+191-.30*(d.y+61))))*smoothstep(-183,-54,d.y);
+    half yard=1-smoothstep(0,67,abs(u+481));
+    half shutter=1-smoothstep(7,70,abs(u-245));
+    half split=lerp(.18*yard+.54*shutter,.72*hall+.37*thin+.42*door,upper);
+    float2 along=float2(p.x-.43*p.y,p.y);
+    half cloud=tex2D(_Grain,(p*.010-drift*.038)/64).a;
+    half grain=tex2D(_Grain,(along*float2(.129,.012)-drift*.009)/64).g;
+    return saturate(split*(.57+.42*grain+.27*cloud))*(1-.72*wet);
+}
+
 half GroveOpening(float2 p, float2 map, float3 motion, half cover,
                   out half shaft, out half cloud, out half2 roof)
 {
@@ -255,6 +275,18 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half lake=max(cut,split);
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
+        else if(_GroveRoom.w==5)
+        {
+            // Paired slits in the cloud rake the brass rails. At their feet
+            // a separate, wider pool carries the eye across to the well.
+            half rail=1-smoothstep(6,68,abs(abs(reach+164)-81));
+            half tip=1-smoothstep(2,22,abs(abs(reach+150+27*band)-81));
+            half upper=saturate(.67-.003*d.y);
+            half dock=1-smoothstep(23,158,abs(reach-316));
+            half yard=max(.86*dock,pool);
+            openness=saturate(.16+.43*yard+.53*rail*upper+.21*breeze-.27*cover-.31*cloud);
+            shaft=.52*shaft+(.31*yard+.42*rail*upper+.38*tip*upper)*(.40+.60*fringe)*(1-.81*cloud);
         }
         else if(_GroveRoom.w==4)
         {

@@ -63,6 +63,14 @@ namespace CavesOfOoo.Rendering
                 case "Shrine" when face.RenderString=="_":return Art.MShrine;
                 case "AlchemyShelf" when face.RenderString=="n":return Art.MShelf;
                 case "Oven" when face.RenderString=="#":return Art.TOven+1;
+                case "Hedge" when q.GetPart<PhysicsPart>().Solid:
+                    return Art.MPen+TownJoins(zone,x,y,"Hedge");
+                case "SpreadFieldGate":
+                    if(q.GetPart<DoorPart>() is not { } door || door.ParentEntity!=q ||
+                        face.RenderString!=(door.IsClosed?"+":"/"))return null;
+                    int side=VisibleSource(zone,x,y-1)?.BlueprintName=="Hedge" ||
+                        VisibleSource(zone,x,y+1)?.BlueprintName=="Hedge"?2:0;
+                    return Art.MFieldGate+side+(door.IsClosed?0:1);
                 case "Chest":return null;
             }
             return Furniture(q,face,x,y);
@@ -91,6 +99,20 @@ namespace CavesOfOoo.Rendering
             front=town.Get(piece);
         }
 
+        private static int PackedEdges(Zone zone,int x,int y)
+        {
+            bool Live(int u,int v)
+            {
+                var cell=zone.GetCell(u,v);
+                if(cell is not { IsVisible:true,Explored:true })return false;
+                foreach(var q in cell.Occupants)
+                    if(q.BlueprintName=="RoadStone" && q.GetPart<RenderPart>() is { Visible:true, RenderString:"=" } &&
+                        q.SpatialZone==zone && q.GetPart<DestructiblePart>() is not ({ Gone:true } or { HP:<=0 }))return true;
+                return false;
+            }
+            return (Live(x,y-1)?1:0)|(Live(x+1,y)?2:0)|(Live(x,y+1)?4:0)|(Live(x-1,y)?8:0);
+        }
+
         private void PaintMarrowstye(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
@@ -100,7 +122,8 @@ namespace CavesOfOoo.Rendering
                 if(Frame(ground,yard,out _))seen=SeenTerrain.Yard;
                 else if(Frame(ground,rooms,out int dry) && dry is >=4 and <=7)seen=SeenTerrain.StoneFloor;
                 else if(Frame(ground,townRoad,out int path) && path is 32 or 33)seen=SeenTerrain.QuayRoad;
-                if(seen!=SeenTerrain.Unknown)ground=town.Get(town.IntakeMaterial(seen,x,y,0));
+                if(seen!=SeenTerrain.Unknown)
+                    ground=town.Get(town.IntakeMaterial(seen,x,y,seen==SeenTerrain.QuayRoad?PackedEdges(zone,x,y):0));
             }
             var q=flat.Owner;
             if(front && q!=null)
@@ -121,11 +144,11 @@ namespace CavesOfOoo.Rendering
                     if(slot>=Art.MTray && slot<=Art.MCoffer)
                         PaintLoad(zone,x,y,q,slot,ref front,ref detail);
                     if(flat.AmbientBackdrop==false && seen==SeenTerrain.Unknown && !detail &&
-                        slot is Art.MDown or Art.MBrash && !flat.LocalGround &&
+                        slot is Art.MDown or Art.MBrash or Art.MBones && !flat.LocalGround &&
                         zone.TileState.Get(x,y) is not { IsEmpty:false })
                     {
-                        seen=SeenTerrain.Yard;
-                        ground=town.Get(Art.MarrowYard(x,y));
+                        seen=zone.GetCell(x,y).IsInterior?SeenTerrain.StoneFloor:SeenTerrain.Yard;
+                        ground=town.Get(town.IntakeMaterial(seen,x,y,0));
                     }
                     if(q.GetPart<PhysicsPart>()?.Solid==true || q.GetPart<DoorPart>()?.IsClosed==true)
                         CourtShade[y*Zone.Width+x]=true;

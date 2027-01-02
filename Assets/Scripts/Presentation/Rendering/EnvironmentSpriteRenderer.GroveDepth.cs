@@ -4,7 +4,7 @@ namespace CavesOfOoo.Rendering
 {
     internal enum GroveSurface : byte
     {
-        Closed, Ground, Grass, Water, Foliage, Tree, Crown, Elder, Building
+        Closed, Ground, Grass, Water, Foliage, Tree, Crown, Elder, Building, Interior, InteriorPost
     }
 
     public partial class EnvironmentSpriteRenderer

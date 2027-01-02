@@ -53,6 +53,15 @@ namespace CavesOfOoo.Rendering
                 var surface = groveNext[i];
                 if (surface == GroveSurface.Closed) continue;
                 ref var pixel = ref grovePixels[i];
+                // R at the cell centre is an explicit disclosure bit for
+                // roofed town floors. Closed cells stay zero, including
+                // after losing sight or removing a wall.
+                if(surface is GroveSurface.Interior or GroveSurface.InteriorPost)
+                {
+                    pixel.r=255;
+                    if(surface==GroveSurface.InteriorPost)BuildingShadow(i%Zone.Width,i/Zone.Width);
+                    continue;
+                }
                 if (canopy != null) Raise(ref pixel.r, canopy[i]);
                 Raise(ref pixel.b, surface == GroveSurface.Grass ? 48 : 18);
                 switch (surface)
@@ -94,7 +103,7 @@ namespace CavesOfOoo.Rendering
             {
                 if(x+dx>=Zone.Width || y<dy) continue;
                 int k=i-dy*Zone.Width+dx;
-                if(groveNext[k] is GroveSurface.Closed or GroveSurface.Building) continue;
+                if(groveNext[k] is GroveSurface.Closed or GroveSurface.Building or GroveSurface.InteriorPost) continue;
                 Raise(ref grovePixels[k].g,dy==0 ? 84 : dx==0 ? 168 : 96);
             }
         }

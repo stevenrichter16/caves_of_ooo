@@ -168,6 +168,13 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                         light*=1.19;
                         shade*=1.12-.20*opening;
                     }
+                    else if(_GroveRoom.w==5)
+                    {
+                        ray=lerp(half3(1,.83,.50),ray,night+.64*wet*(1-night));
+                        cool=half3(.01,.014,.034);
+                        light*=1.30;
+                        shade*=1.06-.15*opening;
+                    }
                     else if(_GroveRoom.w==2)
                     {
                         ray=lerp(half3(.99,.86,.55),ray,night+.67*wet*(1-night));
@@ -327,6 +334,27 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
             {
                 float2 cell = (floor(i.uv*_MainTex_TexelSize.zw)+.5)*_MainTex_TexelSize.xy;
                 half4 sampleCell = tex2D(_MainTex,cell);
+                UNITY_BRANCH
+                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && _GroveRoom.w==5)
+                {
+                    // Test the unfiltered cell centre first. Edge filtering is
+                    // reserved for shadow softness on a disclosed floor.
+                    clip(tex2D(_GroveDepth,cell).r-.98);
+                    float2 extent=_MainTex_TexelSize.zw*float2(16,24);
+                    float2 q=floor(i.uv*extent)+.5;
+                    half4 depth=tex2D(_GroveDepth,q/extent);
+                    float2 at=float2(q.x,extent.y-q.y);
+                    half stripe=HallWindows(at+_Air.w,at,_GroveDrift.xy,_GroveDrift.w,_Wind.z);
+                    half moon=_GroveLight.x;
+                    half warm=(1-moon)*stripe;
+                    half blue=moon*stripe;
+                    half shade=(.205-.242*stripe+.39*depth.g)*(.93-.31*moon);
+                    half gleam=(.105*warm+.069*blue)*(1-depth.g)*(1-.6*depth.a);
+                    half opacity=saturate(shade)+gleam;
+                    half3 tint=lerp(half3(1,.82,.50),half3(.41,.67,.90),moon);
+                    half3 fill=half3(.017,.022,.051);
+                    return half4(lerp(fill,tint,gleam/max(.001,opacity)),opacity);
+                }
                 clip(sampleCell.a-.5);
                 float2 size=_MainTex_TexelSize.zw*float2(16,24);
                 float2 uv=(floor(i.uv*size)+.5)/size;

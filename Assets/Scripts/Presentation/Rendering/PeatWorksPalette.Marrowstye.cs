@@ -12,7 +12,9 @@ namespace CavesOfOoo.Rendering
             MTray=224, MBody=226, MCoffer=228, MRegister=229, MBoard=230, MSlab=231,
             MCage=232, MGate=233, MRack=239, MCabinet=240, MTable=244, MCrate=245,
             MBones=246, MBrash=247, MWell=248, MFlame=250, MShrine=254, MDown=255,
-            // 256–335 belong to the shared beds, hearths and cabinetry.
+            // Beds through hearths are shared. Use Sill's unused pump
+            // slices here for the rabbit pen and its opening gate.
+            MPen=TDraw, MFieldGate=TBeam,
             MEye=336, MBreak=426, MBloom=451, MCertified=481, MInk=482, MShelf=483,
             MApron=484, MInlay=505;
 
@@ -38,7 +40,7 @@ namespace CavesOfOoo.Rendering
                 switch(kind)
                 {
                     case SeenTerrain.Yard:return MDust+n;
-                    case SeenTerrain.QuayRoad:return Ruts(x,y,n);
+                    case SeenTerrain.QuayRoad:return Ruts(x,y,15^joins);
                     case SeenTerrain.StoneFloor:return IntakeFlags(x,y,n);
                     case SeenTerrain.Sandstone:
                         // An iron strap at a free jamb and at intervals in
@@ -152,9 +154,9 @@ namespace CavesOfOoo.Rendering
                     Start(MDust+i,15100+i);
                     IntakeSilt(i,false);
                     if(i>=16)continue;
-                    Start(MStone+i,15210+i);IntakeSilt(i,true);
-                    Start(MRun+i,15310+i);IntakeSilt(i,true);Sleigh(false,true);
-                    Start(MLine+i,15410+i);IntakeSilt(i,true);Sleigh(true,true);
+                    Start(MStone+i,15210+i);IntakeSilt(i,true);SiltFray(i);
+                    Start(MRun+i,15310+i);IntakeSilt(i,true);SiltFray(i);Sleigh(false,true);
+                    Start(MLine+i,15410+i);IntakeSilt(i,true);SiltFray(i);Sleigh(true,true);
                     Start(MFlag+i,15510+i);IntakeFlagsBed(0);
                     Start(MQuarters+i,15610+i);IntakeFlagsBed(1);
                     Start(MFault+i,15710+i);IntakeFlagsBed(2);
@@ -202,6 +204,11 @@ namespace CavesOfOoo.Rendering
                         Span(0,k,16,Chert(2));Span(0,k+1,16,Chert(5));
                     }
                 }
+                for(int i=0;i<16;i++)
+                {
+                    Start(MPen+i,17562+i);PenEdge(i);
+                    if(i<4){Start(MFieldGate+i,17581+i);SheepGate(i);}
+                }
                 IntakeWellCourt();SaltFrieze(0);SaltFrieze(1);SaltFooting();
                 CarvedLid(0);CarvedLid(1);
                 MortarBreak(0);MortarBreak(1);
@@ -233,6 +240,31 @@ namespace CavesOfOoo.Rendering
                     int x=1+N(13),y=6+N(17);
                     Span(x-1,y,3,Soil(c-1));Span(x,y-1,2,Soil(c+1));
                     Dot(x,y-1,(i==2 || i==4)&&h<3?Brack(7):Soil(c+3));
+                }
+            }
+
+            void SiltFray(int edges)
+            {
+                // The verge sheds into the packed surface only. A hand-
+                // width of dirt softens the step without moving the route.
+                for(int d=0;d<4;d++)
+                {
+                    if((edges&(1<<d))==0)continue;
+                    int wide=(d&1)==0?16:24;
+                    int lip=2;
+                    for(int u=0;u<wide;u++)
+                    {
+                        if(N(3)==0)lip=Math.Max(1,Math.Min(4,lip-1+N(3)));
+                        for(int j=0;j<lip+2;j++)
+                        {
+                            int x=d switch{1=>15-j,3=>j,_=>u};
+                            int y=d switch{0=>j,2=>23-j,_=>u};
+                            if(j==lip+1 && N(3)!=0)continue;
+                            int c=j<lip?dusk?0x181e2e:0x362d2d:
+                                j==lip?dusk?0x1d2232:0x483634:dusk?0x252736:0x553b2d;
+                            Dot(x,y,c);
+                        }
+                    }
                 }
             }
 

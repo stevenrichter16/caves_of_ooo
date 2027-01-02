@@ -72,7 +72,21 @@ Shader "Hidden/CavesOfOoo/GroveBody"
                 float2 tile = pixel / float2(16,24);
                 float2 cell = (floor(tile)+.5)*_Exposure_TexelSize.xy;
                 half4 local = tex2D(_Exposure,cell);
-                if (local.a < .5 || any(cell < 0) || any(cell > 1)) return body;
+                if (any(cell < 0) || any(cell > 1)) return body;
+                if (local.a < .5)
+                {
+                    UNITY_BRANCH
+                    if(_GroveRoom.z==6 && _GroveRoom.w==5 && tex2D(_GroveDepth,cell).r>.98)
+                    {
+                        float2 at=float2(pixel.x,24*_Exposure_TexelSize.w-pixel.y);
+                        half hit=HallWindows(at+_Seed,at,_GroveDrift.xy,_GroveDrift.w,_Wind.z);
+                        half occluded=tex2D(_GroveDepth,tile*_Exposure_TexelSize.xy).g;
+                        half rim=1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+up).a;
+                        half3 tint=lerp(half3(1,.82,.51),half3(.41,.67,.90),_GroveLight.x);
+                        body.rgb=body.rgb*(.91+.105*hit-.14*occluded)+tint*hit*(.028+.098*rim);
+                    }
+                    return body;
+                }
 
                 half top = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv+up).a;
                 half left = 1-SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex,i.uv-across).a;

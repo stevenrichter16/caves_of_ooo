@@ -170,6 +170,7 @@ namespace CavesOfOoo.Rendering
             bool summit = mountain == StumpBand.Summit;
             bool surfaces = fen && vegetation;
             bool wood = grove && vegetation;
+            bool house = townLight && current.ZoneID==MarrowstyeCompositionPlan.ZoneID && !hasDecks;
             bool changed = false, any = false;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
@@ -192,6 +193,17 @@ namespace CavesOfOoo.Rendering
                 // must be disclosed, even at the back of a raised surface.
                 if (!open && openDesert && hasDecks && shelter[key]!=0 && Exposed(current,cell,false) &&
                     Exposed(current,current.GetCell(x,y,WalkLevel.Upper),false)) next.r=Raised;
+                if (house && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
+                {
+                    // A cut window admits light. It does not expose a covered
+                    // floor to weather, lamp propagation or outdoor foliage.
+                    var inside=vegetation.GroveAt(current,key,slot);
+                    if(inside!=GroveSurface.Closed)
+                    {
+                        groveNext[slot]=inside==GroveSurface.Building ? GroveSurface.InteriorPost : GroveSurface.Interior;
+                        any=true;
+                    }
+                }
                 if (open)
                 {
                     any = true;
