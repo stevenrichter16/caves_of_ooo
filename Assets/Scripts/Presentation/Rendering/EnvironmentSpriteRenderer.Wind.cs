@@ -24,6 +24,7 @@ namespace CavesOfOoo.Rendering
         static readonly int SaltToSand = Shader.PropertyToID("_SaltToSand");
         static readonly int WaterToSalt = Shader.PropertyToID("_WaterToSalt");
         static readonly int Sail = Shader.PropertyToID("_Sail");
+        static readonly int MarketShower = Shader.PropertyToID("_MarketWet");
         bool wetLip;
         // Upper bit of the two native ground profiles only. A remembered
         // surface, a coating and a tile with custom art cannot opt in.
@@ -178,12 +179,14 @@ namespace CavesOfOoo.Rendering
                 if(view && material)material.SetVector(BankFeet,new Vector4(foot.x,foot.y,0,0));
             }
 
-            internal void DeckClearance(Vector2 foot)
+            internal void DeckClearance(Vector2 low, Vector2 high, bool market)
             {
                 if (!view || !material) return;
-                // Deck maps already include the one-block lift in their transform.
-                material.SetVector(BankFeet, foot.x < 0 ? Vector4.zero :
-                    new Vector4(foot.x,foot.y-ArchwayArt.Lift,1,0));
+                // The deck already has the lift. A low walk cuts the rim.
+                // A high walk reveals the body only through a raised sail.
+                var feet=low.x>=0 ? low : high;
+                material.SetVector(BankFeet,new Vector4(feet.x,feet.y-ArchwayArt.Lift,
+                    low.x>=0 ? 1 : 0, market ? 1 : 0));
             }
 
             internal void Frame(float time, Vector4 wind)
@@ -286,7 +289,8 @@ namespace CavesOfOoo.Rendering
             branchWind.SetLip(GroveFloor is { GreatFan: { width: > 0 } } floor && floor.Clearing.z == 3);
             rearWind.Bind(occupied.b != 0 ? woodBehind : null, new Vector4(0,0,1,0), windMask);
             deckWind.Bind(occupied.a != 0 || forestBank ? upperObjects : null, new Vector4(0,0,0,1), windMask, brush: brushMap);
-            deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100));
+            deckWind.DeckClearance(forestBank ? bankFocus : new Vector2(-100,-100),
+                forestBank ? awningFocus : new Vector2(-100,-100),forestBank && upperArt.MarketBank);
             groundBrush.Bind(undergrowth, new Vector4(0,-1,0,0), windMask, brush: brushMap,floor:fire);
             deckBrush.Bind(upperGrowth, new Vector4(0,0,0,-1), windMask, brush: brushMap);
             groundTips.Bind(lowLeaves, new Vector4(0,1,0,0), windMask, brush: brushMap,floor:fire,flats:DrawingOpenFlats);
@@ -322,6 +326,8 @@ namespace CavesOfOoo.Rendering
             windFrameTime=time;
             AdvanceWaterSteps(time);
             var wind = WindAt(time);
+            if(groveBank && upperArt?.MarketBank==true)
+                groveBank.SetFloat(MarketShower,wetLip ? time : -1f);
             if(groveBank && upperArt?.Desert==true && (upperZone.HasDunePass || upperZone.HasWaystation))
             {
                 groveBank.SetVector(Sail,upperArt.Breeze(time,wind,wetLip));

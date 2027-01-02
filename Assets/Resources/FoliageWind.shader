@@ -66,6 +66,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 float4 _StepRings[16]; // Map pixel centre, radius and strength.
             CBUFFER_END
             #include "GroveLowRoad.hlsl"
+            #include "BroadstepCanvas.hlsl"
 
             Varyings Vert(Attributes v)
             {
@@ -250,6 +251,7 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                 // On an occupied forest bank, keep the near figure's foot
                 // but allow the hood to show through at the exact overlap.
                 if (_Feet.z > 0) i.color.a *= GroveLowRoad(i.pixel,_Feet.xy,true);
+                if (_Feet.w>0 && BroadstepCanvas(i)) return CommonLitFragment(i,i.color);
 
                 // Honey Bank goods have off-centre pivots. A terrace bush
                 // reaches into both neighbours. Follow the actual frame,

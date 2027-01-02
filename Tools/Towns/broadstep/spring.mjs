@@ -100,8 +100,9 @@ function column(s,x,y){
     const mirrored=(x+y)%2;
     const curl=n=>mirrored?15-n:n;
     ellipseShadow(s,8,43,8,4,167);
-    let h=2+salt(x,y)%7;
-    const stem=(b)=>8+round(1.7*sin(b*.27+x))+(b<12?1:0);
+    let form=salt(y,x)%3;
+    let h=2+5*form+salt(x,y)%4;
+    const stem=(b)=>8+round((1+form*.27)*sin(b*.23+x))+(b<12?1:0);
     for(let i=0;i<3;i++){
         let a=curl(2+5*i),u=curl(stem(35));
         arc(s,[u-1,31],[u-2,40],[a-1,43+(i%2)],gill[0],3);
@@ -109,7 +110,7 @@ function column(s,x,y){
         s.dot(a,43+(i%2),gill[5]);
     }
     for(let i=38;i>h+7;i--){
-        let n=curl(stem(i)), thick=i<20 || i>32?3:2;
+        let n=curl(stem(i)), thick=i<20 || i>32?4:2+form;
         s.box(n-thick,i,2*thick+1,1,gill[0]);s.box(n-thick+1,i,2*thick-1,1,gill[2]);
         s.box(n-thick+1,i,thick,1,gill[4]);
         s.dot(n-thick+1,i,gill[3+round(sin(i*.44))+1]);s.dot(n-1,i,gill[5]);
@@ -122,13 +123,25 @@ function column(s,x,y){
         arc(s,[curl(5)+off,h+2],[b+off,h+3],[b+off,h+8],colour,width);
     }
     s.box(b-2,h+7,5,2,gill[1]);s.box(b-1,h+8,3,1,gill[4]);
+    if(form>0){
+        // The exposed membrane folds over a snapped lip. No thorn tips.
+        let t=h+4;
+        s.disc(8,t,7,4,gill[0]);s.disc(8,t-1,7,4,gill[2]);
+        s.disc(8,t-2,6,3,gill[4]);s.disc(8,t-2,5,2,gill[1]);
+        s.box(5,t-3,6,1,gill[0]);s.box(5,t,6,1,gill[5]);
+        for(let n=0;n<4;n++)s.box(3+3*n,t+2,1,1+n%3,gill[3]);
+    }
+    if(form!==2){
+        crown(s,curl(3),31,4,moss);
+        crown(s,curl(11),33,3,moss);
+    }
     for(let j=0;j<3;j++){
         let u=curl(2+5*j);
         if(j!==1)crown(s,u,39-j*2-(x+y)%2,2,gill);
         s.box(u,44,2,1,gill[j+2]);
     }
     if(y%3!==0)crown(s,curl(12),24+(x+y)%5,3,gill);
-    if(y%3===0)tuft(s,9,45,2);
+    tuft(s,9,45,form);
 }
 function boulder(s,x,y,r){
     s.disc(x,y,r,r-1,edge);

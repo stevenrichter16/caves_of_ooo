@@ -102,6 +102,7 @@ namespace CavesOfOoo.Rendering
                 Resources.Load<Shader>(upperArt.Desert ? "BeatingBank" : "GroveBank") is { } bankShader)
             {
                 groveBank=new Material(bankShader){hideFlags=HideFlags.HideAndDontSave};
+                if(upperArt.MarketBank) groveBank.EnableKeyword("MARKET_TURF");
                 if(upperArt.Desert) groveBank.SetFloat("_SliceHeight",upperArt.SliceHeight);
                 if(upperArt.Desert && zone.HasWaystation) groveBank.SetFloat("_Station",1);
                 groveBank.SetMatrix("_WorldToMap",masonry.transform.parent.worldToLocalMatrix);
@@ -177,6 +178,9 @@ namespace CavesOfOoo.Rendering
             bool groveNight=night>0 && _peatWorks?.PaintingGrove==true;
             var turf=Color.Lerp(Color.white,new Color(.20f,.62f,1f),night);
             var timber=Color.Lerp(Color.white,new Color(.68f,.76f,.83f),night);
+            bool market=upperArt.MarketBank;
+            var moon=market ? Color.Lerp(Color.white,new Color(.58f,.73f,.98f),night) : sky;
+            var canvas=market ? Color.Lerp(Color.white,new Color(.76f,.83f,.97f),night) : sky;
             bool changed=cutaway!=open;
             cutaway=open;
             bool hasCloth=upperZone.HasDunePass || upperZone.HasWaystation;
@@ -188,6 +192,9 @@ namespace CavesOfOoo.Rendering
                 bool rimBack=!span && y>0 && !plan.TrySupport(x,y-1,out _);
                 bool hasCut=upperArt.Cuts.TryGetValue(pair.Key,out var cut);
                 if (dirty!=null && !(hasCut && dirty.Contains(y*Zone.Width+cut.stairX)) && !(changed && span) && !((rimBack || buildingRoot) && dirty.Contains((y-1)*Zone.Width+x))
+                    // A barrow's upper two strips depend on disclosed cells
+                    // behind its foot. Recheck the owner if either is dirty.
+                    && !(market && (dirty.Contains((y-1)*Zone.Width+x) || dirty.Contains((y-2)*Zone.Width+x)))
                     && !(buildingRoot && (dirty.Contains((y+1)*Zone.Width+x) ||
                         x>0 && dirty.Contains(y*Zone.Width+x-1) || x+1<Zone.Width && dirty.Contains(y*Zone.Width+x+1))) && !dirty.Contains(y*Zone.Width+x)
                     && !(clothChanged && upperArt.UnderAwning(x,y))) continue;
@@ -225,6 +232,12 @@ namespace CavesOfOoo.Rendering
                     float glow=deck!=null && groveBank ? .08f : .56f;
                     floorTint=Color.Lerp(floorTint,timber,glow*night);
                 }
+                if (market && visible && night>0)
+                {
+                    // Open turf under the moon. A worn flight catches the
+                    // same highlight as the timber along the cart edge.
+                    floorTint=Color.Lerp(deck==null ? canvas : moon,light,.10f+night*.21f);
+                }
                 var floor=known ? pair.Value : null;
                 if(known && hasCut && upperZone.GetCell(cut.stairX,y,WalkLevel.Upper)?.Explored==true)
                     floor=cut.tile;
@@ -235,6 +248,14 @@ namespace CavesOfOoo.Rendering
                 if (rimBack && visible && deck!=null && upperZone.GetCell(x,y-1) is { IsVisible:true,Explored:true } behind &&
                     FlatPixelGreyboxCatalog.VisibleOwner(upperZone,behind) is { } covered && covered.HasTag("Creature")
                     && (covered!=player || !groveBank)) floorTint.a=.62f;
+                // The market-only shader reserves alpha 253 for live, bare
+                // moss. Memory, half-cut lips, stair cheeks and sheltered
+                // pitches never get a rain response. It restores opacity.
+                if (market && groveBank && visible && floorTint.a>=.999f &&
+                    deck is { IsVisible:true, Explored:true, IsInterior:false } && !hasCut &&
+                    !plan.TryStair(x,y,out _) &&
+                    deck.GetTopVisibleObject()?.BlueprintName!=GroveVillage.Market.FixtureID)
+                    floorTint.a=253f/255f;
                 if(RaisedCourt && !visible)
                     floorTint=Color.Lerp(new Color(.47f,.53f,.78f),new Color(.25f,.32f,.56f),night);
                 if(upperArt.Desert && deck!=null && !span && plan.TryStair(x,y,out var landing) && landing.y>y)
@@ -288,7 +309,10 @@ namespace CavesOfOoo.Rendering
                     // bag frame would hide changes to the actual contents.
                     if (upperZone.ZoneID == BroadstepPlan.ZoneID &&
                         _flatPixelGreybox?.VillageDeckPiece(deck,owner) is Tile stall)
+                    {
                         tile=stall;
+                        if (market) tint=Color.Lerp(canvas,light,.10f+night*.21f);
+                    }
                     else if((upperZone.HasRillway || upperZone.HasHoneyBank) && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
                         tile=upperArt.Item(owner);
                     else if((upperZone.HasLarkspur || upperZone.HasStoneYard) && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")

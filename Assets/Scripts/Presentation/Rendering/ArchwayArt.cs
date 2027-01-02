@@ -90,7 +90,7 @@ namespace CavesOfOoo.Rendering
                 hideFlags=HideFlags.HideAndDontSave
             };
             var pixels=new Color32[Stride*rows*frameHeight];
-            bool broadstep=grove && zone.ZoneID==BroadstepPlan.ZoneID && GroveVillage.Current(zone)==GroveVillage.Market;
+            bool broadstep=MarketBank=grove && zone.ZoneID==BroadstepPlan.ZoneID && GroveVillage.Current(zone)==GroveVillage.Market;
             var materials=grove && !broadstep ? LoadTilesetPixels("living-banks") : null;
             var surfaces=materials!=null ? GroveSurface.Map(zone,bank) : null;
             bool planted=zone.HasHoneyBank && TryHoneyBank(layout);
@@ -205,7 +205,8 @@ namespace CavesOfOoo.Rendering
                 else if(stair)
                 {
                     var steps=new Painter(pixels,tiles.Count,frameHeight);
-                    if(lip && foot.y==y) steps.CutFlight(foot.x<x,false,cutRock);
+                    if(broadstep && foot.y==y) steps.TurfFlight(foot.x<x,false);
+                    else if(lip && foot.y==y) steps.CutFlight(foot.x<x,false,cutRock);
                     else if(fromTileset && foot.y==y && steps.TryPaintSideStairFromTileset(atlas,foot.x<x)) { }
                     else if(zone.HasHoneyBank || zone.HasKitchenWalk || zone.HasWicketMill) steps.TimberFlight(foot.x<x);
                     else if(zone.HasStoneYard || zone.HasWaypost || zone.HasProducePorch || zone.HasWayside) steps.WaysideSteps(foot.x<x);
@@ -224,6 +225,13 @@ namespace CavesOfOoo.Rendering
                 new Painter(pixels,tiles.Count,frameHeight).CutFlight(true,true,cutRock);
                 WestHead=Frame();
                 new Painter(pixels,tiles.Count,frameHeight).CutFlight(false,true,cutRock);
+                EastHead=Frame();
+            }
+            else if (broadstep)
+            {
+                new Painter(pixels,tiles.Count,frameHeight).TurfFlight(true,true);
+                WestHead=Frame();
+                new Painter(pixels,tiles.Count,frameHeight).TurfFlight(false,true);
                 EastHead=Frame();
             }
             else if (grove && LoadTilesetPixels("upper-grovelands-moss") is { } moss)

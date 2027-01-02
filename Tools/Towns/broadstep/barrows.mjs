@@ -128,6 +128,14 @@ export function barrow(s,key,x,y){
     const w=s.w, m=round(w*.5)+(k===2?-5:k===3?6:0);
     let left=a[0]<c[0]?a:c, right=left===a?c:a;
     let u=max(8,min(left[0],16)),v=min(w-10,right[0]);
+    // The cloth casts a soft wedge on the pitch. Clip to the
+    // footprint. Removing a cart side also removes its shade.
+    for(let i=u;i<=v;i++){
+        let t=(i-u)/(v-u),f=abs(t-(away?.36:.64));
+        let j=round(42+f*24);
+        s.box(i,j,1,66-j,0x101222,61);
+        s.box(i,j+3,1,63-j,0x10121e,86);
+    }
     ellipseShadow(s,m,65,round(.48*w),7,191);
     s.box(u-6,59,v-u+12,5,0x1d1620,118);
     // The line carrying the tools stays visible through the low cut.

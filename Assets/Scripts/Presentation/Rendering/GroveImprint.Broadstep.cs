@@ -46,6 +46,22 @@ namespace CavesOfOoo.Rendering
                     if (N(7)==0) Patch(u,v0,6,2,0xe5d88e,153);
                 }
             }
+            // A dark, trampled pocket round the free spring. Kept dry
+            // at the approach. These marks survive even an empty basin.
+            for(int i=0;i<36;i++)
+            {
+                double a=i*.69;
+                int u=104+(int)(Cos(a)*(14+N(25)));
+                int v=214+(int)(Sin(a)*(9+N(18)));
+                Patch(u,v,6+N(10),3+N(6),i%3!=1?0x426839:0x796f3c,159);
+                if(i%5==1)Litter(u,v,3,0xabaf56);
+            }
+            for(int i=0;i<91;i++)
+            {
+                int x=98+N(24);
+                int v=218+i;
+                if (N(7)<4)Patch(x,v,3+N(7),1+N(3),0xb29152,107);
+            }
             // The blunt marks are made on the diagonal in discrete pulls.
             // The teeth splay slightly. Broken fibres soften the three tips.
             Scar(57,8,78,21,0);
@@ -72,9 +88,13 @@ namespace CavesOfOoo.Rendering
                         mask=Max(mask,r);
                     }
                     if(mask<=0 || N(23)==0 && mask<.65)continue;
-                    bool glint=mask<.15 && N(3)==0;
+                    // Some pulls have a broken rake tooth. Light fibres
+                    // drift in a different cluster along each groove.
+                    if(t>.49 && (variant==2 || variant==5) && cross>12 && N(4)==0)continue;
+                    int rib=(int)(cross*1.6+13+6*t);
+                    bool glint=mask<.15 && N(3)==0 || rib%8==1 && N(5)<2 && t>.27;
                     int ink=glint ? 0xd1ca67 : mask<.5 ? 0x989d44 : 0x797e37;
-                    Mark(u+i,v+j,ink,151+N(44));
+                    Mark(u+i,v+j,ink,125+N(63)+(variant==3?28:0));
                 }
 
                 double CrossWeight(double t,double across,int tooth)

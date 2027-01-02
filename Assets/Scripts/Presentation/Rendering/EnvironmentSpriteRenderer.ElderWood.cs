@@ -49,10 +49,10 @@ namespace CavesOfOoo.Rendering
                 // The open passage and the occupied awning face opposite
                 // ways. Never punch a hole in a bank from its working top.
                 bool desert=upperArt.Desert && (zone.HasDunePass || zone.HasWaystation);
-                var high=seen && desert && at.Level==WalkLevel.Upper ? soles : away;
+                var high=seen && (desert || upperArt.MarketBank) && at.Level==WalkLevel.Upper ? soles : away;
                 if (focus==bankFocus && high==awningFocus) return;
                 bankFocus=focus;
-                if (!upperArt.Desert) deckWind.DeckClearance(focus);
+                if (!upperArt.Desert) deckWind.DeckClearance(focus,high,upperArt.MarketBank);
                 awningFocus=high;
                 groveBank.SetVector(BankFeet,desert ? new Vector4(focus.x,focus.y,high.x,high.y) :
                     new Vector4(focus.x,focus.y,0,0));
