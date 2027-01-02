@@ -20,7 +20,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | [Tally](Tally/README.md) | 10.14 | Existing owners | Verified on feature/tally-polish |
 | [Wellmeet](Wellmeet/README.md) | 8.16 | Existing owners | Verified on feature/wellmeet-polish |
 | [the First Tent](theFirstTent/README.md) | 5.17 | Existing owners | Verified on feature/first-tent-polish |
-| the Salt-Vault | 15.15 | Existing owners | Baseline captured |
+| [the Salt-Vault](theSaltVault/README.md) | 15.15 | Existing owners | Verified on feature/salt-vault-polish |
 | Sumphold | 15.6 | Existing owners | Baseline captured |
 | the Drowned Ledger | 17.5 | Existing owners | Baseline captured |
 | Slip | 16.11 | Existing owners | Baseline captured |
