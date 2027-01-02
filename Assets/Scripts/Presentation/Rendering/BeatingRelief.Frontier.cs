@@ -82,18 +82,17 @@ namespace CavesOfOoo.Rendering
                 {
                     int frame=floor==1?SandAt(x,y):floor==Dust?DustAt(x,y):GroundShape(z,x,y,floor);
                     int slip=vault && shelterSheet && floor==1?SaltYard(x,y):-1;
-                    if(vault && shelterSheet && floor==1 && flat.Owner?.BlueprintName!="Sand")
+                    if(vault && shelterSheet && floor==1)
                     {
-                        var step=z.GetCell(x,y);
-                        foreach(var e in step.Occupants)
-                            if(e.BlueprintName=="VillageDoor" && e.GetPart<DoorPart>() is { QuarterTurns:>=0 and <4 } pivot &&
-                                pivot.ParentEntity==e && FlatPixelFallbackCatalog.CurrentOwner(z,step,e,out var render) &&
-                                render.RenderString is "/" or "+" && string.IsNullOrEmpty(render.VisualID) &&
-                                string.IsNullOrEmpty(render.VisualVariant) && string.IsNullOrEmpty(render.GlyphVariants))
-                            {
-                                slip=IndexSill+(pivot.QuarterTurns&1);
-                                break;
-                            }
+                        int door=flat.Owner?.BlueprintName!="Sand"?IndexDoor(z,x,y):-1;
+                        if(door>=0)slip=IndexSill+door;
+                        else if(!z.GetCell(x,y).IsInterior)
+                        {
+                            // Between two disclosed cells only. Ordinary wind-
+                            // scoured sand in memory or without either end.
+                            int band=IndexWear(z,x,y);
+                            if(band>=0)slip=SlipDust+band;
+                        }
                     }
                     ground=slip>=0?ShelterPiece(slip):Get(floor==Haul?FreightFrame(x,y,frame):frame);
                     tint=bare || flat.AmbientBackdrop?light:tint*light;
@@ -142,9 +141,6 @@ namespace CavesOfOoo.Rendering
                     case "WatchLantern" when r.RenderString=="!" && r.ColorString=="&K" && r.RenderLayer==1 &&
                         !e.HasPart<LanternSitePart>() && e.GetPart<LightSourcePart>()?.ParentEntity==e:
                         return ShelterPiece(Lantern+(PeatWorksRelief.WarmLamp(z,e,out _)?2:0));
-                    case "Chest" when r.RenderString=="=" && r.ColorString=="&w" && r.RenderLayer==1 &&
-                        e.GetPart<ContainerPart>()?.ParentEntity==e:
-                        return ShelterPiece(IndexBox);
                     case "Sack" when r.RenderString=="u" && r.ColorString=="&w" && r.RenderLayer==1 &&
                         e.GetPart<ContainerPart>()?.ParentEntity==e:
                         return ShelterPiece(IndexSack);

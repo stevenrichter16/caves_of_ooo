@@ -103,6 +103,41 @@ namespace CavesOfOoo.Tests
             Assert.AreSame(yard,p.GroundAt(39,12));
         }
 
+        [TestCase(0,1,0)]
+        [TestCase(0,-1,0)]
+        [TestCase(1,0,1)]
+        [TestCase(-1,0,1)]
+        public void LooseGritBetweenRealPavingAndAVisibleThreshold(int dx,int dy,int turn)
+        {
+            const int x=12,y=7;
+            var step=zone.GetCell(x,y);
+            var opening=zone.GetCell(x-dx,y-dy);
+            var block=zone.GetCell(x+dx,y+dy);
+            foreach(var cell in new[]{opening,step,block})
+            {
+                foreach(var e in cell.Objects.ToArray())Assert.True(zone.RemoveEntity(e));
+                cell.IsInterior=false;
+                Assert.True(zone.AddEntity(content.Factory.CreateEntity(cell==block?"StoneFloor":"Sand"),cell.X,cell.Y));
+            }
+            var door=content.Factory.CreateEntity("VillageDoor");
+            door.GetPart<DoorPart>().QuarterTurns=turn;
+            Assert.True(zone.AddEntity(door,opening.X,opening.Y));
+            using var p=new Paint(world,zone);
+            p.Step();
+            var rubbed=p.GroundAt(x,y);
+            Assert.True(TownTile(rubbed));
+            Assert.AreEqual(SeenTerrain.Sand,zone.LastSeenTerrain[x+80*y]);
+            foreach(var end in new[]{opening,block})
+            {
+                end.IsVisible=false;p.Dirty(end.X,end.Y);p.Step();
+                Assert.False(TownTile(p.GroundAt(x,y)),"disclosed through fog");
+                end.IsVisible=true;p.Dirty(end.X,end.Y);p.Step();
+                Assert.AreSame(rubbed,p.GroundAt(x,y));
+            }
+            Assert.True(zone.RemoveEntity(door));p.Dirty(opening.X,opening.Y);p.Step();
+            Assert.False(TownTile(p.GroundAt(x,y)),"remembered a removed door");
+        }
+
         [Test] public void FloodedWorkshopKeepsItsRiverAndLamp()
         {
             using var p=new Paint(world,zone);
@@ -122,6 +157,70 @@ namespace CavesOfOoo.Tests
             Assert.Greater(lamp.z,0);
             zone.GetCell(63,20).IsVisible=false;p.Dirty(63,20);p.Step();
             Assert.Less(mat.GetVector("_FireAndLamp").z,0);
+        }
+
+        [Test] public void ASubmergedSeatIsNotExposedToRainAndCannotCastIntoFog()
+        {
+            using var p=new Paint(world,zone);
+            p.Step();
+            var seat=zone.GetCell(58,20);
+            Assert.True(seat.IsInterior);
+            var light=p.Renderer.transform.Find("Passing sky").GetComponent<UnityEngine.SpriteRenderer>();
+            var mask=(UnityEngine.Texture2D)light.sprite.texture;
+            int sy=Zone.Height-1-20;
+            Assert.Less(mask.GetPixel(58,sy).a,.01f);
+            Assert.True(p.Environment.ShowsWater(zone,sy*Zone.Width+58));
+            var rim=p.Renderer.transform.Find("In the water");
+            Assert.NotNull(rim);
+            var mesh=rim.GetComponent<UnityEngine.MeshFilter>().sharedMesh;
+            var view=rim.GetComponent<UnityEngine.MeshRenderer>();
+            Assert.Greater(view.sortingOrder,AnimatedEntityRenderer.BodySortingOrder);
+            bool Seat()
+            {
+                foreach(var at in mesh.vertices)
+                    if(at.x>=58 && at.x<59 && at.y>=sy*1.5f && at.y<(sy+1)*1.5f)return true;
+                return false;
+            }
+            Assert.True(Seat(),"no waterline on indoor seat");
+            seat.IsVisible=false;
+            p.Dirty(58,20);p.Step();
+            Assert.False(Seat(),"old waterline in fog");
+            seat.IsVisible=true;p.Dirty(58,20);p.Step();
+            Assert.True(Seat());
+            zone.TileState.WriteCoating(58,20,"oil",3);
+            p.Dirty(58,20);p.Step();
+            Assert.False(Seat(),"mixed water still has clean surface");
+            zone.TileState.RemoveCoating(58,20,"oil");p.Dirty(58,20);p.Step();
+            Assert.True(Seat());
+            p.Renderer.MarkDirty("rebuild submerged seat");p.Step();
+            Assert.True(Seat());
+        }
+
+        [Test]
+        public void OnlyTheFiledCabinetBreaksTheOrdinaryChestDisguise()
+        {
+            var chest=zone.GetAllEntities().First(e=>e.BlueprintName=="Chest");
+            var at=zone.GetEntityCell(chest);
+            using var p=new Paint(world,zone);
+            p.Step();
+            var shell=p.At(at.X,at.Y);
+            Assert.NotNull(shell);
+            Assert.False(TownTile(shell));
+            var light=p.Renderer.transform.Find("Passing sky").GetComponent<UnityEngine.SpriteRenderer>();
+            var mask=(UnityEngine.Texture2D)light.sprite.texture;
+            UnityEngine.Color32 Shadow()=>mask.GetPixel(at.X,Zone.Height-at.Y-1);
+            var lightMark=Shadow();
+            Assert.AreEqual(7,lightMark.g);
+            Assert.True(zone.RemoveEntity(chest));
+            foreach(var name in new[]{"LockedChest","MimicChest"})
+            {
+                var owner=content.Factory.CreateEntity(name);
+                Assert.True(zone.AddEntity(owner,at.X,at.Y));
+                p.Dirty(at.X,at.Y);p.Step();
+                Assert.AreSame(shell,p.At(at.X,at.Y),name);
+                Assert.AreEqual(lightMark,Shadow(),name);
+                Assert.True(zone.RemoveEntity(owner));
+            }
         }
 
         [TestCase("StillleafIndexer")]

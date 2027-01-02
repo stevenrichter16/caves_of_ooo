@@ -11,7 +11,34 @@ namespace CavesOfOoo.Rendering
         // exposed ordinary sand, independent of the location of any buried
         // chamber, the file or the occupants. The same sample serves memory.
         const int Registers=0, ChalkCourt=203, SouthLeaves=432, IndexWater=532,
-            IndexBed=534, OpenFile=535, IndexAltar=536, IndexSill=537, IndexBox=539, IndexSack=540;
+            IndexBed=534, OpenFile=535, IndexAltar=536, IndexSill=537, IndexSack=540, SlipDust=541;
+
+        static int IndexDoor(Zone z,int x,int y)
+        {
+            var step=z.GetCell(x,y);
+            if(step is not { IsVisible:true,Explored:true } || step.ParentZone!=z)return -1;
+            foreach(var e in step.Occupants)
+                if(e.BlueprintName=="VillageDoor" && e.GetPart<DoorPart>() is { QuarterTurns:>=0 and <4 } pivot &&
+                    pivot.ParentEntity==e && FlatPixelFallbackCatalog.CurrentOwner(z,step,e,out var render) &&
+                    render.RenderString is "/" or "+" && string.IsNullOrEmpty(render.VisualID) &&
+                    string.IsNullOrEmpty(render.VisualVariant) && string.IsNullOrEmpty(render.GlyphVariants))
+                    return pivot.QuarterTurns&1;
+            return -1;
+        }
+
+        int IndexWear(Zone z,int x,int y)
+        {
+            int direction=-1;
+            if(Floor(z,x,y+1)==Archive && IndexDoor(z,x,y-1)==0)direction=0;
+            else if(Floor(z,x,y-1)==Archive && IndexDoor(z,x,y+1)==0)direction=1;
+            else if(Floor(z,x+1,y)==Archive && IndexDoor(z,x-1,y)==1)direction=2;
+            else if(Floor(z,x-1,y)==Archive && IndexDoor(z,x+1,y)==1)direction=3;
+            if(direction<0)return -1;
+            var step=z.GetCell(x,y);
+            foreach(var e in step.Occupants)
+                if(e.BlueprintName=="Sand" && FlatPixelFallbackCatalog.CurrentOwner(z,step,e,out _))return direction;
+            return -1;
+        }
 
         static int SaltYard(int x,int y)
         {
@@ -31,19 +58,34 @@ namespace CavesOfOoo.Rendering
                 AtLoom(n,worldSeed);
                 EtchedGround(x,y,n>=Registers && n<ChalkCourt || n>=SouthLeaves,worldSeed);
             }
+            // Pale grit worked through the loose sand outside the cut.
+            for(int i=0;i<4;i++)
+            {
+                AtLoom(SlipDust+i,worldSeed);
+                int frame=SandAt(62,11);
+                int baseIndex=(frame/Columns*H+H-1)*Width+frame%Columns*W;
+                for(int y=0;y<H;y++)
+                for(int x=0;x<W;x++)
+                {
+                    var src=pixels[baseIndex-y*Width+x];
+                    int sand=src.r<<16|src.g<<8|src.b;
+                    int u=i<2?x:y*W/H, v=i<2?y:x*H/W;
+                    if((i&1)!=0)v=H-1-v;
+                    int depth=Math.Min(v,H-1-v);
+                    int w=Math.Abs(u-7-((v+2)/5&1));
+                    int wear=83-w*11-depth*2+N(18);
+                    int light=w==4 && depth<6?0xffefcf:0xe9d5ab;
+                    if(wear>28 && (u+v*2)%11<3)light=0xc89d75;
+                    if(N(9)==1 && wear>14)light=0xffe3b4;
+                    Dot(x,y,wear<=0?sand:Mix(sand,light,wear));
+                }
+            }
             OutfitWellmeet();
             AtLoom(IndexWater);SaltLift(false);
             AtLoom(IndexWater+1);SaltLift(true);
             AtLoom(IndexBed);ArchivalBed();
             AtLoom(OpenFile);SaltFile(false);
             AtLoom(IndexAltar);GlovedOffering();
-            AtLoom(IndexBox);Foot();
-            Box(0,11,16,10,Ink);Box(1,8,14,13,Ink);Bar(3,7,10,Ink);
-            Box(1,12,14,8,0x4a3430);Box(2,9,12,4,0x986544);
-            Bar(1,13,14,0xad7442);Bar(2,9,12,Straw);Bar(3,8,10,0xb98256);
-            Box(2,11,2,9,0xd3904d);Box(12,11,2,9,0xd3904d);
-            Bar(0,14,16,Ink);Box(6,13,4,4,Ink);Box(7,13,2,3,Straw);
-            Dot(7,13,Chalk);Bar(5,18,6,0x945531);
             AtLoom(IndexSack);Foot();
             Box(3,10,10,12,Ink);Box(1,13,14,7,Ink);Box(5,8,6,5,Ink);
             Box(2,13,12,6,Umber);Box(4,11,8,9,0xad7643);

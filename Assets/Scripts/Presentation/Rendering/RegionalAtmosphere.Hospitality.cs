@@ -21,6 +21,17 @@ namespace CavesOfOoo.Rendering
             if(cell.IsInterior)mark.r=255;
             if(e==null || e.GetPart<DestructiblePart>() is { Gone:true } or { HP:<=0 } ||
                 !FlatPixelFallbackCatalog.CurrentOwner(current,cell,e,out var render))return;
+            // Storage shares a single silhouette including the ambush
+            // owner. Match its cast shadow and rain mask before checking
+            // creature motion. Never ask an AI whether it is awake.
+            if(e.BlueprintName is "Chest" or "BaseChest" or "LockedChest" or "MimicChest" &&
+                render.RenderString=="=" && e.GetPart<ContainerPart>()?.ParentEntity==e &&
+                string.IsNullOrEmpty(render.VisualID) && string.IsNullOrEmpty(render.VisualVariant) &&
+                string.IsNullOrEmpty(render.GlyphVariants))
+            {
+                mark.g=7;
+                return;
+            }
             if(e.HasTag("Creature") || e.HasTag("Player")){mark.g=5;return;}
             if(!string.IsNullOrEmpty(render.VisualID) || !string.IsNullOrEmpty(render.VisualVariant))return;
             int x=cell.X,y=cell.Y;
@@ -53,7 +64,6 @@ namespace CavesOfOoo.Rendering
                 case "WoodenBarrel" when render.RenderString=="0":
                 case "Crate" when render.RenderString=="0":
                 case "WellmeetGuestLocker" when render.RenderString=="=":
-                case "Chest" when render.RenderString=="=":
                     mark.g=7;
                     break;
                 case "WatchLantern" when render.RenderString=="!":

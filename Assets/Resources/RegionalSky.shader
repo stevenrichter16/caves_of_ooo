@@ -384,7 +384,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 uv=(floor(i.uv*size)+.5)/size;
                 UNITY_BRANCH
                 if (_ArchiveWater>.5 && sampleCell.b>.99)
-                    return archiveRiver(uv,size,sampleCell);
+                    return archiveRiver(uv,size);
                 UNITY_BRANCH
                 if (_Air.x == 6) return desert(cell,uv,size,sampleCell);
                 float2 p=float2(uv.x,1-uv.y)*size+_Air.w;

@@ -18,7 +18,7 @@ namespace CavesOfOoo.Rendering
         readonly List<Color32> colors;
         readonly List<int> indices;
 
-        internal WeatherPixels(Transform grid, string label, int order = 3)
+        internal WeatherPixels(Transform grid, string label, int order = 3, int marks = 3072)
         {
             var go = new GameObject(label) { layer = GameplayRenderLayers.WorldLayer };
             go.transform.SetParent(grid, false);
@@ -32,9 +32,9 @@ namespace CavesOfOoo.Rendering
             view.sortingOrder = order;
             view.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             view.receiveShadows = false;
-            vertices = new List<Vector3>(12288);
-            colors = new List<Color32>(12288);
-            indices = new List<int>(18432);
+            vertices = new List<Vector3>(marks*4);
+            colors = new List<Color32>(marks*4);
+            indices = new List<int>(marks*6);
         }
 
         internal void Hide() { if (view) view.enabled = false; }

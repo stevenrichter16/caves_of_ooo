@@ -54,6 +54,7 @@ namespace CavesOfOoo.Rendering
         {
             UnbindGroveBodies();
             picks.Clear();
+            ClearWaterline();
             pixels?.Hide();
             if (vegetation) vegetation.HideWind();
             if (sky) sky.enabled = false;
@@ -103,10 +104,15 @@ namespace CavesOfOoo.Rendering
                 worldPainted = true;
             }
             long frame = (long)(time * FramesPerSecond);
-            if (!worldPainted && lastFrame == frame) return;
+            if (!worldPainted && lastFrame == frame)
+            {
+                if(wading.Count!=0)Waterline(tick,time,false);
+                return;
+            }
             seconds = frame / (double)FramesPerSecond;
             lastFrame = frame;
             if (worldPainted) Observe();
+            if(wading.Count!=0)Waterline(tick,time,worldPainted);
             if (sky && sky.enabled && (townLight || openDesert || feltTown || region is BiomeType.Grovelands or BiomeType.Sodden))
                 SetSkyLight(tick);
 
@@ -153,6 +159,7 @@ namespace CavesOfOoo.Rendering
             }
 
             sources.Clear();
+            wading.Clear();
             openDesert=region==BiomeType.Beating && vegetation && vegetation.DrawingFlats &&
                 FlatPixelBeatingMaterialsCatalog.IsSupportedZone(current);
             feltTown=region==BiomeType.Beating && !openDesert && vegetation && vegetation.DrawingFlats &&
@@ -206,7 +213,9 @@ namespace CavesOfOoo.Rendering
                 if(feltTown && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
                 {
                     any=true;
-                    ShelterLight(cell,cell.GetTopVisibleObject(),ref next);
+                    var inside=cell.GetTopVisibleObject();
+                    ShelterLight(cell,inside,ref next);
+                    if(archiveRiver)RiverContact(cell,inside,next.g);
                 }
                 if (house && !open && cell is { IsVisible:true, Explored:true, IsInterior:true })
                 {
@@ -256,6 +265,7 @@ namespace CavesOfOoo.Rendering
                     else if(feltTown)
                     {
                         ShelterLight(surface,owner,ref next);
+                        if(archiveRiver)RiverContact(surface,owner,next.g);
                         // Only a currently presented, permanent river. The partial
                         // chair, person or post remains at the real object cell.
                         if(archiveRiver && vegetation.ShowsWater(current,slot) &&
@@ -273,6 +283,7 @@ namespace CavesOfOoo.Rendering
                 ResolveGroveDepth();
                 changed |= ResolveColumnLight();
             }
+            if(wading.Count==0 && surfaceBreak!=null && lastWave>=0)ClearWaterline();
             UpdateSky(changed, any);
             if (outside && vegetation) vegetation.ObserveWind(current, breeze, raining, salt, (float)seconds);
         }
@@ -360,6 +371,7 @@ namespace CavesOfOoo.Rendering
             HarvestablePart.Picked -= OnPicked;
             Hide();
             pixels?.Dispose();
+            surfaceBreak?.Dispose();
             if (sky) Release(sky.gameObject);
             if (skySprite) Release(skySprite);
             if (skyMaterial) Release(skyMaterial);
