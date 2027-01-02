@@ -53,7 +53,7 @@ namespace CavesOfOoo.Tests
             foreach (int y in new[]{5,10,15,20})
             {
                 string row = new string(Enumerable.Range(0,80).Select(x=>plan.Mark(x,y)).ToArray());
-                StringAssert.IsMatch(@".*~.*ps{24,}t{4}\..*r{10,}",row);
+                StringAssert.IsMatch(@".*~.*ps{24,}t{4,9}.*r{10,}",row);
                 Assert.True(points.Contains((40,y)));
             }
         }

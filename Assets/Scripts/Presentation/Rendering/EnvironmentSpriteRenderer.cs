@@ -1904,13 +1904,14 @@ namespace CavesOfOoo.Rendering
                                 plants.g = StandFire;
                             else if (flat.Owner?.BlueprintName == "GuestClothPole" && DrawingFlats && _beating.IsGuestPole(front))
                                 plants.g = GuestCloth;
-                            // The poles are wholly inside the two end slices.
-                            // Only a submitted cloth panel can catch the breeze.
+                            // Only the submitted centre panels can billow.
+                            // The two legs and the framing both stay fixed.
                             else if (zone.ZoneID == LooseEndPlan.ZoneID && flat.NativeForeground &&
                                 front == flat.ForegroundTile && flat.Owner?.BlueprintName == GroveVillage.Weavers.FixtureID &&
-                                GroveVillage.Weavers.Mark(x,zoneY) == 'r' &&
-                                GroveVillage.Weavers.Mark(x-1,zoneY) == 'r' && GroveVillage.Weavers.Mark(x+1,zoneY) == 'r')
-                                plants.g = WovenHem;
+                                GroveVillage.Weavers.Overhang(x,zoneY-1))
+                                plants.g = GroveVillage.Weavers.Mark(x,zoneY) == 'r' &&
+                                    GroveVillage.Weavers.Mark(x-1,zoneY) == 'r' && GroveVillage.Weavers.Mark(x+1,zoneY) == 'r'
+                                    ? WovenHem : ClothRail;
                             else plants.g = OpenPool(zone, cell, flat.Owner) ? WaterSurface : PlantProfile(flat.Owner);
                             if (plants.g == Tree && crown < 0) plants.g = Crown;
                         }
@@ -1956,6 +1957,9 @@ namespace CavesOfOoo.Rendering
                     PaintFlatWallShadow(zone, x, zoneY, pos, flat, front, ground);
                     if (detail != null && _flatGroundDecorationTilemap != null)
                     {
+                        if (zone.ZoneID == LooseEndPlan.ZoneID && outdoors && plants.b == 0 &&
+                            detail == flat.GroundDecorationTile && GroveVillage.Weavers.Overhang(x,zoneY))
+                            plants.b = ClothBack;
                         PaintSurfaceLayer(_flatGroundDecorationTilemap, pos, detail, canopyTint);
                         if (_knockbacks.Count != 0 && !flat.Remembered && flat.Owner != null &&
                             _knockbacks.TryGetValue(flat.Owner, out var push) && push.Cell == cell &&

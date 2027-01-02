@@ -3,6 +3,8 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
     Properties
     {
         [PerRendererData] _MainTex ("Body", 2D) = "white" {}
+        _Wind ("Direction, strength, phase", Vector) = (0,0,0,0)
+        _Seconds ("Presentation time", Float) = 0
         _ContourAlpha ("Minimum outline coverage", Float) = 0.74
         _Box ("Atlas", Vector) = (0,0,1,1)
         _Flip ("Facing", Vector) = (1,1,1,1)
@@ -22,7 +24,9 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
             #include "UnityCG.cginc"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize, _Box, _Flip, _Profile, _Edges;
-            float _ContourAlpha;
+            float _ContourAlpha, _Seconds;
+            float4 _Wind;
+            #include "WovenHem.hlsl"
             struct Input { float4 vertex:POSITION; float2 uv:TEXCOORD0; };
             struct Output { float4 vertex:SV_POSITION; float2 uv:TEXCOORD0; };
             Output vert(Input i)
@@ -38,6 +42,7 @@ Shader "Hidden/CavesOfOoo/NearbyOutline"
             {
                 float2 offset=p-_Box.xy;
                 if(any(offset<0) || any(offset>=_Box.zw)) return 0;
+                if (_Profile.x==10) p.y-=HemLift(_Edges.xy+offset,23-floor(offset.y),_Wind,_Seconds);
                 return tex2D(_MainTex,p*_MainTex_TexelSize.xy).a;
             }
             // Only the submitted liquid silhouette. Never sample an atlas

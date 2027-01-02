@@ -23,6 +23,7 @@ namespace CavesOfOoo.Rendering
         static readonly int Profile=Shader.PropertyToID("_Profile"), EdgesId=Shader.PropertyToID("_Edges");
         static readonly int Box=Shader.PropertyToID("_Box"), Flip=Shader.PropertyToID("_Flip");
         static readonly int ContourAlpha=Shader.PropertyToID("_ContourAlpha");
+        bool woven;
         Material outline;
         MaterialPropertyBlock properties;
         Texture2D pixels;
@@ -63,7 +64,9 @@ namespace CavesOfOoo.Rendering
 
             if (scenery) scenery.PrepareNearbyBodies(zone);
             bool moving=motion && motion.BeforePlant(player,0);
+            woven=false;
             RefreshContacts(player,zone,origin,moving,scenery && scenery.DrawingOpenFlats);
+            if (woven && scenery && outline) scenery.ApplyClothWind(outline);
         }
 
         // A dry stalk which borders both ends of the stride must not blink
@@ -189,6 +192,13 @@ namespace CavesOfOoo.Rendering
                 edges=new Vector4((mask>>3)&1,(mask>>1)&1,mask&1,(mask>>2)&1);
             }
             if (shape==Shape.Body && !actor && scenery && scenery.DesertStroke(sprite)) shape=Shape.Striking;
+            if (shape==Shape.Body && !actor && scenery && sprite && owner?.BlueprintName=="LooseEndFixture" &&
+                scenery.IsWovenHem(zone,cell))
+            {
+                shape=Shape.Weft;
+                edges=new Vector4(cell.X*16,(Zone.Height-1-cell.Y)*24,0,0);
+                woven=true;
+            }
             bool rim=outline && sprite && sprite.pixelsPerUnit==16 && !sprite.packed;
             bool flip=actor && actor.flipX;
             var display=rim ? sprite : shape==Shape.Underfoot ? mark : foot;

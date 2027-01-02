@@ -58,7 +58,14 @@ export function shelter(s,style,light) {
         s.box(end+j,y+1,1,2,j<15?w[4]:w[2]);
         if(j%5===0)s.dot(end+j,y,w[5]);
     }
-    beam(s,end,47,end+19,43,darker,3);
+    beam(s,end,47,end+20,43,darker,3);
+    beam(s,end+19,34,end+19,47,darker,3);
+    // Paint the low interior rail only on real roof cells. A missing
+    // workbench must never leave an apparent replacement behind.
+    for(let x=left;x<end;x++){
+        s.box(x,42,1,6,0x170f1a,215);
+        if(x%53>=2)s.dot(x,45,0x583128);
+    }
     // A shadow inside the roof, never below the people.
     for(let x=left-1;x<end+3;x++){
         let taper=round(3*cos(x*.067));
@@ -137,7 +144,10 @@ export function shelter(s,style,light) {
         knot(s,tail,round(ridge)+1,x===left);
         knot(s,x,v-1,1);
         s.dot(x+2,v-3,linen[5]);
-        if(x>end)beam(s,x,v,x,47);
+        if(x>end){
+            beam(s,x,v,x,47);
+            beam(s,x,46,x+20,43,w,3);
+        }
     }
     for(let [i,[x,y]] of ties.entries()) {
         if(i%2!==0||x<left+6||x>end-4 || abs(light-x)<7)continue;

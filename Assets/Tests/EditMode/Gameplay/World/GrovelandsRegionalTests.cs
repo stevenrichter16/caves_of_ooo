@@ -58,10 +58,10 @@ namespace CavesOfOoo.Tests
             {
                 var map = WorldGenerator.Generate(seed);
                 var atlas = new GrovelandsAtlas(map);
-                // The village occupies one pre-existing draw. Check both
+                // Villages occupy pre-existing draws. Check both
                 // the original distribution and every surviving assignment.
                 var prior = WorldGenerator.Generate(seed);
-                prior.SetPOI(7,5,null);
+                foreach (var village in GroveVillage.InOrder) prior.SetPOI(village.X,village.Y,null);
                 var oldWood = new GrovelandsAtlas(prior);
                 var counts = new int[5];
                 var shapes = new HashSet<GroveLayout>();
@@ -73,7 +73,7 @@ namespace CavesOfOoo.Tests
                     var site = atlas.At(x,y);
                     bool wilderness = GrovelandsCompositionPlan.IsWildernessZone(id) && map.GetPOI(x,y)==null;
                     if (site.Current != wilderness) Assert.Fail($"Wrong site at {id} in seed {seed}");
-                    if ((x,y)!=(7,5) && !site.Equals(oldWood.At(x,y)))
+                    if (!GroveVillage.At(x,y) && !site.Equals(oldWood.At(x,y)))
                         Assert.Fail($"Displaced plot at {id} in seed {seed}");
                     if (!site.Current) continue;
                     counts[(int)site.Prominence]++;
@@ -88,8 +88,13 @@ namespace CavesOfOoo.Tests
                     large.Add((x,y));
                 }
                 Assert.AreEqual(12,shapes.Count,"seed "+seed);
-                Assert.True(oldWood.At(7,5).Current);
-                counts[(int)oldWood.At(7,5).Prominence]++;
+                foreach (var village in GroveVillage.InOrder)
+                {
+                    var was = oldWood.At(village.X,village.Y);
+                    Assert.True(was.Current,village.Id);
+                    Assert.True(village.Present(map),village.Id);
+                    counts[(int)was.Prominence]++;
+                }
                 int n = counts.Sum();
                 for (int i = 0; i < counts.Length; i++)
                     Assert.AreEqual(new[]{.35,.30,.20,.10,.05}[i]*n,counts[i],1.1,"seed "+seed);
@@ -163,11 +168,13 @@ namespace CavesOfOoo.Tests
             var world = OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
             var player = scope.Factory.CreateEntity("Player");
             var sites = Plans(seed).ToDictionary(p => (p.WorldX,p.WorldY));
-            // Keep the two seams into the former wilderness in the live
-            // crossing test. Land in Earfold with the whole cast present.
-            var fold = world.GetZone(EarfoldPlan.ZoneID);
-            Assert.True(EarfoldPlan.Built(fold));
-            sites.Add((7,5),GrovelandsCompositionPlan.ForFloor(fold,seed));
+            // Include every former wilderness edge with the real cast present.
+            foreach (var village in GroveVillage.InOrder)
+            {
+                var floor = world.GetZone(village.Id);
+                Assert.AreSame(village,GroveVillage.Current(floor));
+                sites.Add((village.X,village.Y),GrovelandsCompositionPlan.ForFloor(floor,seed));
+            }
             int crossings=0;
             foreach (var p in sites.Values)
             {

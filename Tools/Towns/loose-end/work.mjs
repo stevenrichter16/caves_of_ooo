@@ -152,8 +152,9 @@ export function work(s,key,x,y) {
         const u=left?8:12;
         beam(s,u,0,u+(left?-2:1),21,w,4);
         if(!left){
-            s.box(0,0,10,3,w[0]);
-            beam(s,0,1,11,0,w,3);
+            s.box(0,0,13,2,w[0]);
+            beam(s,0,1,12,0,w,3);
+            beam(s,12,0,7,8,w,3);
         }
         knot(s,u,3);knot(s,u,15,1);
         s.box(u-(left?4:1),20,6,3,w[1]);

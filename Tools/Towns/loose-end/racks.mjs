@@ -142,6 +142,11 @@ export function frame(s,index){
         s.box(x-k*5-2,42,5,3,w[1]);s.box(x-k*5-2,42,4,1,w[3]);
         s.box(x-1,5,4,2,w[4]);s.box(x-1,5,3,1,linen[5]);
     }
+    if(index===3){
+        s.line(0,6,7,9,lake[4]);s.line(7,9,22,18,lake[3]);
+        s.line(1,6,6,8,lake[5]);s.box(20,16,2,6,lake[4]);
+        s.line(4,10,10,13,lake[4]);s.box(7,16,6,1,lake[5]);
+    }
     const panels=[
         [[.59,linen,lake,'root'],[1,rust,linen,'spores']],
         [[.57,rust,linen,'sun'],[1,lake,linen,'spark']],

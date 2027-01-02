@@ -81,17 +81,10 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
             }
 
             // The same gust reaches the water, grass and tree crowns in turn.
+            #include "WovenHem.hlsl"
             float Gust(float2 p, float t, out float phase, out float across, out float eddy)
             {
-                across = dot(p, float2(-_Wind.y, _Wind.x));
-                phase = .025*dot(p, _Wind.xy) + _Wind.w;
-                eddy = sin(.71*t - .39*phase + .017*across);
-                float front = 1.93*t - phase + .58*eddy;
-                float tail = sin(front + .42*sin(front));
-                float push = smoothstep(-.52,1,tail);
-                float swell = .70 + .30*sin(1.17*t - .79*phase - .009*across);
-                float wet = saturate((_Wind.z-.68)/.67);
-                return swell*(.98*push - .28 + .20*eddy + .15*wet);
+                return SurfaceGust(_Wind,p,t,phase,across,eddy);
             }
 
             float Bend(float2 p, float kind, float flex)
@@ -279,6 +272,14 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
 
                 float4 art = SAMPLE_TEXTURE2D(_Plants, sampler_Plants, (cell+.5)*_Plants_TexelSize.xy);
                 float kind = round(255 * dot(art, _Channel));
+                // Both sides of the tile seam use the same small cutaway.
+                // Keep the solid front and posts intact.
+                if (all(_Channel == 0) && _FlatsRipple <= 0 && round(255*art.b)==13)
+                {
+                    float2 d=abs(floor(i.pixel)+.5-_Feet.xy);
+                    i.color.a*=.12+.88*smoothstep(8,21,d.x+.82*d.y);
+                    return CommonLitFragment(i,i.color);
+                }
                 // The large oyster is rigid, even at its highest point.
                 // Only the visible player's moving feet give a local cut.
                 if (_Channel.b > 0 && kind == 12 && _Fruiting > 0)
@@ -465,24 +466,20 @@ Shader "Hidden/CavesOfOoo/FoliageWind"
                     return CombinedShapeLightShared(surface,input);
                 }
                 if (kind == 28 && _Channel.g == 1) return CommonLitFragment(i,i.color);
-                if (kind == 26 && _Channel.g == 1 && _NearLeaves <= 0)
+                if ((kind == 26 || kind == 27) && _Channel.g == 1 && _NearLeaves <= 0)
                 {
+                    // The foreground opens only at the top of the tile. Keep
+                    // its real blocking foot even when standing on the return.
+                    float2 d=abs(floor(i.pixel)+.5-_Feet.xy);
+                    float cut=max(smoothstep(8,21,d.x+.82*d.y),1-smoothstep(9,20,local.y));
+                    i.color.a*=.12+.88*cut;
+                    if (kind == 27) return CommonLitFragment(i,i.color);
                     // Loose End. World-space phase across adjoining panels,
                     // hinged below the second rail. Travel only inside the
                     // same 16 x 24 slice, well short of either atlas edge.
-                    float row = 23-floor(local.y);
-                    if (row >= 7 && row <= 22 && _Wind.z > .01)
-                    {
-                        float phase, across, eddy;
-                        float2 p = float2(floor(i.pixel.x/6)*6,cell.y*24+8);
-                        float gust = Gust(p,_Seconds,phase,across,eddy);
-                        float wave = 2.75*_Seconds - .053*i.pixel.x*_Wind.x + .29*cell.y + .45*eddy;
-                        float lift = smoothstep(7,16,row) * min(1.3,_Wind.z) *
-                            (.84*sin(wave) + .32*sin(1.9*wave+.21*cell.y) + .68*gust);
-                        float pull = clamp(floor(.5+lift), -1, 2);
-                        i.uv -= min(23-row,pull)*upUV;
-                        i.color.rgb *= 1+.047*lift;
-                    }
+                    float pull=HemLift(i.pixel,23-floor(local.y),_Wind,_Seconds);
+                    i.uv -= pull*upUV;
+                    i.color.rgb *= 1+.035*pull;
                     return CommonLitFragment(i,i.color);
                 }
                 if (kind == 30 && _FlatsRipple > 0 && _Channel.g == 1 && _NearLeaves <= 0)

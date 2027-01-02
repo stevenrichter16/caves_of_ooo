@@ -8,7 +8,7 @@ import {stitcher} from './loose-end/households.mjs';
 const set=village('LooseEnd','st=EWCY','apbjqgkldroc','arc');
 set.runs('a',(s,key,x,y)=>{
     const family=(y+1)/5-1;
-    shelter(s,[0,2,3,6][family],([15,13,17,15][family]-x)*16+8);
+    shelter(s,[0,2,3,6][family],([16,14,19,16][family]-x)*16+8);
 });
 set.runs('r',(s,key,x,y)=>frame(s,y/5-1));
 set.runs('pbjqgkldoc',work);

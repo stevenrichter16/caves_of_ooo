@@ -33,7 +33,7 @@ namespace CavesOfOoo.Tests
             zone = manager.GetZone(LooseEndPlan.ZoneID);
             manager.SetActiveZone(zone);
             Reveal(zone);
-            CheckVillageFrame(GroveVillage.Weavers, 528, 425, 0xf872e6e8u);
+            CheckVillageFrame(GroveVillage.Weavers, 528, 434, 0xa339599eu);
         }
 
         void CheckVillageFrame(GroveVillage site, int height, int expected, uint footprint)
@@ -250,6 +250,41 @@ namespace CavesOfOoo.Tests
             paint.Renderer.MarkDirty("Compare floor removal"); paint.Step();
             Assert.False(paint.DecorationAt(20,13));
             Assert.AreSame(face,paint.At(20,13));
+        }
+
+        [TestCase(62,15,true)]
+        [TestCase(58,15,false)]
+        [TestCase(14,9,false)]
+        [TestCase(47,8,false)]
+        public void LooseEndOnlyLiveDisclosedLinenCatchesWind(int x,int y,bool flutters)
+        {
+            zone = manager.GetZone(LooseEndPlan.ZoneID);
+            manager.SetActiveZone(zone);
+            Reveal(zone);
+            using var paint = new Paint(world,zone);
+            paint.Step();
+            var source = zone.GetCell(x,y);
+            var env = (EnvironmentSpriteRenderer)Read(paint.Renderer,"_envSpriteRenderer");
+            var frame = source.Objects.Single(e=>e.BlueprintName==GroveVillage.Weavers.FixtureID);
+            var cap = paint.DecorationAt(x,y-1);
+            Assert.True(cap && paint.At(x,y));
+            Assert.AreEqual(flutters,env.IsWovenHem(zone,source));
+            source.IsVisible=false;
+            paint.Dirty(x,y); paint.Step();
+            Assert.False(paint.DecorationAt(x,y-1));
+            Assert.False(env.IsWovenHem(zone,source));
+            source.IsVisible=true;
+            paint.Dirty(x,y); paint.Step();
+            Assert.AreSame(cap,paint.DecorationAt(x,y-1));
+            Assert.True(zone.RemoveEntity(frame));
+            paint.Dirty(x,y); paint.Step();
+            Assert.False(paint.At(x,y));
+            Assert.False(paint.DecorationAt(x,y-1));
+            Assert.False(env.IsWovenHem(zone,source));
+            Assert.True(paint.DecorationAt(x+1,y-1));
+            paint.Renderer.MarkDirty("Worn ground remains"); paint.Step();
+            Assert.False(paint.DecorationAt(x,y-1));
+            Assert.True(paint.DecorationAt(x+1,y-1));
         }
 
         [Test]

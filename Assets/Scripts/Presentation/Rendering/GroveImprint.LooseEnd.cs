@@ -44,6 +44,11 @@ namespace CavesOfOoo.Rendering
                     if (N(4)==1) Mark(u-4+N(10),j,0xf8c978,231);
                 }
             }
+            // Compaction outlasts the furniture. Keep the long, bare strip
+            // at each threshold and the rubbed patch by the cart wheels.
+            var site = GroveVillage.Weavers;
+            for(int x=11;x<Zone.Width;x++)
+                if(site.Mark(x,8)=='c') Patch(x*W+7,8*H+19,19,9,0xc28352,173);
             for (int row=5;row<=20;row+=5)
             {
                 for (int j=0;j<72;j++)
@@ -52,6 +57,28 @@ namespace CavesOfOoo.Rendering
                     int y = (row+1)*H+N(19)-5;
                     Patch(x,y,17,8,0xce924c,84+N(57));
                     if (j%4==0) Litter(x,y,4,Leaf);
+                }
+                for(int x=0;x<Zone.Width;x++)
+                {
+                    bool hutch=site.Mark(x,row-1)=='a';
+                    bool frame=site.Mark(x,row)=='r';
+                    if(!hutch && !frame) continue;
+                    for (int k=0;k<W;k++)
+                    {
+                        int u=x*W+k, y=row*H;
+                        int fringe=21+N(3);
+                        for (int v=hutch?0:14;v<fringe;v++)
+                        {
+                            int tone=v<8?0x773f51:v<14?0xa85649:v<19?0xc57457:0xe59964;
+                            if ((v+(u>>3))%7==3) tone=v<9 ? 0x87514e : 0xb77046;
+                            Mark(u,y+v,tone,(hutch?186:75)+N(33));
+                        }
+                        if (hutch && N(3)!=0)
+                        {
+                            Mark(u,y+24,0x532e36,202);
+                            Mark(u,y+23,0xdf9d6d,162+N(50));
+                        }
+                    }
                 }
             }
         }

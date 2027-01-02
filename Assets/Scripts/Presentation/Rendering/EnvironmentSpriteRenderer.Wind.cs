@@ -16,11 +16,11 @@ namespace CavesOfOoo.Rendering
         // FoliageWind.shader uses 6 through 8 for the rows of one tall tree.
         const byte Grass = 1, Herb = 2, Rush = 3, Shrub = 4, Tree = 5, Crown = 6, Stiff = 9;
         const byte WaterSurface = 10, InletVerge = 11, SandLip = 12, LiveTar = 15,
-            WovenHem = 26, FootFire = 28, StandFire = 29, GuestCloth = 30, HotAsh = 31;
+            WovenHem = 26, ClothRail = 27, FootFire = 28, StandFire = 29, GuestCloth = 30, HotAsh = 31;
         // Coatings suppress the dry wear, never the grade of its substrate.
         const byte DesertBaseOnly = 128;
         // Independent blue channel, outside the frond bits.
-        const byte BrineMargin = 128, WetFeet = 16, FruitingLip = 12;
+        const byte BrineMargin = 128, WetFeet = 16, FruitingLip = 12, ClothBack = 13;
         static readonly int SaltToSand = Shader.PropertyToID("_SaltToSand");
         static readonly int WaterToSalt = Shader.PropertyToID("_WaterToSalt");
         static readonly int Sail = Shader.PropertyToID("_Sail");
@@ -269,7 +269,8 @@ namespace CavesOfOoo.Rendering
             turfWind.Reflect(_peatWorks?.FloorPrint, _peatWorks?.Step ?? 0);
             // At the landing the outermost shore tiles are painted over turf.
             bool oasis=DrawingFlats && _beating.AtOasis;
-            vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID || oasis ? _flatGroundDecorationTilemap : null,
+            vergeWind.Bind(zone.ZoneID == MarketLandingSite.ZoneID || oasis || GroveVillage.Current(zone)==GroveVillage.Weavers
+                    ? _flatGroundDecorationTilemap : null,
                 Vector4.zero, windMask,flats:oasis);
             // Only turf samples exposed soil. The three brush layers
             // can use that same sampler for an active fire.
@@ -305,8 +306,20 @@ namespace CavesOfOoo.Rendering
             return wind;
         }
 
+        float windFrameTime;
+        internal bool IsWovenHem(Zone zone, Cell cell) =>
+            foliageZone==zone && cell.Level==WalkLevel.Ground &&
+            windArt[(Zone.Height-1-cell.Y)*Zone.Width+cell.X].g==WovenHem;
+
+        internal void ApplyClothWind(Material target)
+        {
+            target.SetFloat(WindClock,windFrameTime);
+            target.SetVector(WindVector,WindAt(windFrameTime));
+        }
+
         internal void WindFrame(float time)
         {
+            windFrameTime=time;
             AdvanceWaterSteps(time);
             var wind = WindAt(time);
             if(groveBank && upperArt?.Desert==true && (upperZone.HasDunePass || upperZone.HasWaystation))

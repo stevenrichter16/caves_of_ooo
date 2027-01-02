@@ -22,7 +22,7 @@ namespace CavesOfOoo.Rendering
             if (zone==null || zone!=foliageZone) return;
             bool tree=elderWood!=null && elderWood.Visible;
             bool bank=groveBank && upperZone==zone;
-            bool fronds=DrawingFlats && _beating.AtOasis;
+            bool fronds=DrawingFlats && _beating.AtOasis || GroveVillage.For(zone.ZoneID)==GroveVillage.Weavers;
             bool lip=GroveFloor is { GreatFan: { width: > 0 } } floor && floor.Clearing.z==3;
             if (!tree && !bank && !fronds && !lip) return;
             var at = player == null ? null : zone.GetEntityCell(player);
@@ -37,7 +37,12 @@ namespace CavesOfOoo.Rendering
             }
             if (tree) elderWood.Focus(seen ? soles + Vector2.up*12 : away);
             if (lip) branchWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
-            if (fronds) vergeWind.Clearance(seen && at.Level==WalkLevel.Ground ? soles : away);
+            if (fronds)
+            {
+                var foot=seen && at.Level==WalkLevel.Ground ? soles : away;
+                vergeWind.Clearance(foot);
+                if (zone.ZoneID==LooseEndPlan.ZoneID) plantWind.Clearance(foot);
+            }
             if (bank)
             {
                 var focus=seen && ArchwayArt.BehindBank(at) ? soles : away;
