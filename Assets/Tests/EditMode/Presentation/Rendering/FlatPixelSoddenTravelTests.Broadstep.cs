@@ -105,6 +105,51 @@ namespace CavesOfOoo.Tests
             Assert.False(deck.GetSprite(pos));
         }
 
+        [Test]
+        public void BroadstepDawnReachesTheFarTreadsClothAndBankTogether()
+        {
+            LoadMarket();
+            using var paint=new Paint(world,zone);
+            var prior=TurnManager.Active;
+            try
+            {
+                var clock=new TurnManager();
+                var ticks=typeof(TurnManager).GetProperty(nameof(TurnManager.TickCount));
+                ticks.SetValue(clock,400);
+                Assert.AreEqual(400,WorldClock.CurrentTick);
+                paint.Step();
+                var env=paint.Renderer.GetComponent<EnvironmentSpriteRenderer>();
+                var bank=(Tilemap)Read(env,"masonry");
+                var steps=(Tilemap)Read(env,"streetSteps");
+                var cloth=(Tilemap)Read(env,"upperObjects");
+                Color At(Tilemap layer,int x,int y)
+                {
+                    var pos=new Vector3Int(x,Zone.Height-1-y,0);
+                    Assert.True(layer.HasTile(pos),layer.name);
+                    return layer.GetColor(pos);
+                }
+                Color[] Sample()=>new[]{At(bank,51,21),At(steps,62,20),At(cloth,28,7)};
+                var previous=Sample();
+                foreach(int tick in new[]{460,560,660,400})
+                {
+                    ticks.SetValue(clock,tick);
+                    int step=PeatWorksRelief.LightStep(tick);
+                    Assert.True(env.RelightsFold(zone,step));
+                    env.SetFoldLight(zone,step,new HashSet<int>());
+                    paint.Dirty(40,12);
+                    Assert.False(paint.FullDirty);
+                    paint.Step();
+                    var next=Sample();
+                    for(int i=0;i<next.Length;i++) Assert.AreNotEqual(previous[i],next[i],$"tick {tick} sample {i}");
+                    paint.Renderer.MarkDirty();
+                    paint.Step();
+                    CollectionAssert.AreEqual(Sample(),next);
+                    previous=next;
+                }
+            }
+            finally { typeof(TurnManager).GetProperty(nameof(TurnManager.Active)).SetValue(null,prior); }
+        }
+
         [TestCase(41,19,1,0)]
         [TestCase(8,11,1,0)]
         [TestCase(33,9,0,-1)]

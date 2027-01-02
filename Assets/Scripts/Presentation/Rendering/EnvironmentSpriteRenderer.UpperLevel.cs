@@ -20,6 +20,7 @@ namespace CavesOfOoo.Rendering
         }
         private Tile upperShade;
         private bool cutaway;
+        private int upperLightStep=-1;
         private bool RaisedCourt => upperArt.Desert && upperZone.HasPortico;
         private Material groveBank;
         internal Material DesertMasonry(Zone zone)
@@ -153,6 +154,7 @@ namespace CavesOfOoo.Rendering
             upperArt?.Dispose();
             upperArt=null;
             cutaway=false;
+            upperLightStep=-1;
             upperZone=null;
         }
 
@@ -169,7 +171,13 @@ namespace CavesOfOoo.Rendering
             var player=_flatStateOwner?.PlayerEntity;
             if (player!=null && upperZone.GetEntityCell(player) is Cell sight && sight.Level==WalkLevel.Ground
                 && plan.TrySupport(sight.X,sight.Y,out var here) && here==UpperSupport.Span) open=true;
-            float night=PeatWorksRelief.LightStep(WorldClock.CurrentTick)/(float)PeatWorksRelief.DuskSteps;
+            // Upper tints are baked into the tiles. The ground can change
+            // palette without a new cell claim. Revisit just this deck on
+            // the transition, even on a wait well away from either stair.
+            int lightStep=PeatWorksRelief.LightStep(WorldClock.CurrentTick);
+            if(upperLightStep!=lightStep) dirty=null;
+            upperLightStep=lightStep;
+            float night=lightStep/(float)PeatWorksRelief.DuskSteps;
             Color sky=Color.Lerp(Color.white,upperArt.Desert ? BeatingRelief.Night : new Color(.40f,.51f,.65f),night);
             PaintCascade(sky);
             // Marsh night is cool teal. Match the lower turf without
