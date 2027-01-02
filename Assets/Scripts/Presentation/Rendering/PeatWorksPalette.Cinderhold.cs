@@ -135,6 +135,13 @@ namespace CavesOfOoo.Rendering
                 // The first stroke draws black water. Never show a drop
                 // before the site's own public repair has succeeded.
                 Shadow();
+                // Two lugs meet the sill of the disclosed yoke above.
+                // They remain legible as short supports if its cell is hidden.
+                for(int x=0;x<14;x+=13)
+                {
+                    Rect(x,0,3,8,ScaleIron(0));Rect(x+1,0,1,7,ScaleIron(4));
+                }
+                Rect(6,0,4,7,ScaleIron(0));Rect(6,0,1,5,wood[4]);Rect(9,0,1,5,wood[3]);
                 int shift=phase switch {2=>-2,4=>2,_=>0};
                 for(int h=-1;h<=1;h+=2)
                 {

@@ -143,5 +143,68 @@ namespace CavesOfOoo.Tests
             Assert.True(zone.RemoveEntity(worker));
             Assert.AreEqual(0,PeatWorksFigures.LocalBody(zone,worker));
         }
+
+        [Test] public void OnlyTheActualSuspensionMayExtendAboveThePump()
+        {
+            var q=zone.GetAllEntities().Single(e=>e.BlueprintName=="MinePump");
+            var (x,y)=zone.GetEntityPosition(q);
+            using var p=new Paint(world,zone);
+            p.Step();
+            Tile Hook()=>p.Decoration.GetTile<Tile>(Paint.Position(x,y-1));
+            var hook=Hook();
+            Assert.True(TownTile(hook),"Suspension on clear ground");
+            zone.GetCell(x,y).IsVisible=false;
+            p.Dirty(x,y);p.Step();
+            Assert.AreNotSame(hook,Hook());
+            zone.GetCell(x,y).IsVisible=true;
+            p.Dirty(x,y);p.Step();
+            Assert.AreSame(hook,Hook());
+            var actor=content.Factory.CreateEntity("Player");
+            Assert.True(zone.AddEntity(actor,x,y-1));
+            p.Dirty(x,y-1);p.Step();
+            Assert.AreNotSame(hook,Hook());
+            Assert.True(zone.RemoveEntity(actor));
+            p.Dirty(x,y-1);p.Step();
+            Assert.AreSame(hook,Hook());
+            q.GetPart<RenderPart>().VisualVariant="personal";
+            p.Dirty(x,y);p.Step();
+            Assert.AreNotSame(hook,Hook());
+            p.Renderer.MarkDirty("pump control");p.Step();
+            Assert.AreNotSame(hook,Hook());
+        }
+
+        [Test] public void TheSpikeTradeUsesItsOwnWorkerAndFixedAnvil()
+        {
+            const string goods="IronSpikeComponent";
+            var maker=LocalSupplyPart.CreateWorker(content.Factory,LocalRecipe.For(goods));
+            Assert.True(zone.AddEntity(maker,54,6));
+            Assert.Zero(PeatWorksFigures.LocalBody(zone,maker));
+            maker.AddPart(new LocalProducerPart{ Goods=goods });
+            Assert.AreNotEqual(0,PeatWorksFigures.LocalBody(zone,maker));
+            maker.GetPart<RenderPart>().VisualVariant="personal";
+            Assert.Zero(PeatWorksFigures.LocalBody(zone,maker));
+
+            var post=content.Factory.CreateEntity("SmithAnvil");
+            post.SetTag("Furniture");
+            var render=post.GetPart<RenderPart>();
+            render.RenderString="=";
+            render.RenderLayer=4;
+            var bench=new ProductionBenchPart{ Goods=goods };
+            post.AddPart(bench);
+            Assert.True(zone.AddEntity(post,55,6));
+            using var p=new Paint(world,zone);
+            p.Step();
+            var iron=p.At(55,6);
+            Assert.True(TownTile(iron));
+            bench.Goods="LampOil";
+            p.Dirty(55,6);p.Step();
+            Assert.AreNotSame(iron,p.At(55,6));
+            bench.Goods=goods;
+            p.Dirty(55,6);p.Step();
+            Assert.AreSame(iron,p.At(55,6));
+            render.VisualID="private";
+            p.Dirty(55,6);p.Step();
+            Assert.AreNotSame(iron,p.At(55,6));
+        }
     }
 }

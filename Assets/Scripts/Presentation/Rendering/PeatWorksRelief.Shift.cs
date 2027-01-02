@@ -116,6 +116,8 @@ namespace CavesOfOoo.Rendering
                 int k=ShiftIndex(r);
                 if(Math.Abs(y-r.DoorY)==1)
                     return town.Get(Art.IThreshold+k*3+u+1);
+                if(k==0 && y>=r.Y+3 && y<=r.Y+4)
+                    return town.Get(Art.IMat+3*(y-r.Y-3)+u+1);
                 if(k!=1)return null;
                 int v=y-(r.Y+3);
                 if(Math.Abs(v)>1 || !WorkHearth(zone,r.DoorX,r.Y+3))return null;

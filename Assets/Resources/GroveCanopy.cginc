@@ -264,8 +264,9 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half apron=1-smoothstep(6,102,abs(reach-211+40*band));
             half dust=saturate(1-abs(.0024*d.x-.005*d.y));
             half door=max(lift,apron*.83);
-            openness=saturate(.19+.54*door+.16*breeze-.33*cover-.29*cloud);
-            shaft=shaft*.76+.37*door*(.43+.57*fringe)*dust*(1-.82*cloud);
+            half ray=1-smoothstep(4,28,abs(reach+96+16*(band-.5)));
+            openness=saturate(.18+.61*door+.13*pool+.18*breeze-.33*cover-.32*cloud);
+            shaft=shaft*.94+(.55*door+.39*ray)*(.47+.53*fringe)*(.44+.56*dust)*(1-.87*cloud);
         }
     }
     return openness;

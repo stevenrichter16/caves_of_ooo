@@ -84,36 +84,114 @@ namespace CavesOfOoo.Rendering
                     Rect(x-1,y+1,5,4,g[0]);Rect(x,y,3,3,g[3]);
                     Span(x,y,2,g[5]);Dot(x+2,y+3,g[2]);
                 }
-                for(int i=0;i<4;i++)
+                DrawThroat();
+                DrawYoke();
+                DrawWeighingMat();
+            }
+
+            // The hood, not a second floor-standing object. Support the
+            // rivets on its centre, leave most of each neighbouring
+            // flagstone bare. A hidden flank can be clipped independently.
+            void DrawThroat()
+            {
+                for(int pose=0;pose<4;pose++)
                 {
-                    Start(IHood+i,9728);
-                    Rect(4,8,8,16,ScaleIron(0));Rect(5,9,6,15,ScaleIron(3));
-                    Rect(5,9,1,15,ScaleIron(5));Rect(8,9,2,15,ScaleIron(2));
-                    Rect(3,7,10,4,ScaleIron(0));Span(4,8,8,ScaleIron(5));
-                    Span(4,9,8,ScaleIron(3));Dot(4,9,Bronze);
-                    for(int y=15;y<=23;y++)
+                    Start(IHood+pose,9817);
+                    Rect(3,3,10,24,ScaleIron(0));Rect(4,3,8,20,ScaleIron(3));
+                    Rect(4,3,1,18,ScaleIron(5));Rect(9,3,2,16,ScaleIron(2));
+                    for(int band=3;band<=11;band+=8)
                     {
-                        int u=(y-15)/2;
-                        Span(4-u,y,8+2*u,ScaleIron(0));Span(5-u,y,6+2*u,ScaleIron(3));
-                        Dot(5-u,y,ScaleIron(5));Span(7,y,2,ScaleIron(2));
+                        Rect(2,band,12,4,ScaleIron(0));Span(3,band+1,10,ScaleIron(5));
+                        Span(3,band+2,10,ScaleIron(2));Dot(4,band+2,Bronze);
                     }
-                    Span(2,21,12,Fired(5));Span(3,22,10,Fired(2));
-                    if(i<3)Dot(5+i,5-i*2,Fired(6-i));
-                    Start(ISpark+i,9751); SmithHearth(i);
+                    for(int v=14;v<=23;v++)
+                    {
+                        int dx=v-14;
+                        Span(3-dx,v,10+dx*2,ScaleIron(0));Span(4-dx,v,8+dx*2,ScaleIron(3));
+                        Dot(4-dx,v,ScaleIron(6));Span(7,v,2,ScaleIron(2));
+                        Dot(6-dx/2,v,Fired(4));Dot(10+dx/2,v,ScaleIron(2));
+                    }
+                    Span(0,21,16,ScaleIron(0));Span(0,22,16,Fired(5));
+                    Span(0,23,16,Fired(2));
+                    for(int x=2;x<=15;x+=5) Dot(x,22,Brass);
+                    if(pose!=1)Dot(pose==3?11:4,pose==3?8:15,Fired(6));
+                    Start(ISpark+pose,9751); SmithHearth(pose);
                 }
-                // Short ember falloff on the occupied workshop floor.
-                // The filtered layer is cut on each hidden or changed tile.
+                // Baked light reaches the legs of the hearth and a short
+                // distance onto the flags. Solid wings never fill the cell.
                 for(int i=0;i<9;i++)
                 {
                     Start(IHearth+i,9763);
                     for(int y=0;y<24;y++)
                     for(int x=0;x<16;x++)
                     {
-                        int u=x+(i%3-1)*16-8,v=y+(i/3-1)*24-16;
-                        double r=Math.Sqrt(u*u+v*v*.68);
-                        double a=Math.Max(0,1-r/25);
-                        if(a>0)Dot(x,y,0xf06920,(byte)((dusk?132:90)*a*a));
+                        int u=x+(i%3-1)*16-8,v=y+(i/3-1)*24-12;
+                        double r=Math.Sqrt(u*u+v*v*.76);
+                        double a=Math.Max(0,1-r/26);
+                        if(a>0)Dot(x,y,0xff7622,(byte)((dusk?184:151)*a));
                     }
+                    if(i is not (0 or 2 or 3 or 5))continue;
+                    int dir=i%3==0?-1:1, edge=dir<0?15:0;
+                    for(int x=0;x<=6;x++)
+                    {
+                        int u=edge+dir*x;
+                        if(i<3)
+                        {
+                            for(int y=18+x;y<24;y++)
+                                Dot(u,y,y==18+x || y==21 || x==5?ScaleIron(0):y==22?Fired(5):ScaleIron(3));
+                            if(x==3)Dot(u,22,Brass);
+                            continue;
+                        }
+                        if(x<6)Dot(u,0,Ink);
+                        if(x>2)continue;
+                        for(int j=1;j<=17-x;j++)
+                            Dot(u,j,x==2 || j==17-x?ScaleIron(0):x==1?Fired(2):Fired(4));
+                        Dot(u,4,x==2?ScaleIron(1):Fired(5));
+                        Dot(u,11,x==2?ScaleIron(1):Fired(6));
+                    }
+                }
+            }
+
+            void DrawYoke()
+            {
+                // This fixed iron head is the suspension for the pump's
+                // piston. The oak handle below retains all three states.
+                Start(IYoke,9813);
+                for(int i=0;i<=1;i++)
+                {
+                    int x=i==0?0:13;
+                    Rect(x,11,3,13,ScaleIron(0));Rect(x+1,13,1,10,ScaleIron(4));
+                    Rect(x,19,3,3,ScaleIron(1));Span(x,19,3,Fired(4));
+                    Dot(x+1,20,Fired(6));
+                    Stroke(x+1,19,7+i,12,ScaleIron(1),2);
+                    Stroke(x+1,19,7+i,12,ScaleIron(4));
+                }
+                Rect(0,8,16,6,ScaleIron(0));Rect(1,9,14,4,Fired(4));
+                Span(1,9,14,Fired(6));Span(2,12,11,Fired(3));
+                Rect(6,10,4,13,ScaleIron(0));Rect(7,11,2,12,ScaleIron(3));
+                Rect(4,8,8,7,ScaleIron(0));Rect(5,9,6,5,ScaleIron(5));
+                Rect(5,10,5,4,Fired(4));Span(6,10,4,Brass);
+                Rect(7,11,2,2,ScaleIron(0));Rect(6,16,1,8,wood[4]);
+                Rect(9,15,1,9,wood[3]);Dot(9,17,Fired(5));
+            }
+
+            void DrawWeighingMat()
+            {
+                // A low, lugged runner under visitors, frayed on the north
+                // side. Its rubbed central lozenge is quiet behind boots.
+                Start(IMat,9881,3,2);
+                for(int y=10;y<42;y++)
+                for(int x=1;x<47;x++)
+                {
+                    int h=Math.Min(x-1,46-x);
+                    int v=Math.Min(y-10,41-y);
+                    int n=Math.Min(h,v);
+                    int d=Math.Abs(x-24)*2+Math.Abs(y-26)*3;
+                    if(v<3 && (x%2==0 || N(5)==0))continue;
+                    int tone=h<1 || v==3?1:h==2 || v==5?5:h==3 || v==6?2:3;
+                    if(h>4 && v>7 && (d<=27 && d>=24 || d<8))tone=4;
+                    if(n>4 && N(16)==0)tone--;
+                    Dot(x,y,Fired(tone));
                 }
             }
         }

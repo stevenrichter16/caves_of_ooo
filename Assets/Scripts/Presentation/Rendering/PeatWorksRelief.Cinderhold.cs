@@ -118,6 +118,10 @@ namespace CavesOfOoo.Rendering
             {
                 if(terrain==SeenTerrain.QuayRoad)detail=town.Get(Haulage(zone,x,y));
                 if(terrain==SeenTerrain.StoneFloor)detail=WorkshopFloor(zone,x,y,owner);
+                if(terrain==SeenTerrain.Grass && owner?.BlueprintName=="Grass" &&
+                    VisibleSource(zone,x,y+1,"MinePump") is {BlueprintName:"MinePump"} lift &&
+                    TownSubject(zone,lift) is int drive && drive is >= Art.HoistBroken and <= Art.HoistWorking)
+                    detail=town.Get(Art.IYoke);
             }
             if (detail!=null)return;
             if (IsActor(flat)) { detail=At(PeatWorksPalette.Footing); return; }

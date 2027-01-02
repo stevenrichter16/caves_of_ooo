@@ -164,8 +164,8 @@ namespace CavesOfOoo.Rendering
                 for(int j=0;j<3;j++)
                 {
                     Start(IThreshold+i*3+j,9612+i);
-                    int tone=i==0?Fired(3):i==1?ScaleIron(2):i==2?wood[2]:CordDark;
-                    int edge=i==0?Bronze:i==1?ScaleIron(4):i==2?wood[4]:CordMint;
+                    int tone=i==0?Fired(3):i==1?ScaleIron(2):i==2?wood[2]:(dusk?0x1f2934:0x344844);
+                    int edge=i==0?Bronze:i==1?ScaleIron(4):i==2?wood[4]:(dusk?0x5e6663:0x978864);
                     int v=i<2?9:0;
                     Rect(0,v,16,15,tone);Span(0,v,16,Ink);Span(0,v+14,16,Ink);
                     Span(0,v+2,16,edge);Span(0,v+12,16,edge);
@@ -173,7 +173,12 @@ namespace CavesOfOoo.Rendering
                     for(int u=3;u<15;u+=8)
                     {
                         int y=v+6;
-                        Stroke(u-3,y,u,y+2,edge);Stroke(u,y+2,u+3,y,edge);
+                        if(i==3)
+                        {
+                            Span(u-1,y,3,edge);Span(u-1,y+2,3,edge);
+                            Dot(u-2,y+1,edge); Dot(u+2,y+1,edge);
+                        }
+                        else { Stroke(u-3,y,u,y+2,edge);Stroke(u,y+2,u+3,y,edge); }
                     }
                 }
             }

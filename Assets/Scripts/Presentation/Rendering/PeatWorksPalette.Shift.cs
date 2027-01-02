@@ -11,7 +11,7 @@ namespace CavesOfOoo.Rendering
             IScreen=46, INorthRuts=49, ISouthRuts=57, ISkid=80, IDrag=144,
             IBoard=194, ITray=195, ITool=196, IWater=197, IDressing=199, IBough=200,
             IHood=208, ISpark=212,
-            IHearth=336, IThreshold=354;
+            IHearth=336, IThreshold=354, IYoke=366, IMat=367;
 
         private sealed partial class Painter
         {
@@ -153,7 +153,7 @@ namespace CavesOfOoo.Rendering
                         Dot(x+2,y,ScaleIron(6)); Dot(x+35,y,ScaleIron(6));
                     }
                 }
-                int c=36;
+                int c=40;
                 for(int y=0;y<22;y++)
                 {
                     int w=8+Math.Clamp(y-4,0,10);
