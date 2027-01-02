@@ -33,7 +33,7 @@ namespace CavesOfOoo.Rendering
             {
                 case "SortingFrame" when face.RenderString=="]" && face.ColorString=="&M" &&
                     face.RenderLayer==5 && q.GetPart<SortingFramePart>() is {} frame && frame.ParentEntity==q:
-                    return Art.PSort+Insert(frame.Places,0);
+                    return frame.Places=="222222" ? Art.PWhole : Art.PSort+Insert(frame.Places,0);
                 case "SettingBench" when face.RenderString=="}" && face.ColorString=="&M" &&
                     face.RenderLayer==5 && q.GetPart<SettingBenchPart>()?.ParentEntity==q:
                     return Art.PGlaze;
@@ -103,7 +103,7 @@ namespace CavesOfOoo.Rendering
                 else if(body!=0)front=At(Art.Residents+body-PeatWorksFigures.Watch);
                 else if(PosyPiece(zone,q,x,y) is int piece)
                 {
-                    if(piece>=Art.PSort && piece<Art.PInserts)
+                    if(piece>=Art.PSort && piece<Art.PInserts || piece==Art.PWhole)
                     {
                         if(detail) { Fog?.Observe(x,y,seen);return; }
                         detail=town.Get(Art.PInserts+Insert(q.GetPart<SortingFramePart>().Places,3));

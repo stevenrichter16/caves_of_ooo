@@ -96,7 +96,8 @@ namespace CavesOfOoo.Tests
                 }
                 else
                 {
-                    Assert.AreSame(previous,p.At(x,y));
+                    if(places=="222222")Assert.AreNotSame(previous,p.At(x,y),"crown");
+                    else Assert.AreSame(previous,p.At(x,y));
                     Assert.AreNotSame(second,Insert());
                 }
                 var primary=p.At(x,y);
@@ -105,6 +106,13 @@ namespace CavesOfOoo.Tests
                 Assert.AreSame(primary,p.At(x,y));Assert.AreSame(secondary,Insert());
                 Assert.AreSame(backing,p.GroundAt(x,y));
             }
+            var whole=p.At(x,y);
+            part.Places="222221";
+            p.Dirty(x,y);p.Step();
+            Assert.AreNotSame(whole,p.At(x,y),"a dim sixth piece cannot complete the frame");
+            part.Places="222222";
+            p.Dirty(x,y);p.Step();
+            Assert.AreSame(whole,p.At(x,y));
             cell.IsVisible=false;
             p.Dirty(x,y);p.Step();
             Assert.False(TownTile(Insert()));

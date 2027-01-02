@@ -10,10 +10,11 @@ namespace CavesOfOoo.Rendering
             void DrawStudios()
             {
                 // Two three-piece inserts give all 3^6 arrangements in 54
-                // cells of art. Never repaint or re-upload a composite sheet.
-                for(int i=0;i<27;i++)
+                // cells of art, plus a crest when all six are striking.
+                for(int i=0;i<=27;i++)
                 {
-                    Start(PSort+i,14318);
+                    bool whole=i==27;
+                    Start(whole?PWhole:PSort+i,14318);
                     Shadow();
                     // A fruit-shaped brass crown with six recessed sockets.
                     Rect(0,5,16,15,Ink);Rect(1,4,14,17,Amber(1));
@@ -30,9 +31,32 @@ namespace CavesOfOoo.Rendering
                         Span(u,3,2,Amber(7));Dot(u+1,2,Amber(6));
                     }
                     Span(3,4,10,Amber(5));Span(2,20,12,Amber(5));
-                    for(int slot=0,j=i;slot<3;slot++,j/=3)
+                    for(int slot=0,j=whole?26:i;slot<3;slot++,j/=3)
                         PlacePiece(2,5+slot*5,slot,j%3);
                     for(int y=5;y<20;y++)Span(8,y,6,Ink,0);
+                    if(whole)
+                    {
+                        // A fan, like the two sides of the profile. Keep the
+                        // six openings clear. A dim piece leaves this closed.
+                        for(int k=0;k<2;k++)
+                        {
+                            int h=k==0?0:3;
+                            int tip=k==0?0:15,dir=k==0?1:-1;
+                            for(int n=0;n<3;n++)
+                            {
+                                int u=tip+dir*(4-n*2),v=n==0?0:n==1?1:4;
+                                Stroke(tip+dir*6,4,u,v,Jewel(h+n,2),2);
+                                Stroke(tip+dir*6,4,u,v,Jewel(h+n,3));
+                                Dot(u,v,Jewel(h+n,4));
+                            }
+                            Span(k==0?0:12,20,4,Amber(7));
+                            Dot(tip,18,Jewel(h,4));Dot(tip,11,Jewel(h+1,4));
+                            Dot(tip,7,Jewel(h+2,4));
+                        }
+                        Rect(6,0,4,4,Amber(5));Rect(7,0,2,5,Amber(7));
+                        Span(4,20,8,Amber(6));Span(6,21,4,Amber(5));
+                        continue;
+                    }
                     Start(PInserts+i,14319);
                     for(int slot=0,j=i;slot<3;slot++,j/=3)
                         PlacePiece(8,5+slot*5,3+slot,j%3);
