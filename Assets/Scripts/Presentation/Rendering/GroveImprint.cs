@@ -51,6 +51,7 @@ namespace CavesOfOoo.Rendering
             else Array.Clear(ink,0,ink.Length);
             seed=unchecked((uint)(wild ? plan.Seed*139 ^ plan.WorldX*563 ^ plan.WorldY*59 : site+781));
             if (fold && plan.ZoneID == LooseEndPlan.ZoneID) DrawLooseEnd(plan);
+            else if (fold && plan.ZoneID == BroadstepPlan.ZoneID) DrawBroadstep(plan);
             else if (fold) DrawEarfold(plan);
             else if(wild)
             {

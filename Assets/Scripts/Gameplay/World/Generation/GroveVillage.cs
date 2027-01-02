@@ -8,7 +8,8 @@ namespace CavesOfOoo.Core
     {
         internal static readonly GroveVillage Theatre = new TheatrePlan();
         internal static readonly GroveVillage Weavers = new LooseEndPlan();
-        internal static readonly GroveVillage[] InOrder = { Theatre, Weavers };
+        internal static readonly GroveVillage Market = new BroadstepPlan();
+        internal static readonly GroveVillage[] InOrder = { Theatre, Weavers, Market };
 
         internal readonly int X, Y;
         internal readonly string Id, Profile, Atlas, Cast, FloorID, FixtureID;
@@ -29,11 +30,13 @@ namespace CavesOfOoo.Core
         {
             EarfoldPlan.ZoneID => Theatre,
             LooseEndPlan.ZoneID => Weavers,
+            BroadstepPlan.ZoneID => Market,
             _ => null
         };
 
         internal static bool At(int x, int y) =>
-            EarfoldPlan.At(x,y) || (x == LooseEndPlan.WorldX && y == LooseEndPlan.WorldY);
+            EarfoldPlan.At(x,y) || (x == LooseEndPlan.WorldX && y == LooseEndPlan.WorldY) ||
+            (x == BroadstepPlan.WorldX && y == BroadstepPlan.WorldY);
 
         internal bool Matches(PointOfInterest poi) =>
             poi?.Type == POIType.Village && poi.Profile == Profile;
@@ -82,6 +85,7 @@ namespace CavesOfOoo.Core
         internal abstract string Fixture(int x, int y);
         internal virtual bool Overhang(int x,int y) => false;
         internal virtual bool Tall(char key) => false;
+        internal virtual bool RaisedCanopy(char key) => false;
         internal virtual (int x,int y) Lamp(int x,int y) => default;
         internal virtual EntityVisualFacing Facing(char key) => EntityVisualFacing.South;
         internal virtual bool Plant(GrovelandsCompositionPlan wood,int x,int y) => false;

@@ -120,6 +120,13 @@ namespace CavesOfOoo.Rendering
             return art;
         }
 
+        internal Tile VillageDeckPiece(Cell deck, Entity owner)
+        {
+            if (!_loadOptionalResources || deck?.ParentZone?.ZoneID != BroadstepPlan.ZoneID ||
+                GroveVillage.Current(deck.ParentZone) != GroveVillage.Market) return null;
+            return VillageArt(GroveVillage.Market).OnBank(deck,owner);
+        }
+
         internal Tile VillageShade(Zone zone,int x,int y) =>
             GroveVillage.Current(zone) is { } plan && villages.TryGetValue(plan,out var art)
                 ? art.Shade(zone,x,y) : null;
@@ -2207,6 +2214,9 @@ namespace CavesOfOoo.Rendering
             if (_loadOptionalResources && GroveVillage.Home(subject) is { } home &&
                 VillageArt(home).Actor(subject) is Tile foldPortrait)
             { sprite = foldPortrait.sprite; return sprite != null; }
+            if (zone?.ZoneID == BroadstepPlan.ZoneID && zone.GetCell(x,y,WalkLevel.Upper) is Cell pitch &&
+                VillageDeckPiece(pitch,subject) is Tile stall)
+            { sprite = stall.sprite; return sprite != null; }
             if (_loadOptionalResources && GroveVillage.Current(zone) is { } site &&
                 (subject?.BlueprintName is "GroveSeep" or "EarfoldShelf" || subject?.BlueprintName == site.FixtureID ||
                     subject?.BlueprintName == site.FloorID) &&

@@ -4,6 +4,8 @@ Run from the project root with Node. The generators have no package dependencies
 
     node Tools/Towns/loose-end.mjs --check
     node Tools/Towns/loose-end.mjs
+    node Tools/Towns/broadstep.mjs --check
+    node Tools/Towns/broadstep.mjs
 
 Use the first form to compare the checked-in bytes, the second to publish a new page. Set PROOF to a private output directory for working views. Keep work prints outside Resources.
 

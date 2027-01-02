@@ -96,10 +96,12 @@ namespace CavesOfOoo.Core
                 char key = plan.Mark(x, y);
                 string id = plan.Resident(key);
                 if (id == null) continue;
-                var home = zone.GetCell(x, y);
+                var home = zone.GetCell(x, y, WalkLevel.Upper) ?? zone.GetCell(x, y);
+                bool Free(int u, int v) => plan.Resident(plan.Mark(u, v)) == null &&
+                    zone.StepDestination(home, u, v) is Cell c && !c.BlocksMovement() && !c.HasObjectWithPart<LiquidPoolPart>();
                 if (home.BlocksMovement() || home.HasObjectWithTag("Creature")
                     || !(Free(x - 1, y) || Free(x + 1, y) || Free(x, y - 1) || Free(x, y + 1))) return false;
-                var actor = BuilderSpawn.TryPlace(zone, factory, id, x, y);
+                var actor = BuilderSpawn.TryPlace(zone, factory, id, x, y, home.Level);
                 if (actor?.GetPart<BrainPart>() is not BrainPart brain || actor.HasPart<ConversationPart>()
                     || actor.HasPart<TraderPart>() || actor.HasPart<Storylets.QuestBeaconPart>()) return false;
                 actor.Properties["SettlementId"] = zone.ZoneID;
@@ -109,9 +111,6 @@ namespace CavesOfOoo.Core
                 ++placed;
             }
             return placed == plan.Cast.Length;
-
-            bool Free(int x, int y) => plan.Resident(plan.Mark(x, y)) == null &&
-                zone.GetCell(x, y) is Cell c && !c.BlocksMovement() && !c.HasObjectWithPart<LiquidPoolPart>();
         }
     }
 }

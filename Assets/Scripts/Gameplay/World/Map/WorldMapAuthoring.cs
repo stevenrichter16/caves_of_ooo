@@ -227,6 +227,7 @@ namespace CavesOfOoo.Core
             new Place(16,  1, "the Quiet's Door",   "CatacombFolk"),
             new Place(EarfoldPlan.WorldX, EarfoldPlan.WorldY, "Earfold", "Villagers", profile: EarfoldPlan.Profile),
             new Place(LooseEndPlan.WorldX, LooseEndPlan.WorldY, "Loose End", "Villagers", profile: LooseEndPlan.Site),
+            new Place(BroadstepPlan.WorldX, BroadstepPlan.WorldY, "Broadstep", "Villagers", profile: BroadstepPlan.Site),
         };
 
         // ════════════════════════════════════════════════════════

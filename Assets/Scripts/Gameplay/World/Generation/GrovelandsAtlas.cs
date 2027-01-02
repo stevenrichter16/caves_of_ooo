@@ -165,8 +165,44 @@ namespace CavesOfOoo.Core
                 sites[plot.X, plot.Y] = new GroveSite(layout, rank);
                 placed.Add(plot);
             }
+            var market = GroveVillage.Market;
+            var underMarket = sites[market.X,market.Y];
             foreach (var village in GroveVillage.InOrder)
                 if (village.Present(map)) sites[village.X,village.Y] = default;
+            if (underMarket.Current && market.Present(map)) KeepLastExample(placed,underMarket);
+        }
+
+        // If the market displaced the only example of a layout, carry it
+        // to one repeated clearing. Never reroll, change prominence, touch
+        // a saved floor or move an owner. In particular a cathedral or a
+        // monument still requires a major or exceptional plot.
+        void KeepLastExample(List<Plot> plots, GroveSite missing)
+        {
+            foreach (var p in plots)
+                if (sites[p.X,p.Y].Layout == missing.Layout) return;
+
+            var market = GroveVillage.Market;
+            var origin = new Plot(market.X,market.Y,market.Id);
+            var counts = new int[1 + (int)GroveLayout.Wilderness];
+            foreach (var p in plots) counts[(int)sites[p.X,p.Y].Layout]++;
+            int best = int.MinValue;
+            Plot chosen = default;
+            foreach (var p in plots)
+            {
+                var site = sites[p.X,p.Y];
+                int n = counts[(int)site.Layout];
+                if (!site.Current || n < 2) continue;
+                if (missing.Layout is GroveLayout.Cathedral or GroveLayout.Monument &&
+                    site.Prominence < GroveProminence.Major) continue;
+                int score = Math.Min(6,n) + (p.Form == origin.Form ? 24 : 0)
+                    - 32*Math.Abs((int)site.Prominence - (int)missing.Prominence)
+                    - (p.Distance(origin) < 3 ? 200 : 0);
+                if (score <= best) continue;
+                best = score;
+                chosen = p;
+            }
+            if (best != int.MinValue)
+                sites[chosen.X,chosen.Y] = new GroveSite(missing.Layout,sites[chosen.X,chosen.Y].Prominence);
         }
     }
 }

@@ -14,7 +14,7 @@ namespace CavesOfOoo.Rendering
         const int Columns = 32;
         readonly Texture2D atlas;
         readonly Tile[] tiles;
-        readonly int springStart, shadeStart;
+        readonly int springStart, shadeStart, canopyStart;
         internal Texture2D Sheet => atlas;
         const int ShadeCount = 255;
         readonly int[,] floor = new int[Zone.Width, Zone.Height];
@@ -25,18 +25,23 @@ namespace CavesOfOoo.Rendering
             this.plan = plan;
             // Keep packing in sync with Tools/Earfold and Tools/Towns. Only occupied parts
             // are packed. The drum and Dema both stand on independent boards.
-            int next = plan.Cast.Length;
+            int next = plan.Cast.Length, raised = 0;
             for (int y = 0; y < Zone.Height; ++y)
             for (int x = 0; x < Zone.Width; ++x)
             {
                 char mark = plan.Mark(x,y);
                 if (plan.Floor(mark) != null || plan.Overhang(x,y)) floor[x,y] = next++;
-                if (mark == '#' || plan.Fixture(x,y) != null) set[x,y] = next++;
+                if (mark == '#' || plan.Fixture(x,y) != null)
+                    set[x,y] = plan.RaisedCanopy(mark) ? -++raised : next++;
             }
             springStart = next;
             next += 2;
             shadeStart = next;
             next += ShadeCount;
+            // A sail and the cart under it are one physical object per
+            // column. Reserve three rows per strip after the normal page.
+            canopyStart = (next+Columns-1)/Columns*Columns;
+            if (raised != 0) next = canopyStart + (raised+Columns-1)/Columns*Columns*3;
             tiles = new Tile[next];
             var texture = Resources.Load<Texture2D>(plan.Atlas);
             if (texture && texture.width == Columns * 16 && texture.height == ((next + Columns - 1) / Columns) * 24)
@@ -173,6 +178,27 @@ namespace CavesOfOoo.Rendering
             return null;
         }
 
+        internal Tile OnBank(Cell cell, Entity owner)
+        {
+            if (cell is not { Level:WalkLevel.Upper, IsVisible:true, Explored:true } ||
+                cell.ParentZone.GetCell(cell.X,cell.Y) is not { IsVisible:true, Explored:true } ||
+                owner?.GetPart<RenderPart>()?.Visible != true ||
+                cell.ParentZone.GetEntityCell(owner) != cell) return null;
+            if (owner.BlueprintName == plan.FloorID) return Floor(cell);
+            if (owner.BlueprintName != plan.FixtureID) return null;
+            int x = cell.X, y = cell.Y;
+            int id = set[x,y];
+            if (id >= 0) return id == 0 ? null : Frame(id);
+            int column = -id-1;
+            int start = canopyStart + column/Columns*3*Columns + column%Columns;
+            // Top rows cannot float over undisclosed ground. Each height
+            // has a separate cache address, derived from this same sprite.
+            int height = 1;
+            while (height < 3 && cell.ParentZone.GetCell(x,y-height) is { IsVisible:true, Explored:true })
+                height++;
+            return Frame(start+(3-height)*Columns,height);
+        }
+
         internal bool Foreground(Cell cell, Entity owner, out Tile body, out bool resident)
         {
             body = null;
@@ -182,7 +208,7 @@ namespace CavesOfOoo.Rendering
             if (owner.BlueprintName == plan.FixtureID || owner.BlueprintName == "EarfoldShelf")
             {
                 int index = set[cell.X,cell.Y];
-                if (index != 0 && (plan.Mark(cell.X,cell.Y)=='#') == (owner.BlueprintName=="EarfoldShelf"))
+                if (index > 0 && (plan.Mark(cell.X,cell.Y)=='#') == (owner.BlueprintName=="EarfoldShelf"))
                     body = Frame(index);
             }
             else if (GroveVillage.Home(owner) == plan)
@@ -226,12 +252,12 @@ namespace CavesOfOoo.Rendering
             }
         }
 
-        Tile Frame(int index)
+        Tile Frame(int index, int rows = 1)
         {
             if (!atlas) return null;
             if (tiles[index]) return tiles[index];
-            var rect = new Rect(16*(index%Columns),atlas.height-24*(1+index/Columns),16,24);
-            var art = Sprite.Create(atlas, rect, new Vector2(.5f,.5f), 16, 0, SpriteMeshType.FullRect);
+            var rect = new Rect(16*(index%Columns),atlas.height-24*(rows+index/Columns),16,24*rows);
+            var art = Sprite.Create(atlas, rect, new Vector2(.5f,.5f/rows), 16, 0, SpriteMeshType.FullRect);
             art.hideFlags = HideFlags.HideAndDontSave;
             var tile = tiles[index] = ScriptableObject.CreateInstance<Tile>();
             tile.name = art.name = plan.Profile + " " + index;

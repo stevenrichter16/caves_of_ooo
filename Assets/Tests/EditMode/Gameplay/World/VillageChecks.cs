@@ -71,14 +71,25 @@ namespace CavesOfOoo.Tests
                 Assert.AreEqual((x,y),(brain.StartingCellX,brain.StartingCellY));
                 Assert.False(person.HasPart<ConversationPart>() || person.HasPart<TraderPart>() ||
                     person.HasPart<QuestBeaconPart>());
-                var step = Steps.First(d=>Dry(zone,x+d.x,y+d.y));
-                Assert.True(zone.MoveEntity(player,x+step.x,y+step.y));
+                var step = Steps.Select(d=>zone.GetCell(x+d.x,y+d.y,cell.Level))
+                    .First(c=>c != null && (cell.Level==WalkLevel.Upper ? !c.BlocksMovement() : Dry(zone,c.X,c.Y)));
+                if (step.Level == WalkLevel.Upper)
+                {
+                    Assert.True(zone.RemoveEntity(player));
+                    Assert.True(zone.AddEntity(player,step.X,step.Y,WalkLevel.Upper));
+                }
+                else Assert.True(zone.MoveEntity(player,step.X,step.Y));
                 Assert.AreSame(person,WorldInteractionSystem.ResolveTarget(cell,player));
                 foreach (var command in WorldInteractionSystem.GatherActions(person,player))
                     StringAssert.DoesNotMatch("(?i)talk|convers|trad(e|ing)|quest|hire|recruit|rent|shop",
                         command.Command+" "+command.Display);
                 Assert.IsEmpty(RegionalGuidance.Build(zone,person,player));
-                Assert.True(zone.MoveEntity(player,40,12));
+                if (step.Level == WalkLevel.Upper)
+                {
+                    Assert.True(zone.RemoveEntity(player));
+                    Assert.True(zone.AddEntity(player,40,12));
+                }
+                else Assert.True(zone.MoveEntity(player,40,12));
             }
         }
     }

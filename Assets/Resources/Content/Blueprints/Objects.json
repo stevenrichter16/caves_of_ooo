@@ -13680,6 +13680,92 @@
       "Tags": [{"Key": "Faction", "Value": "OpenGarland"}]
     },
     {
+      "Name": "BroadstepFixture",
+      "Inherits": "PhysicalObject",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "fittings"}, {"Key": "RenderString", "Value": "+"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "2"}]},
+        {"Name": "Physics", "Params": [{"Key": "Solid", "Value": "true"}]}
+      ],
+      "Tags": [{"Key": "Solid", "Value": ""}]
+    },
+    {
+      "Name": "BroadstepFloor",
+      "Inherits": "Terrain",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "guest rug"}, {"Key": "RenderString", "Value": "="}, {"Key": "ColorString", "Value": "&w"}, {"Key": "RenderLayer", "Value": "1"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepTovvi",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Tovvi"}, {"Key": "ColorString", "Value": "&c"}, {"Key": "VisualID", "Value": "BroadstepTovvi"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepRusk",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Rusk"}, {"Key": "ColorString", "Value": "&w"}, {"Key": "VisualID", "Value": "BroadstepRusk"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepLethi",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "Lethi"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "BroadstepLethi"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepGuest",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "guest keeper"}, {"Key": "ColorString", "Value": "&m"}, {"Key": "VisualID", "Value": "BroadstepGuest"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepPorter",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "stretcher porter"}, {"Key": "ColorString", "Value": "&b"}, {"Key": "VisualID", "Value": "BroadstepPorter"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepNorth",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "spring warden"}, {"Key": "ColorString", "Value": "&g"}, {"Key": "VisualID", "Value": "BroadstepNorth"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepSouth",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "market warden"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "BroadstepSouth"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepCopyist",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "pitch copyist"}, {"Key": "ColorString", "Value": "&b"}, {"Key": "VisualID", "Value": "BroadstepCopyist"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepCook",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "wafer cook"}, {"Key": "ColorString", "Value": "&r"}, {"Key": "VisualID", "Value": "BroadstepCook"}]}
+      ]
+    },
+    {
+      "Name": "BroadstepTrader",
+      "Inherits": "GroveVillageResident",
+      "Parts": [
+        {"Name": "Render", "Params": [{"Key": "DisplayName", "Value": "bearing trader"}, {"Key": "ColorString", "Value": "&c"}, {"Key": "VisualID", "Value": "BroadstepTrader"}]}
+      ]
+    },
+    {
       "Name": "LooseEndFixture",
       "Inherits": "PhysicalObject",
       "Parts": [

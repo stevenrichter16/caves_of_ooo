@@ -63,6 +63,9 @@ namespace CavesOfOoo.Tests
                 var prior = WorldGenerator.Generate(seed);
                 foreach (var village in GroveVillage.InOrder) prior.SetPOI(village.X,village.Y,null);
                 var oldWood = new GrovelandsAtlas(prior);
+                var market = GroveVillage.Market;
+                var lost = oldWood.At(market.X,market.Y).Layout;
+                int moved = 0, otherExamples = 0;
                 var counts = new int[5];
                 var shapes = new HashSet<GroveLayout>();
                 var large = new List<(int x,int y)>();
@@ -73,8 +76,18 @@ namespace CavesOfOoo.Tests
                     var site = atlas.At(x,y);
                     bool wilderness = GrovelandsCompositionPlan.IsWildernessZone(id) && map.GetPOI(x,y)==null;
                     if (site.Current != wilderness) Assert.Fail($"Wrong site at {id} in seed {seed}");
-                    if (!GroveVillage.At(x,y) && !site.Equals(oldWood.At(x,y)))
-                        Assert.Fail($"Displaced plot at {id} in seed {seed}");
+                    if (!GroveVillage.At(x,y))
+                    {
+                        var original = oldWood.At(x,y);
+                        if (original.Layout == lost) otherExamples++;
+                        if (!original.Equals(site))
+                        {
+                            Assert.True(original.Current && site.Current && map.GetPOI(x,y)==null,id);
+                            Assert.AreEqual(original.Prominence,site.Prominence,id);
+                            Assert.AreEqual(lost,site.Layout,id);
+                            moved++;
+                        }
+                    }
                     if (!site.Current) continue;
                     counts[(int)site.Prominence]++;
                     shapes.Add(site.Layout);
@@ -87,6 +100,7 @@ namespace CavesOfOoo.Tests
                         Assert.Fail($"Crowded landmarks at {id} in seed {seed}");
                     large.Add((x,y));
                 }
+                Assert.AreEqual(otherExamples==0 ? 1 : 0,moved,"last example in seed "+seed);
                 Assert.AreEqual(12,shapes.Count,"seed "+seed);
                 foreach (var village in GroveVillage.InOrder)
                 {
@@ -261,6 +275,7 @@ namespace CavesOfOoo.Tests
         {
             using var scope=new DensityLootTestScope();
             var world=OverworldZoneManager.CreateDetached(scope.Factory,seed,true);
+            if (x==1 && y==7) world.WorldMap.SetPOI(x,y,null); // Legacy wilderness stair fit.
             var z=world.GetZone(WorldMap.ToZoneID(x,y));
             var p=GrovelandsCompositionPlan.ForFloor(z,seed);
             Assert.True(p.Site.Current);

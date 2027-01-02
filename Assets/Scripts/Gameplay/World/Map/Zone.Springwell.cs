@@ -25,6 +25,8 @@ namespace CavesOfOoo.Core
         }
 
         internal string SpringBankName(int x,int y) =>
+            ZoneID == BroadstepPlan.ZoneID && GroveVillage.Market.Built(this)
+                ? (x < 40 ? "Guest bank" : "Market bank") :
             HasSupplyYard ? (y<12 ? "North receiving yard" : "Inn supply yard") :
             ZoneID=="Overworld.5.4.0" ? "Pilgrim bank" :
             ZoneID=="Overworld.4.6.0" ? "Shelter bank" :

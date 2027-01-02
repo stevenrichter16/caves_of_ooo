@@ -286,7 +286,10 @@ namespace CavesOfOoo.Rendering
                 {
                     // This yard has separate tied and empty sacks. The common
                     // bag frame would hide changes to the actual contents.
-                    if((upperZone.HasRillway || upperZone.HasHoneyBank) && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
+                    if (upperZone.ZoneID == BroadstepPlan.ZoneID &&
+                        _flatPixelGreybox?.VillageDeckPiece(deck,owner) is Tile stall)
+                        tile=stall;
+                    else if((upperZone.HasRillway || upperZone.HasHoneyBank) && owner.BlueprintName is "Beehive" or "Honeycomb" or "BerryBush" or "WickrushCandle" or "Waterskin" or "WovenBasket")
                         tile=upperArt.Item(owner);
                     else if((upperZone.HasLarkspur || upperZone.HasStoneYard) && owner.BlueprintName is "Torch" or "LanternOil" or "Antidote" or "AlchemyShelf" or "WoodenBarrel" or "Hatchet")
                         tile=upperArt.Item(owner);
@@ -387,6 +390,8 @@ namespace CavesOfOoo.Rendering
                     render.RenderLayer<layer) continue;
                 low=e; layer=render.RenderLayer;
             }
+            if (upperZone.ZoneID == BroadstepPlan.ZoneID && low?.BlueprintName == GroveVillage.Market.FloorID &&
+                GroveVillage.Current(upperZone) == GroveVillage.Market) return low;
             if (low?.BlueprintName is not ("CompostRow" or "CompostCache" or "GroveRedGrowth")) return null;
             return FlatPixelGrovelandsMaterialsCatalog.ForegroundFrame(low,upperZone,deck,deck.X,deck.Y)>=0
                 ? low : null;

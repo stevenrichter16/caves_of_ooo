@@ -244,6 +244,7 @@ namespace CavesOfOoo.Tests
                 { "Cinderhold", "PruningPost" },
                 { "Earfold", "Earfold" },
                 { "Loose End", "LooseEnd" },
+                { "Broadstep", "Broadstep" },
             };
             // R1: authored towns have gained profiles since W4. Keep
             // explicit ordinary-village controls, and catch a removed
