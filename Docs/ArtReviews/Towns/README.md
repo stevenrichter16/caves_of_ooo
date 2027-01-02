@@ -8,7 +8,7 @@ Seed 65. Flat16x24. Default camera, ordinary sight, full HUD. The 1280×800 inta
 | --- | --- | --- | --- |
 | [Earfold](../Earfold/README.md) | 7.5 | New physical settlement | Verified on feature/earfold-village |
 | [Loose End](LooseEnd/README.md) | 4.8 | New physical settlement | Verified on feature/loose-end-village |
-| Broadstep | 1.7 | New physical settlement | Building on feature/broadstep-village from 14c7289e5 |
+| [Broadstep](Broadstep/README.md) | 1.7 | New physical settlement | Verified on feature/broadstep-village |
 | Morrowfast | 3.6 | Existing owners | Baseline captured |
 | Sill | 10.10 | Existing owners | Baseline captured |
 | Gantry | 7.8 | Existing owners | Baseline captured |

@@ -38,3 +38,30 @@ This branch started before the camera correction from the Grovelands light work.
 The full walk at f01b8d74c used 149 actual movement commands. Start at (40,12), approach (33,9), climb to (33,7), save with F5, descend and restore with F6. The same upper cell, tick 130 and all ten residents returned. Tovvi and Rusk offered only Examine. Leave by (8,11) for the spring, which offered DrawWaterAtWell. Cross (7,15) to (41,15), climb from (41,19), go past the cook, descend at (62,20) and retrace to the low market approach. The final camera and lighting changes were also replayed on both stair orientations in a shorter 55-step run. A rift in the canopy runs along the clearance, with separate light shafts catching the near and far pulls of the rake. The four actual hanging lamps carry a warmer pool in darkness.
 
 [Day](Sweep.png) · [Returning in rain](Shower.png)
+
+## Verification
+
+1b659fad1 · Unity 6000.3.4f1, isolated Mac save, Metal. I repeated the full 149-step walk with the revised camera and lighting. The same cell and tick returned from F6. The two NPCs still offered Examine and the spring offered DrawWaterAtWell and Examine. The seed 234 comparison used the same marks at 1920×1080. As in the other sites, these private harnesses can place the player at a mark. The retail start is unchanged.
+
+The wider preflight caught an interaction between the canopy profile and the spring. Changing the light selector restored the wild water tile. The renderer now asks the built village and the actual seep for its state. The matching before and after capture at (6,9) changed the stacked rings back to a falling arc between the same two root stones. All 350 cases of the focused rerun passed. Filter on Broadstep, Earfold, LooseEnd, GroveVillage, FlatPixelGrovelandsMaterialsTests, SpringwellTests, GroveSeep, LoamyardTests, CameraFollowOverrideTests, FlatPixelWorldProjectionTests and WeaponSkillInterruptionClearsTravel.
+
+The atlas witness covered seeds 1 through 127, 234 and 777. Four other addresses changed formation out of 8,531 checked records beyond the two new towns. Seed 8, 5.0 goes from Monument to Cathedral. Seed 36, 7.0 goes from Wilderness to Basin. Seed 49, 0.3 goes from Crescent to Corridor. Seed 114, 3.9 goes from Divide to Rupture. This preserves representation of a formation that would otherwise disappear when its only site became a village. Neither the ranks nor the surrounding samples on 65 and 234 changed. Visited zones use saved terrain.
+
+### Dawn replay
+
+Six of 128 paired Metal frames on 1b659fad1 changed after a forced repaint. At ticks 470, 570 and 670 on both rainy walks the far deck retained the previous light until a nearby tile became dirty. A total of 1,546,274 pixels differed. Both directions of the crossing matter here. The error can appear behind the traveler as they enter the tents and ahead on the reverse.
+
+50b707993 remembers the last light step used for the upper tiles. On a change it visits the deck again without invalidating the ground. On other steps the existing dirty set is sufficient. BroadstepDawnReachesTheFarTreadsClothAndBankTogether checks masonry at (51,21), a stair at (62,20) and canvas at (28,7) when the dirty cell is in the centre. All 27 focused cases passed.
+
+All 5,440 fixed frames agreed on tick, command, position, level, season, rain and camera across both revisions. At the 128 held samples, 3,968,000 layer cells matched the forced redraw. All 265,420,800 Metal pixel pairs matched exactly. No unstable pairs.
+
+The Apple M5 standalone at 1920×1080 used sync 1, seed 65 and the default 14.3438 camera. Runs without pixel capture agreed on each position, command, turn and level, with identical starting marks. No full ground repaints during movement. Before the correction, across 448 commands, the median was 16.682 ms, p95 22.107, p99 25.364, worst 40.065. 234 over 16.67 and three over 33.33. After the correction both frames over 33.33 ms were the very first movement command, east from (24,16) at height. The timing is close to budget on a typical step and still misses on others. This does not establish a locked 60 fps. The test player continues to emit the shutdown ComputeBuffer warning.
+
+[Two isolated timed walks](Frames.tsv). Rows below pool the runs. Time in milliseconds. The first command after the tick changes counts as a movement frame.
+
+| Sample | Frames | Median | p95 | p99 | Worst | Over 16.67 | Over 33.33 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First entry | 2 | 324.540 | 324.791 | 324.791 | 324.791 | 2 | 2 |
+| Idle | 5756 | 8.330 | 8.898 | 9.334 | 21.992 | 3 | 0 |
+| Whole walks | 12491 | 8.333 | 9.331 | 16.836 | 39.553 | 225 | 2 |
+| Movement | 448 | 16.670 | 21.911 | 24.951 | 39.553 | 224 | 2 |
