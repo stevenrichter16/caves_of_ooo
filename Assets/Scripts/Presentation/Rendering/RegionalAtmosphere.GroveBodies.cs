@@ -23,6 +23,7 @@ namespace CavesOfOoo.Rendering
                 MarrowstyeCompositionPlan.ZoneID=>5,
                 QuillholdCompositionPlan.ZoneID=>6,
                 TallyCompositionPlan.ZoneID=>7,
+                SumpholdCompositionPlan.ZoneID=>8,
                 GantryCompositionPlan.ZoneID=>1,
                 _=>0
             };

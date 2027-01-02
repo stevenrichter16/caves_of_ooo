@@ -175,6 +175,8 @@ namespace CavesOfOoo.Rendering
 
         private int Frame(SeenTerrain surface,int x,int y)
         {
+            if(Town?.Style==TownStyle.Sumphold)
+                return Town.YardRecall(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Tine)
                 return PeatWorksPalette.TineMemory(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Posy)

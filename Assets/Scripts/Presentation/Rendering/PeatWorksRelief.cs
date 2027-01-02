@@ -194,6 +194,7 @@ namespace CavesOfOoo.Rendering
                 var seed = WorldLocationContext.For(zone).WorldSeed;
                 if (boatyard == null || seed != yardSeed)
                     boatyard = SumpholdCompositionPlan.Create(zone.ZoneID, yardSeed = seed);
+                if(town?.Style==TownStyle.Sumphold)town.Works=boatyard;
             }
             else if (town!=null || zone.ZoneID==LampwellMouth || verge.Active || fields || grove || gorge || slope!=Formation.None || summit!=Formation.None || zone.ZoneID == MorrowfastSceneRuntime.ZoneID || zone.ZoneID == CinderholdCompositionPlan.ZoneID || zone.ZoneID == SoddenDistrictPlan.WorksZoneID || zone.ZoneID == OilCut || marsh) wornLanes = null;
             else if (wornLanes?.ZoneID != zone.ZoneID)

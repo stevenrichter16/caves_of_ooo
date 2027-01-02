@@ -17,6 +17,13 @@ namespace CavesOfOoo.Rendering
         // data from a paint, portrait, remembered cell or spectator.
         internal static TownStyle TownAt(Zone zone)
         {
+            if(zone?.ZoneID==SumpholdCompositionPlan.ZoneID)
+            {
+                if(!SupportsSodden(zone))return TownStyle.None;
+                var ctx=WorldLocationContext.For(zone);
+                return ctx.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    !LairStacks.HasSavedColumn(ctx,zone.ZoneID)?TownStyle.Sumphold:TownStyle.None;
+            }
             if(zone?.ZoneID==TineCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
@@ -130,6 +137,7 @@ namespace CavesOfOoo.Rendering
 
         private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
         {
+            TownStyle.Sumphold=>town.YardEarth(x,y),
             TownStyle.Tine=>ShoreBed(zone,x,y),
             TownStyle.Posy=>Art.PosySoil(x,y),
             TownStyle.Marrowstye=>Art.MarrowYard(x,y),
@@ -141,6 +149,7 @@ namespace CavesOfOoo.Rendering
 
         private int? TownPortrait(Zone zone,Entity owner,int x,int y) => town.Style switch
         {
+            TownStyle.Sumphold=>YardFixture(zone,owner,x,y),
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
             TownStyle.Cinderhold=>ShiftProp(zone,owner,x,y),
             TownStyle.Posy=>PosyPiece(zone,owner,x,y),
@@ -283,6 +292,11 @@ namespace CavesOfOoo.Rendering
         private void PaintTown(Zone zone,int x,int y,in FlatPixelGreyboxCell flat,
             ref Tile ground,ref Tile front,ref Tile detail)
         {
+            if(town.Style==TownStyle.Sumphold)
+            {
+                PaintShipyard(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
             if(town.Style==TownStyle.Tine)
             {
                 PaintTine(zone,x,y,flat,ref ground,ref front,ref detail);

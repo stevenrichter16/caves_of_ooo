@@ -14,6 +14,13 @@ namespace CavesOfOoo.Rendering
         internal static int TownMotion(TownStyle style,int i,out float speed)
         {
             speed=2.3f;
+            if(style==TownStyle.Sumphold)
+            {
+                if(i==THob+1){speed=6;return 3;}
+                if(i==Shipyard.Watch){speed=4;return 3;}
+                if(i>=Shipyard.Rush && i<Shipyard.Plank && (i-Shipyard.Rush)%4==0)return 4;
+                return 1;
+            }
             if(style==TownStyle.Tally)
             {
                 if(i==THob+1){speed=6;return 3;}

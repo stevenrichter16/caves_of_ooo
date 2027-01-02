@@ -182,10 +182,11 @@ namespace CavesOfOoo.Rendering
             bool wood = grove && vegetation;
             bool house = townLight && !hasDecks &&
                 current.ZoneID is MarrowstyeCompositionPlan.ZoneID or QuillholdCompositionPlan.ZoneID
-                    or TallyCompositionPlan.ZoneID;
+                    or TallyCompositionPlan.ZoneID or SumpholdCompositionPlan.ZoneID;
             if (townLight && current.ZoneID==QuillholdCompositionPlan.ZoneID)
                 writingLight = CopyLampPositions(current);
             bool archiveRiver=feltTown && current.ZoneID==StillleafSaltVault.ZoneId;
+            bool yardWater=house && current.ZoneID==SumpholdCompositionPlan.ZoneID;
             bool tallyHearth=house && current.ZoneID==TallyCompositionPlan.ZoneID;
             if(tallyHearth)writingLight=new Vector4(-128,-128,-128,-128);
             bool changed = false, any = false;
@@ -261,6 +262,9 @@ namespace CavesOfOoo.Rendering
                         && owner.GetPart<DestructiblePart>() is not ({ Gone: true } or { HP: <= 0 })
                         && FlatPixelFallbackCatalog.CurrentOwner(current, surface, owner, out _))
                         next.b = 255;
+                    if(yardWater && owner!=null && (owner.HasTag("Creature") || owner.HasTag("Player")) &&
+                        FlatPixelFallbackCatalog.CurrentOwner(current,surface,owner,out _))
+                        RiverContact(surface,owner,5);
                     if(openDesert) ExposedDesert(surface,owner,slot,ref next);
                     else if(feltTown)
                     {

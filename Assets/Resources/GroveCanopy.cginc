@@ -53,6 +53,18 @@ half HallWindows(float2 p, float2 map, float2 drift, half low, half wet)
 {
     float2 d=map-_GroveRoom.xy;
     float u=d.x-.43*d.y+38*low;
+    if(_GroveRoom.w==8)
+    {
+        // Reflected light caught in the timber over the open fronts.
+        // The three houses have different spans.
+        float centre=abs(u-52);
+        float edge=abs(abs(u-71)-419);
+        float along=min(centre,edge);
+        half fan=1-smoothstep(8,119,along);
+        half lineGap=1-smoothstep(3,18,abs(along-34));
+        half ripple=tex2D(_Grain,(p*float2(.035,.44)-drift*.05)/64).r;
+        return saturate(.56*fan+.36*lineGap+.15*ripple)*(.99-.61*wet);
+    }
     if(_GroveRoom.w==7)
     {
         // Daylight falls through spaces between panels. Stagger the
@@ -318,6 +330,20 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             half lake=max(cut,split);
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
+        }
+        else if(_GroveRoom.w==8)
+        {
+            // Black peat breaks the bright face of the water. Come
+            // through the door into open air, then cross the slipways.
+            float west=d.x-.28*d.y+413+63*rake;
+            float east=d.x+.17*d.y-423+39*rake;
+            half slips=max(1-smoothstep(25,153,abs(west)),1-smoothstep(23,129,abs(east)));
+            half shore=smoothstep(-132,85,d.y);
+            half bell=1-smoothstep(9,140,abs(d.x-.39*d.y+20*rake));
+            half wash=1-smoothstep(11,79,abs(d.y+.065*d.x-14));
+            half cut=(.59*slips+.56*bell)*(.3+.7*shore);
+            openness=saturate(.24+cut+.23*wash+.16*breeze-.16*cover-.22*cloud);
+            shaft=.36*shaft+(.62*slips+.34*bell)*(.43+.57*band)*(.25+.75*shore)*(1-.85*cloud);
         }
         else if(_GroveRoom.w==7)
         {

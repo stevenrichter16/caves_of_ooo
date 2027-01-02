@@ -169,6 +169,15 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                         light*=1.19;
                         shade*=1.12-.20*opening;
                     }
+                    else if(_GroveRoom.w==8)
+                    {
+                        // Warm exposed timbers, cool damp earth in the lee.
+                        // All three aisles share their light with live bodies.
+                        ray=lerp(half3(1,.71,.28),ray,night+.67*wet*(1-night));
+                        cool=half3(.003,.013,.021);
+                        light*=1.21;
+                        shade*=1.02-.25*opening;
+                    }
                     else if(_GroveRoom.w==7)
                     {
                         ray=lerp(half3(1,.73,.38),ray,night+.78*wet*(1-night));
@@ -269,6 +278,36 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 half bounce = catchLight*(.14+.86*lace)*(lamp.r+.17*pulse)*(.030+.13*night)*(1-stem);
                 light *= 1-.58*bark;
                 spill *= 1-.76*bark;
+                UNITY_BRANCH
+                if(_GroveRoom.z==6 && _GroveRoom.w==8)
+                {
+                    fog*=.48;
+                    // BankMist reaches 255 only on the actual disclosed
+                    // pool. Sample its cell centre before using filtered light.
+                    UNITY_BRANCH
+                    if(tex2D(_GroveDepth,cell).b>.99)
+                    {
+                        float2 at=p-_Air.w;
+                        float sway=79*_GroveDrift.w;
+                        float tilt=(at.y-485)*.126;
+                        float bandA=at.x-482-sway-tilt;
+                        float bandB=at.x-870-sway+tilt;
+                        half slow=tex2D(_Grain,(at*float2(.031,.072)+_Seconds*float2(-.21,.31))/64).r;
+                        half rip=tex2D(_Grain,(at*float2(.125,1.24)+_Seconds*float2(-.88,.60))/64).g;
+                        half flecks=tex2D(_Grain,(at*float2(.38,.91)-_Seconds*float2(-.51,.71))/64).b;
+                        float broad=min(abs(bandA),abs(bandB));
+                        half focus=1-smoothstep(3,95,broad);
+                        half glint=1-smoothstep(2,29,abs(broad-7+23*(slow-.5)));
+                        half shiver=smoothstep(.56,.85,rip*.61+flecks*.39);
+                        half flicker=smoothstep(.67,.91,flecks*.46+rip*.54);
+                        half blind=1-smoothstep(0,18,abs(at.y-506));
+                        half sunPath=.65+.35*blind;
+                        half shimmer=(.73*glint*flicker+.27*shiver+.045)*focus*sunPath+.071*flicker;
+                        light=light*.23+shimmer*(1-.84*wet)*(1-.38*night)*(1-.69*shadow);
+                        ray=lerp(half3(1,.62,.205),half3(.18,.51,.68),saturate(night+.81*wet));
+                        shade*=.64;
+                    }
+                }
                 half opacity = shade + light + spill + fog + bounce;
                 half3 tint = (shade*cool + ray*light + glow*spill + vapour*fog + half3(.11,.84,.49)*bounce)/max(.001,opacity);
                 return half4(tint, (floor(saturate(opacity)*128+.5)/128) * lerp(.48,1,edge));
@@ -350,7 +389,7 @@ Shader "Hidden/CavesOfOoo/RegionalSky"
                 float2 cell = (floor(i.uv*_MainTex_TexelSize.zw)+.5)*_MainTex_TexelSize.xy;
                 half4 sampleCell = tex2D(_MainTex,cell);
                 UNITY_BRANCH
-                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w>=5 && _GroveRoom.w<=7))
+                if(sampleCell.a<.5 && _Air.x==3 && _GroveRoom.z==6 && (_GroveRoom.w>=5 && _GroveRoom.w<=8))
                 {
                     // Test the unfiltered cell centre first. Edge filtering is
                     // reserved for shadow softness on a disclosed floor.

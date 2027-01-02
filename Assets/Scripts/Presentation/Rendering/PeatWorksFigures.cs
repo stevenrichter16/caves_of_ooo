@@ -306,7 +306,7 @@ namespace CavesOfOoo.Rendering
                 || !string.IsNullOrEmpty(render.VisualVariant) || !string.IsNullOrEmpty(render.GlyphVariants)
                 || owner.GetPart<PhysicsPart>() is not { Takeable:false, InInventory:null, Equipped:null } physics
                 || physics.ParentEntity!=owner) return 0;
-            if(settled)
+            if(settled && !quay)
             {
                 if(render.RenderLayer!=10 || !string.IsNullOrEmpty(render.BackgroundColor))return 0;
                 if(zone.ZoneID==StillleafSaltVault.ZoneId &&
@@ -458,6 +458,8 @@ namespace CavesOfOoo.Rendering
             {
                 if (herbs) return render.ColorString=="&G" && render.RenderLayer==10 ? Herbalist : 0;
                 if (owner.BlueprintName=="SoddenPassageGuard" && !quay) return Watch;
+                if (quay && settled && owner.BlueprintName=="Warden" && render.ColorString=="&r" &&
+                    render.RenderLayer==10 && string.IsNullOrEmpty(render.BackgroundColor))return Watch;
                 if (owner.BlueprintName=="PeatCutter") return quay ? Dig : Dress;
                 if (owner.BlueprintName=="Merchant" && !string.IsNullOrEmpty(owner.GetProperty(WorldTravellers.OriginProperty)))
                     return Trade;
