@@ -34,6 +34,17 @@ namespace CavesOfOoo.Rendering
             Box(6,12,4,5,GoatFelt);Box(7,13,2,3,Straw);Bar(7,13,2,Chalk);
             Bar(1,19,14,0xb16930);Bar(2,18,4,LakeBlue);
             AtLoom(WaterCask);CooperedCask();
+            // Worn heels and two small splashes, kept below boot height.
+            // No glow at the footprint of a lantern the player cannot see.
+            for(int v=0;v<8;v++)
+            {
+                AtLoom(LampScuff+v);
+                int l=2+(v&3), h=10+((v*3)&3);
+                Bar(l,h,4,v<4?0x88502e:0xb3713d); Bar(l+1,h+1,2,v<4?0xc68a50:0xf1c57a);
+                Dot(l-1,h-1,0x985930);
+                Bar(14-l,h+3,2,v<4?0x804331:0xc98549); Dot(13-l,h+4,v<4?0xb57443:0xf8d28a);
+                Dot(11,h-4,0x9f5d37);
+            }
             AtLoom(RushSeat);Foot();
             for(int i=3;i<=12;i+=9)
             {

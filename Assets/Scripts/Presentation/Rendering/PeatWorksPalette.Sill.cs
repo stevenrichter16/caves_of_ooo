@@ -9,6 +9,7 @@ namespace CavesOfOoo.Rendering
         {
             private void DrawSill()
             {
+                SillFinds();
                 for(int state=0;state<4;state++)
                 {
                     for(int phase=0;phase<4;phase++)

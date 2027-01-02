@@ -75,6 +75,7 @@ namespace CavesOfOoo.Rendering
                 (string.IsNullOrEmpty(stalk.GlyphVariants)||stalk.GlyphVariants=="|!"))
                 return Art.LReed+(n&7);
             if(!TownFixture(zone,q,zone.GetCell(x,y),out var r))return null;
+            if(q.BlueprintName=="AlchemyShelf" && VialCabinet(q,r))return Art.TineVials;
             switch(bp)
             {
                 case "SandstoneWall":

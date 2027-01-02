@@ -361,6 +361,35 @@ namespace CavesOfOoo.Rendering
             "...####..####..."
         };
 
+        // The short point of the cap leans left. A small wooden tell is
+        // held close, below the scarf, clear of the shared walk cycle.
+        private static readonly string[] Ellun =
+        {
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            ".....##.........",
+            "....#cc##.......",
+            "....#acc####....",
+            "...#aattaaca#...",
+            "..#tcaaacccca#..",
+            "..#bbbbeeeeeeb#.",
+            "...#bbhhshsh#...",
+            "...#esh#hh#h#...",
+            "...#bbhshhhb#...",
+            "...#taccfcat#...",
+            "..#tethggses#...",
+            "..#tathbibtt#...",
+            "...#ttaabbtt#...",
+            "....#bk##kb#....",
+            "...#eeb##bee#...",
+            "...####..####..."
+        };
+
         private static readonly string[] YouthCapArt =
         {
             "................",

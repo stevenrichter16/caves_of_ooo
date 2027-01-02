@@ -18,6 +18,7 @@ namespace CavesOfOoo.Rendering
             if(q.BlueprintName=="HiddenShrineMarker" && PlainForm(q,"+") && face.ColorString=="&m" &&
                 q.HasPart<CavesOfOoo.Storylets.QuestMarkerTriggerPart>())return Art.QMark;
             if(!TownFixture(zone,q,cell,out _))return null;
+            if(q.BlueprintName=="AlchemyShelf" && VialCabinet(q,face))return Art.QuillholdVials;
 
             int Links()
             {

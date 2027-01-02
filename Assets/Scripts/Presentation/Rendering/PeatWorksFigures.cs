@@ -243,7 +243,8 @@ namespace CavesOfOoo.Rendering
         internal const int Watch = 3, Dress = 4, Trade = 5, Dig = 6, Shop = 7;
         private const int Herbalist=LocalBraid+1;
         private const int Reader=Herbalist+1, Sorter=Reader+1;
-        internal const int ResidentCount = TeodraBody-Watch+1;
+        private const int TellChild=TeodraBody+1;
+        internal const int ResidentCount = TellChild-Watch+1;
 
         // Green fingers, a tied bundle of medicinal leaves and a wide woven hat.
         private static readonly string[] Gatherer =
@@ -403,6 +404,11 @@ namespace CavesOfOoo.Rendering
                         return FoundryHandBody;
                     if(owner.BlueprintName=="Villager" && render.ColorString=="&g" && Alternate(owner))return SlagCapBody;
                 }
+                if(zone.ZoneID==WorldMap.StartingZoneID && owner.BlueprintName=="Villager" &&
+                    render.RenderString=="b" && render.ColorString=="&c" &&
+                    owner.GetPart<ConversationPart>() is { ConversationID:"BMO_Quest" } teller && teller.ParentEntity==owner &&
+                    owner.GetPart<CavesOfOoo.Storylets.QuestBeaconPart>() is { Quest:"BmoCartridge" } pin &&
+                    pin.ParentEntity==owner)return TellChild;
                 if(owner.BlueprintName=="Villager" && render.RenderString=="c" && render.ColorString=="&w" &&
                     owner.GetPart<ConversationPart>() is {ConversationID:"Crunchy_Quest"} belis &&
                     belis.ParentEntity==owner)return ShoreBody;
@@ -518,7 +524,7 @@ namespace CavesOfOoo.Rendering
                 RoadCoilBody=>RoadCoilArt, RoadMasterBody=>RoadMasterArt, CaravanCoatBody=>CaravanCoatArt,
                 OfferBody=>OfferArt, SteelyardBody=>SteelyardArt, DrawPotBody=>DrawPotArt, ScraperBody=>ScraperArt,
                 LoamBody=>LoamArt, ScrabbleBody=>ScrabbleArt,
-                ThresholdBody=>ThresholdArt, OathBody=>OathArt, SaltLedgerBody=>SaltLedgerArt, TeodraBody=>TeodraArt,
+                ThresholdBody=>ThresholdArt, OathBody=>OathArt, SaltLedgerBody=>SaltLedgerArt, TeodraBody=>TeodraArt, TellChild=>Ellun,
                 ShoreBody=>ShoreArt, RecordBody=>RecordArt, ClothBody=>HostClothArt,
                 AshImp=>AshArt, Smith=>SmithArt, Plater=>PlaterArt,
                 >=FirstWatcher and <=LastGuest => CourtRows[body-FirstWatcher],
@@ -576,7 +582,7 @@ namespace CavesOfOoo.Rendering
                 }
                 return;
             }
-            bool small=body==Youth || body==YouthCap;
+            bool small=body==Youth || body==YouthCap || body==TellChild;
             if (body>=Watch && pose==3)
             {
                 int lift=body==AshImp?6:small?4:0;
@@ -647,6 +653,7 @@ namespace CavesOfOoo.Rendering
             Build(OathBody-Watch+1,"TentRightHost");
             Build(SaltLedgerBody-Watch+1,"SaltMaster");
             Build(TeodraBody-Watch+1,StillleafSaltVault.IndexerBlueprint);
+            Build(TellChild-Watch+1,"Villager");
             Build(LoamBody-Watch+1,"Villager");
             Build(ScrabbleBody-Watch+1,"DirtGnome");
             Build(OfferBody-Watch+1,"TentRightHost");

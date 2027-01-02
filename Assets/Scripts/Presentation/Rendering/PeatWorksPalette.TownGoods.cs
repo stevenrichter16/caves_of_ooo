@@ -13,6 +13,36 @@ namespace CavesOfOoo.Rendering
 
         private sealed partial class Painter
         {
+            // Glass in a fitted timber rack. The fixed vessels are part of
+            // the cabinet, never a count of loose items in its inventory.
+            void GlassRack(int slot,int grain,int accent)
+            {
+                Start(slot,grain);
+                Shadow();
+                Rect(1,4,14,17,Ink);
+                Rect(2,3,12,3,Ink);Span(2,4,12,wood[4]);Span(3,4,4,wood[6]);
+                Rect(2,6,12,13,wood[0]);Rect(2,6,1,13,wood[3]);
+                Rect(13,6,1,13,wood[2]);
+                for(int row=0;row<2;row++)
+                {
+                    int y=6+row*7;
+                    for(int u=0;u<2;u++)
+                    {
+                        int x=4+5*u;
+                        int dye=u==row ? accent : (row==0?wood[4]:Tea(5));
+                        int neck=x+1+u;
+                        int lit=u==row ? Tea(7) : wood[6];
+                        Span(neck-1,y,3,wood[3]);Dot(neck,y+1,dye);
+                        Span(x+1,y+2,2,dye);Span(x,y+3,4,dye);
+                        Span(x,y+4,4,Stipple(dye,wood[1],12));
+                        Dot(x+1,y+2,lit);Dot(x,y+3,lit);
+                    }
+                    Span(2,y+5,12,wood[4]);Span(3,y+5,5,wood[5]);Span(3,y+6,10,wood[2]);
+                }
+                Rect(1,19,2,3,Ink);Rect(13,19,2,3,Ink);
+                Dot(2,20,wood[3]);Dot(13,20,wood[3]);
+            }
+
             private void DrawTownGoods(TownStyle style)
             {
                 for(int i=0;i<4;i++)

@@ -81,6 +81,12 @@ namespace CavesOfOoo.Rendering
             int k;
             switch(q.BlueprintName)
             {
+                case "LanternGroundMarker" when z.ZoneID==WellmeetCompositionPlan.ZoneID &&
+                        q.HasTag("LanternGroundMarker") && r.RenderLayer==0 && r.RenderString=="." &&
+                        q.GetProperty("SettlementId")==z.ZoneID &&
+                        q.GetProperty("SettlementSiteId")==SettlementSiteDefinitions.VillageLanternSiteId:
+                    k=r.ColorString switch { "&K" or "&w"=>0, "&y" or "&Y" or "&W"=>4, _=>-1 };
+                    return k<0?null:ShelterPiece(LampScuff+k+Style(x,y)%4);
                 case "TentWall" when FlatPixelSharedCampClothCatalog.CanonicalCloth(q):
                     int material=firstTent?Russet:Indigo;
                     int mask=(Shape(z,x,y,material)-material)&15;

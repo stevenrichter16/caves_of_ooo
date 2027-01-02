@@ -5,6 +5,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
+        internal const int QuillholdVials=254;
         internal const int QMoss=0, QRoom=32, QChalk=48, QBlocks=64, QBound=128,
             QStack=192, QLunch=200, QLoan=204, QDesk=210, QDoor=214, QLamp=226,
             QMark=230, QWell=232, QBox=234, QSurvey=TDraw,
@@ -211,6 +212,7 @@ namespace CavesOfOoo.Rendering
 
             void DrawQuillhold()
             {
+                GlassRack(QuillholdVials,31842,Glaze(0,5));
                 for(int i=0;i<32;i++)
                 {
                     Start(QMoss+i,18000+i);

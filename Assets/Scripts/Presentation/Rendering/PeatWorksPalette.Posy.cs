@@ -5,6 +5,7 @@ namespace CavesOfOoo.Rendering
 {
     internal sealed partial class PeatWorksPalette
     {
+        internal const int PosyVials=341;
         internal const int PLawn=0, PSlate=32, PTwist=48, PFlow=112, PShore=176,
             PSort=192, PInserts=219, PGlaze=246, PDry=247, PLower=248, PWick=249, PExit=252,
             PComb=336, PStep=337, PWell=338, PKiln=339, PWhole=340, PInlay=352;
@@ -79,6 +80,7 @@ namespace CavesOfOoo.Rendering
             // shrine, path flag, raised surface, collider or concealed actor.
             private void DrawPosy()
             {
+                GlassRack(PosyVials,31842,Glaze(3,5));
                 for(int i=0;i<32;i++)
                 {
                     Start(PLawn+i,9191+i);

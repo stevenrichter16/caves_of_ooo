@@ -238,6 +238,15 @@ namespace CavesOfOoo.Rendering
         private int? SillFixture(Zone zone,Entity owner,int x,int y)
         {
             var cell=zone.GetCell(x,y);
+            if(!FlatPixelFallbackCatalog.CurrentOwner(zone,cell,owner,out var live))return null;
+            if(owner.BlueprintName=="StairsDown" && QuayProp(zone,owner)==Art.Descent)return Art.TSteps;
+            if(owner.BlueprintName=="DetectiveNotebook" && PlainForm(owner,"=") && live.ColorString=="&w" &&
+                owner.HasTag("Item") && owner.GetPart<PhysicsPart>() is { Takeable:true } &&
+                owner.GetPart<CavesOfOoo.Storylets.CompleteObjectiveOnTaken>() is
+                    { Quest:"RootBeerGuyCase", Objective:"find_notebook" } goal && goal.ParentEntity==owner)
+                return Art.TWitness;
+            if(owner.BlueprintName=="CampfireGroundMarker" &&
+                FlatPixelSettlementGroundCatalog.OrdinaryScorch(owner))return Art.TCinder+(Pattern(x,y)&3);
             if(!TownFixture(zone,owner,cell,out var render))return null;
             int stage;
             const string well=SettlementSiteDefinitions.MainWellSiteId;
@@ -245,6 +254,11 @@ namespace CavesOfOoo.Rendering
             const string lantern=SettlementSiteDefinitions.VillageLanternSiteId;
             switch(owner.BlueprintName)
             {
+                case "OldStump" when render.RenderString=="o" && render.ColorString=="&y" &&
+                    owner.GetPart<PhysicsPart>() is {Solid:false} &&
+                    owner.GetPart<CavesOfOoo.Storylets.QuestMarkerTriggerPart>() is
+                        { Fact:"bmo_stump_reached" } where && where.ParentEntity==owner:
+                    return Art.TPith;
                 case "Well":
                     stage=Repair(zone,owner,well);
                     if(stage>=0 && render.RenderString=="O" && (x,y)==(40,12) &&

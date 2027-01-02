@@ -29,6 +29,7 @@ namespace CavesOfOoo.Rendering
                 return Art.THob+(q.GetPart<ThermalPart>().IsAflame && !q.GetPart<FuelPart>().IsExhausted?1:0);
             if(q.BlueprintName=="StairsDown" && QuayProp(zone,q)==Art.Descent)return Art.PLower;
             if(!TownFixture(zone,q,cell,out var face))return null;
+            if(q.BlueprintName=="AlchemyShelf" && VialCabinet(q,face))return Art.PosyVials;
             switch(q.BlueprintName)
             {
                 case "SortingFrame" when face.RenderString=="]" && face.ColorString=="&M" &&

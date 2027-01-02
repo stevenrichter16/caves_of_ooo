@@ -7,6 +7,7 @@ namespace CavesOfOoo.Rendering
     {
         // A dry shore with a much older high-water mark. The visible
         // edge comes from the real pool. Never regenerate it from the plan.
+        internal const int TineVials=TDraw;
         internal const int LSilt=0, LSurf=16, LTrack=32, LCurrent=64,
             LWall=160, LPlank=176, LReed=208, LRoom=216, LMat=232,
             LCatch=336, LPapers=347, LWeave=356, LLintel=363,
@@ -78,6 +79,7 @@ namespace CavesOfOoo.Rendering
 
             void DrawTine()
             {
+                GlassRack(TineVials,31842,LeafBlue(6));
                 for(int i=0;i<16;i++)
                 {
                     Start(LSilt+i,4288+i); LakeEarth(i);
