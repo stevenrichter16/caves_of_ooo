@@ -131,8 +131,10 @@ namespace CavesOfOoo.Rendering
         // mixed liquids, hidden owners, ice changes and unrelated terrain.
         private static bool SunkenMarker(Zone zone,Entity entity)
             => zone.ZoneID==WorldMap.StartingZoneID &&
-                entity.BlueprintName is "CampfireGroundMarker" or "OvenGroundMarker" or "LanternGroundMarker" &&
-                entity.HasTag(entity.BlueprintName) && entity.GetPart<RenderPart>() is {RenderLayer:0} &&
+                (FlatPixelSettlementGroundCatalog.OrdinaryScorch(entity) ||
+                 FlatPixelSettlementGroundCatalog.IsOrdinaryHearth(entity) ||
+                 entity.BlueprintName is "OvenGroundMarker" or "LanternGroundMarker" &&
+                 entity.HasTag(entity.BlueprintName) && entity.GetPart<RenderPart>() is {RenderLayer:0}) &&
                 !entity.HasPart<LiquidPoolPart>() && !entity.HasPart<TriggerOnStepPart>() &&
                 !entity.HasPart<CultivatedSoilPart>() && !entity.HasPart<TileStateSourcePart>() &&
                 PeatWorksRelief.TownAt(zone)==TownStyle.Sill;

@@ -54,7 +54,7 @@ namespace CavesOfOoo.Rendering
         {
             if(dryEdges!=0)return TStream+dryEdges;
             // Catch broken ribbons of sky in shallow vertical runs.
-            int u=(x+4+(y-20)/3)%17;
+            int u=(x+4+(y-20)/3+(y==21?0:1))%19;
             int n=TownGrain(x,y);
             if((u<=1 || u==2 && n<14) && y>=20)
                 return TGleam+4*(2*(y%3)+(u==0?0:1));

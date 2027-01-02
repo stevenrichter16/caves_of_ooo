@@ -93,6 +93,8 @@ namespace CavesOfOoo.Rendering
                     Rect(6,3,5,6,Ink);Rect(7,4,3,4,metal);
                     Span(8,5,2,wood[2]);Rect(7,8,2,6,wood[1]);Rect(8,8,1,6,wood[5]);
                     Span(1,4,4,Brass);Span(10,2,4,Brass);
+                    Span(6,3,5,wood[0]);Span(7,4,3,wood[6]);
+                    Span(7,7,3,wood[5]);Dot(8,6,wood[0]);
                     Rect(0,9,4,3,wood[0]);Span(0,10,4,CordRed);
                     Rect(12,7,4,3,wood[0]);Span(12,8,4,CordRed);
                 }
@@ -105,6 +107,7 @@ namespace CavesOfOoo.Rendering
                 int waterLine=state==0?WarmGrass(2):water[3];
                 Span(3,14,10,Ink);Span(2,15,12,Ink);Span(4,13,8,Ink);
                 Rect(3,15,10,2,waterLine);
+                Span(4,14,8,Ink);
                 Span(3+phase,16,3,state==0?WarmGrass(5):state==1?Granite(6):water[6]);
                 Span(10-phase,15,2,state==0?WarmGrass(3):water[4]);
                 Span(2,17,12,Granite(6));Span(4,18,8,Granite(5));Span(3,20,10,Granite(3));

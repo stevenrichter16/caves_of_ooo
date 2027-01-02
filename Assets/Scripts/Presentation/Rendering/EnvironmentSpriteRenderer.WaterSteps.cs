@@ -68,7 +68,7 @@ namespace CavesOfOoo.Rendering
             // heel plants. Leave a single ring where the foot entered.
             bool entry=!leaving && !WetSlot(source) && foliageZone?.ZoneID==WorldMap.StartingZoneID &&
                 HasTown(foliageZone);
-            if(entry) feet+=new Vector2(-4*dx,dy<0?14:dy>0?-2:0);
+            if(entry) feet+=new Vector2(-4*dx,dy<0?15:dy>0?-2:0);
             if (stepCount == MaxWaterSteps)
             {
                 stepCount--;
@@ -76,7 +76,7 @@ namespace CavesOfOoo.Rendering
             }
             steps[stepCount++] = new WaterContact
             {
-                Slot = slot, Feet = feet, Lead = entry ? .038f : 0, Size = (small ? .72f : 1f) * (leaving ? .68f : 1f),
+                Slot = slot, Feet = feet, Lead = entry ? .061f : 0, Size = (small ? .72f : 1f) * (leaving ? .68f : 1f),
                 Walker = leaving ? null : actor, Actors = actors, Start = -1
             };
         }
@@ -120,8 +120,9 @@ namespace CavesOfOoo.Rendering
                 float age = elapsed / (.42f + .40f*step.Size);
                 if (age >= 1) continue;
                 steps[kept++] = step;
-                float radius = step.Size * (3.5f + 11.5f * age * (2 - age));
-                float strength = step.Size * (1 - Mathf.SmoothStep(0, 1, age));
+                float entry = step.Lead>0 ? 1-Mathf.SmoothStep(0,1,Mathf.Min(1,age*3)) : 0;
+                float radius = step.Size * (3.5f + 11.5f * age * (2 - age) + 2.5f*entry);
+                float strength = step.Size * (1 + .67f*entry) * (1 - Mathf.SmoothStep(0, 1, age));
                 rings[visible++] = new Vector4(step.Feet.x, step.Feet.y, radius, strength);
             }
             if (kept < stepCount) System.Array.Clear(steps, kept, stepCount-kept);

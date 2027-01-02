@@ -60,7 +60,7 @@ namespace CavesOfOoo.Rendering
                         if(i%2==0)Span(u+2,v,w-2,front);
                         if(phase!=0 && i%2==0)
                         {
-                            Span(u+3,v,w/2,turn==1?back:pale);
+                            Span(u+3,v,w/2,turn==1?front:pale);
                             Span(u+shift,v+1,2,front);
                         }
                     }

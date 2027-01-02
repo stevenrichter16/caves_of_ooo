@@ -122,6 +122,20 @@ namespace CavesOfOoo.Tests
             Assert.AreNotSame(wet,paint.GroundAt(x,y-1));
         }
 
+        [Test] public void OvenAndCampBordersNeverPaintAGrassyFord()
+        {
+            using var paint=new Paint(world,zone);
+            paint.Step();
+            foreach(var cell in new[] { (25,21), (67,22),(68,22),(68,21),(68,23),(69,22) })
+            {
+                int x=cell.Item1, y=cell.Item2;
+                Assert.True(FlatPixelSillRiverCatalog.VisibleRiver(zone,x,y),cell.ToString());
+                var tile=paint.GroundAt(x,y);
+                Assert.True(TownTile(tile),cell.ToString());
+                Assert.True(paint.Environment.ShowsWater(zone,(Zone.Height-1-y)*Zone.Width+x));
+            }
+        }
+
         [Test] public void CarvedTipIsLostWithThePierAndNeverCoversSomeone()
         {
             using var paint=new Paint(world,zone);
