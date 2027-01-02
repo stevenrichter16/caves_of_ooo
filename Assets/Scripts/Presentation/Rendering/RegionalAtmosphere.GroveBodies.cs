@@ -19,6 +19,7 @@ namespace CavesOfOoo.Rendering
             {
                 TineCompositionPlan.ZoneID=>2,
                 CinderholdCompositionPlan.ZoneID=>3,
+                "Overworld.5.9.0"=>4,
                 GantryCompositionPlan.ZoneID=>1,
                 _=>0
             };

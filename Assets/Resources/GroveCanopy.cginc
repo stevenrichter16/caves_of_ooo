@@ -256,6 +256,17 @@ half GroveOpening(float2 p, float2 map, float3 motion, half cover,
             openness=saturate(.23+.44*lake+.32*breeze-.28*cover-.39*cloud);
             shaft=shaft*.78+.25*lake*lake*(1-.6*cloud)*(.56+.44*crown);
         }
+        else if(_GroveRoom.w==4)
+        {
+            // The open sky sweeps over the sorted fragments and breaks
+            // against the dyed eaves. Keep the visitor's waist in shade.
+            half pin=1-smoothstep(3,35,abs(reach-60+25*band));
+            half veil=1-smoothstep(12,130,abs(reach-91));
+            half touch=saturate(1-abs(.0037*(d.y+156)));
+            half school=1-smoothstep(16,130,abs(reach+301));
+            openness=saturate(.21+.34*veil+.16*school+.17*breeze+.09*pool-.35*cover-.32*cloud);
+            shaft=.50*shaft+(.6*pin+.36*veil)*touch*(.42+.58*fringe)*(1-.88*cloud);
+        }
         else if(_GroveRoom.w==3)
         {
             // Low light follows the loaded side of the yard, crossing

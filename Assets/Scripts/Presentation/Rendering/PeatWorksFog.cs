@@ -177,6 +177,8 @@ namespace CavesOfOoo.Rendering
         {
             if(Town?.Style==TownStyle.Tine)
                 return PeatWorksPalette.TineMemory(surface,x,y,Connections(x,y,surface));
+            if(Town?.Style==TownStyle.Posy)
+                return PeatWorksPalette.PosyMemory(surface,x,y,Connections(x,y,surface));
             if(Town?.Style==TownStyle.Gantry)
                 return PeatWorksPalette.GantryMemory(surface,x,y,Connections(x,y,surface));
             if(Town!=null) return surface switch

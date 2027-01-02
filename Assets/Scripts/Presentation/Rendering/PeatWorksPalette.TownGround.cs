@@ -14,6 +14,13 @@ namespace CavesOfOoo.Rendering
         internal static int TownMotion(TownStyle style,int i,out float speed)
         {
             speed=2.3f;
+            if(style==TownStyle.Posy)
+            {
+                if(i==THob+1){speed=6;return 3;}
+                if(i>=PFlow && i<PSort && (i-PFlow)%4==0){speed=2.4f;return 4;}
+                if(i==PWick){speed=4;return 3;}
+                return 1;
+            }
             if(style==TownStyle.Cinderhold)
             {
                 if(i==THob+1){speed=6;return 3;}

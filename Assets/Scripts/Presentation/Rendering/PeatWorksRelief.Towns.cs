@@ -28,6 +28,15 @@ namespace CavesOfOoo.Rendering
             }
             if(zone?.ZoneID==CinderholdCompositionPlan.ZoneID)
                 return IsIronTown(zone)?TownStyle.Cinderhold:TownStyle.None;
+            if(zone?.ZoneID=="Overworld.5.9.0")
+            {
+                if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone))return TownStyle.None;
+                var context=WorldLocationContext.For(zone);
+                var map=context.WorldMap;
+                return context.SettlementManager?.ExistingSettlement(zone.ZoneID)!=null &&
+                    map.GetBiome(5,9)==BiomeType.Spread && map.GetPOI(5,9) is { Faction:"BowerFolk" } posy && string.IsNullOrEmpty(posy.Profile)
+                    ?TownStyle.Posy:TownStyle.None;
+            }
             if(zone?.ZoneID==GantryCompositionPlan.ZoneID)
             {
                 if(!FlatPixelSettlementGroundCatalog.IsSupportedZone(zone)) return TownStyle.None;
@@ -59,6 +68,7 @@ namespace CavesOfOoo.Rendering
             else lakeside=null;
             if(site==TownStyle.Cinderhold)PrepareIronTown(zone);
             else foundry=null;
+
             town?.SetLight(Step);
         }
 
@@ -85,6 +95,7 @@ namespace CavesOfOoo.Rendering
         private int TownUnderfoot(Zone zone,int x,int y) => town.Style switch
         {
             TownStyle.Tine=>ShoreBed(zone,x,y),
+            TownStyle.Posy=>Art.PosySoil(x,y),
             TownStyle.Gantry=>Art.CrossTurf(x,y),
             _=>TownTurf(zone,x,y)
         };
@@ -93,6 +104,7 @@ namespace CavesOfOoo.Rendering
         {
             TownStyle.Tine=>LakeProp(zone,owner,x,y),
             TownStyle.Cinderhold=>ShiftProp(zone,owner,x,y),
+            TownStyle.Posy=>PosyPiece(zone,owner,x,y),
             TownStyle.Gantry when crossing!=null=>GantryRule(zone,owner,x,y,out _),
             TownStyle.Sill=>SillFixture(zone,owner,x,y),
             _=>null
@@ -232,6 +244,11 @@ namespace CavesOfOoo.Rendering
             if(town.Style==TownStyle.Tine)
             {
                 PaintTine(zone,x,y,flat,ref ground,ref front,ref detail);
+                return;
+            }
+            if(town.Style==TownStyle.Posy)
+            {
+                PaintPosy(zone,x,y,flat,ref ground,ref front,ref detail);
                 return;
             }
             if(town.Style==TownStyle.Gantry)

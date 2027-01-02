@@ -31,6 +31,7 @@ namespace CavesOfOoo.Core
             (SettlementSiteDefinitions.StartingVillageZoneId, "Sill.SeenTerrain.v1"),
             (TineCompositionPlan.ZoneID, "Tine.SeenTerrain.v1"),
             (CinderholdCompositionPlan.ZoneID, "Cinderhold.SeenTerrain.v1"),
+            ("Overworld.5.9.0", "Posy.SeenTerrain.v1"),
             (GantryCompositionPlan.ZoneID, "Gantry.SeenTerrain.v1"),
             (SumpholdCompositionPlan.ZoneID, "Sumphold.SeenTerrain.v1"),
             (DrownedLedgerCompositionPlan.ZoneID, "DrownedLedger.SeenTerrain.v1")

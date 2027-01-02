@@ -7,7 +7,7 @@ using UnityEngine.Tilemaps;
 
 namespace CavesOfOoo.Rendering
 {
-    internal enum TownStyle : byte { None, Cinderhold, Tine, Sill, Gantry }
+    internal enum TownStyle : byte { None, Posy, Cinderhold, Tine, Sill, Gantry }
 
     internal sealed partial class PeatWorksPalette
     {
@@ -16,9 +16,9 @@ namespace CavesOfOoo.Rendering
         // its dusk blend or the number of sprites kept between visits.
         internal sealed class TownPage : IDisposable
         {
-            const int Frames = 512, High = Frames / Columns * H;
-            readonly Sprite[] frames = new Sprite[Frames];
-            readonly Tile[] tiles = new Tile[Frames];
+            const int StandardPage = 512;
+            readonly Sprite[] frames;
+            readonly Tile[] tiles;
             readonly Texture2D art;
             internal readonly Texture2D HeightMap;
             internal readonly TownStyle Style;
@@ -28,19 +28,25 @@ namespace CavesOfOoo.Rendering
             internal TownPage(TownStyle style)
             {
                 Style=style;
-                art=Sheet(High);
+                // Only the occupied slices of the Posy garden extend the
+                // page. Other settlements retain the same allocation.
+                int size=style==TownStyle.Posy ? PInlay+(PosyBedLayout.PageHeight/H)*Columns : StandardPage;
+                int high=size/Columns*H;
+                frames=new Sprite[size];
+                tiles=new Tile[size];
+                art=Sheet(high);
                 art.name="Town · "+style;
-                HeightMap=new Texture2D(Width,High,TextureFormat.R8,false,true)
+                HeightMap=new Texture2D(Width,high,TextureFormat.R8,false,true)
                 {
                     name="Town grass tips", filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp,
                     hideFlags=HideFlags.HideAndDontSave
                 };
-                var pixels=new Color32[Width*High*2];
+                var pixels=new Color32[Width*high*2];
                 var tags=HeightMap.GetPixelData<byte>(0);
                 try
                 {
-                    new Painter(pixels,false,tags,Frames).DrawTown(style);
-                    new Painter(pixels,true,default,Frames).DrawTown(style);
+                    new Painter(pixels,false,tags,size).DrawTown(style);
+                    new Painter(pixels,true,default,size).DrawTown(style);
                     HeightMap.Apply(false,true);
                     source=new NativeArray<Color32>(pixels,Allocator.Persistent);
                 }
@@ -119,6 +125,12 @@ namespace CavesOfOoo.Rendering
                 {
                     DrawTownGoods(style);
                     DrawShift();
+                    return;
+                }
+                if(style==TownStyle.Posy)
+                {
+                    DrawTownGoods(style);
+                    DrawPosy();
                     return;
                 }
                 DrawTownGround(style);
